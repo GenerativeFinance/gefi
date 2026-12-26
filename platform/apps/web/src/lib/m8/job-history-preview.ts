@@ -52,7 +52,7 @@ export async function jobHistoryExample(
   const queued = event("12:00:00", "queued", 0);
   const start = event("12:00:01", "preparing", 1);
   const training = event("12:00:02", "training", 1);
-  const events: Event[] = [queued, start, training];
+  let events: Event[] = [queued, start, training];
   const measurements = Measurements.parse({
     cpuSeconds: null,
     peakMemoryBytes: null,
@@ -61,6 +61,7 @@ export async function jobHistoryExample(
   });
   let fence = 1;
   let leaseUntil: string | null = "2026-12-01T12:01:01.000Z";
+  let startedAt: string | null = start.at;
   if (example === "retry-running") {
     measurements.cpuSeconds = 6;
     measurements.peakMemoryBytes = 134217728;
@@ -76,10 +77,38 @@ export async function jobHistoryExample(
     measurements.costMicros = "0";
     events.push(event("12:00:12", "failed", 1, "resource_limit_exceeded"));
     fence = 2;
+  } else if (example === "canceled-before-start") {
+    // cancel() on a job that holds no lease ends it at once: one event, no worker, no fence change.
+    events = [queued, event("12:00:09", "canceled", 0)];
+    fence = 0;
+    leaseUntil = null;
+    startedAt = null;
+  } else if (example === "completed-before-cancel") {
+    // cancel() on a finished job returns it unchanged and writes no event, so no stop request appears below.
+    // As in the durable coordinator, the receipt id is kept outside the job state, so the snapshot names none.
+    events.push(event("12:00:20", "evaluating", 1));
+    events.push(event("12:00:24", "publishing", 1));
+    events.push(event("12:00:26", "completed", 1));
+    leaseUntil = null;
+  } else if (example === "redriven") {
+    // The first dispatch was never claimed; redrive() writes a second queued event, then a worker starts and renews.
+    events = [
+      queued,
+      event("12:20:00", "queued", 0, "dispatch_redriven"),
+      event("12:20:01", "preparing", 1),
+      event("12:20:31", "preparing", 1, "lease_renewed"),
+    ];
+    startedAt = events[2].at;
+    leaseUntil = "2026-12-01T12:21:31.000Z";
   } else {
     events.push(event("12:00:13", "cancel_requested", 1));
     if (example === "cancel-acknowledged") {
       events.push(event("12:00:16", "canceled", 1));
+      fence = 2;
+      leaseUntil = null;
+    } else if (example === "cancel-recovered") {
+      // recover() after the lease ran out: the stop is confirmed without a worker acknowledgement.
+      events.push(event("12:01:03", "canceled", 1, "lease_expired"));
       fence = 2;
       leaseUntil = null;
     }
@@ -93,7 +122,7 @@ export async function jobHistoryExample(
     attempt: latest.attempt,
     fence,
     leaseUntil,
-    startedAt: start.at,
+    startedAt,
     measurements,
     exposureReceiptIds: [],
     events,

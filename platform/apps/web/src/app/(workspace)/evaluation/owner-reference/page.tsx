@@ -1,3 +1,4 @@
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Form from "next/form";
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
@@ -250,7 +251,7 @@ export default async function OwnerReference({
             data-testid="study-compare"
           >
             <h2 id="h-compare" tabIndex={-1}>Compare with another study</h2>
-            <Form key={study.profile + "/" + (compare ?? "")} className="row" action={route + "#h-compare"}>
+            <Form className="row" action={route + "#h-compare"}>
               <input type="hidden" name="profile" value={study.profile} />
               {selected && <input type="hidden" name="observation" value={selected.id} />}
               <label className="col">
@@ -272,6 +273,7 @@ export default async function OwnerReference({
                 </select>
               </label>
               <button className="btn">Check comparison</button>
+              <FieldsFollowPage values={{ compare: other?.profile ?? "" }} />
             </Form>
             {compare && !other && (
               <StatePanel title="Study to compare unavailable" tone="warning">
@@ -355,7 +357,6 @@ export default async function OwnerReference({
           </section>
           <section className="card col" aria-label="Recorded case evidence">
             <Form
-              key={study.profile + "/" + (selected?.id ?? "")}
               className="row"
               action={route + "#case-result"}
             >
@@ -379,6 +380,7 @@ export default async function OwnerReference({
                 </select>
               </label>
               <button className="btn p">Read case</button>
+              <FieldsFollowPage values={{ observation: selected?.id ?? "" }} />
             </Form>
             {selected ? (
               <>

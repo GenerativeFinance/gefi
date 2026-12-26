@@ -1,0 +1,159 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M52",
+ "slug": "cross-sectional-mean-reversion",
+ "name": "Cross-Sectional Mean Reversion",
+ "version": {
+  "state": "described",
+  "version": "cross-sectional-reversion-1.0.0",
+  "file": "cross-sectional-reversion-1.0.0.json",
+  "source": 1,
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built. The recorded study of this model measured this one. The newer version also charges a cost on the daily trades that undo price changes, as a recorded decision of 24 December 2026 asks. It leaves out trades in an asset that is not active on that day. No recorded study of the newer version was found.",
+  "others": ["cross-sectional-reversion-1.1.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/cross_sectional_reversion.py","entry":"gefi_quant.cross_sectional_reversion.cross_sectional_reversion"}
+ },
+ "decision": {"text":"Charge trades caused by drift","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":"cross-sectional-reversion-1.1.0"},
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"rebalances[].weights{}","label":"Position in each asset at each trade date (below zero means sold short)","kind":"ratio","unit":{"text":"fractions of unit research equity","place":"units.exposures"}},
+   {"path":"strategy.netReturn","label":"Result after costs","kind":"ratio","unit":{"text":"dimensionless fractions of a unit research equity curve starting at 1, not currency P&L","place":"units.performance"}},
+   {"path":"strategy.maxDrawdown","label":"Largest fall from a high point","kind":"ratio","unit":{"text":"dimensionless fractions of a unit research equity curve starting at 1, not currency P&L","place":"units.performance"}},
+   {"path":"strategy.meanRankIc","label":"Average match between the ranking and later returns","kind":"number","unit":{"text":"rankIc is a Spearman correlation in [-1, 1].","place":"units.performance"}}
+  ],
+  "all": {"dated":"array","halfLife":"object","rebalances":"array","strategy":"object","walkForward":"object"},
+  "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","limitations","output","rankConvention","signalTiming"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"panel","label":"Dated returns of all assets","kind":"rows","unit":null},
+   {"path":"lookbackDates","label":"Days of returns used for the ranking","kind":"duration","unit":{"text":"Formation at date t reads returns of dates t-lookbackDates+1..t only","place":"horizon.signalTiming"}},
+   {"path":"holdingDates","label":"Days a position is held","kind":"duration","unit":{"text":"A new formation happens holdingDates after the previous one","place":"horizon.rebalancing"}},
+   {"path":"costBpsPerUnitTurnover","label":"Cost of trading","kind":"basis_points","unit":{"text":"costBpsPerUnitTurnover is charged on summed |weight change| at the trade date","place":"units.costs"}},
+   {"path":"borrowFeeBpsPerDate","label":"Cost of borrowing assets sold short","kind":"basis_points","unit":{"text":"borrowFeeBpsPerDate is charged per date on gross short weight.","place":"units.costs"}}
+  ],
+  "all": {"borrowFeeBpsPerDate":"integer","costBpsPerUnitTurnover":"integer","halfLife":"null|object","holdingDates":"integer","lookbackDates":"integer","minimumGroupSize":"integer","panel":"array","signalToTradeLagDates":"integer","walkForward":"null|object"},
+  "housekeeping": ["neutralisation","requestedAssurance","returnPolicy"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"costBpsPerUnitTurnover is charged on summed |weight change| at the trade date; borrowFeeBpsPerDate is charged per date on gross short weight.","source":1,"place":"units.costs"},
+   {"text":"grossExposure, netExposure, groupNetExposure and factorExposure are fractions of unit research equity; factorExposure uses caller-supplied loadings only.","source":1,"place":"units.exposures"},
+   {"text":"netReturn, maxDrawdown, turnover and researchEquity are dimensionless fractions of a unit research equity curve starting at 1, not currency P&L. rankIc is a Spearman correlation in [-1, 1].","source":1,"place":"units.performance"},
+   {"text":"ranks are 1 for the most negative group-relative deviation, average ranks for ties, written as an integer or n/2 string.","source":1,"place":"units.ranks"},
+   {"text":"returnSincePrior is a caller-supplied total-return-adjusted simple return over (prior date, date] in one declared currency (returnPolicy); dimensionless.","source":1,"place":"units.returns"},
+   {"text":"Group-relative deviation = compounded lookback return minus the group mean; target weight is minus that deviation, scaled so each group is dollar neutral and total gross exposure is 1.","source":1,"place":"units.signal"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give dated returns of many assets with their groups, which of them can be borrowed, the number of days to look back and to hold, and the costs.",
+  "does": "The calculation compares each asset with the average of its group. It buys the assets that fell behind and sells the ones that ran ahead, with equal amounts on both sides of each group. It trades later than the ranking and pays the costs.",
+  "get": "You get the ranking and the position of each asset, the result after costs, the largest fall, and the assets that could not be sold short.",
+  "rules": [
+   {"text":"Deviation = asset return − its group mean","source":4,"place":"GF-M52 numerical handoff — cross-sectional-reversion-1.0.0"},
+   {"text":"Group-relative deviation = compounded lookback return minus the group mean; target weight is minus that deviation, scaled so each group is dollar neutral and total gross exposure is 1.","source":1,"place":"units.signal"},
+   {"text":"Trades occur signalToTradeLagDates (≥1) after formation, are held constant for holdingDates, pay turnover cost at the trade and a borrow fee on short gross per date.","source":4,"place":"GF-M52 numerical handoff — cross-sectional-reversion-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"panel","rows":4},
+   {"field":1,"place":"lookbackDates","value":"1"},
+   {"field":2,"place":"holdingDates","value":"1"},
+   {"field":3,"place":"costBpsPerUnitTurnover","value":"10"},
+   {"field":4,"place":"borrowFeeBpsPerDate","value":"1"},
+   {"label":"Return of asset A on the second day","kind":"ratio","place":"panel[1].assets[0].returnSincePrior","value":"0.10"},
+   {"label":"Return of asset B on the second day","kind":"ratio","place":"panel[1].assets[1].returnSincePrior","value":"-0.10"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"label":"Position in asset A (below zero means sold short)","place":"rebalances[0].weights{A}","value":"-0.500000000000"},
+   {"field":1,"place":"strategy.netReturn","value":"0.048900050000"},
+   {"field":2,"place":"strategy.maxDrawdown","value":"0.000000000000"},
+   {"field":3,"place":"strategy.meanRankIc","value":"1.0"},
+   {"label":"Asset A compared with its group","kind":"ratio","place":"rebalances[0].groupRelativeDeviations{A}","value":"0.100000000000"}
+  ],
+  "version": {"state":"recorded","text":"cross-sectional-reversion-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed public synthetic interface example from a hand-checked fixture, not an independent oracle, authorized run or trading signal.","source":2,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"lookbackDates and holdingDates 1..260, <=12 walk-forward candidates and folds, <=8 factor loadings per asset. No network calls.","source":1,"place":"horizon.bounds"},
+   {"text":"3..520 strictly increasing calendar dates (YYYY-MM-DD) with no session clock; each date holds 0..500 assets.","source":1,"place":"horizon.calendar"},
+   {"text":"Walk-forward folds are panel indexes; each candidate is scored on a panel truncated at trainEndIndex, so no test date is visible to selection. Half-life is a pooled AR(1) diagnostic over the whole panel.","source":1,"place":"horizon.evaluation"},
+   {"text":"A new formation happens holdingDates after the previous one, only when its trade date precedes the last panel date.","source":1,"place":"horizon.rebalancing"},
+   {"text":"Formation at date t reads returns of dates t-lookbackDates+1..t only; trades execute signalToTradeLagDates later and the realised horizon for rankIc is holdingDates after the trade date.","source":1,"place":"horizon.signalTiming"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Exact quantities are reported as decimal strings rounded half-even to 12 places. rankIc, meanRankIc, beta and tStatistic are binary64 diagnostics rounded to 12, 12, 12 and 6 places; halfLifeDates to 6 places.","source":1,"place":"rounding.display"},
+   {"text":"Weights, deviations, returns, costs and equity are exact Fractions until reported.","source":1,"place":"rounding.exact"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"A delisted asset needs its delisting return; it is booked once, the position moves to cash, and the asset cannot reappear. A held asset with a missing next return is an error (HELD_RETURN_MISSING).","source":1,"place":"missingValues.delistings"},
+   {"text":"rankIc is null with fewer than 3 realised assets or tied-out ranks. Half-life is flagged with a null value when observations are insufficient, levels are degenerate or the declared t-statistic threshold is not met.","source":1,"place":"missingValues.diagnostics"},
+   {"text":"Groups with fewer than minimumGroupSize eligible assets are skipped. A group that cannot be dollar neutral (no long or no borrowable short) is dropped and flagged no_neutral_pair; unborrowable shorts are excluded and flagged.","source":1,"place":"missingValues.groups"},
+   {"text":"A null returnSincePrior is an unavailable return. An asset missing, inactive or null anywhere in its lookback window is excluded from that formation, never imputed.","source":1,"place":"missingValues.returns"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-authorized offline research simulation only. No order, routing, trading recommendation, borrow locate or market-data rights; outputs are labelled research_simulation_no_orders.","source":1,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "version": "cross-sectional-reversion-1.1.0",
+   "items": [{"text":"Investment advice, order placement, live trading or a claim of future returns.","source":3,"place":"prohibitedUses[0]"}]
+  }
+ ],
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Returns, groups, borrowability and factor loadings are caller-declared; no point-in-time universe, corporate-action, currency or borrow provenance is verified.","source":1,"place":"limitations[0]"},
+   {"text":"Linear turnover cost and a flat per-date borrow fee only: no market impact, borrow recall, short rebate, margin or capacity.","source":1,"place":"limitations[1]"},
+   {"text":"Factor exposure covers only supplied loadings; omitted factors are unmeasured. Half-life is a flagged diagnostic, not a stationarity proof.","source":1,"place":"limitations[2]"},
+   {"text":"The registered GF-M52-NESTED attempt 1 passes mechanical criteria on four synthetic panels and is not admitted; the full GF-M52 experiment stays not_run. This declaration claims no performance.","source":1,"place":"limitations[3]"},
+   {"text":"reversion_cost_sensitivity (cross-sectional-reversion-sensitivity-1.0.0) is a separate entry with its own version and is not covered here.","source":1,"place":"limitations[4]"},
+   {"text":"No registry version, activation, API producer or UI availability is created.","source":1,"place":"limitations[5]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Research simulation on supplied returns; no orders, no future-return claim.","source":2,"place":"output.limitations[0]"},
+  {"text":"Factor exposure covers only caller-supplied loadings; omitted factors are unmeasured.","source":2,"place":"output.limitations[1]"},
+  {"text":"Half-life is a flagged diagnostic, not a stationarity proof.","source":2,"place":"output.limitations[2]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Closed schemas define shapes. The unchanged producer enforces policies, date order, asset ids and statuses, delisting rules, return floor of -1, integer ranges, factor limits, fold index order and the negative t-statistic threshold.","source":1,"place":"runtimeValidation[0]"},
+   {"text":"Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer; a non-positive research equity curve is refused (RESEARCH_EQUITY_EXHAUSTED).","source":1,"place":"runtimeValidation[1]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","sha256":"ef547288c4a4baea2754bdf451e460cff2adac754557e40eaaf890f0e5dc64f3"},
+  {"path":"platform/services/quant-engine/declarations/cross-sectional-reversion-1.0.0.json","sha256":"c51d3874cfa4f10f62024d6b8c17b7b7e118a8c2f9207b75e8069dd2bb2113f9"},
+  {"path":"platform/services/quant-engine/declarations/cross-sectional-reversion-1.0.0-example.json","sha256":"1472b362f0293327c7d27a4f71826ce219e30e4422b435374181e7d0ec466734"},
+  {"path":"platform/services/quant-engine/declarations/cross-sectional-reversion-1.1.0.json","sha256":"3307fbaf970e8b98082cf88053e8627da8cbfc043e7bd611de235db82a2507d3"},
+  {"path":"platform/services/quant-engine/CROSS-SECTIONAL-REVERSION-HANDOFF.md","sha256":"d6c7ecd2243627eb07e93dd5659322c16f2e6d7fc0636c96c6578d210c432b94"}
+ ]
+}

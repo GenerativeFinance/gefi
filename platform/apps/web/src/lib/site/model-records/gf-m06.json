@@ -1,0 +1,143 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M06",
+ "slug": "credit-oracle",
+ "name": "Credit Oracle",
+ "version": {
+  "state": "described",
+  "version": "credit-oracle-1.0.0",
+  "file": "credit-oracle-1.0.0.json",
+  "source": 5,
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built. The recorded credit studies measured this one. The other version changes only how an empty optional answer is treated.",
+  "others": ["credit-oracle-missing-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/credit_oracle.py","entry":"gefi_quant.credit_oracle.score_borrower"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"readers","text":"How likely is a small-business borrower to default within 12 months?","source":0,"place":"QUESTIONS, credit-oracle"},
+  "others": [
+   {"kind":"study","text":"When the scorecard assigns a group of loans a 10% probability of default, how often does default actually occur within the stated horizon?","source":1,"place":"question"},
+   {"kind":"study","text":"How do simulated approve-candidate and manual-review rates change when one PD cutoff moves and the supplied score and non-score review condition stay fixed?","source":2,"place":"question"},
+   {"kind":"research","text":"Given only information available at an application decision date, what is the probability that a specified borrower/loan will experience a consistently defined default within the next 12 months?","source":3,"place":"Executive summary"},
+   {"kind":"use_case","text":"How could borrower defaults change portfolio loss estimates?","source":4,"place":"use case estimate-credit-losses"}
+  ]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"probabilityOfDefault","label":"Probability of default","kind":"probability","unit":{"text":"Dimensionless probabilities in [0,1], decimal strings.","place":"units.pdAndLgd"}},
+   {"path":"expectedLossMinor","label":"Expected loss","kind":"minor_units","unit":{"text":"EAD and expected loss are exact minor-unit strings in the declared ISO-style currency.","place":"units.pdAndLgd"}},
+   {"path":"policyCandidate","label":"Suggested next step, for a person to review","kind":"status","unit":null}
+  ],
+  "all": {"scorecard":"object","applicantId":"string","lenderId":"string","decisionDate":"string","probabilityOfDefault":"null|string","logOdds":"null|string","lossGivenDefault":"object","exposureAtDefault":"object","expectedLossMinor":"null|string","currency":"string","reasonCodes":"array","missingRequired":"array","featureProvenance":"object","policyCandidate":"string","escalations":"array"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","code","recommendationStatus","limitations"],
+  "source": 5
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"applicant.features{}.value","label":"Facts about the borrower","kind":"number","unit":{"text":"Feature units must match the admitted scorecard.","place":"units.pdAndLgd"}},
+   {"path":"scorecard.features","label":"Scorecard facts and their weights","kind":"rows","unit":null},
+   {"path":"lgd.value","label":"Share lost if the borrower defaults","kind":"ratio","unit":{"text":"Dimensionless probabilities in [0,1], decimal strings.","place":"units.pdAndLgd"}},
+   {"path":"ead.amountMinor","label":"Amount owed at default","kind":"minor_units","unit":{"text":"EAD and expected loss are exact minor-unit strings in the declared ISO-style currency.","place":"units.pdAndLgd"}},
+   {"path":"policy.approveBelowPd","label":"Probability below which approval is suggested","kind":"probability","unit":{"text":"Dimensionless probabilities in [0,1], decimal strings.","place":"units.pdAndLgd"}}
+  ],
+  "all": {"scorecard":"object","applicant":"object","currency":"string","minorDigits":"integer","lgd":"object","ead":"object","policy":"object"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 5
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Dimensionless probabilities in [0,1], decimal strings. EAD and expected loss are exact minor-unit strings in the declared ISO-style currency. Feature units must match the admitted scorecard.","source":5,"place":"units.pdAndLgd"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give facts about one borrower as of a decision date, a scorecard with its weights, the share lost in a default and the amount owed.",
+  "does": "The calculation adds up the weighted facts and turns the sum into a probability of default. It multiplies that probability by the share lost and by the amount owed to get the expected loss.",
+  "get": "You get the probability of default, the expected loss, the facts that raised the risk most, and a suggested next step that a person must review.",
+  "rules": [
+   {"text":"EL = PD×LGD×EAD, posted half-even in minor units.","source":8,"place":"GF-M06 credit oracle"},
+   {"text":"Reason codes: the top four positive log-odds contributions, coef×(x−reference), ranked with deterministic ties.","source":8,"place":"GF-M06 credit oracle"},
+   {"text":"PD, LGD and EAD stay separate and each is marked estimated or assumed; expected loss is their product posted half-even in minor units.","source":9,"place":"description of the file"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 6,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"label":"First fact about the borrower, named dti","place":"applicant.features{dti}.value","value":"0.5"},
+   {"field":1,"place":"scorecard.features","rows":3},
+   {"field":2,"place":"lgd.value","value":"0.45"},
+   {"field":3,"place":"ead.amountMinor","value":"1000000"},
+   {"field":4,"place":"policy.approveBelowPd","value":"0.05"},
+   {"label":"Second fact about the borrower, named delinquencies","kind":"number","place":"applicant.features{delinquencies}.value","value":"2"},
+   {"label":"Months the probability covers","kind":"duration","unit":{"text":"Months","place":"inputSchema.properties.scorecard.required[2]"},"place":"scorecard.horizonMonths","value":"12"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"probabilityOfDefault","value":"0.119202922022"},
+   {"field":1,"place":"expectedLossMinor","value":"53641"},
+   {"field":2,"place":"policyCandidate","value":"manual_escalation"},
+   {"label":"Sum of the weighted facts","kind":"number","place":"logOdds","value":"-2.000000000000"}
+  ],
+  "version": {"state":"recorded","text":"credit-oracle-1.0.0","source":6,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_deterministic_conformance","source":7,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-declared 1–120; the registered study covers 12 months and 90+ days past due only.","source":5,"place":"horizon.months"},
+   {"text":"Observation date must not be after decisionDate.","source":5,"place":"horizon.informationCutoff"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"12 decimal places, half to even.","source":5,"place":"rounding.statistics"},
+   {"text":"Expected loss is PD × LGD × EAD, rounded half to even to a minor unit.","source":5,"place":"rounding.cash"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Omit absent observations. Missing required observations return unavailable and trigger review.","source":5,"place":"missingValues.required"},
+   {"text":"Omitted optional observations use the declared scorecard reference, with provenance.","source":5,"place":"missingValues.optional"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Supervised analysis of a supplied scorecard on permitted data; synthetic integration examples.","source":5,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"No automatic underwriting or fairness claim. LGD and EAD are supplied, not estimated by this operation.","source":5,"place":"limitations[0]"},
+   {"text":"Output does not contain individual probability intervals; cohort uncertainty is in the study.","source":5,"place":"limitations[1]"},
+   {"text":"The synthetic final study was inconclusive.","source":5,"place":"limitations[2]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"scorecard coefficients are caller-supplied, not trained here","source":6,"place":"output.limitations[0]"},
+  {"text":"no fairness or underwriting-correctness claim","source":6,"place":"output.limitations[1]"},
+  {"text":"federated training is a proposed deployment mode only","source":6,"place":"output.limitations[2]"}
+ ],
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/apps/web/src/lib/site/inventory.ts","sha256":"3c6840e22c8baf811e219e21fd9ee72845c4e28fbea72af67a4829eab1efc42f"},
+  {"path":"platform/evaluation/protocols/gfm06-credit-calibration-v1.json","sha256":"a9e2e0533af376fdb480bbce7f47b694f08555a9b92763496866b2231b361f5e"},
+  {"path":"platform/evaluation/protocols/gfm06-policy-threshold-sensitivity-v1.json","sha256":"92a8a2a1c8a65862f50efad02d0397f8e85a0caae82045d1a274fd0ac15b8290"},
+  {"path":"platform/docs/financial/credit-oracle-research.md","sha256":"59cbe242c7051cd8db323bd8d495111cf0af8c73dd052f742b6507eb059531ed"},
+  {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
+  {"path":"platform/services/quant-engine/declarations/credit-oracle-1.0.0.json","sha256":"2f961bd5a04eb5b5725396acabfa248d5983e2ffb20af993937b78e9196978c1"},
+  {"path":"platform/services/quant-engine/declarations/credit-oracle-1.0.0-example.json","sha256":"bbaeda4ce230c71680ae0428e230dd59bcae7330cc824f4f904c43be587b0714"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/credit-decision-review-v1-inputs.json","sha256":"b3caf06468ba570dcdc5192bb6f3dc4a15056c043b2393e9516dc0455877e908"},
+  {"path":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","sha256":"e4f5dc9160434a22b4034c081843712e02bdf6c94bdc70246d688ac513ba2e1a"},
+  {"path":"platform/services/quant-engine/gefi_quant/credit_oracle.py","sha256":"f420d96bfc1ea6a7e8e320e00da0fcfb5db29a6ebeed2fa29f3c84e28c5b91f2"}
+ ]
+}

@@ -1,0 +1,198 @@
+{
+  "schema": "gefi.dated-input-cases-view.v1",
+  "scope": "public_synthetic_reference_only",
+  "issue": 1538,
+  "producers": [
+    {
+      "path": "evaluation/dated_input_view.py",
+      "sourceRevision": "60ff8503fb090524ffad6602212f26a87603cf67",
+      "sha256": "d1e3f512983c9b9884c1fbc34433b7b76eb77cb48cb2b7e33f0e6380adc8b260"
+    }
+  ],
+  "vectors": {
+    "path": "packages/schemas/src/domain/dated-input-view-vectors.v1.json",
+    "sha256": "1cb3ebbd0a064af8a4e9cda6369789a35b468c74f78cbe01a20ae96dbb6ec380",
+    "vectorCount": 22,
+    "refusalCount": 17
+  },
+  "cases": [
+    {
+      "id": "published-late-for-an-earlier-period",
+      "kind": "view",
+      "label": "Published after the cutoff for an earlier period",
+      "request": {
+        "json": "{\n  \"purpose\": \"input\",\n  \"cutoff\": \"2026-03-31T00:00:00Z\",\n  \"maxAgeDays\": 7,\n  \"calendar\": {\n    \"id\": \"synthetic-paris\",\n    \"closed\": []\n  },\n  \"universe\": [\n    {\n      \"entityId\": \"acme\",\n      \"from\": \"2020-01-01\",\n      \"to\": null,\n      \"toKnownAt\": null\n    }\n  ],\n  \"periods\": [\n    \"2026-03-27\"\n  ],\n  \"rows\": [\n    {\n      \"deliveryId\": \"d1\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"r1\",\n      \"correctionOf\": null,\n      \"kind\": \"value\",\n      \"value\": \"10\",\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-04-01T09:00:00+02:00\",\n      \"retrievedAt\": \"2026-04-01T07:00:00Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    }\n  ]\n}\n",
+        "sha256": "0e1e9a5b5e873340f3f247a22f43ba19f6d022e9cc3ad5bde8972ced9573f9e3"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"selected\",\n  \"view\": {\n    \"view\": \"dated-input-view-v1\",\n    \"purpose\": \"input\",\n    \"cutoff\": \"2026-03-31T00:00:00Z\",\n    \"calendarId\": \"synthetic-paris\",\n    \"selected\": [],\n    \"excluded\": [\n      {\n        \"deliveryId\": \"d1\",\n        \"reason\": \"published_after_cutoff\"\n      }\n    ],\n    \"missing\": [\n      {\n        \"entityId\": \"acme\",\n        \"period\": \"2026-03-27\",\n        \"reason\": \"available_after_cutoff\"\n      }\n    ],\n    \"stale\": [\n      {\n        \"entityId\": \"acme\",\n        \"latestPeriod\": null\n      }\n    ],\n    \"viewSha256\": \"b352dbcb0eafb9ed191222fa9d372e9f58dc563090e79837d19ead37cb5425d3\"\n  }\n}\n",
+        "sha256": "cefa86725214c313e57c47ff84815d2bcf05d0a4b68ffe99c46b90181a5d1255"
+      },
+      "expected": {
+        "viewSha256": "b352dbcb0eafb9ed191222fa9d372e9f58dc563090e79837d19ead37cb5425d3",
+        "rowSha256": []
+      }
+    },
+    {
+      "id": "published-in-time-but-held-here-late",
+      "kind": "view",
+      "label": "Published in time but received here after the cutoff",
+      "request": {
+        "json": "{\n  \"purpose\": \"input\",\n  \"cutoff\": \"2026-03-31T00:00:00Z\",\n  \"maxAgeDays\": 7,\n  \"calendar\": {\n    \"id\": \"synthetic-paris\",\n    \"closed\": []\n  },\n  \"universe\": [\n    {\n      \"entityId\": \"acme\",\n      \"from\": \"2020-01-01\",\n      \"to\": null,\n      \"toKnownAt\": null\n    }\n  ],\n  \"periods\": [\n    \"2026-03-27\"\n  ],\n  \"rows\": [\n    {\n      \"deliveryId\": \"d1\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"r1\",\n      \"correctionOf\": null,\n      \"kind\": \"value\",\n      \"value\": \"10\",\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-03-27T18:00:00+01:00\",\n      \"retrievedAt\": \"2026-03-31T00:00:01Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    }\n  ]\n}\n",
+        "sha256": "8df9e07a10f083acb9923b4bf8a6743d79ec5fb29a9558c0df373f5383cb0290"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"selected\",\n  \"view\": {\n    \"view\": \"dated-input-view-v1\",\n    \"purpose\": \"input\",\n    \"cutoff\": \"2026-03-31T00:00:00Z\",\n    \"calendarId\": \"synthetic-paris\",\n    \"selected\": [],\n    \"excluded\": [\n      {\n        \"deliveryId\": \"d1\",\n        \"reason\": \"retrieved_after_cutoff\"\n      }\n    ],\n    \"missing\": [\n      {\n        \"entityId\": \"acme\",\n        \"period\": \"2026-03-27\",\n        \"reason\": \"available_after_cutoff\"\n      }\n    ],\n    \"stale\": [\n      {\n        \"entityId\": \"acme\",\n        \"latestPeriod\": null\n      }\n    ],\n    \"viewSha256\": \"e7fd506f3494986e5836b853aa42d08957efe3bdbc6126577ced4e37b67ed786\"\n  }\n}\n",
+        "sha256": "a590689560cbdfcced60b351e7058deb64094f29e7b17b300e60581d617aa5d4"
+      },
+      "expected": {
+        "viewSha256": "e7fd506f3494986e5836b853aa42d08957efe3bdbc6126577ced4e37b67ed786",
+        "rowSha256": []
+      }
+    },
+    {
+      "id": "corrected-record-delivered-twice",
+      "kind": "view",
+      "label": "A corrected record delivered twice",
+      "request": {
+        "json": "{\n  \"purpose\": \"input\",\n  \"cutoff\": \"2026-03-31T00:00:00Z\",\n  \"maxAgeDays\": 7,\n  \"calendar\": {\n    \"id\": \"synthetic-paris\",\n    \"closed\": []\n  },\n  \"universe\": [\n    {\n      \"entityId\": \"acme\",\n      \"from\": \"2020-01-01\",\n      \"to\": null,\n      \"toKnownAt\": null\n    }\n  ],\n  \"periods\": [\n    \"2026-03-27\"\n  ],\n  \"rows\": [\n    {\n      \"deliveryId\": \"d1\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"r1\",\n      \"correctionOf\": null,\n      \"kind\": \"value\",\n      \"value\": \"10\",\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-03-27T18:00:00+01:00\",\n      \"retrievedAt\": \"2026-03-27T17:05:00Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    },\n    {\n      \"deliveryId\": \"d3\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"r2\",\n      \"correctionOf\": \"r1\",\n      \"kind\": \"value\",\n      \"value\": \"12\",\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-03-28T09:00:00+01:00\",\n      \"retrievedAt\": \"2026-03-29T08:00:00Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    },\n    {\n      \"deliveryId\": \"d2\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"r2\",\n      \"correctionOf\": \"r1\",\n      \"kind\": \"value\",\n      \"value\": \"12\",\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-03-28T09:00:00+01:00\",\n      \"retrievedAt\": \"2026-03-28T08:10:00Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    }\n  ]\n}\n",
+        "sha256": "e1a4ce2cd70263bc50f524c40aa9131ce180924b75263f039b45d8239ccbb451"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"selected\",\n  \"view\": {\n    \"view\": \"dated-input-view-v1\",\n    \"purpose\": \"input\",\n    \"cutoff\": \"2026-03-31T00:00:00Z\",\n    \"calendarId\": \"synthetic-paris\",\n    \"selected\": [\n      {\n        \"entityId\": \"acme\",\n        \"period\": \"2026-03-27\",\n        \"revisionId\": \"r2\",\n        \"value\": \"12\",\n        \"unit\": \"USD\",\n        \"rowSha256\": \"0bed4bb94f5b9cb9d20cd493cc9c71733028be3578c7e4f37bf375bc0eea6b50\"\n      }\n    ],\n    \"excluded\": [\n      {\n        \"deliveryId\": \"d1\",\n        \"reason\": \"superseded\"\n      },\n      {\n        \"deliveryId\": \"d3\",\n        \"reason\": \"duplicate_delivery\"\n      }\n    ],\n    \"missing\": [],\n    \"stale\": [],\n    \"viewSha256\": \"e68a0a2c17b22b9fe2cc41b47c468a975c37712c39e041f3e7ff98f24eaf1139\"\n  }\n}\n",
+        "sha256": "c30db6266072ca2d833016d59fd81d09962c1c0113b8d2454e5807e38fde338d"
+      },
+      "expected": {
+        "viewSha256": "e68a0a2c17b22b9fe2cc41b47c468a975c37712c39e041f3e7ff98f24eaf1139",
+        "rowSha256": [
+          "0bed4bb94f5b9cb9d20cd493cc9c71733028be3578c7e4f37bf375bc0eea6b50"
+        ]
+      }
+    },
+    {
+      "id": "retraction-arrives-before-its-target",
+      "kind": "view",
+      "label": "A withdrawal notice that arrives before the value it withdraws",
+      "request": {
+        "json": "{\n  \"purpose\": \"input\",\n  \"cutoff\": \"2026-03-31T00:00:00Z\",\n  \"maxAgeDays\": 7,\n  \"calendar\": {\n    \"id\": \"synthetic-paris\",\n    \"closed\": []\n  },\n  \"universe\": [\n    {\n      \"entityId\": \"acme\",\n      \"from\": \"2020-01-01\",\n      \"to\": null,\n      \"toKnownAt\": null\n    }\n  ],\n  \"periods\": [\n    \"2026-03-27\"\n  ],\n  \"rows\": [\n    {\n      \"deliveryId\": \"d1\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"r1\",\n      \"correctionOf\": null,\n      \"kind\": \"value\",\n      \"value\": \"10\",\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-03-27T18:00:00+01:00\",\n      \"retrievedAt\": \"2026-03-30T00:00:00Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    },\n    {\n      \"deliveryId\": \"d2\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"x1\",\n      \"correctionOf\": \"r1\",\n      \"kind\": \"retraction\",\n      \"value\": null,\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-03-28T09:00:00+01:00\",\n      \"retrievedAt\": \"2026-03-28T08:10:00Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    }\n  ]\n}\n",
+        "sha256": "e954ecb1b0fef8325d8eecbe8b58db1849795fadaf70957e432cf605aa622dfd"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"selected\",\n  \"view\": {\n    \"view\": \"dated-input-view-v1\",\n    \"purpose\": \"input\",\n    \"cutoff\": \"2026-03-31T00:00:00Z\",\n    \"calendarId\": \"synthetic-paris\",\n    \"selected\": [],\n    \"excluded\": [\n      {\n        \"deliveryId\": \"d1\",\n        \"reason\": \"retracted\"\n      },\n      {\n        \"deliveryId\": \"d2\",\n        \"reason\": \"retraction_notice\"\n      }\n    ],\n    \"missing\": [\n      {\n        \"entityId\": \"acme\",\n        \"period\": \"2026-03-27\",\n        \"reason\": \"retracted\"\n      }\n    ],\n    \"stale\": [\n      {\n        \"entityId\": \"acme\",\n        \"latestPeriod\": null\n      }\n    ],\n    \"viewSha256\": \"4bef062dcf76b883996f3063d665e11f7f833d60c4270c456e4cdd6ef7fd4fc5\"\n  }\n}\n",
+        "sha256": "d1001fbff46afda70aec2caa00c67fc4fa2afe63eec2afe2da25e98ee58592fb"
+      },
+      "expected": {
+        "viewSha256": "4bef062dcf76b883996f3063d665e11f7f833d60c4270c456e4cdd6ef7fd4fc5",
+        "rowSha256": []
+      }
+    },
+    {
+      "id": "spring-clock-change-orders-by-instant",
+      "kind": "view",
+      "label": "Two publications either side of the spring clock change",
+      "request": {
+        "json": "{\n  \"purpose\": \"input\",\n  \"cutoff\": \"2026-03-31T00:00:00Z\",\n  \"maxAgeDays\": 7,\n  \"calendar\": {\n    \"id\": \"synthetic-paris\",\n    \"closed\": []\n  },\n  \"universe\": [\n    {\n      \"entityId\": \"acme\",\n      \"from\": \"2020-01-01\",\n      \"to\": null,\n      \"toKnownAt\": null\n    }\n  ],\n  \"periods\": [\n    \"2026-03-27\"\n  ],\n  \"rows\": [\n    {\n      \"deliveryId\": \"d1\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"r1\",\n      \"correctionOf\": null,\n      \"kind\": \"value\",\n      \"value\": \"10\",\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-03-29T01:59:59+01:00\",\n      \"retrievedAt\": \"2026-03-29T01:00:00Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    },\n    {\n      \"deliveryId\": \"d2\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"r2\",\n      \"correctionOf\": \"r1\",\n      \"kind\": \"value\",\n      \"value\": \"12\",\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-03-29T03:00:00+02:00\",\n      \"retrievedAt\": \"2026-03-29T01:00:00Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    }\n  ]\n}\n",
+        "sha256": "2fb2d0c7b871e3ba605c737434d88b14405b4debb4a5942ddd076d14bc84c32a"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"selected\",\n  \"view\": {\n    \"view\": \"dated-input-view-v1\",\n    \"purpose\": \"input\",\n    \"cutoff\": \"2026-03-31T00:00:00Z\",\n    \"calendarId\": \"synthetic-paris\",\n    \"selected\": [\n      {\n        \"entityId\": \"acme\",\n        \"period\": \"2026-03-27\",\n        \"revisionId\": \"r2\",\n        \"value\": \"12\",\n        \"unit\": \"USD\",\n        \"rowSha256\": \"279a8376643705bfc305d56d85578cef959e5e4132ab1a83d7d76bf78dc70006\"\n      }\n    ],\n    \"excluded\": [\n      {\n        \"deliveryId\": \"d1\",\n        \"reason\": \"superseded\"\n      }\n    ],\n    \"missing\": [],\n    \"stale\": [],\n    \"viewSha256\": \"9d056415bb6a302a1a95fb779e36349b285a7b9299f06f9ca9dd28d993134bdd\"\n  }\n}\n",
+        "sha256": "55303fdae5de550dda29005e23c2362dee6d418b63d3f8b4d503da9ffc5e9ae1"
+      },
+      "expected": {
+        "viewSha256": "9d056415bb6a302a1a95fb779e36349b285a7b9299f06f9ca9dd28d993134bdd",
+        "rowSha256": [
+          "279a8376643705bfc305d56d85578cef959e5e4132ab1a83d7d76bf78dc70006"
+        ]
+      }
+    },
+    {
+      "id": "holiday-is-not-a-late-delivery",
+      "kind": "view",
+      "label": "A market holiday is not a late delivery",
+      "request": {
+        "json": "{\n  \"purpose\": \"input\",\n  \"cutoff\": \"2026-04-04T00:00:00Z\",\n  \"maxAgeDays\": 10,\n  \"calendar\": {\n    \"id\": \"synthetic-paris\",\n    \"closed\": [\n      \"2026-04-03\"\n    ]\n  },\n  \"universe\": [\n    {\n      \"entityId\": \"acme\",\n      \"from\": \"2020-01-01\",\n      \"to\": null,\n      \"toKnownAt\": null\n    }\n  ],\n  \"periods\": [\n    \"2026-03-27\",\n    \"2026-04-03\"\n  ],\n  \"rows\": [\n    {\n      \"deliveryId\": \"d1\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"r1\",\n      \"correctionOf\": null,\n      \"kind\": \"value\",\n      \"value\": \"10\",\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-03-27T18:00:00+01:00\",\n      \"retrievedAt\": \"2026-03-27T17:05:00Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    }\n  ]\n}\n",
+        "sha256": "683f7cd16580442b9357c198867c376468f837e6b435c42246b3e8b54ba7bf3b"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"selected\",\n  \"view\": {\n    \"view\": \"dated-input-view-v1\",\n    \"purpose\": \"input\",\n    \"cutoff\": \"2026-04-04T00:00:00Z\",\n    \"calendarId\": \"synthetic-paris\",\n    \"selected\": [\n      {\n        \"entityId\": \"acme\",\n        \"period\": \"2026-03-27\",\n        \"revisionId\": \"r1\",\n        \"value\": \"10\",\n        \"unit\": \"USD\",\n        \"rowSha256\": \"e9ceeca0a6bbedf580abb8b8bb62abc2323bc58886d591adb852b91739065410\"\n      }\n    ],\n    \"excluded\": [],\n    \"missing\": [\n      {\n        \"entityId\": \"acme\",\n        \"period\": \"2026-04-03\",\n        \"reason\": \"market_closed\"\n      }\n    ],\n    \"stale\": [],\n    \"viewSha256\": \"dd0ffc4c96bb318509032524116c39fbbc4d1a2c8ff15d950b1e078de4b4a6ca\"\n  }\n}\n",
+        "sha256": "e1cba63824d6845e9dd2052d4c0633336dd847fd9c882a3e718e5b9c9fb16d13"
+      },
+      "expected": {
+        "viewSha256": "dd0ffc4c96bb318509032524116c39fbbc4d1a2c8ff15d950b1e078de4b4a6ca",
+        "rowSha256": [
+          "e9ceeca0a6bbedf580abb8b8bb62abc2323bc58886d591adb852b91739065410"
+        ]
+      }
+    },
+    {
+      "id": "correction-after-the-cutoff-keeps-the-original",
+      "kind": "view",
+      "label": "A correction published after the cutoff: the original stays",
+      "request": {
+        "json": "{\n  \"purpose\": \"input\",\n  \"cutoff\": \"2026-03-31T00:00:00Z\",\n  \"maxAgeDays\": 7,\n  \"calendar\": {\n    \"id\": \"synthetic-paris\",\n    \"closed\": []\n  },\n  \"universe\": [\n    {\n      \"entityId\": \"acme\",\n      \"from\": \"2020-01-01\",\n      \"to\": null,\n      \"toKnownAt\": null\n    }\n  ],\n  \"periods\": [\n    \"2026-03-27\"\n  ],\n  \"rows\": [\n    {\n      \"deliveryId\": \"d1\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"r1\",\n      \"correctionOf\": null,\n      \"kind\": \"value\",\n      \"value\": \"10\",\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-03-27T18:00:00+01:00\",\n      \"retrievedAt\": \"2026-03-27T17:05:00Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    },\n    {\n      \"deliveryId\": \"d2\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"r2\",\n      \"correctionOf\": \"r1\",\n      \"kind\": \"value\",\n      \"value\": \"12\",\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-04-02T09:00:00+02:00\",\n      \"retrievedAt\": \"2026-04-02T07:10:00Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    }\n  ]\n}\n",
+        "sha256": "e9b442df0a972f5d84dc89a43801013651ca47216e681510d0dc745e32144cb6"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"selected\",\n  \"view\": {\n    \"view\": \"dated-input-view-v1\",\n    \"purpose\": \"input\",\n    \"cutoff\": \"2026-03-31T00:00:00Z\",\n    \"calendarId\": \"synthetic-paris\",\n    \"selected\": [\n      {\n        \"entityId\": \"acme\",\n        \"period\": \"2026-03-27\",\n        \"revisionId\": \"r1\",\n        \"value\": \"10\",\n        \"unit\": \"USD\",\n        \"rowSha256\": \"e9ceeca0a6bbedf580abb8b8bb62abc2323bc58886d591adb852b91739065410\"\n      }\n    ],\n    \"excluded\": [\n      {\n        \"deliveryId\": \"d2\",\n        \"reason\": \"published_after_cutoff\"\n      }\n    ],\n    \"missing\": [],\n    \"stale\": [],\n    \"viewSha256\": \"b9994ce3801157a0c2a4b3e916f29fa2ceaafb961522af7e3ef469f9d1f5aac9\"\n  }\n}\n",
+        "sha256": "e4e46fb3ed4654b4237ae5206f946437ea70aafaa017f2ed53bde688952f92b4"
+      },
+      "expected": {
+        "viewSha256": "b9994ce3801157a0c2a4b3e916f29fa2ceaafb961522af7e3ef469f9d1f5aac9",
+        "rowSha256": [
+          "e9ceeca0a6bbedf580abb8b8bb62abc2323bc58886d591adb852b91739065410"
+        ]
+      }
+    },
+    {
+      "id": "later-view-of-the-same-tape-takes-the-correction",
+      "kind": "view",
+      "label": "A later cutoff over the same deliveries: the correction is used",
+      "request": {
+        "json": "{\n  \"purpose\": \"target\",\n  \"cutoff\": \"2026-04-03T00:00:00Z\",\n  \"maxAgeDays\": 7,\n  \"calendar\": {\n    \"id\": \"synthetic-paris\",\n    \"closed\": []\n  },\n  \"universe\": [\n    {\n      \"entityId\": \"acme\",\n      \"from\": \"2020-01-01\",\n      \"to\": null,\n      \"toKnownAt\": null\n    }\n  ],\n  \"periods\": [\n    \"2026-03-27\"\n  ],\n  \"rows\": [\n    {\n      \"deliveryId\": \"d1\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"r1\",\n      \"correctionOf\": null,\n      \"kind\": \"value\",\n      \"value\": \"10\",\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-03-27T18:00:00+01:00\",\n      \"retrievedAt\": \"2026-03-27T17:05:00Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    },\n    {\n      \"deliveryId\": \"d2\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"r2\",\n      \"correctionOf\": \"r1\",\n      \"kind\": \"value\",\n      \"value\": \"12\",\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-04-02T09:00:00+02:00\",\n      \"retrievedAt\": \"2026-04-02T07:10:00Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    }\n  ]\n}\n",
+        "sha256": "395b1fd286610d8bed1826f3c5dd6b817c647b1bb1c8ac359eba60e8275c0ce1"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"selected\",\n  \"view\": {\n    \"view\": \"dated-input-view-v1\",\n    \"purpose\": \"target\",\n    \"cutoff\": \"2026-04-03T00:00:00Z\",\n    \"calendarId\": \"synthetic-paris\",\n    \"selected\": [\n      {\n        \"entityId\": \"acme\",\n        \"period\": \"2026-03-27\",\n        \"revisionId\": \"r2\",\n        \"value\": \"12\",\n        \"unit\": \"USD\",\n        \"rowSha256\": \"450390940c8159f81053f5d62b6dc79184fb497541e5c124f0f99fd200d94462\"\n      }\n    ],\n    \"excluded\": [\n      {\n        \"deliveryId\": \"d1\",\n        \"reason\": \"superseded\"\n      }\n    ],\n    \"missing\": [],\n    \"stale\": [],\n    \"viewSha256\": \"582cd776267a2ac033ed18e97971ad7e6f51cfd1bb2ca4affaab6f7581bfd034\"\n  }\n}\n",
+        "sha256": "766c108181e2ad5b9b8b78df3f3f2e86ed20f2ddd44b9e6c186f977195f630b8"
+      },
+      "expected": {
+        "viewSha256": "582cd776267a2ac033ed18e97971ad7e6f51cfd1bb2ca4affaab6f7581bfd034",
+        "rowSha256": [
+          "450390940c8159f81053f5d62b6dc79184fb497541e5c124f0f99fd200d94462"
+        ]
+      }
+    },
+    {
+      "id": "skipped-local-hour",
+      "kind": "refusal",
+      "label": "Refused: a local time the clock change skipped",
+      "request": {
+        "json": "{\n  \"purpose\": \"input\",\n  \"cutoff\": \"2026-03-31T00:00:00Z\",\n  \"maxAgeDays\": 7,\n  \"calendar\": {\n    \"id\": \"synthetic-paris\",\n    \"closed\": []\n  },\n  \"universe\": [\n    {\n      \"entityId\": \"acme\",\n      \"from\": \"2020-01-01\",\n      \"to\": null,\n      \"toKnownAt\": null\n    }\n  ],\n  \"periods\": [\n    \"2026-03-27\"\n  ],\n  \"rows\": [\n    {\n      \"deliveryId\": \"d1\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"r1\",\n      \"correctionOf\": null,\n      \"kind\": \"value\",\n      \"value\": \"10\",\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-03-29T02:30:00+01:00\",\n      \"retrievedAt\": \"2026-03-30T00:00:00Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    }\n  ]\n}\n",
+        "sha256": "d965fb4ad30304fbfa21a5c1310e2b8cd4957101e3a7d8abc4b3e893be5fed50"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"refused\",\n  \"code\": \"OFFSET_ZONE_MISMATCH\",\n  \"field\": \"publishedAt\"\n}\n",
+        "sha256": "1028c6eb596dc1ff4004903e4ad91a63e72f2e2ef10d80f852b9045c514e5fbe"
+      },
+      "expected": {
+        "code": "OFFSET_ZONE_MISMATCH"
+      }
+    },
+    {
+      "id": "same-revision-different-content",
+      "kind": "refusal",
+      "label": "Refused: one revision id with two different contents",
+      "request": {
+        "json": "{\n  \"purpose\": \"input\",\n  \"cutoff\": \"2026-03-31T00:00:00Z\",\n  \"maxAgeDays\": 7,\n  \"calendar\": {\n    \"id\": \"synthetic-paris\",\n    \"closed\": []\n  },\n  \"universe\": [\n    {\n      \"entityId\": \"acme\",\n      \"from\": \"2020-01-01\",\n      \"to\": null,\n      \"toKnownAt\": null\n    }\n  ],\n  \"periods\": [\n    \"2026-03-27\"\n  ],\n  \"rows\": [\n    {\n      \"deliveryId\": \"d1\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"r1\",\n      \"correctionOf\": null,\n      \"kind\": \"value\",\n      \"value\": \"10\",\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-03-27T18:00:00+01:00\",\n      \"retrievedAt\": \"2026-03-27T17:05:00Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    },\n    {\n      \"deliveryId\": \"d2\",\n      \"entityId\": \"acme\",\n      \"period\": \"2026-03-27\",\n      \"revisionId\": \"r1\",\n      \"correctionOf\": null,\n      \"kind\": \"value\",\n      \"value\": \"11\",\n      \"unit\": \"USD\",\n      \"eventAt\": \"2026-03-27T16:00:00+01:00\",\n      \"publishedAt\": \"2026-03-27T18:00:00+01:00\",\n      \"retrievedAt\": \"2026-03-27T17:05:00Z\",\n      \"timeZone\": \"Europe/Paris\",\n      \"transformationVersion\": \"t1\"\n    }\n  ]\n}\n",
+        "sha256": "87de030f47071e7abb2bbb63440d9be7ea54cb43ad004fe317a19028043410ed"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"refused\",\n  \"code\": \"REVISION_CONFLICT\",\n  \"field\": \"revisionId\"\n}\n",
+        "sha256": "129915938fadeba41963a536c06ea7e9f3dcc0c2a906f6a9f3e91ee2069a11af"
+      },
+      "expected": {
+        "code": "REVISION_CONFLICT"
+      }
+    }
+  ]
+}

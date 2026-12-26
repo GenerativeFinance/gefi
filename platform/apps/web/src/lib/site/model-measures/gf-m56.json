@@ -1,0 +1,302 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M56",
+ "slug": "carry-trade-optimizer",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm56-carry-paper/attempt-1.json","sha256":"ffb4e1089e4f38547760158d45a51ab36e690caa91947bdd6d384e9170bf63bf"},
+  {"path":"platform/evaluation/protocols/gfm56-carry-paper-v1.json","sha256":"e2f999b9cf335074ce267af00ec21e04f2411783b0c7d2ba5520fa70eec2dab0"}
+ ],
+ "measures": [
+  {
+   "kind": "portfolio",
+   "id": "scenario-results",
+   "title": "Result of the position in each scenario, after costs",
+   "meaning": "What was gained or lost after all charged costs. Below zero is a loss.",
+   "better": {"side":null,"because":"The rows are made-up scenarios. A loss shows what the scenario would cost, not how good the model is."},
+   "test": {
+    "id": "gfm56-carry-paper",
+    "name": "Paper scenarios with made-up exchange rates",
+    "protocol": null,
+    "outcome": {"text":"passed","source":0,"place":"status"},
+    "otherAttempts": [],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the results."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"synthetic_fx_carry_accounting_and_paper_stress_not_market_performance","source":0,"place":"scope"}},
+   "units": [
+    {"label":"yen","stated":[{"text":"JPY","source":0,"place":"observations[0].observed.units.amounts"}]},
+    {"label":"share of the capital","stated":[{"text":"fraction_of_capital","source":0,"place":"observations[0].observed.units.returns"}]}
+   ],
+   "rows": [
+    {
+     "label": "Prices stay the same",
+     "figures": [
+      {"role":"model","label":"Without a hedge","value":"1100000.0","unit":"yen","range":null,"source":0,"place":"observations[0].observed.realised.totalNetPnl","missing":null},
+      {"role":"model","label":"Without a hedge, as a fraction of the capital","value":"0.044","unit":"share of the capital","range":null,"source":0,"place":"observations[0].observed.realised.totalNetReturn","missing":null},
+      {"role":"other","label":"With the exchange rate fixed in advance (independent calculation)","value":"-70000/1","unit":"yen","range":null,"source":0,"place":"observations[0].reference.frozenForwardNetQuote","missing":null},
+      {"role":"detail","label":"The model's own figure for a fixed exchange rate, from the first day only","value":"-70000.0","unit":"yen","range":null,"source":0,"place":"observations[0].observed.hedged.netPnl","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"flat_forward_consistent","source":0,"place":"observations[0].id"},
+      {"label":"First day","text":"2028-01-01","source":0,"place":"observations[0].observed.horizon.start"},
+      {"label":"Last day","text":"2028-12-26","source":0,"place":"observations[0].observed.horizon.end"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "The foreign currency gains",
+     "figures": [
+      {"role":"model","label":"Without a hedge","value":"6217500.0","unit":"yen","range":null,"source":0,"place":"observations[1].observed.realised.totalNetPnl","missing":null},
+      {"role":"model","label":"Without a hedge, as a fraction of the capital","value":"0.2487","unit":"share of the capital","range":null,"source":0,"place":"observations[1].observed.realised.totalNetReturn","missing":null},
+      {"role":"other","label":"With the exchange rate fixed in advance (independent calculation)","value":"-70000/1","unit":"yen","range":null,"source":0,"place":"observations[1].reference.frozenForwardNetQuote","missing":null},
+      {"role":"detail","label":"The model's own figure for a fixed exchange rate, from the first day only","value":"-70000.0","unit":"yen","range":null,"source":0,"place":"observations[1].observed.hedged.netPnl","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"spot_appreciation","source":0,"place":"observations[1].id"},
+      {"label":"First day","text":"2028-01-01","source":0,"place":"observations[1].observed.horizon.start"},
+      {"label":"Last day","text":"2028-12-26","source":0,"place":"observations[1].observed.horizon.end"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "The foreign currency falls sharply",
+     "figures": [
+      {"role":"model","label":"Without a hedge","value":"-14252500.0","unit":"yen","range":null,"source":0,"place":"observations[2].observed.realised.totalNetPnl","missing":null},
+      {"role":"model","label":"Without a hedge, as a fraction of the capital","value":"-0.5701","unit":"share of the capital","range":null,"source":0,"place":"observations[2].observed.realised.totalNetReturn","missing":null},
+      {"role":"other","label":"With the exchange rate fixed in advance (independent calculation)","value":"-70000/1","unit":"yen","range":null,"source":0,"place":"observations[2].reference.frozenForwardNetQuote","missing":null},
+      {"role":"detail","label":"The model's own figure for a fixed exchange rate, from the first day only","value":"-70000.0","unit":"yen","range":null,"source":0,"place":"observations[2].observed.hedged.netPnl","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"spot_crash","source":0,"place":"observations[2].id"},
+      {"label":"First day","text":"2028-01-01","source":0,"place":"observations[2].observed.horizon.start"},
+      {"label":"Last day","text":"2028-12-26","source":0,"place":"observations[2].observed.horizon.end"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Borrowing becomes dearer",
+     "figures": [
+      {"role":"model","label":"Without a hedge","value":"-400000.0","unit":"yen","range":null,"source":0,"place":"observations[3].observed.realised.totalNetPnl","missing":null},
+      {"role":"model","label":"Without a hedge, as a fraction of the capital","value":"-0.016","unit":"share of the capital","range":null,"source":0,"place":"observations[3].observed.realised.totalNetReturn","missing":null},
+      {"role":"other","label":"With the exchange rate fixed in advance (independent calculation)","value":"-1570000/1","unit":"yen","range":null,"source":0,"place":"observations[3].reference.frozenForwardNetQuote","missing":null},
+      {"role":"detail","label":"The model's own figure for a fixed exchange rate, from the first day only","value":"-70000.0","unit":"yen","range":null,"source":0,"place":"observations[3].observed.hedged.netPnl","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"funding_shock","source":0,"place":"observations[3].id"},
+      {"label":"First day","text":"2028-01-01","source":0,"place":"observations[3].observed.horizon.start"},
+      {"label":"Last day","text":"2028-12-26","source":0,"place":"observations[3].observed.horizon.end"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "The foreign interest rate is cut",
+     "figures": [
+      {"role":"model","label":"Without a hedge","value":"14727500.0","unit":"yen","range":null,"source":0,"place":"observations[4].observed.realised.totalNetPnl","missing":null},
+      {"role":"model","label":"Without a hedge, as a fraction of the capital","value":"0.5891","unit":"share of the capital","range":null,"source":0,"place":"observations[4].observed.realised.totalNetReturn","missing":null},
+      {"role":"other","label":"With the exchange rate fixed in advance (independent calculation)","value":"-3591725/2","unit":"yen","range":null,"source":0,"place":"observations[4].reference.frozenForwardNetQuote","missing":null},
+      {"role":"detail","label":"The model's own figure for a fixed exchange rate, from the first day only","value":"-70000.0","unit":"yen","range":null,"source":0,"place":"observations[4].observed.hedged.netPnl","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"floating_base_cut","source":0,"place":"observations[4].id"},
+      {"label":"First day","text":"2028-01-01","source":0,"place":"observations[4].observed.horizon.start"},
+      {"label":"Last day","text":"2028-12-26","source":0,"place":"observations[4].observed.horizon.end"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices move more, but end where they started",
+     "figures": [
+      {"role":"model","label":"Without a hedge","value":"1100000.0","unit":"yen","range":null,"source":0,"place":"observations[5].observed.realised.totalNetPnl","missing":null},
+      {"role":"model","label":"Without a hedge, as a fraction of the capital","value":"0.044","unit":"share of the capital","range":null,"source":0,"place":"observations[5].observed.realised.totalNetReturn","missing":null},
+      {"role":"other","label":"With the exchange rate fixed in advance (independent calculation)","value":"-70000/1","unit":"yen","range":null,"source":0,"place":"observations[5].reference.frozenForwardNetQuote","missing":null},
+      {"role":"detail","label":"The model's own figure for a fixed exchange rate, from the first day only","value":"-70000.0","unit":"yen","range":null,"source":0,"place":"observations[5].observed.hedged.netPnl","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"volatility_spike","source":0,"place":"observations[5].id"},
+      {"label":"First day","text":"2028-01-01","source":0,"place":"observations[5].observed.horizon.start"},
+      {"label":"Last day","text":"2028-12-26","source":0,"place":"observations[5].observed.horizon.end"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Several shocks at once",
+     "figures": [
+      {"role":"model","label":"Without a hedge","value":"-18002500.0","unit":"yen","range":null,"source":0,"place":"observations[6].observed.realised.totalNetPnl","missing":null},
+      {"role":"model","label":"Without a hedge, as a fraction of the capital","value":"-0.7201","unit":"share of the capital","range":null,"source":0,"place":"observations[6].observed.realised.totalNetReturn","missing":null},
+      {"role":"other","label":"With the exchange rate fixed in advance (independent calculation)","value":"-3820000/1","unit":"yen","range":null,"source":0,"place":"observations[6].reference.frozenForwardNetQuote","missing":null},
+      {"role":"detail","label":"The model's own figure for a fixed exchange rate, from the first day only","value":"-70000.0","unit":"yen","range":null,"source":0,"place":"observations[6].observed.hedged.netPnl","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"combined_crisis","source":0,"place":"observations[6].id"},
+      {"label":"First day","text":"2028-01-01","source":0,"place":"observations[6].observed.horizon.start"},
+      {"label":"Last day","text":"2028-12-26","source":0,"place":"observations[6].observed.horizon.end"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Short period over a leap day",
+     "figures": [
+      {"role":"model","label":"Without a hedge","value":"227625.5707762557","unit":"yen","range":null,"source":0,"place":"observations[7].observed.realised.totalNetPnl","missing":null},
+      {"role":"model","label":"Without a hedge, as a fraction of the capital","value":"0.009105022831050228","unit":"share of the capital","range":null,"source":0,"place":"observations[7].observed.realised.totalNetReturn","missing":null},
+      {"role":"other","label":"With the exchange rate fixed in advance (independent calculation)","value":"-38324999999887/547500000","unit":"yen","range":null,"source":0,"place":"observations[7].reference.frozenForwardNetQuote","missing":null},
+      {"role":"detail","label":"The model's own figure for a fixed exchange rate, from the first day only","value":"-69999.99999979361","unit":"yen","range":null,"source":0,"place":"observations[7].observed.hedged.netPnl","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"leap_mixed_daycount","source":0,"place":"observations[7].id"},
+      {"label":"First day","text":"2028-02-01","source":0,"place":"observations[7].observed.horizon.start"},
+      {"label":"Last day","text":"2028-03-02","source":0,"place":"observations[7].observed.horizon.end"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "The interest on borrowed money is below zero",
+     "figures": [
+      {"role":"model","label":"Without a hedge","value":"2800000.0","unit":"yen","range":null,"source":0,"place":"observations[8].observed.realised.totalNetPnl","missing":null},
+      {"role":"model","label":"Without a hedge, as a fraction of the capital","value":"0.112","unit":"share of the capital","range":null,"source":0,"place":"observations[8].observed.realised.totalNetReturn","missing":null},
+      {"role":"other","label":"With the exchange rate fixed in advance (independent calculation)","value":"-70000/1","unit":"yen","range":null,"source":0,"place":"observations[8].reference.frozenForwardNetQuote","missing":null},
+      {"role":"detail","label":"The model's own figure for a fixed exchange rate, from the first day only","value":"-70000.0","unit":"yen","range":null,"source":0,"place":"observations[8].observed.hedged.netPnl","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"negative_funding_rate","source":0,"place":"observations[8].id"},
+      {"label":"First day","text":"2028-01-01","source":0,"place":"observations[8].observed.horizon.start"},
+      {"label":"Last day","text":"2028-12-26","source":0,"place":"observations[8].observed.horizon.end"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "No interest and no price change, only costs",
+     "figures": [
+      {"role":"model","label":"Without a hedge","value":"-100000.0","unit":"yen","range":null,"source":0,"place":"observations[9].observed.realised.totalNetPnl","missing":null},
+      {"role":"model","label":"Without a hedge, as a fraction of the capital","value":"-0.004","unit":"share of the capital","range":null,"source":0,"place":"observations[9].observed.realised.totalNetReturn","missing":null},
+      {"role":"other","label":"With the exchange rate fixed in advance (independent calculation)","value":"-70000/1","unit":"yen","range":null,"source":0,"place":"observations[9].reference.frozenForwardNetQuote","missing":null},
+      {"role":"detail","label":"The model's own figure for a fixed exchange rate, from the first day only","value":"-70000.0","unit":"yen","range":null,"source":0,"place":"observations[9].observed.hedged.netPnl","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"cost_only_drawdown","source":0,"place":"observations[9].id"},
+      {"label":"First day","text":"2028-01-01","source":0,"place":"observations[9].observed.horizon.start"},
+      {"label":"Last day","text":"2028-12-26","source":0,"place":"observations[9].observed.horizon.end"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Price as old as the rules allow",
+     "figures": [
+      {"role":"model","label":"Without a hedge","value":"1100000.0","unit":"yen","range":null,"source":0,"place":"observations[10].observed.realised.totalNetPnl","missing":null},
+      {"role":"model","label":"Without a hedge, as a fraction of the capital","value":"0.044","unit":"share of the capital","range":null,"source":0,"place":"observations[10].observed.realised.totalNetReturn","missing":null},
+      {"role":"other","label":"With the exchange rate fixed in advance (independent calculation)","value":"-70000/1","unit":"yen","range":null,"source":0,"place":"observations[10].reference.frozenForwardNetQuote","missing":null},
+      {"role":"detail","label":"The model's own figure for a fixed exchange rate, from the first day only","value":"-70000.0","unit":"yen","range":null,"source":0,"place":"observations[10].observed.hedged.netPnl","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"quote_age_boundary","source":0,"place":"observations[10].id"},
+      {"label":"First day","text":"2028-01-01","source":0,"place":"observations[10].observed.horizon.start"},
+      {"label":"Last day","text":"2028-12-26","source":0,"place":"observations[10].observed.horizon.end"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Price too old",
+     "figures": [
+      {"role":"model","label":"Without a hedge","value":null,"unit":"yen","range":null,"source":0,"place":"observations[11].observed.result","missing":"The model gave no result, because the input broke one of its limits."}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"stale_quote","source":0,"place":"observations[11].id"},
+      {"label":"First day","text":"2028-01-01","source":0,"place":"observations[11].observed.horizon.start"},
+      {"label":"Last day","text":"2028-12-26","source":0,"place":"observations[11].observed.horizon.end"},
+      {"label":"Reason, as recorded","text":"unavailable_stale_quote","source":0,"place":"observations[11].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Position larger than allowed",
+     "figures": [
+      {"role":"model","label":"Without a hedge","value":null,"unit":"yen","range":null,"source":0,"place":"observations[12].observed.result","missing":"The model gave no result, because the input broke one of its limits."}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"leverage_just_over_bound","source":0,"place":"observations[12].id"},
+      {"label":"First day","text":"2028-01-01","source":0,"place":"observations[12].observed.horizon.start"},
+      {"label":"Last day","text":"2028-12-26","source":0,"place":"observations[12].observed.horizon.end"},
+      {"label":"Reason, as recorded","text":"infeasible_leverage","source":0,"place":"observations[12].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices end early",
+     "figures": [
+      {"role":"model","label":"Without a hedge","value":"800000.0","unit":"yen","range":null,"source":0,"place":"observations[13].observed.realised.totalNetPnl","missing":null},
+      {"role":"model","label":"Without a hedge, as a fraction of the capital","value":"0.032","unit":"share of the capital","range":null,"source":0,"place":"observations[13].observed.realised.totalNetReturn","missing":null},
+      {"role":"other","label":"With the exchange rate fixed in advance (independent calculation)","value":null,"unit":"yen","range":null,"source":0,"place":"observations[13].reference.frozenForwardNetQuote","missing":"The prices end before the contract does, so this result cannot be worked out."},
+      {"role":"detail","label":"The model's own figure for a fixed exchange rate, from the first day only","value":"-70000.0","unit":"yen","range":null,"source":0,"place":"observations[13].observed.hedged.netPnl","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"truncated_marks","source":0,"place":"observations[13].id"},
+      {"label":"First day","text":"2028-01-01","source":0,"place":"observations[13].observed.horizon.start"},
+      {"label":"Last day","text":"2028-12-26","source":0,"place":"observations[13].observed.horizon.end"},
+      {"label":"Reason, as recorded","text":"unavailable_truncated_maturity","source":0,"place":"observations[13].reference.frozenForwardStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Keeping the money idle, which gives zero, and fixing the exchange rate in advance.",
+    "facts": [
+     {"label":"Idle money in the test plan","text":"idle_collateral_no_interest_zero_net_pnl","source":1,"place":"baselines[0]"},
+     {"label":"Fixed rate in the test plan","text":"fixed_entry_forward_on_expected_maturity_base_holdings","source":1,"place":"baselines[1]"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": "The scenarios with a valid input. The others were refused, for the recorded reasons below.",
+    "facts": [
+     {"label":"All scenarios","text":"16","source":1,"place":"population.cases"},
+     {"label":"Reason for the first refusal","text":"NONPOSITIVE_VALUE","source":0,"place":"observations[14].observed.errorCode"},
+     {"label":"Reason for the second refusal","text":"INVALID_AMOUNT","source":0,"place":"observations[15].observed.errorCode"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":1,"place":"registeredAt"}]},
+   "notes": ["The model works out its own figure for a fixed exchange rate from the first day. It leaves out later changes of the interest rates. The independent calculation of the test includes them."],
+   "limits": [
+    {"text":"No probability-weighted expected return.","source":1,"place":"population.policy"},
+    {"text":"Existing hedged output is an entry-rate/entry-forward illustration, not the realized floating-funding comparator.","source":1,"place":"comparator.staticProducerHedge"}
+   ],
+   "notMeasured": [{"text":"historical predictive performance","source":1,"place":"unmeasured[0]"},{"text":"dynamic margin, liquidity, counterparty and execution behavior","source":1,"place":"unmeasured[4]"}],
+   "costs": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Cost of opening, in hundredths of a percent","text":"5","source":0,"place":"observations[0].input.position.entryCostBps"},
+     {"label":"Cost of closing, in hundredths of a percent","text":"5","source":0,"place":"observations[0].input.position.exitCostBps"},
+     {"label":"Cost of fixing the rate, in hundredths of a percent","text":"2","source":0,"place":"observations[0].input.position.hedgeCostBps"}
+    ]
+   },
+   "period": {
+    "state": "recorded",
+    "text": "The dates are made up.",
+    "facts": [
+     {"label":"First day of most scenarios","text":"2028-01-01","source":0,"place":"observations[0].observed.horizon.start"},
+     {"label":"Last day of most scenarios","text":"2028-12-26","source":0,"place":"observations[0].observed.horizon.end"}
+    ]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

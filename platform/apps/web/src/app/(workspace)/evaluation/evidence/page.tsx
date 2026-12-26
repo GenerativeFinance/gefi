@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { SpinOffReference } from "@/components/m8/spin-off-reference";
 import { RecordedMetric } from "@/components/m8/recorded-metric";
+import { CashGapCounts } from "@/components/m8/cash-gap-counts";
 import { OptionsResearchEvidence } from "@/components/m8/options-research-evidence";
 import { EvaluationSelectedRun } from "@/components/m8/evaluation-selected-run";
 import { MortgageOutcomeEvidence } from "@/components/m8/mortgage-outcome-evidence";
@@ -253,6 +254,7 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
                   ))}</tbody>
                 </table>
               </div>
+              {item.cashGapCounts && <CashGapCounts experimentId={item.experimentId} status={item.status} counts={item.cashGapCounts} testId={`${key}-cash-gap-counts`} />}
               {item.unavailable.length > 0 && (
                 <ul className="xs mu" aria-label={`${item.experimentId} unavailable metrics`}>
                   {item.unavailable.map((u) => <li key={u.metric}><b>Not measured: {u.metric}.</b> {u.reason}</li>)}

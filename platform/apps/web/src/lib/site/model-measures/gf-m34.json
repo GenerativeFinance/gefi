@@ -1,0 +1,22 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M34",
+ "slug": "cap-table-manager",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/cap-table-observed.json","sha256":"f0aa50314291eb49090a8f9c3364e4dfe35d0fc5c75e42ee661c9c23e6b6041e"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/cap-table-ledger-2026-12-04-observed.json","sha256":"7d6265d6c8a0e8d84dd3bfa6a061106bb3bf6f782fb05f11dfa0ebcadea0597a"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/cap-table-retirement-2026-12-04-observed.json","sha256":"be1aa2d29d36a327a59eca21021893ef997726bb6f85ace1bc0732bee041ed51"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/cap-table-s04-2026-12-04-observed.json","sha256":"9aec0d796b34718375ce9f1c2e792bb3c332774be1204f2740daa8e349731c43"}
+ ],
+ "measures": [],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"cap-table","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"cap-table-ledger-2026-12-04","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null},
+  {"id":"cap-table-retirement-2026-12-04","name":null,"text":"passed","source":2,"place":"status","note":null,"stated":null},
+  {"id":"cap-table-s04-2026-12-04","name":null,"text":"passed","source":3,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

@@ -1,0 +1,162 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M58",
+ "slug": "pairs-trading-engine",
+ "name": "Pairs Trading Engine",
+ "version": {
+  "state": "described",
+  "version": "pairs-trading-1.0.0",
+  "file": "pairs-trading-1.0.0.json",
+  "source": 0,
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built. This one is the calculation that looks for the trades. The other one takes the finished trades of this version and adds dated financing. The recorded study measured both.",
+  "others": ["pairs-financing-ledger-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/pairs_trading.py","entry":"gefi_quant.pairs_trading.pairs_trading"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"heldOut.netPnl","label":"Result after costs","kind":"money","unit":{"text":"grossPnl, netPnl, costs, perBarNetPnl and maxDrawdown are price units for one unit of y and the locked hedge of x","place":"units.pnl"}},
+   {"path":"heldOut.trades","label":"Trades in the test period","kind":"rows","unit":null},
+   {"path":"formation.hedgeRatio","label":"Units of the second asset for one unit of the first","kind":"ratio","unit":{"text":"hedgeRatio is units of x per one unit of y, from OLS y = a + b x; the spread is y - a - b x in price units of y.","place":"units.hedgeRatio"}},
+   {"path":"heldOut.maxDrawdown","label":"Largest fall from a high point","kind":"money","unit":{"text":"grossPnl, netPnl, costs, perBarNetPnl and maxDrawdown are price units for one unit of y and the locked hedge of x","place":"units.pnl"}}
+  ],
+  "all": {"falseDiscovery":"object","formation":"object","heldOut":"object","relationshipStability":"object","timing":"object"},
+  "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","limitations","missingValuePolicy","permittedUse","units"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"y","label":"Prices of the first asset","kind":"rows","unit":null},
+   {"path":"x","label":"Prices of the second asset","kind":"rows","unit":null},
+   {"path":"lookbackBars","label":"Bars used for each fit","kind":"duration","unit":{"text":"At decision bar t the hedge is fitted on bars [t-lookbackBars, t-1]","place":"horizon.decisions"}},
+   {"path":"thresholds.entryZ","label":"Distance at which a trade starts","kind":"score","unit":{"text":"The z-score is dimensionless: the current spread residual divided by the rolling residual sample standard deviation","place":"units.zScore"}},
+   {"path":"thresholds.exitZ","label":"Distance at which a trade ends","kind":"score","unit":{"text":"The z-score is dimensionless: the current spread residual divided by the rolling residual sample standard deviation","place":"units.zScore"}},
+   {"path":"costPerUnitGross","label":"Cost of trading","kind":"ratio","unit":{"text":"costPerUnitGross is a fraction of gross notional |y| + |hedgeRatio * x| at each fill, charged at entry and at exit.","place":"units.costs"}}
+  ],
+  "all": {"adfCriticalValue":"string","controlPairs":"array","costPerUnitGross":"string","evaluation":"object","fillDelayBars":"integer","formation":"object","lookbackBars":"integer","thresholds":"object","x":"array","y":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"costPerUnitGross is a fraction of gross notional |y| + |hedgeRatio * x| at each fill, charged at entry and at exit.","source":0,"place":"units.costs"},
+   {"text":"hedgeRatio is units of x per one unit of y, from OLS y = a + b x; the spread is y - a - b x in price units of y.","source":0,"place":"units.hedgeRatio"},
+   {"text":"grossPnl, netPnl, costs, perBarNetPnl and maxDrawdown are price units for one unit of y and the locked hedge of x (price_units_per_one_unit_of_y), not currency P&L on a capital base.","source":0,"place":"units.pnl"},
+   {"text":"y and x are caller-supplied close price levels per asset unit, positive, in one unstated common currency; no FX, split or dividend adjustment is inferred.","source":0,"place":"units.prices"},
+   {"text":"netReturnOnEntryGross is netPnl divided by entryGrossNotional, a dimensionless fraction. timeInPosition is a fraction of held-out bars.","source":0,"place":"units.returns"},
+   {"text":"adfStatistic is the no-constant lag-0 Dickey-Fuller t-statistic of formation-window OLS residuals; the critical value is caller-declared.","source":0,"place":"units.statistics"},
+   {"text":"The z-score is dimensionless: the current spread residual divided by the rolling residual sample standard deviation (divisor lookbackBars - 2). entryZ, exitZ and stopZ are in the same units.","source":0,"place":"units.zScore"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give prices of two assets that move together, the number of bars for each fit, the distances at which a trade starts, ends or stops, and the trading cost.",
+  "does": "At each bar the calculation fits a straight line between the two prices from earlier bars. If the gap to that line is far larger than usual, it trades against the gap, one step later. It closes the trade when the gap is small again.",
+  "get": "You get every trade with its start, end and result, the result after costs, the largest fall, and a test of whether the two prices really move together.",
+  "rules": [
+   {"text":"hedgeRatio is units of x per one unit of y, from OLS y = a + b x; the spread is y - a - b x in price units of y.","source":0,"place":"units.hedgeRatio"},
+   {"text":"The z-score is dimensionless: the current spread residual divided by the rolling residual sample standard deviation","source":0,"place":"units.zScore"},
+   {"text":"Entries and exits fill at the close fillDelayBars (1..20) after the decision, with the decision-time hedge ratio locked for the trade.","source":0,"place":"horizon.fills"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"y","rows":120},
+   {"field":1,"place":"x","rows":120},
+   {"field":2,"place":"lookbackBars","value":"20"},
+   {"field":3,"place":"thresholds.entryZ","value":"2"},
+   {"field":4,"place":"thresholds.exitZ","value":"0.5"},
+   {"field":5,"place":"costPerUnitGross","value":"0.0001"},
+   {"label":"Bars between decision and trade","kind":"duration","unit":{"text":"Bars","place":"inputSchema.required[6]"},"place":"fillDelayBars","value":"1"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"heldOut.netPnl","value":"3.0053681954887455"},
+   {"field":1,"place":"heldOut.trades","rows":1},
+   {"field":2,"place":"formation.hedgeRatio","value":"2.0003334259516534"},
+   {"field":3,"place":"heldOut.maxDrawdown","value":"0.1984962406015489"},
+   {"label":"Result of the first trade before costs","kind":"money","place":"heldOut.trades[0].grossPnl","value":"3.1165413533834823"},
+   {"label":"Costs","kind":"money","place":"heldOut.costs","value":"0.11117315789473686"},
+   {"label":"Direction of the first trade","kind":"status","place":"heldOut.trades[0].direction","value":"short_spread"}
+  ],
+  "version": {"state":"recorded","text":"pairs-trading-1.0.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed public synthetic interface example from the committed spike_short_spread_delayed_fill reference input; not an independent oracle, market result, authorized run or registered attempt.","source":1,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"10..20000 closes per leg addressed by index; no calendar, session clock or bar duration is read.","source":0,"place":"horizon.bars"},
+   {"text":"At decision bar t the hedge is fitted on bars [t-lookbackBars, t-1]; only the close at t enters the z-score. Decisions run on [evaluation.start, evaluation.end - fillDelayBars) and none is taken while a fill is pending.","source":0,"place":"horizon.decisions"},
+   {"text":"Entries and exits fill at the close fillDelayBars (1..20) after the decision, with the decision-time hedge ratio locked for the trade. An open position is force-closed at evaluation.end - 1.","source":0,"place":"horizon.fills"},
+   {"text":"The Engle-Granger diagnostic uses bars [formation.start, formation.end) only; evaluation.start must be at or after formation.end and at least lookbackBars.","source":0,"place":"horizon.formation"},
+   {"text":"After a stop no new entry is taken until |z| falls back below entryZ.","source":0,"place":"horizon.stops"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Decimal inputs are parsed exactly and then converted to binary64; every computation and output number is binary64 with no rounding or money posting.","source":0,"place":"rounding.arithmetic"},
+   {"text":"The observed example replays with rel 1e-12 / abs 1e-13 on numbers; discrete bars, directions, reasons and identities are exact.","source":0,"place":"rounding.portability"},
+   {"text":"The producer asserts that the sum of trade net P&L equals the sum of per-bar net P&L within 1e-9 times max(1, |sum|).","source":0,"place":"rounding.reconciliation"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"A degenerate formation fit gives null intercept, hedgeRatio and adfStatistic with rejectsUnitRoot false; stability fields are null without decisions; controlRejectionRate is null without control pairs.","source":0,"place":"missingValues.diagnostics"},
+   {"text":"A rolling fit with too little history, no x variation or residual standard deviation <= 1e-12 skips that decision (degenerate_rolling_fit_skips_decision).","source":0,"place":"missingValues.fits"},
+   {"text":"Every close is required. Null, non-string, zero or negative closes are refused (INVALID_DECIMAL, NONPOSITIVE_PRICE); nothing is interpolated and no delisting is modelled.","source":0,"place":"missingValues.prices"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-authorized offline synthetic numerical research replay only. No order, routing, trading recommendation, borrow locate, financing or market-data rights; outputs are labelled research_replay_only_not_execution.","source":0,"place":"permittedUse[0]"},
+   {"text":"research_replay_only_not_execution","source":1,"place":"output.permittedUse"}
+  ]
+ },
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Placing, routing or recommending any order, or sizing a live position, from these outputs: they are labelled research_replay_only_not_execution.","source":0,"place":"prohibitedUses[0]"},
+   {"text":"Treating the DF statistic as a cointegration conclusion without a declared critical value and multiple-testing control across pairs.","source":0,"place":"prohibitedUses[1]"},
+   {"text":"Claiming empirical or out-of-sample performance: the GF-M58 frozen-pairs synthetic attempt is inconclusive and the full GF-M58 experiment is not_run.","source":0,"place":"prohibitedUses[2]"},
+   {"text":"Use on real, licensed or customer market, borrow or funding data, or in a production workflow: no API producer, registry activation or data rights exist.","source":0,"place":"prohibitedUses[3]"}
+  ]
+ },
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"The DF statistic is a diagnostic against a caller-declared critical value; no critical value is supplied and no multiple-testing correction across pairs is applied.","source":0,"place":"limitations[0]"},
+   {"text":"Close-price fills with a declared delay; no queue, partial fill, borrow, recall, funding or market-impact model. Financing and recall are the separate pairs-financing-ledger-1.0.0 declaration.","source":0,"place":"limitations[1]"},
+   {"text":"Binary64 arithmetic: results are not exact rationals and are not posted to a cash ledger.","source":0,"place":"limitations[2]"},
+   {"text":"Every output carries assurance unsupported_complete_workload; requestedAssurance proof_required is blocked with UNSUPPORTED_CAPABILITY.","source":0,"place":"limitations[3]"},
+   {"text":"The GF-M58 frozen-pairs synthetic attempt 1 is inconclusive under the strict > 0 interval rule; the full GF-M58 experiment stays not_run. This declaration claims no empirical performance.","source":0,"place":"limitations[4]"},
+   {"text":"No permitted pair, borrow or funding data, out-of-sample protocol, registry version, activation, API producer or UI availability is created.","source":0,"place":"limitations[5]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"DF statistic is diagnostic against a caller-declared critical value; no multiple-testing correction across pairs","source":1,"place":"output.limitations[0]"},
+  {"text":"Close-price fills with declared delay; no queue, borrow or market-impact model","source":1,"place":"output.limitations[1]"},
+  {"text":"Full GF-M58 experiment not_run; complete-workload proof unsupported","source":1,"place":"output.limitations[2]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Closed schemas define shapes. The unchanged producer enforces positive prices, equal leg lengths, range order, evaluation after formation, lookback history, threshold order exitZ < entryZ < stopZ, entryZ in (0, 20], exitZ in [0, 20], stopZ in (0, 100], costPerUnitGross in [0, 0.1], adfCriticalValue in [-20, 0] and an evaluation longer than fillDelayBars + 1.","source":0,"place":"runtimeValidation[0]"},
+   {"text":"Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer. The producer accepts extra keys in formation and evaluation ranges; this declaration does not.","source":0,"place":"runtimeValidation[1]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/pairs-trading-1.0.0.json","sha256":"a9cb9355c550f407389738f8050c030db5b11fb1207400f5faffef7d9e6e518e"},
+  {"path":"platform/services/quant-engine/declarations/pairs-trading-1.0.0-example.json","sha256":"598263deb6854def75feaa824cd84b974d30c465beec0026a53b2d80691188bb"}
+ ]
+}

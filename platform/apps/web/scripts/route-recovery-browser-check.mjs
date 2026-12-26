@@ -29,6 +29,10 @@ try {
     const page = await context.newPage();
     const pageErrors = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
+    const open = new Set();
+    page.on("request", (request) => open.add(request));
+    for (const end of ["requestfinished", "requestfailed"]) page.on(end, (request) => open.delete(request));
+    const quiet = async () => { for (let calm = 0; calm < 6; calm = open.size ? 0 : calm + 1) await page.waitForTimeout(50); };
     const shot = async (name) => { if (evidence) await page.screenshot({ path: `${evidence}/${name}-${width}.png`, fullPage: true }); };
     const row = { width };
 
@@ -84,6 +88,9 @@ try {
     row.repeated = "2 failed retries announced, focus returned";
 
     // 4. Offline: named separately; retry stays on the page; reconnecting restores the failure state.
+    // The links finish loading ahead first. A click on one whose request was cut is a full page load, and that starts with
+    // the loading status of the page it opens: step 5 would then sometimes meet it.
+    await quiet();
     await context.setOffline(true);
     await page.locator('[data-recovery="offline"]').waitFor();
     assert.equal(await page.locator("#recovery-heading").textContent(), "You are offline");
@@ -102,7 +109,9 @@ try {
     await home.focus();
     await page.keyboard.press("Enter");
     await page.waitForURL(`${base}/home`);
-    assert.equal(await page.locator("[data-recovery]").count(), 0);
+    // Home shows at once: neither the failure nor a loading status stands there first. The message names the one it saw.
+    assert.deepEqual(await page.locator("[data-recovery]").evaluateAll((list) => list.map((node) => node.dataset.recovery)), []);
+    assert.equal(await page.getByRole("heading", { level: 1 }).textContent(), "Home");
 
     // 6. The #999 not-found page stays distinct from the error boundary.
     const missing = await page.goto(`${base}/models/no-such-model-${stamp}`);

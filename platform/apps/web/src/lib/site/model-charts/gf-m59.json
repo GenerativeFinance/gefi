@@ -1,0 +1,454 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M59",
+  "slug": "convertible-arbitrage-modeler",
+  "views": [
+    {
+      "id": "bond-and-hedge",
+      "title": "Gain or loss of a convertible bond and of the shares sold against it",
+      "shows": "For three sudden changes, what a bond that can be turned into shares gains or loses, what the shares sold as protection gain or lose, and the result after all costs.",
+      "doesNotShow": "It does not show how often such changes happen, because they are assumptions.",
+      "form": "bars",
+      "unit": "money for one bond, currency not recorded",
+      "units": [
+        {
+          "label": "money for one bond, currency not recorded",
+          "stated": [
+            {
+              "text": "currency_per_bond",
+              "source": "reference",
+              "place": "cases[1].observed.units.prices"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Sudden change",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/convertible-arb-2026-12-04-observed.json",
+          "sha256": "597a6174a640956fee522031904844deaed486f614a4920afe89eb0fe11897ba"
+        },
+        {
+          "id": "stress",
+          "path": "platform/evaluation/results/gfm59-convertible-paper-stress/attempt-1.json",
+          "sha256": "7ec56051a7d7d72397ea286cc3d2f7cf8074648466eb3c046fab0612d6872638"
+        }
+      ],
+      "lists": [
+        {
+          "source": "stress",
+          "place": "smoothAndShocks.shocks",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "bond",
+          "label": "Bond, because of the share price",
+          "role": "result",
+          "unit": "money for one bond, currency not recorded",
+          "list": 0,
+          "field": "conversionExposureBeforeHedge",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "debtor",
+          "label": "Bond, because of the debtor",
+          "role": "result",
+          "unit": "money for one bond, currency not recorded",
+          "list": 0,
+          "field": "observed.decomposition.credit",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "shares",
+          "label": "Shares sold as protection",
+          "role": "result",
+          "unit": "money for one bond, currency not recorded",
+          "list": 0,
+          "field": "observed.stockHedgePnl",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "together",
+          "label": "Everything together, after all costs",
+          "role": "result",
+          "unit": "money for one bond, currency not recorded",
+          "list": 0,
+          "field": "netPaperPnl",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Sudden changes on paper",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "stress",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_hand_constructed",
+          "source": "stress",
+          "place": "dataClass"
+        }
+      },
+      "rows": [
+        {"order":"equity-jump","name":"Share price jumps up","at":["equity-jump"],"values":["27.60907884405539","0.0","-21.803876424622086","5.664660701931313"],"cells":[]},
+        {"order":"credit-shock","name":"Company becomes a riskier debtor","at":["credit-shock"],"values":["0.0","-1.3634274775714061","-0.0","-1.503969195073383"],"cells":[]},
+        {"order":"financed-joint-stress","name":"Share price falls, debtor riskier, with borrowing costs","at":["financed-joint-stress"],"values":["-10.184285647707947","-1.5761554181838306","15.574197446158633","1.3168858423445544"],"cells":[]}
+      ]
+    },
+    {
+      "id": "value-by-case",
+      "title": "Value of a convertible bond and its two parts, by tested case",
+      "shows": "For each made-up bond, the part of its value that is plain debt and the part that comes from the right to turn it into shares.",
+      "doesNotShow": "It does not show the price at which the bond trades.",
+      "form": "bars",
+      "unit": "money for one bond, currency not recorded",
+      "units": [
+        {
+          "label": "money for one bond, currency not recorded",
+          "stated": [
+            {
+              "text": "currency_per_bond",
+              "source": "reference",
+              "place": "cases[1].observed.units.prices"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/convertible-arb-2026-12-04-observed.json",
+          "sha256": "597a6174a640956fee522031904844deaed486f614a4920afe89eb0fe11897ba"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "debt",
+          "label": "Plain debt",
+          "role": "result",
+          "unit": "money for one bond, currency not recorded",
+          "list": 0,
+          "field": "observed.debtComponent",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "right",
+          "label": "Right to turn it into shares",
+          "role": "result",
+          "unit": "money for one bond, currency not recorded",
+          "list": 0,
+          "field": "observed.equityComponent",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "value",
+          "label": "Value of the bond",
+          "role": "result",
+          "unit": "money for one bond, currency not recorded",
+          "list": 0,
+          "field": "observed.value",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input or request has no value, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"zero_conversion_straight_bond","name":"Bond that cannot be turned into shares","at":[0],"values":["99.45161008269653","0.0","99.45161008269653"],"cells":[]},
+        {"order":"zero_coupon_zero_spread_black_scholes_limit","name":"Bond without interest payments","at":[1],"values":["57.55955679383194","47.416122279402074","104.975679073234"],"cells":[]},
+        {"order":"scenario_at_maturity_rejected","name":"Input refused: date at the end of the bond","at":[2],"values":[null,null,null],"cells":[]},
+        {"order":"proof_required_blocked","name":"Request refused: a proof was asked for","at":[3],"values":[null,null,null],"cells":[]}
+      ]
+    },
+    {
+      "id": "parts-of-the-result",
+      "title": "Where the gain or loss of one protected bond comes from",
+      "shows": "For the bond without interest payments and four changes, the parts that add up to the result of the bond together with the shares sold against it.",
+      "doesNotShow": "It does not show the cost of borrowing money or shares.",
+      "form": "bars",
+      "unit": "money for one bond, currency not recorded",
+      "units": [
+        {
+          "label": "money for one bond, currency not recorded",
+          "stated": [
+            {
+              "text": "currency_per_bond",
+              "source": "reference",
+              "place": "cases[1].observed.units.prices"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Change",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/convertible-arb-2026-12-04-observed.json",
+          "sha256": "597a6174a640956fee522031904844deaed486f614a4920afe89eb0fe11897ba"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[1].observed.scenarios",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "share",
+          "label": "Large move of the share price",
+          "role": "result",
+          "unit": "money for one bond, currency not recorded",
+          "list": 0,
+          "field": "decomposition.equityHedgeError",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "credit",
+          "label": "Risk of the debtor",
+          "role": "result",
+          "unit": "money for one bond, currency not recorded",
+          "list": 0,
+          "field": "decomposition.credit",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "time",
+          "label": "Time that has passed",
+          "role": "result",
+          "unit": "money for one bond, currency not recorded",
+          "list": 0,
+          "field": "decomposition.timeAndCoupon",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "costs",
+          "label": "Costs of trading",
+          "role": "result",
+          "unit": "money for one bond, currency not recorded",
+          "list": 0,
+          "field": "decomposition.transactionCosts",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "total",
+          "label": "Result after costs",
+          "role": "result",
+          "unit": "money for one bond, currency not recorded",
+          "list": 0,
+          "field": "hedgedPnlAfterCosts",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"jump_down","name":"Share price jumps down","at":[0],"values":["1.0076605316479093","0.0","0.0","-0.128552113847164"],"cells":["0.8791084178007452"]},
+        {"order":"jump_up","name":"Share price jumps up","at":[1],"values":["0.8501691175936568","0.0","0.0","-0.128552113847164"],"cells":["0.7216170037464927"]},
+        {"order":"credit_widening","name":"Company becomes a riskier debtor","at":[2],"values":["0.0","-8.017587141889038","0.0","-0.128552113847164"],"cells":["-8.146139255736202"]},
+        {"order":"quarter_with_jump_and_widening","name":"Some months later: share price lower and debtor riskier","at":[3],"values":["2.6441971349516535","-6.579772045081171","-0.09602398022673242","-0.128552113847164"],"cells":["-4.1601510042034135"]}
+      ]
+    },
+    {
+      "id": "result-by-bond",
+      "title": "Gain or loss of both calculated bonds, by change",
+      "shows": "For four changes, the result of each bond after the costs of trading, together with any shares sold against it.",
+      "doesNotShow": "It does not show how often such changes happen, and it does not show the cost of borrowing money or shares.",
+      "form": "bars",
+      "unit": "money for one bond, currency not recorded",
+      "units": [
+        {
+          "label": "money for one bond, currency not recorded",
+          "stated": [
+            {
+              "text": "currency_per_bond",
+              "source": "reference",
+              "place": "cases[1].observed.units.prices"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Change",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/convertible-arb-2026-12-04-observed.json",
+          "sha256": "597a6174a640956fee522031904844deaed486f614a4920afe89eb0fe11897ba"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[1].observed.scenarios",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[0].observed.scenarios",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "no-interest",
+          "label": "Bond without interest payments",
+          "role": "result",
+          "unit": "money for one bond, currency not recorded",
+          "list": 0,
+          "field": "hedgedPnlAfterCosts",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "straight",
+          "label": "Bond that cannot be turned into shares",
+          "role": "result",
+          "unit": "money for one bond, currency not recorded",
+          "list": 1,
+          "field": "hedgedPnlAfterCosts",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"jump_down","name":"Share price jumps down","at":[0,0],"values":["0.8791084178007452","-0.09945161008269654"],"cells":[]},
+        {"order":"jump_up","name":"Share price jumps up","at":[1,1],"values":["0.7216170037464927","-0.09945161008269654"],"cells":[]},
+        {"order":"credit_widening","name":"Company becomes a riskier debtor","at":[2,2],"values":["-8.146139255736202","-12.727271691571445"],"cells":[]},
+        {"order":"quarter_with_jump_and_widening","name":"Some months later: share price lower and debtor riskier","at":[3,3],"values":["-4.1601510042034135","-7.114646919203964"],"cells":[]}
+      ]
+    }
+  ]
+}

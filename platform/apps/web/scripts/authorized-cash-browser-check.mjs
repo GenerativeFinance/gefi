@@ -41,8 +41,13 @@ try {
     const page = await context.newPage();
     page.on("pageerror", (error) => errors.push(String(error)));
     let actor = "owner";
-    await page.route(base + "/api/control/**", (route) =>
-      route.continue({ headers: { ...route.request().headers(), authorization: tokens[actor][0] } }));
+    // The first read of the current inputs is held, so that its failure arrives while the owner is typing.
+    let releaseInputs;
+    const inputsHeld = new Promise((resolve) => { releaseInputs = resolve; });
+    await page.route(base + "/api/control/**", async (route) => {
+      if (new URL(route.request().url()).pathname.startsWith("/api/control/v1/artifacts/")) await inputsHeld;
+      return route.continue({ headers: { ...route.request().headers(), authorization: tokens[actor][0] } });
+    });
     const downloads = [];
     page.on("download", (download) => downloads.push(download));
     const actions = [];
@@ -51,6 +56,7 @@ try {
     await page.goto(base + "/reviews");
     await page.getByRole("link", { name: "Review and export an authorized cash result" }).click();
     await page.waitForURL(/\/reviews\/cash$/);
+    await page.getByText(/attests the exact recorded result bytes only\..*does not approve a report, memo or funding application\./s).waitFor();
     await region().getByLabel("Authorized project").selectOption(ids.project);
     await region().getByLabel("Returned model version").selectOption(ids.versionId);
     await region().getByRole("status").filter({ hasText: "Exact cash available" }).waitFor();
@@ -65,7 +71,13 @@ try {
 
     await region().getByLabel(/Reviewer member IDs/).fill(`${ids.reviewerOne}, ${ids.reviewerTwo}`);
     await region().getByLabel("Reason for review").fill("Board pack check");
-    await region().getByLabel("Reason for review").press("Enter");
+    await region().getByLabel("Reason for review").focus();
+    releaseInputs();
+    const unread = region().getByTestId("inputs-unread");
+    await unread.waitFor();
+    assert.match(await unread.innerText(), /^The current input snapshot is not in a form this page can read\./, "no raw validation error is shown");
+    assert.equal(await region().getByLabel("Reason for review").evaluate((el) => el === document.activeElement), true, "a late read failure leaves focus in the field");
+    await page.keyboard.press("Enter");
     await region().getByTestId("review-status").filter({ hasText: "Pending" }).waitFor();
     actions.push("owner: requested review from two independent reviewers");
 
@@ -87,7 +99,37 @@ try {
       await region().getByRole("button", { name: "Record decision" }).click();
       await page.getByRole("status").filter({ hasText: "Decision recorded" }).waitFor();
       actions.push(`${who}: approved (fixture identity)`);
-      if (index === 0) await region().getByTestId("review-status").filter({ hasText: "Pending" }).waitFor();
+      if (index === 0) {
+        await region().getByTestId("review-status").filter({ hasText: "Pending" }).waitFor();
+        // #1551: the first approver loses project access while the second has not decided. The owner stops counting the approval.
+        const listed = region().getByRole("list", { name: "Reviews of this run" }).getByRole("button");
+        await api.revokeGrant(ids.reviewerOne);
+        actor = "owner";
+        await listed.click();
+        await region().getByTestId("review-status").filter({ hasText: "Pending · an approval is recorded and not counted now, and 1 assigned reviewer has not decided" }).waitFor();
+        const short = (await region().getByTestId("review-not-counted").innerText()).replace(/\s+/g, " ");
+        assert.ok(short.includes(`The service does not count this reviewer now: ${ids.reviewerOne}. It does not say why.`), short);
+        assert.match(short, /Approval cannot complete while a recorded decision is not counted.*so that the decision counts again, or request a new review\./);
+        assert.match(await region().getByRole("list", { name: "Assigned reviewers" }).innerText(), /approve \(not counted: authority no longer current\) · \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC · Matches inputs \(reviewerOne\)/);
+        // The undecided reviewer keeps the form, which says a condition is not enforced; leaving it with text asks first.
+        const fieldset = region().getByRole("group", { name: /^Record your decision/ });
+        assert.equal(await fieldset.getAttribute("aria-describedby"), "cash-decision-limits");
+        assert.match(await region().locator("#cash-decision-limits").innerText(), /Approve is unconditional\. This service has no conditional approval.*do not approve yet\./s);
+        await region().getByLabel("Decision reason").fill("Half a reason");
+        await region().getByRole("button", { name: "Request a new review" }).click();
+        const discard = page.getByRole("dialog", { name: "Discard the text you have not sent?" });
+        await discard.waitFor();
+        await page.keyboard.press("Escape");
+        assert.equal(await region().getByLabel("Decision reason").inputValue(), "Half a reason");
+        await region().getByLabel("Decision reason").fill("");
+        // The state reverses when access is restored: the recorded approval counts again.
+        await api.restoreGrant(ids.reviewerOne);
+        await listed.click();
+        await region().getByTestId("review-status").filter({ hasText: "Pending · awaiting assigned reviewers" }).waitFor();
+        assert.equal(await region().getByTestId("review-not-counted").count(), 0);
+        assert.equal(await region().getByRole("button", { name: "Request a new review" }).count(), 0);
+        actions.push("reviewerOne: grant revoked after approving → approval named as not counted, decision form kept, new review offered; grant restored → counted again");
+      }
     }
     await region().getByTestId("review-status").filter({ hasText: "Approved" }).waitFor();
 
@@ -197,7 +239,7 @@ try {
     const answer = (id) => privacy.getByTestId(`privacy-${id}`);
     await answer("applies").filter({ hasText: `Recorded by the owner` }).filter({ hasText: `Project ${ids.project} · run ${downside.runId}` }).waitFor();
     await answer("applies").getByText(`Output SHA-256 ${downside.receipt.artifact.sha256}`).waitFor();
-    await answer("recipients").filter({ hasText: "Unknown · the owner API does not list who may download the approved bytes." }).waitFor();
+    await answer("recipients").filter({ hasText: "Unknown · the service does not list who may download the approved bytes." }).waitFor();
     await answer("contents").filter({ hasText: "Checked in this browser" }).getByText("scope: your organization (tenant) ID and the project ID").waitFor();
     await answer("contents").getByText(/^result: the calculated result: 4 monthly periods/).waitFor();
     // #101 (3cd28b79): the binding is shown by the policy-terms reader; its terms stay unknown until read with current access.
@@ -270,6 +312,52 @@ try {
     // Recalculation at version 2: the stale run links to it; the new run is pending approval.
     const recalculated = await execute("burn-v2", burnRequest(2, { ...burnInput, monthlyPaymentsMinor: "300000" }));
     region = await open(page, ids.burnV2, historical.runId);
+    // #1559: the original beside its recalculated run. The original stays open, with its own review and export.
+    const artifactOf = async (runId) => (await (await call("owner", `/v1/financial/cash-runs/${runId}/artifact`)).json()).result.periods;
+    const [periodsBefore, periodsAfter] = [await artifactOf(historical.runId), await artifactOf(recalculated.runId)];
+    const compareButton = region.getByTestId("compare-recalculated");
+    const comparison = region.getByTestId("run-comparison");
+    const originalHeading = region.getByRole("heading", { name: `2 · Result of run ${historical.runId}` });
+    await compareButton.focus();
+    await page.keyboard.press("Enter");
+    await comparison.getByRole("heading", { name: "This result beside its recalculated run" }).waitFor();
+    await page.waitForFunction(() => document.activeElement?.id === "comparison-heading");
+    const byPeriod = comparison.getByRole("region", { name: "Closing cash by period, original and recalculated" });
+    const comparedRows = await byPeriod.locator("tbody tr").evaluateAll((rows) => rows.map((row) => [...row.children].map((cell) => cell.textContent.trim())));
+    assert.deepEqual(comparedRows, periodsBefore.map((period, index) => [period.startDate, format(period.closingMinor), format(periodsAfter[index].closingMinor),
+      format((BigInt(periodsAfter[index].closingMinor) - BigInt(period.closingMinor)).toString())]));
+    // Worked by hand: monthly payments go from 2,500.00 to 3,000.00, so the first month closes 500.00 lower.
+    assert.equal(comparedRows[0][3], "-500.00 USD");
+    await comparison.getByTestId("comparison-changes").getByText(/monthly_payments.*250000 currency · source: Board plan v1 → 300000 currency · source: Board plan v2/).waitFor();
+    await comparison.getByText("This is a change in inputs between two calculations.").waitFor();
+    await comparison.getByText(/The review and any approved export on this page still belong to the original run/).waitFor();
+    await originalHeading.waitFor();
+    await region.getByTestId("review-status").filter({ hasText: "Approved" }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
+    await page.setViewportSize({ width: 320, height: 800 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, "the comparison fits at 320 px");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.screenshot({ path: `${output}/run-comparison-1440.png`, fullPage: true });
+    // The second read fails: the original stays and no figure of the other run is shown.
+    const secondRead = `${base}/api/control/v1/financial/cash-runs/${recalculated.runId}/artifact`;
+    await page.route(secondRead, (route) => route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "fixture_read_failed" }) }));
+    await compareButton.click();
+    await comparison.getByTestId("comparison-unavailable").filter({ hasText: "could not be read (fixture_read_failed). The result above is unchanged." }).waitFor();
+    assert.equal(await byPeriod.count(), 0);
+    await originalHeading.waitFor();
+    await page.unroute(secondRead);
+    await compareButton.click();
+    await byPeriod.waitFor();
+    // Access revoked before the second read: both results go.
+    await api.revokeGrant(ids.owner);
+    await compareButton.click();
+    await page.getByRole("alert", { name: "Recovery" }).waitFor();
+    assert.equal(await comparison.count(), 0);
+    assert.equal(await originalHeading.count(), 0);
+    assert.equal(await region.getByTestId("revision-status").count(), 0);
+    await api.restoreGrant(ids.owner);
+    journey.push(`compared ${historical.runId} with ${recalculated.runId}: ${comparedRows.length} periods, first difference ${comparedRows[0][3]}; original, its review and export stay; failed second read keeps the original; revoked access removes both`);
+    region = await open(page, ids.burnV2, historical.runId);
     await region.getByRole("button", { name: `Open recalculated run ${recalculated.runId}` }).click();
     await region.getByTestId("revision-status").filter({ hasText: "Current · calculated at model version 2" }).waitFor();
     const laterStatement = await region.getByTestId("shortfall-statement").textContent();
@@ -296,6 +384,235 @@ try {
     journey.push("390 px: stale run, changed assumptions and first crossing fit without horizontal overflow");
     await phone.close();
     actor = "owner";
+
+    // Unsent text, unchanged amounts, a lost review answer and several reviews, at desktop and phone widths.
+    for (const width of [1440, 390, 320]) {
+      const typing = await browser.newContext({ viewport: { width, height: 900 } });
+      const tab = await typing.newPage();
+      tab.on("pageerror", (error) => errors.push(String(error)));
+      const proposals = [];
+      const reviewPosts = [];
+      let dropAnswer = false;
+      await tab.route(base + "/api/control/**", async (route) => {
+        const request = route.request();
+        const headers = { ...request.headers(), authorization: tokens.owner[0] };
+        if (request.url().endsWith("/add_assumption")) proposals.push(request.postDataJSON());
+        if (request.method() === "POST" && request.url().endsWith("/reviews")) {
+          reviewPosts.push(request.headers()["idempotency-key"]);
+          if (dropAnswer) { dropAnswer = false; await route.fetch({ headers }); return route.abort(); }
+        }
+        return route.continue({ headers });
+      });
+      region = await open(tab, ids.burnV2, recalculated.runId);
+      const dialog = tab.getByRole("dialog", { name: "Discard the text you have not sent?" });
+      const version = region.getByLabel("Returned model version");
+      const older = region.getByRole("button", { name: new RegExp(`^Open run ${historical.runId}`) });
+
+      // The current amount is shown; an equal amount is named but may still be proposed; unreadable text stays.
+      await region.getByTestId("current-amount").filter({ hasText: "3,000.00 USD" }).filter({ hasText: "recorded in model version 2" }).waitFor();
+      const amount = region.getByLabel("New monthly amount (USD)");
+      const state = region.getByTestId("amount-state");
+      await amount.fill("3,000");
+      await state.filter({ hasText: "Not read." }).waitFor();
+      assert.equal(await amount.inputValue(), "3,000");
+      await amount.fill("3000.0");
+      await state.filter({ hasText: "Same as the current amount" }).waitFor();
+      await amount.fill("3100");
+      await state.filter({ hasText: "Different from the current amount" }).waitFor();
+      assert.equal(proposals.length, 0);
+
+      // A version change asks first. Escape keeps the selection, the text and the focus.
+      await version.focus();
+      await version.selectOption("");
+      await dialog.waitFor();
+      assert.ok(await dialog.getByRole("button", { name: "Keep my text" }).evaluate((element) => element === document.activeElement));
+      await tab.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      assert.equal(await version.inputValue(), ids.burnV2);
+      assert.ok(await version.evaluate((element) => element === document.activeElement), "focus returns to the control used");
+      assert.equal(await amount.inputValue(), "3100");
+      // Another run asks too; discarding opens it.
+      await older.focus();
+      await tab.keyboard.press("Enter");
+      await dialog.waitFor();
+      assert.equal(await tab.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
+      await tab.keyboard.press("Tab");
+      await tab.keyboard.press("Enter");
+      await region.getByRole("heading", { name: `2 · Result of run ${historical.runId}` }).waitFor();
+      // With no text there is no question.
+      await region.getByRole("button", { name: new RegExp(`^Open run ${recalculated.runId}`) }).click();
+      await region.getByRole("heading", { name: `2 · Result of run ${recalculated.runId}` }).waitFor();
+      assert.equal(await dialog.isVisible(), false);
+
+      // An equal amount is guidance only: a deliberate proposal posts once, and text that was sent does not ask again.
+      await amount.fill("3000.00");
+      await region.getByLabel("Assumption source").fill(`Source correction ${width}`);
+      await region.getByRole("button", { name: "Propose input change" }).click();
+      await region.getByTestId("input-change-id").waitFor();
+      assert.equal(proposals.length, 1);
+      assert.equal(proposals[0].value, 300000);
+      await version.selectOption(ids.burnV1);
+      assert.equal(await dialog.isVisible(), false);
+
+      // The first answer to a review request is lost: the retry uses the same key and records one review.
+      const fresh = await execute(`retry-${width}`, burnRequest(2, { ...burnInput, monthlyPaymentsMinor: "300000", thresholdMinor: String(400000 + width) }));
+      region = await open(tab, ids.burnV2, fresh.runId);
+      await region.getByLabel(/Reviewer member IDs/).fill(ids.reviewerOne);
+      await region.getByLabel("Reason for review").fill("Lost answer");
+      dropAnswer = true;
+      const send = region.getByRole("button", { name: `Request review of run ${fresh.runId}` });
+      await send.click();
+      const lost = tab.getByRole("alert", { name: "Recovery" });
+      await lost.getByText("The review request was not confirmed").waitFor();
+      await lost.getByRole("button", { name: "Return to the request" }).press("Enter");
+      assert.ok(await send.evaluate((element) => element === document.activeElement));
+      assert.equal(await region.getByLabel("Reason for review").inputValue(), "Lost answer");
+      await send.press("Enter");
+      await region.getByTestId("review-status").filter({ hasText: "Pending" }).waitFor();
+      assert.equal(reviewPosts.length, 2);
+      assert.equal(reviewPosts[0], reviewPosts[1]);
+      const list = async () => (await (await call("owner", `/v1/financial/cash-runs/${fresh.runId}/reviews`)).json()).reviews;
+      const [first, ...more] = await list();
+      assert.equal(more.length, 0, "the retry recorded no second review");
+
+      // Every review is listed; the newest opens, and an older one opens on request and from its link.
+      const second = await call("owner", `/v1/financial/cash-runs/${fresh.runId}/reviews`, { method: "POST", headers: { "Idempotency-Key": `second-${width}` },
+        body: JSON.stringify({ reviewerIds: [ids.reviewerTwo], reason: "Second reviewer" }) });
+      const secondId = (await second.json()).reviewId;
+      region = await open(tab, ids.burnV2, fresh.runId);
+      await region.getByTestId("review-status").filter({ hasText: secondId }).waitFor();
+      const reviewButtons = region.getByRole("list", { name: "Reviews of this run" }).getByRole("button");
+      assert.equal(await reviewButtons.count(), 2);
+      // Opening a review replaces only the review form, so an input change in progress is kept without a question.
+      await region.getByLabel("Assumption source").fill("Input change in progress");
+      await reviewButtons.filter({ hasText: first.reviewId }).press("Enter");
+      assert.equal(await dialog.isVisible(), false);
+      const shownReview = region.getByTestId("review-status").filter({ hasText: first.reviewId });
+      await shownReview.waitFor();
+      assert.ok(await shownReview.evaluate((element) => element === document.activeElement), "focus moves to the opened review");
+      assert.equal(await region.getByLabel("Assumption source").inputValue(), "Input change in progress");
+      // A half-typed decision reason does ask before another review replaces its form.
+      await region.getByLabel("Decision reason", { exact: true }).fill("Half a reason");
+      await reviewButtons.filter({ hasText: secondId }).press("Enter");
+      await dialog.waitFor();
+      await tab.keyboard.press("Escape");
+      assert.equal(await region.getByLabel("Decision reason", { exact: true }).inputValue(), "Half a reason");
+      assert.equal(new URL(tab.url()).searchParams.get("review"), first.reviewId);
+      await tab.reload();
+      await region.getByTestId("review-status").filter({ hasText: first.reviewId }).waitFor();
+      assert.equal(await tab.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
+      journey.push(`${width} px: unsent text asks before a version or run change; equal amount named, one deliberate proposal; lost review answer retried with one key and one review; older review opened and restored from its link`);
+      await typing.close();
+    }
+
+    // #1559: the full record of an input change, an out-of-date change that stays usable, and cancellation.
+    // This moves the model to version 3, so it runs last.
+    {
+      const record = await browser.newContext({ viewport: { width: 320, height: 800 } });
+      const tab = await record.newPage();
+      tab.on("pageerror", (error) => errors.push(String(error)));
+      const posts = [];
+      await tab.route(base + "/api/control/**", (route) => {
+        const request = route.request();
+        if (request.method() === "POST") posts.push(new URL(request.url()).pathname.replace("/api/control", ""));
+        return route.continue({ headers: { ...request.headers(), authorization: tokens.owner[0] } });
+      });
+      const fits = () => tab.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+      const json = async (who, path, init) => {
+        const response = await call(who, path, init);
+        assert.ok(response.status < 300, `${path}: ${response.status} ${await response.clone().text()}`);
+        return response.json();
+      };
+      const proposeByApi = (key, value, source) => json("owner", "/v1/ai/tools/add_assumption", { method: "POST",
+        headers: { "Idempotency-Key": key, "X-GeFi-Tool-Source": source },
+        body: JSON.stringify({ modelId: ids.burnModel, scenarioId: ids.burnScenario, key: "monthly_payments", value, unit: "currency" }) });
+      const reviewByApi = (id, decision, reason) => json("modelAdmin", `/v1/ai/changes/${id}/review`, { method: "POST", body: JSON.stringify({ decision, reason }) });
+      region = await open(tab, ids.burnV2, recalculated.runId);
+      const amount = region.getByLabel("New monthly amount (USD)");
+      const source = region.getByLabel("Assumption source");
+      const changeField = region.getByLabel("Change ID");
+      const openChange = async (id) => {
+        await changeField.fill(id);
+        await region.getByRole("button", { name: "Open input change" }).click();
+        await region.getByTestId("input-change-id").filter({ hasText: id }).waitFor();
+      };
+      const shown = (name) => region.getByTestId(`input-change-${name}`);
+
+      // Propose: the amount in force, the proposed amount and the exact difference are side by side.
+      await amount.fill("3200.50");
+      await source.fill("Lease renewal");
+      await region.getByRole("button", { name: "Propose input change" }).click();
+      await region.getByTestId("input-change-id").waitFor();
+      const first = (await region.getByTestId("input-change-id").textContent()).trim();
+      await shown("original").filter({ hasText: "3,000.00 USD" }).filter({ hasText: "recorded in model version 2" }).waitFor();
+      assert.equal(await shown("proposed").textContent(), "3,200.50 USD");
+      assert.equal(await shown("difference").textContent(), "200.50 USD");
+      assert.equal(await shown("reason").textContent(), "No review has been recorded.");
+      await region.getByTestId("input-change-record").getByText(/^by .+ · \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/).waitFor();
+      await region.getByText(/The service does not record the kind of change/).waitFor();
+      assert.equal(await region.getByRole("button", { name: "Use these values in a new proposal" }).count(), 0);
+      assert.equal(await fits(), true);
+
+      // A rejected change shows the reason recorded at its review, and does not claim more than the service records.
+      const rejected = await proposeByApi("record-rejected", 310000, "Draft budget");
+      await reviewByApi(rejected.id, "reject", "Not agreed with the landlord");
+      await openChange(rejected.id);
+      await shown("reason").filter({ hasText: "Not agreed with the landlord" }).filter({ hasText: "does not say whether that review rejected the change" }).waitFor();
+      await region.getByText("This change was rejected or cancelled. It cannot be applied; propose a corrected change.").waitFor();
+      assert.equal(await region.getByRole("button", { name: "Cancel this change" }).count(), 0);
+
+      // The first change is approved, but another change is applied first, so the model moves to version 3.
+      await reviewByApi(first, "approve", "Agreed with finance");
+      const other = await proposeByApi("record-other", 330000, "Other change");
+      await reviewByApi(other.id, "approve", "Agreed");
+      assert.equal((await json("owner", `/v1/ai/changes/${other.id}/apply`, { method: "POST", body: "{}" })).version, 3);
+      await openChange(first);
+      await shown("reason").filter({ hasText: "Agreed with finance" }).waitFor();
+      // The page still holds version 2, so apply is offered; the owner refuses it and the page reads the model again.
+      await region.getByRole("button", { name: "Apply approved input change" }).click();
+      const refusal = region.getByRole("alert").filter({ hasText: "Not applied. This change was written for version 2 and the model is now at version 3." });
+      await refusal.waitFor();
+      const outOfDate = shown("out-of-date");
+      await outOfDate.filter({ hasText: "This change was written for version 2, and the model is now at version 3." }).waitFor();
+      await region.getByTestId("input-change-id").filter({ hasText: first }).waitFor();
+      assert.equal(await region.getByRole("button", { name: "Apply approved input change" }).count(), 0);
+      await shown("apply-withheld").waitFor();
+      await shown("original").filter({ hasText: "Not shown." }).waitFor();
+      assert.equal(await fits(), true);
+
+      // Copy into the form: text typed there is kept, nothing is posted, and focus lands on the amount.
+      const copy = region.getByRole("button", { name: "Use these values in a new proposal" });
+      await amount.fill("1");
+      await source.fill("");
+      const before = posts.length;
+      await copy.click();
+      await region.getByRole("alert").filter({ hasText: "The proposal form already holds text you have not sent." }).waitFor();
+      assert.equal(await amount.inputValue(), "1");
+      await amount.fill("");
+      await copy.focus();
+      await tab.keyboard.press("Enter");
+      await region.getByRole("status").filter({ hasText: "Nothing has been sent." }).waitFor();
+      assert.deepEqual([await amount.inputValue(), await source.inputValue(), await region.locator('select[name="key"]').inputValue()],
+        ["3200.50", "Lease renewal", "monthly_payments"]);
+      assert.ok(await amount.evaluate((element) => element === document.activeElement), "focus moves to the amount");
+      await region.getByTestId("amount-state").filter({ hasText: "Different from the current amount" }).waitFor();
+      assert.equal(posts.length, before, "copying posts nothing");
+      assert.equal(await fits(), true);
+
+      // Cancel the out-of-date change with a reason. The reason is kept in the audit log, not shown.
+      await region.getByLabel("Cancellation reason").fill("Superseded by version 3");
+      await region.getByRole("button", { name: "Cancel this change" }).click();
+      await region.getByRole("status").filter({ hasText: "Change cancelled." }).waitFor();
+      assert.equal((await json("owner", `/v1/ai/changes/${first}`)).state, "cancelled");
+      assert.equal(posts.at(-1), `/v1/ai/changes/${first}/cancel`);
+      await shown("reason").filter({ hasText: "Agreed with finance" }).filter({ hasText: "approved it before a later cancellation" }).waitFor();
+      assert.equal(await region.getByText("Superseded by version 3").count(), 0);
+      assert.equal(await region.getByRole("button", { name: "Cancel this change" }).count(), 0);
+      assert.equal(await fits(), true);
+      await tab.screenshot({ path: `${output}/input-change-record-320.png`, fullPage: true });
+      journey.push("320 px: proposal shows in force 3,000.00, proposed 3,200.50, difference 200.50; rejected change shows its review reason; approved change refused as out of date after another apply (v3), stays open, copied into the form with no POST and focus on the amount; cancelled with a reason");
+      await record.close();
+    }
   }
   assert.deepEqual(errors, []);
   writeFileSync(`${output}/results.json`, JSON.stringify({ identity: "fixture bearer tokens (no provisioned login)", evidence, journey }, null, 2));

@@ -1,3 +1,4 @@
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Form from 'next/form';
 import Link from 'next/link';
 import { readAllocationComparison, carveAllocationPairs } from '@/lib/m8/carve-out-allocation-comparison';
@@ -15,6 +16,7 @@ export function CarveOutAllocationComparison({comparison,observation,route}:{com
       {typeof observation==='string'&&<input type="hidden" name="observation" value={observation} />}
       <label className="col">Allocation comparison source<select className="btn" name="comparison" defaultValue={result.kind==='ready'?result.value.id:''} required>{result.kind!=='ready'&&<option value="" disabled>Select a recorded comparison</option>}{carveAllocationPairs.map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
       <button className="btn p">Compare recorded policies</button>
+      <FieldsFollowPage values={{ comparison: result.kind === 'ready' ? result.value.id : '' }} />
     </Form>
     {result.kind==='unavailable'?<StatePanel title="Allocation comparison unavailable" tone="warning">{result.message}. Select a recorded source to recover; no comparison amounts are shown.</StatePanel>:<ComparisonValues value={result.value} />}
     <p>Current authorized execution/readback requires the separate #704 integration and an approved activation. This reference never substitutes for an unavailable project result. Legal and accounting completeness, monthly accrual/working-capital relationships and actual allocation-policy approval remain separate gates.</p>

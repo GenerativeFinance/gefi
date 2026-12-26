@@ -1,0 +1,137 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M81",
+ "slug": "cecl-ifrs9-ecl-engine",
+ "name": "CECL / IFRS 9 ECL Engine",
+ "version": {
+  "state": "described",
+  "version": "ecl-1.0.0",
+  "file": "ecl-1.0.0.json",
+  "source": 1,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/ecl.py","entry":"gefi_quant.ecl.ecl"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"use_case","text":"How could borrower defaults change portfolio loss estimates?","source":0,"place":"use case estimate-credit-losses"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"allowanceMinor","label":"Amount to set aside for losses","kind":"minor_units","unit":{"text":"Single-currency minor-unit strings. Exposure balances are signed-64-bit nonnegative values. Portfolio totals can exceed the bound of any single exposure.","place":"units.money"}},
+   {"path":"stageAllowancesMinor.1","label":"Amount for each stage of credit risk","kind":"minor_units","unit":{"text":"Single-currency minor-unit strings. Exposure balances are signed-64-bit nonnegative values. Portfolio totals can exceed the bound of any single exposure.","place":"units.money"}},
+   {"path":"exactWeightedEcl","label":"Amount to set aside for losses, before rounding","kind":"minor_units","unit":{"text":"Scenario loss, weighted loss and posting residual are exact rational minor units.","place":"units.exact"}}
+  ],
+  "all": {"framework":"string","currency":"string","minorDigits":"integer","reportingDate":"string","exposures":"array","allowanceMinor":"string","exactWeightedEcl":"object","postingRoundingResidual":"object","stageAllowancesMinor":"null|object","scenarioOnlyEcl":"object","bridge":"object"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","calibration","accountingPolicyCompliance","code"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"exposures","label":"Loans","kind":"rows","unit":null},
+   {"path":"exposures[].eadMinor","label":"Amount still owed in each period","kind":"minor_units","unit":{"text":"Single-currency minor-unit strings. Exposure balances are signed-64-bit nonnegative values. Portfolio totals can exceed the bound of any single exposure.","place":"units.money"}},
+   {"path":"exposures[].marginalPd{}","label":"Chance of default in each period","kind":"number","unit":{"text":"Supplied unconditional marginal PD and lifetime LGD are dimensionless decimals.","place":"units.risk"}},
+   {"path":"exposures[].lgd{}","label":"Part that is lost after a default","kind":"number","unit":{"text":"Supplied unconditional marginal PD and lifetime LGD are dimensionless decimals.","place":"units.risk"}},
+   {"path":"exposures[].eirPpm","label":"Interest rate of the loan","kind":"parts_per_million","unit":{"text":"Annual effective interest rate is integer ppm","place":"units.risk"}},
+   {"path":"scenarios[].weight","label":"Weight of each case","kind":"number","unit":null},
+   {"path":"framework","label":"Accounting rule","kind":"status","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","reportingDate":"string","periodsPerYear":"integer","scenarios":"array","framework":"string","policy":"object","exposures":"array","priorAllowances":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Single-currency minor-unit strings. Exposure balances are signed-64-bit nonnegative values. Portfolio totals can exceed the bound of any single exposure.","source":1,"place":"units.money"},
+   {"text":"Supplied unconditional marginal PD and lifetime LGD are dimensionless decimals. Annual effective interest rate is integer ppm; the producer discounts with the nominal periodic factor derived from EIR / periodsPerYear.","source":1,"place":"units.risk"},
+   {"text":"Scenario loss, weighted loss and posting residual are exact rational minor units.","source":1,"place":"units.exact"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give your loans with the amounts still owed, the interest rate, the chance of default in each period, the part lost after a default, and several economic cases with their weights. You choose the accounting rule.",
+  "does": "For each period and case the calculation multiplies the chance of default, the part lost, the amount owed and a discount factor. It adds the periods and takes the weighted average of the cases. Under one rule only the next year counts for loans whose risk has not grown much.",
+  "get": "You get the amount to set aside for each loan, for each stage and in total, and a bridge from the last amount to this one. The chances of default come from you. The model does not estimate them.",
+  "rules": [
+   {"text":"Per period t (1..L) and scenario s the loss contribution is PD[s][t] * LGD[s][t] * EAD[t] * DF[t] in exact rationals, where PD is the unconditional marginal default probability in period t, LGD the lifetime loss given a default in that period and DF = (1 + EIR/m)^-t (periodic compounding).","source":3,"place":"description of the file"},
+   {"text":"Scenario results are probability-weighted with weights summing exactly to one.","source":3,"place":"description of the file"},
+   {"text":"IFRS 9: stage 1 = 12-month ECL, i.e. lifetime shortfalls from defaults that may occur within the next twelve months (not twelve months of cash shortfalls); stages 2 and 3 = lifetime.","source":3,"place":"description of the file"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "cases[reference-ifrs9-stages-bridge].input",
+  "inputs": [
+   {"field":0,"place":"exposures","rows":3},
+   {"field":1,"label":"Amount owed on the first loan in each year","place":"exposures[0].eadMinor","values":["1000000","500000"]},
+   {"field":2,"label":"Chance of default of the first loan in each year, normal case","place":"exposures[0].marginalPd{base}","values":["0.02","0.03"]},
+   {"field":3,"label":"Part of the first loan lost after a default, normal case","place":"exposures[0].lgd{base}","values":["0.4","0.4"]},
+   {"field":4,"label":"Interest rate of the first loan","place":"exposures[0].eirPpm","value":"100000"},
+   {"field":5,"label":"Weight of the normal case","place":"scenarios[0].weight","value":"0.6"},
+   {"field":6,"place":"framework","value":"ifrs9"}
+  ],
+  "outputPlace": "cases[reference-ifrs9-stages-bridge].observed",
+  "outputs": [
+   {"field":0,"place":"allowanceMinor","value":"474843"},
+   {"field":1,"label":"Part for loans in the first stage","place":"stageAllowancesMinor.1","value":"13455"},
+   {"field":2,"place":"exactWeightedEcl","value":"57456000/121"},
+   {"label":"Amount for the first loan","kind":"minor_units","place":"exposures[0].allowanceMinor","value":"13455"},
+   {"label":"Part for loans in the second stage","kind":"minor_units","place":"stageAllowancesMinor.2","value":"21388"},
+   {"label":"Part for loans in the third stage","kind":"minor_units","place":"stageAllowancesMinor.3","value":"440000"}
+  ],
+  "version": {"state":"recorded","text":"ecl-1.0.0","source":2,"place":"cases[reference-ifrs9-stages-bridge].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":2,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Annual grid, EIR 10% -> DF1=10/11, DF2=100/121; weights 0.6/0.4. Weighted lifetime PD = 0.6*(0.02+0.03)+0.4*(0.05+0.06)=0.074. loan-a: 0.074/0.04=1.85<2, dpd 0 -> stage 1, 12-month = period-1 defaults only: (0.6*0.02*0.4+0.4*0.05*0.5)*1000000/1.1=14800/1.1=148000/11 -> 13455. loan-b: 0.074/0.03=2.47>=2 -> stage 2 lifetime: 148000/11 + (0.6*0.03*0.4+0.4*0.06*0.5)*500000/1.21 = 1628000/121+960000/121=2588000/121 -> 21388. loan-c credit-impaired -> stage 3 LGD1*EAD1 = 0.6*400000+0.4*500000=440000. Total posted 13455+21388+440000=474843; exact 4216000/121+440000 so residual 34843-4216000/121=3/121. Bridge: a stage 1->1 remeasurement 1455; b 1->2 transfer 21388-13000=8388; c new 440000; d derecognised -5000; 30000+444843=474843, residual 0.","source":2,"place":"cases[reference-ifrs9-stages-bridge].reference"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Annual, quarterly or monthly grid with up to 1,200 periods. IFRS 9 stage 1 includes defaults within twelve months; stage 2 and CECL use lifetime. The supported credit-impaired approximation applies the first scenario LGD to reporting-date EAD.","source":1,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Round each exposure allowance half to even in minor units, sum posted allowances, and keep the exact residual from the unrounded portfolio result.","source":1,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"CECL has null stage and stage allowance fields. IFRS 9 stage assignment uses either a supplied stage with null origination PD or an explicit origination PD with null supplied stage.","source":1,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Framework-specific numerical research with supplied approved assumptions or public reference cases.","source":1,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"CECL forecast and historical reversion rates are supplied. IFRS 9 staging and lifetime shortfall assumptions require independently reviewed policies and data.","source":1,"place":"limitations[0]"},
+   {"text":"The registered result measures public synthetic reference and numerical invariants. No realized-loss calibration, backtest or accounting certification is supplied.","source":1,"place":"limitations[1]"},
+   {"text":"No authorized production deployment or regulatory filing use is implied.","source":1,"place":"limitations[2]"}
+  ]
+ },
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Framework-specific policy and exposure fields are disjoint. The producer verifies exact scenario weight sum, matching scenario keys, curve lengths, duplicate identities, signed-64 bounds and credit impairment consistency.","source":1,"place":"validation"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
+  {"path":"platform/services/quant-engine/declarations/ecl-1.0.0.json","sha256":"e01ce7f5e296c4c8c73e525f2f9f6f4a6a7124e94014c07c47d4d92b9abd0525"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/ecl-2026-12-04-observed.json","sha256":"85e01f9e24e40e2e28dcbfecd3763e5cb4ff353f6460c9a3d0e22ae719fa849b"},
+  {"path":"platform/services/quant-engine/gefi_quant/ecl.py","sha256":"1beeeb12d1ea0ebafe87112d7abe4f74cfa13bda6759cb5a9c17769cf21d0820"}
+ ]
+}

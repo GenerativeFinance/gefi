@@ -36,11 +36,17 @@ const SECTION_ORDER: Record<ScreenKey, readonly Section[]> = {
 /** Drafts typed on this board, kept in memory for this tab only (never in browser storage). Cleared on reload. */
 const drafts = new Map<string, Values>();
 
+/** Where a board's link leads. */
+type HrefFor = (screen: ScreenKey, state?: string) => string;
+
 type Props = {
   screenKey: ScreenKey;
   screen: Screen;
   initialState?: string;
-  /** Rendered inside another page that owns the h1 (the /reports and /collaboration reuse screens). */
+  /**
+   * Rendered inside another page that owns the h1 (the /reports and /collaboration reuse screens). On /reports the
+   * boards are design references beside the reader's own report, so they stay closed until asked for.
+   */
   embedded?: { title: string; id: string };
   /** The builder's fields already live in the existing ReportBuilder on /reports; it shows only the commit point. */
   showForm?: boolean;
@@ -62,6 +68,20 @@ export function G08Screen({ screenKey, screen, initialState, embedded, showForm 
   const H = `h${base}` as "h2" | "h3";
   const H2 = `h${base + 1}` as "h3" | "h4";
   const local = isLocalState(screenKey, state.key);
+  const reference = !!embedded && (screenKey === "reports" || screenKey === "builder");
+  const titleOf = useCallback((s: State) => reference ? `Example · ${s.title}` : s.title, [reference]);
+  // On /reports itself a full address would drop the selected run, so links to the working page stay on this page.
+  const hrefFor: HrefFor = (to, st) => reference && !st && to === "builder" ? "#report-builder"
+    : reference && !st && to === "reports" ? "#local-report-h" : screenHref(to, st);
+  const disclosure = useRef<HTMLDetailsElement>(null);
+  const boardId = embedded?.id;
+  // A link to the board opens it, also when the reader is already on the page.
+  useEffect(() => {
+    const open = () => { if (disclosure.current && window.location.hash === `#${boardId}`) disclosure.current.open = true; };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, [boardId]);
 
   const go = useCallback((key: string, how: "tab" | "action" | "event" = "action") => {
     const next = selectState(screen, key);
@@ -72,17 +92,18 @@ export function G08Screen({ screenKey, screen, initialState, embedded, showForm 
     if (screenKey === "detail") url.searchParams.set("version", next.key === "superseded" ? "1" : "2");
     if (screenKey === "revoke") url.pathname = url.pathname.replace(/DLV-\d+(?=\/revoke$)/, next.key === "already" ? "DLV-0102" : "DLV-0104");
     window.history.replaceState(window.history.state, "", url);
-    if (next.tone === "bad" && how !== "tab") { setAlert(next.title); setAnnounce(""); } else { setAnnounce(next.title); setAlert(""); }
+    if (next.tone === "bad" && how !== "tab") { setAlert(titleOf(next)); setAnnounce(""); } else { setAnnounce(titleOf(next)); setAlert(""); }
     if (how === "action") requestAnimationFrame(() => titleRef.current?.focus());
-  }, [screen, screenKey]);
+  }, [screen, screenKey, titleOf]);
 
   // The browser's own offline signal moves the screen to its offline state; coming back never claims anything.
+  // A design reference describes a fixture, not this page, so it does not follow the signal.
   useEffect(() => {
-    if (!screen.states.some(s => s.key === "offline")) return;
+    if (reference || !screen.states.some(s => s.key === "offline")) return;
     const off = () => go("offline", "event");
     window.addEventListener("offline", off);
     return () => window.removeEventListener("offline", off);
-  }, [go, screen.states]);
+  }, [go, reference, screen.states]);
 
   useEffect(() => { drafts.set(screenKey, values); }, [screenKey, values]);
 
@@ -131,10 +152,10 @@ export function G08Screen({ screenKey, screen, initialState, embedded, showForm 
           <span className={`chip ${CHIP[state.tone]}`}>{state.label}</span>
           <span className={`chip ${local ? "ok" : "ol"}`}>{local ? "In this tab · no service needed" : "Demo example · no service connected"}</span>
         </div>
-        <H2 ref={titleRef} tabIndex={-1} className={`b ${styles.title}`}>{state.title}</H2>
+        <H2 ref={titleRef} tabIndex={-1} className={`b ${styles.title}`}>{titleOf(state)}</H2>
         <p className="sm">{state.text}</p>
         {state.task && <p className="sm mu">Next: {state.task}</p>}
-        <StateAction screenKey={screenKey} state={state} go={go} uid={uid}
+        <StateAction screenKey={screenKey} state={state} go={go} uid={uid} hrefFor={hrefFor}
           formId={showForm && fields.length > 0 && !formHidden && state.next === screen.savedState ? `${uid}-form` : undefined} />
       </div>
       <div role="status" aria-live="polite" className="sr-only" style={srOnly}>{announce}</div>
@@ -145,7 +166,7 @@ export function G08Screen({ screenKey, screen, initialState, embedded, showForm 
     held: !showForm && screen.submit ? <HeldCommit label={screen.submit} reason={SERVICE_REASON[screenKey]} hint={screen.formHint} level={base} /> : null,
     cards: !cards ? null : screenKey === "audience" ? <AudienceChoice cards={cards} level={base} /> : <section className="col" aria-labelledby={`${uid}-cards`}>
       <H id={`${uid}-cards`} className="b">{screen.cardsTitle ?? "Options"}</H>
-      <div className={styles.cards}>{cards.map(card => <BoardCard key={card.title} card={card} level={base + 1} />)}</div>
+      <div className={styles.cards}>{cards.map(card => <BoardCard key={card.title} card={card} level={base + 1} hrefFor={hrefFor} />)}</div>
     </section>,
     ledger: ledgerRows ? <Ledger screenKey={screenKey} screen={screen} rows={ledgerRows} shown={shownRows} go={go} level={base} search={screenKey === "saved" ? null : searchBox} />
       : screen.cols ? <p className="sm mu">{withheld ? "Ledger withheld in this state: no names, titles or counts are shown." : "No rows are shown in this state; the message above says why."}</p> : null,
@@ -154,14 +175,16 @@ export function G08Screen({ screenKey, screen, initialState, embedded, showForm 
       ? <ScheduleRuns key={table.title} values={values} fields={fields.filter(f => f[0] !== "chan")} level={base} />
       : <ExtraTable key={table.title} table={table} level={base} />),
     links: !withheld && links.length > 0 ? <nav aria-label={`${screen.h1}: related pages`} className={styles.actions}>
-      {links.map(([label, to, , st]) => isScreenKey(to) ? <Link key={label} className="btn" href={screenHref(to, st)}>{label}</Link> : null)}
+      {links.map(([label, to, , st]) => isScreenKey(to) ? <Link key={label} className="btn" href={hrefFor(to, st)}>{label}</Link> : null)}
     </nav> : null,
   };
 
-  return <div className={`col ${styles.board}`} id={embedded?.id} aria-labelledby={embedded ? `${uid}-embedded` : undefined} role={embedded ? "region" : undefined}>
+  const board = <div className={`col ${styles.board}`} id={reference ? undefined : boardId} aria-labelledby={embedded ? `${uid}-embedded` : undefined} role={embedded ? "region" : undefined}>
     {embedded ? <h2 id={`${uid}-embedded`} className="b">{embedded.title}</h2> : <div className="ph"><div>
       <h1 id="page-title" tabIndex={-1}>{screen.h1}</h1><p>{screen.lede}</p></div></div>}
-    {embedded && <p className="sm mu">{screen.lede}</p>}
+    {reference ? <p className="sm mu">Design reference · fictional {screenKey === "reports" ? "RUN-2292" : "RUN-2291 and RUN-2292"} example. These figures do not change with the run selected on this page.{" "}
+      <Link href="#local-report-h">Go to the report for the selected run</Link></p>
+      : embedded && <p className="sm mu">{screen.lede}</p>}
 
     <div className="call inf col" style={{ display: "flex", alignItems: "flex-start" }}>
       {state.identity && <p className="sm b">{state.identity}</p>}
@@ -185,6 +208,8 @@ export function G08Screen({ screenKey, screen, initialState, embedded, showForm 
         </table></div></details>}
     <p className="xs mu">All names, IDs and figures on this page are fictional demo fixtures (Northwind Analytics (demo), Atlas Runway Plan). Nothing here sends, grants, publishes, saves to a service or deletes anything. Design {screen.id} · issues {screen.issues}.</p>
   </div>;
+  return reference ? <details ref={disclosure} id={boardId} className={`card col ${styles.reference}`} open={!!initialState}>
+    <summary>Design reference · {embedded.title} · fictional example</summary>{board}</details> : board;
 }
 
 const srOnly = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" } as const;
@@ -197,10 +222,10 @@ function kvOverride(screenKey: ScreenKey, stateKey: string, kv: readonly Pair[],
     : label === "First run if activated" ? [label, runs[0]?.utc ?? "\u2014 · no run date in range"] : [label, value]);
 }
 
-function StateAction({ screenKey, state, go, uid, formId }: { screenKey: ScreenKey; state: State; go: (key: string) => void; uid: string; formId?: string }) {
+function StateAction({ screenKey, state, go, uid, hrefFor, formId }: { screenKey: ScreenKey; state: State; go: (key: string) => void; uid: string; hrefFor: HrefFor; formId?: string }) {
   const [note, setNote] = useState("");
   if (!state.cta) return null;
-  if (state.to && isScreenKey(state.to)) return <Link className="btn p" href={screenHref(state.to, state.toSt)}>{state.cta}</Link>;
+  if (state.to && isScreenKey(state.to)) return <Link className="btn p" href={hrefFor(state.to, state.toSt)}>{state.cta}</Link>;
   if (needsService(state.cta)) return <>
     <button type="button" className="btn p" aria-disabled="true" aria-describedby={`${uid}-held`} onClick={e => e.preventDefault()}>{state.cta}</button>
     <p id={`${uid}-held`} className={styles.reason}>Held · {SERVICE_REASON[screenKey]}</p>
@@ -253,15 +278,15 @@ function HeldCommit({ label, reason, hint, level }: { label: string; reason: str
   </section>;
 }
 
-function BoardCard({ card, level }: { card: Card; level: number }) {
+function BoardCard({ card, level, hrefFor }: { card: Card; level: number; hrefFor: HrefFor }) {
   const H = `h${Math.min(level, 4)}` as "h3" | "h4";
   return <article className={`card col ${card.off ? "mu" : ""}`}>
     <H className="b sm">{card.title}</H>
     {card.tag && <span className={`chip ${CHIP[card.tone ?? "info"]}`}>{card.tag}</span>}
-    {card.rows && <dl className="kvs xs">{card.rows.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+    {card.rows && <dl className="kvs sm">{card.rows.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
     {card.off && <p className="xs">{card.off}</p>}
     {card.act && card.title.startsWith("Reopen") ? <a className="btn s" href="#report-reopen" aria-label={`${card.act}: ${card.title}`}>{card.act}</a>
-      : card.act && card.to && isScreenKey(card.to) && <Link className="btn s" href={screenHref(card.to, card.st)} aria-label={`${card.act}: ${card.title}`}>{card.act}</Link>}
+      : card.act && card.to && isScreenKey(card.to) && <Link className="btn s" href={hrefFor(card.to, card.st)} aria-label={`${card.act}: ${card.title}`}>{card.act}</Link>}
   </article>;
 }
 
@@ -281,7 +306,7 @@ function AudienceChoice({ cards, level }: { cards: readonly Card[]; level: numbe
         <span className="row"><input type="radio" name={`${id}-aud`} value={card.title} checked={choice === card.title} disabled={!!card.off}
           onChange={() => setChoice(card.title)} aria-describedby={card.off ? `${id}-${card.title.length}` : undefined} /> <b className="sm">{card.title}</b></span>
         {card.tag && <span className={`chip ${CHIP[card.tone ?? "info"]}`}>{card.tag}</span>}
-        {card.rows && <dl className="kvs xs">{card.rows.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+        {card.rows && <dl className="kvs sm">{card.rows.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
         {card.off && <span id={`${id}-${card.title.length}`} className="xs">{card.off}</span>}
       </label>)}
     </fieldset>

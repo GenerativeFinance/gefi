@@ -1,0 +1,263 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M28",
+ "slug": "purchase-price-allocation",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/purchase-allocation-observed.json","sha256":"47824607dae5ddd76547da0a362b3388e2e6340d02cf91b7bf5b115124845361"},
+  {"path":"platform/services/quant-engine/tests/purchase-allocation-stepup-observed.json","sha256":"fb2283b548f567a0c50c07f207619aa61c0b45dedde063256a095503b2b24b82"},
+  {"path":"platform/services/quant-engine/tests/purchase-journals-observed.json","sha256":"2cd6525dfda424ad54689078a9e8f660708612d36971cc9d340ed377503e39f2"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/royalty-intangible-2026-12-07-observed.json","sha256":"b3af3904ffbf3baee250aaeb63eeb8fb6c314b5fb5c8fbbd514c7652859278fd"},
+  {"path":"platform/services/quant-engine/tests/record_model_evidence.py","sha256":"b808da9edbef14be66e9b6aac5fc0d81fb06b990c813a6344e44c38ea6d2d35d"}
+ ],
+ "measures": [
+  {
+   "kind": "speed",
+   "id": "examples-purchase-allocation",
+   "title": "Time of one calculation: split of a purchase price",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"purchase-allocation","name":"Worked examples: split of a purchase price","protocol":null,"outcome":{"text":"passed","source":0,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.00014891599857946858","unit":"seconds","range":null,"source":0,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"mixed-consideration-and-rounding","source":0,"place":"cases[0].id"},
+      {"label":"Version","text":"purchase-allocation-1.0.0","source":0,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":0,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"2.4374996428377926e-05","unit":"seconds","range":null,"source":0,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"negative-residual-review","source":0,"place":"cases[1].id"},
+      {"label":"Version","text":"purchase-allocation-1.0.0","source":0,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"bargain_review_required","source":0,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 3",
+     "figures": [{"role":"model","label":"Time","value":"1.2917000276502222e-05","unit":"seconds","range":null,"source":0,"place":"cases[2].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"unresolved-value-not-goodwill-plug","source":0,"place":"cases[2].id"},
+      {"label":"Version","text":"purchase-allocation-1.0.0","source":0,"place":"cases[2].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"blocked_unresolved_valuations","source":0,"place":"cases[2].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":0,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation.","In the recorded digits, e-05 means that the decimal point moves 5 places to the left."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":4,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":4,"place":"line 42"}]}
+  },
+  {
+   "kind": "speed",
+   "id": "examples-purchase-allocation-stepup",
+   "title": "Time of one calculation: higher asset values after a purchase",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {
+    "id": "purchase-allocation-stepup",
+    "name": "Worked examples: higher asset values after a purchase",
+    "protocol": null,
+    "outcome": {"text":"passed","source":1,"place":"status"},
+    "otherAttempts": [],
+    "note": null
+   },
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.00016062500071711838","unit":"seconds","range":null,"source":1,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"incremental-not-double-charge","source":1,"place":"cases[0].id"},
+      {"label":"Version","text":"purchase-allocation-stepup-1.0.0","source":1,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":1,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"3.925000055460259e-05","unit":"seconds","range":null,"source":1,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"different-book-life","source":1,"place":"cases[1].id"},
+      {"label":"Version","text":"purchase-allocation-stepup-1.0.0","source":1,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":1,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 3",
+     "figures": [{"role":"model","label":"Time","value":"2.283299545524642e-05","unit":"seconds","range":null,"source":1,"place":"cases[2].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"missing-carrying-value","source":1,"place":"cases[2].id"},
+      {"label":"Version","text":"purchase-allocation-stepup-1.0.0","source":1,"place":"cases[2].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"blocked_book_or_purchase_review","source":1,"place":"cases[2].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":1,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation.","In the recorded digits, e-05 means that the decimal point moves 5 places to the left."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":4,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":4,"place":"line 42"}]}
+  },
+  {
+   "kind": "speed",
+   "id": "examples-purchase-journals",
+   "title": "Time of one calculation: bookings after a purchase",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"purchase-journals","name":"Worked examples: bookings after a purchase","protocol":null,"outcome":{"text":"passed","source":2,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"synthetic-consolidation-policy-1","source":2,"place":"cases[0].input.policy.id"}},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.0003292089968454093","unit":"seconds","range":null,"source":2,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"balanced-purchase-fees-and-incremental-amortization","source":2,"place":"cases[0].id"},
+      {"label":"Version","text":"purchase-policy-journals-1.0.0","source":2,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":2,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"0.00012666700058616698","unit":"seconds","range":null,"source":2,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"negative-fair-versus-book-adjustment","source":2,"place":"cases[1].id"},
+      {"label":"Version","text":"purchase-policy-journals-1.0.0","source":2,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":2,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 3",
+     "figures": [{"role":"model","label":"Time","value":"0.00015541700122412294","unit":"seconds","range":null,"source":2,"place":"cases[2].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"zero-expenses-stay-zero","source":2,"place":"cases[2].id"},
+      {"label":"Version","text":"purchase-policy-journals-1.0.0","source":2,"place":"cases[2].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":2,"place":"cases[2].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 4",
+     "figures": [{"role":"model","label":"Time","value":"6.912500248290598e-05","unit":"seconds","range":null,"source":2,"place":"cases[3].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"missing-life-support","source":2,"place":"cases[3].id"},
+      {"label":"Version","text":"purchase-policy-journals-1.0.0","source":2,"place":"cases[3].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"blocked_missing_accounting_evidence","source":2,"place":"cases[3].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 5",
+     "figures": [{"role":"model","label":"Time","value":"6.820900307502598e-05","unit":"seconds","range":null,"source":2,"place":"cases[4].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"stale-fair-value-context","source":2,"place":"cases[4].id"},
+      {"label":"Version","text":"purchase-policy-journals-1.0.0","source":2,"place":"cases[4].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"blocked_stale_evidence_context","source":2,"place":"cases[4].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 6",
+     "figures": [{"role":"model","label":"Time","value":"2.8167007258161902e-05","unit":"seconds","range":null,"source":2,"place":"cases[5].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"missing-policy","source":2,"place":"cases[5].id"},
+      {"label":"Version","text":"purchase-policy-journals-1.0.0","source":2,"place":"cases[5].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"blocked_accounting_policy_required","source":2,"place":"cases[5].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 7",
+     "figures": [{"role":"model","label":"Time","value":"3.245800326112658e-05","unit":"seconds","range":null,"source":2,"place":"cases[6].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"bargain-allocation-requires-review","source":2,"place":"cases[6].id"},
+      {"label":"Version","text":"purchase-policy-journals-1.0.0","source":2,"place":"cases[6].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"blocked_purchase_or_book_review","source":2,"place":"cases[6].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 8",
+     "figures": [{"role":"model","label":"Time","value":"9.73330024862662e-05","unit":"seconds","range":null,"source":2,"place":"cases[7].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"negative-target-book-equity","source":2,"place":"cases[7].id"},
+      {"label":"Version","text":"purchase-policy-journals-1.0.0","source":2,"place":"cases[7].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":2,"place":"cases[7].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":2,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation.","In the recorded digits, e-05 means that the decimal point moves 5 places to the left."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":4,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":4,"place":"line 42"}]}
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"purchase-allocation","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"purchase-allocation-stepup","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null},
+  {"id":"purchase-journals","name":null,"text":"passed","source":2,"place":"status","note":null,"stated":null},
+  {"id":"royalty-intangible-2026-12-07","name":null,"text":null,"source":3,"place":null,"note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

@@ -518,9 +518,11 @@ const R = (() => {
     );
     add(
       "group",
-      "Fixed group of at least three",
+      "Fixed group of at least three institutions",
       cur >= MIN,
-      cust ? "One institution is enough." : "The group is fixed at the start and never shrinks to fit.",
+      cust
+        ? "One institution is enough."
+        : "Three is the minimum for a combined result. The group is fixed at the start and never shrinks to fit.",
       !cust,
     );
     add(
@@ -810,7 +812,7 @@ const WAYS = [
   ["Available", "No. Nothing is built", "No. Outside the pilot", "No. Only rules and tests exist"],
 ];
 const WAYM = [
-  ["Taking part", "At least three (proposed here)", "One is enough", "At least three, all needed, fixed at the start"],
+  ["Taking part", "At least three", "One is enough", "At least three, all needed, fixed at the start"],
   ["Stays at the institution", "Positions and customer records", "Positions and customer records", "Positions and customer records"],
   [
     "Lawful and contractual basis",
@@ -845,7 +847,7 @@ const CT = {
   ],
   two: [
     "Only Northwind and Fjord ask for a round.",
-    "At least three institutions are needed.",
+    "A combined result needs at least three institutions.",
     "A total of two would show each the other\u2019s figure. A third institution has to give its permission.",
   ],
   lower: [

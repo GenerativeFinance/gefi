@@ -1,0 +1,138 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M03",
+ "slug": "sentiment-from-filings",
+ "name": "Sentiment from Filings",
+ "version": {
+  "state": "described",
+  "version": "filing-sentiment-1.0.0",
+  "file": "filing-sentiment-1.0.0.json",
+  "source": 0,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/filing_sentiment.py","entry":"gefi_quant.filing_sentiment.analyse_filing"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"aggregates.netTone","label":"Net tone of the text","kind":"number","unit":{"text":"(positive-negative)/(positive+negative) in [-1,+1]; null when no tone hit. Not a probability.","place":"units.netTone"}},
+   {"path":"spans","label":"Sentences marked, each with its evidence words","kind":"rows","unit":null},
+   {"path":"aggregates.per1000Words.negative","label":"Negative words per thousand words","kind":"number","unit":{"text":"1000*category hit count/ASCII-token count; null if no token.","place":"units.per1000Words"}}
+  ],
+  "all": {"measurementStatus":"string","filing":"object","lexicon":"object","sections":"array","spans":"array","aggregates":"object","previousComparison":"null|object","previousExcluded":"object"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","classProbabilities","calibrationStatus","limitations","code"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"filing.sections","label":"Sections of the filing","kind":"rows","unit":null},
+   {"path":"lexicon.categories.negative","label":"Words counted as negative","kind":"text","unit":null},
+   {"path":"lexicon.categories.positive","label":"Words counted as positive","kind":"text","unit":null},
+   {"path":"negationWindow","label":"How many words back a negation is looked for","kind":"number","unit":null},
+   {"path":"previousFilings","label":"Earlier filings to compare with","kind":"rows","unit":null}
+  ],
+  "all": {"filing":"object","lexicon":"object","previousFilings":"array","negationWindow":"integer"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Zero-based half-open Python Unicode CODE POINT indices in each original section text, NOT UTF-16 code units or bytes.","source":0,"place":"units.offsets"},
+   {"text":"Integer non-overlapping longest-token lexicon hits; sentence spans may repeat for different labels, so do not sum duplicate evidence as independent hits.","source":0,"place":"units.counts"},
+   {"text":"(positive-negative)/(positive+negative) in [-1,+1]; null when no tone hit. Not a probability.","source":0,"place":"units.netTone"},
+   {"text":"1000*category hit count/ASCII-token count; null if no token.","source":0,"place":"units.per1000Words"},
+   {"text":"Measured section character count/all supplied section character count; null for zero total characters. Not annotation or source correctness.","source":0,"place":"units.sourceCoverage"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the text of a filing by section, a word list with categories, and earlier filings of the same company if you have them.",
+  "does": "The calculation marks each sentence that holds a listed word and keeps the exact place of the word. A negation shortly before a positive word turns it into a negative one. Sections that cannot be read are left out with a reason.",
+  "get": "You get the marked sentences with their evidence words, the counts for each category, the net tone and the share of the text that was measured.",
+  "rules": [
+   {"text":"(positive-negative)/(positive+negative) in [-1,+1]; null when no tone hit.","source":0,"place":"units.netTone"},
+   {"text":"1000*category hit count/ASCII-token count; null if no token.","source":0,"place":"units.per1000Words"},
+   {"text":"A negation within negationWindow tokens before a positive term flips it to negative.","source":2,"place":"GF-M03 filing sentiment"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"filing.sections","rows":1},
+   {"field":1,"place":"lexicon.categories.negative","values":["adversely"]},
+   {"field":2,"place":"lexicon.categories.positive","values":["improved"]},
+   {"field":3,"place":"negationWindow","value":"3"},
+   {"field":4,"place":"previousFilings","rows":3},
+   {"label":"Text of the section","kind":"text","place":"filing.sections[0].text","value":"Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"aggregates.netTone","value":"-0.333333333333"},
+   {"field":1,"place":"spans","rows":5},
+   {"field":2,"place":"aggregates.per1000Words.negative","value":"142.857142857143"},
+   {"label":"Positive words counted","kind":"count","unit":{"text":"Integer non-overlapping longest-token lexicon hits","place":"units.counts"},"place":"aggregates.termCounts.positive","value":"1"},
+   {"label":"Negative words counted","kind":"count","unit":{"text":"Integer non-overlapping longest-token lexicon hits","place":"units.counts"},"place":"aggregates.termCounts.negative","value":"2"}
+  ],
+  "version": {"state":"recorded","text":"filing-sentiment-1.0.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"synthetic_wire_and_numerical_conformance_not_scored_NLP","source":1,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Document measurement as of supplied filing publication timestamp; prior comparator must be strictly earlier and same issuer. No future-return horizon.","source":0,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [{"text":"Exact Fraction counts/ratios; fixed12-place half-even decimal strings; no binary64 estimates.","source":0,"place":"rounding"}]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Unsupported language/empty/malformed/low-quality OCR sections abstain with reasons. No tone, zero words or zero total chars yields null ratios where defined. No prior comparator yields null; no zero-success substitution.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Authorized source-language research measurement with a caller-permitted lexicon; no trading, trained probability or return signal claim.","source":0,"place":"permittedUse[0]"},
+   {"text":"Worked passages and lexicon are invented public fixtures, not a licensed third-party dictionary or actual filings.","source":0,"place":"permittedUse[1]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Unscored deterministic lexicon only; no learned classifier, generated explanation or calibrated probability.","source":0,"place":"limitations[0]"},
+   {"text":"No corpus/data licence, SEC ingestion, OCR execution, immutable amendment chain or customer authentication is established.","source":0,"place":"limitations[1]"},
+   {"text":"No empirical span F1/macro-F1/calibration or predictive investment utility. Issuer-separated time-ordered permitted manually annotated filings remain required.","source":0,"place":"limitations[2]"},
+   {"text":"Unsupported complete NLP proof; proof-required blocks. Experiment not_run; no shared admitted result, authorized service run or UI release.","source":0,"place":"limitations[3]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"lexicon counts, not a validated classifier","source":1,"place":"output.limitations[0]"},
+  {"text":"no generated explanations","source":1,"place":"output.limitations[1]"},
+  {"text":"no return prediction","source":1,"place":"output.limitations[2]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Bounded wire subset: at most8 sections/32768codepoints each,512title characters,5 prior filings, English lexicon with single-token negations. Legacy producer permits larger inputs and other lexicon languages; those are outside this declared interface.","source":0,"place":"runtimeValidation[0]"},
+   {"text":"Schema validation alone does not establish a valid calendar, unique section IDs, trimmed single-spaced/unambiguous terms, exact quote/offset correspondence, content identity, lexical appropriateness or tenant authority. Always execute the pinned producer and validate its result.","source":0,"place":"runtimeValidation[1]"},
+   {"text":"Lexicon tokens are ASCII, matching case-insensitively; punctuation and sentence boundaries do not reset token-stream matching/negation. A cross-sentence term can affect aggregates without belonging to one evidence span. This limitation is preserved, not claimed as linguistic correctness.","source":0,"place":"runtimeValidation[2]"},
+   {"text":"Earlier-publication comparator tie-breaks by supplied version then input order. Same filing ID is named amendment but is not a verified monotone version chain; S06 must authorize and bind immutable source versions.","source":0,"place":"runtimeValidation[3]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/filing-sentiment-1.0.0.json","sha256":"d3ca443b3ba2294933fbfcdf7c6bc2d05d49088d6448c8cce4de27afa0b8928c"},
+  {"path":"platform/services/quant-engine/declarations/filing-sentiment-1.0.0-example.json","sha256":"c0f1055098dd6c70b47ed3859159e167df325eddb2a1da156dc3e73543a2de3d"},
+  {"path":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","sha256":"e4f5dc9160434a22b4034c081843712e02bdf6c94bdc70246d688ac513ba2e1a"}
+ ]
+}

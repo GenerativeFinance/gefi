@@ -1,0 +1,287 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M68",
+ "slug": "momentum-factor-screener",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json","sha256":"27884862ffd5d5bef085de1025cd88ffcad99abbc71a740e2c9559335f13aa2f"},
+  {"path":"platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json","sha256":"79f8475c5f1b27f2cf4640a63030e13990f68ca71b24525005f3a609d48c9386"},
+  {"path":"platform/evaluation/protocols/gfm68-point-in-time-replay-v1.json","sha256":"e3136d701ec423de50c2f1a0c852ec973b26ab8aaf071929aca330fb2cbcb45e"}
+ ],
+ "measures": [
+  {
+   "kind": "portfolio",
+   "id": "best-minus-worst",
+   "title": "Return of the best-ranked shares minus the worst-ranked shares, after costs",
+   "meaning": "What was gained or lost after all charged costs, compared with the starting amount. Below zero is a loss.",
+   "better": {"side":"higher","because":"A higher number means that more was left after costs."},
+   "test": {
+    "id": "gfm68-point-in-time-replay",
+    "name": "Replay of made-up share prices with their publication dates, second attempt",
+    "protocol": null,
+    "outcome": {"text":"passed","source":1,"place":"contract.states.computation"},
+    "otherAttempts": [{"label":"Earlier attempt","text":"failed","source":0,"place":"contract.states.computation"}],
+    "note": "The first attempt failed: it used some data that had not been published yet. The second attempt used the corrected calculation on the same made-up data. Passed means that the calculations agreed with an independent calculation. It says nothing about the result of the trades."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Authored synthetic point-in-time mechanics and paper spread diagnostics only.","source":2,"place":"scope"}},
+   "units": [{"label":"share of the amount, for one period","stated":[]}],
+   "rows": [
+    {
+     "label": "First period",
+     "figures": [
+      {"role":"model","label":"Both signals together","value":"-0.029","unit":"share of the amount, for one period","range":null,"source":1,"place":"partitions.holdout.paperDiagnostics.combined.origins[0].observedNetSpread","missing":null},
+      {"role":"baseline","label":"Price signal only","value":"0.016","unit":"share of the amount, for one period","range":null,"source":1,"place":"partitions.holdout.paperDiagnostics.priceOnly.origins[0].observedNetSpread","missing":null},
+      {"role":"baseline","label":"Surprise signal only","value":"-0.004","unit":"share of the amount, for one period","range":null,"source":1,"place":"partitions.holdout.paperDiagnostics.surpriseOnly.origins[0].observedNetSpread","missing":null},
+      {"role":"other","label":"Both signals together, first attempt (failed)","value":"-0.019","unit":"share of the amount, for one period","range":null,"source":0,"place":"partitions.holdout.paperDiagnostics.combined.origins[0].observedNetSpread","missing":null}
+     ],
+     "about": [
+      {"label":"Start of the period","text":"2026-09-01T16:00:00Z","source":1,"place":"observations[2].cutoff"},
+      {"label":"Kind of period, as recorded","text":"ordinary_fixture","source":1,"place":"observations[2].regime"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Second period, a share leaves the market",
+     "figures": [
+      {"role":"model","label":"Both signals together","value":"-0.014","unit":"share of the amount, for one period","range":null,"source":1,"place":"partitions.holdout.paperDiagnostics.combined.origins[1].observedNetSpread","missing":null},
+      {"role":"baseline","label":"Price signal only","value":"-0.42300000000000004","unit":"share of the amount, for one period","range":null,"source":1,"place":"partitions.holdout.paperDiagnostics.priceOnly.origins[1].observedNetSpread","missing":null},
+      {"role":"baseline","label":"Surprise signal only","value":"0.8200000000000001","unit":"share of the amount, for one period","range":null,"source":1,"place":"partitions.holdout.paperDiagnostics.surpriseOnly.origins[1].observedNetSpread","missing":null},
+      {"role":"other","label":"Both signals together, first attempt (failed)","value":"-0.008","unit":"share of the amount, for one period","range":null,"source":0,"place":"partitions.holdout.paperDiagnostics.combined.origins[1].observedNetSpread","missing":null}
+     ],
+     "about": [
+      {"label":"Start of the period","text":"2026-10-01T16:00:00Z","source":1,"place":"observations[3].cutoff"},
+      {"label":"Kind of period, as recorded","text":"delisting_window","source":1,"place":"observations[3].regime"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Third period, sharp rebound",
+     "figures": [
+      {"role":"model","label":"Both signals together","value":"-0.576","unit":"share of the amount, for one period","range":null,"source":1,"place":"partitions.holdout.paperDiagnostics.combined.origins[2].observedNetSpread","missing":null},
+      {"role":"baseline","label":"Price signal only","value":"-0.729","unit":"share of the amount, for one period","range":null,"source":1,"place":"partitions.holdout.paperDiagnostics.priceOnly.origins[2].observedNetSpread","missing":null},
+      {"role":"baseline","label":"Surprise signal only","value":"-0.12699999999999997","unit":"share of the amount, for one period","range":null,"source":1,"place":"partitions.holdout.paperDiagnostics.surpriseOnly.origins[2].observedNetSpread","missing":null},
+      {"role":"other","label":"Both signals together, first attempt (failed)","value":"-0.51","unit":"share of the amount, for one period","range":null,"source":0,"place":"partitions.holdout.paperDiagnostics.combined.origins[2].observedNetSpread","missing":null}
+     ],
+     "about": [
+      {"label":"Start of the period","text":"2026-11-01T16:00:00Z","source":1,"place":"observations[4].cutoff"},
+      {"label":"Kind of period, as recorded","text":"sharp_rebound","source":1,"place":"observations[4].regime"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Fourth period",
+     "figures": [
+      {"role":"model","label":"Both signals together","value":"-0.049","unit":"share of the amount, for one period","range":null,"source":1,"place":"partitions.holdout.paperDiagnostics.combined.origins[3].observedNetSpread","missing":null},
+      {"role":"baseline","label":"Price signal only","value":"-0.029","unit":"share of the amount, for one period","range":null,"source":1,"place":"partitions.holdout.paperDiagnostics.priceOnly.origins[3].observedNetSpread","missing":null},
+      {"role":"baseline","label":"Surprise signal only","value":"-0.03","unit":"share of the amount, for one period","range":null,"source":1,"place":"partitions.holdout.paperDiagnostics.surpriseOnly.origins[3].observedNetSpread","missing":null},
+      {"role":"other","label":"Both signals together, first attempt (failed)","value":"-0.053000000000000005","unit":"share of the amount, for one period","range":null,"source":0,"place":"partitions.holdout.paperDiagnostics.combined.origins[3].observedNetSpread","missing":null}
+     ],
+     "about": [
+      {"label":"Start of the period","text":"2026-12-01T16:00:00Z","source":1,"place":"observations[5].cutoff"},
+      {"label":"Kind of period, as recorded","text":"ordinary_fixture","source":1,"place":"observations[5].regime"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Each of the two signals on its own.",
+    "facts": [{"label":"In the test plan","text":"Existing priceOnly and surpriseOnly scores, unchanged; combined equal-weight percentile rule, no trained parameters.","source":2,"place":"engine.baseline"}]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Shares ranked in the first period","text":"14","source":1,"place":"partitions.holdout.walkForward.rankings.combined.periods[0].evaluated"},
+     {"label":"Shares ranked in the last period","text":"13","source":1,"place":"partitions.holdout.walkForward.rankings.combined.periods[3].evaluated"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07T22:09:18Z","source":2,"place":"registeredAt"}]},
+   "notes": ["The rule of the model lost money in every period."],
+   "limits": [
+    {"text":"Synthetic authored fixtures/outcomes test mechanics only, not forecasting accuracy, investability or causal earnings drift.","source":2,"place":"limitations[0]"},
+    {"text":"Paper long-short spread diagnostics and unequal small deciles are not live trades or feasible portfolio NAV.","source":2,"place":"limitations[4]"},
+    {"text":"A corrected arm reuses the same fixtures after defect observation: no independent post-fix statistical confirmation.","source":2,"place":"limitations[5]"}
+   ],
+   "notMeasured": [],
+   "costs": {"state":"recorded","text":null,"facts":[{"label":"Cost of buying and selling together, as a fraction of the amount","text":"0.002","source":2,"place":"engine.roundTripCost"}]},
+   "period": {
+    "state": "recorded",
+    "text": "The dates are made up.",
+    "facts": [
+     {"label":"Start of the first period","text":"2026-09-01","source":1,"place":"partitions.holdout.walkForward.rankings.combined.periods[0].asOfDate"},
+     {"label":"End of the last period","text":"2026-12-08","source":1,"place":"partitions.holdout.walkForward.rankings.combined.periods[3].outcomeEndDate"}
+    ]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  },
+  {
+   "kind": "portfolio",
+   "id": "largest-fall",
+   "title": "Largest fall of the value",
+   "meaning": "The largest fall of the value from an earlier high point.",
+   "better": {"side":"lower","because":"A smaller fall means a smaller loss on the way."},
+   "test": {
+    "id": "gfm68-point-in-time-replay",
+    "name": "Replay of made-up share prices with their publication dates, second attempt",
+    "protocol": null,
+    "outcome": {"text":"passed","source":1,"place":"contract.states.computation"},
+    "otherAttempts": [{"label":"Earlier attempt","text":"failed","source":0,"place":"contract.states.computation"}],
+    "note": "The first attempt failed: it used some data that had not been published yet. The second attempt used the corrected calculation on the same made-up data. Passed means that the calculations agreed with an independent calculation. It says nothing about the result of the trades."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Authored synthetic point-in-time mechanics and paper spread diagnostics only.","source":2,"place":"scope"}},
+   "units": [{"label":"share of the highest value before the fall","stated":[{"text":"max peak-to-trough fraction.","source":2,"place":"measurements.drawdown"}]}],
+   "rows": [
+    {
+     "label": "All periods",
+     "figures": [
+      {"role":"model","label":"Both signals together","value":"0.613950923056","unit":"share of the highest value before the fall","range":null,"source":1,"place":"partitions.holdout.paperDiagnostics.combined.maxDrawdown","missing":null},
+      {"role":"baseline","label":"Price signal only","value":"0.848167643","unit":"share of the highest value before the fall","range":null,"source":1,"place":"partitions.holdout.paperDiagnostics.priceOnly.maxDrawdown","missing":null},
+      {"role":"baseline","label":"Surprise signal only","value":"0.15319000000000005","unit":"share of the highest value before the fall","range":null,"source":1,"place":"partitions.holdout.paperDiagnostics.surpriseOnly.maxDrawdown","missing":null},
+      {"role":"other","label":"Both signals together, first attempt (failed)","value":"0.54842827744","unit":"share of the highest value before the fall","range":null,"source":0,"place":"partitions.holdout.paperDiagnostics.combined.maxDrawdown","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Each of the two signals on its own.",
+    "facts": [{"label":"In the test plan","text":"Existing priceOnly and surpriseOnly scores, unchanged; combined equal-weight percentile rule, no trained parameters.","source":2,"place":"engine.baseline"}]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Shares ranked in the first period","text":"14","source":1,"place":"partitions.holdout.walkForward.rankings.combined.periods[0].evaluated"},
+     {"label":"Shares ranked in the last period","text":"13","source":1,"place":"partitions.holdout.walkForward.rankings.combined.periods[3].evaluated"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07T22:09:18Z","source":2,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [{"text":"Paper long-short spread diagnostics and unequal small deciles are not live trades or feasible portfolio NAV.","source":2,"place":"limitations[4]"}],
+   "notMeasured": [],
+   "costs": {"state":"recorded","text":null,"facts":[{"label":"Cost of buying and selling together, as a fraction of the amount","text":"0.002","source":2,"place":"engine.roundTripCost"}]},
+   "period": {
+    "state": "recorded",
+    "text": "The dates are made up.",
+    "facts": [
+     {"label":"Start of the first period","text":"2026-09-01","source":1,"place":"partitions.holdout.walkForward.rankings.combined.periods[0].asOfDate"},
+     {"label":"End of the last period","text":"2026-12-08","source":1,"place":"partitions.holdout.walkForward.rankings.combined.periods[3].outcomeEndDate"}
+    ]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  },
+  {
+   "kind": "accuracy",
+   "id": "order-match",
+   "title": "Match between the ranking and the later returns",
+   "meaning": "How well the order in which the method ranked the assets matched the order of their later returns. 1 is the same order, 0 is no link and -1 is the reverse order.",
+   "better": {"side":"higher","because":"1 would mean that the order was exactly right."},
+   "test": {
+    "id": "gfm68-point-in-time-replay",
+    "name": "Replay of made-up share prices with their publication dates, second attempt",
+    "protocol": null,
+    "outcome": {"text":"passed","source":1,"place":"contract.states.computation"},
+    "otherAttempts": [{"label":"Earlier attempt","text":"failed","source":0,"place":"contract.states.computation"}],
+    "note": "The first attempt failed: it used some data that had not been published yet. The second attempt used the corrected calculation on the same made-up data. Passed means that the calculations agreed with an independent calculation. It says nothing about the result of the trades."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Authored synthetic point-in-time mechanics and paper spread diagnostics only.","source":2,"place":"scope"}},
+   "units": [{"label":"from -1 to 1","stated":[]}],
+   "rows": [
+    {
+     "label": "Average of all periods",
+     "figures": [
+      {"role":"model","label":"Both signals together","value":"-0.3085784381883362","unit":"from -1 to 1","range":null,"source":1,"place":"partitions.holdout.walkForward.rankings.combined.summary.meanIc","missing":null},
+      {"role":"baseline","label":"Price signal only","value":"-0.32079780722479834","unit":"from -1 to 1","range":null,"source":1,"place":"partitions.holdout.walkForward.rankings.priceOnly.summary.meanIc","missing":null},
+      {"role":"baseline","label":"Surprise signal only","value":"-0.19037423307718115","unit":"from -1 to 1","range":null,"source":1,"place":"partitions.holdout.walkForward.rankings.surpriseOnly.summary.meanIc","missing":null},
+      {"role":"other","label":"Both signals together, first attempt (failed)","value":"-0.29834456127489695","unit":"from -1 to 1","range":null,"source":0,"place":"partitions.holdout.walkForward.rankings.combined.summary.meanIc","missing":null}
+     ],
+     "about": [{"label":"Periods","text":"4","source":1,"place":"partitions.holdout.walkForward.rankings.combined.summary.periodsWithIc"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "First period",
+     "figures": [
+      {"role":"model","label":"Both signals together","value":"-0.01800277376601645","unit":"from -1 to 1","range":null,"source":1,"place":"partitions.holdout.walkForward.rankings.combined.periods[0].rankInformationCoefficient","missing":null},
+      {"role":"baseline","label":"Price signal only","value":"0.0360055475320329","unit":"from -1 to 1","range":null,"source":1,"place":"partitions.holdout.walkForward.rankings.priceOnly.periods[0].rankInformationCoefficient","missing":null},
+      {"role":"baseline","label":"Surprise signal only","value":"-0.12178668073863674","unit":"from -1 to 1","range":null,"source":1,"place":"partitions.holdout.walkForward.rankings.surpriseOnly.periods[0].rankInformationCoefficient","missing":null},
+      {"role":"other","label":"Both signals together, first attempt (failed)","value":"-0.13967507020222858","unit":"from -1 to 1","range":null,"source":0,"place":"partitions.holdout.walkForward.rankings.combined.periods[0].rankInformationCoefficient","missing":null}
+     ],
+     "about": [{"label":"Start of the period","text":"2026-09-01T16:00:00Z","source":1,"place":"observations[2].cutoff"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Second period, a share leaves the market",
+     "figures": [
+      {"role":"model","label":"Both signals together","value":"0.2604093129299501","unit":"from -1 to 1","range":null,"source":1,"place":"partitions.holdout.walkForward.rankings.combined.periods[1].rankInformationCoefficient","missing":null},
+      {"role":"baseline","label":"Price signal only","value":"-0.3087742872870477","unit":"from -1 to 1","range":null,"source":1,"place":"partitions.holdout.walkForward.rankings.priceOnly.periods[1].rankInformationCoefficient","missing":null},
+      {"role":"baseline","label":"Surprise signal only","value":"0.6402133875307627","unit":"from -1 to 1","range":null,"source":1,"place":"partitions.holdout.walkForward.rankings.surpriseOnly.periods[1].rankInformationCoefficient","missing":null},
+      {"role":"other","label":"Both signals together, first attempt (failed)","value":"0.3217344163666142","unit":"from -1 to 1","range":null,"source":0,"place":"partitions.holdout.walkForward.rankings.combined.periods[1].rankInformationCoefficient","missing":null}
+     ],
+     "about": [{"label":"Start of the period","text":"2026-10-01T16:00:00Z","source":1,"place":"observations[3].cutoff"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Third period, sharp rebound",
+     "figures": [
+      {"role":"model","label":"Both signals together","value":"-0.7801016423177644","unit":"from -1 to 1","range":null,"source":1,"place":"partitions.holdout.walkForward.rankings.combined.periods[2].rankInformationCoefficient","missing":null},
+      {"role":"baseline","label":"Price signal only","value":"-0.7977999294270578","unit":"from -1 to 1","range":null,"source":1,"place":"partitions.holdout.walkForward.rankings.priceOnly.periods[2].rankInformationCoefficient","missing":null},
+      {"role":"baseline","label":"Surprise signal only","value":"-0.4986244815754373","unit":"from -1 to 1","range":null,"source":1,"place":"partitions.holdout.walkForward.rankings.surpriseOnly.periods[2].rankInformationCoefficient","missing":null},
+      {"role":"other","label":"Both signals together, first attempt (failed)","value":"-0.6022191359197147","unit":"from -1 to 1","range":null,"source":0,"place":"partitions.holdout.walkForward.rankings.combined.periods[2].rankInformationCoefficient","missing":null}
+     ],
+     "about": [{"label":"Start of the period","text":"2026-11-01T16:00:00Z","source":1,"place":"observations[4].cutoff"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Fourth period",
+     "figures": [
+      {"role":"model","label":"Both signals together","value":"-0.6966186495995141","unit":"from -1 to 1","range":null,"source":1,"place":"partitions.holdout.walkForward.rankings.combined.periods[3].rankInformationCoefficient","missing":null},
+      {"role":"baseline","label":"Price signal only","value":"-0.2126225597171208","unit":"from -1 to 1","range":null,"source":1,"place":"partitions.holdout.walkForward.rankings.priceOnly.periods[3].rankInformationCoefficient","missing":null},
+      {"role":"baseline","label":"Surprise signal only","value":"-0.7812991575254132","unit":"from -1 to 1","range":null,"source":1,"place":"partitions.holdout.walkForward.rankings.surpriseOnly.periods[3].rankInformationCoefficient","missing":null},
+      {"role":"other","label":"Both signals together, first attempt (failed)","value":"-0.7732184553442588","unit":"from -1 to 1","range":null,"source":0,"place":"partitions.holdout.walkForward.rankings.combined.periods[3].rankInformationCoefficient","missing":null}
+     ],
+     "about": [{"label":"Start of the period","text":"2026-12-01T16:00:00Z","source":1,"place":"observations[5].cutoff"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Each of the two signals on its own.",
+    "facts": [{"label":"In the test plan","text":"Existing priceOnly and surpriseOnly scores, unchanged; combined equal-weight percentile rule, no trained parameters.","source":2,"place":"engine.baseline"}]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Shares ranked in the first period","text":"14","source":1,"place":"partitions.holdout.walkForward.rankings.combined.periods[0].evaluated"},
+     {"label":"Shares ranked in the last period","text":"13","source":1,"place":"partitions.holdout.walkForward.rankings.combined.periods[3].evaluated"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07T22:09:18Z","source":2,"place":"registeredAt"}]},
+   "notes": ["The average is below zero for all three rules: the shares that they ranked higher did worse later."],
+   "limits": [
+    {"text":"Synthetic authored fixtures/outcomes test mechanics only, not forecasting accuracy, investability or causal earnings drift.","source":2,"place":"limitations[0]"},
+    {"text":"Four holdout origins, shared names and fixed labels provide no market, universe or regime generalization.","source":2,"place":"limitations[1]"}
+   ],
+   "notMeasured": []
+  }
+ ],
+ "unread": [],
+ "attempts": [{"study":"gfm68-point-in-time-replay","trial":false,"text":"failed","source":0,"place":"contract.states.computation"}],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

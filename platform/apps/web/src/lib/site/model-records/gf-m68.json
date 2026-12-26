@@ -1,0 +1,157 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M68",
+ "slug": "momentum-factor-screener",
+ "name": "Momentum Factor Screener",
+ "version": {
+  "state": "described",
+  "version": "momentum-screener-1.0.0",
+  "file": "momentum-screener-1.0.0.json",
+  "source": 1,
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built. This one makes the ranking, and the recorded study measured it. The other one only prepares the input data so that no value is used before it was available.",
+  "others": ["momentum-pit-availability-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/momentum_screener.py","entry":"gefi_quant.momentum_screener.momentum_screener"}
+ },
+ "decision": {"text":"Refuse outcomes that overlap","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":"momentum-walk-forward-1.1.0"},
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"rankings.combined","label":"Order by both signals","kind":"text","unit":null},
+   {"path":"securities[].priceMomentum","label":"Price change over the period","kind":"ratio","unit":{"text":"Split-adjusted simple return over [asOf - lookbackDays, asOf - skipDays], as an exact rational","place":"units.priceMomentum"}},
+   {"path":"securities[].earningsSurprise","label":"Profit compared with the forecast","kind":"number","unit":{"text":"Either (actual - consensus) / dispersion or (actual - consensus) / |consensus|","place":"units.earningsSurprise"}},
+   {"path":"topBucket.ids","label":"Securities at the top","kind":"text","unit":null}
+  ],
+  "all": {"asOfDate":"string","coverage":"object","crashRegime":"null|object","evaluation":"null|object","excluded":"array","rankings":"object","securities":"array","surpriseUnit":"string","topBucket":"object","window":"object"},
+  "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","artifactType","artifactVersion","holdingHorizon","input","limitations","percentileUnit","permittedUse","priceMomentumUnit","riskInterpretation"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"securities","label":"Securities","kind":"rows","unit":null},
+   {"path":"prices","label":"Closing prices with their dates","kind":"rows","unit":null},
+   {"path":"earnings","label":"Published profits","kind":"rows","unit":null},
+   {"path":"expectations","label":"Forecasts of profits with their dates","kind":"rows","unit":null},
+   {"path":"lookbackDays","label":"Days to look back","kind":"duration","unit":{"text":"start = asOf - lookbackDays","place":"horizon.window"}},
+   {"path":"skipDays","label":"Last days that are left out","kind":"duration","unit":{"text":"endInclusive = asOf - skipDays","place":"horizon.window"}}
+  ],
+  "all": {"announcementLagDays":"integer","asOfDate":"string","corporateActions":"array","earnings":"array","evaluation":"null|object","expectations":"array","lookbackDays":"integer","market":"null|object","maxAnnouncementAgeDays":"integer","priceToleranceDays":"integer","prices":"array","securities":"array","skipDays":"integer","surpriseConvention":"string","topFraction":"string"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Either (actual - consensus) / dispersion or (actual - consensus) / |consensus| (surpriseConvention, echoed as surpriseUnit); dimensionless.","source":1,"place":"units.earningsSurprise"},
+   {"text":"forwardReturns and roundTripCost are fractions of price; rankCorrelation is Spearman in [-1, 1].","source":1,"place":"units.evaluation"},
+   {"text":"Average-rank percentiles in [0, 1] within each signal, limited to denominators of at most 10^6 before division; combinedPercentile is their mean (percentileUnit).","source":1,"place":"units.percentiles"},
+   {"text":"Split-adjusted simple return over [asOf - lookbackDays, asOf - skipDays], as an exact rational and its binary64 value (priceMomentumUnit).","source":1,"place":"units.priceMomentum"},
+   {"text":"Closes and split ratios are caller-supplied decimals; only split adjustments apply.","source":1,"place":"units.prices"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give securities with closing prices, share splits, published profits and the forecasts made before them, and the number of days to look back and to leave out.",
+  "does": "The calculation measures the price change over the period and corrects it for share splits. It compares each published profit with the last forecast made before the day it was published. It ranks both and takes the average.",
+  "get": "You get three rankings, the two signals of each security and whether they agree, the securities at the top, and a warning after a falling market. A high place does not mean a small risk.",
+  "rules": [
+   {"text":"Split-adjusted simple return over [asOf - lookbackDays, asOf - skipDays]","source":1,"place":"units.priceMomentum"},
+   {"text":"Either (actual - consensus) / dispersion or (actual - consensus) / |consensus|","source":1,"place":"units.earningsSurprise"},
+   {"text":"Average-rank percentiles in [0, 1] within each signal, limited to denominators of at most 10^6 before division; combinedPercentile is their mean (percentileUnit).","source":1,"place":"units.percentiles"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"securities","rows":5},
+   {"field":1,"place":"prices","rows":11},
+   {"field":2,"place":"earnings","rows":4},
+   {"field":3,"place":"expectations","rows":6},
+   {"field":4,"place":"lookbackDays","value":"365"},
+   {"field":5,"place":"skipDays","value":"28"},
+   {"label":"Date of the ranking","kind":"date","place":"asOfDate","value":"2027-03-01"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"rankings.combined","values":["A","D","C"]},
+   {"field":1,"label":"Price change of A over the period","place":"securities[0].priceMomentum.exact","value":"1/5"},
+   {"field":2,"label":"Profit of A compared with the forecast","place":"securities[0].earningsSurprise.exact","value":"2"},
+   {"field":3,"place":"topBucket.ids","values":["A"]},
+   {"label":"Do both signals of A agree?","kind":"status","place":"securities[0].agreement","value":"agree_high"},
+   {"label":"Warning after a falling market","kind":"status","place":"crashRegime.flag","value":"elevated_momentum_crash_exposure_post_bear_market"}
+  ],
+  "version": {"state":"recorded","text":"momentum-screener-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed public synthetic interface example from the frozen reference study, not an independent oracle, authorized run or investment signal.","source":2,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"An earnings announcement is used only if announcementDate + announcementLagDays <= asOf and asOf - announcementDate <= maxAnnouncementAgeDays; the latest such announcement per security is used.","source":1,"place":"horizon.announcements"},
+   {"text":"Visibility is by calendar date only. Publication and availability times are not inputs: a revised or late-published record dated before asOf is visible. Callers needing availability-time correctness must prepare inputs with momentum-pit-availability-1.0.0.","source":1,"place":"horizon.dateOnly"},
+   {"text":"The consensus snapshot is the latest with snapshotDate strictly before the announcement date; later snapshots count as postAnnouncementSnapshotsExcluded.","source":1,"place":"horizon.expectations"},
+   {"text":"No holding period is applied inside the screen (holdingHorizon caller_declared_outside_screen); evaluation outcomes must start after asOf.","source":1,"place":"horizon.holding"},
+   {"text":"start = asOf - lookbackDays and endInclusive = asOf - skipDays (skipDays < lookbackDays); each boundary uses the last close on or before it within priceToleranceDays.","source":1,"place":"horizon.window"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every reported value is the binary64 conversion of its exact rational; rankings order by binary64 value, ties by id.","source":1,"place":"rounding.binary64"},
+   {"text":"Price momentum, split adjustment and earnings surprise are exact rationals.","source":1,"place":"rounding.internal"},
+   {"text":"Percentiles are computed from binary64 signal values and rounded to the nearest rational with denominator at most 10^6 before dividing by n - 1.","source":1,"place":"rounding.percentiles"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"A non-list prices, corporateActions, earnings or expectations value is read by the producer as empty rather than refused; the declared schema requires arrays.","source":1,"place":"missingValues.collections"},
+   {"text":"Missing or extra fields, duplicate ids or same-day prices, non-positive closes or split ratios, negative dispersion, out-of-range parameters and outcomes not after asOf are errors (NumericalError), never filled.","source":1,"place":"missingValues.inputs"},
+   {"text":"A null market gives a null crashRegime; a missing index boundary gives status unavailable_missing_index_boundary.","source":1,"place":"missingValues.market"},
+   {"text":"A missing boundary close within tolerance excludes the price signal (missing_boundary_price); the security may still rank on surprise alone.","source":1,"place":"missingValues.prices"},
+   {"text":"No pre-announcement snapshot, zero dispersion or zero consensus excludes the surprise signal with that reason; combinedPercentile and agreement are null unless both signals exist.","source":1,"place":"missingValues.surprise"},
+   {"text":"A security delisted on or before asOf is excluded (delisted_by_as_of); one listed after the window start is excluded (insufficient_listing_history).","source":1,"place":"missingValues.universe"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-authorized offline research screen only (permittedUse research_screen_only). No portfolio construction, order, investment advice or market-data rights; a high rank is not low risk.","source":1,"place":"permittedUse[0]"},
+   {"text":"research_screen_only","source":2,"place":"output.permittedUse"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Date-only visibility: in the registered GF-M68 point-in-time replay the legacy date-only arm FAILED eight of fifteen criteria (eligibility, source decisions, forbidden consensus, future canaries, ranking oracle, signal, net spread and turnover); only inputs prepared by momentum-pit-availability-1.0.0 passed.","source":1,"place":"limitations[0]"},
+   {"text":"Earnings and expectation timestamps and sources are caller-declared and not verified; only split adjustments apply, so dividends and other actions are ignored.","source":1,"place":"limitations[1]"},
+   {"text":"High momentum ranks can concentrate in sectors and suffer sharp crash-regime losses; the crash flag is a single lookback-return threshold, not a risk model.","source":1,"place":"limitations[2]"},
+   {"text":"The optional evaluation is one cross-section of supplied outcomes, a research diagnostic and not investment-utility evidence.","source":1,"place":"limitations[3]"},
+   {"text":"The GF-M68 replay is authored synthetic paper-only and not admitted; the full GF-M68 experiment stays not_run. This declaration claims no performance.","source":1,"place":"limitations[4]"},
+   {"text":"No registry version, activation, API producer or UI availability is created.","source":1,"place":"limitations[5]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"high momentum ranks can concentrate in sectors and suffer sharp crash-regime losses; a high rank is not low risk","source":2,"place":"output.limitations[0]"},
+  {"text":"earnings and expectation snapshots are caller supplied; their timestamps and authenticity are not verified","source":2,"place":"output.limitations[1]"},
+  {"text":"only split adjustments are applied; dividends and other corporate actions are not adjusted","source":2,"place":"output.limitations[2]"},
+  {"text":"evaluation uses supplied realised outcomes for one cross-section; it is not a walk-forward study","source":2,"place":"output.limitations[3]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Closed schemas define shapes. The unchanged producer enforces identifiers, dates, parameter ranges (lookback 2..3660, skip < lookback, tolerance 0..10, lag 0..30, age 1..730), 0 < topFraction <= 1, positive closes and split ratios and non-negative dispersion.","source":1,"place":"runtimeValidation[0]"},
+   {"text":"Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer.","source":1,"place":"runtimeValidation[1]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","sha256":"ef547288c4a4baea2754bdf451e460cff2adac754557e40eaaf890f0e5dc64f3"},
+  {"path":"platform/services/quant-engine/declarations/momentum-screener-1.0.0.json","sha256":"ede54c4285550cf61546812f2fb293d45987894039a3b0ecd466436eb00e84be"},
+  {"path":"platform/services/quant-engine/declarations/momentum-screener-1.0.0-example.json","sha256":"2aa80f7008e25a48340ce6a6739a4b55ea1c4d3e4cedeeb6effe2e77aa2332bc"}
+ ]
+}

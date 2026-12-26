@@ -1,0 +1,1238 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M01",
+  "slug": "macro-nowcast",
+  "views": [
+    {
+      "id": "growth-by-quarter",
+      "title": "Economic growth by quarter: early estimate and first published number",
+      "shows": "For a made-up country, the growth that the model estimated in the second month of each quarter, the number published later and the last number known at that time.",
+      "doesNotShow": "It does not show a real country, because every number and every publication date is made up.",
+      "form": "line",
+      "unit": "percent",
+      "units": [
+        {
+          "label": "percent",
+          "stated": [
+            {
+              "text": "percent",
+              "source": "result",
+              "place": "metricsByTarget.gdp_growth.unit"
+            },
+            {
+              "text": "percent",
+              "source": "result",
+              "place": "metricsByTarget.inflation.unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Quarter",
+        "kind": "quarter",
+        "unit": null,
+        "from": "field",
+        "field": "firstRelease.period",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm01-factor-walk-forward/final.json",
+          "sha256": "c34cafbd3a502807e90fed174e897741ed87d4bfc55411adc7d53d0b4cf4dc04"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm01-factor-walk-forward-v1.json",
+          "sha256": "26e864654d4e1c691a766250046c2ea5c7b3292d594415c1307106f3417d0292"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "observations",
+          "recorded": 96,
+          "kept": 8,
+          "subset": "only growth in the made-up country SYN-A, estimated in the second month of the quarter."
+        }
+      ],
+      "series": [
+        {
+          "id": "estimate",
+          "label": "Model estimate",
+          "role": "result",
+          "unit": "percent",
+          "list": 0,
+          "field": "output.estimate",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "published",
+          "label": "First published number",
+          "role": "actual",
+          "unit": "percent",
+          "list": 0,
+          "field": "firstRelease.value",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "last-known",
+          "label": "Last number known at that time",
+          "role": "comparison",
+          "unit": "percent",
+          "list": 0,
+          "field": "output.benchmark.value",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "lower",
+          "label": "Lower end of the model's range",
+          "role": "result",
+          "unit": "percent",
+          "list": 0,
+          "field": "output.interval.lower",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "upper",
+          "label": "Upper end of the model's range",
+          "role": "result",
+          "unit": "percent",
+          "list": 0,
+          "field": "output.interval.upper",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Quarter-by-quarter test on made-up countries",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "status",
+        "note": "The test failed: for growth and for inflation the average error was larger than the error of repeating the last known number.",
+        "because": [
+          {
+            "text": "1.364408531488",
+            "source": "result",
+            "place": "metricsByTarget.gdp_growth.all.overall.relativeMae"
+          },
+          {
+            "text": "1.153480735398",
+            "source": "result",
+            "place": "metricsByTarget.inflation.all.overall.relativeMae"
+          },
+          {
+            "text": "1",
+            "source": "protocol",
+            "place": "criteria.maxRelativeMaePerTarget"
+          },
+          {
+            "text": "Any integrity failure or any per-target MAE non-inferiority miss fails the scoped attempt; otherwise any unavailable/missing required metric is inconclusive, else passed. Preserve failed/inconclusive outcomes. No tuning to final scores.",
+            "source": "protocol",
+            "place": "criteria.statusRule"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "New public synthetic records only; no real country, official economic data, institutional inputs or customer observations.",
+          "source": "protocol",
+          "place": "dataRights"
+        }
+      },
+      "rows": [
+        {"order":"2044Q1","at":[0],"values":["1.301852306312","1.62","1.340000000000","1.052914231686","1.550790380937"],"cells":[]},
+        {"order":"2044Q2","at":[6],"values":["1.665012962947","2.09","1.620000000000","1.376592832782","1.953433093112"],"cells":[]},
+        {"order":"2044Q3","at":[12],"values":["1.522556930773","1.65","2.090000000000","1.238777115459","1.806336746086"],"cells":[]},
+        {"order":"2044Q4","at":[18],"values":["1.775093668294","1.71","1.650000000000","1.459059702802","2.091127633785"],"cells":[]},
+        {"order":"2045Q1","at":[24],"values":["1.596198231069","2.38","1.710000000000","1.288612912265","1.903783549872"],"cells":[]},
+        {"order":"2045Q2","at":[30],"values":["1.704582051846","2.70","2.380000000000","1.210122658410","2.199041445283"],"cells":[]},
+        {"order":"2045Q3","at":[36],"values":["2.481791765009","2.74","2.700000000000","1.877683857447","3.085899672571"],"cells":[]},
+        {"order":"2045Q4","at":[42],"values":["2.244352337139","2.83","2.740000000000","1.612242589306","2.876462084972"],"cells":[]}
+      ]
+    },
+    {
+      "id": "error-against-last-number",
+      "title": "Average error of the model, compared with repeating the last known number",
+      "shows": "For each of the numbers estimated, the average error of the model divided by the average error of repeating the last known number, so a bar above the limit is worse than repeating.",
+      "doesNotShow": "It does not show the size of the errors themselves, because unemployment is measured on another base than growth and inflation.",
+      "form": "bars",
+      "unit": "times the error of repeating the last known number",
+      "units": [
+        {
+          "label": "times the error of repeating the last known number",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Number estimated",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm01-factor-walk-forward/final.json",
+          "sha256": "c34cafbd3a502807e90fed174e897741ed87d4bfc55411adc7d53d0b4cf4dc04"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm01-factor-walk-forward-v1.json",
+          "sha256": "26e864654d4e1c691a766250046c2ea5c7b3292d594415c1307106f3417d0292"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "metricsByTarget",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "relative-error",
+          "label": "Model error divided by the error of repeating",
+          "role": "result",
+          "unit": "times the error of repeating the last known number",
+          "list": 0,
+          "field": "all.overall.relativeMae",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [
+        {
+          "id": "limit",
+          "label": "Highest value allowed, set before the test",
+          "unit": "times the error of repeating the last known number",
+          "value": "1",
+          "source": "protocol",
+          "place": "criteria.maxRelativeMaePerTarget"
+        }
+      ],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Quarter-by-quarter test on made-up countries",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "status",
+        "note": "The test failed: for growth and for inflation the average error was larger than the error of repeating the last known number.",
+        "because": [
+          {
+            "text": "1.364408531488",
+            "source": "result",
+            "place": "metricsByTarget.gdp_growth.all.overall.relativeMae"
+          },
+          {
+            "text": "1.153480735398",
+            "source": "result",
+            "place": "metricsByTarget.inflation.all.overall.relativeMae"
+          },
+          {
+            "text": "1",
+            "source": "protocol",
+            "place": "criteria.maxRelativeMaePerTarget"
+          },
+          {
+            "text": "Any integrity failure or any per-target MAE non-inferiority miss fails the scoped attempt; otherwise any unavailable/missing required metric is inconclusive, else passed. Preserve failed/inconclusive outcomes. No tuning to final scores.",
+            "source": "protocol",
+            "place": "criteria.statusRule"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "New public synthetic records only; no real country, official economic data, institutional inputs or customer observations.",
+          "source": "protocol",
+          "place": "dataRights"
+        }
+      },
+      "rows": [
+        {"order":"gdp_growth","name":"Growth","at":["gdp_growth"],"values":["1.364408531488"],"cells":[]},
+        {"order":"inflation","name":"Inflation","at":["inflation"],"values":["1.153480735398"],"cells":[]},
+        {"order":"unemployment","name":"Unemployment","at":["unemployment"],"values":["0.931300629502"],"cells":[]}
+      ]
+    },
+    {
+      "id": "range-held",
+      "title": "How often the published number fell inside the range of the model",
+      "shows": "For each of the numbers estimated, the share of all estimates in which the number published later fell inside the range of the model, beside the share that this range was made to reach.",
+      "doesNotShow": "It does not decide whether the test is passed, because the test only reports this share and sets no limit for it.",
+      "form": "bars",
+      "unit": "share of the estimates, from 0 to 1",
+      "units": [
+        {
+          "label": "share of the estimates, from 0 to 1",
+          "stated": []
+        },
+        {
+          "label": "estimates",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Number estimated",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm01-factor-walk-forward/final.json",
+          "sha256": "c34cafbd3a502807e90fed174e897741ed87d4bfc55411adc7d53d0b4cf4dc04"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm01-factor-walk-forward-v1.json",
+          "sha256": "26e864654d4e1c691a766250046c2ea5c7b3292d594415c1307106f3417d0292"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "metricsByTarget",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "inside",
+          "label": "Published number inside the range",
+          "role": "result",
+          "unit": "share of the estimates, from 0 to 1",
+          "list": 0,
+          "field": "all.overall.intervalCoverage",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "count",
+          "label": "Estimates counted",
+          "role": "note",
+          "unit": "estimates",
+          "list": 0,
+          "field": "all.overall.model.count",
+          "value": "decimal"
+        }
+      ],
+      "levels": [
+        {
+          "id": "made-for",
+          "label": "Share that the range was made to reach",
+          "unit": "share of the estimates, from 0 to 1",
+          "value": "0.8",
+          "source": "protocol",
+          "place": "intervalLevel"
+        }
+      ],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Quarter-by-quarter test on made-up countries",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "status",
+        "note": "The test failed: for growth and for inflation the average error was larger than the error of repeating the last known number.",
+        "because": [
+          {
+            "text": "1.364408531488",
+            "source": "result",
+            "place": "metricsByTarget.gdp_growth.all.overall.relativeMae"
+          },
+          {
+            "text": "1.153480735398",
+            "source": "result",
+            "place": "metricsByTarget.inflation.all.overall.relativeMae"
+          },
+          {
+            "text": "1",
+            "source": "protocol",
+            "place": "criteria.maxRelativeMaePerTarget"
+          },
+          {
+            "text": "Any integrity failure or any per-target MAE non-inferiority miss fails the scoped attempt; otherwise any unavailable/missing required metric is inconclusive, else passed. Preserve failed/inconclusive outcomes. No tuning to final scores.",
+            "source": "protocol",
+            "place": "criteria.statusRule"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "New public synthetic records only; no real country, official economic data, institutional inputs or customer observations.",
+          "source": "protocol",
+          "place": "dataRights"
+        }
+      },
+      "rows": [
+        {"order":"gdp_growth","name":"Growth","at":["gdp_growth"],"values":["0.406250000000"],"cells":["32"]},
+        {"order":"inflation","name":"Inflation","at":["inflation"],"values":["0.531250000000"],"cells":["32"]},
+        {"order":"unemployment","name":"Unemployment","at":["unemployment"],"values":["0.687500000000"],"cells":["32"]}
+      ]
+    },
+    {
+      "id": "older-version-first-test",
+      "title": "First test of an older version of the model: error compared with repeating the last known number",
+      "shows": "For each of the numbers that an older version of the model estimated, its average error divided by the average error of repeating the last known number, so a bar above the limit is worse than repeating.",
+      "doesNotShow": "It does not show the newer version of the model, which has a test of its own.",
+      "form": "bars",
+      "unit": "times the error of repeating the last known number",
+      "units": [
+        {
+          "label": "times the error of repeating the last known number",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Number estimated",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm01-factor-walk-forward-v1.json",
+          "sha256": "26e864654d4e1c691a766250046c2ea5c7b3292d594415c1307106f3417d0292"
+        },
+        {
+          "id": "vintage",
+          "path": "platform/evaluation/results/gfm01-vintage-replay/final-attempt-1.json",
+          "sha256": "32f1ccc1e23a26431c39ec4c00b4bada57a2d40fc2e65102be65caf93e59dfb8"
+        },
+        {
+          "id": "vintagePlan",
+          "path": "platform/evaluation/protocols/gfm01-vintage-replay-v1.json",
+          "sha256": "354db135a2a62e1d998416e6cfa5e778079593372fb1301064d5c7e83ad45291"
+        }
+      ],
+      "lists": [
+        {
+          "source": "vintage",
+          "place": "targets",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "relative-error",
+          "label": "Model error divided by the error of repeating",
+          "role": "result",
+          "unit": "times the error of repeating the last known number",
+          "list": 0,
+          "field": "metrics.overall.relativeMae",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [
+        {
+          "id": "limit",
+          "label": "Highest value allowed, set before the test",
+          "unit": "times the error of repeating the last known number",
+          "value": "1",
+          "source": "vintagePlan",
+          "place": "criteria.maxRelativeMaePerTarget"
+        }
+      ],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "First test of the older version, on made-up countries",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "vintage",
+        "place": "status",
+        "note": "The test failed: for unemployment the average error was larger than the error of repeating the last known number.",
+        "because": [
+          {
+            "text": "1.095764600380",
+            "source": "vintage",
+            "place": "targets.unemployment.metrics.overall.relativeMae"
+          },
+          {
+            "text": "1",
+            "source": "vintagePlan",
+            "place": "criteria.maxRelativeMaePerTarget"
+          },
+          {
+            "text": "A required integrity failure or any measured criterion miss fails the final attempt. Missing eligible metrics are inconclusive.",
+            "source": "vintagePlan",
+            "place": "criteria.rule"
+          },
+          {
+            "text": "macro-nowcast-1.0.0",
+            "source": "vintagePlan",
+            "place": "producer"
+          },
+          {
+            "text": "last_release of the SAME target/geography/units/vintage information set; additionally report old macro-nowcast-1.0.0 OLS bridge on explicitly counted available/common origins, never replace unavailable output with zero",
+            "source": "protocol",
+            "place": "baseline"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic_periodic_release_calendar",
+          "source": "vintagePlan",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"gdp_growth","name":"Growth","at":["gdp_growth"],"values":["0.536559548014"],"cells":[]},
+        {"order":"inflation","name":"Inflation","at":["inflation"],"values":["0.914262985205"],"cells":[]},
+        {"order":"unemployment","name":"Unemployment","at":["unemployment"],"values":["1.095764600380"],"cells":[]}
+      ]
+    },
+    {
+      "id": "older-version-second-test",
+      "title": "Second test of an older version of the model: error compared with repeating the last known number",
+      "shows": "For each of the numbers that the same older version estimated again on new made-up data, its average error divided by the average error of repeating the last known number.",
+      "doesNotShow": "It does not show the newer version of the model, which has a test of its own.",
+      "form": "bars",
+      "unit": "times the error of repeating the last known number",
+      "units": [
+        {
+          "label": "times the error of repeating the last known number",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Number estimated",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm01-factor-walk-forward-v1.json",
+          "sha256": "26e864654d4e1c691a766250046c2ea5c7b3292d594415c1307106f3417d0292"
+        },
+        {
+          "id": "named",
+          "path": "platform/evaluation/results/gfm01-named-vintage-replay/final-attempt-1.json",
+          "sha256": "bacf429d6e5776315be5b5d40db845438a3a76a4db88da28c4fe9ca5bf6c2206"
+        },
+        {
+          "id": "namedPlan",
+          "path": "platform/evaluation/protocols/gfm01-named-vintage-replay-v1.json",
+          "sha256": "2871b3978a49a6ca5bbf1088a143cc3b4b8da600750ed029ef405f8028c03b91"
+        },
+        {
+          "id": "practice",
+          "path": "platform/evaluation/results/gfm01-named-vintage-replay/development-attempt-1.json",
+          "sha256": "369c1bf9bdf5c2378407e237ad162c3a451bde3bb4e92117ce7c4140e581b421"
+        }
+      ],
+      "lists": [
+        {
+          "source": "named",
+          "place": "targets",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "relative-error",
+          "label": "Model error divided by the error of repeating",
+          "role": "result",
+          "unit": "times the error of repeating the last known number",
+          "list": 0,
+          "field": "metrics.overall.relativeMae",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [
+        {
+          "id": "limit",
+          "label": "Highest value allowed, set before the test",
+          "unit": "times the error of repeating the last known number",
+          "value": "1",
+          "source": "namedPlan",
+          "place": "criteria.maxRelativeMaePerTarget"
+        }
+      ],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Second test of the older version, on new made-up numbers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "named",
+        "place": "status",
+        "note": "The practice run on earlier made-up quarters failed, because for unemployment the average error was larger than the error of repeating the last known number.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "practice",
+            "place": "status"
+          },
+          {
+            "text": "1.460906710020",
+            "source": "practice",
+            "place": "targets.unemployment.metrics.overall.relativeMae"
+          },
+          {
+            "text": "1",
+            "source": "namedPlan",
+            "place": "criteria.maxRelativeMaePerTarget"
+          },
+          {
+            "text": "Any integrity or measured threshold failure fails the stage. Any unavailable forecast or required metric yields inconclusive unless a criterion already failed.",
+            "source": "namedPlan",
+            "place": "criteria.rule"
+          },
+          {
+            "text": "macro-nowcast-1.0.0",
+            "source": "namedPlan",
+            "place": "producer"
+          },
+          {
+            "text": "last_release of the SAME target/geography/units/vintage information set; additionally report old macro-nowcast-1.0.0 OLS bridge on explicitly counted available/common origins, never replace unavailable output with zero",
+            "source": "protocol",
+            "place": "baseline"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic_named_target_release_calendar",
+          "source": "namedPlan",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"gdp_growth","name":"Growth","at":["gdp_growth"],"values":["0.456990318915"],"cells":[]},
+        {"order":"inflation","name":"Inflation","at":["inflation"],"values":["0.481049330003"],"cells":[]},
+        {"order":"unemployment","name":"Unemployment","at":["unemployment"],"values":["0.647605538639"],"cells":[]}
+      ]
+    },
+    {
+      "id": "inflation-by-quarter",
+      "title": "Inflation by quarter: early estimate and first published number",
+      "shows": "For a made-up country, the inflation that the model estimated in the second month of each quarter, the number published later and the last number known at that time.",
+      "doesNotShow": "It does not show a real country, because every number and every publication date is made up.",
+      "form": "line",
+      "unit": "percent",
+      "units": [
+        {
+          "label": "percent",
+          "stated": [
+            {
+              "text": "percent",
+              "source": "result",
+              "place": "metricsByTarget.gdp_growth.unit"
+            },
+            {
+              "text": "percent",
+              "source": "result",
+              "place": "metricsByTarget.inflation.unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Quarter",
+        "kind": "quarter",
+        "unit": null,
+        "from": "field",
+        "field": "firstRelease.period",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm01-factor-walk-forward/final.json",
+          "sha256": "c34cafbd3a502807e90fed174e897741ed87d4bfc55411adc7d53d0b4cf4dc04"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm01-factor-walk-forward-v1.json",
+          "sha256": "26e864654d4e1c691a766250046c2ea5c7b3292d594415c1307106f3417d0292"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "observations",
+          "recorded": 96,
+          "kept": 8,
+          "subset": "only inflation in the made-up country SYN-A, estimated in the second month of the quarter."
+        }
+      ],
+      "series": [
+        {
+          "id": "estimate",
+          "label": "Model estimate",
+          "role": "result",
+          "unit": "percent",
+          "list": 0,
+          "field": "output.estimate",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "published",
+          "label": "First published number",
+          "role": "actual",
+          "unit": "percent",
+          "list": 0,
+          "field": "firstRelease.value",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "last-known",
+          "label": "Last number known at that time",
+          "role": "comparison",
+          "unit": "percent",
+          "list": 0,
+          "field": "output.benchmark.value",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "lower",
+          "label": "Lower end of the model's range",
+          "role": "result",
+          "unit": "percent",
+          "list": 0,
+          "field": "output.interval.lower",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "upper",
+          "label": "Upper end of the model's range",
+          "role": "result",
+          "unit": "percent",
+          "list": 0,
+          "field": "output.interval.upper",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Quarter-by-quarter test on made-up countries",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "status",
+        "note": "The test failed: for growth and for inflation the average error was larger than the error of repeating the last known number.",
+        "because": [
+          {
+            "text": "1.364408531488",
+            "source": "result",
+            "place": "metricsByTarget.gdp_growth.all.overall.relativeMae"
+          },
+          {
+            "text": "1.153480735398",
+            "source": "result",
+            "place": "metricsByTarget.inflation.all.overall.relativeMae"
+          },
+          {
+            "text": "1",
+            "source": "protocol",
+            "place": "criteria.maxRelativeMaePerTarget"
+          },
+          {
+            "text": "Any integrity failure or any per-target MAE non-inferiority miss fails the scoped attempt; otherwise any unavailable/missing required metric is inconclusive, else passed. Preserve failed/inconclusive outcomes. No tuning to final scores.",
+            "source": "protocol",
+            "place": "criteria.statusRule"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "New public synthetic records only; no real country, official economic data, institutional inputs or customer observations.",
+          "source": "protocol",
+          "place": "dataRights"
+        }
+      },
+      "rows": [
+        {"order":"2044Q1","at":[1],"values":["2.393254021204","2.62","2.320000000000","2.205719333001","2.580788709406"],"cells":[]},
+        {"order":"2044Q2","at":[7],"values":["2.630103777322","2.79","2.620000000000","2.397424729244","2.862782825400"],"cells":[]},
+        {"order":"2044Q3","at":[13],"values":["2.569487621689","2.57","2.790000000000","2.365843767362","2.773131476016"],"cells":[]},
+        {"order":"2044Q4","at":[19],"values":["2.665373560263","2.56","2.570000000000","2.455808603098","2.874938517428"],"cells":[]},
+        {"order":"2045Q1","at":[25],"values":["2.612492336799","2.74","2.560000000000","2.455750029396","2.769234644202"],"cells":[]},
+        {"order":"2045Q2","at":[31],"values":["2.666192052514","3.02","2.740000000000","2.535851109104","2.796532995924"],"cells":[]},
+        {"order":"2045Q3","at":[37],"values":["2.960489517680","3.05","3.020000000000","2.781312145721","3.139666889638"],"cells":[]},
+        {"order":"2045Q4","at":[43],"values":["2.854683975716","3.08","3.050000000000","2.666681478488","3.042686472945"],"cells":[]}
+      ]
+    },
+    {
+      "id": "unemployment-by-quarter",
+      "title": "Unemployment by quarter: early estimate and first published number",
+      "shows": "For a made-up country, the unemployment that the model estimated in the second month of each quarter, the number published later and the last number known at that time.",
+      "doesNotShow": "It does not show a real country, because every number and every publication date is made up.",
+      "form": "line",
+      "unit": "percent of the labour force",
+      "units": [
+        {
+          "label": "percent of the labour force",
+          "stated": [
+            {
+              "text": "percent_of_labour_force",
+              "source": "result",
+              "place": "metricsByTarget.unemployment.unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Quarter",
+        "kind": "quarter",
+        "unit": null,
+        "from": "field",
+        "field": "firstRelease.period",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm01-factor-walk-forward/final.json",
+          "sha256": "c34cafbd3a502807e90fed174e897741ed87d4bfc55411adc7d53d0b4cf4dc04"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm01-factor-walk-forward-v1.json",
+          "sha256": "26e864654d4e1c691a766250046c2ea5c7b3292d594415c1307106f3417d0292"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "observations",
+          "recorded": 96,
+          "kept": 8,
+          "subset": "only unemployment in the made-up country SYN-A, estimated in the second month of the quarter."
+        }
+      ],
+      "series": [
+        {
+          "id": "estimate",
+          "label": "Model estimate",
+          "role": "result",
+          "unit": "percent of the labour force",
+          "list": 0,
+          "field": "output.estimate",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "published",
+          "label": "First published number",
+          "role": "actual",
+          "unit": "percent of the labour force",
+          "list": 0,
+          "field": "firstRelease.value",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "last-known",
+          "label": "Last number known at that time",
+          "role": "comparison",
+          "unit": "percent of the labour force",
+          "list": 0,
+          "field": "output.benchmark.value",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "lower",
+          "label": "Lower end of the model's range",
+          "role": "result",
+          "unit": "percent of the labour force",
+          "list": 0,
+          "field": "output.interval.lower",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "upper",
+          "label": "Upper end of the model's range",
+          "role": "result",
+          "unit": "percent of the labour force",
+          "list": 0,
+          "field": "output.interval.upper",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Quarter-by-quarter test on made-up countries",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "status",
+        "note": "The test failed: for growth and for inflation the average error was larger than the error of repeating the last known number.",
+        "because": [
+          {
+            "text": "1.364408531488",
+            "source": "result",
+            "place": "metricsByTarget.gdp_growth.all.overall.relativeMae"
+          },
+          {
+            "text": "1.153480735398",
+            "source": "result",
+            "place": "metricsByTarget.inflation.all.overall.relativeMae"
+          },
+          {
+            "text": "1",
+            "source": "protocol",
+            "place": "criteria.maxRelativeMaePerTarget"
+          },
+          {
+            "text": "Any integrity failure or any per-target MAE non-inferiority miss fails the scoped attempt; otherwise any unavailable/missing required metric is inconclusive, else passed. Preserve failed/inconclusive outcomes. No tuning to final scores.",
+            "source": "protocol",
+            "place": "criteria.statusRule"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "New public synthetic records only; no real country, official economic data, institutional inputs or customer observations.",
+          "source": "protocol",
+          "place": "dataRights"
+        }
+      },
+      "rows": [
+        {"order":"2044Q1","at":[2],"values":["5.714448469713","5.35","5.610000000000","5.547302972619","5.881593966807"],"cells":[]},
+        {"order":"2044Q2","at":[8],"values":["5.306296104219","5.10","5.350000000000","5.094990537118","5.517601671320"],"cells":[]},
+        {"order":"2044Q3","at":[14],"values":["5.471779865651","5.50","5.100000000000","5.268326350384","5.675233380919"],"cells":[]},
+        {"order":"2044Q4","at":[20],"values":["5.352190414346","5.33","5.500000000000","5.148933373560","5.555447455133"],"cells":[]},
+        {"order":"2045Q1","at":[26],"values":["5.442910824971","5.97","5.330000000000","5.267613610162","5.618208039781"],"cells":[]},
+        {"order":"2045Q2","at":[32],"values":["5.496540336029","5.64","5.970000000000","5.186967007958","5.806113664101"],"cells":[]},
+        {"order":"2045Q3","at":[38],"values":["5.372126907239","5.57","5.640000000000","4.999031969803","5.745221844675"],"cells":[]},
+        {"order":"2045Q4","at":[44],"values":["5.478359714072","5.55","5.570000000000","5.133308382068","5.823411046076"],"cells":[]}
+      ]
+    },
+    {
+      "id": "all-estimates",
+      "title": "Every recorded estimate of the test",
+      "shows": "Every estimate that was tested, with the number published later, the last number known at that time and the unit of the row.",
+      "doesNotShow": "It is not a chart, because the rows have different units.",
+      "form": "table",
+      "unit": null,
+      "units": [
+        {
+          "label": "the unit named in the same row",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Quarter",
+        "kind": "quarter",
+        "unit": null,
+        "from": "field",
+        "field": "firstRelease.period",
+        "first": null,
+        "repeats": "Each quarter stands on one row for every country, number and month of estimating."
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm01-factor-walk-forward/final.json",
+          "sha256": "c34cafbd3a502807e90fed174e897741ed87d4bfc55411adc7d53d0b4cf4dc04"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm01-factor-walk-forward-v1.json",
+          "sha256": "26e864654d4e1c691a766250046c2ea5c7b3292d594415c1307106f3417d0292"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "observations",
+          "recorded": 96,
+          "kept": 96,
+          "subset": null
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "country",
+          "label": "Made-up country",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "geography",
+          "value": "text"
+        },
+        {
+          "id": "number",
+          "label": "Number estimated",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "target",
+          "value": "text"
+        },
+        {
+          "id": "month",
+          "label": "Estimated in this month of the quarter",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "horizon",
+          "value": "text"
+        },
+        {
+          "id": "row-unit",
+          "label": "Unit",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "output.target.unit",
+          "value": "text"
+        },
+        {
+          "id": "estimate",
+          "label": "Model estimate",
+          "role": "result",
+          "unit": "the unit named in the same row",
+          "list": 0,
+          "field": "output.estimate",
+          "value": "decimal"
+        },
+        {
+          "id": "published",
+          "label": "First published number",
+          "role": "actual",
+          "unit": "the unit named in the same row",
+          "list": 0,
+          "field": "firstRelease.value",
+          "value": "decimal"
+        },
+        {
+          "id": "last-known",
+          "label": "Last number known at that time",
+          "role": "comparison",
+          "unit": "the unit named in the same row",
+          "list": 0,
+          "field": "output.benchmark.value",
+          "value": "decimal"
+        },
+        {
+          "id": "lower",
+          "label": "Lower end of the model's range",
+          "role": "result",
+          "unit": "the unit named in the same row",
+          "list": 0,
+          "field": "output.interval.lower",
+          "value": "decimal"
+        },
+        {
+          "id": "upper",
+          "label": "Upper end of the model's range",
+          "role": "result",
+          "unit": "the unit named in the same row",
+          "list": 0,
+          "field": "output.interval.upper",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Quarter-by-quarter test on made-up countries",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "status",
+        "note": "The test failed: for growth and for inflation the average error was larger than the error of repeating the last known number.",
+        "because": [
+          {
+            "text": "1.364408531488",
+            "source": "result",
+            "place": "metricsByTarget.gdp_growth.all.overall.relativeMae"
+          },
+          {
+            "text": "1.153480735398",
+            "source": "result",
+            "place": "metricsByTarget.inflation.all.overall.relativeMae"
+          },
+          {
+            "text": "1",
+            "source": "protocol",
+            "place": "criteria.maxRelativeMaePerTarget"
+          },
+          {
+            "text": "Any integrity failure or any per-target MAE non-inferiority miss fails the scoped attempt; otherwise any unavailable/missing required metric is inconclusive, else passed. Preserve failed/inconclusive outcomes. No tuning to final scores.",
+            "source": "protocol",
+            "place": "criteria.statusRule"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "New public synthetic records only; no real country, official economic data, institutional inputs or customer observations.",
+          "source": "protocol",
+          "place": "dataRights"
+        }
+      },
+      "rows": [
+        {"order":"2044Q1","at":[0],"values":[],"cells":["SYN-A","gdp_growth","month2","percent","1.301852306312","1.62","1.340000000000","1.052914231686","1.550790380937"]},
+        {"order":"2044Q1","at":[1],"values":[],"cells":["SYN-A","inflation","month2","percent","2.393254021204","2.62","2.320000000000","2.205719333001","2.580788709406"]},
+        {"order":"2044Q1","at":[2],"values":[],"cells":["SYN-A","unemployment","month2","percent_of_labour_force","5.714448469713","5.35","5.610000000000","5.547302972619","5.881593966807"]},
+        {"order":"2044Q1","at":[3],"values":[],"cells":["SYN-A","gdp_growth","month3","percent","1.463984781020","1.62","1.340000000000","1.246617520006","1.681352042034"]},
+        {"order":"2044Q1","at":[4],"values":[],"cells":["SYN-A","inflation","month3","percent","2.448373892594","2.62","2.320000000000","2.249355932578","2.647391852611"]},
+        {"order":"2044Q1","at":[5],"values":[],"cells":["SYN-A","unemployment","month3","percent_of_labour_force","5.629306537726","5.35","5.610000000000","5.467396484832","5.791216590619"]},
+        {"order":"2044Q1","at":[48],"values":[],"cells":["SYN-B","gdp_growth","month2","percent","1.505123561969","1.34","1.410000000000","1.279089497804","1.731157626135"]},
+        {"order":"2044Q1","at":[49],"values":[],"cells":["SYN-B","inflation","month2","percent","2.435421064169","2.50","2.400000000000","2.254102800113","2.616739328225"]},
+        {"order":"2044Q1","at":[50],"values":[],"cells":["SYN-B","unemployment","month2","percent_of_labour_force","5.484893900968","5.63","5.680000000000","5.254826290183","5.714961511753"]},
+        {"order":"2044Q1","at":[51],"values":[],"cells":["SYN-B","gdp_growth","month3","percent","1.400632297433","1.34","1.410000000000","1.231470755201","1.569793839666"]},
+        {"order":"2044Q1","at":[52],"values":[],"cells":["SYN-B","inflation","month3","percent","2.384838604213","2.50","2.400000000000","2.217116773389","2.552560435037"]},
+        {"order":"2044Q1","at":[53],"values":[],"cells":["SYN-B","unemployment","month3","percent_of_labour_force","5.566043728817","5.63","5.680000000000","5.365883473833","5.766203983800"]},
+        {"order":"2044Q2","at":[6],"values":[],"cells":["SYN-A","gdp_growth","month2","percent","1.665012962947","2.09","1.620000000000","1.376592832782","1.953433093112"]},
+        {"order":"2044Q2","at":[7],"values":[],"cells":["SYN-A","inflation","month2","percent","2.630103777322","2.79","2.620000000000","2.397424729244","2.862782825400"]},
+        {"order":"2044Q2","at":[8],"values":[],"cells":["SYN-A","unemployment","month2","percent_of_labour_force","5.306296104219","5.10","5.350000000000","5.094990537118","5.517601671320"]},
+        {"order":"2044Q2","at":[9],"values":[],"cells":["SYN-A","gdp_growth","month3","percent","1.951933577224","2.09","1.620000000000","1.664190934967","2.239676219481"]},
+        {"order":"2044Q2","at":[10],"values":[],"cells":["SYN-A","inflation","month3","percent","2.776462725793","2.79","2.620000000000","2.506770914900","3.046154536685"]},
+        {"order":"2044Q2","at":[11],"values":[],"cells":["SYN-A","unemployment","month3","percent_of_labour_force","5.061117505630","5.10","5.350000000000","4.873740948749","5.248494062511"]},
+        {"order":"2044Q2","at":[54],"values":[],"cells":["SYN-B","gdp_growth","month2","percent","1.414526202341","1.51","1.340000000000","1.268840771893","1.560211632789"]},
+        {"order":"2044Q2","at":[55],"values":[],"cells":["SYN-B","inflation","month2","percent","2.390716366237","2.57","2.500000000000","2.232126056632","2.549306675841"]},
+        {"order":"2044Q2","at":[56],"values":[],"cells":["SYN-B","unemployment","month2","percent_of_labour_force","5.557082012722","5.52","5.630000000000","5.337564195126","5.776599830319"]},
+        {"order":"2044Q2","at":[57],"values":[],"cells":["SYN-B","gdp_growth","month3","percent","1.538213493717","1.51","1.340000000000","1.424924822491","1.651502164942"]},
+        {"order":"2044Q2","at":[58],"values":[],"cells":["SYN-B","inflation","month3","percent","2.434535972234","2.57","2.500000000000","2.273644104709","2.595427839759"]},
+        {"order":"2044Q2","at":[59],"values":[],"cells":["SYN-B","unemployment","month3","percent_of_labour_force","5.455277865017","5.52","5.630000000000","5.242590841905","5.667964888129"]},
+        {"order":"2044Q3","at":[12],"values":[],"cells":["SYN-A","gdp_growth","month2","percent","1.522556930773","1.65","2.090000000000","1.238777115459","1.806336746086"]},
+        {"order":"2044Q3","at":[13],"values":[],"cells":["SYN-A","inflation","month2","percent","2.569487621689","2.57","2.790000000000","2.365843767362","2.773131476016"]},
+        {"order":"2044Q3","at":[14],"values":[],"cells":["SYN-A","unemployment","month2","percent_of_labour_force","5.471779865651","5.50","5.100000000000","5.268326350384","5.675233380919"]},
+        {"order":"2044Q3","at":[15],"values":[],"cells":["SYN-A","gdp_growth","month3","percent","1.405809032133","1.65","2.090000000000","1.199007195820","1.612610868446"]},
+        {"order":"2044Q3","at":[16],"values":[],"cells":["SYN-A","inflation","month3","percent","2.511049625579","2.57","2.790000000000","2.334035055927","2.688064195231"]},
+        {"order":"2044Q3","at":[17],"values":[],"cells":["SYN-A","unemployment","month3","percent_of_labour_force","5.564538289637","5.50","5.100000000000","5.430517357625","5.698559221649"]},
+        {"order":"2044Q3","at":[60],"values":[],"cells":["SYN-B","gdp_growth","month2","percent","1.470987431557","1.69","1.510000000000","1.309655665333","1.632319197781"]},
+        {"order":"2044Q3","at":[61],"values":[],"cells":["SYN-B","inflation","month2","percent","2.409854349042","2.57","2.570000000000","2.253557705068","2.566150993016"]},
+        {"order":"2044Q3","at":[62],"values":[],"cells":["SYN-B","unemployment","month2","percent_of_labour_force","5.539093944624","5.35","5.520000000000","5.365481478655","5.712706410592"]},
+        {"order":"2044Q3","at":[63],"values":[],"cells":["SYN-B","gdp_growth","month3","percent","1.433178624451","1.69","1.510000000000","1.296817564596","1.569539684306"]},
+        {"order":"2044Q3","at":[64],"values":[],"cells":["SYN-B","inflation","month3","percent","2.395971426438","2.57","2.570000000000","2.244198024450","2.547744828425"]},
+        {"order":"2044Q3","at":[65],"values":[],"cells":["SYN-B","unemployment","month3","percent_of_labour_force","5.562326464695","5.35","5.520000000000","5.398244329258","5.726408600133"]},
+        {"order":"2044Q4","at":[18],"values":[],"cells":["SYN-A","gdp_growth","month2","percent","1.775093668294","1.71","1.650000000000","1.459059702802","2.091127633785"]},
+        {"order":"2044Q4","at":[19],"values":[],"cells":["SYN-A","inflation","month2","percent","2.665373560263","2.56","2.570000000000","2.455808603098","2.874938517428"]},
+        {"order":"2044Q4","at":[20],"values":[],"cells":["SYN-A","unemployment","month2","percent_of_labour_force","5.352190414346","5.33","5.500000000000","5.148933373560","5.555447455133"]},
+        {"order":"2044Q4","at":[21],"values":[],"cells":["SYN-A","gdp_growth","month3","percent","1.830166823866","1.71","1.650000000000","1.595584753452","2.064748894281"]},
+        {"order":"2044Q4","at":[22],"values":[],"cells":["SYN-A","inflation","month3","percent","2.692459974490","2.56","2.570000000000","2.508733280485","2.876186668496"]},
+        {"order":"2044Q4","at":[23],"values":[],"cells":["SYN-A","unemployment","month3","percent_of_labour_force","5.313215154828","5.33","5.500000000000","5.177044093419","5.449386216238"]},
+        {"order":"2044Q4","at":[66],"values":[],"cells":["SYN-B","gdp_growth","month2","percent","1.487313782530","1.83","1.690000000000","1.305167554225","1.669460010836"]},
+        {"order":"2044Q4","at":[67],"values":[],"cells":["SYN-B","inflation","month2","percent","2.463432284955","2.67","2.570000000000","2.288398587664","2.638465982246"]},
+        {"order":"2044Q4","at":[68],"values":[],"cells":["SYN-B","unemployment","month2","percent_of_labour_force","5.492876307420","5.25","5.350000000000","5.289029911653","5.696722703188"]},
+        {"order":"2044Q4","at":[69],"values":[],"cells":["SYN-B","gdp_growth","month3","percent","1.578463015563","1.83","1.690000000000","1.409984217168","1.746941813958"]},
+        {"order":"2044Q4","at":[70],"values":[],"cells":["SYN-B","inflation","month3","percent","2.520830934074","2.67","2.570000000000","2.342752374275","2.698909493873"]},
+        {"order":"2044Q4","at":[71],"values":[],"cells":["SYN-B","unemployment","month3","percent_of_labour_force","5.414729514944","5.25","5.350000000000","5.212342467549","5.617116562338"]},
+        {"order":"2045Q1","at":[24],"values":[],"cells":["SYN-A","gdp_growth","month2","percent","1.596198231069","2.38","1.710000000000","1.288612912265","1.903783549872"]},
+        {"order":"2045Q1","at":[25],"values":[],"cells":["SYN-A","inflation","month2","percent","2.612492336799","2.74","2.560000000000","2.455750029396","2.769234644202"]},
+        {"order":"2045Q1","at":[26],"values":[],"cells":["SYN-A","unemployment","month2","percent_of_labour_force","5.442910824971","5.97","5.330000000000","5.267613610162","5.618208039781"]},
+        {"order":"2045Q1","at":[27],"values":[],"cells":["SYN-A","gdp_growth","month3","percent","1.632863787176","2.38","1.710000000000","1.410703055186","1.855024519166"]},
+        {"order":"2045Q1","at":[28],"values":[],"cells":["SYN-A","inflation","month3","percent","2.627774193281","2.74","2.560000000000","2.498465633514","2.757082753049"]},
+        {"order":"2045Q1","at":[29],"values":[],"cells":["SYN-A","unemployment","month3","percent_of_labour_force","5.417831287077","5.97","5.330000000000","5.320548085123","5.515114489030"]},
+        {"order":"2045Q1","at":[72],"values":[],"cells":["SYN-B","gdp_growth","month2","percent","1.022467871954","0.23","1.830000000000","0.771316877962","1.273618865946"]},
+        {"order":"2045Q1","at":[73],"values":[],"cells":["SYN-B","inflation","month2","percent","2.193276300736","2.00","2.670000000000","1.980330744992","2.406221856479"]},
+        {"order":"2045Q1","at":[74],"values":[],"cells":["SYN-B","unemployment","month2","percent_of_labour_force","5.851120820612","5.50","5.250000000000","5.646700828416","6.055540812807"]},
+        {"order":"2045Q1","at":[75],"values":[],"cells":["SYN-B","gdp_growth","month3","percent","0.963354580095","0.23","1.830000000000","0.740975374094","1.185733786095"]},
+        {"order":"2045Q1","at":[76],"values":[],"cells":["SYN-B","inflation","month3","percent","2.162236104817","2.00","2.670000000000","1.951600555673","2.372871653961"]},
+        {"order":"2045Q1","at":[77],"values":[],"cells":["SYN-B","unemployment","month3","percent_of_labour_force","5.890195642367","5.50","5.250000000000","5.697165038184","6.083226246551"]},
+        {"order":"2045Q2","at":[30],"values":[],"cells":["SYN-A","gdp_growth","month2","percent","1.704582051846","2.70","2.380000000000","1.210122658410","2.199041445283"]},
+        {"order":"2045Q2","at":[31],"values":[],"cells":["SYN-A","inflation","month2","percent","2.666192052514","3.02","2.740000000000","2.535851109104","2.796532995924"]},
+        {"order":"2045Q2","at":[32],"values":[],"cells":["SYN-A","unemployment","month2","percent_of_labour_force","5.496540336029","5.64","5.970000000000","5.186967007958","5.806113664101"]},
+        {"order":"2045Q2","at":[33],"values":[],"cells":["SYN-A","gdp_growth","month3","percent","2.253035116307","2.70","2.380000000000","1.726281618069","2.779788614545"]},
+        {"order":"2045Q2","at":[34],"values":[],"cells":["SYN-A","inflation","month3","percent","2.901169804715","3.02","2.740000000000","2.784665740090","3.017673869341"]},
+        {"order":"2045Q2","at":[35],"values":[],"cells":["SYN-A","unemployment","month3","percent_of_labour_force","5.204768935999","5.64","5.970000000000","4.867619648468","5.541918223530"]},
+        {"order":"2045Q2","at":[78],"values":[],"cells":["SYN-B","gdp_growth","month2","percent","0.806261945079","0.25","0.230000000000","0.295001272726","1.317522617433"]},
+        {"order":"2045Q2","at":[79],"values":[],"cells":["SYN-B","inflation","month2","percent","2.159783649297","1.96","2.000000000000","1.933919443496","2.385647855098"]},
+        {"order":"2045Q2","at":[80],"values":[],"cells":["SYN-B","unemployment","month2","percent_of_labour_force","5.656305773334","5.50","5.500000000000","5.448117655901","5.864493890767"]},
+        {"order":"2045Q2","at":[81],"values":[],"cells":["SYN-B","gdp_growth","month3","percent","0.922298531331","0.25","0.230000000000","0.489784182899","1.354812879763"]},
+        {"order":"2045Q2","at":[82],"values":[],"cells":["SYN-B","inflation","month3","percent","2.206016548256","1.96","2.000000000000","2.009994727519","2.402038368993"]},
+        {"order":"2045Q2","at":[83],"values":[],"cells":["SYN-B","unemployment","month3","percent_of_labour_force","5.636376526120","5.50","5.500000000000","5.439681577584","5.833071474657"]},
+        {"order":"2045Q3","at":[36],"values":[],"cells":["SYN-A","gdp_growth","month2","percent","2.481791765009","2.74","2.700000000000","1.877683857447","3.085899672571"]},
+        {"order":"2045Q3","at":[37],"values":[],"cells":["SYN-A","inflation","month2","percent","2.960489517680","3.05","3.020000000000","2.781312145721","3.139666889638"]},
+        {"order":"2045Q3","at":[38],"values":[],"cells":["SYN-A","unemployment","month2","percent_of_labour_force","5.372126907239","5.57","5.640000000000","4.999031969803","5.745221844675"]},
+        {"order":"2045Q3","at":[39],"values":[],"cells":["SYN-A","gdp_growth","month3","percent","2.033224853814","2.74","2.700000000000","1.549312325253","2.517137382375"]},
+        {"order":"2045Q3","at":[40],"values":[],"cells":["SYN-A","inflation","month3","percent","2.780356115051","3.05","3.020000000000","2.651141985854","2.909570244249"]},
+        {"order":"2045Q3","at":[41],"values":[],"cells":["SYN-A","unemployment","month3","percent_of_labour_force","5.467168836763","5.57","5.640000000000","5.138887893848","5.795449779678"]},
+        {"order":"2045Q3","at":[84],"values":[],"cells":["SYN-B","gdp_growth","month2","percent","0.871752408759","0.13","0.250000000000","0.320719356588","1.422785460930"]},
+        {"order":"2045Q3","at":[85],"values":[],"cells":["SYN-B","inflation","month2","percent","2.243946871065","1.88","1.960000000000","2.023842322098","2.464051420032"]},
+        {"order":"2045Q3","at":[86],"values":[],"cells":["SYN-B","unemployment","month2","percent_of_labour_force","5.595839838879","5.56","5.500000000000","5.389099389792","5.802580287966"]},
+        {"order":"2045Q3","at":[87],"values":[],"cells":["SYN-B","gdp_growth","month3","percent","0.622005626201","0.13","0.250000000000","0.156694385466","1.087316866935"]},
+        {"order":"2045Q3","at":[88],"values":[],"cells":["SYN-B","inflation","month3","percent","2.155787257513","1.88","1.960000000000","1.959602363402","2.351972151623"]},
+        {"order":"2045Q3","at":[89],"values":[],"cells":["SYN-B","unemployment","month3","percent_of_labour_force","5.621700309945","5.56","5.500000000000","5.409049957791","5.834350662099"]},
+        {"order":"2045Q4","at":[42],"values":[],"cells":["SYN-A","gdp_growth","month2","percent","2.244352337139","2.83","2.740000000000","1.612242589306","2.876462084972"]},
+        {"order":"2045Q4","at":[43],"values":[],"cells":["SYN-A","inflation","month2","percent","2.854683975716","3.08","3.050000000000","2.666681478488","3.042686472945"]},
+        {"order":"2045Q4","at":[44],"values":[],"cells":["SYN-A","unemployment","month2","percent_of_labour_force","5.478359714072","5.55","5.570000000000","5.133308382068","5.823411046076"]},
+        {"order":"2045Q4","at":[45],"values":[],"cells":["SYN-A","gdp_growth","month3","percent","2.426645047452","2.83","2.740000000000","1.873034616133","2.980255478771"]},
+        {"order":"2045Q4","at":[46],"values":[],"cells":["SYN-A","inflation","month3","percent","2.920690454937","3.08","3.050000000000","2.772549840361","3.068831069512"]},
+        {"order":"2045Q4","at":[47],"values":[],"cells":["SYN-A","unemployment","month3","percent_of_labour_force","5.455370249452","5.55","5.570000000000","5.101142364857","5.809598134047"]},
+        {"order":"2045Q4","at":[90],"values":[],"cells":["SYN-B","gdp_growth","month2","percent","1.254099668229","0.38","0.130000000000","0.691035091681","1.817164244778"]},
+        {"order":"2045Q4","at":[91],"values":[],"cells":["SYN-B","inflation","month2","percent","2.364764040520","2.01","1.880000000000","2.113944640221","2.615583440819"]},
+        {"order":"2045Q4","at":[92],"values":[],"cells":["SYN-B","unemployment","month2","percent_of_labour_force","5.524889475420","5.35","5.560000000000","5.317232757121","5.732546193718"]},
+        {"order":"2045Q4","at":[93],"values":[],"cells":["SYN-B","gdp_growth","month3","percent","1.002621309574","0.38","0.130000000000","0.616448312554","1.388794306594"]},
+        {"order":"2045Q4","at":[94],"values":[],"cells":["SYN-B","inflation","month3","percent","2.264313953899","2.01","1.880000000000","2.074781429221","2.453846478577"]},
+        {"order":"2045Q4","at":[95],"values":[],"cells":["SYN-B","unemployment","month3","percent_of_labour_force","5.533526556110","5.35","5.560000000000","5.327704876171","5.739348236049"]}
+      ]
+    }
+  ]
+}

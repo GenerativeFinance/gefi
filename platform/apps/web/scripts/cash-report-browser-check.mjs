@@ -18,7 +18,7 @@ const browser = await chromium.launch({
 });
 
 try {
-  for (const width of [1440, 1024, 390]) {
+  for (const width of [1440, 1024, 390, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     const apiRequests = [];
@@ -80,17 +80,25 @@ try {
       "Cash report · Cash planning",
       "Result",
       "Assumptions from the matched source",
+      "Where these figures come from",
       "Method and limitations",
       "Provenance",
       "What this report contains",
     ]);
-    assert.equal(await preview.getByTestId("report-contents").locator("li").count(), 7);
+    assert.equal(await preview.getByTestId("report-contents").locator("li").count(), 8);
     assert.match(await preview.getByTestId("report-assumptions").innerText(), /Opening cash\s+USD 90,071,992,547,409\.93[\s\S]*Receipts growth\s+4% per month/);
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    // #1552: each key figure names its artifact field, rule and exact value. This artifact has no crossing, so no month is marked.
+    const sources = preview.getByRole("region", { name: "Sources of the key figures" });
+    assert.equal(await sources.getByRole("rowheader").count(), 4);
+    const sourceText = await sources.innerText();
+    for (const part of [artifact.runId, sha256, "result.periods[23].closingMinor", `${last} minor units`, "9007199254740993 ÷ 45000000", "First recorded balance strictly below the USD 500.00 threshold"])
+      assert.ok(sourceText.includes(part), part);
+    assert.equal(await table.locator("td[colspan]").count(), 0);
     await table.focus();
     assert.ok(
       await table.evaluate((element) => element === document.activeElement),
@@ -111,6 +119,8 @@ try {
         false,
       );
       assert.ok(await table.getByRole("row").last().isVisible());
+      assert.ok(await sources.getByRole("row").last().isVisible());
+      assert.equal(await page.getByTestId("cash-report-reopen").isVisible(), false);
       // Column headings repeat on every printed page; the raw JSON disclosure is not printed.
       assert.equal(
         await table.locator("thead").evaluate((el) => getComputedStyle(el).display),
@@ -155,6 +165,38 @@ try {
     assert.equal(content.classification, "synthetic");
     assert.equal(content.review, "unreviewed");
     assert.equal(content.sharingAuthorization, "unavailable");
+
+    // #1552: reopen the downloaded file and check it against the two source files.
+    const reopen = page.getByTestId("cash-report-reopen");
+    const savedFile = reopen.getByLabel("Saved report file");
+    const checkSaved = reopen.getByRole("button", { name: "Check saved report" });
+    const outcome = reopen.getByTestId("cash-report-reopen-result");
+    const savedText = readFileSync(await file.path(), "utf8");
+    for (const control of [savedFile, checkSaved]) assert.ok((await control.boundingBox()).height >= 44);
+    async function checkFile(text, title) {
+      await savedFile.setInputFiles({ name: "saved.json", mimeType: "application/json", buffer: Buffer.from(text) });
+      assert.equal(await outcome.count(), 0);
+      await checkSaved.focus();
+      await page.keyboard.press("Enter");
+      const heading = outcome.getByRole("heading", { name: title, exact: true });
+      await heading.waitFor();
+      await page.waitForFunction(() => document.activeElement?.closest("[data-testid=cash-report-reopen-result]"));
+      assert.ok(await heading.evaluate((element) => element === document.activeElement));
+      assert.equal(await reopen.getByRole("status").innerText(), title + ".");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      return outcome.innerText();
+    }
+    assert.match(await checkFile(savedText, "The saved report matches the two source files"), /audience Board review[\s\S]*cannot tell[\s\S]*not an approval or permission to share/);
+    assert.match(await checkFile(savedText.replace('"unreviewed"', '"approved"'), "The saved report does not match the two source files"), /1 field differs[\s\S]*review[\s\S]*"approved"[\s\S]*"unreviewed"/);
+    assert.match(await checkFile(savedText.trimEnd(), "Same values, but the file was changed or saved again"), /not a full match/);
+    await checkFile("{", "The saved report could not be checked");
+    if (process.env.WEB_SCREENSHOT_DIR && width === 320)
+      await page.screenshot({ path: process.env.WEB_SCREENSHOT_DIR + "/cash-report-reopen-320.png", fullPage: true });
+    if (width === 1024) {
+      // Choosing another source file removes the result with everything else derived from the old one.
+      await runFile.setInputFiles(fixture("alternate-run"));
+      assert.equal(await reopen.count(), 0);
+    }
 
     if (width === 390) {
       await page.getByLabel("Intended audience").selectOption("Finance team");

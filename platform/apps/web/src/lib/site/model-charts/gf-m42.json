@@ -1,0 +1,462 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M42",
+  "slug": "project-finance-modeler",
+  "views": [
+    {
+      "id": "cash-and-debt",
+      "title": "Cash earned and debt payments due, by year of a made-up project",
+      "shows": "The cash that the project earns for its lender in each year, as planned and when the costs of the first working year run over, beside the debt payments due.",
+      "doesNotShow": "It does not show how the first year is paid for, because the project is still being built and earns nothing then.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Year starting",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "startDate",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/project-finance-2026-12-04-observed.json",
+          "sha256": "abd08bd08755e842619d7475cd79bbc81cffead1b4617175dcd413000967e573"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.periods",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[1].observed.periods",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "planned",
+          "label": "Cash earned as planned",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "cfadsMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "overrun",
+          "label": "Cash earned when costs run over",
+          "role": "result",
+          "unit": "US cents",
+          "list": 1,
+          "field": "cfadsMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "due",
+          "label": "Debt payments due",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "debtServiceDueMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0,0],"values":["0","0","60"],"cells":[]},
+        {"order":"2027-01-01","at":[1,1],"values":["275","235","220"],"cells":[]},
+        {"order":"2028-01-01","at":[2,2],"values":["605","605","484"],"cells":[]}
+      ]
+    },
+    {
+      "id": "cover-ratio",
+      "title": "How many times the cash earned covers the debt payments due, by year",
+      "shows": "The cash earned divided by the debt payments due in each year, as planned and when costs run over, with the recorded state of the loan rule.",
+      "doesNotShow": "It does not draw the lowest ratio that the lender accepts, because the record holds it in parts per million and not as a ratio.",
+      "form": "bars",
+      "unit": "cash earned divided by debt payments due",
+      "units": [
+        {
+          "label": "cash earned divided by debt payments due",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Year starting",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "startDate",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/project-finance-2026-12-04-observed.json",
+          "sha256": "abd08bd08755e842619d7475cd79bbc81cffead1b4617175dcd413000967e573"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.periods",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[1].observed.periods",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "planned",
+          "label": "As planned",
+          "role": "result",
+          "unit": "cash earned divided by debt payments due",
+          "list": 0,
+          "field": "dscr",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "overrun",
+          "label": "When costs run over",
+          "role": "result",
+          "unit": "cash earned divided by debt payments due",
+          "list": 1,
+          "field": "dscr",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "rule-planned",
+          "label": "Loan rule, as planned",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "covenantStatus",
+          "value": "text"
+        },
+        {
+          "id": "rule-overrun",
+          "label": "Loan rule, when costs run over",
+          "role": "note",
+          "unit": null,
+          "list": 1,
+          "field": "covenantStatus",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0,0],"values":["0/1","0/1"],"cells":["not_tested_construction","not_tested_construction"]},
+        {"order":"2027-01-01","at":[1,1],"values":["5/4","47/44"],"cells":["compliant_with_declared_definitions","breach"]},
+        {"order":"2028-01-01","at":[2,2],"values":["5/4","5/4"],"cells":["compliant_with_declared_definitions","compliant_with_declared_definitions"]}
+      ]
+    },
+    {
+      "id": "owner-payments",
+      "title": "Money paid in and received by the owners, by date",
+      "shows": "The money that the owners pay into the project as a negative amount and the money that they receive as a positive amount, as planned and when costs run over.",
+      "doesNotShow": "It does not show whether the owners do well, because a made-up project of a few years says nothing about a real one.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/project-finance-2026-12-04-observed.json",
+          "sha256": "abd08bd08755e842619d7475cd79bbc81cffead1b4617175dcd413000967e573"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.sponsorCashFlows",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[1].observed.sponsorCashFlows",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "planned",
+          "label": "As planned",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "amountMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "overrun",
+          "label": "When costs run over",
+          "role": "result",
+          "unit": "US cents",
+          "list": 1,
+          "field": "amountMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0,0],"values":["-510","-510"],"cells":[]},
+        {"order":"2027-01-01","at":[1,1],"values":["0","0"],"cells":[]},
+        {"order":"2028-01-01","at":[2,2],"values":["55","0"],"cells":[]},
+        {"order":"2028-12-31","at":[3,3],"values":["121","136"],"cells":[]}
+      ]
+    },
+    {
+      "id": "owner-payments-by-case",
+      "title": "Money paid to the owners after each working year, by tested case",
+      "shows": "For each made-up case, what the owners receive after each working year, and whether the rule of the loan was kept, because the project keeps its cash when the rule is broken.",
+      "doesNotShow": "It does not show the money that the owners paid in at the start, which is the same in every case.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/project-finance-2026-12-04-observed.json",
+          "sha256": "abd08bd08755e842619d7475cd79bbc81cffead1b4617175dcd413000967e573"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "first",
+          "label": "After the first working year",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.sponsorCashFlows[2].amountMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "second",
+          "label": "After the second working year",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.sponsorCashFlows[3].amountMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "rule-first",
+          "label": "Loan rule, first working year",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.periods[1].covenantStatus",
+          "value": "text"
+        },
+        {
+          "id": "rule-second",
+          "label": "Loan rule, second working year",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.periods[2].covenantStatus",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has no result, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-sculpted-two-year-loan","name":"As planned","at":[0],"values":["55","121"],"cells":["compliant_with_declared_definitions","compliant_with_declared_definitions"]},
+        {"order":"year-one-opex-overrun-breach","name":"Costs run over in the first working year","at":[1],"values":["0","136"],"cells":["breach","compliant_with_declared_definitions"]},
+        {"order":"zero-loan-discount-rate","name":"As planned, later cash counted in full","at":[2],"values":["55","121"],"cells":["compliant_with_declared_definitions","compliant_with_declared_definitions"]},
+        {"order":"minimum-equals-sculpted-cover","name":"Lowest ratio allowed is exactly met","at":[3],"values":["55","121"],"cells":["compliant_with_declared_definitions","compliant_with_declared_definitions"]},
+        {"order":"minimum-one-ppm-above-cover","name":"Lowest ratio allowed is just missed","at":[4],"values":["0","0"],"cells":["breach","breach"]},
+        {"order":"unknown-reserve-policy","name":"Input refused: unknown rule for the savings of the project","at":[5],"values":[null,null],"cells":[null,null]},
+        {"order":"broken-period-grid","name":"Input refused: one year starts a day late","at":[6],"values":[null,null],"cells":[null,null]}
+      ]
+    }
+  ]
+}

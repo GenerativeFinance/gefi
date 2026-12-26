@@ -1284,8 +1284,9 @@ function View({ v }: { v: Values }) {
                           None in the product
                           <br />
                           <span style={st.muted}>
-                            #1948, proposed, revision 10461a935, checked on 24 Dec 2026: tests and one document. It allows a total of two
-                            with a warning. This page proposes at least three.
+                            #1948, on main since 25 Dec 2026, revision 10461a935, checked on 24 Dec 2026: tests and one
+                            document. It allows a total of two with a warning. This page follows the owner’s rule: at least
+                            three institutions in a combined result.
                           </span>
                         </li>
                         <li style={st.logEntry}>

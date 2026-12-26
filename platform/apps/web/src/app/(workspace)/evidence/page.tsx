@@ -6,6 +6,7 @@ export const metadata = {"title": "Evidence & privacy \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { runReturnContext } from "@/lib/m8/evidence-return";
+import { AssuranceLevelsView } from "@/components/m8/assurance-levels-view";
 
 /** G01-S11: the evidence pages under this address, with the sentence each page leads with. */
 const EVIDENCE_PAGES = [
@@ -47,6 +48,7 @@ export default async function EvidencePage({searchParams}: {searchParams: Promis
 <tbody>{EVIDENCE_PAGES.map(item => <tr key={item.href}><td><Link href={item.href}>{item.name}</Link></td><td><span className="mono">{item.href}</span></td><td className="sm">{item.shows}</td><td className="sm">{item.openedFrom}</td></tr>)}</tbody>
 </table></div>
 </div>
+<AssuranceLevelsView/>
 <StatementInspector sample={PublicStatementSchema.parse(golden.statements[0].statement)} expected={golden.statements[0].sha256} />
 <details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">
 <div><h2>Evidence & privacy</h2><p>What has actually been checked, for which exact artifacts — and what hasn&apos;t. Selected: <span className="tag">MDL-0012 v0.5</span> <span className="tag">FR-118</span> <span className="tag">DEP-009</span></p></div>

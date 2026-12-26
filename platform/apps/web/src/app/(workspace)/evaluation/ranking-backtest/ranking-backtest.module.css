@@ -69,3 +69,137 @@
     margin-top: 6px;
   }
 }
+
+/* Per-window results (#1549): chart rows, tables that scroll inside their own region, and evidence blocks. */
+.detail h3 {
+  font-size: 0.95rem;
+  margin: 12px 0 4px;
+}
+
+.scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.scroll:focus-visible {
+  outline: 2px solid var(--prit);
+  outline-offset: 2px;
+}
+
+.windows .num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.windows thead th {
+  vertical-align: bottom;
+}
+
+.target {
+  align-items: center;
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+  text-decoration: underline;
+}
+
+.windows tr:has(.target:target) {
+  background: var(--pris);
+}
+
+.list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.chart {
+  margin: 12px 0;
+}
+
+.chart figcaption {
+  color: var(--mu);
+  font-size: 0.875rem;
+  margin-bottom: 8px;
+}
+
+.chart ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bar {
+  align-items: center;
+  color: var(--tx);
+  column-gap: 10px;
+  display: grid;
+  font-variant-numeric: tabular-nums;
+  grid-template-columns: 4.6rem minmax(2.5rem, 1fr) 9.5rem;
+  min-height: 44px;
+}
+
+.track {
+  background: var(--s2);
+  border-radius: 4px;
+  display: block;
+  height: 18px;
+  position: relative;
+}
+
+.track i {
+  bottom: 0;
+  display: block;
+  position: absolute;
+  top: 0;
+}
+
+.track .zero {
+  border-left: 2px solid var(--tx);
+  bottom: -4px;
+  top: -4px;
+}
+
+.ahead {
+  background: var(--pri);
+  border-radius: 0 3px 3px 0;
+}
+
+/* Behind is hatched as well as coloured, and the row says "behind" in words. */
+.behind {
+  background: repeating-linear-gradient(135deg, var(--or), var(--or) 3px, transparent 3px, transparent 6px);
+  border: 1px solid var(--or);
+  border-radius: 3px 0 0 3px;
+}
+
+.value {
+  text-align: right;
+}
+
+.evidence {
+  border-top: 1px solid var(--ln);
+}
+
+.evidence summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  padding-block: 12px;
+}
+
+.evidence summary:target {
+  background: var(--pris);
+}
+
+@media (max-width: 600px) {
+  .bar {
+    grid-template-columns: 4.4rem minmax(2rem, 1fr);
+    padding-block: 4px;
+    row-gap: 2px;
+  }
+
+  .value {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}

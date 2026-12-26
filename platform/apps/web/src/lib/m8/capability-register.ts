@@ -167,6 +167,24 @@ export const CAPABILITIES: Capability[] = [
     environment: "local Next.js + synthetic owner upstream",
     operatorAction: "The subject-scoped feed (#1085) and the /admin entry link (#1194) are on main. Needs a provisioned owner API with browser sign-in (#61); the check injects a bearer credential for synthetic identities against the real GET /v1/audit handler on an in-memory store.",
   },
+  {
+    id: "personal-workspace",
+    operation: "Create My workspace (Only you), save a run of the six-input runway example with consent, list saved runs, reopen one and save a new version; say that saving is not offered when the deployment refuses",
+    route: "/workspace/personal",
+    endpoint: "/api/control/v1/personal/** (personal workspace routes; no deployment switches them on)",
+    evidence: "scripts/personal-workspace-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "Not offered on any deployment: the owner approved personal workspaces for a staging pilot under #1256 (docs/personal-workspace.md; counsel has not reviewed) and no deployment switches them on, so the page answers that saving is not available. The check runs against a fake owner held to the shared contract, with a simulated identity and synthetic figures only; it does not exercise the owner API or a sign-in.",
+  },
+  {
+    id: "project-settings",
+    operation: "Read a permitted project's name and earlier names; as an owner or administrator, rename it on top of the version shown, or archive it after a tick",
+    route: "/workspace/access/settings",
+    endpoint: "/api/control/v1/projects/{projectId}/name and /archive",
+    evidence: "scripts/project-settings-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "Needs a provisioned owner API with browser sign-in (#61). The check runs against a fake owner with a simulated identity; a unit test compares its answers with the real name and archive routes (#82, #1276) on an in-memory store.",
+  },
 ];
 
 export const OBSERVATIONS = observations as Observation[];

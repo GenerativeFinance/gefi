@@ -1,0 +1,177 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M39",
+ "slug": "fund-cash-flow-modeler",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/fund-cash-observed.json","sha256":"f89cc4c9a1328a7484732a7a16c4f989e87094c8b9e187ded357aaed5d321eb3"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/fund-cash-dispersion-2026-12-04-observed.json","sha256":"0ca6f56c5935390b681a0a6c466623dddb10de1e030be4ca51ca07065ae6896f"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/fund-cash-s04-2026-12-04-observed.json","sha256":"a38c337713b751738ca7e80518b3b789b856872942d8c01c07d79b20737de246"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/fund-cash-scenarios-2026-12-04-observed.json","sha256":"c4b613fa810a7de1d5edc345a6cd39b3675b52dfabf7762df8a03eb23e40140b"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/fund-cash-stress-2026-12-04-observed.json","sha256":"715a7cd6a9891604bbaa85bf58d477befe3d42853d50cadb04b4754c3f4500d7"},
+  {"path":"platform/services/quant-engine/declarations/fund-cash-model-1.0.0-example.json","sha256":"78479b767aeaa0eb1c0e85ebc4bad62c2666fcfab53bc9a74d75854f503f5361"},
+  {"path":"platform/evaluation/results/gfm39-fund-lifecycle/bounds/measurements.json","sha256":"24525cbb58bffe83c2721298e274fdea86f489ea02f99b2b0ca2be0745fc3f91"},
+  {"path":"platform/apps/api/scripts/measure-fund-bounds.mts","sha256":"b77201a7e28ae23a3e496aee17a7f5769fe353b668f84020ad9d49cd7b112c7a"},
+  {"path":"platform/evaluation/results/gfm39-fund-lifecycle/bounds-final-readbacks/measurements.json","sha256":"1cf0ce3ba389c49718192fe6556ca3f13923b69cffd13dd429f4ed805b6a7fe2"}
+ ],
+ "measures": [
+  {
+   "kind": "speed",
+   "id": "fund-plan-time",
+   "title": "Time of one fund plan, first set",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"gfm39-fund-lifecycle","name":"Timed runs of large fund plans","protocol":null,"outcome":null,"otherAttempts":[],"note":"The files record times and no outcome."},
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Authored synthetic baseline","source":5,"place":"scope"}},
+   "units": [{"label":"thousandths of a second","stated":[]}],
+   "rows": [
+    {
+     "label": "Long plan with few investors",
+     "figures": [{"role":"model","label":"Time","value":"737.0184999999999","unit":"thousandths of a second","range":null,"source":6,"place":"results[0].wallMilliseconds","missing":null}],
+     "about": [
+      {"label":"Periods","text":"120","source":6,"place":"results[0].periods"},
+      {"label":"Investors","text":"16","source":6,"place":"results[0].lps"},
+      {"label":"Random draws","text":"12","source":6,"place":"results[0].draws"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Medium plan",
+     "figures": [{"role":"model","label":"Time","value":"1150.212666","unit":"thousandths of a second","range":null,"source":6,"place":"results[1].wallMilliseconds","missing":null}],
+     "about": [
+      {"label":"Periods","text":"46","source":6,"place":"results[1].periods"},
+      {"label":"Investors","text":"43","source":6,"place":"results[1].lps"},
+      {"label":"Random draws","text":"32","source":6,"place":"results[1].draws"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Short plan with many investors",
+     "figures": [{"role":"model","label":"Time","value":"815.4276669999999","unit":"thousandths of a second","range":null,"source":6,"place":"results[2].wallMilliseconds","missing":null}],
+     "about": [
+      {"label":"Periods","text":"20","source":6,"place":"results[2].periods"},
+      {"label":"Investors","text":"100","source":6,"place":"results[2].lps"},
+      {"label":"Random draws","text":"32","source":6,"place":"results[2].draws"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {
+    "state": "recorded",
+    "text": "Three large made-up fund plans.",
+    "facts": [{"label":"The input starts from","text":"services/quant-engine/declarations/fund-cash-model-1.0.0-example.json","source":7,"place":"line 15"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"First set started","text":"2026-12-07T21:00:15.262Z","source":6,"place":"results[0].startedAt"},
+     {"label":"Second set started","text":"2026-12-07T21:36:16.604Z","source":8,"place":"results[0].startedAt"}
+    ]
+   },
+   "notes": [],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "benchmark",
+   "covers": {
+    "text": "One run of the model as a separate program, from the request to the finished result.",
+    "stated": {"text":"const outcome = await producer.produce(c); const wallMilliseconds = performance.now() - before;","source":7,"place":"line 26"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded in this file."},
+   "runs": {"state":"recorded","text":"Each plan was run once in this record.","facts":[{"label":"Started","text":"2026-12-07T21:00:15.262Z","source":6,"place":"results[0].startedAt"}]}
+  },
+  {
+   "kind": "speed",
+   "id": "fund-plan-time-second",
+   "title": "Time of one fund plan, second set",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"gfm39-fund-lifecycle","name":"Timed runs of large fund plans","protocol":null,"outcome":null,"otherAttempts":[],"note":"The files record times and no outcome."},
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Authored synthetic baseline","source":5,"place":"scope"}},
+   "units": [{"label":"thousandths of a second","stated":[]}],
+   "rows": [
+    {
+     "label": "Long plan with few investors",
+     "figures": [{"role":"model","label":"Time","value":"739.322416","unit":"thousandths of a second","range":null,"source":8,"place":"results[0].wallMilliseconds","missing":null}],
+     "about": [
+      {"label":"Periods","text":"120","source":8,"place":"results[0].periods"},
+      {"label":"Investors","text":"16","source":8,"place":"results[0].lps"},
+      {"label":"Random draws","text":"12","source":8,"place":"results[0].draws"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Medium plan",
+     "figures": [{"role":"model","label":"Time","value":"1133.4099170000002","unit":"thousandths of a second","range":null,"source":8,"place":"results[1].wallMilliseconds","missing":null}],
+     "about": [
+      {"label":"Periods","text":"46","source":8,"place":"results[1].periods"},
+      {"label":"Investors","text":"43","source":8,"place":"results[1].lps"},
+      {"label":"Random draws","text":"32","source":8,"place":"results[1].draws"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Short plan with many investors",
+     "figures": [{"role":"model","label":"Time","value":"881.487083","unit":"thousandths of a second","range":null,"source":8,"place":"results[2].wallMilliseconds","missing":null}],
+     "about": [
+      {"label":"Periods","text":"20","source":8,"place":"results[2].periods"},
+      {"label":"Investors","text":"100","source":8,"place":"results[2].lps"},
+      {"label":"Random draws","text":"32","source":8,"place":"results[2].draws"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {
+    "state": "recorded",
+    "text": "Three large made-up fund plans.",
+    "facts": [{"label":"The input starts from","text":"services/quant-engine/declarations/fund-cash-model-1.0.0-example.json","source":7,"place":"line 15"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"First set started","text":"2026-12-07T21:00:15.262Z","source":6,"place":"results[0].startedAt"},
+     {"label":"Second set started","text":"2026-12-07T21:36:16.604Z","source":8,"place":"results[0].startedAt"}
+    ]
+   },
+   "notes": [],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "benchmark",
+   "covers": {
+    "text": "One run of the model as a separate program, from the request to the finished result.",
+    "stated": {"text":"const outcome = await producer.produce(c); const wallMilliseconds = performance.now() - before;","source":7,"place":"line 26"}
+   },
+   "machine": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Operating system","text":"darwin","source":8,"place":"platform"},
+     {"label":"Processor type","text":"arm64","source":8,"place":"arch"},
+     {"label":"Node version","text":"v26.8.1","source":8,"place":"node"}
+    ]
+   },
+   "runs": {"state":"recorded","text":"Each plan was run once in this record.","facts":[{"label":"Started","text":"2026-12-07T21:36:16.604Z","source":8,"place":"results[0].startedAt"}]}
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"fund-cash","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"fund-cash-dispersion-2026-12-04","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null},
+  {"id":"fund-cash-s04-2026-12-04","name":null,"text":"passed","source":2,"place":"status","note":null,"stated":null},
+  {"id":"fund-cash-scenarios-2026-12-04","name":null,"text":"passed","source":3,"place":"status","note":null,"stated":null},
+  {"id":"fund-cash-stress-2026-12-04","name":null,"text":"passed","source":4,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

@@ -1,0 +1,111 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M34",
+ "slug": "cap-table-manager",
+ "name": "Cap Table Manager",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"A useful cap table is not one table of percentages. It is an as-of-dated, evidence-backed securities event ledger capable of returning several explicitly defined views","source":0,"place":"1. Executive findings"},
+  "others": []
+ },
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"ownership","label":"Each holder with shares and ownership","kind":"rows","unit":null},
+   {"path":"ownership[].knownFullyDilutedOwnership","label":"Share owned when all options and the pool are counted","kind":"number","unit":null},
+   {"path":"knownFullyDilutedShares","label":"Shares when all options and the pool are counted","kind":"number","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","positions":"object","awards":"array","unallocatedPoolShares":"string","outstandingShares":"string","issuedShares":"string","knownFullyDilutedShares":"string","fullyDilutedStatus":"string","unresolvedInstrumentCount":"integer","ownership":"array","unallocatedPoolOwnership":"object","ownershipResidualShares":"string","cashRaisedAndExerciseMinor":"string","trace":"array","openingOutstandingShares":"string","openingKnownFullyDilutedShares":"string"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"positions","label":"Holders and their shares at the start","kind":"rows","unit":null},
+   {"path":"unallocatedPoolShares","label":"Shares kept for employees, not yet given out","kind":"number","unit":null},
+   {"path":"awards","label":"Options already given out","kind":"rows","unit":null},
+   {"path":"events","label":"Events in order: transfers, grants, rounds and splits","kind":"rows","unit":null},
+   {"path":"unresolvedInstruments","label":"Contracts that are not settled yet","kind":"rows","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","openingDate":"string","asOfDate":"string","securityPolicy":"string","positions":"array","awards":"array","unallocatedPoolShares":"string","unresolvedInstruments":"array","events":"array"},
+  "housekeeping": [],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"dates, currency, precision and minor-unit money follow #65. Shares are canonical nonnegative int64 integer strings.","source":2,"place":"GF-M34 numerical handoff — cap-table-1.0.0"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the holders with their shares, the options, the employee pool, contracts that are not settled, and every event in the order it happened.",
+  "does": "The calculation replays the events one by one. A round sets the price from the value before the money and from all shares that count at that moment. An event that would give a part of a share is stopped.",
+  "get": "You get the shares and ownership of each holder in two views, only issued shares and all shares that count, and a trace of every event.",
+  "rules": [
+   {"text":"known fully diluted shares = outstanding + all unexercised options + unallocated pool. Every view names its denominator.","source":2,"place":"GF-M34 numerical handoff — cap-table-1.0.0"},
+   {"text":"A pre-money top-up enters that pricing denominator before calculating price; a post-money top-up enters afterwards. New shares = investment / exact price. Fractional issuance blocks rather than rounding away ownership. Post-money = pre-money + investment.","source":2,"place":"GF-M34 numerical handoff — cap-table-1.0.0"},
+   {"text":"Splits scale every share balance and inversely scale strikes; fractional shares or fractional minor strikes block.","source":2,"place":"GF-M34 numerical handoff — cap-table-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "cases[round_post_money_topup].input",
+  "inputs": [
+   {"field":0,"place":"positions","rows":1},
+   {"field":1,"place":"unallocatedPoolShares","value":"200"},
+   {"field":2,"place":"awards","rows":0},
+   {"field":3,"place":"events","rows":1},
+   {"field":4,"place":"unresolvedInstruments","rows":0},
+   {"label":"Value before the money","kind":"number","place":"events[0].payload.preMoneyMinor","value":"10000"},
+   {"label":"New money","kind":"number","place":"events[0].payload.investmentMinor","value":"2500"},
+   {"label":"Shares added to the pool","kind":"number","place":"events[0].payload.poolTopupShares","value":"250"}
+  ],
+  "outputPlace": "cases[round_post_money_topup].observed",
+  "outputs": [
+   {"field":0,"place":"ownership","rows":2},
+   {"field":1,"label":"Share the founder owns when all options and the pool are counted","place":"ownership[0].knownFullyDilutedOwnership","value":"8/15"},
+   {"field":2,"place":"knownFullyDilutedShares","value":"1500"},
+   {"label":"Share the new investor owns when all options and the pool are counted","kind":"number","place":"ownership[1].knownFullyDilutedOwnership","value":"1/6"},
+   {"label":"New shares of the investor","kind":"number","place":"positions{inv}","value":"250"}
+  ],
+  "version": {"state":"recorded","text":"cap-table-1.0.0","source":1,"place":"cases[round_post_money_topup].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":1,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"post-money top-up: price 10000/(800+200) = 10, new 2500/10 = 250; pool 200+250 = 450; FD 1000+250+250 = 1500; post 12500.","source":1,"place":"cases[round_post_money_topup].reference"}
+  ]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {
+  "state": "recorded",
+  "items": [{"text":"Fractional issuance blocks rather than rounding away ownership.","source":2,"place":"GF-M34 numerical handoff — cap-table-1.0.0"}]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Unresolved instrument IDs/kinds are retained and prevent a complete fully diluted claim or a priced financing.","source":2,"place":"GF-M34 numerical handoff — cap-table-1.0.0"}
+  ]
+ },
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"single common class, whole shares, no treasury stock.","source":2,"place":"GF-M34 numerical handoff — cap-table-1.0.0"},
+   {"text":"Preferred rights, warrants and convertible terms are not guessed.","source":2,"place":"GF-M34 numerical handoff — cap-table-1.0.0"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":1,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":1,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/docs/financial/cap-table-manager-research.md","sha256":"973830e9a0f076682be4db522d9ad9501c398332e0c1669f05a0d2bc1ee58ba2"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/cap-table-s04-2026-12-04-observed.json","sha256":"9aec0d796b34718375ce9f1c2e792bb3c332774be1204f2740daa8e349731c43"},
+  {"path":"platform/services/quant-engine/CAP-TABLE-HANDOFF.md","sha256":"fcd67303a8ed00ab7cf24c4fd5d753ff1c7676a2d19960c777e3219a031f9713"}
+ ]
+}

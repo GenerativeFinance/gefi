@@ -1,3 +1,4 @@
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Link from "next/link";
 import Form from "next/form";
 import { Shell } from "@/components/m8/shell";
@@ -27,7 +28,7 @@ export default async function GrowthEquityReference({ searchParams }: {
     <Form action={path} className="card row" aria-label="Select growth-equity reference">
       <div className={`col ${styles.selector}`}>
         <label htmlFor="growth-reference-case">Reference scenario or unavailable state</label>
-        <select id="growth-reference-case" key={selected} name="case" className="btn" defaultValue={choices.some(c => c.id === selected) ? selected : ""}>
+        <select id="growth-reference-case" name="case" className="btn" defaultValue={choices.some(c => c.id === selected) ? selected : ""}>
           {!choices.some(c => c.id === selected) && <option value="" disabled>Choose a recorded scenario</option>}
           {["Financing references", "Exit bridge references", "Unavailable states"].map(group => <optgroup key={group} label={group}>
             {choices.filter(c => c.group === group).map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
@@ -35,6 +36,7 @@ export default async function GrowthEquityReference({ searchParams }: {
         </select>
       </div>
       <button className="btn p">Open recorded scenario</button>
+      <FieldsFollowPage values={{ case: choices.some(c => c.id === selected) ? selected : "" }} />
     </Form>
     {view.status === "unavailable" ? <StatePanel title="Scenario result unavailable" tone="warning">{view.reason}</StatePanel> : <section className="col" aria-label="Selected growth-equity scenario" data-case={view.id}>
       <div className="card col"><h2>{view.label}</h2><p>{view.group} · {view.modelVersion} · entry {view.entryDate} · exit {view.exitDate}</p>

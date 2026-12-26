@@ -1,0 +1,443 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M71",
+  "slug": "gradient-boosted-alpha-engine",
+  "views": [
+    {
+      "id": "return-by-date",
+      "title": "Return of trades that follow the ranking of the model, by date",
+      "shows": "What made-up trades return on each date when they buy the assets that the model ranks best and sell the assets that it ranks worst.",
+      "doesNotShow": "It does not show what a real portfolio returns, because the prices and the ranking are made up to be easy to check.",
+      "form": "bars",
+      "unit": "return as a share of the money",
+      "units": [
+        {
+          "label": "return as a share of the money",
+          "stated": [
+            {
+              "text": "return_fraction",
+              "source": "reference",
+              "place": "cases[2].observed.units.netReturn"
+            }
+          ]
+        },
+        {
+          "label": "assets",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/boosted-alpha-evaluation-2026-12-04-observed.json",
+          "sha256": "9f58e5c64498055ed2ee76b917281702f87e8e601073a30165b47b2b3e979f5c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[2].observed.positionPolicy.folds[0].dates",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Before costs",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "grossReturn",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "After costs",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "netReturn",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "assets",
+          "label": "Assets on this date",
+          "role": "note",
+          "unit": "assets",
+          "list": 0,
+          "field": "assets",
+          "value": "decimal"
+        },
+        {
+          "id": "state",
+          "label": "State of the date",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "status",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "The last date has no return, because too few assets were left to trade.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-10","at":[0],"values":["2/1","499/250"],"cells":["4","positioned"]},
+        {"order":"2026-01-11","at":[1],"values":["2/1","2/1"],"cells":["4","positioned"]},
+        {"order":"2026-01-12","at":[2],"values":["2/1","2/1"],"cells":["4","positioned"]},
+        {"order":"2026-01-13","at":[3],"values":[null,null],"cells":["1","skipped_fewer_than_2_assets"]}
+      ]
+    },
+    {
+      "id": "return-with-higher-costs",
+      "title": "Return of trades that follow the ranking of the model, by date, with higher costs",
+      "shows": "What made-up trades return on each date when they buy the assets that the model ranks best and sell the assets that it ranks worst.",
+      "doesNotShow": "It does not show what a real portfolio returns, because the prices and the ranking are made up to be easy to check.",
+      "form": "bars",
+      "unit": "return as a share of the money",
+      "units": [
+        {
+          "label": "return as a share of the money",
+          "stated": [
+            {
+              "text": "return_fraction",
+              "source": "reference",
+              "place": "cases[2].observed.units.netReturn"
+            }
+          ]
+        },
+        {
+          "label": "assets",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/boosted-alpha-evaluation-2026-12-04-observed.json",
+          "sha256": "9f58e5c64498055ed2ee76b917281702f87e8e601073a30165b47b2b3e979f5c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[1].observed.positionPolicy.folds[0].dates",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Before costs",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "grossReturn",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "After costs",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "netReturn",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "assets",
+          "label": "Assets on this date",
+          "role": "note",
+          "unit": "assets",
+          "list": 0,
+          "field": "assets",
+          "value": "decimal"
+        },
+        {
+          "id": "state",
+          "label": "State of the date",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "status",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-10","at":[0],"values":["2/1","99/50"],"cells":["4","positioned"]},
+        {"order":"2026-01-11","at":[1],"values":["2/1","2/1"],"cells":["4","positioned"]},
+        {"order":"2026-01-12","at":[2],"values":["2/1","2/1"],"cells":["4","positioned"]}
+      ]
+    },
+    {
+      "id": "error-without-input",
+      "title": "Error of the model with all inputs and without one of them",
+      "shows": "How much the error on made-up data that was held back grows when the model has to do without one of its input columns.",
+      "doesNotShow": "It does not show that an input causes the return, only that the model uses it.",
+      "form": "bars",
+      "unit": "squared return",
+      "units": [
+        {
+          "label": "squared return",
+          "stated": [
+            {
+              "text": "(return_fraction)^2",
+              "source": "reference",
+              "place": "cases[0].observed.units.mseDelta"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Input column left out",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "feature",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/boosted-alpha-evaluation-2026-12-04-observed.json",
+          "sha256": "9f58e5c64498055ed2ee76b917281702f87e8e601073a30165b47b2b3e979f5c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.featureAblation.folds[0].features",
+          "recorded": 2,
+          "kept": 2,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "all",
+          "label": "Error with all inputs",
+          "role": "comparison",
+          "unit": "squared return",
+          "list": 0,
+          "field": "holdout.fullMse",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "without",
+          "label": "Error without this input",
+          "role": "result",
+          "unit": "squared return",
+          "list": 0,
+          "field": "holdout.ablatedMse",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"x","name":"Column x","at":[0],"values":["0.0","1.0"],"cells":[]},
+        {"order":"z","name":"Column z","at":[1],"values":["0.0","0.0"],"cells":[]}
+      ]
+    },
+    {
+      "id": "return-by-case",
+      "title": "Return of the made-up trades in the first test period, by tested case",
+      "shows": "For each tested case, the returns of all dates of the first test period added up, before and after trading costs.",
+      "doesNotShow": "It does not show what a real portfolio returns, because the prices and the ranking are made up to be easy to check.",
+      "form": "bars",
+      "unit": "return as a share of the money",
+      "units": [
+        {
+          "label": "return as a share of the money",
+          "stated": [
+            {
+              "text": "return_fraction",
+              "source": "reference",
+              "place": "cases[2].observed.units.netReturn"
+            }
+          ]
+        },
+        {
+          "label": "test periods",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/boosted-alpha-evaluation-2026-12-04-observed.json",
+          "sha256": "9f58e5c64498055ed2ee76b917281702f87e8e601073a30165b47b2b3e979f5c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Before costs",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "observed.positionPolicy.folds[0].summary.totalGrossReturn",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "After costs",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "observed.positionPolicy.folds[0].summary.totalNetReturn",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "periods",
+          "label": "Test periods calculated",
+          "role": "result",
+          "unit": "test periods",
+          "list": 0,
+          "field": "observed.foldStability.computedFolds",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input or request has no result, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"ablation-each-two-features","name":"One asset bought and one sold, best of several settings","at":[0],"values":["6/1","299/50"],"cells":["1"]},
+        {"order":"quartile-positions-with-cost","name":"One asset bought and one sold, one fixed setting","at":[1],"values":["6/1","299/50"],"cells":["1"]},
+        {"order":"half-positions-single-asset-date-skipped","name":"Two assets bought and two sold, lower costs","at":[2],"values":["6/1","1499/250"],"cells":["1"]},
+        {"order":"fold-stability-with-unavailable-fold","name":"Three test periods, stopped: no data for the last one","at":[3],"values":["6/1","299/50"],"cells":["2"]},
+        {"order":"invalid-ablation-feature","name":"Input refused: an input column that does not exist","at":[4],"values":[null,null],"cells":[null]},
+        {"order":"invalid-top-fraction","name":"Input refused: more than half of the assets bought","at":[5],"values":[null,null],"cells":[null]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[6],"values":[null,null],"cells":[null]}
+      ]
+    }
+  ]
+}

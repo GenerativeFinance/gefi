@@ -1,0 +1,127 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M28",
+ "slug": "purchase-price-allocation",
+ "name": "Purchase Price Allocation",
+ "version": {
+  "state": "described",
+  "version": "purchase-allocation-1.0.0",
+  "file": "purchase-allocation-1.0.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": ["purchase-allocation-stepup-1.0.0.json","purchase-policy-journals-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/purchase_allocation.py","entry":"gefi_quant.purchase_allocation.purchase_allocation"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"goodwillMinor","label":"Goodwill","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits. Inputs are nonnegative; net identifiable assets and the signed residual may be negative. No FX conversion.","place":"units.money"}},
+   {"path":"netIdentifiableAssetsMinor","label":"Fair value of assets less liabilities","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits. Inputs are nonnegative; net identifiable assets and the signed residual may be negative. No FX conversion.","place":"units.money"}},
+   {"path":"amortizationByMonthMinor","label":"Write-down for each month","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits. Inputs are nonnegative; net identifiable assets and the signed residual may be negative. No FX conversion.","place":"units.money"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","considerationMinor":"string","measurementTotalMinor":"string","netIdentifiableAssetsMinor":"null|string","signedResidualMinor":"null|string","goodwillMinor":"null|string","bargainAmountRequiringReviewMinor":"null|string","allocationResidualMinor":"null|string","assets":"array","amortizationByMonthMinor":"array","transactionExpenseExcludedFromConsiderationMinor":"string","unresolvedValuationIds":"array"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","computationStatus","journalStatus"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"cashConsiderationMinor","label":"Price paid in cash","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits. Inputs are nonnegative; net identifiable assets and the signed residual may be negative. No FX conversion.","place":"units.money"}},
+   {"path":"stockFairValueMinor","label":"Price paid in shares","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits. Inputs are nonnegative; net identifiable assets and the signed residual may be negative. No FX conversion.","place":"units.money"}},
+   {"path":"contingentFairValueMinor","label":"Value of a later payment","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits. Inputs are nonnegative; net identifiable assets and the signed residual may be negative. No FX conversion.","place":"units.money"}},
+   {"path":"assets[].fairValueMinor","label":"Fair value of each asset","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits. Inputs are nonnegative; net identifiable assets and the signed residual may be negative. No FX conversion.","place":"units.money"}},
+   {"path":"assets[].usefulLifeMonths","label":"Months each asset is used","kind":"duration","unit":{"text":"Useful lives and horizon are whole calendar months.","place":"units.durations"}},
+   {"path":"deferredTaxLiabilityMinor","label":"Deferred tax, already reviewed","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits. Inputs are nonnegative; net identifiable assets and the signed residual may be negative. No FX conversion.","place":"units.money"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","valuationDate":"string","amortizationStartDate":"string","horizonMonths":"integer","cashConsiderationMinor":"string","stockFairValueMinor":"string","contingentFairValueMinor":"string","noncontrollingFairValueMinor":"string","previousInterestFairValueMinor":"string","transactionExpenseMinor":"string","deferredTaxLiabilityMinor":"string","assets":"array","liabilities":"array"},
+  "housekeeping": ["measurementPolicy"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Canonical integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits. Inputs are nonnegative; net identifiable assets and the signed residual may be negative. No FX conversion.","source":0,"place":"units.money"},
+   {"text":"Useful lives and horizon are whole calendar months.","source":0,"place":"units.durations"},
+   {"text":"None. Deferred tax is a supplied reviewed amount, not a rate applied to a basis difference.","source":0,"place":"units.rates"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the price in cash, shares and later payments, the fair value of every asset and liability, the months each asset is used, and the deferred tax.",
+  "does": "The calculation takes the fair value of the assets and subtracts the liabilities and the deferred tax. What the price exceeds this by is goodwill. A price below it is marked for review and is not booked as a gain.",
+  "get": "You get goodwill, net assets, and the write-down of each asset for every month.",
+  "rules": [
+   {"text":"Identifiable net assets equal supplied asset FV minus liability FV and explicit deferred-tax liability.","source":3,"place":"GF-M28 partial numerical slice — purchase-allocation-1.0.0"},
+   {"text":"Signed residual is measurement total minus net assets; positive residual is goodwill, negative residual is a bargain amount requiring review, not an automatically booked gain.","source":3,"place":"GF-M28 partial numerical slice — purchase-allocation-1.0.0"},
+   {"text":"Straight-line amortization charge for month i is round_half_even(FV*i/life) - round_half_even(FV*(i-1)/life), capped at the life","source":0,"place":"rounding"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"cashConsiderationMinor","value":"300"},
+   {"field":1,"place":"stockFairValueMinor","value":"0"},
+   {"field":2,"place":"contingentFairValueMinor","value":"45"},
+   {"field":3,"label":"Fair value of the customer relationships","place":"assets[customer-relationships].fairValueMinor","value":"200"},
+   {"field":4,"label":"Months the customer relationships are used","place":"assets[customer-relationships].usefulLifeMonths","value":"3"},
+   {"field":5,"place":"deferredTaxLiabilityMinor","value":"25"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"goodwillMinor","value":"125"},
+   {"field":1,"place":"netIdentifiableAssetsMinor","value":"295"},
+   {"field":2,"place":"amortizationByMonthMinor","values":["79","77","79","12"]},
+   {"label":"Price including other holders","kind":"minor_units","place":"measurementTotalMinor","value":"420"}
+  ],
+  "version": {"state":"recorded","text":"purchase-allocation-1.0.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Synthetic values; not an accounting review","source":2,"place":"description of the file","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"1-600 monthly periods starting at amortizationStartDate, which is the first day of a month on or after valuationDate. Each period ends on its calendar month end. No partial stub month is inferred.","source":0,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Straight-line amortization charge for month i is round_half_even(FV*i/life) - round_half_even(FV*(i-1)/life), capped at the life, so a full life exactly exhausts fair value (100 over 3 months -> 33, 34, 33). All other amounts are exact integer sums. No intermediate floating point.","source":0,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every input key is required and none defaults. An explicit null fair value marks the asset or liability as an unresolved valuation: it is listed in unresolvedValuationIds, the residual fields stay null (never zero or plugged into goodwill), the asset gets no schedule, and computationStatus is blocked_unresolved_valuations. Tax bases are required and never null.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Reconcile caller-supplied acquisition fair values, consideration components and a reviewed deferred-tax amount into a provisional residual, goodwill or bargain amount, and a straight-line amortization schedule, on synthetic or permitted research data.","source":0,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Arithmetic on supplied numbers only. The producer neither measures nor certifies fair values, useful lives, tax bases, deferred tax, contingent-consideration remeasurement or an accounting standard; those need qualified accounting, valuation and tax review.","source":0,"place":"limitations[0]"},
+   {"text":"A negative residual is returned as bargainAmountRequiringReviewMinor and computationStatus bargain_review_required. It is not a recognised gain.","source":0,"place":"limitations[1]"},
+   {"text":"Transaction expense is reported separately and excluded from consideration. Journal entries are not generated (journalStatus); the step-up and journal producers are separate modules with no declaration here.","source":0,"place":"limitations[2]"},
+   {"text":"JSON Schema validates structure. The producer also enforces signed 64-bit sums, calendar validity, id uniqueness across assets and liabilities, and the policy/life pairing of resolved assets; an asset with a null fair value is not checked for policy or life.","source":0,"place":"limitations[3]"},
+   {"text":"The registered GF-M28 v1 result covers 7 frozen synthetic cases and a 7-execution perturbation grid. It is not evidence on real transactions and carries no predictive or investment meaning.","source":0,"place":"limitations[4]"},
+   {"text":"This declaration activates no registry version, catalogue availability, project grant, dataset binding or authorized execution.","source":0,"place":"limitations[5]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/purchase-allocation-1.0.0.json","sha256":"db4bb350afb1df5de172c4e4952775237e7f777fe8adbef169c1f2d39254b5d5"},
+  {"path":"platform/services/quant-engine/declarations/purchase-allocation-1.0.0-example.json","sha256":"390416ab7d3d5cd314f84bc80886435ea6462b035c44ffd61fc96b755ebf1f14"},
+  {"path":"platform/services/quant-engine/tests/test_purchase_allocation_identities.py","sha256":"5fa80d189170988fba07aa46635b612ee005d9827e1e9faf4064356a61f30337"},
+  {"path":"platform/services/quant-engine/PURCHASE-ALLOCATION-HANDOFF.md","sha256":"b811ff1af9f42728d8b5368d996cccbd4a96b67760d44c7417862ccf4d2af4c8"}
+ ]
+}

@@ -1,0 +1,167 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M51",
+ "slug": "trend-following-engine",
+ "name": "Trend Following Engine",
+ "version": {
+  "state": "described",
+  "version": "trend-following-1.0.0",
+  "file": "trend-following-1.0.0.json",
+  "source": 3,
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built. The two recorded studies of this model measured this one. The newer version has the same signals and charges a cost on every trade, as a recorded decision of 24 December 2026 asks. No recorded study of the newer version was found.",
+  "others": ["trend-following-1.1.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/trend_following.py","entry":"gefi_quant.trend_following.trend_following"}
+ },
+ "decision": {"text":"Charge trades caused by drift and contract rolls","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":"trend-following-1.1.0"},
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"Trend following attempts to capture persistent directional moves rather than forecast the next price tick.","source":1,"place":"1. Executive assessment"},
+  "others": [
+   {"kind":"study","text":"On declared synthetic roll-adjusted futures whose drift persists in Markov trend regimes, does trend_following, with one rule and window chosen on training markets only, earn a higher annualised net Sharpe ratio than the producer's buy-and-hold baseline on held-out markets? Alongside it: on a null world with the same volatility and no drift, how large is the same difference (false-positive control); are signals, lagged exposures and net returns reproduced by an independent replay; does truncating future bars ever change a past exposure; and are malformed roll and parameter inputs refused as declared?","source":2,"place":"question"}
+  ]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"bars[].signal","label":"Direction for each day","kind":"number","unit":{"text":"Dimensionless -1, 0 or 1","place":"units.signal"}},
+   {"path":"strategy.netReturn","label":"Result of the rule after costs","kind":"ratio","unit":{"text":"dimensionless fractions of a unit research equity curve starting at 1, not currency P&L","place":"units.performance"}},
+   {"path":"strategy.maxDrawdown","label":"Largest fall from a high point","kind":"ratio","unit":{"text":"dimensionless fractions of a unit research equity curve starting at 1, not currency P&L","place":"units.performance"}},
+   {"path":"baseline.netReturn","label":"Result of buying once and holding","kind":"ratio","unit":{"text":"dimensionless fractions of a unit research equity curve starting at 1, not currency P&L","place":"units.performance"}}
+  ],
+  "all": {"bars":"array","baseline":"object","costTotal":"string","executionLagBars":"integer","regimes":"array","sensitivity":"object","strategy":"object","walkForward":"object"},
+  "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","limitations","output","signalTiming"],
+  "source": 3
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"bars","label":"Daily prices","kind":"rows","unit":null},
+   {"path":"parameters.rule","label":"Rule used","kind":"status","unit":null},
+   {"path":"parameters.slowBars","label":"Days the rule looks back","kind":"duration","unit":{"text":"fastBars and slowBars are 1..250 bar counts","place":"horizon.windows"}},
+   {"path":"costBpsPerUnitTurnover","label":"Cost of a change in position","kind":"basis_points","unit":{"text":"costBpsPerUnitTurnover is an integer basis-point charge on |change in exposure|, deducted in the interval the change is held.","place":"units.costs"}},
+   {"path":"executionLagBars","label":"Days between signal and position","kind":"duration","unit":{"text":"Exposure over (t, t+1] comes from the signal closed at t - executionLagBars + 1","place":"horizon.signalTiming"}}
+  ],
+  "all": {"bars":"array","breakoutHoldPolicy":"string","costBpsPerUnitTurnover":"integer","executionLagBars":"integer","exposurePolicy":"string","parameters":"object","regimes":"array","sensitivityGrid":"array","walkForward":"null|object"},
+  "housekeeping": ["priceAdjustmentPolicy","requestedAssurance"],
+  "source": 3
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"costBpsPerUnitTurnover is an integer basis-point charge on |change in exposure|, deducted in the interval the change is held.","source":3,"place":"units.costs"},
+   {"text":"exposureOverNextInterval is a unit notional fraction (-1, 0 or 1) held over (t, t+1]; long_only_unit maps -1 to 0.","source":3,"place":"units.exposure"},
+   {"text":"grossReturn, netReturn, maxDrawdown, turnover, costTotal and researchEquity are dimensionless fractions of a unit research equity curve starting at 1, not currency P&L.","source":3,"place":"units.performance"},
+   {"text":"close and rollFromClose are caller-supplied settlement or close prices of the held contract, in that contract's price units; only ratios are used, so no currency or multiplier is applied.","source":3,"place":"units.prices"},
+   {"text":"Dimensionless simple returns of the held contract over (t-1, t]; on a roll bar the outgoing contract's rollFromClose supplies the return and the incoming close becomes the next base, so a roll gap is never P&L.","source":3,"place":"units.returns"},
+   {"text":"Dimensionless -1, 0 or 1 from bars up to and including t; null while the rule window is incomplete.","source":3,"place":"units.signal"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give daily prices with the days on which the futures contract changes, one of three rules with its number of days, the delay before trading, and the cost of trading.",
+  "does": "After each close the rule says up, down or nothing, from past prices only. The position starts after the delay. Costs are taken off each time the position changes.",
+  "get": "You get the direction and position for every day, the result after costs next to buying once and holding, the largest fall, and the results in periods that were not used to choose the rule.",
+  "rules": [
+   {"text":"moving_average_crossover (fast < slow), time_series_momentum (index_t vs index_{t-slow}) and channel_breakout (close vs extremes of the *prior* slow bars, optionally held until the opposite break).","source":6,"place":"GF-M51 numerical handoff — trend-following-1.0.0"},
+   {"text":"Exposure over (t, t+1] is the signal closed at t − lag + 1, with executionLagBars ≥ 1.","source":6,"place":"GF-M51 numerical handoff — trend-following-1.0.0"},
+   {"text":"Cost = declared bps × |Δexposure|.","source":6,"place":"GF-M51 numerical handoff — trend-following-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 4,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"bars","rows":5},
+   {"field":1,"place":"parameters.rule","value":"time_series_momentum"},
+   {"field":2,"place":"parameters.slowBars","value":"1"},
+   {"field":3,"place":"costBpsPerUnitTurnover","value":"10"},
+   {"field":4,"place":"executionLagBars","value":"1"},
+   {"label":"Positions allowed","kind":"status","place":"exposurePolicy","value":"long_short_unit"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"label":"Direction on the last day","place":"bars[4].signal","value":"1"},
+   {"field":1,"place":"strategy.netReturn","value":"-0.103695202000"},
+   {"field":2,"place":"strategy.maxDrawdown","value":"0.103695202000"},
+   {"field":3,"place":"baseline.netReturn","value":"0.088010000000"},
+   {"label":"Result of the rule before costs","kind":"ratio","place":"strategy.grossReturn","value":"-0.100000000000"},
+   {"label":"Total change in position","kind":"ratio","unit":{"text":"grossReturn, netReturn, maxDrawdown, turnover, costTotal and researchEquity are dimensionless fractions of a unit research equity curve starting at 1, not currency P&L.","place":"units.performance"},"place":"strategy.turnover","value":"4.000000000000"}
+  ],
+  "version": {"state":"recorded","text":"trend-following-1.0.0","source":4,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed public synthetic interface example from the hand-checked fixture, not an independent oracle, authorized run or trading signal.","source":4,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"3..1000 strictly increasing calendar dates (YYYY-MM-DD), no time zone or session clock; the first bar cannot be a roll.","source":3,"place":"horizon.bars"},
+   {"text":"<=24 regimes, <=40 sensitivity rows, <=20 walk-forward candidates and folds. No network calls.","source":3,"place":"horizon.bounds"},
+   {"text":"Regimes and walk-forward folds are inclusive date windows over interval end dates. Sensitivity rows are in-sample, full-series and descriptive only.","source":3,"place":"horizon.evaluation"},
+   {"text":"A signal uses only bars 0..t (closed bars). Exposure over (t, t+1] comes from the signal closed at t - executionLagBars + 1, so executionLagBars = 1 trades on the next interval.","source":3,"place":"horizon.signalTiming"},
+   {"text":"fastBars and slowBars are 1..250 bar counts; moving_average_crossover requires fastBars < slowBars; channel_breakout uses the slowBars prior bars and ignores fastBars.","source":3,"place":"horizon.windows"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every reported return, exposure and equity value is a decimal string rounded half-even to 12 places from the exact Fraction; consumers must not re-derive cash amounts from these strings.","source":3,"place":"rounding.display"},
+   {"text":"All accounting is exact Fraction arithmetic; nothing is rounded before reporting.","source":3,"place":"rounding.exact"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every bar needs date, contractId, close and rollFromClose. rollFromClose is null unless the contract changes, and required when it does. Missing, non-positive, off-pattern or out-of-order values are errors (NumericalError), never filled.","source":3,"place":"missingValues.bars"},
+   {"text":"averageAbsoluteExposure and averageNetExposure are null when there are no intervals.","source":3,"place":"missingValues.exposureStatistics"},
+   {"text":"Before the rule window is complete the signal is null and exposure is 0; the warm-up is not reported as a flat signal.","source":3,"place":"missingValues.warmup"},
+   {"text":"A regime with no intervals reports intervals 0 and null returns. A walk-forward fold with no test intervals reports a null testNetReturn and testOutcome; an empty training window is an error.","source":3,"place":"missingValues.windows"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-authorized offline research simulation only. No order, routing, trading recommendation or market-data rights; outputs are labelled research_simulation_no_orders.","source":3,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "version": "trend-following-1.1.0",
+   "items": [{"text":"Investment advice, order placement, live trading or a claim of future returns.","source":5,"place":"prohibitedUses[0]"}]
+  }
+ ],
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Prices are caller-declared. No point-in-time universe, adjustment provenance, venue session or roll policy is verified beyond explicit contract changes with a same-day outgoing close.","source":3,"place":"limitations[0]"},
+   {"text":"Unit exposure only: no position sizing, volatility targeting, margin, financing, slippage beyond the declared turnover cost, or capacity.","source":3,"place":"limitations[1]"},
+   {"text":"Sensitivity rows are in-sample and descriptive; walk-forward selection uses training net return then grid order and keeps losing folds. Neither is evidence of future returns.","source":3,"place":"limitations[2]"},
+   {"text":"The registered GF-M51 study is synthetic: its final attempt 1 is inconclusive (Sharpe difference interval spans zero) and not admitted. This declaration claims no performance.","source":3,"place":"limitations[3]"},
+   {"text":"trend_cost_sensitivity (trend-cost-sensitivity-1.0.0) is a separate entry with its own version and is not covered here.","source":3,"place":"limitations[4]"},
+   {"text":"Full empirical GF-M51 stays not_run; no registry version, activation, API producer or UI availability is created.","source":3,"place":"limitations[5]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Historical research simulation; not evidence of future returns or a trading instruction.","source":4,"place":"output.limitations[0]"},
+  {"text":"No orders are placed. Slippage beyond the declared turnover cost is not modelled.","source":4,"place":"output.limitations[1]"},
+  {"text":"Statistical acceptance requires preregistered data, cutoff, baseline and thresholds.","source":4,"place":"output.limitations[2]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Closed schemas define shapes. The unchanged producer enforces dates, ordering, roll closes, positive decimals, window and lag ranges, rule and policy enums, regime terms, fold order and grid limits.","source":3,"place":"runtimeValidation[0]"},
+   {"text":"Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer; a non-positive research equity curve is refused (RESEARCH_EQUITY_EXHAUSTED).","source":3,"place":"runtimeValidation[1]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","sha256":"ef547288c4a4baea2754bdf451e460cff2adac754557e40eaaf890f0e5dc64f3"},
+  {"path":"platform/docs/financial/trend-following-engine-research.md","sha256":"4dcc47c70e45915e036e6c9c9c10a7552a4aa88b03f83cbd3e0d31ee1b6ce31a"},
+  {"path":"platform/evaluation/protocols/gfm51-trend-following-v1.json","sha256":"e211a4030183334c9aae7ddd0ab3393d967306d52b46dca0331f2bc5128c161e"},
+  {"path":"platform/services/quant-engine/declarations/trend-following-1.0.0.json","sha256":"04baf31441915e62805e3b525d469303cb3e003359f90dc6e28baa447f2ef468"},
+  {"path":"platform/services/quant-engine/declarations/trend-following-1.0.0-example.json","sha256":"c6fd4a7a9b33ae103cae6f0a635ae56cacad2bf12933c384d9ba1b73430ec77d"},
+  {"path":"platform/services/quant-engine/declarations/trend-following-1.1.0.json","sha256":"79137ca1c82cf4f5c56bf6a03ba72b2373209ff3d2833727d7d12aa092298818"},
+  {"path":"platform/services/quant-engine/TREND-FOLLOWING-HANDOFF.md","sha256":"15e1b25e48f5375f601b104b85deb6e60eac23dd6020380f4e9d21f9a0b9f37b"}
+ ]
+}

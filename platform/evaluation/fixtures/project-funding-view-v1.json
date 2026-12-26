@@ -1,0 +1,1083 @@
+{
+  "schema": "gefi.project-funding-view-plan.v1",
+  "scope": "public_synthetic_reference_only",
+  "producers": [
+    {
+      "path": "services/quant-engine/gefi_quant/project_finance.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "221030b2df6be12d4ca55bc6425023f40974f1283b95b5a809cfb2631b3ce3b5"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/project_draw_availability.py",
+      "sourceRevision": "ba7236f8b32883f95c2faedc8323b34add6a7478",
+      "sha256": "48aad1c4252222babb41020392b1afb0826bc768619b282655a13efd2a3acc3f"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/project_funding_gap.py",
+      "sourceRevision": "6b67215a0fb3dabe81d6451ed20998a3ec87efa0",
+      "sha256": "8f67fe9a8af256b5ed5c8f356c8d1b632b35d9f258ac2645f16c9f94cf9e632c"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/debt.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/cash.py",
+      "sourceRevision": "3a5e016c532177a0953adc3424bfcc80494c8f7d",
+      "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/discounting.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/dated_returns.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661"
+    }
+  ],
+  "inputs": {
+    "payment": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "openingCashMinor": "0",
+      "reserveCashMinor": "0",
+      "periodDays": 365,
+      "facilities": [
+        {
+          "id": "loan",
+          "kind": "term",
+          "priority": 0,
+          "commitmentMinor": "10000000",
+          "openingPrincipalMinor": "10000000",
+          "openingUnpaidInterestMinor": "0",
+          "openingUnpaidFeesMinor": "0",
+          "drawPolicy": "up_to_commitment",
+          "prepayAllowed": false,
+          "maturityDate": "2028-01-01",
+          "referenceFloorPpm": 0,
+          "spreadPpm": 0,
+          "undrawnFeePpm": 0,
+          "dayCount": "ACT/360",
+          "ratePath": [
+            {
+              "effectiveDate": "2020-01-01",
+              "referenceRatePpm": 0
+            }
+          ],
+          "prepaymentFeePolicy": "none",
+          "interestCapitalization": "none",
+          "arrearsPolicy": "stop_on_missed_mandatory"
+        }
+      ],
+      "periods": [
+        {
+          "startDate": "2027-01-01",
+          "endExclusive": "2028-01-01",
+          "phase": "operation",
+          "revenueMinor": "12500000",
+          "cashOperatingCostMinor": "0",
+          "taxPaidMinor": "0",
+          "workingCapitalIncreaseMinor": "0",
+          "maintenanceCapexMinor": "0",
+          "constructionCapexMinor": "0",
+          "equityContributionMinor": "0",
+          "permittedDistributionMinorMax": "12500000",
+          "debtActions": [
+            {
+              "facilityId": "loan",
+              "drawMinor": "0",
+              "scheduledPrincipalMinor": "10000000",
+              "fixedFeeMinor": "3500000"
+            }
+          ]
+        }
+      ],
+      "cfadsDefinition": "revenue_minus_cash_opex_tax_wc_maintenance_capex",
+      "dscrDefinition": "cfads_over_due_interest_and_mandatory_principal_excludes_fees_sweep",
+      "llcrDefinition": "portfolio_operation_cfads_to_latest_current_loan_maturity_over_drawn_principal",
+      "reservePolicy": "available_for_mandatory_service_refill_before_distributions",
+      "dscrMinimumPpm": 1250000,
+      "llcrMinimumPpm": 1250000,
+      "loanDiscountRatePpmPerPeriod": 0
+    },
+    "draw": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "asOfDate": "2026-07-15",
+      "requestedSettlementDate": "2026-07-16",
+      "facilities": [
+        {
+          "id": "warehouse",
+          "termsEvidenceId": "terms-v1",
+          "effectiveDate": "2026-01-01",
+          "maturityDate": "2028-01-01",
+          "drawPolicy": "redrawable",
+          "commitmentMinor": "60000000",
+          "outstandingPrincipalMinor": "40000000",
+          "cumulativeDrawsMinor": "50000000",
+          "conditionsEvidenceId": "verified-conditions-fixture",
+          "requestedDrawMinor": "20000000",
+          "fixedDrawFeeMinor": "25000",
+          "collateral": {
+            "poolId": "receivables-west",
+            "certificateEvidenceId": "certificate-july",
+            "effectiveDate": "2026-07-01",
+            "expiresExclusive": "2026-08-01",
+            "eligibleCollateralMinor": "80000000",
+            "advanceRatePpm": 700000,
+            "reserveMinor": "6000000"
+          }
+        }
+      ]
+    },
+    "openGap": {
+      "datedSource": {
+        "projectId": "synthetic-project",
+        "entityId": "synthetic-entity",
+        "scenarioId": "funding-gap-example",
+        "cutoff": "2027-03-31",
+        "currency": "USD",
+        "minorDigits": 2,
+        "runId": "synthetic-13-week",
+        "artifactSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "monthlySource": {
+        "projectId": "synthetic-project",
+        "entityId": "synthetic-entity",
+        "scenarioId": "funding-gap-example",
+        "cutoff": "2027-03-31",
+        "currency": "USD",
+        "minorDigits": 2,
+        "runId": "synthetic-monthly",
+        "artifactSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "start": "2027-04-01",
+      "openingSpendableMinor": "0",
+      "reserveMinor": "0",
+      "events": [
+        {
+          "id": "pay-april",
+          "date": "2027-04-30",
+          "order": 2,
+          "kind": "payment",
+          "state": "due",
+          "restriction": "unrestricted",
+          "instrument": "operating",
+          "amountMinor": "6000000",
+          "sourceRef": "synthetic-schedule"
+        },
+        {
+          "id": "receive-may",
+          "date": "2027-05-31",
+          "order": 1,
+          "kind": "receipt",
+          "state": "scheduled",
+          "restriction": "unrestricted",
+          "instrument": "operating",
+          "amountMinor": "1000000",
+          "sourceRef": "synthetic-schedule"
+        },
+        {
+          "id": "pay-may",
+          "date": "2027-05-31",
+          "order": 2,
+          "kind": "payment",
+          "state": "due",
+          "restriction": "unrestricted",
+          "instrument": "operating",
+          "amountMinor": "1000000",
+          "sourceRef": "synthetic-schedule"
+        },
+        {
+          "id": "receive-june",
+          "date": "2027-06-30",
+          "order": 1,
+          "kind": "receipt",
+          "state": "scheduled",
+          "restriction": "unrestricted",
+          "instrument": "operating",
+          "amountMinor": "500000",
+          "sourceRef": "synthetic-schedule"
+        },
+        {
+          "id": "pay-june",
+          "date": "2027-06-30",
+          "order": 2,
+          "kind": "payment",
+          "state": "due",
+          "restriction": "unrestricted",
+          "instrument": "operating",
+          "amountMinor": "500000",
+          "sourceRef": "synthetic-schedule"
+        }
+      ],
+      "monthlySlices": [
+        {
+          "start": "2027-04-01",
+          "endExclusive": "2027-05-01",
+          "receiptsMinor": "0",
+          "paymentsMinor": "6000000"
+        },
+        {
+          "start": "2027-05-01",
+          "endExclusive": "2027-06-01",
+          "receiptsMinor": "1000000",
+          "paymentsMinor": "1000000"
+        },
+        {
+          "start": "2027-06-01",
+          "endExclusive": "2027-07-01",
+          "receiptsMinor": "500000",
+          "paymentsMinor": "500000"
+        }
+      ],
+      "contributionScenarios": [
+        {
+          "id": "cash-60000-00",
+          "date": "2027-04-30",
+          "order": 1,
+          "instrument": "equity",
+          "amountMinor": "6000000",
+          "sourceRef": "hypothetical-test-cash"
+        },
+        {
+          "id": "cash-59999-99",
+          "date": "2027-04-30",
+          "order": 1,
+          "instrument": "equity",
+          "amountMinor": "5999999",
+          "sourceRef": "hypothetical-test-cash"
+        }
+      ]
+    },
+    "deepeningGap": {
+      "datedSource": {
+        "projectId": "synthetic-project",
+        "entityId": "synthetic-entity",
+        "scenarioId": "funding-gap-example",
+        "cutoff": "2027-03-31",
+        "currency": "USD",
+        "minorDigits": 2,
+        "runId": "synthetic-13-week",
+        "artifactSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "monthlySource": {
+        "projectId": "synthetic-project",
+        "entityId": "synthetic-entity",
+        "scenarioId": "funding-gap-example",
+        "cutoff": "2027-03-31",
+        "currency": "USD",
+        "minorDigits": 2,
+        "runId": "synthetic-monthly",
+        "artifactSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "start": "2027-04-01",
+      "openingSpendableMinor": "0",
+      "reserveMinor": "0",
+      "events": [
+        {
+          "id": "pay-april",
+          "date": "2027-04-30",
+          "order": 2,
+          "kind": "payment",
+          "state": "due",
+          "restriction": "unrestricted",
+          "instrument": "operating",
+          "amountMinor": "6000000",
+          "sourceRef": "synthetic-schedule"
+        },
+        {
+          "id": "pay-may",
+          "date": "2027-05-31",
+          "order": 2,
+          "kind": "payment",
+          "state": "due",
+          "restriction": "unrestricted",
+          "instrument": "operating",
+          "amountMinor": "5000000",
+          "sourceRef": "synthetic-schedule"
+        },
+        {
+          "id": "pay-june",
+          "date": "2027-06-30",
+          "order": 2,
+          "kind": "payment",
+          "state": "due",
+          "restriction": "unrestricted",
+          "instrument": "operating",
+          "amountMinor": "4000000",
+          "sourceRef": "synthetic-schedule"
+        }
+      ],
+      "monthlySlices": [
+        {
+          "start": "2027-04-01",
+          "endExclusive": "2027-05-01",
+          "receiptsMinor": "0",
+          "paymentsMinor": "6000000"
+        },
+        {
+          "start": "2027-05-01",
+          "endExclusive": "2027-06-01",
+          "receiptsMinor": "0",
+          "paymentsMinor": "5000000"
+        },
+        {
+          "start": "2027-06-01",
+          "endExclusive": "2027-07-01",
+          "receiptsMinor": "0",
+          "paymentsMinor": "4000000"
+        }
+      ],
+      "contributionScenarios": [
+        {
+          "id": "cash-150000-00",
+          "date": "2027-04-30",
+          "order": 1,
+          "instrument": "equity",
+          "amountMinor": "15000000",
+          "sourceRef": "hypothetical-test-cash"
+        },
+        {
+          "id": "cash-149999-99",
+          "date": "2027-04-30",
+          "order": 1,
+          "instrument": "equity",
+          "amountMinor": "14999999",
+          "sourceRef": "hypothetical-test-cash"
+        },
+        {
+          "id": "cash-60000-00",
+          "date": "2027-04-30",
+          "order": 1,
+          "instrument": "equity",
+          "amountMinor": "6000000",
+          "sourceRef": "hypothetical-test-cash"
+        }
+      ]
+    },
+    "payrollGap": {
+      "datedSource": {
+        "projectId": "fictional-project",
+        "entityId": "fictional-entity",
+        "scenarioId": "base",
+        "cutoff": "2027-01-31",
+        "currency": "USD",
+        "minorDigits": 2,
+        "runId": "synthetic-13-week",
+        "artifactSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "monthlySource": {
+        "projectId": "fictional-project",
+        "entityId": "fictional-entity",
+        "scenarioId": "base",
+        "cutoff": "2027-01-31",
+        "currency": "USD",
+        "minorDigits": 2,
+        "runId": "synthetic-24-month",
+        "artifactSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "start": "2027-02-01",
+      "openingSpendableMinor": "1500000",
+      "reserveMinor": "1000000",
+      "events": [
+        {
+          "id": "payroll",
+          "date": "2027-02-01",
+          "order": 2,
+          "kind": "payment",
+          "state": "due",
+          "restriction": "unrestricted",
+          "instrument": "operating",
+          "amountMinor": "5000000",
+          "sourceRef": "fictional-payroll"
+        },
+        {
+          "id": "customer-settlement",
+          "date": "2027-02-01",
+          "order": 5,
+          "kind": "receipt",
+          "state": "scheduled",
+          "restriction": "unrestricted",
+          "instrument": "operating",
+          "amountMinor": "12000000",
+          "sourceRef": "fictional-invoice"
+        },
+        {
+          "id": "unawarded-grant",
+          "date": "2027-02-01",
+          "order": 6,
+          "kind": "receipt",
+          "state": "unawarded",
+          "restriction": "unrestricted",
+          "instrument": "grant",
+          "amountMinor": "20000000",
+          "sourceRef": "fictional-call"
+        },
+        {
+          "id": "restricted-grant",
+          "date": "2027-02-02",
+          "order": 1,
+          "kind": "receipt",
+          "state": "settled",
+          "restriction": "restricted",
+          "instrument": "grant",
+          "amountMinor": "4000000",
+          "sourceRef": "fictional-terms"
+        },
+        {
+          "id": "conditional-credit",
+          "date": "2027-02-02",
+          "order": 2,
+          "kind": "receipt",
+          "state": "conditional",
+          "restriction": "unrestricted",
+          "instrument": "credit",
+          "amountMinor": "6000000",
+          "sourceRef": "fictional-credit"
+        }
+      ],
+      "monthlySlices": [
+        {
+          "start": "2027-02-01",
+          "endExclusive": "2027-03-01",
+          "receiptsMinor": "12000000",
+          "paymentsMinor": "5000000"
+        },
+        {
+          "start": "2027-03-01",
+          "endExclusive": "2027-04-01",
+          "receiptsMinor": "0",
+          "paymentsMinor": "0"
+        },
+        {
+          "start": "2027-04-01",
+          "endExclusive": "2027-05-01",
+          "receiptsMinor": "0",
+          "paymentsMinor": "0"
+        },
+        {
+          "start": "2027-05-01",
+          "endExclusive": "2027-05-03",
+          "receiptsMinor": "0",
+          "paymentsMinor": "0"
+        }
+      ],
+      "contributionScenarios": [
+        {
+          "id": "timely-credit",
+          "date": "2027-02-01",
+          "order": 1,
+          "instrument": "credit",
+          "amountMinor": "4500000",
+          "sourceRef": "fictional-draw-net-of-fees"
+        },
+        {
+          "id": "cent-short-equity",
+          "date": "2027-02-01",
+          "order": 1,
+          "instrument": "equity",
+          "amountMinor": "4499999",
+          "sourceRef": "fictional-equity-net-of-fees"
+        },
+        {
+          "id": "late-grant",
+          "date": "2027-02-01",
+          "order": 3,
+          "instrument": "grant",
+          "amountMinor": "4500000",
+          "sourceRef": "fictional-delayed-grant"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "payment-gap",
+      "kind": "payment",
+      "base": "payment",
+      "label": "Ratio passes, debt unpaid",
+      "changes": []
+    },
+    {
+      "id": "payment-two-periods",
+      "kind": "payment",
+      "base": "payment",
+      "label": "The same loan with a second year",
+      "changes": [
+        [
+          [
+            "facilities",
+            0,
+            "maturityDate"
+          ],
+          "2028-12-31"
+        ],
+        [
+          [
+            "periods",
+            1
+          ],
+          {
+            "startDate": "2028-01-01",
+            "endExclusive": "2028-12-31",
+            "phase": "operation",
+            "revenueMinor": "12500000",
+            "cashOperatingCostMinor": "0",
+            "taxPaidMinor": "0",
+            "workingCapitalIncreaseMinor": "0",
+            "maintenanceCapexMinor": "0",
+            "constructionCapexMinor": "0",
+            "equityContributionMinor": "0",
+            "permittedDistributionMinorMax": "12500000",
+            "debtActions": [
+              {
+                "facilityId": "loan",
+                "drawMinor": "0",
+                "scheduledPrincipalMinor": "10000000",
+                "fixedFeeMinor": "3500000"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "payment-reserve-999999",
+      "kind": "payment",
+      "base": "payment",
+      "label": "One cent less than the unpaid amount",
+      "changes": [
+        [
+          [
+            "openingCashMinor"
+          ],
+          "999999"
+        ],
+        [
+          [
+            "reserveCashMinor"
+          ],
+          "500000"
+        ]
+      ]
+    },
+    {
+      "id": "payment-reserve-1000000",
+      "kind": "payment",
+      "base": "payment",
+      "label": "Exactly the unpaid amount",
+      "changes": [
+        [
+          [
+            "openingCashMinor"
+          ],
+          "1000000"
+        ],
+        [
+          [
+            "reserveCashMinor"
+          ],
+          "500000"
+        ]
+      ]
+    },
+    {
+      "id": "payment-reserve-1499999",
+      "kind": "payment",
+      "base": "payment",
+      "label": "One cent less than debt and reserve",
+      "changes": [
+        [
+          [
+            "openingCashMinor"
+          ],
+          "1499999"
+        ],
+        [
+          [
+            "reserveCashMinor"
+          ],
+          "500000"
+        ]
+      ]
+    },
+    {
+      "id": "payment-reserve-1500000",
+      "kind": "payment",
+      "base": "payment",
+      "label": "Exactly debt and reserve",
+      "changes": [
+        [
+          [
+            "openingCashMinor"
+          ],
+          "1500000"
+        ],
+        [
+          [
+            "reserveCashMinor"
+          ],
+          "500000"
+        ]
+      ]
+    },
+    {
+      "id": "payment-reserve-1500001",
+      "kind": "payment",
+      "base": "payment",
+      "label": "One cent more than debt and reserve",
+      "changes": [
+        [
+          [
+            "openingCashMinor"
+          ],
+          "1500001"
+        ],
+        [
+          [
+            "reserveCashMinor"
+          ],
+          "500000"
+        ]
+      ]
+    },
+    {
+      "id": "draw-200000",
+      "kind": "draw",
+      "base": "draw",
+      "label": "Ask for 200,000",
+      "changes": []
+    },
+    {
+      "id": "draw-100000-00",
+      "kind": "draw",
+      "base": "draw",
+      "label": "Ask for exactly 100,000.00",
+      "changes": [
+        [
+          [
+            "facilities",
+            0,
+            "requestedDrawMinor"
+          ],
+          "10000000"
+        ]
+      ]
+    },
+    {
+      "id": "draw-100000-01",
+      "kind": "draw",
+      "base": "draw",
+      "label": "Ask for 100,000.01",
+      "changes": [
+        [
+          [
+            "facilities",
+            0,
+            "requestedDrawMinor"
+          ],
+          "10000001"
+        ]
+      ]
+    },
+    {
+      "id": "draw-conditions-missing",
+      "kind": "draw",
+      "base": "draw",
+      "label": "Draw conditions not confirmed",
+      "changes": [
+        [
+          [
+            "facilities",
+            0,
+            "conditionsEvidenceId"
+          ],
+          null
+        ]
+      ]
+    },
+    {
+      "id": "draw-certificate-expired",
+      "kind": "draw",
+      "base": "draw",
+      "label": "Settle on the day the certificate expires",
+      "changes": [
+        [
+          [
+            "requestedSettlementDate"
+          ],
+          "2026-08-01"
+        ]
+      ]
+    },
+    {
+      "id": "draw-after-term",
+      "kind": "draw",
+      "base": "draw",
+      "label": "Settle on the day the loan matures",
+      "changes": [
+        [
+          [
+            "facilities",
+            0,
+            "collateral"
+          ],
+          null
+        ],
+        [
+          [
+            "facilities",
+            0,
+            "maturityDate"
+          ],
+          "2026-07-16"
+        ]
+      ]
+    },
+    {
+      "id": "draw-repaid-loan",
+      "kind": "draw",
+      "base": "draw",
+      "label": "Repaid loan that cannot be drawn again",
+      "changes": [
+        [
+          [
+            "facilities",
+            0,
+            "collateral"
+          ],
+          null
+        ],
+        [
+          [
+            "facilities",
+            0,
+            "commitmentMinor"
+          ],
+          "40000000"
+        ],
+        [
+          [
+            "facilities",
+            0,
+            "outstandingPrincipalMinor"
+          ],
+          "20000000"
+        ],
+        [
+          [
+            "facilities",
+            0,
+            "cumulativeDrawsMinor"
+          ],
+          "40000000"
+        ],
+        [
+          [
+            "facilities",
+            0,
+            "drawPolicy"
+          ],
+          "non_redrawable"
+        ]
+      ]
+    },
+    {
+      "id": "draw-pool-twice",
+      "kind": "draw",
+      "base": "draw",
+      "label": "One collateral pool pledged to two loans",
+      "changes": [
+        [
+          [
+            "facilities",
+            1
+          ],
+          {
+            "id": "second",
+            "termsEvidenceId": "terms-v1",
+            "effectiveDate": "2026-01-01",
+            "maturityDate": "2028-01-01",
+            "drawPolicy": "redrawable",
+            "commitmentMinor": "60000000",
+            "outstandingPrincipalMinor": "40000000",
+            "cumulativeDrawsMinor": "50000000",
+            "conditionsEvidenceId": "verified-conditions-fixture",
+            "requestedDrawMinor": "20000000",
+            "fixedDrawFeeMinor": "25000",
+            "collateral": {
+              "poolId": "receivables-west",
+              "certificateEvidenceId": "second-certificate",
+              "effectiveDate": "2026-07-01",
+              "expiresExclusive": "2026-08-01",
+              "eligibleCollateralMinor": "80000000",
+              "advanceRatePpm": 700000,
+              "reserveMinor": "6000000"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "draw-certificate-twice",
+      "kind": "draw",
+      "base": "draw",
+      "label": "One certificate used for two loans",
+      "changes": [
+        [
+          [
+            "facilities",
+            1
+          ],
+          {
+            "id": "second",
+            "termsEvidenceId": "terms-v1",
+            "effectiveDate": "2026-01-01",
+            "maturityDate": "2028-01-01",
+            "drawPolicy": "redrawable",
+            "commitmentMinor": "60000000",
+            "outstandingPrincipalMinor": "40000000",
+            "cumulativeDrawsMinor": "50000000",
+            "conditionsEvidenceId": "verified-conditions-fixture",
+            "requestedDrawMinor": "20000000",
+            "fixedDrawFeeMinor": "25000",
+            "collateral": {
+              "poolId": "alternate-label",
+              "certificateEvidenceId": "certificate-july",
+              "effectiveDate": "2026-07-01",
+              "expiresExclusive": "2026-08-01",
+              "eligibleCollateralMinor": "80000000",
+              "advanceRatePpm": 700000,
+              "reserveMinor": "6000000"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "gap-open",
+      "kind": "gap",
+      "base": "openGap",
+      "label": "One gap that stays open",
+      "changes": []
+    },
+    {
+      "id": "gap-open-conditional-credit",
+      "kind": "gap",
+      "base": "openGap",
+      "label": "The same gap with a conditional loan receipt",
+      "changes": [
+        [
+          [
+            "events",
+            5
+          ],
+          {
+            "id": "conditional-credit",
+            "date": "2027-04-29",
+            "order": 1,
+            "kind": "receipt",
+            "state": "conditional",
+            "restriction": "unrestricted",
+            "instrument": "credit",
+            "amountMinor": "6000000",
+            "sourceRef": "synthetic-schedule"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "gap-deepening",
+      "kind": "gap",
+      "base": "deepeningGap",
+      "label": "A gap that grows each month",
+      "changes": []
+    },
+    {
+      "id": "gap-open-unawarded-grant",
+      "kind": "gap",
+      "base": "openGap",
+      "label": "The same gap with a grant that is not awarded",
+      "changes": [
+        [
+          [
+            "events",
+            5
+          ],
+          {
+            "id": "unawarded-grant",
+            "date": "2027-04-29",
+            "order": 1,
+            "kind": "receipt",
+            "state": "unawarded",
+            "restriction": "unrestricted",
+            "instrument": "grant",
+            "amountMinor": "20000000",
+            "sourceRef": "synthetic-schedule"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "gap-open-restricted-grant",
+      "kind": "gap",
+      "base": "openGap",
+      "label": "The same gap with a paid grant that is restricted",
+      "changes": [
+        [
+          [
+            "events",
+            5
+          ],
+          {
+            "id": "restricted-grant",
+            "date": "2027-04-29",
+            "order": 1,
+            "kind": "receipt",
+            "state": "settled",
+            "restriction": "restricted",
+            "instrument": "grant",
+            "amountMinor": "4000000",
+            "sourceRef": "synthetic-schedule"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "gap-open-settled-grant",
+      "kind": "gap",
+      "base": "openGap",
+      "label": "The same gap with a paid grant that is not restricted",
+      "changes": [
+        [
+          [
+            "events",
+            5
+          ],
+          {
+            "id": "settled-grant",
+            "date": "2027-04-29",
+            "order": 1,
+            "kind": "receipt",
+            "state": "settled",
+            "restriction": "unrestricted",
+            "instrument": "grant",
+            "amountMinor": "4000000",
+            "sourceRef": "synthetic-schedule"
+          }
+        ],
+        [
+          [
+            "monthlySlices",
+            0,
+            "receiptsMinor"
+          ],
+          "4000000"
+        ]
+      ]
+    },
+    {
+      "id": "gap-payroll-same-close",
+      "kind": "gap",
+      "base": "payrollGap",
+      "label": "Payroll before a receipt of the same day",
+      "changes": []
+    },
+    {
+      "id": "gap-refused-other-project",
+      "kind": "gap",
+      "base": "payrollGap",
+      "label": "The monthly plan names another project",
+      "changes": [
+        [
+          [
+            "monthlySource",
+            "projectId"
+          ],
+          "another-fictional-project"
+        ]
+      ]
+    },
+    {
+      "id": "gap-refused-other-currency",
+      "kind": "gap",
+      "base": "payrollGap",
+      "label": "The monthly plan is in another currency",
+      "changes": [
+        [
+          [
+            "monthlySource",
+            "currency"
+          ],
+          "EUR"
+        ]
+      ]
+    },
+    {
+      "id": "gap-refused-plan-mismatch",
+      "kind": "gap",
+      "base": "payrollGap",
+      "label": "The monthly plan has other gross amounts",
+      "changes": [
+        [
+          [
+            "monthlySlices",
+            0,
+            "receiptsMinor"
+          ],
+          "12000001"
+        ],
+        [
+          [
+            "monthlySlices",
+            0,
+            "paymentsMinor"
+          ],
+          "5000001"
+        ]
+      ]
+    },
+    {
+      "id": "gap-refused-later-cutoff",
+      "kind": "gap",
+      "base": "payrollGap",
+      "label": "Both schedules were cut off after the start",
+      "changes": [
+        [
+          [
+            "datedSource",
+            "cutoff"
+          ],
+          "2027-02-02"
+        ],
+        [
+          [
+            "monthlySource",
+            "cutoff"
+          ],
+          "2027-02-02"
+        ]
+      ]
+    },
+    {
+      "id": "gap-refused-same-order",
+      "kind": "gap",
+      "base": "payrollGap",
+      "label": "Two events share one place in the day",
+      "changes": [
+        [
+          [
+            "events",
+            1,
+            "order"
+          ],
+          2
+        ]
+      ]
+    }
+  ]
+}

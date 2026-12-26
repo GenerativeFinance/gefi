@@ -1,0 +1,441 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M57",
+  "slug": "statistical-arbitrage-engine",
+  "views": [
+    {
+      "id": "result-by-window",
+      "title": "Gain or loss after costs, by way of choosing pairs of shares",
+      "shows": "For each made-up market and time window, the gain or loss when pairs are chosen with a careful test, all kept, or picked because they moved most alike.",
+      "doesNotShow": "It does not show gains in real markets, because prices, trades and costs are made up.",
+      "form": "bars",
+      "unit": "share of the starting money",
+      "units": [
+        {
+          "label": "share of the starting money",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Made-up market and time window",
+        "kind": "name",
+        "unit": null,
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "report",
+          "path": "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-002/report.json",
+          "sha256": "d45055acf064625c64f92536dedac99135eb88e354f1cddc631a06140391c2f4"
+        },
+        {
+          "id": "second",
+          "path": "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-2.json",
+          "sha256": "ee8ce62522813daa1dde4d1d021d58c53d5b9fd9fec5bc4bd444d4829ec79468"
+        },
+        {
+          "id": "first",
+          "path": "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-1.json",
+          "sha256": "c580a226af3434ac90a13636393f187394d58b5e022bb08fbe3a50544e3e7109"
+        }
+      ],
+      "lists": [
+        {
+          "source": "report",
+          "place": "folds",
+          "recorded": 15,
+          "kept": 15,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "careful",
+          "label": "Careful test",
+          "role": "result",
+          "unit": "share of the starting money",
+          "list": 0,
+          "field": "arms.by.summary.netPnlFractionOfInitialCapital",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "all",
+          "label": "Every pair kept",
+          "role": "comparison",
+          "unit": "share of the starting money",
+          "list": 0,
+          "field": "arms.all.summary.netPnlFractionOfInitialCapital",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "alike",
+          "label": "The 4 pairs that moved most alike",
+          "role": "comparison",
+          "unit": "share of the starting money",
+          "list": 0,
+          "field": "arms.correlation_top4.summary.netPnlFractionOfInitialCapital",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "strict",
+          "label": "Strictest test",
+          "role": "result",
+          "unit": "share of the starting money",
+          "list": 0,
+          "field": "arms.bonferroni.summary.netPnlFractionOfInitialCapital",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "usual",
+          "label": "Test that allows a few mistakes",
+          "role": "result",
+          "unit": "share of the starting money",
+          "list": 0,
+          "field": "arms.bh.summary.netPnlFractionOfInitialCapital",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "simple",
+          "label": "Simple test for each pair alone",
+          "role": "result",
+          "unit": "share of the starting money",
+          "list": 0,
+          "field": "arms.raw_alpha.summary.netPnlFractionOfInitialCapital",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "none",
+          "label": "No trade",
+          "role": "comparison",
+          "unit": "share of the starting money",
+          "list": 0,
+          "field": "arms.no_position.summary.netPnlFractionOfInitialCapital",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Choosing pairs of shares on made-up markets",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "second",
+        "place": "status",
+        "note": "An earlier attempt failed, because one check of the test itself was wrong, and the test was repeated after a correction.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "first",
+            "place": "status"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_selection_diagnostic",
+          "source": "report",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"1","name":"Market 1, first window","at":[0],"values":["0.0556781444579963","0.016016675983135307","-0.03371528948952007","0.0556781444579963","0.04166074085705387","0.04166074085705387","0.0"],"cells":[]},
+        {"order":"2","name":"Market 1, second window","at":[1],"values":["0.003891270081269371","-0.011096180659039835","-0.037053646276767764","0.003891270081269371","0.003891270081269371","0.003891270081269371","0.0"],"cells":[]},
+        {"order":"3","name":"Market 1, third window","at":[2],"values":["0.03976571982756135","-0.003180218451325895","-0.01006093155023513","0.03976571982756135","0.046288006889879454","0.012258610220571165","0.0"],"cells":[]},
+        {"order":"4","name":"Market 2, first window","at":[3],"values":["0.034547262347548804","0.007711301596731214","0.006236040569448913","0.034547262347548804","0.034547262347548804","0.034547262347548804","0.0"],"cells":[]},
+        {"order":"5","name":"Market 2, second window","at":[4],"values":["0.012472182562201077","0.021221125254664675","-0.0060190700561089","0.012472182562201077","0.012472182562201077","0.012472182562201077","0.0"],"cells":[]},
+        {"order":"6","name":"Market 2, third window","at":[5],"values":["0.04100267859607456","0.015548614086001163","-0.02013626386282092","0.04100267859607456","0.033174578773278035","0.033174578773278035","0.0"],"cells":[]},
+        {"order":"7","name":"Market 3, first window","at":[6],"values":["0.04944318638318891","0.01492871384771896","-0.017546595566730275","0.03780341090650612","0.042156471608322164","0.042156471608322164","0.0"],"cells":[]},
+        {"order":"8","name":"Market 3, second window","at":[7],"values":["0.058803097027137374","0.025703922999017876","0.0284189812086569","0.058803097027137374","0.04372429097508284","0.04372429097508284","0.0"],"cells":[]},
+        {"order":"9","name":"Market 3, third window","at":[8],"values":["-0.0013259217645414398","-0.04166761175085807","-0.01412028111967155","-0.0013259217645414398","-0.03705775560422435","-0.03705775560422435","0.0"],"cells":[]},
+        {"order":"10","name":"Market 4, first window","at":[9],"values":["0.05561531782388065","0.007382045538854539","-0.010783764556995647","0.05561531782388065","0.05561531782388065","0.05561531782388065","0.0"],"cells":[]},
+        {"order":"11","name":"Market 4, second window","at":[10],"values":["0.008646981852470627","-0.04275733891314076","0.00209601265092069","0.008646981852470627","0.008646981852470627","0.007116836997240851","0.0"],"cells":[]},
+        {"order":"12","name":"Market 4, third window","at":[11],"values":["0.024686272630676805","-0.006038832697064033","-0.012041927887552662","0.024686272630676805","0.024686272630676805","0.029010441969914723","0.0"],"cells":[]},
+        {"order":"13","name":"Market 5, first window","at":[12],"values":["0.03178366211151397","0.03073011709126383","0.00607727107229309","0.021835900725512624","0.029551107092224523","0.023737227332759372","0.0"],"cells":[]},
+        {"order":"14","name":"Market 5, second window","at":[13],"values":["-0.011765870914100182","0.008029802045520786","0.0041545721239047125","-0.027310143008713067","-0.015556171717632064","-0.015556171717632064","0.0"],"cells":[]},
+        {"order":"15","name":"Market 5, third window","at":[14],"values":["0.036467580760256676","-0.011719672595673126","-0.015047001540925486","0.04397615830795631","0.028990482877580208","0.021089234517137245","0.0"],"cells":[]}
+      ]
+    },
+    {
+      "id": "mistaken-pairs",
+      "title": "Chosen pairs that have no lasting link",
+      "shows": "For each made-up market and time window, the share of the chosen pairs that were built without a lasting link between their two companies.",
+      "doesNotShow": "It does not show how often this happens in real markets, where nobody knows which links are real.",
+      "form": "bars",
+      "unit": "share of the chosen pairs, from 0 to 1",
+      "units": [
+        {
+          "label": "share of the chosen pairs, from 0 to 1",
+          "stated": []
+        },
+        {
+          "label": "pairs",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Made-up market and time window",
+        "kind": "name",
+        "unit": null,
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "report",
+          "path": "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-002/report.json",
+          "sha256": "d45055acf064625c64f92536dedac99135eb88e354f1cddc631a06140391c2f4"
+        },
+        {
+          "id": "second",
+          "path": "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-2.json",
+          "sha256": "ee8ce62522813daa1dde4d1d021d58c53d5b9fd9fec5bc4bd444d4829ec79468"
+        },
+        {
+          "id": "first",
+          "path": "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-1.json",
+          "sha256": "c580a226af3434ac90a13636393f187394d58b5e022bb08fbe3a50544e3e7109"
+        }
+      ],
+      "lists": [
+        {
+          "source": "report",
+          "place": "folds",
+          "recorded": 15,
+          "kept": 15,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "careful",
+          "label": "Careful test",
+          "role": "result",
+          "unit": "share of the chosen pairs, from 0 to 1",
+          "list": 0,
+          "field": "arms.by.falseDiscoveryProportion",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "all",
+          "label": "Every pair kept",
+          "role": "comparison",
+          "unit": "share of the chosen pairs, from 0 to 1",
+          "list": 0,
+          "field": "arms.all.falseDiscoveryProportion",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "alike",
+          "label": "The 4 pairs that moved most alike",
+          "role": "comparison",
+          "unit": "share of the chosen pairs, from 0 to 1",
+          "list": 0,
+          "field": "arms.correlation_top4.falseDiscoveryProportion",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "strict",
+          "label": "Strictest test",
+          "role": "result",
+          "unit": "share of the chosen pairs, from 0 to 1",
+          "list": 0,
+          "field": "arms.bonferroni.falseDiscoveryProportion",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "usual",
+          "label": "Test that allows a few mistakes",
+          "role": "result",
+          "unit": "share of the chosen pairs, from 0 to 1",
+          "list": 0,
+          "field": "arms.bh.falseDiscoveryProportion",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "simple",
+          "label": "Simple test for each pair alone",
+          "role": "result",
+          "unit": "share of the chosen pairs, from 0 to 1",
+          "list": 0,
+          "field": "arms.raw_alpha.falseDiscoveryProportion",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [
+        {
+          "id": "chosen",
+          "label": "Pairs chosen by the careful test",
+          "role": "result",
+          "unit": "pairs",
+          "list": 0,
+          "field": "arms.by.selectedPairCount",
+          "value": "decimal"
+        },
+        {
+          "id": "kept",
+          "label": "Pairs in the window",
+          "role": "result",
+          "unit": "pairs",
+          "list": 0,
+          "field": "arms.all.selectedPairCount",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Choosing pairs of shares on made-up markets",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "second",
+        "place": "status",
+        "note": "An earlier attempt failed, because one check of the test itself was wrong, and the test was repeated after a correction.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "first",
+            "place": "status"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_selection_diagnostic",
+          "source": "report",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"1","name":"Market 1, first window","at":[0],"values":["0.0","0.375","1.0","0.0","0.0","0.0"],"cells":["10","16"]},
+        {"order":"2","name":"Market 1, second window","at":[1],"values":["0.0","0.375","1.0","0.0","0.0","0.0"],"cells":["10","16"]},
+        {"order":"3","name":"Market 1, third window","at":[2],"values":["0.0","0.42857142857142855","1.0","0.0","0.14285714285714285","0.125"],"cells":["6","14"]},
+        {"order":"4","name":"Market 2, first window","at":[3],"values":["0.0","0.375","1.0","0.0","0.0","0.0"],"cells":["10","16"]},
+        {"order":"5","name":"Market 2, second window","at":[4],"values":["0.0","0.375","1.0","0.0","0.0","0.0"],"cells":["10","16"]},
+        {"order":"6","name":"Market 2, third window","at":[5],"values":["0.0","0.42857142857142855","1.0","0.0","0.125","0.125"],"cells":["7","14"]},
+        {"order":"7","name":"Market 3, first window","at":[6],"values":["0.0","0.375","1.0","0.0","0.09090909090909091","0.09090909090909091"],"cells":["10","16"]},
+        {"order":"8","name":"Market 3, second window","at":[7],"values":["0.0","0.375","1.0","0.0","0.0","0.0"],"cells":["10","16"]},
+        {"order":"9","name":"Market 3, third window","at":[8],"values":["0.0","0.42857142857142855","1.0","0.0","0.14285714285714285","0.14285714285714285"],"cells":["6","14"]},
+        {"order":"10","name":"Market 4, first window","at":[9],"values":["0.0","0.375","1.0","0.0","0.0","0.0"],"cells":["10","16"]},
+        {"order":"11","name":"Market 4, second window","at":[10],"values":["0.0","0.375","1.0","0.0","0.0","0.16666666666666666"],"cells":["10","16"]},
+        {"order":"12","name":"Market 4, third window","at":[11],"values":["0.0","0.42857142857142855","1.0","0.0","0.0","0.14285714285714285"],"cells":["6","14"]},
+        {"order":"13","name":"Market 5, first window","at":[12],"values":["0.0","0.375","1.0","0.0","0.09090909090909091","0.16666666666666666"],"cells":["10","16"]},
+        {"order":"14","name":"Market 5, second window","at":[13],"values":["0.09090909090909091","0.375","1.0","0.0","0.23076923076923078","0.23076923076923078"],"cells":["11","16"]},
+        {"order":"15","name":"Market 5, third window","at":[14],"values":["0.0","0.42857142857142855","1.0","0.0","0.125","0.2222222222222222"],"cells":["7","14"]}
+      ]
+    },
+    {
+      "id": "shares-that-disappear",
+      "title": "Gain or loss when a share disappears from the market, by tested case",
+      "shows": "For small made-up markets of six shares, the gain or loss after costs when the choice of shares uses only prices from before the test.",
+      "doesNotShow": "It does not show gains in real markets, because prices, trades and costs are made up.",
+      "form": "bars",
+      "unit": "share of the starting money",
+      "units": [
+        {
+          "label": "share of the starting money",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "small",
+          "path": "platform/services/quant-engine/tests/reference_studies/stat-arb-causal-2026-12-09-observed.json",
+          "sha256": "1abc08d42bd1d8c604b7d0da977300fb88f7e0e9e59dc5517e771886fa65a036"
+        }
+      ],
+      "lists": [
+        {
+          "source": "small",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "result",
+          "label": "Gain or loss after costs",
+          "role": "result",
+          "unit": "share of the starting money",
+          "list": 0,
+          "field": "observed.summary.netPnlFractionOfInitialCapital",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "drop",
+          "label": "Largest loss on the way",
+          "role": "result",
+          "unit": "share of the starting money",
+          "list": 0,
+          "field": "observed.summary.maxDrawdownFractionOfInitialCapital",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input or request has no result, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "small",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "small",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"no_delisting_all_names_formed","name":"All six shares traded to the end","at":[0],"values":["-0.0022164822017123557","0.002335244241706417"],"cells":[]},
+        {"order":"held_out_delisting_keeps_formation","name":"One share disappears during the test","at":[1],"values":["-0.00037886482180185895","0.0004976268617959201"],"cells":[]},
+        {"order":"training_delisting_drops_outer_name_only","name":"One share disappears before the test","at":[2],"values":["-0.00037886482180185895","0.0004976268617959201"],"cells":[]},
+        {"order":"train_test_overlap_rejected","name":"Input refused: test starts before the learning period ends","at":[3],"values":[null,null],"cells":[]},
+        {"order":"missing_delisting_return_rejected","name":"Input refused: a share disappears, its last loss not given","at":[4],"values":[null,null],"cells":[]},
+        {"order":"relisting_rejected","name":"Input refused: a share disappears and comes back","at":[5],"values":[null,null],"cells":[]},
+        {"order":"proof_required_blocked","name":"Request refused: a proof was asked for","at":[6],"values":[null,null],"cells":[]}
+      ]
+    }
+  ]
+}

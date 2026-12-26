@@ -1,0 +1,355 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M58",
+ "slug": "pairs-trading-engine",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm58-frozen-pairs/attempt-1.json","sha256":"af0be139aa8e997c4c80ba432342dbd3ea12c02aeaf749dab9e7423615e8f3c9"},
+  {"path":"platform/evaluation/protocols/gfm58-frozen-pairs-v1.json","sha256":"0ed08cb29c8df2627c1d8826366fb6c3c5010a16bbfd5323a3a5f9878a03880e"}
+ ],
+ "measures": [
+  {
+   "kind": "portfolio",
+   "id": "average-result",
+   "title": "Average result after costs",
+   "meaning": "What was gained or lost after all charged costs, compared with the starting amount. Below zero is a loss.",
+   "better": {"side":"higher","because":"A higher number means that more was left after costs."},
+   "test": {
+    "id": "gfm58-frozen-pairs",
+    "name": "Paper trading test on made-up pairs of shares",
+    "protocol": null,
+    "outcome": {"text":"inconclusive","source":0,"place":"syntheticOutcome"},
+    "otherAttempts": [],
+    "note": "The test is inconclusive: the recorded range for the average result of the pairs runs from below zero to above zero."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"synthetic_paper_only","source":0,"place":"classification"}},
+   "units": [{"label":"share of the money set aside for each pair","stated":[]}],
+   "rows": [
+    {
+     "label": "All pairs that count for the test",
+     "figures": [
+      {
+       "role": "model",
+       "label": "Rule of the model",
+       "value": "0.001390308700209644",
+       "unit": "share of the money set aside for each pair",
+       "range": {"low":"-0.007397341299790356","high":"0.008725283333333334","place":"bootstrap95PercentileInterval"},
+       "source": 0,
+       "place": "meanNetReturnVersusCash",
+       "missing": null
+      }
+     ],
+     "about": [],
+     "outcome": {"text":"inconclusive","source":0,"place":"syntheticOutcome"},
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Keeping the money idle over the same days, without interest.",
+    "facts": [{"label":"In the test plan","text":"Uninvested paper cash at zero interest over identical dates","source":1,"place":"comparator"}]
+   },
+   "sample": {"state":"recorded","text":null,"facts":[{"label":"Pairs","text":"6","source":0,"place":"sampleSize"}]},
+   "range": {
+    "state": "recorded",
+    "text": "The range comes from drawing the pairs again many times.",
+    "facts": [{"label":"In the test plan","text":"the interval has no market coverage claim.","source":1,"place":"metrics.uncertainty"}]
+   },
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [{"text":"The fixed synthetic case population is illustrative; the interval has no market coverage claim.","source":1,"place":"metrics.uncertainty"}],
+   "notMeasured": [],
+   "costs": {
+    "state": "recorded",
+    "text": "All costs are rates that were set for the test.",
+    "facts": [
+     {"label":"Fee, as a fraction of the traded amount","text":"0.0006","source":1,"place":"costs.feeRate"},
+     {"label":"Worse price when trading, as a fraction of the price","text":"0.0004","source":1,"place":"costs.slippageRate"},
+     {"label":"Borrowing the first share of the pair for one day, as a fraction of its value","text":"0.0012","source":1,"place":"costs.borrowRate.y"},
+     {"label":"Borrowing the second share of the pair for one day, as a fraction of its value","text":"0.0007","source":1,"place":"costs.borrowRate.x"},
+     {"label":"Interest for one day on money for the first share, as a fraction of its value","text":"0.0003","source":1,"place":"costs.fundingRate.y"},
+     {"label":"Interest for one day on money for the second share, as a fraction of its value","text":"0.0004","source":1,"place":"costs.fundingRate.x"}
+    ]
+   },
+   "period": {
+    "state": "recorded",
+    "text": "The dates are made up.",
+    "facts": [
+     {"label":"First day scored","text":"2026-01-09T21:00:00+00:00","source":0,"place":"cases[\"reversion-a\"].firstEvaluationUtc"},
+     {"label":"Last day scored","text":"2026-01-20T21:00:00+00:00","source":0,"place":"cases[\"reversion-a\"].lastEvaluationUtc"}
+    ]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  },
+  {
+   "kind": "portfolio",
+   "id": "result-of-each-pair",
+   "title": "Result of each pair after costs",
+   "meaning": "What was gained or lost after all charged costs. Below zero is a loss.",
+   "better": {"side":"higher","because":"A higher number means that more was left after costs."},
+   "test": {
+    "id": "gfm58-frozen-pairs",
+    "name": "Paper trading test on made-up pairs of shares",
+    "protocol": null,
+    "outcome": {"text":"inconclusive","source":0,"place":"syntheticOutcome"},
+    "otherAttempts": [],
+    "note": "The test is inconclusive: the recorded range for the average result of the pairs runs from below zero to above zero."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"synthetic_paper_only","source":0,"place":"classification"}},
+   "units": [{"label":"US dollars","stated":[{"text":"USD","source":0,"place":"currency"}]}],
+   "rows": [
+    {
+     "label": "First pair that moves together",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":"5.9218","unit":"US dollars","range":null,"source":0,"place":"cases[\"reversion-a\"].metrics.netPnl","missing":null},
+      {"role":"detail","label":"Costs that were charged","value":"2.0782","unit":"US dollars","range":null,"source":0,"place":"cases[\"reversion-a\"].metrics.allInCost","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the pair in the file","text":"reversion-a","source":1,"place":"population[0].id"},
+      {"label":"Days with a position","text":"7","source":0,"place":"cases[\"reversion-a\"].metrics.intervalsHeld"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Second pair that moves together",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":"5.7245","unit":"US dollars","range":null,"source":0,"place":"cases[\"reversion-b\"].metrics.netPnl","missing":null},
+      {"role":"detail","label":"Costs that were charged","value":"2.2755","unit":"US dollars","range":null,"source":0,"place":"cases[\"reversion-b\"].metrics.allInCost","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the pair in the file","text":"reversion-b","source":1,"place":"population[1].id"},
+      {"label":"Days with a position","text":"6","source":0,"place":"cases[\"reversion-b\"].metrics.intervalsHeld"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Third pair that moves together",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":"2.8832500000000003","unit":"US dollars","range":null,"source":0,"place":"cases[\"reversion-c\"].metrics.netPnl","missing":null},
+      {"role":"detail","label":"Costs that were charged","value":"1.11675","unit":"US dollars","range":null,"source":0,"place":"cases[\"reversion-c\"].metrics.allInCost","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the pair in the file","text":"reversion-c","source":1,"place":"population[2].id"},
+      {"label":"Days with a position","text":"4","source":0,"place":"cases[\"reversion-c\"].metrics.intervalsHeld"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Pair that stops moving together",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":"-8.8776","unit":"US dollars","range":null,"source":0,"place":"cases[\"structural-break\"].metrics.netPnl","missing":null},
+      {"role":"detail","label":"Costs that were charged","value":"0.8775999999999999","unit":"US dollars","range":null,"source":0,"place":"cases[\"structural-break\"].metrics.allInCost","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the pair in the file","text":"structural-break","source":1,"place":"population[3].id"},
+      {"label":"Days with a position","text":"2","source":0,"place":"cases[\"structural-break\"].metrics.intervalsHeld"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "First pair without a link",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":"-1.4810238993710692","unit":"US dollars","range":null,"source":0,"place":"cases[\"unrelated-a\"].metrics.netPnl","missing":null},
+      {"role":"detail","label":"Costs that were charged","value":"0.6948603773584906","unit":"US dollars","range":null,"source":0,"place":"cases[\"unrelated-a\"].metrics.allInCost","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the pair in the file","text":"unrelated-a","source":1,"place":"population[4].id"},
+      {"label":"Days with a position","text":"4","source":0,"place":"cases[\"unrelated-a\"].metrics.intervalsHeld"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Second pair without a link",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":"0.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"unrelated-b\"].metrics.netPnl","missing":null},
+      {"role":"detail","label":"Costs that were charged","value":"0.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"unrelated-b\"].metrics.allInCost","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the pair in the file","text":"unrelated-b","source":1,"place":"population[5].id"},
+      {"label":"Days with a position","text":"0","source":0,"place":"cases[\"unrelated-b\"].metrics.intervalsHeld"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "First pair again, with late trades",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":"3.2784999999999997","unit":"US dollars","range":null,"source":0,"place":"cases[\"delayed-fill\"].metrics.netPnl","missing":null},
+      {"role":"detail","label":"Costs that were charged","value":"1.7215","unit":"US dollars","range":null,"source":0,"place":"cases[\"delayed-fill\"].metrics.allInCost","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the pair in the file","text":"delayed-fill","source":1,"place":"population[6].id"},
+      {"label":"Days with a position","text":"4","source":0,"place":"cases[\"delayed-fill\"].metrics.intervalsHeld"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "First pair again, with the borrowed share called back",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":"5.3017","unit":"US dollars","range":null,"source":0,"place":"cases[\"borrow-recall\"].metrics.netPnl","missing":null},
+      {"role":"detail","label":"Costs that were charged","value":"1.6983000000000001","unit":"US dollars","range":null,"source":0,"place":"cases[\"borrow-recall\"].metrics.allInCost","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the pair in the file","text":"borrow-recall","source":1,"place":"population[7].id"},
+      {"label":"Days with a position","text":"5","source":0,"place":"cases[\"borrow-recall\"].metrics.intervalsHeld"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Keeping the money idle over the same days, without interest.",
+    "facts": [{"label":"In the test plan","text":"Uninvested paper cash at zero interest over identical dates","source":1,"place":"comparator"}]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [{"label":"Pairs that count for the average","text":"6","source":0,"place":"sampleSize"},{"label":"Money set aside for each pair, in US dollars","text":"500","source":1,"place":"capitalPerPairUsd"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": ["The last two rows repeat the first pair under harder conditions. They do not count for the average."],
+   "limits": [{"text":"The fixed synthetic case population is illustrative; the interval has no market coverage claim.","source":1,"place":"metrics.uncertainty"}],
+   "notMeasured": [],
+   "costs": {
+    "state": "recorded",
+    "text": "All costs are rates that were set for the test.",
+    "facts": [
+     {"label":"Fee, as a fraction of the traded amount","text":"0.0006","source":1,"place":"costs.feeRate"},
+     {"label":"Worse price when trading, as a fraction of the price","text":"0.0004","source":1,"place":"costs.slippageRate"},
+     {"label":"Borrowing the first share of the pair for one day, as a fraction of its value","text":"0.0012","source":1,"place":"costs.borrowRate.y"},
+     {"label":"Borrowing the second share of the pair for one day, as a fraction of its value","text":"0.0007","source":1,"place":"costs.borrowRate.x"},
+     {"label":"Interest for one day on money for the first share, as a fraction of its value","text":"0.0003","source":1,"place":"costs.fundingRate.y"},
+     {"label":"Interest for one day on money for the second share, as a fraction of its value","text":"0.0004","source":1,"place":"costs.fundingRate.x"}
+    ]
+   },
+   "period": {
+    "state": "recorded",
+    "text": "The dates are made up.",
+    "facts": [
+     {"label":"First day scored","text":"2026-01-09T21:00:00+00:00","source":0,"place":"cases[\"reversion-a\"].firstEvaluationUtc"},
+     {"label":"Last day scored","text":"2026-01-20T21:00:00+00:00","source":0,"place":"cases[\"reversion-a\"].lastEvaluationUtc"}
+    ]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  },
+  {
+   "kind": "portfolio",
+   "id": "largest-fall",
+   "title": "Largest fall of each pair",
+   "meaning": "The largest fall of the value from an earlier high point.",
+   "better": {"side":"lower","because":"A smaller fall means a smaller loss on the way."},
+   "test": {
+    "id": "gfm58-frozen-pairs",
+    "name": "Paper trading test on made-up pairs of shares",
+    "protocol": null,
+    "outcome": {"text":"inconclusive","source":0,"place":"syntheticOutcome"},
+    "otherAttempts": [],
+    "note": "The test is inconclusive: the recorded range for the average result of the pairs runs from below zero to above zero."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"synthetic_paper_only","source":0,"place":"classification"}},
+   "units": [{"label":"US dollars","stated":[{"text":"USD","source":0,"place":"currency"}]}],
+   "rows": [
+    {
+     "label": "First pair that moves together",
+     "figures": [{"role":"model","label":"Rule of the model","value":"0.6595999999999997","unit":"US dollars","range":null,"source":0,"place":"cases[\"reversion-a\"].metrics.maxDrawdown","missing":null}],
+     "about": [],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Second pair that moves together",
+     "figures": [{"role":"model","label":"Rule of the model","value":"0.7096","unit":"US dollars","range":null,"source":0,"place":"cases[\"reversion-b\"].metrics.maxDrawdown","missing":null}],
+     "about": [],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Third pair that moves together",
+     "figures": [{"role":"model","label":"Rule of the model","value":"0.47619999999999996","unit":"US dollars","range":null,"source":0,"place":"cases[\"reversion-c\"].metrics.maxDrawdown","missing":null}],
+     "about": [],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Pair that stops moving together",
+     "figures": [{"role":"model","label":"Rule of the model","value":"8.877600000000001","unit":"US dollars","range":null,"source":0,"place":"cases[\"structural-break\"].metrics.maxDrawdown","missing":null}],
+     "about": [],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "First pair without a link",
+     "figures": [{"role":"model","label":"Rule of the model","value":"4.65515534591195","unit":"US dollars","range":null,"source":0,"place":"cases[\"unrelated-a\"].metrics.maxDrawdown","missing":null}],
+     "about": [],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Second pair without a link",
+     "figures": [{"role":"model","label":"Rule of the model","value":"0.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"unrelated-b\"].metrics.maxDrawdown","missing":null}],
+     "about": [],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "First pair again, with late trades",
+     "figures": [{"role":"model","label":"Rule of the model","value":"0.4910000000000001","unit":"US dollars","range":null,"source":0,"place":"cases[\"delayed-fill\"].metrics.maxDrawdown","missing":null}],
+     "about": [],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "First pair again, with the borrowed share called back",
+     "figures": [{"role":"model","label":"Rule of the model","value":"0.3641500000000004","unit":"US dollars","range":null,"source":0,"place":"cases[\"borrow-recall\"].metrics.maxDrawdown","missing":null}],
+     "about": [],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Keeping the money idle over the same days, without interest.",
+    "facts": [{"label":"In the test plan","text":"Uninvested paper cash at zero interest over identical dates","source":1,"place":"comparator"}]
+   },
+   "sample": {"state":"recorded","text":null,"facts":[{"label":"Money set aside for each pair, in US dollars","text":"500","source":1,"place":"capitalPerPairUsd"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [{"text":"The fixed synthetic case population is illustrative; the interval has no market coverage claim.","source":1,"place":"metrics.uncertainty"}],
+   "notMeasured": [],
+   "costs": {
+    "state": "recorded",
+    "text": "All costs are rates that were set for the test.",
+    "facts": [
+     {"label":"Fee, as a fraction of the traded amount","text":"0.0006","source":1,"place":"costs.feeRate"},
+     {"label":"Worse price when trading, as a fraction of the price","text":"0.0004","source":1,"place":"costs.slippageRate"},
+     {"label":"Borrowing the first share of the pair for one day, as a fraction of its value","text":"0.0012","source":1,"place":"costs.borrowRate.y"},
+     {"label":"Borrowing the second share of the pair for one day, as a fraction of its value","text":"0.0007","source":1,"place":"costs.borrowRate.x"},
+     {"label":"Interest for one day on money for the first share, as a fraction of its value","text":"0.0003","source":1,"place":"costs.fundingRate.y"},
+     {"label":"Interest for one day on money for the second share, as a fraction of its value","text":"0.0004","source":1,"place":"costs.fundingRate.x"}
+    ]
+   },
+   "period": {
+    "state": "recorded",
+    "text": "The dates are made up.",
+    "facts": [
+     {"label":"First day scored","text":"2026-01-09T21:00:00+00:00","source":0,"place":"cases[\"reversion-a\"].firstEvaluationUtc"},
+     {"label":"Last day scored","text":"2026-01-20T21:00:00+00:00","source":0,"place":"cases[\"reversion-a\"].lastEvaluationUtc"}
+    ]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

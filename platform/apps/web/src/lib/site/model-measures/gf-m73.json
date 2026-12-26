@@ -1,0 +1,356 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M73",
+ "slug": "rl-execution-agent",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm73-synthetic-execution-v1/summary.json","sha256":"b8c60c725d50d40f464d380b8a96fe369ec08fb6bdcd99efb4ca3559c34d3cbc"},
+  {"path":"platform/evaluation/protocols/gfm73-synthetic-execution-v1.json","sha256":"e9268aa891f722b9e5dffd650e5877a5c73333e0893d2a567c53baa44f344e5e"},
+  {"path":"platform/evaluation/results/gfm73-synthetic-execution-v1/final-seed-7301.json","sha256":"0a50e111ddc7cc311ee5c056f81b2f26f19d644256e1f34656df83a0730213a4"},
+  {"path":"platform/evaluation/results/gfm73-synthetic-execution-v1/final-seed-7302.json","sha256":"7b3abb5386411979a4fdf7f0b38c21080b8290b4d096733501596f56361d985c"},
+  {"path":"platform/evaluation/results/gfm73-synthetic-execution-v1/final-seed-7303.json","sha256":"8761af3e277a8d366e899c52de22123631b84ee6f7961f5f6da995cad75afbe4"},
+  {"path":"platform/evaluation/results/gfm73-synthetic-execution-v1/final-seed-7304.json","sha256":"dc07ad6da4147fb2b7df62cb2819d5f80f060e15dd856abbd7dfab2469b115ab"},
+  {"path":"platform/evaluation/results/gfm73-synthetic-execution-v1/final-seed-7305.json","sha256":"98dff32615ceeeff79a60c241b7c5f2b9dc4f51f56129ad112eb0a31122c8f00"},
+  {"path":"platform/evaluation/results/gfm73-paper-transfer-v1.json","sha256":"8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8"},
+  {"path":"platform/evaluation/protocols/gfm73-paper-transfer-v1.json","sha256":"11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b"}
+ ],
+ "measures": [
+  {
+   "kind": "portfolio",
+   "id": "extra-cost",
+   "title": "Extra cost of the learned rule",
+   "meaning": "How much dearer or cheaper the rule was than a simple rule, compared with the value of the order. Above zero means dearer.",
+   "better": {"side":"lower","because":"Below zero would mean that the rule was cheaper than the simple rule."},
+   "test": {
+    "id": "gfm73-synthetic-execution",
+    "name": "Test of the learned trading rule on made-up markets",
+    "protocol": null,
+    "outcome": {"text":"failed","source":0,"place":"overallStatus"},
+    "otherAttempts": [],
+    "note": "The test failed: in every run the learned rule was dearer than the simple rules, and it completed none of the orders."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Registered conditional synthetic-simulator study; not market data or full model acceptance.","source":1,"place":"scope"}},
+   "units": [{"label":"basis points (hundredths of a percent) of the value of the order","stated":[{"text":"bps of arrival notional","source":1,"place":"criteria[6].unit"}]}],
+   "rows": [
+    {
+     "label": "Run 1",
+     "figures": [
+      {"role":"difference","label":"Learned rule minus equal slices over time","value":"29.610789231852024","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":0,"place":"attempts[0].metrics[\"paired-penalised-vs-twap-bps\"]","missing":null},
+      {"role":"difference","label":"Learned rule minus slices by expected trade","value":"29.610789231852024","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":0,"place":"attempts[0].metrics[\"paired-penalised-vs-vwap-bps\"]","missing":null},
+      {"role":"limit","label":"Largest extra cost allowed","value":"0","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":1,"place":"criteria[6].threshold","missing":null}
+     ],
+     "about": [{"label":"Starting number of the run","text":"7301","source":0,"place":"attempts[0].seed"}],
+     "outcome": {"text":"failed","source":0,"place":"attempts[0].criteria[\"cost-vs-twap\"]"},
+     "note": null
+    },
+    {
+     "label": "Run 2",
+     "figures": [
+      {"role":"difference","label":"Learned rule minus equal slices over time","value":"42.791430021111864","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":0,"place":"attempts[1].metrics[\"paired-penalised-vs-twap-bps\"]","missing":null},
+      {"role":"difference","label":"Learned rule minus slices by expected trade","value":"42.791430021111864","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":0,"place":"attempts[1].metrics[\"paired-penalised-vs-vwap-bps\"]","missing":null},
+      {"role":"limit","label":"Largest extra cost allowed","value":"0","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":1,"place":"criteria[6].threshold","missing":null}
+     ],
+     "about": [{"label":"Starting number of the run","text":"7302","source":0,"place":"attempts[1].seed"}],
+     "outcome": {"text":"failed","source":0,"place":"attempts[1].criteria[\"cost-vs-twap\"]"},
+     "note": null
+    },
+    {
+     "label": "Run 3",
+     "figures": [
+      {"role":"difference","label":"Learned rule minus equal slices over time","value":"50.655363035611664","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":0,"place":"attempts[2].metrics[\"paired-penalised-vs-twap-bps\"]","missing":null},
+      {"role":"difference","label":"Learned rule minus slices by expected trade","value":"50.655363035611664","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":0,"place":"attempts[2].metrics[\"paired-penalised-vs-vwap-bps\"]","missing":null},
+      {"role":"limit","label":"Largest extra cost allowed","value":"0","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":1,"place":"criteria[6].threshold","missing":null}
+     ],
+     "about": [{"label":"Starting number of the run","text":"7303","source":0,"place":"attempts[2].seed"}],
+     "outcome": {"text":"failed","source":0,"place":"attempts[2].criteria[\"cost-vs-twap\"]"},
+     "note": null
+    },
+    {
+     "label": "Run 4",
+     "figures": [
+      {"role":"difference","label":"Learned rule minus equal slices over time","value":"44.712972088764346","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":0,"place":"attempts[3].metrics[\"paired-penalised-vs-twap-bps\"]","missing":null},
+      {"role":"difference","label":"Learned rule minus slices by expected trade","value":"44.712972088764346","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":0,"place":"attempts[3].metrics[\"paired-penalised-vs-vwap-bps\"]","missing":null},
+      {"role":"limit","label":"Largest extra cost allowed","value":"0","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":1,"place":"criteria[6].threshold","missing":null}
+     ],
+     "about": [{"label":"Starting number of the run","text":"7304","source":0,"place":"attempts[3].seed"}],
+     "outcome": {"text":"failed","source":0,"place":"attempts[3].criteria[\"cost-vs-twap\"]"},
+     "note": null
+    },
+    {
+     "label": "Run 5",
+     "figures": [
+      {"role":"difference","label":"Learned rule minus equal slices over time","value":"45.340937624872794","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":0,"place":"attempts[4].metrics[\"paired-penalised-vs-twap-bps\"]","missing":null},
+      {"role":"difference","label":"Learned rule minus slices by expected trade","value":"45.340937624872794","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":0,"place":"attempts[4].metrics[\"paired-penalised-vs-vwap-bps\"]","missing":null},
+      {"role":"limit","label":"Largest extra cost allowed","value":"0","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":1,"place":"criteria[6].threshold","missing":null}
+     ],
+     "about": [{"label":"Starting number of the run","text":"7305","source":0,"place":"attempts[4].seed"}],
+     "outcome": {"text":"failed","source":0,"place":"attempts[4].criteria[\"cost-vs-twap\"]"},
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Two simple rules: equal slices over time, and slices by the expected trade.",
+    "facts": [
+     {"label":"First rule in the test plan","text":"TWAP equal shares","source":1,"place":"baselines[0]"},
+     {"label":"Second rule in the test plan","text":"VWAP proportional to forecast volume (not future realized volume)","source":1,"place":"baselines[1]"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Orders in each run","text":"20","source":2,"place":"measurement.descriptive.fullPopulationCaseCount"},
+     {"label":"Orders for which enough could be traded","text":"12","source":2,"place":"measurement.descriptive.feasibleCaseCount"},
+     {"label":"Orders in the comparison, in the test plan","text":"same feasible case population, paired equally weighted","source":1,"place":"criteria[6].denominator"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07T15:57:43.313789Z","source":1,"place":"registeredAt"}]},
+   "notes": ["The figures cover only the orders for which enough could be traded.","Both simple rules trade in the same way in this test, because the expected trade is the same in every part of the trading time. So both differences are equal."],
+   "limits": [
+    {"text":"Untrained synthetic scenarios, not measured market or learned generative liquidity.","source":1,"place":"limitations[0]"},
+    {"text":"Original Q-learning reward has no completion penalty; adverse held-out completion is retained, not tuned away.","source":1,"place":"limitations[3]"},
+    {"text":"Descriptive variation across5 predeclared seeds on the same4 related synthetic market clusters; no market confidence interval.","source":0,"place":"uncertainty.scope"}
+   ],
+   "notMeasured": [],
+   "costs": {
+    "state": "recorded",
+    "text": "Only the effect of the order on the price is charged, and a penalty for shares that were not traded.",
+    "facts": [
+     {"label":"Penalty in hundredths of a percent","text":"100","source":1,"place":"costs.completionPenaltyBps"},
+     {"label":"In the test plan","text":"Zeros are modeling exclusions, not empirical measurements.","source":1,"place":"costs.note"}
+    ]
+   },
+   "period": {
+    "state": "recorded",
+    "text": "The years are only names for the parts of the test.",
+    "facts": [{"label":"In the test plan","text":"2020/2021/2022/2023 are explicitly synthetic split labels, not observed market dates.","source":1,"place":"split.cutoffs"}]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  },
+  {
+   "kind": "portfolio",
+   "id": "orders-completed",
+   "title": "Orders that were completed",
+   "meaning": "The share of the orders that were traded completely before the time was up.",
+   "better": {"side":"higher","because":"1 would mean that every order was completed."},
+   "test": {
+    "id": "gfm73-synthetic-execution",
+    "name": "Test of the learned trading rule on made-up markets",
+    "protocol": null,
+    "outcome": {"text":"failed","source":0,"place":"overallStatus"},
+    "otherAttempts": [],
+    "note": "The test failed: in every run the learned rule was dearer than the simple rules, and it completed none of the orders."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Registered conditional synthetic-simulator study; not market data or full model acceptance.","source":1,"place":"scope"}},
+   "units": [{"label":"share of the orders for which enough could be traded","stated":[{"text":"share","source":1,"place":"criteria[5].unit"}]},{"label":"share of all orders","stated":[]}],
+   "rows": [
+    {
+     "label": "Run 1",
+     "figures": [
+      {"role":"model","label":"Learned rule, among the orders for which enough could be traded","value":"0.0","unit":"share of the orders for which enough could be traded","range":null,"source":0,"place":"attempts[0].metrics[\"feasible-completion-rate\"]","missing":null},
+      {"role":"limit","label":"Lowest share allowed","value":"0.95","unit":"share of the orders for which enough could be traded","range":null,"source":1,"place":"criteria[5].threshold","missing":null},
+      {"role":"model","label":"Learned rule, among all orders","value":"0/1","unit":"share of all orders","range":null,"source":2,"place":"observed.policies.learned.summary.completionRate","missing":null},
+      {"role":"baseline","label":"Equal slices over time, among all orders","value":"1/5","unit":"share of all orders","range":null,"source":2,"place":"observed.policies.twap.summary.completionRate","missing":null},
+      {"role":"baseline","label":"Slices by expected trade, among all orders","value":"1/5","unit":"share of all orders","range":null,"source":2,"place":"observed.policies.vwap.summary.completionRate","missing":null},
+      {"role":"baseline","label":"As early as possible, among all orders","value":"0/1","unit":"share of all orders","range":null,"source":2,"place":"observed.policies.arrival_front_loaded.summary.completionRate","missing":null}
+     ],
+     "about": [{"label":"Starting number of the run","text":"7301","source":0,"place":"attempts[0].seed"}],
+     "outcome": {"text":"failed","source":0,"place":"attempts[0].criteria[\"feasible-completion\"]"},
+     "note": null
+    },
+    {
+     "label": "Run 2",
+     "figures": [
+      {"role":"model","label":"Learned rule, among the orders for which enough could be traded","value":"0.0","unit":"share of the orders for which enough could be traded","range":null,"source":0,"place":"attempts[1].metrics[\"feasible-completion-rate\"]","missing":null},
+      {"role":"limit","label":"Lowest share allowed","value":"0.95","unit":"share of the orders for which enough could be traded","range":null,"source":1,"place":"criteria[5].threshold","missing":null},
+      {"role":"model","label":"Learned rule, among all orders","value":"0/1","unit":"share of all orders","range":null,"source":3,"place":"observed.policies.learned.summary.completionRate","missing":null},
+      {"role":"baseline","label":"Equal slices over time, among all orders","value":"1/5","unit":"share of all orders","range":null,"source":3,"place":"observed.policies.twap.summary.completionRate","missing":null},
+      {"role":"baseline","label":"Slices by expected trade, among all orders","value":"1/5","unit":"share of all orders","range":null,"source":3,"place":"observed.policies.vwap.summary.completionRate","missing":null},
+      {"role":"baseline","label":"As early as possible, among all orders","value":"0/1","unit":"share of all orders","range":null,"source":3,"place":"observed.policies.arrival_front_loaded.summary.completionRate","missing":null}
+     ],
+     "about": [{"label":"Starting number of the run","text":"7302","source":0,"place":"attempts[1].seed"}],
+     "outcome": {"text":"failed","source":0,"place":"attempts[1].criteria[\"feasible-completion\"]"},
+     "note": null
+    },
+    {
+     "label": "Run 3",
+     "figures": [
+      {"role":"model","label":"Learned rule, among the orders for which enough could be traded","value":"0.0","unit":"share of the orders for which enough could be traded","range":null,"source":0,"place":"attempts[2].metrics[\"feasible-completion-rate\"]","missing":null},
+      {"role":"limit","label":"Lowest share allowed","value":"0.95","unit":"share of the orders for which enough could be traded","range":null,"source":1,"place":"criteria[5].threshold","missing":null},
+      {"role":"model","label":"Learned rule, among all orders","value":"0/1","unit":"share of all orders","range":null,"source":4,"place":"observed.policies.learned.summary.completionRate","missing":null},
+      {"role":"baseline","label":"Equal slices over time, among all orders","value":"1/5","unit":"share of all orders","range":null,"source":4,"place":"observed.policies.twap.summary.completionRate","missing":null},
+      {"role":"baseline","label":"Slices by expected trade, among all orders","value":"1/5","unit":"share of all orders","range":null,"source":4,"place":"observed.policies.vwap.summary.completionRate","missing":null},
+      {"role":"baseline","label":"As early as possible, among all orders","value":"0/1","unit":"share of all orders","range":null,"source":4,"place":"observed.policies.arrival_front_loaded.summary.completionRate","missing":null}
+     ],
+     "about": [{"label":"Starting number of the run","text":"7303","source":0,"place":"attempts[2].seed"}],
+     "outcome": {"text":"failed","source":0,"place":"attempts[2].criteria[\"feasible-completion\"]"},
+     "note": null
+    },
+    {
+     "label": "Run 4",
+     "figures": [
+      {"role":"model","label":"Learned rule, among the orders for which enough could be traded","value":"0.0","unit":"share of the orders for which enough could be traded","range":null,"source":0,"place":"attempts[3].metrics[\"feasible-completion-rate\"]","missing":null},
+      {"role":"limit","label":"Lowest share allowed","value":"0.95","unit":"share of the orders for which enough could be traded","range":null,"source":1,"place":"criteria[5].threshold","missing":null},
+      {"role":"model","label":"Learned rule, among all orders","value":"0/1","unit":"share of all orders","range":null,"source":5,"place":"observed.policies.learned.summary.completionRate","missing":null},
+      {"role":"baseline","label":"Equal slices over time, among all orders","value":"1/5","unit":"share of all orders","range":null,"source":5,"place":"observed.policies.twap.summary.completionRate","missing":null},
+      {"role":"baseline","label":"Slices by expected trade, among all orders","value":"1/5","unit":"share of all orders","range":null,"source":5,"place":"observed.policies.vwap.summary.completionRate","missing":null},
+      {"role":"baseline","label":"As early as possible, among all orders","value":"0/1","unit":"share of all orders","range":null,"source":5,"place":"observed.policies.arrival_front_loaded.summary.completionRate","missing":null}
+     ],
+     "about": [{"label":"Starting number of the run","text":"7304","source":0,"place":"attempts[3].seed"}],
+     "outcome": {"text":"failed","source":0,"place":"attempts[3].criteria[\"feasible-completion\"]"},
+     "note": null
+    },
+    {
+     "label": "Run 5",
+     "figures": [
+      {"role":"model","label":"Learned rule, among the orders for which enough could be traded","value":"0.0","unit":"share of the orders for which enough could be traded","range":null,"source":0,"place":"attempts[4].metrics[\"feasible-completion-rate\"]","missing":null},
+      {"role":"limit","label":"Lowest share allowed","value":"0.95","unit":"share of the orders for which enough could be traded","range":null,"source":1,"place":"criteria[5].threshold","missing":null},
+      {"role":"model","label":"Learned rule, among all orders","value":"0/1","unit":"share of all orders","range":null,"source":6,"place":"observed.policies.learned.summary.completionRate","missing":null},
+      {"role":"baseline","label":"Equal slices over time, among all orders","value":"1/5","unit":"share of all orders","range":null,"source":6,"place":"observed.policies.twap.summary.completionRate","missing":null},
+      {"role":"baseline","label":"Slices by expected trade, among all orders","value":"1/5","unit":"share of all orders","range":null,"source":6,"place":"observed.policies.vwap.summary.completionRate","missing":null},
+      {"role":"baseline","label":"As early as possible, among all orders","value":"0/1","unit":"share of all orders","range":null,"source":6,"place":"observed.policies.arrival_front_loaded.summary.completionRate","missing":null}
+     ],
+     "about": [{"label":"Starting number of the run","text":"7305","source":0,"place":"attempts[4].seed"}],
+     "outcome": {"text":"failed","source":0,"place":"attempts[4].criteria[\"feasible-completion\"]"},
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Three simple rules: equal slices over time, slices by the expected trade, and trading as early as possible.",
+    "facts": [
+     {"label":"First rule in the test plan","text":"TWAP equal shares","source":1,"place":"baselines[0]"},
+     {"label":"Second rule in the test plan","text":"VWAP proportional to forecast volume (not future realized volume)","source":1,"place":"baselines[1]"},
+     {"label":"Third rule in the test plan","text":"arrival front-loaded under forecast cap","source":1,"place":"baselines[2]"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Orders in each run","text":"20","source":2,"place":"measurement.descriptive.fullPopulationCaseCount"},
+     {"label":"Orders for which enough could be traded","text":"12","source":2,"place":"measurement.descriptive.feasibleCaseCount"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07T15:57:43.313789Z","source":1,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [{"text":"Original Q-learning reward has no completion penalty; adverse held-out completion is retained, not tuned away.","source":1,"place":"limitations[3]"}],
+   "notMeasured": [],
+   "costs": {
+    "state": "recorded",
+    "text": "Only the effect of the order on the price is charged, and a penalty for shares that were not traded.",
+    "facts": [
+     {"label":"Penalty in hundredths of a percent","text":"100","source":1,"place":"costs.completionPenaltyBps"},
+     {"label":"In the test plan","text":"Zeros are modeling exclusions, not empirical measurements.","source":1,"place":"costs.note"}
+    ]
+   },
+   "period": {
+    "state": "recorded",
+    "text": "The years are only names for the parts of the test.",
+    "facts": [{"label":"In the test plan","text":"2020/2021/2022/2023 are explicitly synthetic split labels, not observed market dates.","source":1,"place":"split.cutoffs"}]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  },
+  {
+   "kind": "portfolio",
+   "id": "cost-in-two-markets",
+   "title": "Cost of an order in two made-up markets",
+   "meaning": "The average cost of an order compared with its value. Shares that were not traded add a penalty.",
+   "better": {"side":"lower","because":"Less cost leaves more for the owner of the order."},
+   "test": {
+    "id": "gfm73-paper-transfer",
+    "name": "Comparison of two made-up markets",
+    "protocol": null,
+    "outcome": {"text":"passed","source":7,"place":"status"},
+    "otherAttempts": [],
+    "note": "Passed means that the calculations agreed with an independent calculation. The test sets no limit for the cost."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_synthetic_hand_constructed","source":7,"place":"dataClass"}},
+   "units": [{"label":"basis points (hundredths of a percent) of the value of the order","stated":[{"text":"Both basis-point measures use full parent arrival notional.","source":8,"place":"metrics.cost"}]}],
+   "rows": [
+    {
+     "label": "Market in which every order moves the price",
+     "figures": [
+      {"role":"model","label":"Learned rule","value":"37007987/20160","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":7,"place":"summary.bySimulator[\"linear-impact\"].learned.meanPenaltyAdjustedBps","missing":null},
+      {"role":"baseline","label":"Equal slices over time","value":"272216573/157248","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":7,"place":"summary.bySimulator[\"linear-impact\"].twap.meanPenaltyAdjustedBps","missing":null},
+      {"role":"baseline","label":"Everything at once","value":"169525/63","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":7,"place":"summary.bySimulator[\"linear-impact\"].arrival.meanPenaltyAdjustedBps","missing":null}
+     ],
+     "about": [
+      {"label":"Orders","text":"6","source":7,"place":"summary.bySimulator[\"linear-impact\"].learned.cases"},
+      {"label":"Completed by the learned rule","text":"3","source":7,"place":"summary.bySimulator[\"linear-impact\"].learned.completed"},
+      {"label":"Completed by equal slices","text":"3","source":7,"place":"summary.bySimulator[\"linear-impact\"].twap.completed"},
+      {"label":"Completed by the rule that trades at once","text":"2","source":7,"place":"summary.bySimulator[\"linear-impact\"].arrival.completed"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Market with a list of open orders",
+     "figures": [
+      {"role":"model","label":"Learned rule","value":"108773/60","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":7,"place":"summary.bySimulator[\"displayed-book\"].learned.meanPenaltyAdjustedBps","missing":null},
+      {"role":"baseline","label":"Equal slices over time","value":"132731/60","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":7,"place":"summary.bySimulator[\"displayed-book\"].twap.meanPenaltyAdjustedBps","missing":null},
+      {"role":"baseline","label":"Everything at once","value":"226436/75","unit":"basis points (hundredths of a percent) of the value of the order","range":null,"source":7,"place":"summary.bySimulator[\"displayed-book\"].arrival.meanPenaltyAdjustedBps","missing":null}
+     ],
+     "about": [
+      {"label":"Orders","text":"6","source":7,"place":"summary.bySimulator[\"displayed-book\"].learned.cases"},
+      {"label":"Completed by the learned rule","text":"2","source":7,"place":"summary.bySimulator[\"displayed-book\"].learned.completed"},
+      {"label":"Completed by equal slices","text":"1","source":7,"place":"summary.bySimulator[\"displayed-book\"].twap.completed"},
+      {"label":"Completed by the rule that trades at once","text":"2","source":7,"place":"summary.bySimulator[\"displayed-book\"].arrival.completed"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Two simple rules: equal slices over time, and everything at once.",
+    "facts": [
+     {"label":"Equal slices in the test plan","text":"Equal integer share slices across the two bucket times.","source":8,"place":"baselines.twap.basis"},
+     {"label":"Everything at once in the test plan","text":"Arrival-front-loaded using forecast capacity. Arrival price is also the common shortfall mark.","source":8,"place":"baselines.arrival.basis"}
+    ]
+   },
+   "sample": {"state":"recorded","text":null,"facts":[{"label":"Orders in each market","text":"6","source":7,"place":"summary.bySimulator[\"linear-impact\"].learned.cases"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": ["The figures are recorded as exact fractions and are shown that way.","Equal slices were cheapest in the first market. The learned rule was cheapest in the second."],
+   "limits": [{"text":"No superiority threshold; uncertainty and empirical performance are unmeasured.","source":8,"place":"metrics.ranking"}],
+   "notMeasured": [],
+   "costs": {
+    "state": "recorded",
+    "text": "Both markets charge a penalty for shares that were not traded and value them at the last price. The first market adds the effect of the order on the price and no fee. The second adds fees, a delay and the gap between buying and selling price.",
+    "facts": [
+     {"label":"First market in the test plan","text":"Existing public schedule runner. Immediate fills, temporary impact per scenario, zero permanent impact and no fee.","source":8,"place":"simulators[\"linear-impact\"].rules"},
+     {"label":"Second market in the test plan","text":"Existing book parser and IOC fill kernel with symmetric quotes, declared depth, delay and fees.","source":8,"place":"simulators[\"displayed-book\"].rules"},
+     {"label":"Penalty in hundredths of a percent","text":"5000","source":8,"place":"completionPenaltyBps"},
+     {"label":"How the cost is counted","text":"Raw shortfall is signed fill cost against arrival including fees plus residual shares times the signed terminal move.","source":8,"place":"metrics.cost"}
+    ]
+   },
+   "period": {"state":"absent","sentence":"The made-up markets carry no dates."},
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  }
+ ],
+ "unread": [
+  {"id":"gfm73-paper-transfer","name":"Comparison of two made-up markets","outcome":"passed","reason":null,"read":[{"text":"passed","source":7,"place":"status","use":"result"}],"filesRead":1},
+  {
+   "id": "gfm73-synthetic-execution",
+   "name": "Test of the learned trading rule on made-up markets",
+   "outcome": "failed",
+   "reason": null,
+   "read": [
+    {"text":"failed","source":2,"place":"decision.status","use":"result"},
+    {"text":"failed","source":3,"place":"decision.status","use":"result"},
+    {"text":"failed","source":4,"place":"decision.status","use":"result"},
+    {"text":"failed","source":5,"place":"decision.status","use":"result"},
+    {"text":"failed","source":6,"place":"decision.status","use":"result"},
+    {"text":"failed","source":0,"place":"overallStatus","use":"result"}
+   ],
+   "filesRead": 12
+  }
+ ],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": ["The test also followed a third simple rule, which trades as early as possible. Its cost is recorded only as an exact fraction with very many digits, so it is not shown. In every run the learned rule was dearer than this rule too."]
+}

@@ -3,7 +3,7 @@
 import { ScreenLogic } from "./screen-logic.mjs";
 
 // Board 1568, funding gap CALC-0118 for PRJ-023. Fictional data. Synchronous, no imports, no crypto. Money is whole US cents (Number).
-// Rules marked [main] match project_funding_gap.py. Rules marked [#1980] match project_funding_requirement.py at bbeca1406 (open). Rules marked [demo] exist only here.
+// Rules marked [main] match project_funding_gap.py. Rules marked [#1980] match project_funding_requirement.py at bbeca1406 (in open pull request #1865, not on main). Rules marked [demo] exist only here.
 const R = (() => {
   // ---- small helpers
   const T = (d) => Date.parse(d + "T00:00:00Z"),

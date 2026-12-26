@@ -1,0 +1,147 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M15",
+ "slug": "kyb-graph",
+ "name": "KYB Graph",
+ "version": {
+  "state": "described",
+  "version": "kyb-graph-1.0.0",
+  "file": "kyb-graph-1.0.0.json",
+  "source": 1,
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built. The recorded name matching study measured this one. The other version only changes how equal match scores are treated.",
+  "others": ["kyb-graph-1.1.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/kyb_graph.py","entry":"gefi_quant.kyb_graph.analyse_kyb_graph"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"On a declared synthetic KYB population, does kyb_graph's declared resolver, with its merge threshold chosen on training cases only, find same-entity record pairs better than the exact-normalised-name baseline, measured by pair F1 on held-out cases? Alongside it: does the ownership analysis keep unknown evidence from being reported as complete, compute exact effective ownership when entities are resolved correctly, terminate on every case and withhold late evidence?","source":0,"place":"question"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"beneficialOwners[].effectiveOwnership","label":"Share of the company each person owns in the end","kind":"ratio","unit":{"text":"fraction of the subject (exact ratio)","place":"units.effectiveOwnership"}},
+   {"path":"coverageStatus","label":"Is the ownership fully explained?","kind":"status","unit":null},
+   {"path":"unresolvedExposureShare","label":"Share of the company that is not explained","kind":"ratio","unit":{"text":"fraction of the subject (exact ratio)","place":"units.effectiveOwnership"}}
+  ],
+  "all": {"informationCutoff":"string","beneficialOwnerPolicy":"object","withheld":"object","entities":"array","matchCandidates":"array","subjectEntityId":"string","consolidatedEdges":"array","cycles":"array","overAllocatedEntities":"array","owners":"array","unresolvedNodes":"array","coverageStatus":"string","unresolvedExposureShare":"null|object","beneficialOwners":"array","beneficialOwnerOutcome":"string","controlIndicators":"array","sourceFreshness":"array"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","units","rules","limitations","notClaimed","code"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"records","label":"Company and person records","kind":"rows","unit":null},
+   {"path":"ownershipEdges","label":"Ownership links","kind":"rows","unit":null},
+   {"path":"ownershipEdges[].share","label":"Share held in each link","kind":"ratio","unit":{"text":"fraction of the owned entity in [0,1] (exact ratio)","place":"units.share"}},
+   {"path":"beneficialOwnerPolicy.threshold","label":"Share from which an owner must be named","kind":"ratio","unit":{"text":"mergeThreshold, reviewThreshold and beneficialOwnerPolicy.threshold are decimal strings in (0,1] with at most 12 fractional digits, held as exact ratios","place":"units.thresholds"}},
+   {"path":"informationCutoff","label":"Information cut-off","kind":"date","unit":{"text":"ISO calendar dates","place":"units.dates"}}
+  ],
+  "all": {"informationCutoff":"string","matchRules":"object","records":"array","ownershipEdges":"array","subject":"string","beneficialOwnerPolicy":"object"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"fraction of the owned entity in [0,1] (exact ratio)","source":1,"place":"units.share"},
+   {"text":"fraction of the subject (exact ratio)","source":1,"place":"units.effectiveOwnership"},
+   {"text":"token-set Jaccard similarity in [0,1] (exact ratio)","source":1,"place":"units.matchScore"},
+   {"text":"pairwise fraction (exact ratio); null when the denominator is 0","source":1,"place":"units.precisionRecall"},
+   {"text":"ISO calendar dates","source":1,"place":"units.dates"},
+   {"text":"calendar days before informationCutoff","source":1,"place":"units.ageDays"},
+   {"text":"mergeThreshold, reviewThreshold and beneficialOwnerPolicy.threshold are decimal strings in (0,1] with at most 12 fractional digits, held as exact ratios","source":1,"place":"units.thresholds"},
+   {"text":"records, edges, pairs and days are non-negative integers","source":1,"place":"units.counts"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give records of companies and people, ownership links with their sources and dates, matching rules, and the share from which an owner must be named.",
+  "does": "The calculation joins records that share a registry number or a very similar name. It then multiplies the shares along each chain of ownership and adds the chains together. Loops, conflicts and gaps are shown as open, never settled by guessing.",
+  "get": "You get the owners above the threshold with their exact share, the matches a person must check, and the part of the company that stays unexplained.",
+  "rules": [
+   {"text":"|tokensA & tokensB| / |tokensA | tokensB| (exact)","source":2,"place":"output.rules.matchScore"},
+   {"text":"sum over simple paths owner->subject of the product of shares, exact; computed only when everything reachable from the owner is acyclic, consistent and not over-allocated","source":2,"place":"output.rules.effectiveOwnership"},
+   {"text":"shareholding edges between the same resolved entities: equal shares -> one edge keeping every evidence id; different shares -> conflicting_evidence (no value used)","source":2,"place":"output.rules.edgeConsolidation"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"records","rows":7},
+   {"field":1,"place":"ownershipEdges","rows":6},
+   {"field":2,"label":"Share held in the first link","place":"ownershipEdges[0].share","value":"0.6"},
+   {"field":3,"place":"beneficialOwnerPolicy.threshold","value":"0.25"},
+   {"field":4,"place":"informationCutoff","value":"2026-06-30"},
+   {"label":"Name match from which two records are joined","kind":"ratio","place":"matchRules.mergeThreshold","value":"0.8"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"label":"Share owned by the first person","place":"beneficialOwners[0].effectiveOwnership","value":"3/10"},
+   {"field":1,"place":"coverageStatus","value":"incomplete_unattributed"},
+   {"field":2,"place":"unresolvedExposureShare","value":"3/10"},
+   {"label":"Share owned by the second person","kind":"ratio","place":"beneficialOwners[1].effectiveOwnership","value":"2/5"},
+   {"label":"First person","kind":"text","place":"beneficialOwners[0].entityId","value":"r-ann"},
+   {"label":"Second person","kind":"text","place":"beneficialOwners[1].entityId","value":"r-bo"}
+  ],
+  "version": {"state":"recorded","text":"kyb-graph-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Fictional synthetic KYB file (no real company or person). Two subject records share one registry identifier after normalisation (\"100-1\" -> \"1001\") and merge; Hold Co holds 0.6 of the subject on two consistent filings; Ann holds 0.5 of Hold Co and has a control edge into the subject; Bo holds 0.4 directly. Hold Co Partners is a review-band name match kept apart. The record for Cy and the edge giving Cy 0.5 of Hold Co are observed after the cutoff and withheld, so half of Hold Co stays unattributed.","source":2,"place":"description","madeUp":true},
+  "working": [
+   {"text":"Names: \"Hold Co Ltd\" -> {hold, co}; \"Hold Co Partners\" -> {hold, co, partners}; Jaccard 2/3 lies in [0.5, 0.8): review, not merged.","source":2,"place":"handDerivation[0]"},
+   {"text":"Identifiers: \"100-1\" and \"1001\" in reg-xa both normalise to \"1001\": merge by registry_identifier_equal, entity r-sub-a.","source":2,"place":"handDerivation[1]"},
+   {"text":"Edges e1 (r-hold -> r-sub-b) and e6 (r-hold -> r-sub-a) both state 0.6 into the merged subject: one consistent edge [e1, e6].","source":2,"place":"handDerivation[2]"},
+   {"text":"e5 and r-late are observed 2026-07-10 > cutoff 2026-06-30: withheld (1 record, 1 edge).","source":2,"place":"handDerivation[3]"},
+   {"text":"Effective ownership: Hold Co 3/5; Ann 1/2 x 3/5 = 3/10; Bo 2/5 directly. Subject incoming 2/5 + 3/5 = 1.","source":2,"place":"handDerivation[4]"},
+   {"text":"Unresolved exposure = 1 - (3/10 + 2/5) = 3/10 = Hold Co unattributed 1/2 x 3/5 (conservation check).","source":2,"place":"handDerivation[5]"},
+   {"text":"Threshold 1/4: Ann 3/10 and Bo 2/5 meet it, but coverage is incomplete_unattributed, so outcome identified_coverage_incomplete.","source":2,"place":"handDerivation[6]"},
+   {"text":"Freshness at 2026-06-30: src-reg oldest 2026-02-01 (149 days), newest 2026-03-01 (121); src-onboard 2026-04-01 (90); src-filing 2026-05-15 (46).","source":2,"place":"handDerivation[7]"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"One point-in-time snapshot at informationCutoff (an ISO calendar date). Records, edges and labels observed after the cutoff are withheld and counted; there is no forecast horizon. The beneficial-owner policy must be effective on or before the cutoff. At most 300 records, 1000 edges and 10000 enumerated ownership paths per call.","source":1,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"None. Match scores, shares, effective ownership, unresolved exposure, precision and recall are exact rationals emitted as reduced {numerator, denominator} strings; ageDays are whole calendar days.","source":1,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every input key is required and none defaults. registry and registryId are both null (no identifier) or both supplied. A control edge carries share null; a shareholding edge needs a share. A missing owner is never imputed: an organisation with less than 1 of declared incoming shareholding is listed in unresolvedNodes with its unattributed share, and coverage is incomplete_unattributed. Cycles, conflicting shares and over-allocation set effectiveOwnership, paths and unresolvedExposureShare to null rather than a number; affected natural persons are flagged undetermined. Late evidence is withheld, not used. precision or recall is null when its denominator is 0.","source":1,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Resolve caller-declared synthetic or permitted research KYB records into entities and compute exact ownership paths, effective ownership, unresolved exposure and threshold flags for qualified review; no identity verification, registry lookup, screening, onboarding or legal ownership decision.","source":1,"place":"permittedUse[0]"},
+   {"text":"Measure pairwise entity-matching precision and recall of the declared resolver against caller-supplied labels (evaluate_entity_matching); no pass/fail is inferred from one call.","source":1,"place":"permittedUse[1]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn.","source":1,"place":"limitations[0]"},
+   {"text":"The registered passed outcome covers one synthetic population (synthetic-kyb-graph-dgp-1.0.0, seed 128); it is not evidence of match quality, coverage or freshness on real registries, and reviewer disagreement was not computed.","source":1,"place":"limitations[1]"},
+   {"text":"Beneficial-owner thresholds and their jurisdiction and effective date are caller policy inputs; this version holds no jurisdiction rulebook and draws no regulatory conclusion.","source":1,"place":"limitations[2]"},
+   {"text":"JSON Schema validates structure; the producer additionally requires unique record and edge ids, edges and subject that reference known records, no self-edges, no edge into a person, a current organisation subject, reviewThreshold <= mergeThreshold, a tokenisable name, a registry identifier that normalises to [A-Z0-9]{1,64}, an effective policy and at least one current record, and stops at the path limit.","source":1,"place":"limitations[3]"},
+   {"text":"Effective ownership is computed only over acyclic, consistent, not over-allocated chains; it is not an economic or voting-rights analysis, and control edges are indicators only.","source":1,"place":"limitations[4]"},
+   {"text":"No authorised project execution, dataset permission, catalogue activation, API allowlist entry or complete-workload proof is provided by this declaration.","source":1,"place":"limitations[5]"}
+  ]
+ },
+ "resultLimits": [{"text":"no identity authenticity, registry verification, legal ownership conclusion or screening result","source":2,"place":"output.notClaimed"}],
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/evaluation/protocols/gfm15-kyb-entity-resolution-v1.json","sha256":"ee1e435c6f56942a2f5d1041ec80880a5d7a6118c78f112c4473c051ff64cd26"},
+  {"path":"platform/services/quant-engine/declarations/kyb-graph-1.0.0.json","sha256":"504e672f0ca5176591841d81b9ca8af5c95977b6ed7b9995a3c9221c664083aa"},
+  {"path":"platform/services/quant-engine/declarations/kyb-graph-1.0.0-example.json","sha256":"6c614d71525a3eaefc5e6a0570c290aeb000358f52b782a92930b4e503b27b8c"}
+ ]
+}

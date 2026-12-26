@@ -1,0 +1,258 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M11",
+  "slug": "transaction-monitoring-explainer",
+  "views": [
+    {
+      "id": "faults-caught",
+      "title": "Faulty sentences caught and missed, and correct sentences stopped by mistake",
+      "shows": "For sentences about made-up payment alerts, how many faulty sentences of each kind the checker caught or missed, and how many correct sentences it stopped by mistake.",
+      "doesNotShow": "It does not show how much time the model saves a person, because no person took part in the test.",
+      "form": "bars",
+      "unit": "sentences",
+      "units": [
+        {
+          "label": "sentences",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Kind of sentence",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "blinded",
+          "path": "platform/services/quant-engine/tests/results/tm-grounding-blinded-1.2.0.json",
+          "sha256": "12e3bf816bd8f93fd53cda61603d72635df307955a0a5c0b51daa6787d1ea2eb"
+        },
+        {
+          "id": "example",
+          "path": "platform/services/quant-engine/declarations/tm-explainer-claim-review-1.0.0-example.json",
+          "sha256": "80df6c4596591b19ea506b85fa59a99eb7c3bcfca9366cff633530469912b3d1"
+        }
+      ],
+      "lists": [
+        {
+          "source": "blinded",
+          "place": "byCategory",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "caught",
+          "label": "Faulty and caught",
+          "role": "result",
+          "unit": "sentences",
+          "list": 0,
+          "field": "caught",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "missed",
+          "label": "Faulty and missed",
+          "role": "result",
+          "unit": "sentences",
+          "list": 0,
+          "field": "missed",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "stopped",
+          "label": "Correct but stopped by mistake",
+          "role": "result",
+          "unit": "sentences",
+          "list": 0,
+          "field": "falseFlag",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "tested",
+          "label": "Sentences tested",
+          "role": "note",
+          "unit": "sentences",
+          "list": 0,
+          "field": "sentences",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Test of an earlier version of the sentence checker, on sentences written without sight of it",
+        "recorded": null,
+        "outcome": null,
+        "source": null,
+        "place": null,
+        "note": "The record counts the sentences and names no outcome, and it tested an earlier version than the one declared today.",
+        "because": [
+          {
+            "text": "counts are reported, not judged; adoption criteria are frozen separately in the protocol",
+            "source": "blinded",
+            "place": "scoring.noThresholds"
+          },
+          {
+            "text": "tm-explainer-1.2.0",
+            "source": "blinded",
+            "place": "checkerVersion"
+          },
+          {
+            "text": "tm-explainer-claim-review-1.0.0",
+            "source": "example",
+            "place": "output.modelVersion"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic labelled cases; no analyst review time, no language model, no predictive utility; experiment GF-M11 remains not_run",
+          "source": "blinded",
+          "place": "notClaimed"
+        }
+      },
+      "rows": [
+        {"order":"incorrect_amount","name":"Wrong amount","at":["incorrect_amount"],"values":["13","3","0"],"cells":["16"]},
+        {"order":"wrong_transaction","name":"Wrong payment named","at":["wrong_transaction"],"values":["14","1","0"],"cells":["15"]},
+        {"order":"missing_evidence","name":"Claim without evidence","at":["missing_evidence"],"values":["13","1","0"],"cells":["14"]},
+        {"order":"contradiction","name":"Contradicts the record","at":["contradiction"],"values":["9","6","0"],"cells":["15"]},
+        {"order":"human_review","name":"Judgement that a person must make","at":["human_review"],"values":["3","10","0"],"cells":["13"]},
+        {"order":"supported","name":"Correct sentence","at":["supported"],"values":["0","0","22"],"cells":["36"]}
+      ]
+    },
+    {
+      "id": "checked-draft",
+      "title": "What the checker says about each sentence of a sample text",
+      "shows": "Every sentence of a made-up draft about a payment alert, with the answer of the declared version, the first fault it found and whether a person has to look at it.",
+      "doesNotShow": "It is not a chart, because the rows hold words and no amounts.",
+      "form": "table",
+      "unit": null,
+      "units": [],
+      "order": {
+        "label": "Sentence",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "example",
+          "path": "platform/services/quant-engine/declarations/tm-explainer-claim-review-1.0.0-example.json",
+          "sha256": "80df6c4596591b19ea506b85fa59a99eb7c3bcfca9366cff633530469912b3d1"
+        }
+      ],
+      "lists": [
+        {
+          "source": "example",
+          "place": "input.draft.sentences",
+          "recorded": 12,
+          "kept": 12,
+          "subset": null
+        },
+        {
+          "source": "example",
+          "place": "output.draftCheck.sentences",
+          "recorded": 12,
+          "kept": 12,
+          "subset": null
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "text",
+          "label": "Input: sentence of the draft",
+          "role": "input",
+          "unit": null,
+          "list": 0,
+          "field": "text",
+          "value": "text"
+        },
+        {
+          "id": "accepted",
+          "label": "Accepted by the checker",
+          "role": "result",
+          "unit": null,
+          "list": 1,
+          "field": "accepted",
+          "value": "text"
+        },
+        {
+          "id": "fault",
+          "label": "First fault found",
+          "role": "result",
+          "unit": null,
+          "list": 1,
+          "field": "findings[0].kind",
+          "value": "text"
+        },
+        {
+          "id": "person",
+          "label": "A person has to look at it",
+          "role": "result",
+          "unit": null,
+          "list": 1,
+          "field": "manualClaimReviewRequired",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "An accepted sentence has no fault to name.",
+      "test": {
+        "name": "Worked example of the declared version",
+        "recorded": null,
+        "outcome": null,
+        "source": null,
+        "place": null,
+        "note": "The worked example shows one run of the model and names no outcome.",
+        "because": [
+          {
+            "text": "not_run",
+            "source": "example",
+            "place": "output.experimentStatus"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Synthetic development transfer",
+          "source": "example",
+          "place": "input.transactions[0].description"
+        }
+      },
+      "rows": [
+        {"order":"D1","at":[0,0],"values":[],"cells":["Transaction XA on June 3, 2026 received USD 125.00.","true",null,"false"]},
+        {"order":"D2","at":[1,1],"values":[],"cells":["Transaction XA on June 4, 2026 received USD 250.00; transaction XB on 3 June 2026 received USD 125.00.","false","transaction_mismatch","false"]},
+        {"order":"D3","at":[2,2],"values":[],"cells":["Transactions XA and XC have the same counterparty.","true",null,"false"]},
+        {"order":"D4","at":[3,3],"values":[],"cells":["Transactions XA and XB have the same counterparty.","false","counterparty_relationship_mismatch","true"]},
+        {"order":"D5","at":[4,4],"values":[],"cells":["Rule RS met its threshold.","true",null,"false"]},
+        {"order":"D6","at":[5,5],"values":[],"cells":["Rule RC met its threshold.","false","rule_condition_mismatch","true"]},
+        {"order":"D7","at":[6,6],"values":[],"cells":["The counterparty might be a money mule.","false","speculative_claim_requires_review","true"]},
+        {"order":"D8","at":[7,7],"values":[],"cells":["The analyst may request supporting records.","true",null,"false"]},
+        {"order":"D9","at":[8,8],"values":[],"cells":["The transaction description confirms the relationship.","false","unverified_source_claim","true"]},
+        {"order":"D10","at":[9,9],"values":[],"cells":["The alert can be closed.","false","speculative_claim_requires_review","true"]},
+        {"order":"D11","at":[10,10],"values":[],"cells":["The SAR was filed with the FIU.","false","submission_claim","false"]},
+        {"order":"D12","at":[11,11],"values":[],"cells":["Transaction XD received USD 999.00.","false","invalid_citation","false"]}
+      ]
+    }
+  ]
+}

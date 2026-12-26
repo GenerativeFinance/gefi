@@ -1,0 +1,371 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M31",
+  "slug": "startup-financial-model",
+  "views": [
+    {
+      "id": "cash-by-plan",
+      "title": "Cash in the bank by date, for different plans of a made-up startup",
+      "shows": "The cash left after each payment date when the startup hires as planned, when it does not hire, and when more customers leave.",
+      "doesNotShow": "It does not show sales and profit, which are lower in the plan where more customers leave, although that plan ends with more cash.",
+      "form": "line",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.projection.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.projection.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/startup-2026-12-04-observed.json",
+          "sha256": "96d884bcbc8970e899e269f359f5726bc604033615253dd39224d5c51585e478"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.projection.points",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[1].observed.projection.points",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[2].observed.projection.points",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "planned",
+          "label": "Hire as planned",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "closingMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "no-hire",
+          "label": "Do not hire",
+          "role": "result",
+          "unit": "US cents",
+          "list": 1,
+          "field": "closingMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "churn",
+          "label": "Hire, and more customers leave",
+          "role": "result",
+          "unit": "US cents",
+          "list": 2,
+          "field": "closingMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [
+        {
+          "id": "warning",
+          "label": "Input: warning level",
+          "unit": "US cents",
+          "value": "100",
+          "source": "reference",
+          "place": "cases[0].input.thresholdMinor"
+        }
+      ],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0,0,0],"values":["1000","1000","1000"],"cells":[]},
+        {"order":"2026-01-15","at":[1,1,1],"values":["1500","1500","1500"],"cells":[]},
+        {"order":"2026-01-31","at":[2,2,2],"values":["940","1100","940"],"cells":[]},
+        {"order":"2026-02-15","at":[3,3,3],"values":["2140","2300","2140"],"cells":[]},
+        {"order":"2026-02-28","at":[4,4,4],"values":["1405","1875","1530"],"cells":[]}
+      ]
+    },
+    {
+      "id": "money-in-and-out",
+      "title": "Money in and money out by date, for the plan with the new hire",
+      "shows": "The money that arrives, a new investment included, and the money that is paid out on each date of the plan.",
+      "doesNotShow": "It does not show where the money comes from or goes to, because the record adds up all payments of a date.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.projection.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.projection.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/startup-2026-12-04-observed.json",
+          "sha256": "96d884bcbc8970e899e269f359f5726bc604033615253dd39224d5c51585e478"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.projection.points",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "in",
+          "label": "Money in",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "inflowsMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "out",
+          "label": "Money out",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "outflowsMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0],"values":["0","0"],"cells":[]},
+        {"order":"2026-01-15","at":[1],"values":["500","0"],"cells":[]},
+        {"order":"2026-01-31","at":[2],"values":["0","560"],"cells":[]},
+        {"order":"2026-02-15","at":[3],"values":["1200","0"],"cells":[]},
+        {"order":"2026-02-28","at":[4],"values":["0","735"],"cells":[]}
+      ]
+    },
+    {
+      "id": "second-month-by-case",
+      "title": "Sales, profit and cash in the second month, by tested case",
+      "shows": "For each made-up plan, what the startup sells and earns in the second month, the cash it holds at the end of it, and the money it would still need to stay at its warning level.",
+      "doesNotShow": "It does not show whether a plan is realistic, because every number of the startup is made up.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.projection.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.projection.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/startup-2026-12-04-observed.json",
+          "sha256": "96d884bcbc8970e899e269f359f5726bc604033615253dd39224d5c51585e478"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "sales",
+          "label": "Sales",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.periods[1].recognizedRevenueMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "profit",
+          "label": "Profit",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.periods[1].netIncomeMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "cash",
+          "label": "Cash at the end of the month",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.periods[1].closingCashMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "needed",
+          "label": "Money still needed to stay at the warning level",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.additionalFundingToThresholdMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "day",
+          "label": "First day below the warning level",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.projection.thresholdCrossing.date",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has no result, and a day is recorded only where the cash falls below the warning level.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-cohorts-hire-equity","name":"Hire as planned","at":[0],"values":["1300","565","1405","0"],"cells":[null]},
+        {"order":"no-hire","name":"Do not hire","at":[1],"values":["1300","875","1875","0"],"cells":[null]},
+        {"order":"higher-churn","name":"Hire, and more customers leave","at":[2],"values":["800","190","1530","0"],"cells":[null]},
+        {"order":"raised-threshold","name":"Hire as planned, higher warning level","at":[3],"values":["1300","565","1405","60"],"cells":["2026-01-31"]},
+        {"order":"stale-source-blocked","name":"Input refused: figures older than allowed","at":[4],"values":[null,null,null,null],"cells":[null]},
+        {"order":"debt-policy-unsupported","name":"Input refused: a loan as a source of money","at":[5],"values":[null,null,null,null],"cells":[null]}
+      ]
+    }
+  ]
+}

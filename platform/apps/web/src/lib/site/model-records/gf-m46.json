@@ -1,0 +1,135 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M46",
+ "slug": "re-acquisition-underwriter",
+ "name": "RE Acquisition Underwriter",
+ "version": {
+  "state": "described",
+  "version": "re-underwriting-1.0.0",
+  "file": "re-underwriting-1.0.0.json",
+  "source": 1,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": ["re-underwriting-comparables-1.0.0.json","re-underwriting-comparables-1.1.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/real_estate.py","entry":"gefi_quant.real_estate.underwrite_acquisition"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"What price and capital structure are supportable under the stated assumptions?","source":0,"place":"Primary use case"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"entryCapRate","label":"Income in the first year divided by the price","kind":"ratio","unit":{"text":"Entry cap, DSCR, break-even occupancy and cash-on-cash are exact rationals (numerator/denominator strings) with an explicit undefined status and reason when the denominator is zero.","place":"units.ratios"}},
+   {"path":"exit.netSaleMinor","label":"Money from the sale after costs","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"investorIrr.annualRate","label":"Yearly return of the investor","kind":"rate","unit":{"text":"Investor and property IRRs are ACT/365F dated IRRs from dated_irr with declared tolerances and status.","place":"units.returns"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","periods":"array","entryCapRate":"object","acquisitionFundingGapMinor":"string","outstandingDebtAndArrearsBeforeExitMinor":"string","exit":"null|object","investorIrr":"object","exitSensitivities":"array","propertyIrr":"object","investorCashFlows":"array","propertyCashFlows":"array"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","comparableCoverage","predictiveAccuracy","computationStatus"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"purchasePriceMinor","label":"Price of the property","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"periods[].rentRoll","label":"Rents of each year","kind":"rows","unit":null},
+   {"path":"equityContributionMinor","label":"Money from the investor","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"facilities[].commitmentMinor","label":"Size of the loan","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"exitNextYearNoiMinor","label":"Income expected in the year after the sale","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"exitCapRatePpm","label":"Income divided by price at the sale","kind":"parts_per_million","unit":{"text":"Occupancy, exit cap, selling cost and debt rates are integer parts per million.","place":"units.rates"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","acquisitionDate":"string","purchasePriceMinor":"string","acquisitionCostsMinor":"string","initialCapexMinor":"string","equityContributionMinor":"string","reserveCashMinor":"string","facilities":"array","periods":"array","exitNextYearNoiMinor":"string","exitCapRatePpm":"integer","sellingCostPpm":"integer","exitFixedCostMinor":"string","exitCapScenariosPpm":"array"},
+  "housekeeping": ["noiDefinition","financingPolicy","distributionPolicy","expenseOccupancyPolicy"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Canonical integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits. NOI, closing cash, net sale and equity at exit may be negative. No FX conversion.","source":1,"place":"units.money"},
+   {"text":"Occupancy, exit cap, selling cost and debt rates are integer parts per million. NOI is currency per 365-day year (noiUnit).","source":1,"place":"units.rates"},
+   {"text":"Entry cap, DSCR, break-even occupancy and cash-on-cash are exact rationals (numerator/denominator strings) with an explicit undefined status and reason when the denominator is zero.","source":1,"place":"units.ratios"},
+   {"text":"Investor and property IRRs are ACT/365F dated IRRs from dated_irr with declared tolerances and status.","source":1,"place":"units.returns"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the price and costs of the property, the rents with how much is let, the operating costs, the money from the investor, the loan, and the assumptions for the sale.",
+  "does": "The calculation adds the rent that is let, takes off the operating costs and pays the loan. At the end it works out the sale price from the income of the next year, and takes off the selling costs and the loan.",
+  "get": "You get the income and cash of each year, how well the income covers the loan, the share that must be let to break even, and the yearly return.",
+  "rules": [
+   {"text":"NOI = effective rent + other income - property operating expenses.","source":4,"place":"GF-M46 numerical handoff — re-underwriting-1.0.0"},
+   {"text":"Occupied rent per line is round_half_even(annual rent x occupancy ppm / 1,000,000). Gross sale is round_half_even(next-year NOI x 1,000,000 / cap ppm) and selling cost round_half_even(gross x selling ppm / 1,000,000) + fixed cost.","source":1,"place":"rounding"},
+   {"text":"Break-even occupancy assumes all operating expenses and concessions are fixed and rent varies linearly: (opex + due service - other income + concessions) / potential rent.","source":4,"place":"GF-M46 numerical handoff — re-underwriting-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"purchasePriceMinor","value":"2000"},
+   {"field":1,"place":"periods[0].rentRoll","rows":2},
+   {"field":2,"place":"equityContributionMinor","value":"900"},
+   {"field":3,"place":"facilities[0].commitmentMinor","value":"1200"},
+   {"field":4,"place":"exitNextYearNoiMinor","value":"250"},
+   {"field":5,"place":"exitCapRatePpm","value":"80000"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"entryCapRate","value":"3/25"},
+   {"field":1,"place":"exit.netSaleMinor","value":"3053"},
+   {"field":2,"place":"investorIrr.annualRate","value":"1.2588888888892282"},
+   {"label":"Income of the first year","kind":"minor_units","place":"periods[0].noiMinor","value":"240"},
+   {"label":"Income divided by debt service","kind":"ratio","place":"periods[0].dscr","value":"4"},
+   {"label":"Sale price","kind":"minor_units","place":"exit.grossSaleMinor","value":"3125"}
+  ],
+  "version": {"state":"recorded","text":"re-underwriting-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Arithmetic on public synthetic fixtures only","source":3,"place":"description of the file","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"1-50 contiguous annual periods of exactly 365 days from the acquisition date, then one exit at the last period end. Up to 1,000 rent-roll lines per period, 1-20 facilities and up to 20 exit cap scenarios.","source":1,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Occupied rent per line is round_half_even(annual rent x occupancy ppm / 1,000,000). Gross sale is round_half_even(next-year NOI x 1,000,000 / cap ppm) and selling cost round_half_even(gross x selling ppm / 1,000,000) + fixed cost. Debt accrual follows debt-1.0.0. Other amounts are exact.","source":1,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every key is required and none defaults; policy strings must match the declared conventions. Comparable coverage and predictive accuracy are always unavailable with a stated reason. Missed mandatory debt service before the last period stops the path: computationStatus blocked_default_terms_required, exit null and investor IRR unavailable (incomplete_default_path), with no exit sensitivities, property IRR or cash-flow lists. An acquisition, operating or exit funding gap gives unfunded_scenario and an unavailable investor IRR.","source":1,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Underwrite a supplied acquisition: reconcile an explicit annual rent roll, property operating costs, capex, new acquisition debt and exit cap assumptions into NOI, DSCR, break-even occupancy, cash-on-cash, distributions, exit proceeds and IRRs, on synthetic or permitted research data.","source":1,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Arithmetic on supplied assumptions only. Rents, occupancy, expenses, capex, exit NOI and cap rates are inputs; no market, comparable or valuation evidence is used and none is claimed.","source":1,"place":"limitations[0]"},
+   {"text":"Policies are fixed: NOI excludes debt, capex and income tax; financing is new acquisition debt only; all cash above the reserve is distributed with no covenant test; opex and concessions are fixed and rent scales linearly with occupancy.","source":1,"place":"limitations[1]"},
+   {"text":"Concessions may not exceed occupied rent. A non-prepayable loan still outstanding before maturity at exit is refused (EXIT_PAYOFF_TERMS_REQUIRED).","source":1,"place":"limitations[2]"},
+   {"text":"JSON Schema validates structure. The producer also enforces the 365-day contiguous grid, unique rent-line ids, debt-action/facility agreement and signed 64-bit sums.","source":1,"place":"limitations[3]"},
+   {"text":"The registered GF-M46 v1 result covers 7 frozen synthetic cases plus a declared perturbation grid. It is not evidence on real transactions and carries no predictive or investment meaning.","source":1,"place":"limitations[4]"},
+   {"text":"This declaration activates no registry version, catalogue availability, API allowlist entry, project grant, dataset binding or authorized execution.","source":1,"place":"limitations[5]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/docs/research/re-acquisition-underwriter-research.md","sha256":"8da09b5beba553e08065af77e5e0c6ef321a1eb826aa90840274e51fd1c946b0"},
+  {"path":"platform/services/quant-engine/declarations/re-underwriting-1.0.0.json","sha256":"f29127e1745394285f2df380507555ff770780d732be8893bcd449f57c10070c"},
+  {"path":"platform/services/quant-engine/declarations/re-underwriting-1.0.0-example.json","sha256":"88dd2250fb9e8ab1842973baeb33aeaebbaa45f328259bd8b9faa388591487e3"},
+  {"path":"platform/evaluation/tests/test_re_underwriting_declaration.py","sha256":"1a8766c57256b34a87178259175d41bad0d8379409d94e3183371503ca1b0e20"},
+  {"path":"platform/services/quant-engine/REAL-ESTATE-HANDOFF.md","sha256":"3e88577eeb6e473ef2a26b700cfbddcde9c6d500318afacc9761adf232193fd1"}
+ ]
+}

@@ -1,0 +1,389 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M75",
+ "slug": "strategy-construction-engine",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm75-cost-mechanics/development-attempt-1.json","sha256":"28170478438e3be65d8a7b71379bdcb1a51b554613782bd27b247e70d34445bd"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/strategy-construction-2026-12-04-observed.json","sha256":"8f65a287d286ead032f80592d26c19ccd2bea8736193970cdf045935f43a8faf"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/strategy-nonlinear-costs-2026-12-04-observed.json","sha256":"10dce5006e9291e77ecfba57172c1d2fe497edbf159675c6cb36c8cbf1b70cd1"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/strategy-outcomes-2026-12-04-observed.json","sha256":"fdf16c76a7e91f84cb74e94bc0b09fb67d9d20a08bdaf2289564093bfe557223"},
+  {"path":"platform/evaluation/results/gfm75-cost-mechanics/final-attempt-1.json","sha256":"55baa6f8e446d9cd511067509b25223275152b1a11bb2d5347801f4786a35bdf"},
+  {"path":"platform/evaluation/protocols/gfm75-cost-mechanics-v1.json","sha256":"3e7c55ce2cbfe56bd1cecfee3b198c18714a6db1ad0222e08934e5eadf39c082"},
+  {"path":"platform/evaluation/results/gfm75-cost-mechanics/summary.json","sha256":"523476bcb7adb9744fdae2915e899ac2d9e1ce3233a44fc09102721288bae7ec"},
+  {"path":"platform/evaluation/GFM75-COST-MECHANICS.md","sha256":"d48e2d112c72bc4977f9eeee0a62841f2e651e300de3a36e703461c388de99ce"},
+  {"path":"platform/evaluation/results/gfm75-joint-lots/maximum-domain-observation.json","sha256":"b4cd6cc877741755f47d86f0ddcaed9b289aa00696ada8676daccc504f572eef"},
+  {"path":"platform/evaluation/observe_strategy_joint_lots.py","sha256":"12662fe070ebfd67a279c15b8bc781c2f46663a269f765ba7f767787c3b015fd"}
+ ],
+ "measures": [
+  {
+   "kind": "portfolio",
+   "id": "gain-over-the-older-version",
+   "title": "Return after costs, compared with the older version",
+   "meaning": "What was gained or lost after all charged costs, compared with the starting amount. Below zero is a loss.",
+   "better": {"side":"higher","because":"A higher number means that more was left after costs."},
+   "test": {
+    "id": "gfm75-cost-mechanics",
+    "name": "Test of the trading costs on made-up portfolios",
+    "protocol": null,
+    "outcome": {"text":"passed","source":4,"place":"status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"passed","source":0,"place":"status"}],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the result of the portfolios."
+   },
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"New public synthetic two-asset books only; no customer, institutional, licensed market, personal or confidential data.","source":5,"place":"dataRights"}
+   },
+   "units": [{"label":"share of the starting amount","stated":[]}],
+   "rows": [
+    {
+     "label": "All portfolios with a result",
+     "figures": [
+      {"role":"model","label":"Model, with its trading costs in view","value":"0.007642605084856311","unit":"share of the starting amount","range":null,"source":6,"place":"final.comparisonReturns.costAware.meanNetReturn","missing":null},
+      {"role":"baseline","label":"Older version, which expects lower costs","value":"-0.03364617493226916","unit":"share of the starting amount","range":null,"source":6,"place":"final.comparisonReturns.baseline.meanNetReturn","missing":null},
+      {"role":"other","label":"No trades","value":"-0.000994452314199704","unit":"share of the starting amount","range":null,"source":6,"place":"final.comparisonReturns.noRebalance.meanNetReturn","missing":null},
+      {
+       "role": "difference",
+       "label": "Model minus older version (above zero: the model did better)",
+       "value": "0.04128878001712547",
+       "unit": "share of the starting amount",
+       "range": {"low":"0.012280279133290224","high":"0.07098039214465807","place":"final.pairedBookBootstrap.interval"},
+       "source": 6,
+       "place": "final.observed.meanSimulatedNetDifference",
+       "missing": null
+      }
+     ],
+     "about": [
+      {"label":"Portfolios compared","text":"24","source":6,"place":"final.pairedBookBootstrap.books"},
+      {"label":"Return of the model before costs","text":"0.013060646751522978","source":6,"place":"final.comparisonReturns.costAware.meanGrossReturn"},
+      {"label":"Return of the older version before costs","text":"0.04352203340106418","source":6,"place":"final.comparisonReturns.baseline.meanGrossReturn"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "First group: a trade has no extra effect on the price",
+     "figures": [
+      {"role":"difference","label":"Model minus older version (above zero: the model did better)","value":"-0.0009628496297683093","unit":"share of the starting amount","range":null,"source":6,"place":"final.regimes[\"0\"].meanSimulatedNetDifference","missing":null}
+     ],
+     "about": [
+      {"label":"Portfolios in this group","text":"8","source":6,"place":"final.regimes[\"0\"].allBooks"},
+      {"label":"Portfolios compared","text":"8","source":6,"place":"final.regimes[\"0\"].comparableBooks"},
+      {"label":"Strength of the effect on the price, in the test plan","text":"0","source":5,"place":"population.impactCoefficientByBookModulo4[0]"},
+      {"label":"Weight of the price shock that both assets share (1 means as much as the own shock of each asset)","text":"0","source":5,"place":"simulatedOutcomes.loadingByBookModulo4[0]"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Second group: a trade moves the price a little",
+     "figures": [
+      {"role":"difference","label":"Model minus older version (above zero: the model did better)","value":"0.006436776972652853","unit":"share of the starting amount","range":null,"source":6,"place":"final.regimes[\"1\"].meanSimulatedNetDifference","missing":null}
+     ],
+     "about": [
+      {"label":"Portfolios in this group","text":"8","source":6,"place":"final.regimes[\"1\"].allBooks"},
+      {"label":"Portfolios compared","text":"8","source":6,"place":"final.regimes[\"1\"].comparableBooks"},
+      {"label":"Strength of the effect on the price, in the test plan","text":"0.01","source":5,"place":"population.impactCoefficientByBookModulo4[1]"},
+      {"label":"Weight of the price shock that both assets share (1 means as much as the own shock of each asset)","text":"0.5","source":5,"place":"simulatedOutcomes.loadingByBookModulo4[1]"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Third group: a trade moves the price more, and only half of the usual amount is traded",
+     "figures": [
+      {"role":"difference","label":"Model minus older version (above zero: the model did better)","value":"0.11839241270849186","unit":"share of the starting amount","range":null,"source":6,"place":"final.regimes[\"2\"].meanSimulatedNetDifference","missing":null}
+     ],
+     "about": [
+      {"label":"Portfolios in this group","text":"8","source":6,"place":"final.regimes[\"2\"].allBooks"},
+      {"label":"Portfolios compared","text":"8","source":6,"place":"final.regimes[\"2\"].comparableBooks"},
+      {"label":"Strength of the effect on the price, in the test plan","text":"0.04","source":5,"place":"population.impactCoefficientByBookModulo4[2]"},
+      {"label":"Weight of the price shock that both assets share (1 means as much as the own shock of each asset)","text":"1","source":5,"place":"simulatedOutcomes.loadingByBookModulo4[2]"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Fourth group: bought and sold amounts have to be almost equal",
+     "figures": [
+      {"role":"difference","label":"Model minus older version (above zero: the model did better)","value":null,"unit":"share of the starting amount","range":null,"source":6,"place":"final.regimes[\"3\"].meanSimulatedNetDifference","missing":"The model refused every portfolio of this group, so there is nothing to compare."}
+     ],
+     "about": [
+      {"label":"Portfolios in this group","text":"8","source":6,"place":"final.regimes[\"3\"].allBooks"},
+      {"label":"Portfolios compared","text":"0","source":6,"place":"final.regimes[\"3\"].comparableBooks"},
+      {"label":"Strength of the effect on the price, in the test plan","text":"0.02","source":5,"place":"population.impactCoefficientByBookModulo4[3]"},
+      {"label":"Weight of the price shock that both assets share (1 means as much as the own shock of each asset)","text":"1","source":5,"place":"simulatedOutcomes.loadingByBookModulo4[3]"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Earlier trial run, with other made-up portfolios",
+     "figures": [
+      {
+       "role": "difference",
+       "label": "Model minus older version (above zero: the model did better)",
+       "value": "-0.002992068070255284",
+       "unit": "share of the starting amount",
+       "range": {"low":"-0.03331828157167463","high":"0.023398008590978223","place":"development.pairedBookBootstrap.interval"},
+       "source": 6,
+       "place": "development.observed.meanSimulatedNetDifference",
+       "missing": null
+      }
+     ],
+     "about": [{"label":"Portfolios compared","text":"10","source":6,"place":"development.pairedBookBootstrap.books"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The older version of the model, charged with the same costs.",
+    "facts": [
+     {"label":"In the test plan","text":"strategy-construction-1.0.0, same supplied signals and limits; reprice baseline trades under the SAME convex model for fair comparisons","source":5,"place":"engines.baseline"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Made-up portfolios with a result","text":"24","source":4,"place":"descriptive.computedBooks"},
+     {"label":"Made-up portfolios that were refused","text":"8","source":4,"place":"descriptive.rejectedBooks"},
+     {"label":"Refused, although a separate search found a valid portfolio","text":"8","source":6,"place":"final.observed.jointFeasibleRejectedBooks"}
+    ]
+   },
+   "range": {
+    "state": "recorded",
+    "text": "The range comes from drawing the portfolios again many times.",
+    "facts": [
+     {"label":"Level of the range","text":"0.95","source":6,"place":"final.pairedBookBootstrap.interval.level"},
+     {"label":"Times drawn","text":"500","source":6,"place":"final.pairedBookBootstrap.replications"}
+    ]
+   },
+   "tested": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Test plan registered on","text":"2026-12-07T15:19:20Z","source":5,"place":"registration.declaredAt"},
+     {"label":"Test completed on","text":"2026-12-07T15:31:27.236903+00:00","source":4,"place":"completedAt"}
+    ]
+   },
+   "notes": ["In the earlier trial run the older version earned more on average, and the range of the difference includes zero.","In the first group the older version earned more.","The record calls these decimal numbers an approximation, made for people to read. The exact fractions stand in the result file."],
+   "limits": [
+    {"text":"The high differences depend on invented signal strength, costs and liquidity shocks.","source":7,"place":"Actual results"},
+    {"text":"Do not select or combine the two outcomes to advertise positive performance.","source":7,"place":"Actual results"},
+    {"text":"Synthetic regimes and signals can create apparent alpha by construction; no real financial value claim.","source":5,"place":"limitations[1]"},
+    {"text":"No permitted historical market observations or measured executions.","source":4,"place":"descriptive.unavailableReasons.marketPerformance"},
+    {"text":"percentile nearest-rank interval, descriptive only","source":5,"place":"uncertainty.method"}
+   ],
+   "notMeasured": [],
+   "costs": {
+    "state": "recorded",
+    "text": "The cost of a trade rises with its size.",
+    "facts": [
+     {"label":"Lowest cost, as a fraction of the amount","text":"0.001","source":5,"place":"population.tiers[0].marginalRate"},
+     {"label":"Highest cost, as a fraction of the amount","text":"0.04","source":5,"place":"population.tiers[2].marginalRate"}
+    ]
+   },
+   "period": {
+    "state": "recorded",
+    "text": "The dates are made up.",
+    "facts": [{"label":"First decision","text":"2030-01-02","source":5,"place":"population.firstDecisionDate"},{"label":"Days in each period","text":"20","source":5,"place":"population.horizonCalendarDays"}]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  },
+  {
+   "kind": "portfolio",
+   "id": "trading-cost",
+   "title": "Average trading cost",
+   "meaning": "What the trades cost on average.",
+   "better": {"side":"lower","because":"Less cost leaves more for the holder."},
+   "test": {
+    "id": "gfm75-cost-mechanics",
+    "name": "Test of the trading costs on made-up portfolios",
+    "protocol": null,
+    "outcome": {"text":"passed","source":4,"place":"status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"passed","source":0,"place":"status"}],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the result of the portfolios."
+   },
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"New public synthetic two-asset books only; no customer, institutional, licensed market, personal or confidential data.","source":5,"place":"dataRights"}
+   },
+   "units": [{"label":"smallest currency units","stated":[]}],
+   "rows": [
+    {
+     "label": "Average of all made-up portfolios",
+     "figures": [
+      {"role":"model","label":"Model, with its trading costs in view","value":"54.180416666666666","unit":"smallest currency units","range":null,"source":6,"place":"final.comparisonReturns.costAware.meanSimulatedCostMinor","missing":null},
+      {"role":"baseline","label":"Older version, which expects lower costs","value":"771.6820833333334","unit":"smallest currency units","range":null,"source":6,"place":"final.comparisonReturns.baseline.meanSimulatedCostMinor","missing":null},
+      {"role":"other","label":"No trades","value":"0.0","unit":"smallest currency units","range":null,"source":6,"place":"final.comparisonReturns.noRebalance.meanSimulatedCostMinor","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The older version of the model, charged with the same costs.",
+    "facts": [
+     {"label":"In the test plan","text":"strategy-construction-1.0.0, same supplied signals and limits; reprice baseline trades under the SAME convex model for fair comparisons","source":5,"place":"engines.baseline"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Made-up portfolios with a result","text":"24","source":4,"place":"descriptive.computedBooks"},
+     {"label":"Made-up portfolios that were refused","text":"8","source":4,"place":"descriptive.rejectedBooks"},
+     {"label":"Starting amount of each portfolio, in the smallest currency units","text":"10000","source":5,"place":"population.navMinor"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Test plan registered on","text":"2026-12-07T15:19:20Z","source":5,"place":"registration.declaredAt"},
+     {"label":"Test completed on","text":"2026-12-07T15:31:27.236903+00:00","source":4,"place":"completedAt"}
+    ]
+   },
+   "notes": ["The record calls these decimal numbers an approximation, made for people to read. The exact fractions stand in the result file."],
+   "limits": [
+    {"text":"Synthetic regimes and signals can create apparent alpha by construction; no real financial value claim.","source":5,"place":"limitations[1]"},
+    {"text":"No permitted historical market observations or measured executions.","source":4,"place":"descriptive.unavailableReasons.marketPerformance"}
+   ],
+   "notMeasured": [],
+   "costs": {
+    "state": "recorded",
+    "text": "The cost of a trade rises with its size.",
+    "facts": [
+     {"label":"Lowest cost, as a fraction of the amount","text":"0.001","source":5,"place":"population.tiers[0].marginalRate"},
+     {"label":"Highest cost, as a fraction of the amount","text":"0.04","source":5,"place":"population.tiers[2].marginalRate"}
+    ]
+   },
+   "period": {
+    "state": "recorded",
+    "text": "The dates are made up.",
+    "facts": [{"label":"First decision","text":"2030-01-02","source":5,"place":"population.firstDecisionDate"},{"label":"Days in each period","text":"20","source":5,"place":"population.horizonCalendarDays"}]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  },
+  {
+   "kind": "accuracy",
+   "id": "expected-return",
+   "title": "Expected return against simulated return",
+   "meaning": "The typical distance between the return that the signals led the model to expect and the return before costs that followed in the made-up data. Large misses count more.",
+   "better": {"side":"lower","because":"Zero would mean that every expected return came true."},
+   "test": {
+    "id": "gfm75-cost-mechanics",
+    "name": "Test of the trading costs on made-up portfolios",
+    "protocol": null,
+    "outcome": {"text":"passed","source":4,"place":"status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"passed","source":0,"place":"status"}],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the result of the portfolios."
+   },
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"New public synthetic two-asset books only; no customer, institutional, licensed market, personal or confidential data.","source":5,"place":"dataRights"}
+   },
+   "units": [{"label":"share of the starting amount","stated":[]}],
+   "rows": [
+    {
+     "label": "All made-up portfolios with a result",
+     "figures": [
+      {"role":"model","label":"Model, with its trading costs in view","value":"0.010319154023763663","unit":"share of the starting amount","range":null,"source":4,"place":"descriptive.returns.costAware.alphaRMSE","missing":null},
+      {"role":"baseline","label":"Older version, which expects lower costs","value":"0.029749704557249228","unit":"share of the starting amount","range":null,"source":4,"place":"descriptive.returns.baseline.alphaRMSE","missing":null},
+      {"role":"other","label":"No trades","value":"0.005212476985658122","unit":"share of the starting amount","range":null,"source":4,"place":"descriptive.returns.noRebalance.alphaRMSE","missing":null}
+     ],
+     "about": [{"label":"Portfolios compared","text":"24","source":4,"place":"descriptive.returns.costAware.books"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The older version of the model, and no trades.",
+    "facts": [
+     {"label":"In the test plan","text":"strategy-construction-1.0.0, same supplied signals and limits; reprice baseline trades under the SAME convex model for fair comparisons","source":5,"place":"engines.baseline"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Made-up portfolios with a result","text":"24","source":4,"place":"descriptive.computedBooks"},
+     {"label":"Made-up portfolios that were refused","text":"8","source":4,"place":"descriptive.rejectedBooks"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Test plan registered on","text":"2026-12-07T15:19:20Z","source":5,"place":"registration.declaredAt"},
+     {"label":"Test completed on","text":"2026-12-07T15:31:27.236903+00:00","source":4,"place":"completedAt"}
+    ]
+   },
+   "notes": ["The user supplies the signals. The model turns them into a portfolio."],
+   "limits": [
+    {"text":"Constructor emits no return prediction interval; never fabricate interval coverage or calibration.","source":4,"place":"descriptive.unavailableReasons.predictiveIntervalCoverage"},
+    {"text":"Synthetic regimes and signals can create apparent alpha by construction; no real financial value claim.","source":5,"place":"limitations[1]"}
+   ],
+   "notMeasured": []
+  },
+  {
+   "kind": "speed",
+   "id": "largest-search",
+   "title": "Time of the largest search",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"gfm75-joint-lots","name":"Largest portfolio search that the model accepts","protocol":null,"outcome":null,"otherAttempts":[],"note":"The file records one run and no outcome."},
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"synthetic-diagonal","source":8,"place":"input.construction.riskModel.modelId"}},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "One asset, as many possible trades as the model allows",
+     "figures": [{"role":"model","label":"Time","value":"0.46379150002030656","unit":"seconds","range":null,"source":8,"place":"resources.wallSecondsObserved","missing":null}],
+     "about": [
+      {"label":"Possible trades that were checked","text":"20000","source":8,"place":"output.search.enumeratedCandidates"},
+      {"label":"Most that the model checks","text":"20000","source":8,"place":"resources.searchWorkCeiling"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {
+    "state": "recorded",
+    "text": "One made-up portfolio with one asset.",
+    "facts": [{"label":"Kind of record","text":"public_numerical_resource_observation_not_registered_experiment","source":8,"place":"scope"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "benchmark",
+   "covers": {"text":"One run of the calculation.","stated":{"text":"start=time.monotonic() output=construct_joint_lots(c) wall=time.monotonic()-start","source":9,"place":"line 29"}},
+   "machine": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Operating system and processor type","text":"macOS-26.5.2-arm64-arm-64bit","source":8,"place":"environment.platform"},
+     {"label":"Python version","text":"3.12.14","source":8,"place":"environment.python"}
+    ]
+   },
+   "runs": {"state":"absent","sentence":"The record holds one time and does not state a number of runs."}
+  }
+ ],
+ "unread": [],
+ "attempts": [{"study":"gfm75-cost-mechanics","trial":true,"text":"passed","source":0,"place":"status"}],
+ "testFiles": [
+  {"id":"strategy-construction-2026-12-04","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null},
+  {"id":"strategy-nonlinear-costs-2026-12-04","name":null,"text":"passed","source":2,"place":"status","note":null,"stated":null},
+  {"id":"strategy-outcomes-2026-12-04","name":null,"text":"passed","source":3,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

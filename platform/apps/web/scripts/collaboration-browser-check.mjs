@@ -28,7 +28,8 @@ try {
     const remediation = taskForm.getByLabel("Remediation task");
     const reviewTask = taskForm.getByRole("button", { name: "Review source-linked task draft" });
     const reviewInv = invForm.getByRole("button", { name: "Review invitation draft" });
-    await page.waitForFunction(() => document.querySelector("#inv-email") && !document.querySelector("[data-hydrating]"));
+    // Typing before the page runs is lost, so the first step waits until React holds the field.
+    await page.waitForFunction(() => Object.keys(document.querySelector("#inv-email") ?? {}).some((key) => key.startsWith("__react")));
 
     // Invitation errors stay in the invitation form.
     await email.fill("not-an-email");

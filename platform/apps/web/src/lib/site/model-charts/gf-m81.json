@@ -1,0 +1,458 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M81",
+  "slug": "cecl-ifrs9-ecl-engine",
+  "views": [
+    {
+      "id": "money-set-aside",
+      "title": "Money a lender sets aside for three loans of the same size",
+      "shows": "For three made-up loans, the money the lender keeps aside for losses it expects, which grows when a loan becomes more risky.",
+      "doesNotShow": "It does not show what the lender really loses, because the chances of a loss are made-up inputs.",
+      "form": "bars",
+      "unit": "euro cents",
+      "units": [
+        {
+          "label": "euro cents",
+          "stated": [
+            {
+              "text": "EUR",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Loan",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/ecl-2026-12-04-observed.json",
+          "sha256": "85e01f9e24e40e2e28dcbfecd3763e5cb4ff353f6460c9a3d0e22ae719fa849b"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.exposures",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "aside",
+          "label": "Money set aside",
+          "role": "result",
+          "unit": "euro cents",
+          "list": 0,
+          "field": "allowanceMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "normal",
+          "label": "If only the normal outlook counted",
+          "role": "comparison",
+          "unit": "euro cents",
+          "list": 0,
+          "field": "scenarioEcl.base",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "bad",
+          "label": "If only the bad outlook counted",
+          "role": "comparison",
+          "unit": "euro cents",
+          "list": 0,
+          "field": "scenarioEcl.down",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "covers",
+          "label": "Length of time covered",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "measurement",
+          "value": "text"
+        },
+        {
+          "id": "reason",
+          "label": "Reason for the risk group",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "stageReasons[0]",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"loan-a","name":"Loan with normal risk","at":[0],"values":["13455","80000/11","250000/11"],"cells":["twelve_month","no_significant_increase"]},
+        {"order":"loan-b","name":"Loan whose risk has grown","at":[1],"values":["21388","1480000/121","4250000/121"],"cells":["lifetime","lifetime_pd_ratio"]},
+        {"order":"loan-c","name":"Loan in default","at":[2],"values":["440000","400000/1","500000/1"],"cells":["lifetime_credit_impaired","credit_impaired"]}
+      ]
+    },
+    {
+      "id": "money-by-case",
+      "title": "Money set aside in each risk group, by tested case",
+      "shows": "For each made-up case, the money set aside for loans with normal risk, for loans whose risk has grown and for loans in default.",
+      "doesNotShow": "It does not show that the accounting rules are met, because the record leaves that open.",
+      "form": "bars",
+      "unit": "euro cents",
+      "units": [
+        {
+          "label": "euro cents",
+          "stated": [
+            {
+              "text": "EUR",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/ecl-2026-12-04-observed.json",
+          "sha256": "85e01f9e24e40e2e28dcbfecd3763e5cb4ff353f6460c9a3d0e22ae719fa849b"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 8,
+          "kept": 6,
+          "subset": "only the cases in euros and the refused ones."
+        }
+      ],
+      "series": [
+        {
+          "id": "normal",
+          "label": "Loans with normal risk",
+          "role": "result",
+          "unit": "euro cents",
+          "list": 0,
+          "field": "observed.stageAllowancesMinor[\"1\"]",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "grown",
+          "label": "Loans whose risk has grown",
+          "role": "result",
+          "unit": "euro cents",
+          "list": 0,
+          "field": "observed.stageAllowancesMinor[\"2\"]",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "default",
+          "label": "Loans in default",
+          "role": "result",
+          "unit": "euro cents",
+          "list": 0,
+          "field": "observed.stageAllowancesMinor[\"3\"]",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "all",
+          "label": "All loans together",
+          "role": "result",
+          "unit": "euro cents",
+          "list": 0,
+          "field": "observed.allowanceMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input or request has no result, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-ifrs9-stages-bridge","name":"One loan in each risk group","at":[0],"values":["13455","21388","440000"],"cells":["474843"]},
+        {"order":"dpd-backstop-transfer","name":"One loan is a month late","at":[1],"values":["0","42776","440000"],"cells":["482776"]},
+        {"order":"downturn-weight-zero","name":"Bad outlook left out","at":[2],"values":["14546","0","400000"],"cells":["414546"]},
+        {"order":"framework-crossover-rejected","name":"Input refused: settings of another rule book","at":[5],"values":[null,null,null],"cells":[null]},
+        {"order":"scenario-weights-not-one","name":"Input refused: chances do not add up to one","at":[6],"values":[null,null,null],"cells":[null]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[7],"values":[null,null,null],"cells":[null]}
+      ]
+    },
+    {
+      "id": "changes-since-last-report",
+      "title": "What changed the money set aside since the last report",
+      "shows": "The steps that lead from the money set aside at the last report to the money set aside now, where a bar below zero means that money was released.",
+      "doesNotShow": "It does not show loans that stayed the same.",
+      "form": "bars",
+      "unit": "euro cents",
+      "units": [
+        {
+          "label": "euro cents",
+          "stated": [
+            {
+              "text": "EUR",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Change",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/ecl-2026-12-04-observed.json",
+          "sha256": "85e01f9e24e40e2e28dcbfecd3763e5cb4ff353f6460c9a3d0e22ae719fa849b"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.bridge.movements",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "change",
+          "label": "Change of the money set aside",
+          "role": "result",
+          "unit": "euro cents",
+          "list": 0,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [
+        {
+          "id": "before",
+          "label": "Set aside at the last report",
+          "unit": "euro cents",
+          "value": "30000",
+          "source": "reference",
+          "place": "cases[0].observed.bridge.openingMinor"
+        },
+        {
+          "id": "now",
+          "label": "Set aside now",
+          "unit": "euro cents",
+          "value": "474843",
+          "source": "reference",
+          "place": "cases[0].observed.bridge.closingMinor"
+        }
+      ],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"derecognised","name":"Loan that is no longer there","at":["derecognised"],"values":["-5000"],"cells":[]},
+        {"order":"new_exposures","name":"New loan","at":["new_exposures"],"values":["440000"],"cells":[]},
+        {"order":"remeasurement","name":"Same loan measured again","at":["remeasurement"],"values":["1455"],"cells":[]},
+        {"order":"transfer_stage_1_to_2","name":"Loan moved to a higher risk group","at":["transfer_stage_1_to_2"],"values":["8388"],"cells":[]}
+      ]
+    },
+    {
+      "id": "american-rules",
+      "title": "Money set aside for one loan under the American rules",
+      "shows": "For one made-up loan, the money set aside when the outlook goes back to the long-run average step by step or all at once.",
+      "doesNotShow": "It does not show which of the two ways fits a real loan.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[3].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[3].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Way back to the average",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/ecl-2026-12-04-observed.json",
+          "sha256": "85e01f9e24e40e2e28dcbfecd3763e5cb4ff353f6460c9a3d0e22ae719fa849b"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 8,
+          "kept": 2,
+          "subset": "only the cases under the American rules."
+        }
+      ],
+      "series": [
+        {
+          "id": "now",
+          "label": "Set aside now",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.allowanceMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "before",
+          "label": "Set aside at the last report",
+          "role": "comparison",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.bridge.openingMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"cecl-straight-line-reversion","name":"Step by step","at":[3],"values":["41667","40000"],"cells":[]},
+        {"order":"cecl-immediate-reversion","name":"All at once","at":[4],"values":["35000","40000"],"cells":[]}
+      ]
+    }
+  ]
+}

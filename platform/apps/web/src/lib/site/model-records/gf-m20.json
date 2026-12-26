@@ -1,0 +1,139 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M20",
+ "slug": "real-options-valuation",
+ "name": "Real Options Valuation",
+ "version": {
+  "state": "described",
+  "version": "real-options-1.0.0",
+  "file": "real-options-1.0.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/real_options.py","entry":"gefi_quant.real_options.real_options"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"optionValueMinor","label":"Value of being able to act later","kind":"minor_units","unit":{"text":"valuationUnit currency_minor_approximate_binary64: IEEE-754 binary64 numbers in minor units of config.currency. They are valuations, not postable money; round only for display.","place":"units.outputValues"}},
+   {"path":"flexiblePolicyValueMinor","label":"Value of the project with the choice to act later","kind":"minor_units","unit":{"text":"valuationUnit currency_minor_approximate_binary64: IEEE-754 binary64 numbers in minor units of config.currency. They are valuations, not postable money; round only for display.","place":"units.outputValues"}},
+   {"path":"rootAction","label":"Best action today","kind":"status","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","method":"string","steps":"integer","riskNeutralUpWeight":"null|number","physicalProbability":"null","underlyingStaticNpvMinor":"number","optionValueMinor":"number","flexiblePolicyValueMinor":"number","restrictedPolicyValueMinor":"number","incrementalFlexibilityMinor":"null|number","restrictedComparisonStatus":"string","rootAction":"string","decisionBoundary":"array"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","computationStatus","valuationUnit","dayCount","pricingMeasure","roundingPolicy","calibrationStatus"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"assetValueMinor","label":"Value of the project today","kind":"minor_units","unit":{"text":"Integer minor units of config.currency, encoded as decimal strings, each at most 1000000000.","place":"units.inputMoney"}},
+   {"path":"exerciseCostMinor","label":"Cost of the action","kind":"minor_units","unit":{"text":"Integer minor units of config.currency, encoded as decimal strings, each at most 1000000000.","place":"units.inputMoney"}},
+   {"path":"annualVolatilityPpm","label":"How much the project value moves in a year","kind":"parts_per_million","unit":{"text":"Annual continuously compounded rates and volatility in parts per million (50000 = 5%). Risk-free rate -500000..1000000, yield 0..1000000, volatility 0..2000000.","place":"units.rates"}},
+   {"path":"annualRiskFreeRatePpm","label":"Risk-free rate for a year","kind":"parts_per_million","unit":{"text":"Annual continuously compounded rates and volatility in parts per million (50000 = 5%). Risk-free rate -500000..1000000, yield 0..1000000, volatility 0..2000000.","place":"units.rates"}},
+   {"path":"expiryDate","label":"Last day to act","kind":"date","unit":null},
+   {"path":"action","label":"Action that is valued","kind":"status","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","valuationDate":"string","expiryDate":"string","assetValueMinor":"string","exerciseCostMinor":"string","salvageMinor":"string","expansionMultiplierPpm":"integer","annualRiskFreeRatePpm":"integer","annualYieldPpm":"integer","annualVolatilityPpm":"integer","steps":"integer","action":"string","exercisePolicy":"string"},
+  "housekeeping": ["pricingMeasure"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Integer minor units of config.currency, encoded as decimal strings, each at most 1000000000.","source":0,"place":"units.inputMoney"},
+   {"text":"valuationUnit currency_minor_approximate_binary64: IEEE-754 binary64 numbers in minor units of config.currency. They are valuations, not postable money; round only for display.","source":0,"place":"units.outputValues"},
+   {"text":"Annual continuously compounded rates and volatility in parts per million (50000 = 5%). Risk-free rate -500000..1000000, yield 0..1000000, volatility 0..2000000.","source":0,"place":"units.rates"},
+   {"text":"Expanded value as a multiple of the project value in ppm (1300000 = 1.3x); must be 1000000 unless action is expand.","source":0,"place":"units.expansionMultiplierPpm"},
+   {"text":"Dimensionless CRR risk-neutral up weight in [0, 1]; null in the zero-volatility limit. It is not a physical probability (physicalProbability is always null).","source":0,"place":"units.riskNeutralUpWeight"},
+   {"text":"decisionBoundary timeYears in years under ACT/365F.","source":0,"place":"units.time"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the value of a project, the action you could take (wait, expand or stop), its cost, the last day to act, the risk-free rate and how much the value moves.",
+  "does": "The calculation splits the time into equal steps. In each step the project value goes up or down. It works back from the last step and compares acting with waiting at every point where acting is allowed.",
+  "get": "You get the value of the choice, the value of the project with and without it, and the project values at which acting is best.",
+  "rules": [
+   {"text":"Dimensionless CRR risk-neutral up weight in [0, 1]; null in the zero-volatility limit. It is not a physical probability","source":0,"place":"units.riskNeutralUpWeight"},
+   {"text":"steps 1..512 equal intervals of T / steps. exercisePolicy terminal_only permits exercise only at expiry; every_lattice_step permits exercise at every node including the root.","source":0,"place":"horizon.lattice"},
+   {"text":"One managerial action is valued at a time: delay (right to invest for underlying−cost), expand (existing underlying plus a call on the incremental multiplier less expansion cost), abandon (existing underlying plus a salvage put).","source":2,"place":"GF-M20 explicit real-option policies"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "cases[restricted-policy-expand].input",
+  "inputs": [
+   {"field":0,"place":"assetValueMinor","value":"10000"},
+   {"field":1,"place":"exerciseCostMinor","value":"2000"},
+   {"field":2,"place":"annualVolatilityPpm","value":"250000"},
+   {"field":3,"place":"annualRiskFreeRatePpm","value":"50000"},
+   {"field":4,"place":"expiryDate","value":"2027-01-01"},
+   {"field":5,"place":"action","value":"expand"},
+   {"label":"Size of the project after expanding","kind":"parts_per_million","place":"expansionMultiplierPpm","value":"1300000"},
+   {"label":"Steps used","kind":"number","place":"steps","value":"256"}
+  ],
+  "outputPlace": "cases[restricted-policy-expand].output",
+  "outputs": [
+   {"field":0,"place":"optionValueMinor","value":"1105.4954395512123"},
+   {"field":1,"place":"flexiblePolicyValueMinor","value":"11105.495439551212"},
+   {"field":2,"place":"rootAction","value":"continue"},
+   {"label":"Value of the project without the choice","kind":"minor_units","place":"restrictedPolicyValueMinor","value":"10000.0"}
+  ],
+  "version": {"state":"recorded","text":"real-options-1.0.0","source":1,"place":"cases[restricted-policy-expand].output.modelVersion"},
+  "origin": {"state":"recorded","text":"Public synthetic terms written for this example; no market, customer or personal data.","source":1,"place":"synthetic","madeUp":true},
+  "working": [
+   {"text":"Option to expand by 30% for USD 20.00 at expiry. The restricted policy (no expansion) is worth the project, USD 100.00. Flexibility = option value, about USD 11.05; the payoff is 0.3 x max(0, V - 66.67), so it agrees with 0.3 x the Black-Scholes call (1105.56 minor units) to 0.07 minor units at 256 steps. Allowing every-step exercise adds nothing, because with no yield early expansion is never optimal.","source":1,"place":"cases[restricted-policy-expand].handDerivation"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"valuationDate","source":0,"place":"horizon.start"},
+   {"text":"expiryDate, 1 to 3650 calendar days after valuationDate","source":0,"place":"horizon.end"},
+   {"text":"ACT/365F: T = days / 365","source":0,"place":"horizon.dayCount"},
+   {"text":"steps 1..512 equal intervals of T / steps. exercisePolicy terminal_only permits exercise only at expiry; every_lattice_step permits exercise at every node including the root.","source":0,"place":"horizon.lattice"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"No rounding. Values are binary64 results of the CRR recursion (or of the closed form in the zero-volatility limit), so they agree with an exact recursion only to floating-point tolerance. roundingPolicy is no_money_posting_approximate_values_only.","source":0,"place":"rounding.outputs"},
+   {"text":"Lattice error versus the continuous-time value depends on steps; GF-M20 measured convergence-error-512 = 0.00390475 minor units on its registered European call (threshold 0.008).","source":0,"place":"rounding.convergence"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every listed field is required and no other field is accepted; a missing or extra field is rejected with INPUT_FIELDS.","source":0,"place":"missingValues.fields"},
+   {"text":"No input may be null. Volatility is never estimated: it is a supplied assumption (calibrationStatus unavailable_volatility_and_spanning_assumed).","source":0,"place":"missingValues.nulls"},
+   {"text":"incrementalFlexibilityMinor is null when the restricted comparison is not comparable (a terminal-only delay excludes initial exercise; restrictedComparisonStatus says why). riskNeutralUpWeight is null at zero volatility. Decision-boundary exercise states are null where no node exercises.","source":0,"place":"missingValues.outputs"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Deterministic valuation of one supplied delay, expansion or abandonment choice under supplied volatility, rate and timing assumptions, for this project's analysis and sensitivity comparison.","source":0,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Volatility, yield and the spanning assumption are supplied, not calibrated; the value is conditional on them.","source":0,"place":"limitations[0]"},
+   {"text":"Risk-neutral valuation only; no physical probability of exercise or of project outcomes is produced.","source":0,"place":"limitations[1]"},
+   {"text":"One underlying, one action and one exercise cost per run; no compound, sequential or multi-factor options.","source":0,"place":"limitations[2]"},
+   {"text":"Outputs are binary64 approximations in minor units and are not money postings.","source":0,"place":"limitations[3]"},
+   {"text":"GF-M20 passed on a public synthetic hand-derived reference population; that is numerical agreement, not evidence of predictive accuracy or investment utility.","source":0,"place":"limitations[4]"},
+   {"text":"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.","source":0,"place":"limitations[5]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/real-options-1.0.0.json","sha256":"cb0f94725e825d121e98f2fc2b4c511d7989d3fd9efad01fb3d8b3d93808f988"},
+  {"path":"platform/docs/financial/examples/gfm20-worked-example.json","sha256":"2dc53863270ca7f7086676fd7d638ffc236c3a38cbb1d24ac2208679f1571df9"},
+  {"path":"platform/services/quant-engine/REAL-OPTIONS-HANDOFF.md","sha256":"b3c4c03ec516bc34b43994076531bf3d494efd77a0c1b02ca20ffe59a7d30dbe"}
+ ]
+}

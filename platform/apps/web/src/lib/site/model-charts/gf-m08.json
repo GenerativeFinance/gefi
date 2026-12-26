@@ -1,0 +1,501 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M08",
+  "slug": "mortgage-default-prepay",
+  "views": [
+    {
+      "id": "money-error-by-group",
+      "title": "Error of the forecast money from home loans, by group of loans",
+      "shows": "For each group of made-up loans, how far the forecast of the money received over three years was from the money really received, for the model and for a simple method, where a bar above zero is a forecast that was too high.",
+      "doesNotShow": "It does not show the error on real loans, because the borrowers, the interest rates and the house prices are made up.",
+      "form": "bars",
+      "unit": "error divided by the money really received",
+      "units": [
+        {
+          "label": "error divided by the money really received",
+          "stated": [
+            {
+              "text": "Expected investor cash (interest + scheduled principal + prepaid principal + recovery) against realised cash, summed over each loan's observed months 1..min(X, h). Relative error = (expected - realised) / realised; criterion statistic = |model relative error| - |baseline relative error| at 36 months. Components reported.",
+              "source": "protocol",
+              "place": "metrics.cashFlows"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Group of loans",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm08-mortgage-competing-risk/final-attempt-1.json",
+          "sha256": "fb5ff67d4a857bb5fa91b1330cb4cb08f8362fe470442af62ee477b7f15ccf24"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm08-mortgage-competing-risk-v1.json",
+          "sha256": "6bf730752d2b37c0217ca0928cda142ba0c2797ee856f14512fb316580c12cc9"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "populations",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "model",
+          "label": "Model",
+          "role": "result",
+          "unit": "error divided by the money really received",
+          "list": 0,
+          "field": "cashFlows.cumulativeByHorizon[\"36\"].modelRelativeError",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "simple",
+          "label": "Simple method with one fixed rate for every loan",
+          "role": "comparison",
+          "unit": "error divided by the money really received",
+          "list": 0,
+          "field": "cashFlows.cumulativeByHorizon[\"36\"].baselineRelativeError",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Forecast test on made-up home loans",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "decision.status",
+        "note": "The test failed: in later calendar years a simple method forecast both the money received and the loans no longer paid back better than the model, and for loans handled by firms that the model had not seen it forecast the money better.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "result",
+            "place": "decision.criteria[\"cash-flow-error-future-time\"]"
+          },
+          {
+            "text": "0.07742195238994057",
+            "source": "result",
+            "place": "metrics[\"cash-flow-error-difference-future-time\"].interval.lower"
+          },
+          {
+            "text": "failed",
+            "source": "result",
+            "place": "decision.criteria[\"cash-flow-error-held-out-servicers\"]"
+          },
+          {
+            "text": "0.025804575042585376",
+            "source": "result",
+            "place": "metrics[\"cash-flow-error-difference-held-out-servicers\"].interval.lower"
+          },
+          {
+            "text": "failed",
+            "source": "result",
+            "place": "decision.criteria[\"ibs-default-future-time\"]"
+          },
+          {
+            "text": "0.0024038505465156673",
+            "source": "result",
+            "place": "metrics[\"ibs-default-difference-future-time\"].interval.lower"
+          },
+          {
+            "text": "incomplete if any criterion's metric is missing; else failed if any failed; else inconclusive if any interval criterion's interval contains 0; else passed. An interval_below_zero criterion fails when the whole interval is above 0. Development criteria for heldOutServicers and futureTime are not evaluated in that stage.",
+            "source": "protocol",
+            "place": "decisionRule"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic data generated by synthetic_mortgage_dgp.py; no borrower, servicer, property or market data",
+          "source": "protocol",
+          "place": "dataRights"
+        }
+      },
+      "rows": [
+        {"order":"laterVintages","name":"Loans made in later years","at":["laterVintages"],"values":["0.033611878017691686","0.1720169077094772"],"cells":[]},
+        {"order":"heldOutServicers","name":"Loans handled by firms that the model had not seen","at":["heldOutServicers"],"values":["-0.16243294023743132","-0.13024714275663127"],"cells":[]},
+        {"order":"futureTime","name":"Known loans in later calendar years","at":["futureTime"],"values":["0.21042512747842554","0.12180845492280366"],"cells":[]}
+      ]
+    },
+    {
+      "id": "default-by-month",
+      "title": "Share of loans no longer paid back, by months after the start",
+      "shows": "For known loans in later calendar years, the share of loans that borrowers stopped paying back, as forecast by the model, as forecast by a simple method and as it happened.",
+      "doesNotShow": "It does not show the two other groups of loans, for which the comparison of this forecast with the simple method was inconclusive, or which single loans are at risk.",
+      "form": "bars",
+      "unit": "share of the loans, from 0 to 1",
+      "units": [
+        {
+          "label": "share of the loans, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Months after the start",
+        "kind": "step",
+        "unit": "month",
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm08-mortgage-competing-risk/final-attempt-1.json",
+          "sha256": "fb5ff67d4a857bb5fa91b1330cb4cb08f8362fe470442af62ee477b7f15ccf24"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm08-mortgage-competing-risk-v1.json",
+          "sha256": "6bf730752d2b37c0217ca0928cda142ba0c2797ee856f14512fb316580c12cc9"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "populations.futureTime.byHorizon",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "model",
+          "label": "Model",
+          "role": "result",
+          "unit": "share of the loans, from 0 to 1",
+          "list": 0,
+          "field": "model.cumulativeDefault",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "observed",
+          "label": "What happened",
+          "role": "actual",
+          "unit": "share of the loans, from 0 to 1",
+          "list": 0,
+          "field": "observed.cumulativeDefault",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "simple",
+          "label": "Simple method with one fixed rate for every loan",
+          "role": "comparison",
+          "unit": "share of the loans, from 0 to 1",
+          "list": 0,
+          "field": "baseline.cumulativeDefault",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Forecast test on made-up home loans",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "decision.status",
+        "note": "The test failed: in later calendar years a simple method forecast both the money received and the loans no longer paid back better than the model, and for loans handled by firms that the model had not seen it forecast the money better.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "result",
+            "place": "decision.criteria[\"cash-flow-error-future-time\"]"
+          },
+          {
+            "text": "0.07742195238994057",
+            "source": "result",
+            "place": "metrics[\"cash-flow-error-difference-future-time\"].interval.lower"
+          },
+          {
+            "text": "failed",
+            "source": "result",
+            "place": "decision.criteria[\"cash-flow-error-held-out-servicers\"]"
+          },
+          {
+            "text": "0.025804575042585376",
+            "source": "result",
+            "place": "metrics[\"cash-flow-error-difference-held-out-servicers\"].interval.lower"
+          },
+          {
+            "text": "failed",
+            "source": "result",
+            "place": "decision.criteria[\"ibs-default-future-time\"]"
+          },
+          {
+            "text": "0.0024038505465156673",
+            "source": "result",
+            "place": "metrics[\"ibs-default-difference-future-time\"].interval.lower"
+          },
+          {
+            "text": "incomplete if any criterion's metric is missing; else failed if any failed; else inconclusive if any interval criterion's interval contains 0; else passed. An interval_below_zero criterion fails when the whole interval is above 0. Development criteria for heldOutServicers and futureTime are not evaluated in that stage.",
+            "source": "protocol",
+            "place": "decisionRule"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic data generated by synthetic_mortgage_dgp.py; no borrower, servicer, property or market data",
+          "source": "protocol",
+          "place": "dataRights"
+        }
+      },
+      "rows": [
+        {"order":"12","at":["12"],"values":["0.045333760738914056","0.02526818467017905","0.018696123494"],"cells":[]},
+        {"order":"24","at":["24"],"values":["0.10917313539752058","0.04884737809353975","0.034083002885"],"cells":[]},
+        {"order":"36","at":["36"],"values":["0.1882473651513964","0.06551705180600685","0.046746379730999994"],"cells":[]}
+      ]
+    },
+    {
+      "id": "prepayment-by-month",
+      "title": "Share of loans paid back early, by months after the start",
+      "shows": "For known loans in later calendar years, the share of loans that borrowers paid back early, as forecast by the model, as forecast by a simple method and as it happened.",
+      "doesNotShow": "It does not show the two other groups of loans, and it does not show which single loans are paid back early.",
+      "form": "bars",
+      "unit": "share of the loans, from 0 to 1",
+      "units": [
+        {
+          "label": "share of the loans, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Months after the start",
+        "kind": "step",
+        "unit": "month",
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm08-mortgage-competing-risk/final-attempt-1.json",
+          "sha256": "fb5ff67d4a857bb5fa91b1330cb4cb08f8362fe470442af62ee477b7f15ccf24"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm08-mortgage-competing-risk-v1.json",
+          "sha256": "6bf730752d2b37c0217ca0928cda142ba0c2797ee856f14512fb316580c12cc9"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "populations.futureTime.byHorizon",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "model",
+          "label": "Model",
+          "role": "result",
+          "unit": "share of the loans, from 0 to 1",
+          "list": 0,
+          "field": "model.cumulativePrepay",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "observed",
+          "label": "What happened",
+          "role": "actual",
+          "unit": "share of the loans, from 0 to 1",
+          "list": 0,
+          "field": "observed.cumulativePrepay",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "simple",
+          "label": "Simple method with one fixed rate for every loan",
+          "role": "comparison",
+          "unit": "share of the loans, from 0 to 1",
+          "list": 0,
+          "field": "baseline.cumulativePrepay",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Forecast test on made-up home loans",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "decision.status",
+        "note": "The test failed: in later calendar years a simple method forecast both the money received and the loans no longer paid back better than the model, and for loans handled by firms that the model had not seen it forecast the money better.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "result",
+            "place": "decision.criteria[\"cash-flow-error-future-time\"]"
+          },
+          {
+            "text": "0.07742195238994057",
+            "source": "result",
+            "place": "metrics[\"cash-flow-error-difference-future-time\"].interval.lower"
+          },
+          {
+            "text": "failed",
+            "source": "result",
+            "place": "decision.criteria[\"cash-flow-error-held-out-servicers\"]"
+          },
+          {
+            "text": "0.025804575042585376",
+            "source": "result",
+            "place": "metrics[\"cash-flow-error-difference-held-out-servicers\"].interval.lower"
+          },
+          {
+            "text": "failed",
+            "source": "result",
+            "place": "decision.criteria[\"ibs-default-future-time\"]"
+          },
+          {
+            "text": "0.0024038505465156673",
+            "source": "result",
+            "place": "metrics[\"ibs-default-difference-future-time\"].interval.lower"
+          },
+          {
+            "text": "incomplete if any criterion's metric is missing; else failed if any failed; else inconclusive if any interval criterion's interval contains 0; else passed. An interval_below_zero criterion fails when the whole interval is above 0. Development criteria for heldOutServicers and futureTime are not evaluated in that stage.",
+            "source": "protocol",
+            "place": "decisionRule"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic data generated by synthetic_mortgage_dgp.py; no borrower, servicer, property or market data",
+          "source": "protocol",
+          "place": "dataRights"
+        }
+      },
+      "rows": [
+        {"order":"12","at":["12"],"values":["0.11923400456877027","0.12896955448905054","0.158305494262"],"cells":[]},
+        {"order":"24","at":["24"],"values":["0.2538584143437","0.1758007524914906","0.28859065994"],"cells":[]},
+        {"order":"36","at":["36"],"values":["0.38612973473623","0.21783189500824823","0.395815140523"],"cells":[]}
+      ]
+    },
+    {
+      "id": "starting-points-left-out",
+      "title": "Why possible starting points of a forecast were left out, by reason",
+      "shows": "In a second small test, how many of the possible starting points of a loan forecast had to be left out for each reason, so that no later knowledge enters the test.",
+      "doesNotShow": "It does not show the starting points that were kept, and it holds no forecast.",
+      "form": "bars",
+      "unit": "possible starting points",
+      "units": [
+        {
+          "label": "possible starting points",
+          "stated": [
+            {
+              "text": "origins",
+              "source": "origins",
+              "place": "criteria.included.unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Reason",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "origins",
+          "path": "platform/evaluation/results/mortgage-origin-cutoffs/attempt-1.json",
+          "sha256": "b0cc08c63551917c70974160b8fa1042f11c19120d930e099a326fc336a3d88e"
+        }
+      ],
+      "lists": [
+        {
+          "source": "origins",
+          "place": "audit.exclusions",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "left-out",
+          "label": "Left out",
+          "role": "result",
+          "unit": "possible starting points",
+          "list": 0,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Test of the rules for choosing starting points",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "origins",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Synthetic loan metadata only; provider declarations are not authenticated servicing histories.",
+          "source": "origins",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"feature_unavailable_at_origin","name":"A needed fact was not yet known","at":["feature_unavailable_at_origin"],"values":["1"],"cells":[]},
+        {"order":"outcome_unavailable_by_as_of","name":"The end of the loan was not yet known","at":["outcome_unavailable_by_as_of"],"values":["1"],"cells":[]},
+        {"order":"right_censored","name":"The record of the loan stopped too early","at":["right_censored"],"values":["2"],"cells":[]},
+        {"order":"terminal_before_origin","name":"The loan had already ended","at":["terminal_before_origin"],"values":["1"],"cells":[]}
+      ]
+    }
+  ]
+}

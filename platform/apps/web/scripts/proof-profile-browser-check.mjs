@@ -35,6 +35,8 @@ try {
     await page.goto(base + "/federations");
     // /federations leads with readiness; the workbench preflight (and this link) sits in a collapsed disclosure.
     const preflight = page.getByText("Inspect the selected dataset version and its separate preflight", { exact: true });
+    // The streamed page holds the line hidden for a moment, and a hidden line takes no focus.
+    await preflight.waitFor();
     if (!(await preflight.evaluate((node) => node.parentElement.open))) {
       await preflight.focus();
       await page.keyboard.press("Enter");
@@ -45,6 +47,8 @@ try {
     await page.getByRole("heading", { name: "Unsupported workload" }).waitFor();
     const workload = page.getByLabel("Workload");
     assert.equal(await workload.inputValue(), "classifier");
+    // The server's page shows the form before it answers to a key.
+    await workload.evaluate(async (el) => { while (!Object.keys(el).some((key) => key.startsWith("__react"))) await new Promise(requestAnimationFrame); });
     await workload.selectOption("cash");
     await page
       .getByRole("button", { name: "Inspect workload scope" })

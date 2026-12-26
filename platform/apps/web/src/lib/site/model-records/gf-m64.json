@@ -1,0 +1,157 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M64",
+ "slug": "options-vol-arb-engine",
+ "name": "Options Volatility Arbitrage Engine",
+ "version": {
+  "state": "described",
+  "version": "vol-arb-black76-residual-1.0.0",
+  "file": "vol-arb-black76-residual-1.0.0.json",
+  "source": 2,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": ["black76-forward-greeks-1.0.0.json","vol-arb-black76-residual-1.1.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/vol_arb.py","entry":"gefi_quant.vol_arb.vol_arb"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"Options volatility arbitrage is not a single trade or a risk-free arbitrage. It is a family of relative-value and volatility-risk-premium strategies that attempt to monetise differences between option prices, a model-implied distribution and a forecast of future realised outcomes.","source":0,"place":"Executive summary"},
+  "others": [
+   {"kind":"study","text":"Does the existing raw-SVI fitter recover a known synthetic surface and generalize to excluded strikes under fixed quote noise, and which model residuals survive declared paper costs?","source":1,"place":"question"}
+  ]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"quotes[].classification","label":"Is the option expensive or cheap compared with the model?","kind":"status","unit":null},
+   {"path":"quotes[].volPointResidual","label":"Volatility in the price minus volatility of the model","kind":"percent","unit":{"text":"annualized volatility percentage points ((impliedVolatility - modelVolatility) x 100)","place":"units.volPointResidual"}},
+   {"path":"quotes[].netEdgePerUnit","label":"Gap that is left after costs","kind":"money","unit":{"text":"currency_per_one_underlying_unit_unrounded (binary64)","place":"units.price"}},
+   {"path":"fit.holdoutRmse","label":"Typical gap between market price and model price, for prices not used to set the model","kind":"number","unit":null}
+  ],
+  "all": {"currency":"string","surface":"object","quoteValidationArtifactSha256":"string","quotes":"array","fit":"object","arbitrageDiagnostics":"array"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","artifactType","artifactVersion","priceUnit","volatilityUnit","volPointUnit","permittedUse","limitations","input","code"],
+  "source": 2
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"quotes","label":"Option prices","kind":"rows","unit":null},
+   {"path":"quotes[].bid","label":"Price to sell","kind":"money","unit":{"text":"currency_per_one_underlying_unit_unrounded (binary64)","place":"units.price"}},
+   {"path":"quotes[].ask","label":"Price to buy","kind":"money","unit":{"text":"currency_per_one_underlying_unit_unrounded (binary64)","place":"units.price"}},
+   {"path":"surface.expiries[].volatility","label":"Model volatility for each end date","kind":"rate","unit":{"text":"annualized decimal","place":"units.volatility"}},
+   {"path":"costs.financingRateAnnual","label":"Yearly cost of money","kind":"number","unit":{"text":"financingCostPerUnit = modelPrice x financingRateAnnual x yearFraction","place":"units.costs"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","underlyingId":"string","valuationDate":"string","solver":"object","quotes":"array","surface":"object","costs":"object","hedgeScenarios":"array"},
+  "housekeeping": ["pricingConvention","volatilityUnit","dayCount","requestedAssurance"],
+  "source": 2
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"currency_per_one_underlying_unit_unrounded (binary64)","source":2,"place":"units.price"},
+   {"text":"annualized decimal","source":2,"place":"units.volatility"},
+   {"text":"annualized volatility percentage points ((impliedVolatility - modelVolatility) x 100)","source":2,"place":"units.volPointResidual"},
+   {"text":"ACT/365F calendar days / 365, checked against the supplied yearFraction within 1e-12","source":2,"place":"units.yearFraction"},
+   {"text":"transactionCostPerUnit in currency per underlying unit; financingCostPerUnit = modelPrice x financingRateAnnual x yearFraction","source":2,"place":"units.costs"},
+   {"text":"per one underlying unit with respect to the forward; vega per unit annualized volatility; theta per calendar year at fixed discount factor","source":2,"place":"units.greeks"},
+   {"text":"deterministic revaluation PnL per underlying unit; hedge leg -deltaForward x forward x forwardShift","source":2,"place":"units.hedgeScenarios"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give option prices with their terms, the volatility that your model expects for each end date, and the costs.",
+  "does": "For each option the calculation finds the volatility that explains its market price and compares it with the model. A gap counts only if it lies outside the prices to buy and to sell and is larger than the costs.",
+  "get": "You get a result for each option, the gap before and after costs, how the option reacts to price changes, and warnings when prices contradict each other. A gap is no proof that a price is wrong.",
+  "rules": [
+   {"text":"annualized volatility percentage points ((impliedVolatility - modelVolatility) x 100)","source":2,"place":"units.volPointResidual"},
+   {"text":"transactionCostPerUnit in currency per underlying unit; financingCostPerUnit = modelPrice x financingRateAnnual x yearFraction","source":2,"place":"units.costs"},
+   {"text":"A residual is a disagreement with a model, not evidence of mispricing.","source":5,"place":"description of the file"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 3,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"quotes","rows":4},
+   {"field":1,"label":"Price to sell the second option","place":"quotes[1].bid","value":"6.757097954352"},
+   {"field":2,"label":"Price to buy the second option","place":"quotes[1].ask","value":"6.857097954352"},
+   {"field":3,"label":"Model volatility for the first end date","place":"surface.expiries[0].volatility","value":"0.3"},
+   {"field":4,"place":"costs.financingRateAnnual","value":"0.05"},
+   {"label":"Strike price of the second option","kind":"number","place":"quotes[1].strike","value":"50"},
+   {"label":"Forward price","kind":"number","place":"quotes[1].forward","value":"50"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"label":"Result for the second option","place":"quotes[1].classification","value":"quote_rich_model_below_bid"},
+   {"field":1,"label":"Volatility gap of the second option","place":"quotes[1].volPointResidual","value":"4.999999999854482"},
+   {"field":2,"label":"Gap of the second option after costs","place":"quotes[1].netEdgePerUnit","value":"0.6024374094540478"},
+   {"field":3,"place":"fit.holdoutRmse","value":"0.960185560786937"},
+   {"label":"Volatility in the price of the second option","kind":"rate","place":"quotes[1].impliedVolatility","value":"0.3499999999985448"},
+   {"label":"Price of the model for the second option","kind":"money","place":"quotes[1].modelPrice","value":"5.842533852283764"}
+  ],
+  "version": {"state":"recorded","text":"vol-arb-black76-residual-1.0.0","source":3,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Synthetic inputs only.","source":4,"place":"description of the file","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"One valuationDate per call; quotes expiring before it are refused by the quote validator, expiring on it are expired_excluded.","source":2,"place":"horizon.valuation"},
+   {"text":"At most 16 instantaneous forward/volatility shifts holding time and discount fixed; not simulated paths or a hedging-error distribution.","source":2,"place":"horizon.scenarios"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Inputs are exact decimal strings validated as fractions; pricing, Greeks and residuals are CPython binary64. No monetary posting; minorDigits is display context only.","source":2,"place":"rounding.numeric"},
+   {"text":"Delegated to quote-iv-black76-1.0.0 bounded bisection at the supplied tolerances; null unless converged and well conditioned.","source":2,"place":"rounding.impliedVolatility"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"All fields explicit; absent, extra or null fields are refused (INPUT_FIELDS).","source":2,"place":"missingValues.inputs"},
+   {"text":"An invalid, crossed, duplicate, inconsistent-tenor or parity-failed quote is kept as an excluded row with its code; the remaining quotes are computed. A quote with no surface expiry is no_surface_for_expiry; a zero-time quote is expired_excluded. Neither enters the fit.","source":2,"place":"missingValues.rowLevel"},
+   {"text":"calibrationRmse/holdoutRmse are null when no priced row has that role; volPointResidual is null when the implied volatility is unavailable.","source":2,"place":"missingValues.fit"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Offline research comparison of caller-supplied option quotes with a caller-supplied Black76 per-expiry surface; output permittedUse is research_analysis_only_no_execution.","source":2,"place":"permittedUse[0]"},
+   {"text":"Not an executable price, trade signal, mispricing proof or hedging recommendation; no order, venue or execution path exists.","source":2,"place":"permittedUse[1]"},
+   {"text":"research_analysis_only_no_execution","source":3,"place":"output.permittedUse"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"surface is a supplied per-expiry Black76 volatility; its calibration provenance is caller declared","source":2,"place":"limitations[0]"},
+   {"text":"residual classification is not proof of mispricing; stale quotes, spread width and contract features can explain it","source":2,"place":"limitations[1]"},
+   {"text":"European exercise only; no dividends beyond the supplied forward, no early exercise, no borrow constraints","source":2,"place":"limitations[2]"},
+   {"text":"hedge scenarios are deterministic revaluations, not a hedging-error distribution","source":2,"place":"limitations[3]"},
+   {"text":"GF-M64 registered outcome for this exact producer is failed (controlled-refusal-mismatch-count = 1, the crossed-quote refusal); this declaration cites it and does not amend the protocol, measure or registry.","source":2,"place":"limitations[4]"},
+   {"text":"Surface calibration is not performed; SABR, Heston and SVI are not implemented in this producer. The #790 SVI study and #899 paper-hedge view are separate and not read.","source":2,"place":"limitations[5]"}
+  ]
+ },
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Closed input shape at every level; decimal strings with at most 12 fractional digits and |x| <= 1e6; dates ISO; identities [A-Za-z0-9_.:-]{1,128}.","source":2,"place":"runtimeValidation[0]"},
+   {"text":"Surface model black76_per_expiry_volatility only, 1..32 unique expiries with 0 < volatility <= 5; costs non-negative with financing in [0, 1]; forwardShift > -1; at most 64 quotes and 16 scenarios.","source":2,"place":"runtimeValidation[1]"},
+   {"text":"Whole-request refusals raise NumericalError(code, field): UNSUPPORTED_SURFACE_MODEL, FITTING_OBJECTIVE, CALIBRATION_IDS, CALIBRATION_ID_NOT_QUOTED, COST_DOMAIN, SURFACE_DOMAIN, SURFACE_LIMIT, SCENARIO_DOMAIN, SCENARIO_LIMIT, QUOTE_LIMIT, INPUT_FIELDS, INVALID_DECIMAL, ASSURANCE_POLICY, and quote-iv context refusals (UNSUPPORTED_PRICING_CONVENTION, SOLVER_DOMAIN, SOLVER_TOLERANCE, DUPLICATE_QUOTE_ID).","source":2,"place":"refusals.typed"},
+   {"text":"A quote with bid > ask is NOT a whole-request refusal in this version: it becomes an excluded row with code CROSSED_QUOTE and computationStatus stays computed_provisional. The registered GF-M64 protocol expects a CROSSED_QUOTE request refusal; that mismatch is the retained failure and is declared here, not repaired.","source":2,"place":"refusals.crossedQuote"},
+   {"text":"requestedAssurance proof_required returns computationStatus blocked, code UNSUPPORTED_CAPABILITY, with no residuals.","source":2,"place":"refusals.blocked"}
+  ]
+ },
+ "sources": [
+  {"path":"_research/options-volatility-arbitrage.md","sha256":"d6f1d10f870d07b945f933ce0c083e37de2dd730e179b6188ceb8ff53f433762"},
+  {"path":"platform/evaluation/protocols/gfm64-svi-synthetic-holdout-v1.json","sha256":"3dfabe3c987b78cdc3c1a6c6107a46e3b8168af6f1222ec2ff2d4c89935262d0"},
+  {"path":"platform/services/quant-engine/declarations/vol-arb-black76-residual-1.0.0.json","sha256":"f2ad3e6f00bc1e1e1205f187f45e7a5f2b8716361290c0bcd0e094cb8265f147"},
+  {"path":"platform/services/quant-engine/declarations/vol-arb-black76-residual-1.0.0-example.json","sha256":"ddf6a5da5fe1d3dd34d017551720627475dbd87d34e4d60905d2664a0dace058"},
+  {"path":"platform/services/quant-engine/tests/test_m64_vol_arb_width.py","sha256":"f415c5753f0ce2b9c28459886741fb63669c689bb898754a9429cf7265a0f094"},
+  {"path":"platform/services/quant-engine/gefi_quant/vol_arb.py","sha256":"8f2ddebd2f4b3de1e34f036be146e8e70850c5503e2b8f839b3239cd085c430b"}
+ ]
+}

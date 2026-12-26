@@ -1,0 +1,18 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M74",
+ "slug": "alt-data-alpha-scanner",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/alt-data-2026-12-04-observed.json","sha256":"4390e51a612bf9b8a0d114ff6c131c2a29e789324d3f2dbaa0519d7918d2af78"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/alt-data-panel-2026-12-04-observed.json","sha256":"84210e1ce2d4ac5024de2c837307c1a90fbc0dbc07f61b7b2dc5118bd417b9bc"}
+ ],
+ "measures": [],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"alt-data-2026-12-04","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"alt-data-panel-2026-12-04","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

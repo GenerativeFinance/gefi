@@ -1,0 +1,138 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M77",
+ "slug": "ic-credit-memo-generator",
+ "name": "IC & Credit Memo Generator",
+ "version": {
+  "state": "described",
+  "version": "credit-memo-facts-1.1.0",
+  "file": "credit-memo-facts-1.1.0.json",
+  "source": 0,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/credit_memo_thresholds.py","entry":"gefi_quant.credit_memo_thresholds.credit_memo_thresholds"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"covenants[].status","label":"Is the loan limit kept?","kind":"status","unit":null},
+   {"path":"covenants[].ratio","label":"Measured ratio","kind":"ratio","unit":{"text":"Covenant ratios/headroom are exact rational with rounded display.","place":"units"}},
+   {"path":"covenants[].headroom","label":"Distance to the limit (below zero means broken)","kind":"ratio","unit":{"text":"Covenant ratios/headroom are exact rational with rounded display.","place":"units"}},
+   {"path":"reconciliationStatus","label":"Do the figures add up?","kind":"status","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","documents":"array","contradictions":"array","identities":"array","reconciliationStatus":"string","covenants":"array","groundingPayload":"object","groundingPayloadSha256":"string","suppliedCovenantDefinitions":"array","projectionCompatibility":"object"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","projectionVersion","computationStatus","judgment","code"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"documents","label":"Financial documents with their figures","kind":"rows","unit":null},
+   {"path":"documents[].lines[].amountMinor","label":"Amount of one figure","kind":"minor_units","unit":{"text":"Supplied document money is signed64-bit minor-unit strings","place":"units"}},
+   {"path":"identities","label":"Sums that must add up","kind":"rows","unit":null},
+   {"path":"covenants[].threshold","label":"Limit agreed for the loan","kind":"number","unit":{"text":"Threshold facts are exact supplied requirements.","place":"units"}},
+   {"path":"reportingPeriod.start","label":"First day of the period","kind":"date","unit":null},
+   {"path":"reportingPeriod.end","label":"Last day of the period","kind":"date","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","reportingPeriod":"object","documents":"array","identities":"array","covenants":"array","ratioPlaces":"integer"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"One currency,0–6 minor digits. Supplied document money is signed64-bit minor-unit strings; emitted currency facts are major-unit decimals. Covenant ratios/headroom are exact rational with rounded display. Threshold facts are exact supplied requirements.","source":0,"place":"units"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the figures from the documents of a borrower, the period, the sums that must add up, and the limits agreed for the loan.",
+  "does": "The calculation checks each sum and works out the ratio for each limit. When two documents disagree, it keeps both figures and gives no ratio. Figures from another period are left out and marked.",
+  "get": "You get kept or broken for each limit, the distance to it, any difference in the sums, and a list of facts that a memo can cite. No memo text and no lending advice is written.",
+  "rules": [
+   {"text":"reconciliation_residual is the sum of absolute identity residuals, or null if any input is missing or contradictory.","source":3,"place":"GF-M77–M80 engine-side grounding producers (Session 03)"},
+   {"text":"Covenants are exact ratios with headroom; a breach is tagged adverse+covenant_breached (critical).","source":3,"place":"GF-M77–M80 engine-side grounding producers (Session 03)"},
+   {"text":"Contradictory same-basis values are kept side by side as critical.","source":3,"place":"GF-M77–M80 engine-side grounding producers (Session 03)"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"documents","rows":1},
+   {"field":2,"place":"identities","rows":1},
+   {"field":3,"label":"Limit on debt","place":"covenants[0].threshold","value":"3.5"},
+   {"field":4,"place":"reportingPeriod.start","value":"2026-01-01"},
+   {"field":5,"place":"reportingPeriod.end","value":"2026-12-31"},
+   {"label":"Net debt","kind":"minor_units","place":"documents[0].lines[3].amountMinor","value":"160000000"},
+   {"label":"Yearly profit before interest, tax and depreciation","kind":"minor_units","place":"documents[0].lines[2].amountMinor","value":"40000000"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"label":"Is the limit on debt kept?","place":"covenants[0].status","value":"breached"},
+   {"field":1,"label":"Net debt compared with yearly profit","place":"covenants[0].ratio","value":"4"},
+   {"field":2,"label":"Distance to the limit on debt (below zero means broken)","place":"covenants[0].headroom","value":"-1/2"},
+   {"field":3,"place":"reconciliationStatus","value":"engine_reconciled"},
+   {"label":"Is the limit on interest kept?","kind":"status","place":"covenants[1].status","value":"passed"},
+   {"label":"Yearly profit compared with interest","kind":"ratio","place":"covenants[1].ratio","value":"5"},
+   {"label":"Difference in the sum","kind":"minor_units","place":"identities[0].residualMinor","value":"0"}
+  ],
+  "version": {"state":"recorded","text":"credit-memo-facts-1.1.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":2,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"One explicit reporting date range. Only exactly matching document periods enter arithmetic; off-period sources remain excluded with critical missing markers. Historical, forecast, scenario and requirement bases stay separate.","source":0,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Identity residuals use exact integer arithmetic and sum absolute residuals. Covenant comparisons/headroom use exact Fraction values; display rounds half-even at ratioPlaces0–12. Threshold facts retain up to12 fractional digits independent of display precision.","source":0,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"No estimates or source preference. Conflicting same-basis metric values remain side by side and make ratios/identities unavailable. Missing/nonpositive denominator yields undetermined ratio; supplied threshold remains present. No identity definitions means reconciliation unavailable, not zero.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Prepare source-bound statement/covenant facts for independent memo review from explicitly supplied definitions.","source":0,"place":"permittedUse[0]"},
+   {"text":"Retain adverse findings, excluded periods and missing valuation/source evidence through a separately authorized workflow.","source":0,"place":"permittedUse[1]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"No memo language, recommendation, credit/investment approval or professional reviewer correction statistic is produced.","source":0,"place":"limitations[0]"},
+   {"text":"Covenant definitions and document identity/version are caller-declared; requirement facts are not approved legal terms.","source":0,"place":"limitations[1]"},
+   {"text":"Original GF-M77 reference evidence applies to 1.0.0 only. 1.1.0 is a separately tested component extension and requires version-correct admission.","source":0,"place":"limitations[2]"},
+   {"text":"Material requirement terms are marked critical for retention; this does not mean the term itself is an adverse finding.","source":0,"place":"limitations[3]"},
+   {"text":"Supported schema bounds and producer checks remain enforced; no new shared result/serializer, ledger, source authority or activation is created.","source":0,"place":"limitations[4]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Figures are supplied document values reconciled exactly; no figure is estimated.","source":1,"place":"output.groundingPayload.limitations[0]"},
+  {"text":"Covenant tests apply the supplied definitions only; legal covenant interpretation is professional review.","source":1,"place":"output.groundingPayload.limitations[1]"},
+  {"text":"Forecast and scenario values keep their basis and are never restated as historical facts.","source":1,"place":"output.groundingPayload.limitations[2]"},
+  {"text":"Contradictory documents are retained side by side; no source is silently preferred.","source":1,"place":"output.groundingPayload.limitations[3]"},
+  {"text":"No credit judgment, recommendation or memo language is produced by this engine.","source":1,"place":"output.groundingPayload.limitations[4]"},
+  {"text":"Covenant threshold facts are caller-supplied requirements, not independently approved legal terms; test basis and comparison remain explicit.","source":1,"place":"output.groundingPayload.limitations[5]"}
+ ],
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/credit-memo-facts-1.1.0.json","sha256":"9d4bfe4f96e48262f6f2ed09d74753497542663ef7a8c8a1738e174d0a2ff610"},
+  {"path":"platform/services/quant-engine/declarations/credit-memo-facts-1.1.0-example.json","sha256":"0eee974745746a3f9e89cc0f990311eaf4dc9956f759e7ad14f7e4f4ec2ad425"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/credit-memo-facts-2026-12-04-observed.json","sha256":"8d68b3db72357e3321ca5718ea367aa14f30f84e0329e2f85765b78126b062ba"},
+  {"path":"platform/services/quant-engine/GROUNDING-PRODUCERS-HANDOFF.md","sha256":"cbb17b1da04b706472b995e78744bc8f3c2e1d8494933e7877a3af28f7bab30e"}
+ ]
+}

@@ -1,0 +1,149 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M91",
+ "slug": "underwriting-pricing-engine",
+ "name": "Underwriting Pricing Engine",
+ "version": {
+  "state": "described",
+  "version": "underwriting-pricing-1.0.0",
+  "file": "underwriting-pricing-1.0.0.json",
+  "source": 1,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/underwriting_pricing.py","entry":"gefi_quant.underwriting_pricing.underwriting_pricing"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"What premium indication is needed to fund expected claims, expenses, reinsurance/capital and the selected profit or risk provision under an explicit actuarial basis?","source":0,"place":"1. Executive summary"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"quote.premiumMinor","label":"Price for the insurance period","kind":"minor_units","unit":{"text":"declared currency minor units, no FX","place":"units.money"}},
+   {"path":"cells[].technicalRatePerExposureYearPostedMinor","label":"Price for one insured unit and year","kind":"minor_units","unit":{"text":"minor units per earned exposure unit-year","place":"units.technicalRate"}},
+   {"path":"portfolio.cappedPurePremiumMinor","label":"Average loss for one insured unit and year","kind":"minor_units","unit":{"text":"minor units per earned exposure unit-year","place":"units.technicalRate"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","coverage":"object","ratingPolicy":"object","development":"object","largeLossThresholdMinor":"string","portfolio":"object","credibilityK":"object","cells":"array","claims":"array","excludedClaims":"array","quote":"null|object","unsupportedRisks":"array"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","exposureBasis","credibilityPolicy","uncertainty","rateStatus","statisticalEvaluation","code"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"policies","label":"Past policies","kind":"rows","unit":null},
+   {"path":"claims","label":"Past claims","kind":"rows","unit":null},
+   {"path":"development.factor","label":"Factor for claims that will still grow","kind":"number","unit":null},
+   {"path":"largeLoss.thresholdMinor","label":"Limit above which a claim counts as large","kind":"minor_units","unit":{"text":"declared currency minor units, no FX","place":"units.money"}},
+   {"path":"credibility.k","label":"How much past data a group needs to count on its own","kind":"number","unit":null},
+   {"path":"expenses.fixedPerExposureYearMinor","label":"Fixed cost for one insured unit and year","kind":"minor_units","unit":{"text":"minor units per earned exposure unit-year","place":"units.technicalRate"}},
+   {"path":"expenses.variableRatio","label":"Cost as a part of the price","kind":"ratio","unit":{"text":"dimensionless exact ratios","place":"units.componentShares"}},
+   {"path":"expenses.riskMarginRatio","label":"Margin as a part of the price","kind":"ratio","unit":{"text":"dimensionless exact ratios","place":"units.componentShares"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","experienceWindow":"object","coverage":"object","ratingPolicy":"object","cells":"array","policies":"array","claims":"array","development":"object","largeLoss":"object","credibility":"object","expenses":"object","quote":"null|object"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"declared currency minor units, no FX","source":1,"place":"units.money"},
+   {"text":"exposure unit-years, ACT/365F","source":1,"place":"units.exposure"},
+   {"text":"minor units per earned exposure unit-year","source":1,"place":"units.technicalRate"},
+   {"text":"dimensionless exact ratios","source":1,"place":"units.componentShares"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give past policies and claims, a factor for claims that will still grow, a limit for large claims, and your costs and margin.",
+  "does": "The calculation works out the average loss of each group for one insured unit and year. Small groups lean on the average of all groups. The part of large claims above the limit is spread over everyone. Then costs and margin are added.",
+  "get": "You get a price for each group and for your quote, divided into its parts. It is a technical figure. It is not an approved price, and trends, disasters and legal review are not included.",
+  "rules": [
+   {"text":"Ultimate loss = incurred × the supplied development factor (at least 1, with author, source and rationale).","source":3,"place":"GF-M91 underwriting pricing: gefi_quant.underwriting_pricing.underwriting_pricing, underwriting-pricing-1.0.0"},
+   {"text":"Each claim is capped at the large-loss threshold. The excess is pooled as a portfolio load equal to total excess / total capped.","source":3,"place":"GF-M91 underwriting pricing: gefi_quant.underwriting_pricing.underwriting_pricing, underwriting-pricing-1.0.0"},
+   {"text":"Credibility Z = n/(n+k), with the complement taken from the portfolio capped pure premium, so a zero-claim cell stays defined.","source":3,"place":"GF-M91 underwriting pricing: gefi_quant.underwriting_pricing.underwriting_pricing, underwriting-pricing-1.0.0"},
+   {"text":"Rate = (credibility pure premium × (1+load) + fixed) / (1 − variable − margin).","source":3,"place":"GF-M91 underwriting pricing: gefi_quant.underwriting_pricing.underwriting_pricing, underwriting-pricing-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"policies","rows":4},
+   {"field":1,"place":"claims","rows":5},
+   {"field":2,"place":"development.factor","value":"1.25"},
+   {"field":3,"place":"largeLoss.thresholdMinor","value":"20000"},
+   {"field":4,"place":"credibility.k","value":"3"},
+   {"field":5,"place":"expenses.fixedPerExposureYearMinor","value":"1000"},
+   {"field":6,"place":"expenses.variableRatio","value":"0.15"},
+   {"field":7,"place":"expenses.riskMarginRatio","value":"0.05"},
+   {"label":"First day of the quote","kind":"date","place":"quote.start","value":"2026-01-01"},
+   {"label":"Day after the last day of the quote","kind":"date","place":"quote.endExclusive","value":"2026-07-01"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"quote.premiumMinor","value":"13101"},
+   {"field":1,"label":"Price for one insured unit and year in group A","place":"cells[0].technicalRatePerExposureYearPostedMinor","value":"26418"},
+   {"field":2,"place":"portfolio.cappedPurePremiumMinor","value":"250000/27"},
+   {"label":"Weight given to the data of group A alone","kind":"ratio","place":"cells[0].credibility","value":"1/2"},
+   {"label":"State of the price","kind":"status","place":"quote.status","value":"technical_indication_not_approved_rate"}
+  ],
+  "version": {"state":"recorded","text":"underwriting-pricing-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"existing synthetic GF-M91 underwriting-pricing-2026-12-04 fixture","source":2,"place":"population","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"3660","source":1,"place":"horizon.maxExperienceDays"},
+   {"text":"1830","source":1,"place":"horizon.maxPolicyOrQuoteDays"},
+   {"text":"200","source":1,"place":"horizon.maxCells"},
+   {"text":"20000","source":1,"place":"horizon.maxPolicies"},
+   {"text":"100000","source":1,"place":"horizon.maxClaims"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"exact reduced rational","source":1,"place":"rounding.intermediate"},
+   {"text":"half-even to signed int64 minor units","source":1,"place":"rounding.posted"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"null if not requested; a requested unavailable quote retains its cell and null premium","source":1,"place":"missingValues.quote"},
+   {"text":"null at zero claims","source":1,"place":"missingValues.severity"},
+   {"text":"tagged unavailable with no numerical rate if exposure or losses are missing","source":1,"place":"missingValues.rate"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Technical indications for a single declared coverage and currency, subject to project rights and independently authorized actuarial review.","source":1,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"The caller's factor-policy reviewer is a source assertion. It does not establish approval of the technical rate.","source":1,"place":"limitations[0]"},
+   {"text":"No empirical utilization or rate filing inference from the retained synthetic GF-M91 result.","source":1,"place":"limitations[1]"},
+   {"text":"Complete-workload proof is unsupported.","source":1,"place":"limitations[2]"}
+  ]
+ },
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"The producer enforces actual calendar dates, int64 amount bounds, term lengths, rating factors and coverage consistency, unique identifiers, references, exact ratios and expense bounds.","source":1,"place":"crossFieldValidation[0]"}
+  ]
+ },
+ "sources": [
+  {"path":"research/underwriting-pricing-engine.md","sha256":"600b1c5d2b127bf526a3cc1c1f6a7d32e3c5c7fc9628118bd9a7609f6fc3a50d"},
+  {"path":"platform/services/quant-engine/declarations/underwriting-pricing-1.0.0.json","sha256":"772b2ead246f1aacd27ff76ace0e4803235bfaa60ef58735649aeed377e00cef"},
+  {"path":"platform/services/quant-engine/declarations/underwriting-pricing-1.0.0-example.json","sha256":"73c23bd3b0693fcacd293e1bb2776f3f3c7356431f5711e4458a454e78e8fd58"},
+  {"path":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","sha256":"97224ba6caeafc4d7a54dd1080bb3a13a49341078758834e6e0f5d86d50075aa"}
+ ]
+}

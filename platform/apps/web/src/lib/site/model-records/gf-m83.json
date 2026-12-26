@@ -1,0 +1,119 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M83",
+ "slug": "deposit-behavior-model",
+ "name": "Deposit Behavior Model",
+ "version": {
+  "state": "described",
+  "version": "deposit-behavior-1.0.0",
+  "file": "deposit-behavior-1.0.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": ["deposit-retention-grouped-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/deposit_behavior.py","entry":"gefi_quant.deposit_behavior.deposit_behavior"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"segments[].pricingBeta.beta","label":"Part of a change in the policy rate that the deposit rate follows","kind":"ratio","unit":{"text":"Pricing beta, retention and growth are dimensionless exact ratios.","place":"units.rates"}},
+   {"path":"segments[].retention.atHorizons[].survival","label":"Part of the accounts still open after each number of days","kind":"ratio","unit":{"text":"Pricing beta, retention and growth are dimensionless exact ratios.","place":"units.rates"}},
+   {"path":"segments[].balances.allBalancesMinor.growth","label":"Growth of the balances","kind":"ratio","unit":{"text":"Pricing beta, retention and growth are dimensionless exact ratios.","place":"units.rates"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","informationCutoff":"string","excludedAfterCutoff":"object","segments":"array"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","targets","forecastAccuracy","surgeDefinitionValidation","code"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"rateObservations","label":"Deposit rates and policy rates with their dates","kind":"rows","unit":null},
+   {"path":"accounts","label":"Accounts with their balances","kind":"rows","unit":null},
+   {"path":"retentionHorizonsDays","label":"Days after opening at which accounts are counted","kind":"duration","unit":{"text":"Elapsed retention horizons from account opening range from 1 to 36,500 days.","place":"horizon"}},
+   {"path":"informationCutoff","label":"Last day whose data may be used","kind":"date","unit":null},
+   {"path":"balanceReferenceDate","label":"First day for the growth of the balances","kind":"date","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","informationCutoff":"string","balanceReferenceDate":"string","surgeDefinitionId":"string","retentionHorizonsDays":"array","segments":"array","rateObservations":"array","accounts":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Single-currency, nonnegative minor-unit strings with explicit minor digits. Aggregates can exceed any individual balance bound.","source":0,"place":"units.money"},
+   {"text":"Deposit and policy rates are integer ppm. Pricing beta, retention and growth are dimensionless exact ratios.","source":0,"place":"units.rates"},
+   {"text":"Pricing beta standard error is a binary floating-point OLS diagnostic in beta units.","source":0,"place":"units.uncertainty"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give past deposit rates next to the policy rate, a list of accounts with their opening, closing and balances, and the last day whose data may be used.",
+  "does": "The calculation fits a line through the changes of both rates. It counts how many accounts are still open after a number of days, and it compares the balances at two dates. Data after the last day are left out and counted.",
+  "get": "You get how far deposit rates follow the policy rate, the part of the accounts that stays, and the growth of the balances with and without unusual inflows. It describes past data and is no forecast.",
+  "rules": [
+   {"text":"pricing beta per segment: OLS of the change in deposit rate on the change in policy rate (with intercept) over consecutive observations, plus the cumulative beta (total deposit move / total policy move).","source":2,"place":"description of the file"},
+   {"text":"account retention: Kaplan-Meier survival from account opening.","source":2,"place":"description of the file"},
+   {"text":"aggregate balances: balance growth from a reference date to the cutoff, with and without balances flagged by the supplied transient (surge) definition.","source":2,"place":"description of the file"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "cases[reference-beta-km-balances].input",
+  "inputs": [
+   {"field":0,"place":"rateObservations","rows":7},
+   {"field":1,"place":"accounts","rows":5},
+   {"field":2,"place":"retentionHorizonsDays","values":["90","180","365"]},
+   {"field":3,"place":"informationCutoff","value":"2026-12-31"},
+   {"field":4,"place":"balanceReferenceDate","value":"2026-06-30"}
+  ],
+  "outputPlace": "cases[reference-beta-km-balances].observed",
+  "outputs": [
+   {"field":0,"label":"Part of a change in the policy rate that the retail deposit rate follows","place":"segments[0].pricingBeta.beta","value":"3/10"},
+   {"field":1,"label":"Part of the retail accounts still open 180 days after opening","place":"segments[0].retention.atHorizons[1].survival","value":"4/5"},
+   {"field":2,"label":"Growth of the retail balances","place":"segments[0].balances.allBalancesMinor.growth","value":"3/8"},
+   {"label":"Growth without unusual inflows","kind":"ratio","place":"segments[0].balances.excludingSurgeMinor.growth","value":"0"},
+   {"label":"Result for deposits of small companies","kind":"status","place":"segments[1].pricingBeta.status","value":"unavailable"}
+  ],
+  "version": {"state":"recorded","text":"deposit-behavior-1.0.0","source":1,"place":"cases[reference-beta-km-balances].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":1,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Retail rate points <= 2026-12-31 (2027-01-15 excluded): policy changes dx=5000,10000,5000, deposit dy=2000,3000,1000. mean x=20000/3, mean y=2000; Sxx=50000000/3, Sxy=5000000 -> beta 3/10, intercept 2000-0.3*20000/3=0; residuals 500,0,-500 -> RSS 500000, SE=sqrt(500000/1/(5e7/3))=sqrt(0.03); cumulative 6000/20000=3/10. SME has one change -> unavailable. KM from 2026-01-01: r1 closure day 100, r2 migration day 140 censored, r3 closure day 200, r4 (closure 2027 after cutoff) and r5 censored day 364. S(100)=4/5, S(200)=4/5*2/3; at 180 days 4/5; at 365 nobody at risk -> beyond_follow_up. Migration as exit: 4/5*3/4=3/5 at 180. Balances 2026-06-30: 3000+4000+1000=8000 (surge 1000); 2026-12-31: 5000+6000=11000 (surge 4000): growth 3/8; ex-surge 7000->7000 growth 0. Excluded: 1 rate obs, 1 exit, 1 snapshot, 0 late accounts.","source":1,"place":"cases[reference-beta-km-balances].reference"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Supplied calendar information cutoff and earlier balance reference. Elapsed retention horizons from account opening range from 1 to 36,500 days.","source":0,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Balances are exact integer minor units. Beta, Kaplan–Meier survival and growth use exact rational arithmetic except the OLS standard error.","source":0,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Missing eligible balance snapshots contribute zero under this baseline. Growth is null at a zero reference balance. Thin or constant-policy samples cannot estimate OLS beta. Cumulative beta is null on zero net policy change. Retention beyond follow-up is flagged even when a last survival value exists.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {"state":"recorded","items":[{"text":"Public reference replay and research on appropriately authorized account panels.","source":0,"place":"permittedUse[0]"}]},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Internal migrations are censored in the primary retention curve and modeled as exits in the sensitivity. The balance view is point-in-time accounting over the supplied panel.","source":0,"place":"limitations[0]"},
+   {"text":"The registered study is a public synthetic numerical experiment. Its pass does not establish forward balance, pricing or retention accuracy.","source":0,"place":"limitations[1]"},
+   {"text":"Behavioral cash-flow schedules, transfer pricing and institutional applicability require separate validation. No production runtime activation or regulatory approval is declared.","source":0,"place":"limitations[2]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/deposit-behavior-1.0.0.json","sha256":"e9e5728c48da2dc8f45527802372236372b4f8f7614299090428d174cd72fcde"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/deposit-behavior-2026-12-04-observed.json","sha256":"26d3014a9df01d37b99241e9bb07dd2c7c00af95a80e343de1fe9b5736007775"},
+  {"path":"platform/services/quant-engine/gefi_quant/deposit_behavior.py","sha256":"420918ba557ae8975e4991c8756c6e1a416a1aeffc8cdb4f497cd15ff26cb51a"}
+ ]
+}

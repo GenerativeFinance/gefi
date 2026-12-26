@@ -1,0 +1,140 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M79",
+ "slug": "scenario-narrative-engine",
+ "name": "Scenario Narrative Engine",
+ "version": {
+  "state": "described",
+  "version": "scenario-comparison-1.0.0",
+  "file": "scenario-comparison-1.0.0.json",
+  "source": 1,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": ["scenario-comparison-1.1.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/scenario_comparison.py","entry":"gefi_quant.scenario_comparison.scenario_comparison"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"The Scenario Narrative Engine should be a source-grounded financial scenario explanation and reporting capability. It converts an authorized, immutable comparison of a baseline and a completed adverse or alternative scenario into audience-specific prose. It explains what was assumed, what the upstream model calculated, which limits or thresholds were crossed, what evidence is missing, and what remains uncertain.","source":0,"place":"1. Executive summary"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"deltas[].delta","label":"Change of each figure","kind":"number","unit":{"text":"Explicit per-metric currency_amount,percent,ratio,count.","place":"units"}},
+   {"path":"thresholds[].status","label":"Is a limit crossed?","kind":"status","unit":null},
+   {"path":"attribution.residual","label":"Part of the change that the named causes do not explain","kind":"number","unit":{"text":"Explicit per-metric currency_amount,percent,ratio,count.","place":"units"}}
+  ],
+  "all": {"comparisonId":"string","comparisonManifest":"object","comparisonManifestDigest":"string","baselineRunId":"string","scenarioRunId":"string","deltas":"array","thresholds":"array","attribution":"object","baselinePayload":"object","scenarioPayload":"object","incompleteRunIds":"array"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","projectionVersion","computationStatus","causalClaims","code"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"baseline.results","label":"Figures of the normal case","kind":"rows","unit":null},
+   {"path":"scenario.results","label":"Figures of the other case","kind":"rows","unit":null},
+   {"path":"scenario.contributors","label":"Causes with their parts of the change","kind":"rows","unit":null},
+   {"path":"scenario.thresholds[].limit","label":"Limit","kind":"number","unit":{"text":"Explicit per-metric currency_amount,percent,ratio,count.","place":"units"}},
+   {"path":"baseline.horizonMonths","label":"Months covered by both cases","kind":"duration","unit":{"text":"equal numericalSemanticsId,period,horizonMonths1–1200","place":"horizon"}},
+   {"path":"attributionMetric","label":"Figure that is explained by causes","kind":"status","unit":null}
+  ],
+  "all": {"comparisonId":"string","baseline":"object","scenario":"object","attributionMetric":"null|string","places":"integer"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Explicit per-metric currency_amount,percent,ratio,count. Decimal strings up to18 integer/12 fractional digits. Currency supplied when monetary. Percent-level differences use percentage_point; relative changes are percent. Count labels do not imply integer validation.","source":1,"place":"units"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the finished results of two runs, a normal case and another case, with the same figures, period and currency. You may add limits and the parts of the change that you assign to causes.",
+  "does": "The calculation subtracts one case from the other. It keeps percentage points and percent changes apart, checks each limit, and checks that the causes add up to the whole change.",
+  "get": "You get the change of each figure, its direction, the limits that are crossed, and the part that the causes do not explain. It does not say that a cause is true, and it writes no text.",
+  "rules": [
+   {"text":"Runs must share semantics, period, horizon and currency; incomplete runs are blocked.","source":3,"place":"GF-M77–M80 engine-side grounding producers (Session 03)"},
+   {"text":"Deltas: delta_absolute, delta_percentage_point for percent metrics (never both), and relative delta_percent, which is null with zero_baseline or sign_change_or_negative_baseline.","source":3,"place":"GF-M77–M80 engine-side grounding producers (Session 03)"},
+   {"text":"The engine reports threshold crossings and the contributor attribution_residual; a missing decomposition stays unavailable.","source":3,"place":"GF-M77–M80 engine-side grounding producers (Session 03)"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"baseline.results","rows":3},
+   {"field":1,"place":"scenario.results","rows":3},
+   {"field":2,"place":"scenario.contributors","rows":3},
+   {"field":3,"label":"Lowest capital ratio that is allowed","place":"scenario.thresholds[0].limit","value":"12"},
+   {"field":4,"place":"baseline.horizonMonths","value":"12"},
+   {"field":5,"place":"attributionMetric","value":"cet1_ratio"},
+   {"label":"Capital ratio in the normal case, in percent","kind":"number","unit":{"text":"Explicit per-metric currency_amount,percent,ratio,count.","place":"units"},"place":"baseline.results[0].value","value":"14.2"},
+   {"label":"Capital ratio in the other case, in percent","kind":"number","unit":{"text":"Explicit per-metric currency_amount,percent,ratio,count.","place":"units"},"place":"scenario.results[0].value","value":"11.7"},
+   {"label":"Net income in the normal case","kind":"number","unit":{"text":"Explicit per-metric currency_amount,percent,ratio,count.","place":"units"},"place":"baseline.results[1].value","value":"1200.50"},
+   {"label":"Net income in the other case","kind":"number","unit":{"text":"Explicit per-metric currency_amount,percent,ratio,count.","place":"units"},"place":"scenario.results[1].value","value":"-300.25"}
+  ],
+  "outputPlace": "expected",
+  "outputs": [
+   {"field":0,"label":"Change of the capital ratio, in percentage points","place":"deltas[0].delta","value":"-5/2"},
+   {"field":1,"place":"thresholds[0].status","value":"breached_in_scenario"},
+   {"field":2,"place":"attribution.residual","value":"0"},
+   {"label":"Change of the net income","kind":"number","unit":{"text":"Explicit per-metric currency_amount,percent,ratio,count.","place":"units"},"place":"deltas[1].delta","value":"-6003/4"},
+   {"label":"Does the comparison claim a cause?","kind":"status","place":"causalClaims","value":"unsupported"}
+  ],
+  "version": {"state":"recorded","text":"scenario-comparison-1.0.0","source":2,"place":"expected.modelVersion"},
+  "origin": {"state":"recorded","text":"Public synthetic completed-run records; stress engine was not executed here; not a new GF-M79 receipt or language/comprehension study.","source":2,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Distinct identified baseline/scenario with equal numericalSemanticsId,period,horizonMonths1–1200,currency and metric/unit sets. Run completed status/identity remains caller-declared until authorized source admission.","source":1,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Exact Fraction deltas/threshold comparisons/attribution residuals. Displayed levels,deltas,contributors and relative percent use half-even at places0–12. Threshold text remains supplied.1.0 level facts do not carry an explicit rounded qualifier; declared display precision applies.","source":1,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Valid incomplete/failed run records return blocked INCOMPLETE_RUN without completed payload. Zero/negative baseline or sign reversal leaves relative change null with reason; absolute delta remains available. Missing decomposition is unavailable, not inferred; inconsistent attribution is critical contradictory_totals.","source":1,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Generate quantitative comparison facts for a separately authorized narrative/review workflow from supplied identified result records.","source":1,"place":"permittedUse[0]"},
+   {"text":"Compare conditional outcomes without claiming real-economy causation, predictive utility or authenticated upstream completion.","source":1,"place":"permittedUse[1]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"No narrative language/register/comprehension study or financial decision is produced. causalClaims remains unsupported.","source":1,"place":"limitations[0]"},
+   {"text":"Comparison manifest digest binds listed run IDs/scenario IDs/results,semantics,period,horizon,attributionMetric and algorithm version. It does not include contributor or threshold lists; full configuration/result artifact identities must bind those.","source":1,"place":"limitations[1]"},
+   {"text":"A comparison digest or caller completed flag is not source authorization, native proof or application-round acceptance.","source":1,"place":"limitations[2]"},
+   {"text":"Display rounding applies to level facts even when1.0 lacks a rounded qualifier. Consumers must retain declared precision and source result identity.","source":1,"place":"limitations[3]"},
+   {"text":"Existing shared source/result/canonical validators remain authoritative; no competing schema, ledger, activation, provider or stress-engine execution is supplied.","source":1,"place":"limitations[4]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Scenario changes are conditional engine outputs under supplied assumptions; no real-economy causal claim is made.","source":2,"place":"expected.baselinePayload.limitations[0]"},
+  {"text":"Percentage-point changes apply to percent-valued metrics; relative percent changes are reported separately.","source":2,"place":"expected.baselinePayload.limitations[1]"},
+  {"text":"Relative change is unavailable at a zero baseline or when the value changes sign.","source":2,"place":"expected.baselinePayload.limitations[2]"},
+  {"text":"A missing contributor decomposition is unavailable, never inferred.","source":2,"place":"expected.baselinePayload.limitations[3]"}
+ ],
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/docs/generative/scenario-narrative-engine-research.md","sha256":"576cf3585fdfd278800c2ec125d7a6fa8eacbad1620e0bb1b4c7f36056350f34"},
+  {"path":"platform/services/quant-engine/declarations/scenario-comparison-1.0.0.json","sha256":"efd57db281c20d640a71fa02dc99399a5707bec5715d0ce8a21e588107bfce9b"},
+  {"path":"platform/docs/financial/examples/scenario-identified-comparison.json","sha256":"1a4b2c82c67732c5a4f50a48a5629b02056dc9d4e2a4ece3a129c3f244978d66"},
+  {"path":"platform/services/quant-engine/GROUNDING-PRODUCERS-HANDOFF.md","sha256":"cbb17b1da04b706472b995e78744bc8f3c2e1d8494933e7877a3af28f7bab30e"}
+ ]
+}

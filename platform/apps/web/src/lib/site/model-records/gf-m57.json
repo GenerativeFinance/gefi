@@ -1,0 +1,156 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M57",
+ "slug": "statistical-arbitrage-engine",
+ "name": "Statistical Arbitrage Engine",
+ "version": {
+  "state": "described",
+  "version": "stat-arb-causal-1.0.0",
+  "file": "stat-arb-causal-1.0.0.json",
+  "source": 1,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/stat_arb_causal.py","entry":"gefi_quant.stat_arb_causal.stat_arb_causal"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"The central hypothesis is that a cross-sectionally hedged component of an asset's return or price temporarily departs from a stable relationship and subsequently mean-reverts.","source":0,"place":"Executive summary"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"summary.netPnlFractionOfInitialCapital","label":"Result after costs","kind":"ratio","unit":{"text":"Additive fraction of fixed initial gross capital","place":"units.pnl"}},
+   {"path":"summary.maxDrawdownFractionOfInitialCapital","label":"Largest fall from a high point","kind":"ratio","unit":{"text":"Additive fraction of fixed initial gross capital","place":"units.pnl"}},
+   {"path":"folds","label":"Test periods with their fits and scores","kind":"rows","unit":null}
+  ],
+  "all": {"crowding":"object","currency":"string","folds":"array","separation":"object","summary":"object"},
+  "housekeeping": ["assurance","computationStatus","configurationSha256","executionStatus","experimentStatus","limitations","method","model","modelVersion","permittedUse","sourceIdentityStatus","units","code"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"assets","label":"Assets with their prices","kind":"rows","unit":null},
+   {"path":"market","label":"Prices of the market","kind":"rows","unit":null},
+   {"path":"folds","label":"Training and test periods","kind":"rows","unit":null},
+   {"path":"costPerTurnover","label":"Cost of trading","kind":"number","unit":{"text":"proportional turnover fee includes price-drifted rebalance and terminal unwind.","place":"units.costs"}},
+   {"path":"borrowPerBar","label":"Cost of borrowing assets sold short","kind":"rate","unit":{"text":"Per-bar long funding and short borrow rates","place":"units.costs"}},
+   {"path":"thresholdCandidates","label":"Thresholds to choose from","kind":"rows","unit":null}
+  ],
+  "all": {"annualizationPeriods":"integer","assets":"array","borrowPerBar":"string","costPerTurnover":"string","currency":"string","fillDelayBars":"integer","folds":"array","fundingPerBar":"string","innerValidationBars":"integer","market":"array","maxAbsBetaExposure":"string","maxAbsWeight":"string","multipleTesting":"object","signalBars":"integer","thresholdCandidates":"array"},
+  "housekeeping": ["priceConvention","requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-declared bar periods per year. Zero-benchmark IID diagnostics; serial correlation and irregular time gaps are not corrected.","source":1,"place":"units.annualization"},
+   {"text":"Per-bar long funding and short borrow rates; proportional turnover fee includes price-drifted rebalance and terminal unwind. Short proceeds earn zero rebate.","source":1,"place":"units.costs"},
+   {"text":"Additive fraction of fixed initial gross capital; target gross exposure1, net exposure0 or abstain. Not compounded equity performance.","source":1,"place":"units.pnl"},
+   {"text":"Caller-supplied adjusted prices in one common currency per asset unit; no FX or adjustment inference.","source":1,"place":"units.prices"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give prices of several assets and of the market, the training and test periods, the thresholds to choose from, and the costs.",
+  "does": "In the training period the calculation measures how each asset follows the market. The part that the market does not explain is expected to turn back. It buys and sells equal amounts, trades later than the signal, and pays the costs.",
+  "get": "You get the result after costs in the test periods, the largest fall, the costs one by one, and the fit of every asset.",
+  "rules": [
+   {"text":"Frozen OLS residual sums use the legacy residual-scale normalization. Mean-centered scores generate net-zero, gross-one targets.","source":3,"place":"Financial convention"},
+   {"text":"Inner validation selects the threshold; no outer test metric selects it.","source":3,"place":"Confirmed defect and version boundary"},
+   {"text":"Net PnL: gross minus transaction, borrow and funding costs.","source":3,"place":"Financial convention"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"assets","rows":4},
+   {"field":1,"place":"market","rows":80},
+   {"field":2,"place":"folds","rows":1},
+   {"field":3,"place":"costPerTurnover","value":"0.0005"},
+   {"field":4,"place":"borrowPerBar","value":"0.00002"},
+   {"field":5,"place":"thresholdCandidates","rows":1},
+   {"label":"Cost of money for bought assets","kind":"rate","place":"fundingPerBar","value":"0.0001"},
+   {"label":"Bars between signal and trade","kind":"duration","unit":{"text":"Bars","place":"inputSchema.required[8]"},"place":"fillDelayBars","value":"1"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"summary.netPnlFractionOfInitialCapital","value":"-0.03997624127769368"},
+   {"field":1,"place":"summary.maxDrawdownFractionOfInitialCapital","value":"0.03997624127769368"},
+   {"field":2,"place":"folds","rows":1},
+   {"label":"Result before costs","kind":"ratio","place":"summary.grossPnl","value":"-0.024148856225892253"},
+   {"label":"Cost of trading","kind":"ratio","place":"summary.transactionCost","value":"0.014747385051801436"},
+   {"label":"Bars tested","kind":"number","place":"summary.observations","value":"19"}
+  ],
+  "version": {"state":"recorded","text":"stat-arb-causal-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed synthetic interface example, seed7 public fixture. Not an independent oracle or final empirical attempt.","source":2,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"30..10000 input closes;1..20 nonoverlapping test folds; at most2,000,000 declared asset-bar-window work units.","source":1,"place":"horizon.bars"},
+   {"text":"Signal at decision close; fill at least one bar later; following close earns the return. Each fold ends flat.","source":1,"place":"horizon.fills"},
+   {"text":"Each inner/outer universe uses only its own half-open training prefix. Inner scores may use inner-validation outcomes, never outer test observations.","source":1,"place":"horizon.formation"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Exposure bounds allow1e-12 numerical tolerance; a violating basket abstains rather than receiving a balancing plug.","source":1,"place":"rounding.limits"},
+   {"text":"Binary64 OLS/scoring/ledger, no posted cash rounding. Reference monetary-fraction checks use absolute1e-14; conformance display uses declared numeric tolerances, not cross-libm byte equality.","source":1,"place":"rounding.numerics"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every per-bar availability is explicit boolean. A missing fill price or unavailable short borrow refuses the full proposed basket.","source":1,"place":"missingValues.borrow"},
+   {"text":"Undefined mean/std/Sharpe remain null. Zero volatility never becomes an infinite or zero Sharpe. Crowding is unavailable.","source":1,"place":"missingValues.diagnostics"},
+   {"text":"Only a terminal null suffix is supported. Its declared delisting return settles any held exposure. No relisting or missing-value interpolation.","source":1,"place":"missingValues.prices"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-authorized offline research simulation only. No data-rights verification, order routing, investment recommendation or live broker connection.","source":1,"place":"permittedUse[0]"},
+   {"text":"research_simulation_only","source":2,"place":"output.permittedUse"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Reuses frozen legacy OLS/residual scoring; not a cointegration, sector-neutrality, confidential crowding or calibrated execution model.","source":1,"place":"limitations[0]"},
+   {"text":"All-basket full fills, declared fixed delay/fees; no queue, partial fill, market impact, margin or funding availability.","source":1,"place":"limitations[1]"},
+   {"text":"Approximate residual p-values and BH sensitivity are not verified FDR control on dependent financial observations.","source":1,"place":"limitations[2]"},
+   {"text":"GF-M57 empirical study remains not_run; numerical passing checks do not establish financial utility or complete-workload proof.","source":1,"place":"limitations[3]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Caller-supplied price adjustments, bar ordering, borrow and fees; no rights or point-in-time source verification.","source":2,"place":"output.limitations[0]"},
+  {"text":"Residual reversal baseline, not cointegration or demonstrated arbitrage; estimated beta need not be zero.","source":2,"place":"output.limitations[1]"},
+  {"text":"Full basket fills at supplied closes after a fixed delay; no queue, partial-fill, impact or margin model.","source":2,"place":"output.limitations[2]"},
+  {"text":"Declared constant long funding and short borrow fees per bar; no short-proceeds rebate, dynamic rates or financing availability model.","source":2,"place":"output.limitations[3]"},
+  {"text":"Fixed-initial-capital additive PnL, not a compounded equity return; delisting settlement has no additional fee.","source":2,"place":"output.limitations[4]"},
+  {"text":"Normal-approximation residual p-values are diagnostics; BH assumptions and false-discovery calibration are unverified.","source":2,"place":"output.limitations[5]"},
+  {"text":"Annualized IID diagnostics assume zero serial correlation and zero reference return; no significance or profitability claim.","source":2,"place":"output.limitations[6]"},
+  {"text":"GF-M57 empirical experiment not_run; complete-workload proof unsupported.","source":2,"place":"output.limitations[7]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Schema validates closed shapes. Runtime checks same-length arrays, positive prices, terminal-null policy, numeric ranges/unique thresholds, fold chronology and aggregate compute bound.","source":1,"place":"runtimeValidation[0]"},
+   {"text":"No shared production contract, admission, runtime entitlement or UI capability is created by this declaration.","source":1,"place":"runtimeValidation[1]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/services/quant-engine/STATISTICAL-ARBITRAGE-ENGINE-RESEARCH.md","sha256":"c00b186ce520744bb8653e60efe0b831bbc68f0c468fc3b7e7bee64ce2fecf29"},
+  {"path":"platform/services/quant-engine/declarations/stat-arb-causal-1.0.0.json","sha256":"7050aa5e257e84073ade247f343ceef8cc80a4fed54006f586f7943f5aa2afbe"},
+  {"path":"platform/services/quant-engine/declarations/stat-arb-causal-1.0.0-example.json","sha256":"26837441ba66bf4d2df00089c61f25df18005a32fb194a6d92d0edd62920e71a"},
+  {"path":"platform/services/quant-engine/STAT-ARB-CAUSAL-HANDOFF.md","sha256":"fe4440ea63d5b62e109424a7a63da1f0412fbf6e42056093bbd37c036f841b1c"}
+ ]
+}

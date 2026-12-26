@@ -1,0 +1,127 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M30",
+ "slug": "ipo-model",
+ "name": "IPO Model",
+ "version": {
+  "state": "described",
+  "version": "ipo-1.0.0",
+  "file": "ipo-1.0.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": ["ipo-comparables-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/ipo.py","entry":"gefi_quant.ipo.ipo"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"postOfferingCommonShares","label":"Shares after the offering","kind":"shares","unit":{"text":"Whole common shares as canonical integer strings after the supplied conversion ratio and split.","place":"units.shares"}},
+   {"path":"publicOwnership","label":"Share owned by the public","kind":"ratio","unit":{"text":"Public ownership and primary dilution are exact rationals of post-offering common shares.","place":"units.ratios"}},
+   {"path":"priceSensitivity","label":"Result at each price","kind":"rows","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","convertedSecurities":"array","preOfferingCommonShares":"string","postOfferingCommonShares":"string","publicOfferedShares":"string","retainedExistingShares":"string","publicOwnership":"object","primaryDilutionFraction":"object","lockup":"object","priceSensitivity":"array"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","shareResidual","pricingStatus"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"securities","label":"Securities before the offering","kind":"rows","unit":null},
+   {"path":"primaryShares","label":"New shares","kind":"shares","unit":{"text":"Whole common shares as canonical integer strings after the supplied conversion ratio and split.","place":"units.shares"}},
+   {"path":"secondaryShares","label":"Old shares that are sold","kind":"shares","unit":{"text":"Whole common shares as canonical integer strings after the supplied conversion ratio and split.","place":"units.shares"}},
+   {"path":"pricePointsMinor","label":"Prices to compare","kind":"minor_units","unit":{"text":"Price points are positive integer minor units per post-split common share.","place":"units.money"}},
+   {"path":"underwritingFeePpm","label":"Fee of the banks","kind":"parts_per_million","unit":{"text":"Underwriting fee in ppm of gross proceeds (1000000 = 100%); fixed fees in minor units.","place":"units.fees"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","offeringDate":"string","securities":"array","splitNumerator":"integer","splitDenominator":"integer","primaryShares":"string","secondaryShares":"string","extraPrimaryShares":"string","extraSecondaryShares":"string","pricePointsMinor":"array","underwritingFeePpm":"integer","issuerFixedFeesMinor":"string","sellerFixedFeesMinor":"string","issuerOpeningCashMinor":"string","lockupExpiryDate":"string"},
+  "housekeeping": ["overAllotmentPolicy"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"One caller-supplied currency with 0-6 minor digits; money as canonical signed 64-bit integer minor-unit strings. Price points are positive integer minor units per post-split common share. No FX conversion.","source":0,"place":"units.money"},
+   {"text":"Whole common shares as canonical integer strings after the supplied conversion ratio and split.","source":0,"place":"units.shares"},
+   {"text":"Underwriting fee in ppm of gross proceeds (1000000 = 100%); fixed fees in minor units.","source":0,"place":"units.fees"},
+   {"text":"Public ownership and primary dilution are exact rationals of post-offering common shares.","source":0,"place":"units.ratios"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the securities with their approved conversion into common shares, the split, the new shares and the old shares that are sold, the prices to compare, and the fees.",
+  "does": "The calculation converts and splits every security into whole shares. At each price it works out the money for new shares and for old shares apart, and takes off the fees.",
+  "get": "You get the shares and ownership after the offering, and the money for the company and for the sellers at each price. The prices are assumptions.",
+  "rules": [
+   {"text":"Primary and extra-primary shares are newly issued. Secondary and extra-secondary shares transfer existing shares and cannot exceed converted existing shares.","source":3,"place":"GF-M30 offering arithmetic"},
+   {"text":"Conversion and split must produce whole shares or the call is refused; no share is rounded. Underwriting fees are rounded half-even to minor units separately on primary and secondary gross proceeds at each price point.","source":0,"place":"rounding"},
+   {"text":"Primary issuance alone changes total shares; seller proceeds never enter issuer cash.","source":3,"place":"GF-M30 offering arithmetic"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"securities","rows":2},
+   {"field":1,"place":"primaryShares","value":"50"},
+   {"field":2,"place":"secondaryShares","value":"20"},
+   {"field":3,"place":"pricePointsMinor","values":["10","14"]},
+   {"field":4,"place":"underwritingFeePpm","value":"50000"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"postOfferingCommonShares","value":"345"},
+   {"field":1,"place":"publicOwnership","value":"26/115"},
+   {"field":2,"place":"priceSensitivity","rows":2},
+   {"label":"Money for the company at the second price","kind":"minor_units","place":"priceSensitivity[1].issuerNetProceedsMinor","value":"712"},
+   {"label":"Money for the sellers at the second price","kind":"minor_units","place":"priceSensitivity[1].sellerNetProceedsMinor","value":"6"},
+   {"label":"Result at the first price","kind":"status","place":"priceSensitivity[0].computationStatus","value":"blocked_fee_funding"}
+  ],
+  "version": {"state":"recorded","text":"ipo-1.0.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Arithmetic on public synthetic fixtures only","source":2,"place":"description of the file","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"One offering date and one lock-up expiry date, on or after the offering and at most 3660 days later. 1-100 securities and 1-20 strictly increasing price points.","source":0,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Conversion and split must produce whole shares or the call is refused; no share is rounded. Underwriting fees are rounded half-even to minor units separately on primary and secondary gross proceeds at each price point. All other amounts are exact integer sums; proceedsResidualMinor and shareResidual are exactly 0.","source":0,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every input key is required and none defaults. Each security needs a supplied approved conversion; an unresolved or fractional conversion is refused, never estimated. Extra (over-allotment) shares are supplied as exercised; zero means not exercised. A negative issuer closing cash or seller net proceeds is kept at that price point with its gap and computationStatus blocked_fee_funding; other price points are still reported.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Compute share counts, ownership, dilution, gross and net proceeds and fee gaps for supplied conversion terms, offering sizes and indicative price points on synthetic or permitted research data; no pricing, legal, securities or investment approval.","source":0,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Price points are indicative assumptions, not actual or recommended pricing (pricingStatus). Demand, allocation, aftermarket trading and valuation are not modelled.","source":0,"place":"limitations[0]"},
+   {"text":"Over-allotment is limited to explicitly exercised new primary and existing secondary shares; borrowed shares, stabilisation and greenshoe settlement are excluded by the declared policy.","source":0,"place":"limitations[1]"},
+   {"text":"Lock-up expiry is a permission date, not a predicted sale. Multi-holder lock-up schedules and holder-level rights are outside this version.","source":0,"place":"limitations[2]"},
+   {"text":"JSON Schema validates structure; the producer additionally requires whole converted shares, unique security ids, a positive pre-offering total, secondary shares not above it, at least one offered share, strictly increasing prices and signed 64-bit sums.","source":0,"place":"limitations[3]"},
+   {"text":"No authorised project execution, dataset permission, catalogue activation, API allowlist entry or complete-workload proof is provided by this declaration.","source":0,"place":"limitations[4]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/ipo-1.0.0.json","sha256":"d86c45eabb42654a8dd199fd7b989330953086450796a2e3b4a792bae06e825b"},
+  {"path":"platform/services/quant-engine/declarations/ipo-1.0.0-example.json","sha256":"e326923fa8c14f052bc46270a710088b7e77a8aa1f778b3eeb4c9b3318f722d5"},
+  {"path":"platform/evaluation/tests/test_ipo_declaration.py","sha256":"ebb827876316b20ae3d28d711f89b08372c9c620e53cb2bfa91279f55a75188a"},
+  {"path":"platform/services/quant-engine/IPO-HANDOFF.md","sha256":"393e58eab702f108087582380eb65fb3b6b8ed166a8d3aee9a76ca8f8c458ae2"}
+ ]
+}

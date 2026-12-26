@@ -3,7 +3,7 @@
 import { ScreenLogic, SCREEN_TABS } from "./screen-logic.mjs";
 
 /* Board 1555: obligations, controls, cases. Fictional data. Synchronous, no outside code.
- * controlState, matrix, openCase and advance follow control-register.ts at 81f0d7739 (open pull request #1892), checked by check.mjs.
+ * controlState, matrix, openCase and advance follow control-register.ts at 81f0d7739 (#1892, merged as an offline reference), checked by check.mjs.
  * Everything marked PROPOSED goes further than that reference. */
 const G1555 = (() => {
   const PPL = {
@@ -995,8 +995,7 @@ const SUG = {
 };
 const sugD = (k, day) => (k.id !== "CASE-031" ? day : mx(day, (SUG[k.st] || ["", ""])[rnd(k).rev && rnd(k).rev.rev === "r4" ? 1 : 0]));
 const TN = { "CTL-012": "model challenge", "CTL-019": "recovery test", "CTL-021": "access review", "CTL-024": "change approval test" };
-const REVN =
-  "It covers the board cash section only. Whether that is enough for the committee memo RPT-0042 or a funding submission is an owner decision.";
+const REVN = "It covers the board cash section only. The committee memo RPT-0042 and a funding submission each need their own review.";
 const cnt = (t) => t.n + " checked, " + t.bad + " failed",
   tst = (t) => fd(t.on) + " by " + PP[t.by] + ", " + t.res + ", " + cnt(t),
   eff_ = (o) => fd(o.vf || o.eff);

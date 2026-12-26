@@ -1,15 +1,22 @@
 import { RUNWAY_METHOD_HREF } from "@/lib/m8/learning-context";
+import { PERSONAL_SIGN_IN_HREF } from "@/lib/site/public-entry";
 import { publicPageMetadata } from "@/lib/site/public-metadata";
+import { monthlyRows, plain, RUNS } from "@/lib/site/runway-example";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteIcon } from "@/components/site/icon";
 import { ExampleChecks, ExampleChecksBadge } from "@/components/site/example-checks";
+import { SampleCashChart } from "@/components/site/sample-cash-chart";
 import { RunwayTry } from "@/components/site/runway-try";
+import { ModelEvidencePairs } from "@/components/site/model-evidence";
+import { ModelParts } from "@/components/site/model-page/model-parts";
+import { loadModelPage } from "@/lib/site/model-page-view";
 
-export const metadata: Metadata = publicPageMetadata("/explore/models/cash-flow-runway", { title: "Cash-flow & runway model", description: "How many months will our cash last, and which assumption moves that most? Try it with your own numbers in your browser." });
+export const metadata: Metadata = publicPageMetadata("/explore/models/cash-flow-runway", { title: "Cash-flow & runway model", description: "How many months will our cash last, and which assumption moves that most? Change the sample figures and calculate in your browser." });
 
 // Design source: canvas "GeFi public website — results & privacy" · Model-Runway
-export default function CashFlowRunwayPage() {
+export default async function CashFlowRunwayPage() {
+  const page = await loadModelPage("startup-runway-tracker", "public");
   return (
     <>
 <section className="sec" style={{paddingTop: "40px", paddingBottom: "40px"}}>
@@ -21,7 +28,7 @@ export default function CashFlowRunwayPage() {
 <p className="lead" style={{marginTop: "12px", maxWidth: "640px"}}>How many months will our cash last, and which assumption moves that most?</p>
 <div className="row" style={{gap: "8px", marginTop: "18px"}}><span className="st run"><SiteIcon name="check" size={14} />Available to run</span><span className="st out">Runs in your browser</span><ExampleChecksBadge /><span className="st out">Open to anyone</span></div>
 </div>
-<div className="b row" style={{alignSelf: "flex-end"}}><a className="btn p" href="#try">Try your own numbers</a><a className="btn" href="#method">Method</a></div>
+<div className="b row" style={{alignSelf: "flex-end"}}><a className="btn p" href="#try">Change the sample figures</a><a className="btn" href="#method">Method</a></div>
 </div>
 </div>
 </section>
@@ -33,12 +40,12 @@ export default function CashFlowRunwayPage() {
 <div className="card kpi"><p className="l">Runway · baseline (6%/mo)</p><p className="v">24+ mo</p><p className="s">positive through Dec 2028</p></div>
 <div className="card kpi" style={{borderColor: "#B45309"}}><p className="l">Runway · downside (2%/mo)</p><p className="v" style={{color: "#B45309"}}>19 mo</p><p className="s">first month below zero: Aug 2028</p></div>
 <div className="card kpi"><p className="l">Cash, Dec 2028 · baseline</p><p className="v">$1,196,313</p><p className="s">downside −$1,446,713</p></div>
-<div className="card kpi"><p className="l">Difference, Dec 2028</p><p className="v">−$2,643,026</p><p className="s">downside minus baseline</p></div>
+<div className="card kpi"><p className="l">Difference, Dec 2028</p><p className="v">−$2,643,026</p><p className="s">downside minus baseline, from the two rounded amounts</p></div>
 </div>
 <div className="split" style={{marginTop: "24px"}}>
 <figure className="a card" style={{padding: "20px"}} aria-labelledby="fc">
 <p id="fc" className="b sm">Cash balance by month, three scenarios</p>
-<div style={{marginTop: "10px"}}><svg viewBox="0 0 640 260" width="100%" role="img" aria-label="Cash balance by month, Jan 2027 to Dec 2028, three demo scenarios." style={{display: "block"}}><line x1="56" x2="624" y1="230.0" y2="230.0" stroke="#E2E5F0"/><text x="48" y="234.0" textAnchor="end" fontSize="11" fill="#5B6382" fontFamily="JetBrains Mono, ui-monospace, monospace">−$2M</text><line x1="56" x2="624" y1="176.0" y2="176.0" stroke="#7180AC"/><text x="48" y="180.0" textAnchor="end" fontSize="11" fill="#5B6382" fontFamily="JetBrains Mono, ui-monospace, monospace">$0M</text><line x1="56" x2="624" y1="122.0" y2="122.0" stroke="#E2E5F0"/><text x="48" y="126.0" textAnchor="end" fontSize="11" fill="#5B6382" fontFamily="JetBrains Mono, ui-monospace, monospace">$2M</text><line x1="56" x2="624" y1="68.0" y2="68.0" stroke="#E2E5F0"/><text x="48" y="72.0" textAnchor="end" fontSize="11" fill="#5B6382" fontFamily="JetBrains Mono, ui-monospace, monospace">$4M</text><line x1="56" x2="624" y1="14.0" y2="14.0" stroke="#E2E5F0"/><text x="48" y="18.0" textAnchor="end" fontSize="11" fill="#5B6382" fontFamily="JetBrains Mono, ui-monospace, monospace">$6M</text><text x="56.0" y="252" textAnchor="start" fontSize="11" fill="#5B6382" fontFamily="JetBrains Mono, ui-monospace, monospace">Jan 2027</text><text x="327.7" y="252" textAnchor="middle" fontSize="11" fill="#5B6382" fontFamily="JetBrains Mono, ui-monospace, monospace">Dec 2027</text><text x="624.0" y="252" textAnchor="end" fontSize="11" fill="#5B6382" fontFamily="JetBrains Mono, ui-monospace, monospace">Dec 2028</text><path d="M56.0,37.5 L80.7,44.7 L105.4,51.8 L130.1,58.7 L154.8,65.6 L179.5,72.2 L204.2,78.7 L228.9,85.1 L253.6,91.2 L278.3,97.1 L303.0,102.7 L327.7,108.1 L352.3,113.3 L377.0,118.1 L401.7,122.6 L426.4,126.8 L451.1,130.5 L475.8,133.9 L500.5,136.8 L525.2,139.3 L549.9,141.2 L574.6,142.7 L599.3,143.5 L624.0,143.7" fill="none" stroke="#4F3FE0" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="none"/><path d="M56.0,37.5 L80.7,44.8 L105.4,52.2 L130.1,59.6 L154.8,67.1 L179.5,74.6 L204.2,82.1 L228.9,89.7 L253.6,97.2 L278.3,104.9 L303.0,112.5 L327.7,120.2 L352.3,128.0 L377.0,135.7 L401.7,143.5 L426.4,151.4 L451.1,159.2 L475.8,167.1 L500.5,175.0 L525.2,183.0 L549.9,191.0 L574.6,199.0 L599.3,207.0 L624.0,215.1" fill="none" stroke="#B45309" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="6 4"/><path d="M56.0,37.5 L80.7,44.6 L105.4,51.6 L130.1,58.3 L154.8,64.8 L179.5,71.0 L204.2,76.9 L228.9,82.5 L253.6,87.7 L278.3,92.5 L303.0,96.9 L327.7,100.8 L352.3,104.1 L377.0,106.9 L401.7,109.0 L426.4,110.5 L451.1,111.1 L475.8,111.0 L500.5,109.9 L525.2,107.9 L549.9,104.7 L574.6,100.4 L599.3,94.9 L624.0,87.9" fill="none" stroke="#1D4ED8" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="2 4"/><circle cx="525.2" cy="183.0" r="4.5" fill="#B45309"/><text x="517.2" y="203.0" textAnchor="end" fontSize="12" fontWeight="600" fill="#0B0E1A" fontFamily="Inter, system-ui, sans-serif">Downside: cash below zero, Aug 2028</text></svg></div>
+<SampleCashChart theme="light" label="Cash balance by month, Jan 2027 to Dec 2028, three demo scenarios." />
 <div className="row xs" style={{gap: "16px"}}><span className="row" style={{gap: "6px"}}><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="#4F3FE0" strokeWidth="3" /></svg>Baseline 6%</span><span className="row" style={{gap: "6px"}}><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="#B45309" strokeWidth="3" strokeDasharray="5 3" /></svg>Downside 2%</span><span className="row" style={{gap: "6px"}}><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="#1D4ED8" strokeWidth="3" strokeDasharray="2 3" /></svg>Upside 8%</span></div>
 <figcaption className="sm" style={{marginTop: "12px"}}><b>In words:</b> all three start at $5.4M. At 2% monthly growth, cash falls steadily and drops below zero in Aug 2028. At 6% it bottoms out near $1.2M. At 8% it turns up after May 2028. These are calculated results, not forecasts, so there is no uncertainty band.</figcaption>
 </figure>
@@ -49,16 +56,12 @@ export default function CashFlowRunwayPage() {
 <div className="arow"><div><p className="sm">Revenue, Jan 2027</p></div><p className="num sm mu">$180,000 =</p></div>
 <div className="arow"><div><p className="sm">Gross margin</p></div><p className="num sm mu">72.0% =</p></div>
 <div className="arow"><div><p className="sm">Opex, Jan 2027 · growth</p></div><p className="num sm mu">$400,000 · 1.0% =</p></div>
-<div className="prov" style={{marginTop: "12px"}}><SiteIcon name="doc" size={16} /><span><b>Explanation, from the selected run:</b> With revenue growth at 2.0% instead of 6.0%, cash falls below zero in Aug 2028 (−$258,662). Runway is 19 months. The baseline ends Dec 2028 at $1,196,313.</span></div>
+<div className="prov" style={{marginTop: "12px"}}><SiteIcon name="doc" size={16} /><span><b>Explanation, from the selected run:</b> With revenue growth at 2.0% instead of 6.0%, cash falls below zero in Aug 2028 <span style={{whiteSpace: "nowrap"}}>(−$258,662)</span>. Runway is 19 months. The baseline ends Dec 2028 at $1,196,313.</span></div>
 </div>
 </div>
 <details className="dis card" id="table" style={{marginTop: "20px", padding: "6px 20px"}}><summary><SiteIcon name="table" size={16} /> Show the 24 months as a table</summary>
-<div className="tw" tabIndex={0} role="region" aria-label="Monthly cash table, scrolls sideways" style={{margin: "4px 0 16px"}}><table className="tbl"><caption>Cash at month end, USD (selected months; full table has 24 rows)</caption><thead><tr><th scope="col">Month</th><th scope="col" className="r">Baseline 6%</th><th scope="col" className="r">Downside 2%</th><th scope="col" className="r">Upside 8%</th></tr></thead><tbody>
-<tr><th scope="row" style={{fontWeight: "500"}}>Jan 2027</th><td className="r num">5,129,600</td><td className="r num">5,129,600</td><td className="r num">5,129,600</td></tr>
-<tr><th scope="row" style={{fontWeight: "500"}}>Dec 2027</th><td className="r num">2,513,343</td><td className="r num">2,065,206</td><td className="r num">2,786,434</td></tr>
-<tr><th scope="row" style={{fontWeight: "500"}}>Jul 2028</th><td className="r num">1,450,937</td><td className="r num">35,778</td><td className="r num">2,447,078</td></tr>
-<tr><th scope="row" style={{fontWeight: "500"}}>Aug 2028</th><td className="r num">1,359,811</td><td className="r num">−258,662</td><td className="r num">2,523,149</td></tr>
-<tr><th scope="row" style={{fontWeight: "500"}}>Dec 2028</th><td className="r num">1,196,313</td><td className="r num">−1,446,713</td><td className="r num">3,263,327</td></tr>
+<div className="tw" tabIndex={0} role="region" aria-label="Monthly cash table, scrolls sideways" style={{margin: "4px 0 16px"}}><table className="tbl rc-t"><caption>Cash at month end, USD</caption><thead><tr><th scope="col">Month</th><th scope="col" className="r">Baseline 6%</th><th scope="col" className="r">Downside 2%</th><th scope="col" className="r">Upside 8%</th></tr></thead><tbody>
+{monthlyRows().map((row) => <tr key={row.label}><th scope="row" style={{fontWeight: "500"}}>{row.label}</th>{RUNS.map((r) => <td key={r.key} className="r num">{plain(row.cash[r.key])}</td>)}</tr>)}
 </tbody></table></div></details>
 </div>
 </section>
@@ -94,8 +97,20 @@ export default function CashFlowRunwayPage() {
 
 <section className="sec" aria-labelledby="next">
 <div className="wrap card" style={{padding: "32px", display: "flex", flexWrap: "wrap", gap: "20px", justifyContent: "space-between", alignItems: "center"}}>
-<div><h2 id="next" className="h3">Want to keep your work or use your own data?</h2><p className="mu sm" style={{marginTop: "4px"}}>Saving and connected data need an account. Access is by request while sign-in is being built.</p></div>
-<div className="row"><Link className="btn p" href="/contact?topic=access">Request access</Link><Link className="btn" href="/use-cases/forecast-cash-runway">See the use case</Link></div>
+<div><h2 id="next" className="h3">Want to keep your work?</h2><p className="mu sm" style={{marginTop: "4px"}}>Where this site offers My workspace, sign in to save your runs and build reports from them. Only you can open them. Where it does not yet, access is by request. My workspace takes synthetic data only for now. Using your own company data is a separate, later step.</p></div>
+<div className="row"><Link className="btn p" href={PERSONAL_SIGN_IN_HREF}>Sign in</Link><Link className="btn" href="/contact?topic=access">Request access</Link><Link className="btn" href="/use-cases/forecast-cash-runway">See the use case</Link></div>
+</div>
+</section>
+
+<section className="sec alt" aria-labelledby="catalogue-record">
+<div className="wrap stack" style={{gap: "20px"}}>
+<div>
+<h2 id="catalogue-record" className="h2">What is on record for GF-M38</h2>
+<p style={{marginTop: "8px", maxWidth: "80ch"}}>The calculator above is MDL-0007 v1.3, a separate build from the catalogue model GF-M38 (Startup Runway Tracker), and the recorded tests of GF-M38 did not measure it.</p>
+<p style={{marginTop: "8px", maxWidth: "80ch"}}><b>{page.answer.label}.</b> {page.answer.sentence} {page.answer.tests} <Link href={page.other.href}>{page.other.label}</Link></p>
+{page.answer.passed && <p className="sm mu" style={{marginTop: "8px", maxWidth: "80ch"}}>{page.answer.passed}</p>}
+</div>
+<ModelParts page={page} charts={<ModelEvidencePairs evidence={page.evidence} />} />
 </div>
 </section>
 

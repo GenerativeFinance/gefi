@@ -1,0 +1,155 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M55",
+ "slug": "global-macro-signal-engine",
+ "name": "Global Macro Signal Engine",
+ "version": {
+  "state": "described",
+  "version": "macro-signal-1.0.0",
+  "file": "macro-signal-1.0.0.json",
+  "source": 1,
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built. The recorded study of this model measured this one, and its first attempt failed because two equal positions did not share a rank. The newer version corrects this with exact arithmetic, as a recorded decision of 24 December 2026 asks. It was tested only after the failure was seen, so that test is not an independent result.",
+  "others": ["macro-signal-1.1.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/macro_signal.py","entry":"gefi_quant.macro_signal.macro_signal"}
+ },
+ "decision": {"text":"Exact arithmetic, so equal positions tie (option T1); refuse a release dated before its own period","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":"macro-signal-1.1.0"},
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"events[].positions{}","label":"Position in each asset","kind":"ratio","unit":{"text":"Positions are fractions of capital","place":"units.positions"}},
+   {"path":"events[].netReturn","label":"Result after costs","kind":"ratio","unit":{"text":"grossReturn, cost, netReturn, attribution and baselines are fractions of capital.","place":"units.returns"}},
+   {"path":"events[].themeAttribution{}","label":"Part of the result that comes from each theme","kind":"ratio","unit":{"text":"grossReturn, cost, netReturn, attribution and baselines are fractions of capital.","place":"units.returns"}}
+  ],
+  "all": {"events":"array","summary":"object","tradeLagDays":"integer"},
+  "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","limitations","missingValuePolicy","permittedUse","units","vintagePolicy"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"releases","label":"Published figures with their dates","kind":"rows","unit":null},
+   {"path":"consensus","label":"Forecasts recorded before the release","kind":"rows","unit":null},
+   {"path":"assets[].exposures{}","label":"How each asset reacts to a theme","kind":"number","unit":null},
+   {"path":"policy.positionScale","label":"Size of the positions","kind":"ratio","unit":{"text":"fractions of capital","place":"units.positions"}},
+   {"path":"policy.costPerUnitTurnover","label":"Cost of trading","kind":"number","unit":{"text":"cost = costPerUnitTurnover x turnover, where turnover is the sum of absolute position changes","place":"units.costs"}}
+  ],
+  "all": {"assets":"array","baselines":"object","consensus":"array","events":"array","policy":"object","releases":"array","series":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"cost = costPerUnitTurnover x turnover, where turnover is the sum of absolute position changes from the previous event (the first event trades from zero; no exit trade after the last event).","source":1,"place":"units.costs"},
+   {"text":"All dates are ISO calendar dates; tradeLagDays is in calendar days and must equal tradeOn - signalOn for every event.","source":1,"place":"units.dates"},
+   {"text":"Positions are fractions of capital (units.position = fraction_of_capital): positionScale x sum(exposure x theme score), scaled down pro rata when gross exceeds maxGrossPosition.","source":1,"place":"units.positions"},
+   {"text":"Release and consensus values are caller-declared decimals in each series' own unit; scale converts a consensus deviation into a standardised surprise (units.surprise = consensus_deviation_per_declared_scale).","source":1,"place":"units.releases"},
+   {"text":"forwardReturns are fractions over each event window; grossReturn, cost, netReturn, attribution and baselines are fractions of capital.","source":1,"place":"units.returns"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give published economic figures with their dates, the forecasts made before, how each asset reacts to each theme, and limits for size and cost.",
+  "does": "For each date the calculation uses only figures that were already published. The surprise is the first published figure minus the forecast. Surprises add up to a score for each theme, and the scores set the positions.",
+  "get": "You get the surprise of each figure, the position in each asset, the result after costs, and the part that comes from each theme.",
+  "rules": [
+   {"text":"The surprise is the first-release value minus a consensus snapshot taken strictly before the first release, divided by scale; later revisions never change the surprise","source":1,"place":"horizon.surprise"},
+   {"text":"Positions are fractions of capital (units.position = fraction_of_capital): positionScale x sum(exposure x theme score), scaled down pro rata when gross exceeds maxGrossPosition.","source":1,"place":"units.positions"},
+   {"text":"cost = costPerUnitTurnover x turnover, where turnover is the sum of absolute position changes from the previous event (the first event trades from zero; no exit trade after the last event).","source":1,"place":"units.costs"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"releases","rows":5},
+   {"field":1,"place":"consensus","rows":4},
+   {"field":2,"label":"How the dollar reacts to inflation","place":"assets[0].exposures{inflation}","value":"1"},
+   {"field":3,"place":"policy.positionScale","value":"0.1"},
+   {"field":4,"place":"policy.costPerUnitTurnover","value":"0.001"},
+   {"label":"Published inflation figure","kind":"number","unit":{"text":"Release and consensus values are caller-declared decimals in each series' own unit","place":"units.releases"},"place":"releases[0].value","value":"3.2"},
+   {"label":"Forecast of the inflation figure, made before","kind":"number","unit":{"text":"Release and consensus values are caller-declared decimals in each series' own unit","place":"units.releases"},"place":"consensus[0].value","value":"3.0"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"label":"Position in the dollar in January","place":"events[0].positions{usd}","value":"0.25000000000000017"},
+   {"field":1,"label":"Result in January after costs","place":"events[0].netReturn","value":"0.009900000000000006"},
+   {"field":2,"label":"Part of the result that comes from inflation","place":"events[0].themeAttribution{inflation}","value":"0.006000000000000005"},
+   {"label":"Surprise in the inflation figure","kind":"number","unit":{"text":"scale converts a consensus deviation into a standardised surprise","place":"units.releases"},"place":"events[0].inputsUsed[0].standardisedSurprise","value":"2.0000000000000018"}
+  ],
+  "version": {"state":"recorded","text":"macro-signal-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed public synthetic interface example from the frozen reference study, not an independent oracle, authorized run or trading signal.","source":2,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"1..50 series and assets, 1..5000 releases, 1..2000 events, tradeLagDays 0..90, maxStalenessDays 0..400. No network calls.","source":1,"place":"horizon.bounds"},
+   {"text":"Events are strictly chronological; each position is held over its own forward-return window. There is no rebalancing between events.","source":1,"place":"horizon.events"},
+   {"text":"The surprise is the first-release value minus a consensus snapshot taken strictly before the first release, divided by scale; later revisions never change the surprise and are reported only as latestVintageOn.","source":1,"place":"horizon.surprise"},
+   {"text":"At each signalOn only releases published on or before that date are visible. For each series the latest period whose first release is visible is used, if that first release is no older than maxStalenessDays.","source":1,"place":"horizon.vintages"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Decimal inputs are parsed exactly and evaluated in IEEE binary64; every reported number is an unrounded binary64 value.","source":1,"place":"rounding.binary64"},
+   {"text":"No decimal rounding is applied; consumers must not treat replay returns as posted money.","source":1,"place":"rounding.display"},
+   {"text":"informationCoefficient is a Spearman rank correlation on binary64 positions; near-equal positions can rank differently from exact arithmetic (the retained replay attempt failed one of 391 signal checks on such a tie).","source":1,"place":"rounding.ranks"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Missing or extra fields, unknown series, duplicate vintages or consensus, consensus on or after the first release, non-chronological events, lag mismatches and return-asset mismatches are errors (NumericalError), never filled.","source":1,"place":"missingValues.inputs"},
+   {"text":"A series with no visible release within maxStalenessDays, or without a consensus for that period, is excluded from the event; coverage reports the included fraction.","source":1,"place":"missingValues.series"},
+   {"text":"informationCoefficient is null with fewer than three assets or a constant ranking; meanInformationCoefficient and standard errors are null when undefined.","source":1,"place":"missingValues.statistics"},
+   {"text":"A theme with no included series scores 0.","source":1,"place":"missingValues.themes"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-authorized offline research replay of supplied releases, consensus and returns only (permittedUse research_replay_only_not_investment_advice). No data, order, alert or advice rights.","source":1,"place":"permittedUse[0]"},
+   {"text":"research_replay_only_not_investment_advice","source":2,"place":"output.permittedUse"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "version": "macro-signal-1.1.0",
+   "items": [{"text":"Investment advice, order placement, live trading or a claim of future returns.","source":3,"place":"prohibitedUses[0]"}]
+  }
+ ],
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Releases, consensus and returns are caller-supplied; no vendor, vintage or point-in-time provenance is verified.","source":1,"place":"limitations[0]"},
+   {"text":"Theme mapping is linear in declared signs and exposures; no narrative, positioning federation or forecast is produced.","source":1,"place":"limitations[1]"},
+   {"text":"Costs are a flat rate on turnover; no holiday calendar, latency, fills, borrow, funding or market impact.","source":1,"place":"limitations[2]"},
+   {"text":"The retained GF-M55 release-calendar replay attempt 1 is FAILED (signal-errors: a binary64 rank tie) and not admitted; it is kept as recorded, not rerun or retuned. The full GF-M55 experiment stays not_run. This declaration claims no performance.","source":1,"place":"limitations[3]"},
+   {"text":"No registry version, activation, API producer or UI availability is created.","source":1,"place":"limitations[4]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Caller-supplied releases, consensus and returns; no data vendor provenance is verified","source":2,"place":"output.limitations[0]"},
+  {"text":"Linear theme mapping; no generated narrative replaces the empirical link","source":2,"place":"output.limitations[1]"},
+  {"text":"Full GF-M55 experiment not_run; complete-workload proof unsupported","source":2,"place":"output.limitations[2]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Closed schemas define shapes. The unchanged producer enforces identifiers, value ranges (scale and positionScale > 0, maxGrossPosition in (0, 100], cost in [0, 0.1], exposures in [-100, 100], returns in [-1, 10]), sign in {1, -1}, known series, asset/theme consistency and consensus timing.","source":1,"place":"runtimeValidation[0]"},
+   {"text":"Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer.","source":1,"place":"runtimeValidation[1]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","sha256":"ef547288c4a4baea2754bdf451e460cff2adac754557e40eaaf890f0e5dc64f3"},
+  {"path":"platform/services/quant-engine/declarations/macro-signal-1.0.0.json","sha256":"2a186898b390afa9acc0ae2e19fabbd3e012b36b760f1bcf0fd1702b6cb197ec"},
+  {"path":"platform/services/quant-engine/declarations/macro-signal-1.0.0-example.json","sha256":"d8437dcc12895071686c2ec3402a6456ba6262d82ff062e1933242ab0cfd1c5f"},
+  {"path":"platform/services/quant-engine/declarations/macro-signal-1.1.0.json","sha256":"b05de98d6f81bb6cf1e2155a0e846a7da4843a917de6800406f000551e3cd17e"}
+ ]
+}

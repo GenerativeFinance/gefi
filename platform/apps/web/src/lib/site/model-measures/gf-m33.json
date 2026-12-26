@@ -1,0 +1,80 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M33",
+ "slug": "vc-portfolio-tracker",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/vc-portfolio-attribution-2026-12-04-observed.json","sha256":"2a6bff25fb9c0f34bc390d2dd623f84440e79c1599ef8ebd25471da0776e386a"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/vc-portfolio-net-2026-12-04-observed.json","sha256":"8e39c7385bd4d36da9d9c5c91811a26ab60e3a5357d2ed0204e2f36e4c6ed1fd"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/vc-portfolio-s04-2026-12-04-observed.json","sha256":"ee9330a5358c4fb8c2d11cd46f6e919d81765218a649822f9fe41a7dbd63b32e"},
+  {"path":"platform/services/quant-engine/tests/vc-portfolio-observed.json","sha256":"458d5abf55baf458c55b901fd20da11b380e34288b0c779199c94af19480c088"},
+  {"path":"platform/services/quant-engine/tests/record_model_evidence.py","sha256":"b808da9edbef14be66e9b6aac5fc0d81fb06b990c813a6344e44c38ea6d2d35d"}
+ ],
+ "measures": [
+  {
+   "kind": "speed",
+   "id": "examples-vc-portfolio",
+   "title": "Time of one calculation: cash and value of a venture portfolio",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"vc-portfolio","name":"Worked examples: cash and value of a venture portfolio","protocol":null,"outcome":{"text":"passed","source":3,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.007217750004201662","unit":"seconds","range":null,"source":3,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"follow-on-partial-exit-and-fund-cash","source":3,"place":"cases[0].id"},
+      {"label":"Version","text":"vc-portfolio-1.0.0","source":3,"place":"cases[0].observed.modelVersion"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"0.007088499995006714","unit":"seconds","range":null,"source":3,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"explicit-dated-fx","source":3,"place":"cases[1].id"},
+      {"label":"Version","text":"vc-portfolio-1.0.0","source":3,"place":"cases[1].observed.modelVersion"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 3",
+     "figures": [{"role":"model","label":"Time","value":"0.006000959001539741","unit":"seconds","range":null,"source":3,"place":"cases[2].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"writeoff-is-not-cash","source":3,"place":"cases[2].id"},
+      {"label":"Version","text":"vc-portfolio-1.0.0","source":3,"place":"cases[2].observed.modelVersion"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":3,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":4,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":4,"place":"line 42"}]}
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"vc-portfolio-attribution-2026-12-04","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"vc-portfolio-net-2026-12-04","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null},
+  {"id":"vc-portfolio-s04-2026-12-04","name":null,"text":"passed","source":2,"place":"status","note":null,"stated":null},
+  {"id":"vc-portfolio","name":null,"text":"passed","source":3,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

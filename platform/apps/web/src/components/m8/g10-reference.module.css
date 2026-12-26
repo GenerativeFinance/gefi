@@ -33,7 +33,6 @@
 .search { display: flex; flex-direction: column; gap: 4px; max-width: 520px; }
 .search input { width: 100%; }
 .target { min-height: 44px; }
-.copy { min-height: 36px; }
 .chart { width: 100%; max-width: 920px; height: auto; display: block; }
 .switch button[aria-pressed="true"] { background: var(--pris); border-color: var(--pri); font-weight: 600; }
 .cta { align-self: flex-start; }
@@ -59,7 +58,7 @@
   .switch > *, .actions > * { flex: 1 1 100%; }
   .cta { align-self: stretch; }
   /* m8.css sizes .btn.s at 32 px with a stronger selector; touch targets here are 44 px. */
-  .target, .copy, .switch button, .statePicker a { min-height: 44px !important; }
+  .target, .switch button, .statePicker a { min-height: 44px !important; }
   .held { grid-template-columns: 1fr; }
   .card dl { grid-template-columns: 1fr; }
   .card dd { margin-bottom: 4px; }

@@ -1,0 +1,242 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M65",
+  "slug": "market-making-engine",
+  "views": [
+    {
+      "id": "offers-by-time",
+      "title": "Prices at which the model offers to buy and to sell, by time, when the market price jumps",
+      "shows": "The price of each new offer to buy and to sell that the model makes, and the fair price it works with after counting what it already holds, if an offer counts as taken as soon as the market price reaches it.",
+      "doesNotShow": "It does not show how long an offer stands, so the straight line between two times is only a drawing aid.",
+      "form": "line",
+      "unit": "made-up currency units",
+      "units": [
+        {
+          "label": "made-up currency units",
+          "stated": [
+            {
+              "text": "Exact spread capture, inventory P&L, total mark-to-mid P&L, covered adverse-selection markout cost, unavailable markouts, cash and position conservation, fill rate and maximum absolute position. Cash/P&L in synthetic currency units; position in instrument units. Total equals spread plus inventory. Adverse selection is separately diagnostic.",
+              "source": "protocol",
+              "place": "metrics.financial"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Time after the start",
+        "kind": "size",
+        "unit": "seconds",
+        "from": "field",
+        "field": "postedAt.value",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm65-paper-quoting-v1.json",
+          "sha256": "e9d6294b720f39f2cca10f5d2c9b1c6be374608ce52ebe5440b18b6e3569534b"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm65-paper-quoting-v1.json",
+          "sha256": "e05b1e9ca45fb4400d783eb29e5b2352e15a2106de430942a486e4a7d7872362"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "runs[\"delayed-price-jump\"].touch.observed.quotes",
+          "recorded": 8,
+          "kept": 4,
+          "subset": "only the offers to buy."
+        },
+        {
+          "source": "result",
+          "place": "runs[\"delayed-price-jump\"].touch.observed.quotes",
+          "recorded": 8,
+          "kept": 4,
+          "subset": "only the offers to sell."
+        }
+      ],
+      "series": [
+        {
+          "id": "sell",
+          "label": "Offer to sell",
+          "role": "result",
+          "unit": "made-up currency units",
+          "list": 1,
+          "field": "price.value",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "fair",
+          "label": "Fair price of the model",
+          "role": "result",
+          "unit": "made-up currency units",
+          "list": 0,
+          "field": "reservationPrice",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "buy",
+          "label": "Offer to buy",
+          "role": "result",
+          "unit": "made-up currency units",
+          "list": 0,
+          "field": "price.value",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "buy-state",
+          "label": "What became of the offer to buy",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "state",
+          "value": "text"
+        },
+        {
+          "id": "sell-state",
+          "label": "What became of the offer to sell",
+          "role": "note",
+          "unit": null,
+          "list": 1,
+          "field": "state",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Paper trading test on made-up order flows",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_hand_constructed",
+          "source": "result",
+          "place": "dataClass"
+        }
+      },
+      "rows": [
+        {"order":"0.0","at":[0,1],"values":["101.15","100.0","98.85"],"cells":["cancelled","filled"]},
+        {"order":"1.0","at":[2,3],"values":["106.1","105.0","103.9"],"cells":["rejected_self_cross","cancelled"]},
+        {"order":"2.0","at":[4,5],"values":["106.85","105.8","104.75"],"cells":["unfilled_at_end","suppressed_inventory_limit"]},
+        {"order":"4.0","at":[6,7],"values":["108.55","107.6","106.65"],"cells":["unfilled_at_end","unfilled_at_end"]}
+      ]
+    },
+    {
+      "id": "result-by-case",
+      "title": "Profit or loss of the quoting rule, by made-up case",
+      "shows": "What the model gains or loses in each made-up case, under each assumption about when an offer is taken.",
+      "doesNotShow": "It does not show profit in a real market, because queues, market impact and real orders are not part of the test.",
+      "form": "bars",
+      "unit": "made-up currency units",
+      "units": [
+        {
+          "label": "made-up currency units",
+          "stated": [
+            {
+              "text": "Exact spread capture, inventory P&L, total mark-to-mid P&L, covered adverse-selection markout cost, unavailable markouts, cash and position conservation, fill rate and maximum absolute position. Cash/P&L in synthetic currency units; position in instrument units. Total equals spread plus inventory. Adverse selection is separately diagnostic.",
+              "source": "protocol",
+              "place": "metrics.financial"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Case",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm65-paper-quoting-v1.json",
+          "sha256": "e9d6294b720f39f2cca10f5d2c9b1c6be374608ce52ebe5440b18b6e3569534b"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm65-paper-quoting-v1.json",
+          "sha256": "e05b1e9ca45fb4400d783eb29e5b2352e15a2106de430942a486e4a7d7872362"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "runs",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "touch",
+          "label": "Taken when the price reaches the offer",
+          "role": "result",
+          "unit": "made-up currency units",
+          "list": 0,
+          "field": "touch.observed.pnl.total.value",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "through",
+          "label": "Taken only when the price goes past the offer",
+          "role": "result",
+          "unit": "made-up currency units",
+          "list": 0,
+          "field": "through.observed.pnl.total.value",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Paper trading test on made-up order flows",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_hand_constructed",
+          "source": "result",
+          "place": "dataClass"
+        }
+      },
+      "rows": [
+        {"order":"delayed-price-jump","name":"Price jumps, old offers stay for a while","at":["delayed-price-jump"],"values":["-5.85","0.0"],"cells":[]},
+        {"order":"instant-cancel-control","name":"Price jumps, old offers end at once","at":["instant-cancel-control"],"values":["0.0","0.0"],"cells":[]},
+        {"order":"one-sided-saturation","name":"Everyone wants to sell","at":["one-sided-saturation"],"values":["-6.85","-7.0"],"cells":[]},
+        {"order":"post-horizon-stale-fill","name":"Old offer is taken after the end","at":["post-horizon-stale-fill"],"values":["-2.25","-2.25"],"cells":[]},
+        {"order":"all-quotes-refused","name":"No offer is possible","at":["all-quotes-refused"],"values":["0.0","0.0"],"cells":[]}
+      ]
+    }
+  ]
+}

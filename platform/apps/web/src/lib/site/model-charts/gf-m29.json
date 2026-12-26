@@ -1,0 +1,371 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M29",
+  "slug": "growth-equity-model",
+  "views": [
+    {
+      "id": "money-back",
+      "title": "How many times an investor in a growing company gets the money back",
+      "shows": "For each made-up purchase of new and old shares, how many times the investor gets the money back when the company is sold, where one means just the same amount.",
+      "doesNotShow": "It does not show a forecast, because the sale price is an assumption.",
+      "form": "bars",
+      "unit": "times the money put in",
+      "units": [
+        {
+          "label": "times the money put in",
+          "stated": []
+        },
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        },
+        {
+          "label": "gain per year, where 1 is one hundred percent",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested purchase",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/growth-equity-2026-12-04-observed.json",
+          "sha256": "85db4a954cf37176978bd6c69c9d880c3d93cc3fe7071b2f1a97360f29ebf905"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "multiple",
+          "label": "Money back",
+          "role": "result",
+          "unit": "times the money put in",
+          "list": 0,
+          "field": "observed.investorMoic",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "proceeds",
+          "label": "Money the investor gets",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.investorExitProceedsMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "yearly",
+          "label": "Gain per year",
+          "role": "result",
+          "unit": "gain per year, where 1 is one hundred percent",
+          "list": 0,
+          "field": "observed.investorIrr.annualRate",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped purchase or a refused input has no result, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-primary-and-secondary","name":"Sale at the price of the purchase","at":[0],"values":["1/1"],"cells":["200","-9.094947017725146e-13"]},
+        {"order":"exit-above-conversion-point","name":"Sale at twice the price","at":[1],"values":["2/1"],"cells":["400","0.9999999999994353"]},
+        {"order":"preference-protects-low-exit","name":"Sale at half the price","at":[2],"values":["29/40"],"cells":["145","-0.27500000000033537"]},
+        {"order":"investor-fees-dilute-return","name":"Same sale, investor pays a fee","at":[3],"values":["4/5"],"cells":["200","-0.19999999999985146"]},
+        {"order":"issuer-fees-exceed-cash","name":"Stopped: fees larger than the cash of the company","at":[4],"values":[null],"cells":[null,null]},
+        {"order":"secondary-exceeds-common","name":"Input refused: more old shares sold than there are","at":[5],"values":[null],"cells":[null,null]},
+        {"order":"exit-not-after-entry","name":"Input refused: sale before the purchase","at":[6],"values":[null],"cells":[null,null]}
+      ]
+    },
+    {
+      "id": "who-gets-the-sale",
+      "title": "Who gets the money when the company is sold, by kind of share",
+      "shows": "For each made-up purchase, how much of the sale goes to the new shares of the investor, to the old shares it bought and to all other owners.",
+      "doesNotShow": "It does not show who sells or buys the company.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested purchase",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/growth-equity-2026-12-04-observed.json",
+          "sha256": "85db4a954cf37176978bd6c69c9d880c3d93cc3fe7071b2f1a97360f29ebf905"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "new",
+          "label": "New shares of the investor",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.exitWaterfall.classes[0].payoutMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "old",
+          "label": "Old shares of the investor",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.exitWaterfall.classes[1].payoutMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "others",
+          "label": "All other owners",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.exitWaterfall.classes[2].payoutMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped purchase or a refused input pays nobody, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-primary-and-secondary","name":"Sale at the price of the purchase","at":[0],"values":["100","100","900"],"cells":[]},
+        {"order":"exit-above-conversion-point","name":"Sale at twice the price","at":[1],"values":["200","200","1800"],"cells":[]},
+        {"order":"preference-protects-low-exit","name":"Sale at half the price","at":[2],"values":["100","45","405"],"cells":[]},
+        {"order":"investor-fees-dilute-return","name":"Same sale, investor pays a fee","at":[3],"values":["100","100","900"],"cells":[]},
+        {"order":"issuer-fees-exceed-cash","name":"Stopped: fees larger than the cash of the company","at":[4],"values":[null,null,null],"cells":[]},
+        {"order":"secondary-exceeds-common","name":"Input refused: more old shares sold than there are","at":[5],"values":[null,null,null],"cells":[]},
+        {"order":"exit-not-after-entry","name":"Input refused: sale before the purchase","at":[6],"values":[null,null,null],"cells":[]}
+      ]
+    },
+    {
+      "id": "three-sales",
+      "title": "Money for the investor in a bad, an expected and a good sale",
+      "shows": "For a second made-up purchase, the sale price and the money the investor gets when the sale goes badly, as expected or well.",
+      "doesNotShow": "It does not show how likely each sale is, or the other small cases that the same record checks.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        },
+        {
+          "label": "times the money put in",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Sale",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "case",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/growth-equity-2026-12-04-observed.json",
+          "sha256": "85db4a954cf37176978bd6c69c9d880c3d93cc3fe7071b2f1a97360f29ebf905"
+        },
+        {
+          "id": "replay",
+          "path": "platform/evaluation/results/growth-equity-result-validation/observed-7cb87dcf.json",
+          "sha256": "b8e4376b9b493ebf65e3ae6fdbe4a738d772df87b6b3be2c36d39816afa7e31c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "replay",
+          "place": "bridgeTransactions",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "price",
+          "label": "Input: sale price",
+          "role": "input",
+          "unit": "US cents",
+          "list": 0,
+          "field": "input.exitEquityProceedsMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "investor",
+          "label": "Money for the investor",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "validation.output.investorExitProceedsMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "multiple",
+          "label": "Money back",
+          "role": "result",
+          "unit": "times the money put in",
+          "list": 0,
+          "field": "validation.output.investorMoic",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Repeat calculation of stored results",
+        "recorded": null,
+        "outcome": null,
+        "source": null,
+        "place": null,
+        "note": "The record holds a check for every case and names no outcome for the whole test.",
+        "because": [
+          {
+            "text": "not_run",
+            "source": "replay",
+            "place": "experimentStatus"
+          },
+          {
+            "text": "passed",
+            "source": "replay",
+            "place": "bridgeTransactions[0].validation.acceptedProducerReplay"
+          },
+          {
+            "text": "passed",
+            "source": "replay",
+            "place": "bridgeTransactions[0].validation.accountingChecks"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_numerical_conformance",
+          "source": "replay",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"base","name":"Expected sale","at":[0],"values":["1100","200"],"cells":["1/1"]},
+        {"order":"upside","name":"Good sale","at":[1],"values":["2150","358"],"cells":["179/100"]},
+        {"order":"downside","name":"Bad sale","at":[2],"values":["0","0"],"cells":["0/1"]}
+      ]
+    }
+  ]
+}

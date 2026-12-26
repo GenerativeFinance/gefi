@@ -6,6 +6,7 @@ import {
   RESULT_KINDS,
   RESULT_KIND_ORDER,
   comparisonResultKind,
+  runAxes,
   runResultKind,
 } from "./result-kind.ts";
 
@@ -25,6 +26,18 @@ test("only the authorized run is not available today, and its copy says what is 
   assert.deepEqual(RESULT_KIND_ORDER.filter(kind => !RESULT_KINDS[kind].available), ["authorized_run"]);
   assert.match(RESULT_KINDS.authorized_run.reviewAllowed, /not connected/);
   assert.match(RESULT_KINDS.authorized_run.export, /not connected/);
+});
+
+test("the authorized run copy speaks for these pages only, because other pages read stored cash runs", () => {
+  const { tag, reviewAllowed, export: exported, rows } = RESULT_KINDS.authorized_run;
+  assert.equal(tag, "Not on these pages");
+  for (const text of [reviewAllowed, exported]) {
+    assert.match(text, /the demo pages are not connected/);
+    assert.doesNotMatch(text, /service is not connected/);
+  }
+  const today = new Map(rows).get("Today");
+  assert.doesNotMatch(today, /Saved runs are not connected/);
+  assert.match(today, /authorized cash page, for people with access to the project/);
 });
 
 test("explanatory copy carries no design commentary or issue numbers", () => {
@@ -52,3 +65,19 @@ test("a comparison takes the more private label, in either order", () => {
   }
 });
 
+test("the header labels of a runway page name the data of the runs it shows and never read as simulation or paper trading", () => {
+  const local = calculateSessionRun({ ...baselineDraft(), "A-03": "3" }, 1);
+  assert.ok(local.ok);
+  const [baseline, downside] = initialRuns();
+  const labels = (...runs) => runAxes(...runs).map(({ label, value }) => `${label}: ${value}`);
+  const rest = ["Compute: Local calculation", "Verification: Not integrated", "Environment: Research"];
+  assert.deepEqual(labels(baseline), ["Data: Demo fixture", ...rest]);
+  assert.deepEqual(labels(baseline, downside), ["Data: Demo fixture", ...rest]);
+  assert.deepEqual(labels(local.run), ["Data: Calculated in this tab · not saved", ...rest]);
+  assert.deepEqual(labels(baseline, local.run), ["Data: Calculated in this tab · not saved", ...rest]);
+});
+
+test("a runway page that cannot open its run names no data and no calculation in the header labels", () => {
+  assert.deepEqual(runAxes(undefined, initialRuns()[0]).map(({ label, value }) => `${label}: ${value}`),
+    ["Data: Run not resolved", "Compute: None", "Verification: Not integrated", "Environment: Research"]);
+});

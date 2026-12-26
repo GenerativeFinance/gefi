@@ -67,6 +67,7 @@ try {
 
     // The same for the model-evidence template's simulated source change (#951's stale path).
     await page.goto(base + "/reports");
+    await rb.getByRole("radio", { name: /Model evidence report/ }).check();
     await rb.getByLabel("Purpose (required)").fill("Committee readiness");
     await rb.getByRole("button", { name: "Generate preview" }).click();
     await rb.getByTestId("rb-preview").waitFor();

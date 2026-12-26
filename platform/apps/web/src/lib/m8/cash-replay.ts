@@ -3,6 +3,7 @@
 // exact match AND the returned output digest equals the digest this browser verified for the run's receipt.
 import { z } from "zod";
 import { API_BASE } from "../utils.ts";
+import { NO_ANSWER, SIGNED_OUT } from "./service-state-copy.ts";
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
 const artifactIdentity = z.object({ id: z.string(), sha256: digest, mediaType: z.string(), bytes: z.number().int().nonnegative() });
@@ -134,7 +135,7 @@ export function interpretReplay(view: ReplayView, verifiedReceiptSha: string): R
 export function replayErrorText(status: number, error: string): { title: string; detail: string; retrySameKey: boolean } {
   if (status === 0)
     return { title: "No answer from the owner", detail: "The request may or may not have reached the owner. Retrying reuses the same request key, so it cannot start a second replay.", retrySameKey: true };
-  if (status === 401) return { title: "Sign-in required · nothing was replayed", detail: "Your identity was not accepted or has expired.", retrySameKey: true };
+  if (status === 401) return { title: SIGNED_OUT.title, detail: `${SIGNED_OUT.text} Nothing was replayed.`, retrySameKey: true };
   if (status === 403) return { title: "Replay is not permitted for your access", detail: "Replaying needs replay:read, replay:run and runs:write on this project. Nothing was executed.", retrySameKey: false };
   if (status === 404) return { title: "Run or replay not found", detail: "The owner answers “not found” both when a record does not exist and when your access no longer covers it.", retrySameKey: false };
   if (status === 429) return { title: "Too many requests · nothing new was started", detail: "Wait, then retry with the same request key.", retrySameKey: true };
@@ -146,8 +147,8 @@ export function replayErrorText(status: number, error: string): { title: string;
 
 /** Reading stored evidence executes nothing, so its errors never mention a replay. */
 export function historicalErrorText(status: number, error: string): { title: string; detail: string } {
-  if (status === 0) return { title: "No answer from the owner", detail: "Nothing was read. Try again." };
-  if (status === 401) return { title: "Sign-in required", detail: "Your identity was not accepted or has expired. Nothing was read." };
+  if (status === 0) return { title: NO_ANSWER.title, detail: NO_ANSWER.readText };
+  if (status === 401) return { title: SIGNED_OUT.title, detail: SIGNED_OUT.text };
   if (status === 403) return { title: "Reading stored evidence is not permitted for your access", detail: "It needs replay:read on this project." };
   if (status === 404) return { title: "Stored evidence not found", detail: "The owner answers “not found” both when a record does not exist and when your access no longer covers it." };
   if (status === 502) return { title: "Unexpected answer from the owner", detail: "The response did not match the historical-evidence contract, so it is not shown." };

@@ -74,7 +74,7 @@ try {
     await page.getByText("Runs in your browser", { exact: true }).waitFor();
     await page.getByLabel("Monthly revenue growth (%)", { exact: true }).fill("3");
     await page.getByRole("button", { name: "Calculate", exact: true }).press("Enter");
-    await page.getByText("Calculated in this tab · not saved", { exact: true }).waitFor();
+    await page.locator("#try-status").getByText("In this tab · unsaved").waitFor();
     await page.locator("#try").getByText("20 months", { exact: true }).waitFor();
     assert.equal(await noOverflow(), true);
 

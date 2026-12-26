@@ -1,0 +1,170 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M09",
+ "slug": "vendor-risk-aiops",
+ "name": "Vendor Risk AIOps",
+ "version": {
+  "state": "described",
+  "version": "vendor-risk-1.0.0",
+  "file": "vendor-risk-1.0.0.json",
+  "source": 2,
+  "chosenBy": "hand",
+  "reason": "Three versions were declared when this record was built. The recorded incident study measured this one, which scores vendors. The other two only review vendor identities and count shared dependencies.",
+  "others": ["vendor-dependencies-1.0.0.json","vendor-identity-review-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/vendor_risk.py","entry":"gefi_quant.vendor_risk.assess_vendors"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"readers","text":"Which vendors and shared dependencies warrant a risk review, and why?","source":0,"place":"QUESTIONS, vendor-risk-aiops"},
+  "others": [
+   {"kind":"study","text":"On a declared synthetic vendor population, does the GF-M09 composite vendor-risk score, reviewing exactly as many vendors per checkpoint as the incident-history baseline, flag vendors before more of their material incidents than the baseline does?","source":1,"place":"question"}
+  ]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"vendors[].compositeScore","label":"Risk score of each vendor","kind":"ratio","unit":{"text":"weighted mean of current components in [0,1] (exact ratio)","place":"units.compositeScore"}},
+   {"path":"reviewQueue","label":"Vendors a person should look at","kind":"text","unit":null},
+   {"path":"spendConcentrationHhi","label":"How concentrated the spending is","kind":"ratio","unit":{"text":"exact ratios in [0,1]","place":"units.rates"}}
+  ],
+  "all": {"asOf":"string","ruleVersion":"string","currency":"string","minorDigits":"integer","approvedSpendMinor":"string","spendConcentrationHhi":"null|object","vendors":"array","materialChangeCases":"array","mergeCandidates":"array","excludedNotApprovedVendors":"array","withheld":"object","reviewQueue":"array"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","units","rules","assuranceStatements","code"],
+  "source": 2
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"vendors","label":"Vendors with their yearly spending","kind":"rows","unit":null},
+   {"path":"evidence","label":"Dated risk findings","kind":"rows","unit":null},
+   {"path":"incidents","label":"Reported incidents","kind":"rows","unit":null},
+   {"path":"ruleSet.weights.cyber","label":"Weight of each part of the score","kind":"number","unit":{"text":"riskScore, weights, incidentPoints, reviewThreshold and materialChangeDelta are decimal strings in [0,1]","place":"units.inputScores"}},
+   {"path":"ruleSet.reviewThreshold","label":"Score from which a review is asked for","kind":"number","unit":{"text":"riskScore, weights, incidentPoints, reviewThreshold and materialChangeDelta are decimal strings in [0,1]","place":"units.inputScores"}}
+  ],
+  "all": {"asOf":"string","currency":"string","minorDigits":"integer","ruleSet":"object","vendors":"array","evidence":"array","incidents":"array","priorAssessments":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 2
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"risk in [0,1], 1 = highest risk (exact ratio)","source":2,"place":"units.componentScore"},
+   {"text":"weighted mean of current components in [0,1] (exact ratio)","source":2,"place":"units.compositeScore"},
+   {"text":"minor currency units (integer string)","source":2,"place":"units.spend"},
+   {"text":"vendor spend / approved total spend (exact ratio)","source":2,"place":"units.share"},
+   {"text":"calendar days from evidence observedOn to asOf","source":2,"place":"units.ageDays"},
+   {"text":"exact ratios in [0,1]","source":2,"place":"units.rates"},
+   {"text":"calendar days (integer; means are exact ratios)","source":2,"place":"units.delayDays"},
+   {"text":"riskScore, weights, incidentPoints, reviewThreshold and materialChangeDelta are decimal strings in [0,1] (weights >= 0, not all 0; delta in (0,1])","source":2,"place":"units.inputScores"},
+   {"text":"ISO calendar dates without time or zone; asOf, observedOn, occurredOn and reportedOn are compared as days","source":2,"place":"units.dates"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give vendors with their spending, dated risk findings, reported incidents, and a set of rules with weights and age limits.",
+  "does": "The calculation scores each vendor in four parts: finance, operations, cyber and share of spending. It leaves out findings that are missing or too old, and weighs the rest into one score.",
+  "get": "You get a score for each vendor with the lowest and highest value it could have, and a list of vendors that a person should review, with the reason.",
+  "rules": [
+   {"text":"sum(w_i*s_i over current components) / sum(w_i over current); null if none current","source":3,"place":"output.rules.composite"},
+   {"text":"Operational: min(1, material*points.material + minor*points.minor), counting incidents with occurredOn in (asOf - lookback, asOf] and reportedOn <= asOf.","source":5,"place":"Decision rules (also returned in rules)"},
+   {"text":"Concentration: vendor spend / approved total spend, as an exact ratio.","source":5,"place":"Decision rules (also returned in rules)"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 3,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"vendors","rows":3},
+   {"field":1,"place":"evidence","rows":4},
+   {"field":2,"place":"incidents","rows":3},
+   {"field":3,"label":"Weight of the cyber part of the score","place":"ruleSet.weights.cyber","value":"0.3"},
+   {"field":4,"place":"ruleSet.reviewThreshold","value":"0.5"},
+   {"label":"Yearly spending with vendor A","kind":"minor_units","unit":{"text":"minor currency units (integer string)","place":"units.spend"},"place":"vendors[0].annualSpendMinor","value":"600000"},
+   {"label":"Finance finding for vendor A","kind":"score","unit":{"text":"riskScore, weights, incidentPoints, reviewThreshold and materialChangeDelta are decimal strings in [0,1]","place":"units.inputScores"},"place":"evidence[0].riskScore","value":"0.3"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"label":"Risk score of vendor A","place":"vendors[0].compositeScore","value":"2/5"},
+   {"field":1,"place":"reviewQueue","values":["A","B"]},
+   {"field":2,"place":"spendConcentrationHhi","value":"13/25"},
+   {"label":"Lowest score vendor A could have","kind":"ratio","place":"vendors[0].compositeBounds.lower","value":"7/25"},
+   {"label":"Highest score vendor A could have","kind":"ratio","place":"vendors[0].compositeBounds.upper","value":"29/50"},
+   {"label":"Score published for vendor A until the case is closed","kind":"ratio","place":"vendors[0].publishedScore","value":"1/4"}
+  ],
+  "version": {"state":"recorded","text":"vendor-risk-1.0.0","source":3,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Hand-derived vendor-risk-1.0.0 example","source":3,"place":"description","madeUp":false},
+  "working": [
+   {"text":"Hand-derived vendor-risk-1.0.0 example at asOf 2026-06-30 (USD minor units). A: financial 3/10 current (150 days <= 365), cyber expired (135 > 90 days; a later 2026-07-10 observation is withheld), one material incident (operational 1/2; a minor incident reported 2026-07-05 is withheld), spend share 3/5. Current weights 0.4+0.2+0.1 = 7/10, weighted 0.12+0.10+0.06 = 7/25, composite 2/5, bounds [7/25, 29/50]; prior 1/4 moves by 3/20 >= 1/10, so a case opens and the published score stays 1/4. B: financial missing, cyber 1/5 current, no incident in (2026-01-01, 2026-06-30], share 2/5; weights 0.2+0.3+0.1 = 3/5, weighted 1/10, composite 1/6, bounds [1/10, 1/2]. HHI (3/5)^2+(2/5)^2 = 13/25. C is pending: excluded from scoring and spend, but matches A by tax id and by name+country (manual review only).","source":3,"place":"description"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"One as-of date per call. Evidence observed after asOf and incidents reported after asOf are withheld and counted, never used.","source":2,"place":"horizon.asOf"},
+   {"text":"Operational component counts incidents with occurredOn in (asOf - incidentLookbackDays, asOf] and reportedOn <= asOf; incidentLookbackDays in [1, 3660].","source":2,"place":"horizon.lookback"},
+   {"text":"Financial and cyber evidence is current iff (asOf - observedOn) <= evidenceMaxAgeDays[component] (0..3660 days).","source":2,"place":"horizon.freshness"},
+   {"text":"1..2000 vendors; at most 20000 evidence records and 20000 incidents; at most 2000 prior assessments, each dated before asOf; replay at most 366 strictly increasing checkpoints and horizonDays in [1, 3660].","source":2,"place":"horizon.limits"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Exact rational {numerator, denominator} strings throughout; no floating point and no display rounding.","source":2,"place":"rounding.scores"},
+   {"text":"Annual spend is integer minor units validated against currency/minorDigits; shares and HHI are exact ratios.","source":2,"place":"rounding.money"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"No admitted evidence for a component -> status missing; admitted but older than its max age -> expired. Missing and expired scores are never imputed: the composite is the weighted mean over current components only, the bounds set them to 0 and 1, and evidence_refresh:<component> is queued.","source":2,"place":"missingValues.evidence"},
+   {"text":"Null when no component is current. With a prior assessment this opens a case (composite_not_computable) and the published score stays at the prior.","source":2,"place":"missingValues.composite"},
+   {"text":"No admitted incident in the window scores operational 0 for the supplied feed only; it is not evidence of no incidents.","source":2,"place":"missingValues.incidents"},
+   {"text":"Missing when approved spend totals 0.","source":2,"place":"missingValues.concentration"},
+   {"text":"Pending and rejected vendors are not scored and do not enter the spend denominator; they are listed and still appear in merge candidates.","source":2,"place":"missingValues.notApproved"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Research and private triage of permitted, caller-supplied vendor records: point-in-time rule-based risk scores, evidence-refresh and identity-review queues for a human reviewer.","source":2,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "version": "vendor-dependencies-1.0.0",
+   "items": [
+    {"text":"Any vendor onboarding, termination, contract or regulatory-outsourcing decision made on these measures without qualified human review.","source":4,"place":"prohibitedUses[0]"},
+    {"text":"Presenting a screened assurance-summary sentence as verified certification, audit or compliance status; certificate authenticity, scope and questionnaire content are not checked.","source":4,"place":"prohibitedUses[1]"},
+    {"text":"Resilience, recovery-time or correlated-failure conclusions: only single-party unavailability over a caller-declared graph is measured.","source":4,"place":"prohibitedUses[2]"},
+    {"text":"Use on real vendor, customer or personal data, or in a production or automated workflow: no API route or worker runs this producer and only synthetic fixtures were exercised.","source":4,"place":"prohibitedUses[3]"}
+   ]
+  }
+ ],
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Rule-based only: weights, thresholds and evidence ages are caller-declared; nothing is fitted and no threshold is chosen from outcomes.","source":2,"place":"limitations[0]"},
+   {"text":"Scores are relative rule outputs in [0,1], not probabilities of failure, incidents or loss, and not an assurance, certification or approval decision.","source":2,"place":"limitations[1]"},
+   {"text":"Evidence riskScores, incident feeds and vendor identities are caller-supplied; their accuracy, completeness and source rights are not verified.","source":2,"place":"limitations[2]"},
+   {"text":"Merge candidates are never merged and spend is never combined in scoring; identity resolution is a manual review.","source":2,"place":"limitations[3]"},
+   {"text":"The GF-M09 incident replay study is inconclusive on synthetic data and the reviewer-case fixture failed (35/36); no predictive or utility claim is made.","source":2,"place":"limitations[4]"},
+   {"text":"No configured API route or worker runs this producer; authorized source ingestion and durable case adoption remain service-owner requirements.","source":2,"place":"limitations[5]"}
+  ]
+ },
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Invalid input raises a typed NumericalError (code, field), e.g. REPORTED_BEFORE_OCCURRED/incidents.reportedOn, EVIDENCE_DATE_CONFLICT/evidence.observedOn, PRIOR_NOT_BEFORE_ASOF/priorAssessments.asOf, UNKNOWN_VENDOR, SCORE_RANGE, WEIGHTS_ZERO, RECORD_COUNT.","source":2,"place":"refusals.typed"},
+   {"text":"requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY and no scores.","source":2,"place":"refusals.assurance"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/apps/web/src/lib/site/inventory.ts","sha256":"3c6840e22c8baf811e219e21fd9ee72845c4e28fbea72af67a4829eab1efc42f"},
+  {"path":"platform/evaluation/protocols/gfm09-vendor-incident-replay-v1.json","sha256":"40024d3765e72830976c9b2678840fb8dc5d89794874b293dcb5f9ec0f94e360"},
+  {"path":"platform/services/quant-engine/declarations/vendor-risk-1.0.0.json","sha256":"f63e40ca46f164b728c83d5bf929b4a76c4cea07bcf9728ef325f95834bab6d7"},
+  {"path":"platform/services/quant-engine/declarations/vendor-risk-1.0.0-example.json","sha256":"0e003b68c8664808dff1aeb2d56f3208a7d5615d7a40fb4461cb853702b6344c"},
+  {"path":"platform/services/quant-engine/declarations/vendor-dependencies-1.0.0.json","sha256":"eb2a2bdc60ce6b129dc0e8b92a87ecf091c9d64c31e2bc18ae1fefdf03d006f5"},
+  {"path":"platform/services/quant-engine/VENDOR-RISK-HANDOFF.md","sha256":"405f2060f1d235bbe2ad069bce9058486e7c7dd8e4c6e29f18ffb4c87ab9e59f"}
+ ]
+}

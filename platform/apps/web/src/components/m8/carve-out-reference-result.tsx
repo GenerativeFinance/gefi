@@ -1,3 +1,4 @@
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import { CarveOutSourceContext } from "./carve-out-source-context";
 import { carveOutReviewHref, readCarveOutReviewContext } from "@/lib/m8/carve-out-review-context";
 import { CarveOutAllocationComparison } from "./carve-out-allocation-comparison";
@@ -44,7 +45,7 @@ export function CarveOutReferenceResult({ observation, comparison, context, rece
   return <section className="card col" aria-label="Carve-out reference evidence">
     <h2>Carve-Out Model</h2>
     <p>Public synthetic evidence. Project execution is unavailable from this reference view.</p>
-    <form key={view?.id ?? "unavailable"} className="row" method="get" action={route + "#case-result"}>
+    <form className="row" method="get" action={route + "#case-result"}>
       <input type="hidden" name="profile" value={carveOutProfile} />
       {typeof comparison === "string" && <input type="hidden" name="comparison" value={comparison} />}
       <label className="col">
@@ -55,6 +56,7 @@ export function CarveOutReferenceResult({ observation, comparison, context, rece
         </select>
       </label>
       <button className="btn p">Read case</button>
+      <FieldsFollowPage values={{ observation: view?.id ?? "" }} />
     </form>
     {context===undefined&&review?.state!=="unavailable"&&<CarveOutAllocationComparison comparison={comparison} observation={observation} route={route} />}
     {context!==undefined&&context!=="source"?<StatePanel title="Source context unavailable" tone="warning">The context selection is unknown or ambiguous. Choose the retained case again.</StatePanel>

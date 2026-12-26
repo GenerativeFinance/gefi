@@ -1,0 +1,135 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M40",
+ "slug": "fund-performance-engine",
+ "name": "Fund Performance Engine",
+ "version": {
+  "state": "described",
+  "version": "fund-performance-1.0.1",
+  "file": "fund-performance-1.0.1.json",
+  "source": 0,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/fund_performance_101.py","entry":"gefi_quant.fund_performance_101.fund_performance"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"net.tvpi","label":"Value and payments back for each unit paid in, after fees","kind":"ratio","unit":{"text":"Exact dimensionless ratios as numerator and denominator strings.","place":"units.multiples"}},
+   {"path":"net.dpi","label":"Payments back for each unit paid in, after fees","kind":"ratio","unit":{"text":"Exact dimensionless ratios as numerator and denominator strings.","place":"units.multiples"}},
+   {"path":"net.irr.annualRate","label":"Yearly return after fees","kind":"rate","unit":{"text":"Decimal string, annual ratio (0.1 means 10 percent), ACT/365F. This string is authoritative.","place":"units.annualRate"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","asOfDate":"string","gross":"object","net":"object","periodAlignment":"object","benchmark":"object"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"net.flows","label":"Payments of the investors, with dates","kind":"rows","unit":null},
+   {"path":"gross.flows","label":"Payments of the portfolio, with dates","kind":"rows","unit":null},
+   {"path":"net.residualValueMinor","label":"Value that is left for the investors","kind":"minor_units","unit":{"text":"Canonical signed 64-bit minor-unit strings in one declared currency with 0 to 6 minor digits. No currency conversion.","place":"units.money"}},
+   {"path":"asOfDate","label":"Day of the report","kind":"date","unit":null},
+   {"path":"maxMarkAgeDays","label":"Oldest value that is accepted","kind":"duration","unit":{"text":"Calendar days from markDate to asOfDate.","place":"units.ageDays"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","asOfDate":"string","maxMarkAgeDays":"integer","stalePolicy":"string","gross":"object","net":"object"},
+  "housekeeping": ["markPolicy"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Canonical signed 64-bit minor-unit strings in one declared currency with 0 to 6 minor digits. No currency conversion.","source":0,"place":"units.money"},
+   {"text":"Exact dimensionless ratios as numerator and denominator strings.","source":0,"place":"units.multiples"},
+   {"text":"Decimal string, annual ratio (0.1 means 10 percent), ACT/365F. This string is authoritative.","source":0,"place":"units.annualRate"},
+   {"text":"Decimal string in minor units, evaluated at exactly annualRate.","source":0,"place":"units.npvResidualMinor"},
+   {"text":"Calendar days from markDate to asOfDate.","source":0,"place":"units.ageDays"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give two dated lists of payments, one for the portfolio before fees and one for the investors after fees, and the value that is left with its date.",
+  "does": "The calculation divides the money paid back, and the value that is left, by the money paid in. The yearly return is the rate at which all payments and the value that is left add up to zero.",
+  "get": "You get the multiples and the yearly return before and after fees, and the age of the value used.",
+  "rules": [
+   {"text":"DPI = total distributions / all paid-in; RVPI = residual value / all paid-in; TVPI and the explicitly defined MOIC = (distributions + residual) / all paid-in.","source":2,"place":"GF-M40 numerical handoff — fund-performance-1.0.0"},
+   {"text":"NAV is added to the final IRR cash observation as an unrealized terminal mark, not a realized distribution.","source":2,"place":"GF-M40 numerical handoff — fund-performance-1.0.0"},
+   {"text":"After same-day netting, exactly one sign change establishes a unique rate for this bounded method.","source":2,"place":"GF-M40 numerical handoff — fund-performance-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"net.flows","rows":2},
+   {"field":1,"place":"gross.flows","rows":2},
+   {"field":2,"place":"net.residualValueMinor","value":"80"},
+   {"field":3,"place":"asOfDate","value":"2027-01-01"},
+   {"field":4,"place":"maxMarkAgeDays","value":"0"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"net.tvpi","value":"10/11"},
+   {"field":1,"place":"net.dpi","value":"2/11"},
+   {"field":2,"place":"net.irr.annualRate","value":"-0.0909090909088623216272942154888990870873522249342847508785361142755214"},
+   {"label":"Money paid in, after fees","kind":"minor_units","place":"net.paidInMinor","value":"110"},
+   {"label":"Money paid back, after fees","kind":"minor_units","place":"net.distributedMinor","value":"20"},
+   {"label":"Value and payments back for each unit paid in, before fees","kind":"ratio","place":"gross.tvpi","value":"6/5"},
+   {"label":"Is there one yearly return?","kind":"status","place":"net.irr.status","value":"unique"}
+  ],
+  "version": {"state":"recorded","text":"fund-performance-1.0.1","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Synthetic gross and net fund records from the retained 1.0.0 fixture gross-net-and-nav.","source":1,"place":"description","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"All supplied flows up to and including asOfDate. The residual value is carried from markDate to asOfDate with its age stated.","source":0,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Money and multiples are exact. The exported rate is the end of the final search bracket with the smaller net present value at 90-digit precision; it is not rounded to a float.","source":0,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every input field is required. Zero paid-in gives undefined multiples. A rate that is not unique, or whose exported value misses the residual tolerance, is null with a reason; it is never zero.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Exact gross and net fund multiples and a bounded annual rate of return from explicitly supplied, dated fund records.","source":0,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Reporting fund performance to investors, regulators or the public without qualified human review.","source":0,"place":"prohibitedUses[0]"},
+   {"text":"Presenting a gross series as net of fees, expenses or carry, or a stale mark as current.","source":0,"place":"prohibitedUses[1]"},
+   {"text":"Treating a null or inconclusive rate as zero, or comparing against a benchmark: none is supplied.","source":0,"place":"prohibitedUses[2]"},
+   {"text":"Use on real fund, investor or personal data, or in a production or automated workflow, without separate authorization.","source":0,"place":"prohibitedUses[3]"}
+  ]
+ },
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Rates are computed only for cash flows with exactly one sign change. Others return unavailable.","source":0,"place":"limitations[0]"},
+   {"text":"Gross and net records are supplied by the caller. Fees, expenses and carry are not derived or checked.","source":0,"place":"limitations[1]"},
+   {"text":"No benchmark, currency conversion or mark validation. No API route runs this version.","source":0,"place":"limitations[2]"},
+   {"text":"GF-M40 has no registered experiment, and complete-workload proof is unsupported.","source":0,"place":"limitations[3]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/fund-performance-1.0.1.json","sha256":"732fe6ee014e0e36ed1cad5088abd1b1be0c63c4b48c813be6236f7c3746fb5e"},
+  {"path":"platform/services/quant-engine/declarations/fund-performance-1.0.1-example.json","sha256":"1eefb63983d6c80e8cd34207ba5af0ef294ee2d831a8509d754411f719aede8e"},
+  {"path":"platform/services/quant-engine/FUND-PERFORMANCE-HANDOFF.md","sha256":"b517e5e027c0d497fd8cce39b6f323f1eb5d7b11706d71e3ed21ef7d8e7f7672"}
+ ]
+}

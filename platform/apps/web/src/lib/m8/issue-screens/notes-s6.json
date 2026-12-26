@@ -56,6 +56,7 @@
     "items": [
      "Investor and lender introductions, advice, placing securities, order routing: Switched off for every role, administrators included. The rule refuses them before it reads any decision, so no decision can open them.",
      "Escrow, payments, payouts, deal fees and submitting outside GeFi: Unavailable for every role. The screen has no working control for them.",
+     "A separate legal entity, such as Northwind Field Research, Inc. (demo): Not covered by POL-FUND. It needs its own approved policy. Decided by the owner on 25 Dec 2026. Legal counsel has not reviewed this. No back end applies it yet",
      "Partner referral or data transfer: Closed. Seven items must be documented, then a separate release decision. Who makes that decision is not settled. Sending a scope review request is unavailable too."
     ],
     "ordered": false
@@ -94,7 +95,7 @@
      "A repeatable server test in which direct and page requests for the 11 switched-off actions are refused for every role. Here 330 of 330 are refused, on this page only",
      "An isolated test of the demo grant notice with expected and observed outcomes, reviewed by the funding control owner and institution counsel",
      "Accessible browser checks for the changed states at the listed widths",
-     "Open limits: no policy revision is given when a decision is missing, ended or in conflict; no limit to one project; dates have no time zone; the meaning of territory and institution is a question for product counsel. Private evidence stays outside GitHub"
+     "Open limits: no policy revision is given when a decision is missing, ended or in conflict; no limit to one project; dates have no time zone; the meaning of territory and institution is a question for product counsel, except that a separate legal entity is not covered. Private evidence stays outside GitHub"
     ],
     "ordered": false
    }
@@ -270,7 +271,7 @@
     "items": [
      "#1566 permitted funding activities by institution and market, open",
      "#1541 model register matched with public claims, open",
-     "#1279 repeatable runs of the venture round pack, open",
+     "#1279 repeatable runs of the venture round pack, closed",
      "#1294 venture round pack page, open",
      "#1263 run and input manifest, closed",
      "#1266 input origin and date recorded on each run, open",
@@ -279,7 +280,7 @@
      "#1250 research plan and order of work, open",
      "#1287 security review before real customer data, open",
      "#154 project finance, #155 infrastructure and #156 renewable project models, all open",
-     "#1980 pull request with the sizing of a credit draw, open, not on main"
+     "#1980 pull request with the sizing of a credit draw, merged into the branch of open pull request #1865, not on main"
     ],
     "ordered": false
    },
@@ -467,7 +468,8 @@
      "Payment, payout, wallet or money held for release: Not allowed. Any payment happens outside GeFi and is not decided here",
      "Making an accepted model a live service: MDL-0051 v0.3 is experimental. A separate review by T. Weber, independent validator, has not started",
      "Inviting or telling a sponsor or contributor, sharing terms, publishing a bounty: Nothing leaves the page. The outside views are simulated",
-     "Saving terms, agreements, claims and decisions in the product: POL-FUND r3 has no decision on sponsorship or task bounties; the earlier decision on task bounties (r2) ended 30 Nov 2026. The rules are in open pull request #1896, not on main. Every step here is a simulation"
+     "Saving terms, agreements, claims and decisions in the product: POL-FUND r3 has no decision on sponsorship or task bounties; the earlier decision on task bounties (r2) ended 30 Nov 2026. The rules are in open pull request #1896, not on main. Every step here is a simulation",
+     "Work whose rights challenge is upheld: The milestone reopens and is not accepted. The reviewer decides whether a corrected version can replace the work. Decided by the owner on 25 Dec 2026. Legal counsel has not reviewed this. No back end applies it yet"
     ],
     "ordered": false
    },
@@ -506,7 +508,8 @@
      "A decision record or the code that stores terms, with its exact revision. This page cannot prove that anything was saved or claimed",
      "Repeatable tests of reload, two people editing, lost access, similar project names and two claims at once, observed against expected",
      "A rehearsal of a rights challenge and a handover, with named reviewer roles: collaboration reviewer and research operations lead",
-     "Tests that versions, conflicts and reasons stay on record through change, refusal, acceptance and dispute, and that samples and old project numbers are never brought in. Also the limits still open: who names a third reviewer, whether an upheld challenge allows a new version, and whether a contributor may edit the terms"
+     "Tests that versions, conflicts and reasons stay on record through change, refusal, acceptance and dispute, and that samples and old project numbers are never brought in. Also the limits still open: who names a third reviewer, what happens to a milestone when no corrected version can replace the work, and whether a contributor may edit the terms",
+     "A test that an upheld rights challenge reopens the milestone, and that a corrected version is taken only when the reviewer allows it. In this demo the reviewer who decides the challenge also makes that choice"
     ],
     "ordered": false
    }
@@ -569,7 +572,9 @@
     "paragraphs": [],
     "items": [
      "Submitting the application, contacting the funder or sharing the file outside: Held, also after approval. A person submits on the funder's own site. POL-FUND r3 (demo) allows only reading and reviewing demo notices.",
-     "Marking the application as submitted, or counting the grant as cash: The file is only labelled “Ready for manual submission”. A person records a submission later (#1572). A request counts as 0 in cash."
+     "Marking the application as submitted, or counting the grant as cash: The file is only labelled “Ready for manual submission”. A person records a submission later (#1572). A request counts as 0 in cash.",
+     "Using a cash run that was reviewed for board cash use only: Not enough for a funding application. Each use needs its own review.",
+     "Showing the application to a read-only member: Only if access to it is given separately. The owner decided this rule and the one on cash runs on 25 Dec 2026. No back end applies them yet."
     ],
     "ordered": false
    },
@@ -598,7 +603,7 @@
     "paragraphs": [],
     "items": [
      "Making the file never sends it, contacts a funder or marks it as submitted",
-     "The reviewer is never the person who prepared the application, and their right to review must still be valid when the file is made",
+     "The reviewer is never the person who prepared the application, and their right to review must be valid when they decide. If it ends later, the approval still counts for that exact content, the record shows that the right ended, and a new revision needs a reviewer with a current right (decided by the owner on 25 Dec 2026; no back end applies it yet)",
      "Confidential lines are merged so the totals still add up. Confidential and unlicensed statements and documents are left out. A document with a hidden column or internal properties stops the file",
      "Fictional data only. No file is created or stored outside this page"
     ],
@@ -609,9 +614,10 @@
     "paragraphs": [],
     "items": [
      "The code revision that makes the file, tested on real documents. This page cannot show that a real file leaves everything out. #1896 does not open documents or search texts",
-     "The three refusal cases, expected against observed: letter of support missing, maximum lowered to USD 55,000, reviewer's right to review ended",
+     "The three refusal cases, expected against observed: letter of support missing, maximum lowered to USD 55,000, a decision made after the reviewer's right to review ended",
      "An offline check of the file, with totals that agree with the approved budget",
-     "A test that a second person reviews exactly what the funder reads, and that a changed budget, notice, document, right to share or reader ends the approval. Reviewer roles: project lead and independent grants reviewer. Open decisions: whether a read-only member may see an application, and whether a funder may get the fingerprints of internal sources. Keep private evidence outside GitHub"
+     "Tests that a cash run reviewed for board cash use only stops the file, and that a read-only member without separate access sees nothing",
+     "A test that a second person reviews exactly what the funder reads, and that a changed budget, notice, document, right to share or reader ends the approval. Reviewer roles: project lead and independent grants reviewer. Open decision: whether a funder may get the fingerprints of internal sources. Keep private evidence outside GitHub"
     ],
     "ordered": false
    }
@@ -677,6 +683,7 @@
      "Any message to the funder: Not built and not allowed",
      "Sending the application, accepting terms: Sending is switched off for everyone. People do both outside GeFi",
      "Storing this history: No page, storage or list of approved portals exists. The rules are in open pull requests #1896 and #1986, not on main",
+     "Showing the application to a read-only member: Only if access to it is given separately. Decided by the owner on 25 Dec 2026. What that access shows is still open; dates only is a proposal. No back end applies the rule yet",
      "Ending a dispute about the amount: The proposed rules have no record for it",
      "Opening the portal, or filling in its fields: The page shows the address only. It carries no project data, login, filled-in field or attachment"
     ],

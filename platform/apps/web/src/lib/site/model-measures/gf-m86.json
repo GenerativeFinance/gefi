@@ -1,0 +1,118 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M86",
+ "slug": "stablecoin-depeg-monitor",
+ "sources": [
+  {"path":"platform/evaluation/GFM-EXPERIMENTS.md","sha256":"484de0a7959016df38d8b04f56bb3b79e12d4a29aec7997fdc10fa2f069fdb3c"},
+  {"path":"platform/evaluation/gfm_protocols/GF-M86.json","sha256":"83abe2b3d5efb10bae886555ad84b3291598ae41565aea157e0b4c2ab4c16569"}
+ ],
+ "measures": [
+  {
+   "kind": "accuracy",
+   "id": "false-warnings",
+   "title": "False warnings in a made-up price history",
+   "meaning": "How many warnings were stronger than the made-up data called for.",
+   "better": {"side":"lower","because":"Each one is a false warning, so none is best."},
+   "test": {"id":"GF-M86","name":"Fixed checks on made-up prices","protocol":"v1","outcome":{"text":"passed","source":0,"place":"GF-M86 Stablecoin Depeg Monitor (#198): passed"},"otherAttempts":[],"note":null},
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"public synthetic hand-constructed quotes, FX rates, reserve documents and a constructed depeg episode; no market, customer or personal data","source":1,"place":"dataRights"}
+   },
+   "units": [{"label":"messages","stated":[{"text":"notifications","source":0,"place":"GF-M86 Stablecoin Depeg Monitor (#198): passed, false-alert-count"}]}],
+   "rows": [
+    {
+     "label": "Whole made-up history",
+     "figures": [
+      {"role":"model","label":"Messages stronger than the made-up price called for","value":"0","unit":"messages","range":null,"source":0,"place":"GF-M86 Stablecoin Depeg Monitor (#198): passed, false-alert-count","missing":null},
+      {"role":"limit","label":"Value required to pass","value":"0","unit":"messages","range":null,"source":1,"place":"criteria[9].threshold","missing":null}
+     ],
+     "about": [
+      {"label":"Messages sent","text":"2","source":0,"place":"GF-M86 Stablecoin Depeg Monitor (#198): passed, false-alert-count"},
+      {"label":"Points in time","text":"30","source":0,"place":"GF-M86 Stablecoin Depeg Monitor (#198): passed, replay-coverage-ratio"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method is recorded for this count."},
+   "sample": {
+    "state": "recorded",
+    "text": "One made-up price that is normal at first, then falls in two steps and then recovers.",
+    "facts": [
+     {"label":"How the right level was set, in the test plan","text":"from the truth deviation (mid - 1) * 10000 bp against warnBps 25 / alertBps 100: normal k 0-9 and 25-29, warning k 10-19, alert k 20-24; onsets: warning at 12:10:00Z, alert at 12:20:00Z","source":1,"place":"population.perturbationGrid.syntheticReplay.constructedTruthLevel"},
+     {"label":"How it was counted","text":"replay notifications with action open, escalate or renotify whose alert.state exceeds the constructed truth level of that snapshot; exact invariant because honest venues quote symmetrically around the truth mid and form a strict majority, so the median equals the truth mid","source":1,"place":"criteria[9].description"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-04","source":1,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [
+    {"text":"unavailable: no permitted historical venue quotes or labelled depeg incidents in this public synthetic population","source":1,"place":"descriptiveMetrics[8].availability"},
+    {"text":"They are not real-world precision, recall, calibration or detection.","source":0,"place":"What these results do not show"}
+   ],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "warning-delay",
+   "title": "Delay of the warnings in a made-up price history",
+   "meaning": "The time between the moment at which the made-up price left its limits and the first message about it.",
+   "better": {"side":"lower","because":"Zero would mean that the message came at the same moment."},
+   "test": {"id":"GF-M86","name":"Fixed checks on made-up prices","protocol":"v1","outcome":{"text":"passed","source":0,"place":"GF-M86 Stablecoin Depeg Monitor (#198): passed"},"otherAttempts":[],"note":null},
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"public synthetic hand-constructed quotes, FX rates, reserve documents and a constructed depeg episode; no market, customer or personal data","source":1,"place":"dataRights"}
+   },
+   "units": [
+    {
+     "label": "seconds",
+     "stated": [
+      {"text":"seconds","source":0,"place":"GF-M86 Stablecoin Depeg Monitor (#198): passed, detection-delay-warning"},
+      {"text":"seconds","source":0,"place":"GF-M86 Stablecoin Depeg Monitor (#198): passed, detection-delay-alert"}
+     ]
+    }
+   ],
+   "rows": [
+    {
+     "label": "First warning",
+     "figures": [{"role":"model","label":"Delay","value":"0","unit":"seconds","range":null,"source":0,"place":"GF-M86 Stablecoin Depeg Monitor (#198): passed, detection-delay-warning","missing":null}],
+     "about": [
+      {"label":"How it was counted","text":"asOf of the first replay snapshot at or after 12:10:00Z with alert.notify true and alert.state warning or alert, minus 12:10:00Z","source":1,"place":"descriptiveMetrics[0].method"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "First alarm",
+     "figures": [{"role":"model","label":"Delay","value":"120","unit":"seconds","range":null,"source":0,"place":"GF-M86 Stablecoin Depeg Monitor (#198): passed, detection-delay-alert","missing":null}],
+     "about": [
+      {"label":"How it was counted","text":"asOf of the first replay snapshot at or after 12:20:00Z with alert.notify true and alert.state alert, minus 12:20:00Z (the declared outage covers 12:20 and 12:21)","source":1,"place":"descriptiveMetrics[1].method"}
+     ],
+     "outcome": null,
+     "note": "The made-up data had a gap at the moment of the alarm. The model could not send it before the data came back."
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method is recorded for this delay."},
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Steps of the made-up history","text":"k = 0..29; asOf = 2026-12-01T12:00:00Z + 60*k seconds; stablecoin, pegHistory, fxRates, reserveDocuments, redemption, policy and requestedAssurance from reference-venues","source":1,"place":"population.perturbationGrid.syntheticReplay.snapshots"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-04","source":1,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [
+    {"text":"unavailable: no permitted historical venue quotes or labelled depeg incidents in this public synthetic population","source":1,"place":"descriptiveMetrics[8].availability"},
+    {"text":"They are not real-world precision, recall, calibration or detection.","source":0,"place":"What these results do not show"}
+   ],
+   "notMeasured": []
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

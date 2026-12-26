@@ -1,0 +1,132 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M01",
+ "slug": "macro-nowcast",
+ "name": "Macro Nowcast",
+ "version": {
+  "state": "described",
+  "version": "macro-factor-bridge-1.0.0",
+  "file": "macro-factor-bridge-1.0.0.json",
+  "source": 1,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/macro_factor_bridge.py","entry":"gefi_quant.macro_factor_bridge.factor_nowcast"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"On this separately seeded synthetic release calendar, does the two-step factor bridge's first-release MAE stay no worse than the last visible target release, separately for GDP growth, inflation and unemployment? Report the unchanged OLS bridge only where available, conditional interval coverage/calibration, directional change, forecast revisions and predefined regime stress. Never pool units or claim real-world accuracy.","source":0,"place":"question"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"estimate","label":"Estimate for the target quarter","kind":"percent","unit":{"text":"Supplied GDP/inflation percent or unemployment percent_of_labour_force, explicit transformation/annualisation; no automatic transformation.","place":"units.target"}},
+   {"path":"interval.lower","label":"Lower end of the range","kind":"percent","unit":{"text":"Supplied GDP/inflation percent or unemployment percent_of_labour_force, explicit transformation/annualisation; no automatic transformation.","place":"units.target"}},
+   {"path":"interval.upper","label":"Upper end of the range","kind":"percent","unit":{"text":"Supplied GDP/inflation percent or unemployment percent_of_labour_force, explicit transformation/annualisation; no automatic transformation.","place":"units.target"}}
+  ],
+  "all": {"target":"object","origin":"string","benchmark":"object","unavailableReason":"null|string","estimate":"null|string","interval":"null|object","legacyBridge":"object","parameters":"null|object","factor":"null|object","informationSet":"object","news":"null|object"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","code","method","numericPolicy","intervalCalibration","dataIdentity","limitations"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"releases","label":"Published figures with their release times","kind":"rows","unit":null},
+   {"path":"indicators","label":"Monthly indicators used","kind":"rows","unit":null},
+   {"path":"targetPeriod","label":"Quarter to estimate","kind":"text","unit":null},
+   {"path":"origin","label":"Information cut-off","kind":"timestamp","unit":null},
+   {"path":"intervalLevel","label":"Part of the results that the range aims to hold","kind":"number","unit":null}
+  ],
+  "all": {"target":"object","indicators":"array","releases":"array","origin":"string","previousOrigin":"null|string","targetPeriod":"string","trainingPeriods":"array","intervalLevel":"string","settings":"object"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Supplied GDP/inflation percent or unemployment percent_of_labour_force, explicit transformation/annualisation; no automatic transformation.","source":1,"place":"units.target"},
+   {"text":"Training-standardized monthly indicator units; AR1 dynamics. Quarterly average is a learned proxy, not GDP-growth temporal aggregation.","source":1,"place":"units.factor"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give published monthly indicators with their release times, the quarter to estimate and an information cut-off.",
+  "does": "The calculation uses only figures published by the cut-off. It joins the indicators into one common monthly factor, follows that factor month by month, and links its quarterly average to the target with a straight line fitted on earlier quarters.",
+  "get": "You get an estimate for the quarter, a range around it and the last published figure for comparison.",
+  "rules": [
+   {"text":"Freeze latest release vintages at the origin, using strict UTC publication timestamps, vintage order, actual calendar years and matching geography.","source":3,"place":"Statistical method and supported profile"},
+   {"text":"Fit a zero-intercept monthly AR(1) to the completed factor.","source":3,"place":"Statistical method and supported profile"},
+   {"text":"Fit an intercept/slope bridge from historical filtered quarter-factor averages to visible training target labels.","source":3,"place":"Statistical method and supported profile"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"releases","rows":21},
+   {"field":1,"place":"indicators","rows":1},
+   {"field":2,"place":"targetPeriod","value":"2024Q1"},
+   {"field":3,"place":"origin","value":"2024-02-15T00:00:00Z"},
+   {"field":4,"place":"intervalLevel","value":"0.8"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"estimate","value":"12.611764689042"},
+   {"field":1,"place":"interval.lower","value":"11.204571505216"},
+   {"field":2,"place":"interval.upper","value":"14.018957872868"},
+   {"label":"Last published figure, for comparison","kind":"percent","unit":{"text":"Supplied GDP/inflation percent or unemployment percent_of_labour_force, explicit transformation/annualisation; no automatic transformation.","place":"units.target"},"place":"benchmark.value","value":"9.000000000000"},
+   {"label":"How the range was made","kind":"status","place":"interval.method","value":"conditional_Gaussian_plugin_not_calibrated"}
+  ],
+  "version": {"state":"recorded","text":"macro-factor-bridge-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"invented S09 four-quarter example: point12.611764689042","source":3,"place":"Exact-reference and conformance observations","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Current calendar quarter only; contiguous declared training quarters before target, at most200; monthly propagation includes empty months.","source":1,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"NumPy float64 estimation/filtering; model-local12-place half-even diagnostics. No exact arithmetic or cross-BLAS bitwise promise.","source":1,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Absent observations cause prediction-only transitions. Model-only current-quarter forecasts flagged. Constant/insufficient/unidentified/nonconvergent fits unavailable; no fake zero estimate/variance.","source":1,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Caller-authorized research comparison only, no official forecast, investment or downstream approval.","source":1,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"No joint likelihood EM, serial idiosyncratic AR, Mariano-Murasawa GDP-growth aggregation or parameter-uncertainty calibration.","source":1,"place":"limitations[0]"},
+   {"text":"Quarterly factor average is a learned proxy, not an assertion that GDP growth averages monthly growth.","source":1,"place":"limitations[1]"},
+   {"text":"Latest as-of training revisions allowed; no target-quarter outcomes in fitting.","source":1,"place":"limitations[2]"},
+   {"text":"Conditional Gaussian plug-in intervals do not establish coverage; no empirical study scored or official forecast approval.","source":1,"place":"limitations[3]"},
+   {"text":"First-add numerical component; no new empirical experiment, independently calibrated interval or authorized product execution.","source":1,"place":"limitations[4]"}
+  ]
+ },
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Shapes are not source rights, authenticity or tenant authority. Verify calendar, geography, temporal publication/vintage order, actual transform-unit relationships, contiguous training, parameter ranges and convergence in the pinned producer.","source":1,"place":"runtimeValidation[0]"},
+   {"text":"Wire subset bounds vintage IDs to31-bit positive integers; older helpers accept a wider Python integer domain. Full-workload proof is unsupported.","source":1,"place":"runtimeValidation[1]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/evaluation/protocols/gfm01-factor-walk-forward-v1.json","sha256":"26e864654d4e1c691a766250046c2ea5c7b3292d594415c1307106f3417d0292"},
+  {"path":"platform/services/quant-engine/declarations/macro-factor-bridge-1.0.0.json","sha256":"02199f3c07854c20d568373da37d2efe56a3b0d1bade3becf996592199a2b900"},
+  {"path":"platform/services/quant-engine/declarations/macro-factor-bridge-1.0.0-example.json","sha256":"800146e75c406348e3320b9b4c6525fdcd083f9576656000eb283194a7761cc3"},
+  {"path":"platform/services/quant-engine/MACRO-FACTOR-BRIDGE-HANDOFF.md","sha256":"8df05a084bb9e4a37df71e9a17bcab54462635d8d5c169d5e09c3e17fe654c7f"}
+ ]
+}

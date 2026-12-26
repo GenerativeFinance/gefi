@@ -1,0 +1,149 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M11",
+ "slug": "transaction-monitoring-explainer",
+ "name": "Transaction Monitoring Explainer",
+ "version": {
+  "state": "described",
+  "version": "tm-explainer-claim-review-1.0.0",
+  "file": "tm-explainer-claim-review-1.0.0.json",
+  "source": 2,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/tm_claim_review.py","entry":"gefi_quant.tm_claim_review.explain_alert_with_claim_review"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"Its highest-value job is to reduce the work required to reconstruct why an existing monitoring rule or alert fired.","source":0,"place":"1. Executive summary"},
+  "others": [{"kind":"use_case","text":"Which transaction alerts warrant immediate investigation?","source":1,"place":"use case triage-fraud-alerts"}]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"explanation","label":"Sentences that explain the alert, each with its sources","kind":"rows","unit":null},
+   {"path":"reconciliation[].recomputed","label":"Rule figure worked out again from the evidence","kind":"number","unit":{"text":"minor currency units as integer strings; display text uses the alert currency major unit","place":"units.money"}},
+   {"path":"missingInformation","label":"Open questions for the analyst","kind":"rows","unit":null}
+  ],
+  "all": {"alertId":"string","disposition":"string","currency":"string","minorDigits":"integer","admission":"object","facts":"array","explanation":"array","missingInformation":"array","reconciliation":"array","declaredTypologies":"array","untrustedText":"object","selfCheck":"object","draftCheck":"null|object"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","units","rules","generator","dispositionAltered","dispositionAuthority","submissionAction","limitations","notClaimed","code"],
+  "source": 2
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"alert.rules","label":"Rules that raised the alert","kind":"rows","unit":null},
+   {"path":"transactions","label":"Transactions","kind":"rows","unit":null},
+   {"path":"informationCutoff","label":"Information cut-off","kind":"date","unit":{"text":"ISO calendar dates, no time zone","place":"units.dates"}},
+   {"path":"alert.rules[].threshold","label":"Limit of each rule","kind":"minor_units","unit":{"text":"minor currency units as integer strings","place":"units.money"}},
+   {"path":"draft.sentences","label":"Draft sentences to check","kind":"rows","unit":null}
+  ],
+  "all": {"alert":"object","transactions":"array","informationCutoff":"string","availableEvidence":"array","sensitiveValues":"array","draft":"null|object"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 2
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"minor currency units as integer strings; display text uses the alert currency major unit","source":2,"place":"units.money"},
+   {"text":"signed amountMinor: + inbound to the monitored account, - outbound; facts hold magnitudes","source":2,"place":"units.direction"},
+   {"text":"ISO calendar dates, no time zone","source":2,"place":"units.dates"},
+   {"text":"integer transactions","source":2,"place":"units.counts"},
+   {"text":"exact {numerator, denominator}","source":2,"place":"units.rates"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give one alert with its rules, the transactions behind it, a cut-off date, and a draft text if you want it checked.",
+  "does": "The calculation works out each rule again from the transactions recorded by the cut-off. It compares the result with the figure in the alert and checks every draft sentence against the facts it cites. No language model writes the text.",
+  "get": "You get an explanation with a source for every sentence, the rules that do not match, open questions, and the draft sentences that need a person.",
+  "rules": [
+   {"text":"observed = sum|max|count over admitted cited transactions of |amountMinor|; reproduced iff observed >= threshold","source":3,"place":"output.rules.ruleRecompute"},
+   {"text":"reportedValue != recomputed observed -> trace_mismatch question","source":3,"place":"output.rules.traceReconciliation"},
+   {"text":"every sentence cites >= 1 known fact; a number, money amount or date must equal a value held by a cited fact","source":3,"place":"output.rules.citation"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 3,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"alert.rules","rows":2},
+   {"field":1,"place":"transactions","rows":4},
+   {"field":2,"place":"informationCutoff","value":"2026-07-01"},
+   {"field":3,"label":"Limit of rule RS","place":"alert.rules[0].threshold","value":"40000"},
+   {"field":4,"place":"draft.sentences","rows":12},
+   {"label":"Figure the alert reported for rule RS","kind":"minor_units","place":"alert.rules[0].reportedValue","value":"142400"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"explanation","rows":7},
+   {"field":1,"label":"Rule RS, worked out again from the evidence","place":"reconciliation[1].recomputed","value":"42500"},
+   {"field":2,"place":"missingInformation","rows":3},
+   {"label":"Does rule RS match the alert?","kind":"status","place":"reconciliation[1].status","value":"trace_mismatch"},
+   {"label":"One sentence of the explanation","kind":"text","place":"explanation[2].text","value":"Rule RS (sum of cited transaction magnitudes) recomputed USD 425.00 against threshold USD 400.00 from 3 admitted cited transactions; the threshold condition is reproduced; 1 cited transactions were withheld after the information cutoff."}
+  ],
+  "version": {"state":"recorded","text":"tm-explainer-claim-review-1.0.0","source":3,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"The invented development example","source":4,"place":"Worked expected/observed behavior","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"One alert reporting interval and information cutoff; at most5000 transactions,100 rules and200 supplied draft sentences.","source":2,"place":"horizon.scope"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Signed integer minor units on input; exact magnitudes and no FX conversion. Decimal displays use minorDigits0..6. No statistical rounding or learned confidence.","source":2,"place":"rounding.money"},
+   {"text":"SHA-256 of Python canonical JSON (sort_keys=True, compact separators, allow_nan=False).","source":2,"place":"rounding.configuration"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Explicit null generates only the cited template; omitted required fields are invalid.","source":2,"place":"missingValues.draft"},
+   {"text":"Explicit null or masked party cannot support a same/different-party assertion.","source":2,"place":"missingValues.counterpartyId"},
+   {"text":"Explicit null is not_reported, not zero.","source":2,"place":"missingValues.reportedValue"},
+   {"text":"Unavailable evidence remains missing. Transactions recorded after the cutoff are withheld from all facts.","source":2,"place":"missingValues.evidence"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-authorized synthetic or otherwise permitted research case review only. Source and access authorization must be provided by the product service.","source":2,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Deterministic template and small English pattern grammar, not a language model, classifier, AML conclusion, regulatory filing or disposition decision.","source":2,"place":"limitations[0]"},
+   {"text":"Manual claim-review flags reject the draft pending human action; they are not an evaluated three-class abstention classifier.","source":2,"place":"limitations[1]"},
+   {"text":"The underlying returned rules/limitations describe attribution1.x; additional bounded claim-review scope is specified in this declaration and GFM11-GFM13-FOLLOWUP.md.","source":2,"place":"limitations[2]"},
+   {"text":"Fresh independently authored preregistered blinded cases and qualified analyst correction/time/exposure evidence are still required.","source":2,"place":"limitations[3]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Pattern-based checker: paraphrased legal conclusions or evidence claims outside the declared pattern lists are not detected; checker recall is only measured on caller-labelled fixtures.","source":3,"place":"output.limitations[0]"},
+  {"text":"Transaction identity (1.2.0) is checked for ids written exactly as supplied; a transaction described without its id (e.g. \"the second transfer\"), or a counterparty named against the wrong transaction, is not attributed.","source":3,"place":"output.limitations[1]"},
+  {"text":"Single currency per alert; no FX conversion.","source":3,"place":"output.limitations[2]"},
+  {"text":"Typology is a caller-declared rule mapping, not a classifier output.","source":3,"place":"output.limitations[3]"},
+  {"text":"no language generation, no AML reasoning, no criminal-intent or legal finding, no regulatory filing, no disposition change, no predictive utility; experiment GF-M11 is not_run","source":3,"place":"output.notClaimed"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Schema validates JSON shape; producer additionally enforces date ordering, nonzero signed64-bit amounts, supported currency, unique IDs, rule references and sensitive identifiers.","source":2,"place":"runtimeValidation[0]"},
+   {"text":"Every displayed magnitude and admitted aggregate must fit the existing signed64-bit formatter; overflow returns NumericalError/AMOUNT_RANGE. No clipping.","source":2,"place":"runtimeValidation[1]"}
+  ]
+ },
+ "sources": [
+  {"path":"research/transaction-monitoring-explainer/RESEARCH.md","sha256":"dc5e021385a2d5307b1ec51bb96dfd31777c2c294a39a2fc858f8b85c5864855"},
+  {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
+  {"path":"platform/services/quant-engine/declarations/tm-explainer-claim-review-1.0.0.json","sha256":"6d7aa9225683924b0b35ed3c7f3affd2e412464c3d038d295efd9318707c44ed"},
+  {"path":"platform/services/quant-engine/declarations/tm-explainer-claim-review-1.0.0-example.json","sha256":"80df6c4596591b19ea506b85fa59a99eb7c3bcfca9366cff633530469912b3d1"},
+  {"path":"platform/services/quant-engine/TM-CLAIM-DECLARATION-HANDOFF.md","sha256":"5e53b4866931dee9cd54014f6334c606a463bb27496769ed43efd58a8df68efb"}
+ ]
+}

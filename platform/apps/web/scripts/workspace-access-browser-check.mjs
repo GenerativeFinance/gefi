@@ -299,7 +299,11 @@ try {
   assert.equal(await signIn.getAttribute("href"), "/workspace/access/sign-in?return=%2Fworkspace%2Faccess");
   await page.locator("header.top").getByText("Signed out", { exact: true }).waitFor();
   await refresh.focus();
-  for (const name of ["Sign in through your organization", "Open the demo workspace", "Browse the public model catalogue"]) {
+  // The private space of one person is a way in of its own, with its limit: not on every site, synthetic data only.
+  const mine = page.getByRole("link", { name: "Open My workspace" });
+  assert.equal(await mine.getAttribute("href"), "/workspace/personal");
+  assert.match(await mine.evaluate((node) => document.getElementById(node.getAttribute("aria-describedby")).textContent), /where this site offers it\..*Synthetic data only/);
+  for (const name of ["Sign in through your organization", "Open My workspace", "Open the demo workspace", "Browse the public model catalogue"]) {
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), name, `signed-out Tab order reaches ${name}`);
   }
@@ -342,6 +346,8 @@ try {
       assert.equal(await page.getByRole("link", { name: "Request access" }).evaluate((node) => node === document.activeElement), true);
       assert.equal(await page.getByRole("link", { name: "Request access" }).getAttribute("href"), "/contact?topic=access");
       await page.keyboard.press("Tab");
+      assert.equal(await page.getByRole("link", { name: "Open My workspace" }).evaluate((node) => node === document.activeElement), true);
+      await page.keyboard.press("Tab");
       assert.equal(await page.getByRole("link", { name: "Open the demo workspace" }).evaluate((node) => node === document.activeElement), true);
       await page.keyboard.press("Tab");
       assert.equal(await catalogue.evaluate((node) => node === document.activeElement), true);
@@ -358,6 +364,8 @@ try {
     await retryTo(/no authorized projects.*Ask the project owner to grant you access/);
     assert.equal(await select.isDisabled(), true);
     assert.equal(await refresh.evaluate((node) => node === document.activeElement), true);
+    await page.keyboard.press("Tab");
+    assert.equal(await page.getByRole("link", { name: "Open My workspace" }).evaluate((node) => node === document.activeElement), true);
     await page.keyboard.press("Tab");
     assert.equal(await page.getByRole("link", { name: "Open the demo workspace" }).evaluate((node) => node === document.activeElement), true);
     await page.keyboard.press("Tab");

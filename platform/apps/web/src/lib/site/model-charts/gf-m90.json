@@ -1,0 +1,467 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M90",
+  "slug": "lp-treasury-cash-management",
+  "views": [
+    {
+      "id": "usable-cash",
+      "title": "Cash that a made-up fund can use by date, with and without a short investment",
+      "shows": "How much cash the fund can use after each day when it leaves the money in the bank and when it invests a part of it for some days.",
+      "doesNotShow": "It does not show the money that is invested, which comes back with interest at the end of the investment.",
+      "form": "line",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/treasury-2026-12-03-observed.json",
+          "sha256": "5aef585ffb6237441683696c2e710cda01db4397e5b310c2f680c5efb586f9e0"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.baseline[0].periods",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[0].observed.scenarios[0].periods",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "with",
+          "label": "With the short investment",
+          "role": "result",
+          "unit": "US cents",
+          "list": 1,
+          "field": "availableFreeMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "without",
+          "label": "Without the investment",
+          "role": "comparison",
+          "unit": "US cents",
+          "list": 0,
+          "field": "availableFreeMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [
+        {
+          "id": "floor",
+          "label": "Input: lowest cash level allowed",
+          "unit": "US cents",
+          "value": "20",
+          "source": "reference",
+          "place": "cases[0].input.cashFloors[0].minimumAvailableMinor"
+        }
+      ],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2028-02-28","at":[0,0],"values":["80","100"],"cells":[]},
+        {"order":"2028-02-29","at":[1,1],"values":["20","40"],"cells":[]},
+        {"order":"2028-03-01","at":[2,2],"values":["20","40"],"cells":[]},
+        {"order":"2028-03-02","at":[3,3],"values":["42","40"],"cells":[]},
+        {"order":"2028-03-03","at":[4,4],"values":["42","40"],"cells":[]}
+      ]
+    },
+    {
+      "id": "money-arrives-late",
+      "title": "Money and unpaid calls of a made-up fund by date, when money arrives late",
+      "shows": "A plan that the model marks as not possible, because a payment is due before the expected money arrives.",
+      "doesNotShow": "It does not show where the missing money could come from.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/treasury-2026-12-03-observed.json",
+          "sha256": "5aef585ffb6237441683696c2e710cda01db4397e5b310c2f680c5efb586f9e0"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[4].observed.baseline[0].periods",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "all",
+          "label": "All money of the fund",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "closingAssetsMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "free",
+          "label": "Cash that can be used",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "availableFreeMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "unpaid",
+          "label": "Payments due but not made",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "unpaidCallsMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2028-02-28","at":[0],"values":["20","20","0"],"cells":[]},
+        {"order":"2028-02-29","at":[1],"values":["20","20","60"],"cells":[]},
+        {"order":"2028-03-01","at":[2],"values":["0","0","0"],"cells":[]},
+        {"order":"2028-03-02","at":[3],"values":["0","0","0"],"cells":[]},
+        {"order":"2028-03-03","at":[4],"values":["0","0","0"],"cells":[]}
+      ]
+    },
+    {
+      "id": "blocked-cash",
+      "title": "Money and unpaid calls of a made-up fund by date, when the cash is blocked",
+      "shows": "A plan that the model marks as not possible, because the fund has money that it may not use for the payment.",
+      "doesNotShow": "It does not show where the missing money could come from.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/treasury-2026-12-03-observed.json",
+          "sha256": "5aef585ffb6237441683696c2e710cda01db4397e5b310c2f680c5efb586f9e0"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[12].observed.baseline[0].periods",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "all",
+          "label": "All money of the fund",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "closingAssetsMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "free",
+          "label": "Cash that can be used",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "availableFreeMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "unpaid",
+          "label": "Payments due but not made",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "unpaidCallsMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2028-02-28","at":[0],"values":["100","0","0"],"cells":[]},
+        {"order":"2028-02-29","at":[1],"values":["100","0","60"],"cells":[]},
+        {"order":"2028-03-01","at":[2],"values":["100","0","60"],"cells":[]},
+        {"order":"2028-03-02","at":[3],"values":["100","0","60"],"cells":[]},
+        {"order":"2028-03-03","at":[4],"values":["100","0","60"],"cells":[]}
+      ]
+    },
+    {
+      "id": "money-by-case",
+      "title": "Money of the fund at the end and money missing for a payment, by tested case",
+      "shows": "For each made-up plan, the money that the fund still has at the end, and the largest amount that was missing on the day of a payment.",
+      "doesNotShow": "It does not show the days in between, which the other views show for some of the cases.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/treasury-2026-12-03-observed.json",
+          "sha256": "5aef585ffb6237441683696c2e710cda01db4397e5b310c2f680c5efb586f9e0"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 19,
+          "kept": 19,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "end",
+          "label": "Money at the end",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.scenarios[0].closingAssetsMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "gap",
+          "label": "Largest amount missing for a payment",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.scenarios[0].maximumCallFundingGapMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "accepted",
+          "label": "First proposed investment accepted",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.proposalDecisions[0].accepted",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input or request has no result, and an answer on an investment is recorded only where one was proposed.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"feasible-leap-sweep","name":"Short investment accepted, leap year","at":[0],"values":["42","0"],"cells":["true"]},
+        {"order":"floor-rejects-sweep","name":"Investment rejected: cash would fall below the lowest level","at":[1],"values":["40","0"],"cells":["false"]},
+        {"order":"reserved-before-settlement","name":"Investment accepted, money set aside until it is paid","at":[2],"values":["42","0"],"cells":["true"]},
+        {"order":"no-double-allocation","name":"Two investments proposed, only the first accepted","at":[3],"values":["42","0"],"cells":["true"]},
+        {"order":"delayed-distribution","name":"Not possible: expected money arrives too late","at":[4],"values":["0","40"],"cells":[null]},
+        {"order":"bank-outage-preserves-liability","name":"Not possible: the bank cannot be used on the day of the payment","at":[5],"values":["40","60"],"cells":[null]},
+        {"order":"locked-before-maturity","name":"Not possible: money tied up until after the payment","at":[6],"values":["50","30"],"cells":[null]},
+        {"order":"same-day-receipts-first","name":"Money comes in before the payment on the same day","at":[7],"values":["50","0"],"cells":[null]},
+        {"order":"same-day-calls-first","name":"Not possible: payment due before money comes in on the same day","at":[8],"values":["50","30"],"cells":[null]},
+        {"order":"reserve-unscheduled-commitment","name":"Money kept for a payment without a date","at":[9],"values":["102","0"],"cells":["true"]},
+        {"order":"counterparty-cap-rejects","name":"Investment rejected: too much with one partner","at":[10],"values":["40","0"],"cells":["false"]},
+        {"order":"ineligible-instrument","name":"Investment rejected: not allowed by the rules","at":[11],"values":["40","0"],"cells":["false"]},
+        {"order":"restricted-is-not-cash","name":"Not possible: the money is blocked","at":[12],"values":["100","60"],"cells":[null]},
+        {"order":"proposal-forecast-truncated","name":"Investment rejected: it ends after the forecast","at":[13],"values":["40","0"],"cells":["false"]},
+        {"order":"zero-cash-no-obligation","name":"No money and no payments","at":[14],"values":["0","0"],"cells":[null]},
+        {"order":"invalid-overcalled-commitment","name":"Input refused: payments larger than the amount promised","at":[15],"values":[null,null],"cells":[null]},
+        {"order":"invalid-calendar-date","name":"Input refused: a date that does not exist","at":[16],"values":[null,null],"cells":[null]},
+        {"order":"aggregate-money-overflow","name":"Input refused: sum of money too large","at":[17],"values":[null,null],"cells":[null]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[18],"values":[null,null],"cells":[null]}
+      ]
+    }
+  ]
+}

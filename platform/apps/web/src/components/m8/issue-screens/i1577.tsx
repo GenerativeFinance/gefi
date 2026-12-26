@@ -1292,8 +1292,8 @@ function View({ v }: { v: Values }) {
                           assurance, code, gaps, outcome, differences
                           <br />
                           <span style={st.muted}>
-                            #2049 receipt check, proposed, revision 7d663b376, checked on 24 Dec 2026. Reference code with its own tests. It
-                            has no route, store or screen.
+                            #2049 receipt check, on main since 25 Dec 2026, revision 7d663b376, checked on 24 Dec 2026.
+                            Reference code with its own tests. It has no route, store or screen.
                           </span>
                         </li>
                         <li style={st.logEntry}>
@@ -1337,7 +1337,8 @@ function View({ v }: { v: Values }) {
                           None here
                           <br />
                           <span style={st.muted}>
-                            #1947, proposed, revision 315867a65, checked on 24 Dec 2026. One type of computer only.
+                            #1947, on main since 25 Dec 2026, revision 315867a65, checked on 24 Dec 2026. Rehearsed once with a
+                            throwaway key and invented inputs, on one type of computer only.
                           </span>
                         </li>
                         <li style={st.logEntry}>

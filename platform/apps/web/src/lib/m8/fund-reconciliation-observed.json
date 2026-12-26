@@ -1,0 +1,314 @@
+{
+  "schema": "gefi.fund-reconciliation-view.v1",
+  "scope": "public_synthetic_reference_only",
+  "producers": [
+    {
+      "path": "services/quant-engine/gefi_quant/fund_reconciliation.py",
+      "sourceRevision": "b823d65489e8f845f46d7e9255d1213c375dc677",
+      "sha256": "09afb098742e736d2d7383657365108b21f97fd7e359a567a798c05bdcdf2f31"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/cap_table.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/waterfall.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/dated_returns.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/fund_performance.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "2eee47c886329768bcdac977e013fc7247edfd988ff0cb28a0a2030c1634dd23"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/cash.py",
+      "sourceRevision": "3a5e016c532177a0953adc3424bfcc80494c8f7d",
+      "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/debt.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/discounting.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+    }
+  ],
+  "plan": {
+    "path": "evaluation/fixtures/fund-reconciliation-view-v1.json",
+    "sha256": "17306512a4b05bee1636141764293f70cc379573156096b5c66398b7619ef4d2"
+  },
+  "value": [
+    {
+      "id": "payout-explained",
+      "label": "Reported value falls by the payout",
+      "input": {
+        "json": "{\n  \"mark\": {\n    \"date\": \"2026-03-31\",\n    \"valueMinor\": \"100000\",\n    \"paidInMinor\": \"100000\",\n    \"distributedMinor\": \"0\"\n  },\n  \"movements\": [\n    {\n      \"id\": \"p\",\n      \"date\": \"2026-04-15\",\n      \"kind\": \"payout_from_marked_assets\",\n      \"amountMinor\": \"20000\",\n      \"evidenceId\": null\n    }\n  ],\n  \"asOf\": \"2026-04-30\",\n  \"reportedResidual\": \"80000\"\n}\n",
+        "sha256": "c141dee26710bcfe39d3bdeade1da445ac75aed0aa09f68b43d27d0c58bfaf3b"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"status\": \"explained\",\n    \"expectedResidualMinor\": \"80000\",\n    \"reportedResidualMinor\": \"80000\",\n    \"unexplainedMinor\": \"0\",\n    \"paidInMinor\": \"100000\",\n    \"distributedMinor\": \"20000\",\n    \"tvpi\": {\n      \"numerator\": \"1\",\n      \"denominator\": \"1\"\n    }\n  }\n}\n",
+        "sha256": "97d4c8aa522c1492de839ee11734e65e80b63e9d022e607ec205b84f5fe61767"
+      }
+    },
+    {
+      "id": "payout-unexplained",
+      "label": "Reported value unchanged after the payout",
+      "input": {
+        "json": "{\n  \"mark\": {\n    \"date\": \"2026-03-31\",\n    \"valueMinor\": \"100000\",\n    \"paidInMinor\": \"100000\",\n    \"distributedMinor\": \"0\"\n  },\n  \"movements\": [\n    {\n      \"id\": \"p\",\n      \"date\": \"2026-04-15\",\n      \"kind\": \"payout_from_marked_assets\",\n      \"amountMinor\": \"20000\",\n      \"evidenceId\": null\n    }\n  ],\n  \"asOf\": \"2026-04-30\",\n  \"reportedResidual\": \"100000\"\n}\n",
+        "sha256": "01fdff1692f4e547fa01d068f7c960773e25255df49f668dbbb27898313daf81"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"status\": \"blocked_unexplained_residual\",\n    \"expectedResidualMinor\": \"80000\",\n    \"reportedResidualMinor\": \"100000\",\n    \"unexplainedMinor\": \"20000\",\n    \"paidInMinor\": \"100000\",\n    \"distributedMinor\": \"20000\",\n    \"tvpi\": null\n  }\n}\n",
+        "sha256": "60b2abb67334a9048f51ff072b1ff01579c07d90ee08584673497aa542a9fefd"
+      }
+    }
+  ],
+  "order": [
+    {
+      "id": "split-first",
+      "label": "Split recorded first",
+      "input": {
+        "json": "{\n  \"config\": {\n    \"currency\": \"USD\",\n    \"minorDigits\": 2,\n    \"openingDate\": \"2026-01-01\",\n    \"asOfDate\": \"2026-12-31\",\n    \"securityPolicy\": \"single_common_class_whole_shares_no_treasury\",\n    \"positions\": [\n      {\n        \"holder\": \"a\",\n        \"shares\": \"100\"\n      },\n      {\n        \"holder\": \"b\",\n        \"shares\": \"0\"\n      }\n    ],\n    \"awards\": [],\n    \"unallocatedPoolShares\": \"0\",\n    \"unresolvedInstruments\": [],\n    \"events\": [\n      {\n        \"id\": \"e1\",\n        \"date\": \"2026-06-30\",\n        \"type\": \"split\",\n        \"payload\": {\n          \"numerator\": 2,\n          \"denominator\": 1\n        }\n      },\n      {\n        \"id\": \"e2\",\n        \"date\": \"2026-06-30\",\n        \"type\": \"transfer\",\n        \"payload\": {\n          \"from\": \"a\",\n          \"to\": \"b\",\n          \"shares\": \"10\"\n        }\n      }\n    ]\n  },\n  \"effectiveOrder\": {\n    \"e1\": 1,\n    \"e2\": 2\n  }\n}\n",
+        "sha256": "4705e1914bf92def846fc55b5c851791f00e44b83692d8ce44fad72c537a902e"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"status\": \"established\",\n    \"sequencesTried\": 1,\n    \"refusedOrders\": [],\n    \"withheld\": [],\n    \"holdings\": {\n      \"a\": \"190\",\n      \"b\": \"10\"\n    }\n  }\n}\n",
+        "sha256": "930a041aa1cdcd6327ffe99f22a56b7bf058e04792560eac1ffb8f3ceff9e1f6"
+      }
+    },
+    {
+      "id": "transfer-first",
+      "label": "Transfer recorded first",
+      "input": {
+        "json": "{\n  \"config\": {\n    \"currency\": \"USD\",\n    \"minorDigits\": 2,\n    \"openingDate\": \"2026-01-01\",\n    \"asOfDate\": \"2026-12-31\",\n    \"securityPolicy\": \"single_common_class_whole_shares_no_treasury\",\n    \"positions\": [\n      {\n        \"holder\": \"a\",\n        \"shares\": \"100\"\n      },\n      {\n        \"holder\": \"b\",\n        \"shares\": \"0\"\n      }\n    ],\n    \"awards\": [],\n    \"unallocatedPoolShares\": \"0\",\n    \"unresolvedInstruments\": [],\n    \"events\": [\n      {\n        \"id\": \"e1\",\n        \"date\": \"2026-06-30\",\n        \"type\": \"split\",\n        \"payload\": {\n          \"numerator\": 2,\n          \"denominator\": 1\n        }\n      },\n      {\n        \"id\": \"e2\",\n        \"date\": \"2026-06-30\",\n        \"type\": \"transfer\",\n        \"payload\": {\n          \"from\": \"a\",\n          \"to\": \"b\",\n          \"shares\": \"10\"\n        }\n      }\n    ]\n  },\n  \"effectiveOrder\": {\n    \"e1\": 2,\n    \"e2\": 1\n  }\n}\n",
+        "sha256": "7520acafa60bf2117d4c6be760c9c44e1369897f2e795f3171407245c1023173"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"status\": \"established\",\n    \"sequencesTried\": 1,\n    \"refusedOrders\": [],\n    \"withheld\": [],\n    \"holdings\": {\n      \"a\": \"180\",\n      \"b\": \"20\"\n    }\n  }\n}\n",
+        "sha256": "669e54e71e0bd1016c7994c417d6401308361b5ec67ffa6c5657887e7ae5672f"
+      }
+    },
+    {
+      "id": "order-unknown",
+      "label": "Order not recorded",
+      "input": {
+        "json": "{\n  \"config\": {\n    \"currency\": \"USD\",\n    \"minorDigits\": 2,\n    \"openingDate\": \"2026-01-01\",\n    \"asOfDate\": \"2026-12-31\",\n    \"securityPolicy\": \"single_common_class_whole_shares_no_treasury\",\n    \"positions\": [\n      {\n        \"holder\": \"a\",\n        \"shares\": \"100\"\n      },\n      {\n        \"holder\": \"b\",\n        \"shares\": \"0\"\n      }\n    ],\n    \"awards\": [],\n    \"unallocatedPoolShares\": \"0\",\n    \"unresolvedInstruments\": [],\n    \"events\": [\n      {\n        \"id\": \"e1\",\n        \"date\": \"2026-06-30\",\n        \"type\": \"split\",\n        \"payload\": {\n          \"numerator\": 2,\n          \"denominator\": 1\n        }\n      },\n      {\n        \"id\": \"e2\",\n        \"date\": \"2026-06-30\",\n        \"type\": \"transfer\",\n        \"payload\": {\n          \"from\": \"a\",\n          \"to\": \"b\",\n          \"shares\": \"10\"\n        }\n      }\n    ]\n  },\n  \"effectiveOrder\": {\n    \"e1\": null,\n    \"e2\": null\n  }\n}\n",
+        "sha256": "8610bba79f725482fded832acf5f93efdf0a06c780ce7740796f8f70384866e7"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"status\": \"withheld\",\n    \"sequencesTried\": 2,\n    \"refusedOrders\": [],\n    \"withheld\": [\n      {\n        \"kind\": \"holder\",\n        \"id\": \"a\"\n      },\n      {\n        \"kind\": \"holder\",\n        \"id\": \"b\"\n      }\n    ],\n    \"holdings\": {}\n  }\n}\n",
+        "sha256": "92b75b1b282e21378d47ad50dca5ade222b2e26deae5a23603b475a23a6d7632"
+      }
+    },
+    {
+      "id": "renamed-and-relisted",
+      "label": "Split first, with events renamed and listed in the other order",
+      "input": {
+        "json": "{\n  \"config\": {\n    \"currency\": \"USD\",\n    \"minorDigits\": 2,\n    \"openingDate\": \"2026-01-01\",\n    \"asOfDate\": \"2026-12-31\",\n    \"securityPolicy\": \"single_common_class_whole_shares_no_treasury\",\n    \"positions\": [\n      {\n        \"holder\": \"a\",\n        \"shares\": \"100\"\n      },\n      {\n        \"holder\": \"b\",\n        \"shares\": \"0\"\n      }\n    ],\n    \"awards\": [],\n    \"unallocatedPoolShares\": \"0\",\n    \"unresolvedInstruments\": [],\n    \"events\": [\n      {\n        \"id\": \"a1\",\n        \"date\": \"2026-06-30\",\n        \"type\": \"transfer\",\n        \"payload\": {\n          \"from\": \"a\",\n          \"to\": \"b\",\n          \"shares\": \"10\"\n        }\n      },\n      {\n        \"id\": \"z9\",\n        \"date\": \"2026-06-30\",\n        \"type\": \"split\",\n        \"payload\": {\n          \"numerator\": 2,\n          \"denominator\": 1\n        }\n      }\n    ]\n  },\n  \"effectiveOrder\": {\n    \"z9\": 1,\n    \"a1\": 2\n  }\n}\n",
+        "sha256": "fa5ecc92a93bb4dc6d80e5589ebcebb01cc1956f39ee9262658bc8912acf1fcf"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"status\": \"established\",\n    \"sequencesTried\": 1,\n    \"refusedOrders\": [],\n    \"withheld\": [],\n    \"holdings\": {\n      \"a\": \"190\",\n      \"b\": \"10\"\n    }\n  }\n}\n",
+        "sha256": "930a041aa1cdcd6327ffe99f22a56b7bf058e04792560eac1ffb8f3ceff9e1f6"
+      }
+    }
+  ],
+  "conversion": [
+    {
+      "id": "two-halves",
+      "label": "Two holders ask for 5,000 shares each",
+      "input": {
+        "json": "{\n  \"note\": {\n    \"id\": \"note\",\n    \"principalMinor\": \"100000\",\n    \"priceMinorPerShare\": \"10\",\n    \"fractionPolicy\": \"cash_in_lieu\"\n  },\n  \"requests\": [\n    {\n      \"id\": \"r\",\n      \"noteId\": \"note\",\n      \"allocations\": [\n        {\n          \"holder\": \"h0\",\n          \"shares\": \"5000\"\n        },\n        {\n          \"holder\": \"h1\",\n          \"shares\": \"5000\"\n        }\n      ]\n    }\n  ]\n}\n",
+        "sha256": "79f4eb48b92d1d8caaa8a8d31bed3c667d808b4b9226cfc26f71c604f9dad418"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"entitlementShares\": \"10000\",\n    \"issuedShares\": \"10000\",\n    \"remainingShares\": \"0\",\n    \"status\": \"retired\",\n    \"requests\": [\n      {\n        \"id\": \"r\",\n        \"status\": \"accepted\",\n        \"shares\": \"10000\",\n        \"remainingShares\": \"0\",\n        \"delivery\": \"first\"\n      }\n    ],\n    \"cashInLieuMinor\": \"0\",\n    \"unresolvedFractionMinor\": \"0\"\n  }\n}\n",
+        "sha256": "f9c0053f0d28bb50a4934a14232a893a747cf46f0c3ccd2c235edef3dd1b1232"
+      }
+    },
+    {
+      "id": "two-wholes",
+      "label": "Two holders ask for 10,000 shares each",
+      "input": {
+        "json": "{\n  \"note\": {\n    \"id\": \"note\",\n    \"principalMinor\": \"100000\",\n    \"priceMinorPerShare\": \"10\",\n    \"fractionPolicy\": \"cash_in_lieu\"\n  },\n  \"requests\": [\n    {\n      \"id\": \"r\",\n      \"noteId\": \"note\",\n      \"allocations\": [\n        {\n          \"holder\": \"h0\",\n          \"shares\": \"10000\"\n        },\n        {\n          \"holder\": \"h1\",\n          \"shares\": \"10000\"\n        }\n      ]\n    }\n  ]\n}\n",
+        "sha256": "03adf8283d1100d4da6e575bc98db0f7d3add6c83a17bdbaf6c104e6b6f3cd7d"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"entitlementShares\": \"10000\",\n    \"issuedShares\": \"0\",\n    \"remainingShares\": \"10000\",\n    \"status\": \"open\",\n    \"requests\": [\n      {\n        \"id\": \"r\",\n        \"status\": \"refused_exceeds_entitlement\",\n        \"shares\": \"20000\",\n        \"remainingShares\": \"10000\",\n        \"delivery\": \"first\"\n      }\n    ],\n    \"cashInLieuMinor\": \"0\",\n    \"unresolvedFractionMinor\": \"0\"\n  }\n}\n",
+        "sha256": "b0fa6ac94cf0bfed1086e5c5ba19cde69c11512cd31c82fdd2e056541481d0c8"
+      }
+    },
+    {
+      "id": "repeated-request",
+      "label": "The same request arrives three times",
+      "input": {
+        "json": "{\n  \"note\": {\n    \"id\": \"note\",\n    \"principalMinor\": \"100000\",\n    \"priceMinorPerShare\": \"10\",\n    \"fractionPolicy\": \"cash_in_lieu\"\n  },\n  \"requests\": [\n    {\n      \"id\": \"r\",\n      \"noteId\": \"note\",\n      \"allocations\": [\n        {\n          \"holder\": \"h0\",\n          \"shares\": \"5000\"\n        }\n      ]\n    },\n    {\n      \"id\": \"r\",\n      \"noteId\": \"note\",\n      \"allocations\": [\n        {\n          \"holder\": \"h0\",\n          \"shares\": \"5000\"\n        }\n      ]\n    },\n    {\n      \"id\": \"s\",\n      \"noteId\": \"note\",\n      \"allocations\": [\n        {\n          \"holder\": \"h0\",\n          \"shares\": \"5000\"\n        }\n      ]\n    },\n    {\n      \"id\": \"r\",\n      \"noteId\": \"note\",\n      \"allocations\": [\n        {\n          \"holder\": \"h0\",\n          \"shares\": \"5000\"\n        }\n      ]\n    }\n  ]\n}\n",
+        "sha256": "33644ec7b64fe0fb77585cfa64119430337ea424297b90a4eaea8dc5565b58df"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"entitlementShares\": \"10000\",\n    \"issuedShares\": \"10000\",\n    \"remainingShares\": \"0\",\n    \"status\": \"retired\",\n    \"requests\": [\n      {\n        \"id\": \"r\",\n        \"status\": \"accepted\",\n        \"shares\": \"5000\",\n        \"remainingShares\": \"5000\",\n        \"delivery\": \"first\"\n      },\n      {\n        \"id\": \"r\",\n        \"status\": \"accepted\",\n        \"shares\": \"5000\",\n        \"remainingShares\": \"5000\",\n        \"delivery\": \"repeated\"\n      },\n      {\n        \"id\": \"s\",\n        \"status\": \"accepted\",\n        \"shares\": \"5000\",\n        \"remainingShares\": \"0\",\n        \"delivery\": \"first\"\n      },\n      {\n        \"id\": \"r\",\n        \"status\": \"accepted\",\n        \"shares\": \"5000\",\n        \"remainingShares\": \"5000\",\n        \"delivery\": \"repeated\"\n      }\n    ],\n    \"cashInLieuMinor\": \"0\",\n    \"unresolvedFractionMinor\": \"0\"\n  }\n}\n",
+        "sha256": "afd20a9c414a063217dfc1d7aaa129732a9b44e22e0e4795b37fe9c4f1d0130f"
+      }
+    },
+    {
+      "id": "fraction-agreed",
+      "label": "7 left over, cash payment agreed",
+      "input": {
+        "json": "{\n  \"note\": {\n    \"id\": \"note\",\n    \"principalMinor\": \"100007\",\n    \"priceMinorPerShare\": \"10\",\n    \"fractionPolicy\": \"cash_in_lieu\"\n  },\n  \"requests\": [\n    {\n      \"id\": \"r\",\n      \"noteId\": \"note\",\n      \"allocations\": [\n        {\n          \"holder\": \"h0\",\n          \"shares\": \"9999\"\n        }\n      ]\n    },\n    {\n      \"id\": \"s\",\n      \"noteId\": \"note\",\n      \"allocations\": [\n        {\n          \"holder\": \"h0\",\n          \"shares\": \"1\"\n        }\n      ]\n    },\n    {\n      \"id\": \"s\",\n      \"noteId\": \"note\",\n      \"allocations\": [\n        {\n          \"holder\": \"h0\",\n          \"shares\": \"1\"\n        }\n      ]\n    }\n  ]\n}\n",
+        "sha256": "ceb2cd172491e3e04a17535f90f87d43d39428dedf78d1b7ead5fdc0ad4c531a"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"entitlementShares\": \"10000\",\n    \"issuedShares\": \"10000\",\n    \"remainingShares\": \"0\",\n    \"status\": \"retired\",\n    \"requests\": [\n      {\n        \"id\": \"r\",\n        \"status\": \"accepted\",\n        \"shares\": \"9999\",\n        \"remainingShares\": \"1\",\n        \"delivery\": \"first\"\n      },\n      {\n        \"id\": \"s\",\n        \"status\": \"accepted\",\n        \"shares\": \"1\",\n        \"remainingShares\": \"0\",\n        \"delivery\": \"first\"\n      },\n      {\n        \"id\": \"s\",\n        \"status\": \"accepted\",\n        \"shares\": \"1\",\n        \"remainingShares\": \"0\",\n        \"delivery\": \"repeated\"\n      }\n    ],\n    \"cashInLieuMinor\": \"7\",\n    \"unresolvedFractionMinor\": \"0\"\n  }\n}\n",
+        "sha256": "a43dbad594edb135d5f4281554871019d879077db429a0f31b82a293f9cd3c68"
+      }
+    },
+    {
+      "id": "fraction-not-agreed",
+      "label": "7 left over, nothing agreed",
+      "input": {
+        "json": "{\n  \"note\": {\n    \"id\": \"note\",\n    \"principalMinor\": \"100007\",\n    \"priceMinorPerShare\": \"10\",\n    \"fractionPolicy\": \"not_agreed\"\n  },\n  \"requests\": [\n    {\n      \"id\": \"r\",\n      \"noteId\": \"note\",\n      \"allocations\": [\n        {\n          \"holder\": \"h0\",\n          \"shares\": \"10000\"\n        }\n      ]\n    }\n  ]\n}\n",
+        "sha256": "ab7dc364d3a4fb911d8577ca84514b426394451eb0fb98fdad7234c1aca926ca"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"entitlementShares\": \"10000\",\n    \"issuedShares\": \"10000\",\n    \"remainingShares\": \"0\",\n    \"status\": \"retired\",\n    \"requests\": [\n      {\n        \"id\": \"r\",\n        \"status\": \"accepted\",\n        \"shares\": \"10000\",\n        \"remainingShares\": \"0\",\n        \"delivery\": \"first\"\n      }\n    ],\n    \"cashInLieuMinor\": \"0\",\n    \"unresolvedFractionMinor\": \"7\"\n  }\n}\n",
+        "sha256": "3a726951506c64c95362b3db3f674320f04b73d837e8be1c02e4edb6eb808c84"
+      }
+    }
+  ],
+  "installments": [
+    {
+      "id": "preferred-then-common",
+      "label": "Preferred is paid 100 first, then common",
+      "input": {
+        "json": "{\n  \"terms\": {\n    \"currency\": \"USD\",\n    \"minorDigits\": 2,\n    \"electionPolicy\": \"class_best_response_preference_on_tie\",\n    \"roundingPolicy\": \"largest_remainder_id_tie\",\n    \"classes\": [\n      {\n        \"id\": \"com\",\n        \"kind\": \"common\",\n        \"seniority\": 0,\n        \"asConvertedShares\": \"1\",\n        \"investedMinor\": \"0\",\n        \"preferenceMultiplePpm\": 0,\n        \"participationCapMultiplePpm\": null,\n        \"conversionRight\": \"already_common\"\n      },\n      {\n        \"id\": \"pref\",\n        \"kind\": \"non_participating\",\n        \"seniority\": 1,\n        \"asConvertedShares\": \"1\",\n        \"investedMinor\": \"100\",\n        \"preferenceMultiplePpm\": 1000000,\n        \"participationCapMultiplePpm\": null,\n        \"conversionRight\": \"never\"\n      }\n    ]\n  },\n  \"installments\": [\n    \"60\",\n    \"70\",\n    \"0\",\n    \"20\"\n  ]\n}\n",
+        "sha256": "71dd35e664e36d1ae9898c6efe71a477bb5827b09b7b6ac27b02b295bf705993"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"status\": \"reconciled\",\n    \"cumulativeProceedsMinor\": \"150\",\n    \"installments\": [\n      {\n        \"installment\": 1,\n        \"proceedsMinor\": \"60\",\n        \"cumulativeProceedsMinor\": \"60\",\n        \"changeMinor\": {\n          \"com\": \"0\",\n          \"pref\": \"60\"\n        },\n        \"fallingClasses\": [],\n        \"roundingResidual\": {\n          \"com\": {\n            \"numerator\": \"0\",\n            \"denominator\": \"1\"\n          },\n          \"pref\": {\n            \"numerator\": \"0\",\n            \"denominator\": \"1\"\n          }\n        },\n        \"status\": \"payable\"\n      },\n      {\n        \"installment\": 2,\n        \"proceedsMinor\": \"70\",\n        \"cumulativeProceedsMinor\": \"130\",\n        \"changeMinor\": {\n          \"com\": \"30\",\n          \"pref\": \"40\"\n        },\n        \"fallingClasses\": [],\n        \"roundingResidual\": {\n          \"com\": {\n            \"numerator\": \"0\",\n            \"denominator\": \"1\"\n          },\n          \"pref\": {\n            \"numerator\": \"0\",\n            \"denominator\": \"1\"\n          }\n        },\n        \"status\": \"payable\"\n      },\n      {\n        \"installment\": 3,\n        \"proceedsMinor\": \"0\",\n        \"cumulativeProceedsMinor\": \"130\",\n        \"changeMinor\": {\n          \"com\": \"0\",\n          \"pref\": \"0\"\n        },\n        \"fallingClasses\": [],\n        \"roundingResidual\": {\n          \"com\": {\n            \"numerator\": \"0\",\n            \"denominator\": \"1\"\n          },\n          \"pref\": {\n            \"numerator\": \"0\",\n            \"denominator\": \"1\"\n          }\n        },\n        \"status\": \"payable\"\n      },\n      {\n        \"installment\": 4,\n        \"proceedsMinor\": \"20\",\n        \"cumulativeProceedsMinor\": \"150\",\n        \"changeMinor\": {\n          \"com\": \"20\",\n          \"pref\": \"0\"\n        },\n        \"fallingClasses\": [],\n        \"roundingResidual\": {\n          \"com\": {\n            \"numerator\": \"0\",\n            \"denominator\": \"1\"\n          },\n          \"pref\": {\n            \"numerator\": \"0\",\n            \"denominator\": \"1\"\n          }\n        },\n        \"status\": \"payable\"\n      }\n    ],\n    \"cumulativePayoutMinor\": {\n      \"com\": \"50\",\n      \"pref\": \"100\"\n    },\n    \"waterfallAtCumulative\": [\n      {\n        \"cumulativeProceedsMinor\": \"60\",\n        \"classes\": [\n          {\n            \"classId\": \"com\",\n            \"payoutMinor\": \"0\",\n            \"payoutExactMinor\": {\n              \"numerator\": \"0\",\n              \"denominator\": \"1\"\n            }\n          },\n          {\n            \"classId\": \"pref\",\n            \"payoutMinor\": \"60\",\n            \"payoutExactMinor\": {\n              \"numerator\": \"60\",\n              \"denominator\": \"1\"\n            }\n          }\n        ]\n      },\n      {\n        \"cumulativeProceedsMinor\": \"130\",\n        \"classes\": [\n          {\n            \"classId\": \"com\",\n            \"payoutMinor\": \"30\",\n            \"payoutExactMinor\": {\n              \"numerator\": \"30\",\n              \"denominator\": \"1\"\n            }\n          },\n          {\n            \"classId\": \"pref\",\n            \"payoutMinor\": \"100\",\n            \"payoutExactMinor\": {\n              \"numerator\": \"100\",\n              \"denominator\": \"1\"\n            }\n          }\n        ]\n      },\n      {\n        \"cumulativeProceedsMinor\": \"130\",\n        \"classes\": [\n          {\n            \"classId\": \"com\",\n            \"payoutMinor\": \"30\",\n            \"payoutExactMinor\": {\n              \"numerator\": \"30\",\n              \"denominator\": \"1\"\n            }\n          },\n          {\n            \"classId\": \"pref\",\n            \"payoutMinor\": \"100\",\n            \"payoutExactMinor\": {\n              \"numerator\": \"100\",\n              \"denominator\": \"1\"\n            }\n          }\n        ]\n      },\n      {\n        \"cumulativeProceedsMinor\": \"150\",\n        \"classes\": [\n          {\n            \"classId\": \"com\",\n            \"payoutMinor\": \"50\",\n            \"payoutExactMinor\": {\n              \"numerator\": \"50\",\n              \"denominator\": \"1\"\n            }\n          },\n          {\n            \"classId\": \"pref\",\n            \"payoutMinor\": \"100\",\n            \"payoutExactMinor\": {\n              \"numerator\": \"100\",\n              \"denominator\": \"1\"\n            }\n          }\n        ]\n      }\n    ]\n  }\n}\n",
+        "sha256": "0a315d07a5b91e32d5568ee1f9f70565bec7af06781064c28ec0676cb0f510c1"
+      }
+    },
+    {
+      "id": "rounding-fall",
+      "label": "Three classes sharing 6:6:2",
+      "input": {
+        "json": "{\n  \"terms\": {\n    \"currency\": \"USD\",\n    \"minorDigits\": 2,\n    \"electionPolicy\": \"class_best_response_preference_on_tie\",\n    \"roundingPolicy\": \"largest_remainder_id_tie\",\n    \"classes\": [\n      {\n        \"id\": \"a\",\n        \"kind\": \"common\",\n        \"seniority\": 0,\n        \"asConvertedShares\": \"6\",\n        \"investedMinor\": \"0\",\n        \"preferenceMultiplePpm\": 0,\n        \"participationCapMultiplePpm\": null,\n        \"conversionRight\": \"already_common\"\n      },\n      {\n        \"id\": \"b\",\n        \"kind\": \"common\",\n        \"seniority\": 0,\n        \"asConvertedShares\": \"6\",\n        \"investedMinor\": \"0\",\n        \"preferenceMultiplePpm\": 0,\n        \"participationCapMultiplePpm\": null,\n        \"conversionRight\": \"already_common\"\n      },\n      {\n        \"id\": \"c\",\n        \"kind\": \"common\",\n        \"seniority\": 0,\n        \"asConvertedShares\": \"2\",\n        \"investedMinor\": \"0\",\n        \"preferenceMultiplePpm\": 0,\n        \"participationCapMultiplePpm\": null,\n        \"conversionRight\": \"already_common\"\n      }\n    ]\n  },\n  \"installments\": [\n    \"10\",\n    \"1\"\n  ]\n}\n",
+        "sha256": "b70256cd847433572827a4c90ed744f76e5cddc4a0d456a558b6b4914bb8be0e"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"status\": \"withheld\",\n    \"cumulativeProceedsMinor\": \"11\",\n    \"installments\": [\n      {\n        \"installment\": 1,\n        \"proceedsMinor\": \"10\",\n        \"cumulativeProceedsMinor\": \"10\",\n        \"changeMinor\": {\n          \"a\": \"4\",\n          \"b\": \"4\",\n          \"c\": \"2\"\n        },\n        \"fallingClasses\": [],\n        \"roundingResidual\": {\n          \"a\": {\n            \"numerator\": \"-2\",\n            \"denominator\": \"7\"\n          },\n          \"b\": {\n            \"numerator\": \"-2\",\n            \"denominator\": \"7\"\n          },\n          \"c\": {\n            \"numerator\": \"4\",\n            \"denominator\": \"7\"\n          }\n        },\n        \"status\": \"payable\"\n      },\n      {\n        \"installment\": 2,\n        \"proceedsMinor\": \"1\",\n        \"cumulativeProceedsMinor\": \"11\",\n        \"changeMinor\": {\n          \"a\": \"1\",\n          \"b\": \"1\",\n          \"c\": \"-1\"\n        },\n        \"fallingClasses\": [\n          \"c\"\n        ],\n        \"roundingResidual\": {\n          \"a\": {\n            \"numerator\": \"2\",\n            \"denominator\": \"7\"\n          },\n          \"b\": {\n            \"numerator\": \"2\",\n            \"denominator\": \"7\"\n          },\n          \"c\": {\n            \"numerator\": \"-4\",\n            \"denominator\": \"7\"\n          }\n        },\n        \"status\": \"withheld_rounding_policy\"\n      }\n    ],\n    \"cumulativePayoutMinor\": {\n      \"a\": \"5\",\n      \"b\": \"5\",\n      \"c\": \"1\"\n    },\n    \"waterfallAtCumulative\": [\n      {\n        \"cumulativeProceedsMinor\": \"10\",\n        \"classes\": [\n          {\n            \"classId\": \"a\",\n            \"payoutMinor\": \"4\",\n            \"payoutExactMinor\": {\n              \"numerator\": \"30\",\n              \"denominator\": \"7\"\n            }\n          },\n          {\n            \"classId\": \"b\",\n            \"payoutMinor\": \"4\",\n            \"payoutExactMinor\": {\n              \"numerator\": \"30\",\n              \"denominator\": \"7\"\n            }\n          },\n          {\n            \"classId\": \"c\",\n            \"payoutMinor\": \"2\",\n            \"payoutExactMinor\": {\n              \"numerator\": \"10\",\n              \"denominator\": \"7\"\n            }\n          }\n        ]\n      },\n      {\n        \"cumulativeProceedsMinor\": \"11\",\n        \"classes\": [\n          {\n            \"classId\": \"a\",\n            \"payoutMinor\": \"5\",\n            \"payoutExactMinor\": {\n              \"numerator\": \"33\",\n              \"denominator\": \"7\"\n            }\n          },\n          {\n            \"classId\": \"b\",\n            \"payoutMinor\": \"5\",\n            \"payoutExactMinor\": {\n              \"numerator\": \"33\",\n              \"denominator\": \"7\"\n            }\n          },\n          {\n            \"classId\": \"c\",\n            \"payoutMinor\": \"1\",\n            \"payoutExactMinor\": {\n              \"numerator\": \"11\",\n              \"denominator\": \"7\"\n            }\n          }\n        ]\n      }\n    ]\n  }\n}\n",
+        "sha256": "e330f2d41e58f7204bb5d1657e58d5c1cf42a133d809a84a3b68f8ea3c2d45fe"
+      }
+    }
+  ],
+  "bridge": [
+    {
+      "id": "adds-up",
+      "label": "Fees and carry explain the difference",
+      "input": {
+        "json": "{\n  \"gross\": \"1000\",\n  \"fees\": \"20\",\n  \"carry\": \"80\",\n  \"net\": \"900\"\n}\n",
+        "sha256": "103c352eb3867eb9fe9fbdbe1bbae30f1a8169ed987c1ef03e77338ad5ea5628"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"grossMinor\": \"1000\",\n    \"feesMinor\": \"20\",\n    \"carryMinor\": \"80\",\n    \"netMinor\": \"900\"\n  }\n}\n",
+        "sha256": "628c7175b1c1593882551b2ede6a3e0056f86a72f12a814f976050921c095ee6"
+      }
+    },
+    {
+      "id": "does-not-add-up",
+      "label": "Net payout reported equal to gross",
+      "input": {
+        "json": "{\n  \"gross\": \"1000\",\n  \"fees\": \"20\",\n  \"carry\": \"80\",\n  \"net\": \"1000\"\n}\n",
+        "sha256": "c2550e60c8af2139f9aafd6b612359ffd54f0c13a3934738814d2e663b932eaf"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"refused\",\n  \"code\": \"PERSPECTIVE_BRIDGE\",\n  \"field\": \"-100\"\n}\n",
+        "sha256": "65ec19e8824946abfd14028f526ec8222bb44c7626c002e794b8c4f7f63b07ed"
+      }
+    }
+  ],
+  "rates": [
+    {
+      "id": "rate-agrees",
+      "label": "Reported 10% a year",
+      "input": {
+        "json": "{\n  \"flows\": [\n    [\n      \"2025-01-01\",\n      \"-100000\"\n    ],\n    [\n      \"2026-01-01\",\n      \"110000\"\n    ]\n  ],\n  \"exportedRate\": \"0.1\",\n  \"toleranceMinor\": \"1\"\n}\n",
+        "sha256": "ea84ede29f7ec05966832ee5c0188c1dada54b7ce04710e676d59d5ee63152c1"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"cashGainMinor\": \"10000\",\n    \"annualRate\": \"0.1\",\n    \"residualMinor\": \"0E-54\",\n    \"toleranceMinor\": \"1\",\n    \"status\": \"verified\",\n    \"reason\": null\n  }\n}\n",
+        "sha256": "b1ee1aa0879bd048c02d21e0c4110995f5aa39846954ba805559ab1c5dfb60f2"
+      }
+    },
+    {
+      "id": "rate-disagrees",
+      "label": "Reported 9% a year",
+      "input": {
+        "json": "{\n  \"flows\": [\n    [\n      \"2025-01-01\",\n      \"-100000\"\n    ],\n    [\n      \"2026-01-01\",\n      \"110000\"\n    ]\n  ],\n  \"exportedRate\": \"0.09\",\n  \"toleranceMinor\": \"1\"\n}\n",
+        "sha256": "bbdded13133793464736f48c98125dcacff93147459c5d84d98826dfc1ffd996"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"cashGainMinor\": \"10000\",\n    \"annualRate\": null,\n    \"residualMinor\": \"917.431192660550458715596330275229357798165137614678899083\",\n    \"toleranceMinor\": \"1\",\n    \"status\": \"failed_residual\",\n    \"reason\": null\n  }\n}\n",
+        "sha256": "d6c3af0f2528f41add10b74c44574b28099d2729ad1c28b7b9be99b218516889"
+      }
+    },
+    {
+      "id": "two-possible-rates",
+      "label": "Cash flows that fit two rates",
+      "input": {
+        "json": "{\n  \"flows\": [\n    [\n      \"2025-01-01\",\n      \"100\"\n    ],\n    [\n      \"2026-01-01\",\n      \"-230\"\n    ],\n    [\n      \"2027-01-01\",\n      \"132\"\n    ]\n  ],\n  \"exportedRate\": \"0.1\",\n  \"toleranceMinor\": \"1\"\n}\n",
+        "sha256": "b22f06a66d352e1a763148ec5142ca2ab2e178df505bf82bf856aba2742aa1e1"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"cashGainMinor\": \"2\",\n    \"annualRate\": null,\n    \"residualMinor\": null,\n    \"toleranceMinor\": \"1\",\n    \"status\": \"unavailable\",\n    \"reason\": \"nonconventional_cashflows_require_all_root_method\"\n  }\n}\n",
+        "sha256": "a8816747a8b618b29b37af8686029bc031fe0acccb01167b831d7c3fcc1b5713"
+      }
+    },
+    {
+      "id": "rate-missing",
+      "label": "No rate reported",
+      "input": {
+        "json": "{\n  \"flows\": [\n    [\n      \"2025-01-01\",\n      \"-100000\"\n    ],\n    [\n      \"2026-01-01\",\n      \"110000\"\n    ]\n  ],\n  \"exportedRate\": null,\n  \"toleranceMinor\": \"1\"\n}\n",
+        "sha256": "0cb02d591c361ba95f013fd7e351407641ec1985748cddc983cae5e25663a010"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"cashGainMinor\": \"10000\",\n    \"annualRate\": null,\n    \"residualMinor\": null,\n    \"toleranceMinor\": \"1\",\n    \"status\": \"unavailable\",\n    \"reason\": \"rate_not_exported\"\n  }\n}\n",
+        "sha256": "9eaff68d0138a58d88b3bd6a0587a5ef4196fddaf61947a3bbd5b2ab4bf3879f"
+      }
+    }
+  ],
+  "facility": {
+    "id": "facility-delays-the-call",
+    "label": "A credit facility delays the capital call",
+    "input": {
+      "json": "{\n  \"without\": {\n    \"flows\": [\n      [\n        \"2025-01-01\",\n        \"-100000\"\n      ],\n      [\n        \"2026-01-01\",\n        \"110000\"\n      ]\n    ],\n    \"annualRate\": \"0.1\"\n  },\n  \"withFacility\": {\n    \"flows\": [\n      [\n        \"2025-10-20\",\n        \"-102000\"\n      ],\n      [\n        \"2026-01-01\",\n        \"110000\"\n      ]\n    ],\n    \"annualRate\": \"0.4586885265\"\n  },\n  \"toleranceMinor\": \"1\"\n}\n",
+      "sha256": "76f0f1fe3370b3f6f8b6e0fa3f16f35ad9982e2c037d420f32e7eb567ab2076c"
+    },
+    "outcome": {
+      "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"withoutFacility\": {\n      \"cashGainMinor\": \"10000\",\n      \"annualRate\": \"0.1\",\n      \"residualMinor\": \"0E-54\",\n      \"toleranceMinor\": \"1\",\n      \"status\": \"verified\",\n      \"reason\": null\n    },\n    \"withFacility\": {\n      \"cashGainMinor\": \"8000\",\n      \"annualRate\": \"0.4586885265\",\n      \"residualMinor\": \"5.47908743251653230953680383045291951274390006015E-7\",\n      \"toleranceMinor\": \"1\",\n      \"status\": \"verified\",\n      \"reason\": null\n    },\n    \"gainChangeMinor\": \"-2000\",\n    \"ratesComparable\": true\n  }\n}\n",
+      "sha256": "d495f9105410048fbc60455b6180e5b79080beb33962f0fa023df518de0ff496"
+    }
+  },
+  "producerContrast": {
+    "id": "fund-performance-same-facts",
+    "label": "Fund performance producer on the unchanged value",
+    "input": {
+      "json": "{\n  \"currency\": \"USD\",\n  \"minorDigits\": 2,\n  \"asOfDate\": \"2026-04-30\",\n  \"maxMarkAgeDays\": 90,\n  \"stalePolicy\": \"block\",\n  \"markPolicy\": \"carry_mark_to_asof_with_age\",\n  \"gross\": {\n    \"residualValueMinor\": \"100000\",\n    \"markDate\": \"2026-03-31\",\n    \"flows\": [\n      {\n        \"id\": \"c\",\n        \"date\": \"2025-01-01\",\n        \"contributionMinor\": \"100000\",\n        \"distributionMinor\": \"0\",\n        \"currency\": \"USD\"\n      },\n      {\n        \"id\": \"d\",\n        \"date\": \"2026-04-15\",\n        \"contributionMinor\": \"0\",\n        \"distributionMinor\": \"20000\",\n        \"currency\": \"USD\"\n      }\n    ],\n    \"basis\": \"portfolio_before_fund_fees_expenses_carry\"\n  },\n  \"net\": {\n    \"residualValueMinor\": \"100000\",\n    \"markDate\": \"2026-03-31\",\n    \"flows\": [\n      {\n        \"id\": \"c\",\n        \"date\": \"2025-01-01\",\n        \"contributionMinor\": \"100000\",\n        \"distributionMinor\": \"0\",\n        \"currency\": \"USD\"\n      },\n      {\n        \"id\": \"d\",\n        \"date\": \"2026-04-15\",\n        \"contributionMinor\": \"0\",\n        \"distributionMinor\": \"20000\",\n        \"currency\": \"USD\"\n      }\n    ],\n    \"basis\": \"investor_after_all_fees_expenses_carry\"\n  }\n}\n",
+      "sha256": "f8faacb4f58519a2b552428fb33a9b9cb98e34e346919bdc938bf49ba95aa056"
+    },
+    "outcome": {
+      "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"netTvpi\": {\n      \"numerator\": \"6\",\n      \"denominator\": \"5\"\n    },\n    \"netMarkFreshness\": \"fresh\"\n  }\n}\n",
+      "sha256": "c61cec0d481293d4891304b93d024b30b9d9a9318ad5251826ee05460a58de7f"
+    }
+  }
+}

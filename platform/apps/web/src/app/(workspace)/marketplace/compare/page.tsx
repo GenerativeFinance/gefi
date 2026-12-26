@@ -18,17 +18,17 @@ export default async function MarketplaceComparisonPage({
       query.append(key, entry);
     }
   }
-  const { listing, pair } = marketplaceComparison(query);
+  const { listing, pair, chosen } = marketplaceComparison(query);
   // G07-S03: a model other than the listed one has a single registered version in this workspace.
   const requested = MODELS.find((m) => m.id === query.get("model"));
   const single = requested && requested.id !== LISTING.model ? { id: requested.id, name: requested.name, version: requested.version } : undefined;
   return (
     <Shell active="market" crumbs={["Northwind Analytics", "Marketplace", "Compare versions"]} role="Analyst">
       <MarketplaceVersionComparison
-        key={query.toString()}
         listing={listing}
         first={pair?.first}
         second={pair?.second}
+        chosen={chosen}
         screen={g07Screen("compare")}
         single={single}
         unavailable={query.get("state") === "unavailable"}

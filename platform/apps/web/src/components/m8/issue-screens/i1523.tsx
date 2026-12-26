@@ -1388,7 +1388,7 @@ function View({ v }: { v: Values }) {
                 </section>
                 <section style={st.panel}>
                   <div style={st.rowBetween}>
-                    <h3 style={st.h15}>What did one accepted result cost?</h3>
+                    <h3 style={st.h15}>What did one successful result cost?</h3>
                     <span style={st.pill}>Examples, simulated</span>
                   </div>
                   <label style={st.fieldLabel}>
@@ -1405,10 +1405,12 @@ function View({ v }: { v: Values }) {
                     {v.prT}
                   </p>
                   <p style={st.smallMuted}>{v.prP}</p>
-                  <p style={st.small}>Accepted means that the service took the result receipt. Nobody has reviewed the result.</p>
+                  <p style={st.small}>
+                    The rule: the total cost, with failed and cancelled runs, divided by the results that finished successfully. Finished
+                    successfully means here that the service took the result receipt. Nobody has reviewed the result.
+                  </p>
                   <p style={st.smallMuted}>
-                    The cost of failed and cancelled runs counts too. Without an accepted result there is nothing to divide by, so no figure
-                    is shown. It is not USD 0.00.
+                    Without a successful result there is nothing to divide by, so no figure is shown. It is not USD 0.00.
                   </p>
                 </section>
               </div>
@@ -1726,14 +1728,18 @@ function View({ v }: { v: Values }) {
                   <span style={st.pill}>Unavailable today</span>
                 </div>
                 <p style={st.text}>
-                  GeFi has no cost sheet, no stored budget and no real prices. The rules shown here are proposed code. It was tested on its
-                  own and is not part of the running product.
+                  GeFi has no cost sheet, no stored budget and no real prices. The rules shown here are on main as code that was
+                  tested on its own. Nothing in the running product calls it.
                 </p>
                 <ul style={st.bulletList}>
                   <li>
                     No job turns its measured use into a cost record. The present check of supplier invoices covers subscriptions, not runs.
                   </li>
                   <li>What a customer pays after a cancellation is not decided (#1233).</li>
+                  <li>
+                    A cancelled run counts with its measured compute up to the stop. Whether its other cost lines, such as storage, count
+                    too is not stated. This page counts every line.
+                  </li>
                   <li>A run stops when its measured cost passes the cap. A supplier can still report more later.</li>
                 </ul>
                 <div style={st.row}>
@@ -1798,7 +1804,7 @@ function View({ v }: { v: Values }) {
                       </dl>
                     </div>
                     <div style={st.stack8min}>
-                      <h4 style={st.h14}>Open limits of the proposed code</h4>
+                      <h4 style={st.h14}>Open limits of the code</h4>
                       <ul style={st.bulletList}>
                         <li>One cost line for an attempt is enough to settle. It cannot know that lines are missing.</li>
                         <li>It does not check that the person who approves is not the one who asked.</li>
@@ -1903,8 +1909,8 @@ function View({ v }: { v: Values }) {
                           RateCard, Quote.lines, costPerResult
                           <br />
                           <span style={st.muted}>
-                            #1933, now inside open pull request #1864 at 018c8e758, checked on 24 Dec 2026. Not on main. This page repeats
-                            its rules.
+                            #1933, on main since 25 Dec 2026 with #1864, at revision 018c8e758, checked on 24 Dec 2026. Nothing
+                            in the running product calls it. This page repeats its rules.
                           </span>
                         </li>
                         <li style={st.logEntry}>
@@ -1941,7 +1947,8 @@ function View({ v }: { v: Values }) {
                           spendingMicros, capacity_reserved
                           <br />
                           <span style={st.muted}>
-                            On main, a81d26931, checked on 24 Dec 2026 (durable-jobs.ts). Nothing on main supplies a budget rule.
+                            On main, a81d26931, checked on 24 Dec 2026 (durable-jobs.ts). The budget rule of #1933 is on main
+                            too (spend-cap.ts), but no running job uses it.
                           </span>
                         </li>
                         <li style={st.logEntry}>

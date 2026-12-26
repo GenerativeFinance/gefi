@@ -1,5 +1,5 @@
 /**
- * Public home entry (G01-S01): the four ways in, and what the header may say about this
+ * Public home entry (G01-S01): the ways in, and what the header may say about this
  * browser's session. The only signal is the HTTP status of GET /api/workspace/access;
  * nothing from its body (identity, projects) is ever read on a public page.
  *
@@ -11,11 +11,15 @@
 export const ACCESS_CHECK_URL = "/api/workspace/access";
 export const SESSION_SEEN_KEY = "gefi.session-seen";
 export const TRY_HREF = "/explore/models/cash-flow-runway#try";
+export const SIGN_IN_HREF = "/sign-in";
+/** My workspace: one person's private space. Signing in from here returns to it. */
+export const PERSONAL_HREF = "/workspace/personal";
+export const PERSONAL_SIGN_IN_HREF = `${SIGN_IN_HREF}?next=${PERSONAL_HREF}`;
 export const ORGANIZATION_ENTRY_HREF = "/workspace/access";
 export const REQUEST_ACCESS_HREF = "/contact?topic=access";
 
 export type EntryCard = {
-  id: "available" | "fictional" | "access" | "contact";
+  id: "available" | "fictional" | "personal" | "access" | "contact";
   label: string;
   heading: string;
   needs: string;
@@ -40,6 +44,15 @@ export const ENTRY_CARDS: readonly EntryCard[] = [
     keeps: "Nothing of yours. It shows fictional Northwind Analytics (demo) records only",
     action: { href: "/home", label: "Open the demo workspace" },
   },
+  // Not every site offers My workspace, so the card says when it applies. It stores runs and report drafts; a draft holds no figure.
+  {
+    id: "personal",
+    label: "My workspace · Only you",
+    heading: "Save your runs and build reports from them",
+    needs: "A Google account, where this site offers My workspace. If it does not yet, its page says so and nothing is saved",
+    keeps: "The runs and report drafts you choose to save. Only you can open them. Synthetic data only for now: no real company figures",
+    action: { href: PERSONAL_HREF, label: "Open My workspace" },
+  },
   {
     id: "access",
     label: "Needs access",
@@ -58,6 +71,9 @@ export const ENTRY_CARDS: readonly EntryCard[] = [
   },
 ];
 
+/** What My workspace is, for a person who cannot open a project of an organization (the access page's "Ways in"). */
+export const MY_WORKSPACE_ENTRY = "My workspace is a private space for one person, where this site offers it. Save your runs and build reports from them. Only you can open them. Synthetic data only. Do not enter real company figures.";
+
 /** "unchecked": the check has not answered, or answered something that supports no claim (403, 503, network error). */
 export type EntryState = "firstvisit" | "returned" | "expired" | "offline" | "unchecked";
 
@@ -71,19 +87,19 @@ export function entryState({ online, accessStatus, hadSession }: { online: boole
 /** `short` is the visible text of the desktop header button; `label` is its accessible name and the menu text. */
 export type EntryHeader = { href: string; label: string; short: string };
 
-/** The header's organization link for a state. Every variant leads to organization entry. */
+/** The header's sign-in link for a state. Only a current or ended organization session leads to organization entry. */
 export function entryHeaderLink(state: EntryState): EntryHeader {
   if (state === "returned") return { href: ORGANIZATION_ENTRY_HREF, label: "Open your workspace", short: "Workspace" };
   if (state === "expired") return { href: ORGANIZATION_ENTRY_HREF, label: "Go to organization entry", short: "Organization entry" };
-  return { href: ORGANIZATION_ENTRY_HREF, label: "Sign in through your organization", short: "Sign in" };
+  return { href: SIGN_IN_HREF, label: "Sign in", short: "Sign in" };
 }
 
 export type EntryStateCopy = { heading: string; message: string; action: { href: string; label: string }; announce: string };
 
 export const ENTRY_STATE_COPY: Record<Exclude<EntryState, "unchecked">, EntryStateCopy> = {
   firstvisit: {
-    heading: "Nothing is stored for you yet",
-    message: "The page shows the ways in. No result, project or session exists for this browser.",
+    heading: "You are not signed in to an organization",
+    message: "Nothing you calculate here is saved unless you choose to keep it.",
     action: { href: TRY_HREF, label: "Try the runway example" },
     announce: "",
   },

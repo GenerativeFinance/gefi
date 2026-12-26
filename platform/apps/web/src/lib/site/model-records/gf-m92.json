@@ -1,0 +1,136 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M92",
+ "slug": "reserving-engine",
+ "name": "Reserving Engine",
+ "version": {
+  "state": "described",
+  "version": "reserving-intervals-1.0.0",
+  "file": "reserving-intervals-1.0.0.json",
+  "source": 1,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/reserving_intervals.py","entry":"gefi_quant.reserving_intervals.reserve_interval"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"Do conversions, development factors, ultimates and reserves equal an independent recomputation over the reference cases, the grid and the truncated synthetic triangle?","source":0,"place":"researchQuestion.question"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"lowerMinor","label":"Lower end of the range","kind":"minor_units","unit":{"text":"one declared currency in exact signed int64 minor units, no FX","place":"units.money"}},
+   {"path":"upperMinor","label":"Upper end of the range","kind":"minor_units","unit":{"text":"one declared currency in exact signed int64 minor units, no FX","place":"units.money"}},
+   {"path":"widthMinor","label":"Width of the range","kind":"minor_units","unit":{"text":"one declared currency in exact signed int64 minor units, no FX","place":"units.money"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","method":"string","maturityMonths":"integer","valuationDate":"string","targetAccidentYear":"integer","outstandingMinor":"string","calibrationCount":"integer","lowerMinor":"null|string","upperMinor":"null|string","widthMinor":"null|string","orderStatisticRank":"integer"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","code","targetDevelopmentMonths","nominalCoverage","reason"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"outstandingMinor","label":"Estimate of what is still to be paid (below zero means that money comes back)","kind":"minor_units","unit":{"text":"one declared currency in exact signed int64 minor units, no FX","place":"units.money"}},
+   {"path":"calibration","label":"Errors of earlier years, now known","kind":"rows","unit":null},
+   {"path":"maturityMonths","label":"Age of the year, in months","kind":"duration","unit":{"text":"12, 24 or 36 months on annual paid triangles","place":"units.maturity"}},
+   {"path":"method","label":"Method of the estimate","kind":"status","unit":null},
+   {"path":"valuationDate","label":"Date of the estimate","kind":"date","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","method":"string","maturityMonths":"integer","valuationDate":"string","targetAccidentYear":"integer","outstandingMinor":"string","calibration":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"one declared currency in exact signed int64 minor units, no FX","source":1,"place":"units.money"},
+   {"text":"12, 24 or 36 months on annual paid triangles","source":1,"place":"units.maturity"},
+   {"text":"48-month net paid runoff","source":1,"place":"units.target"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give an estimate of what is still to be paid on insurance claims, and the errors of the same method for earlier years whose result is now known.",
+  "does": "The calculation takes only earlier years at the same age and with the same method. It sorts their errors by size and picks one near the largest. The estimate minus that size and plus that size gives the range.",
+  "get": "You get the lower end, the upper end and the width of the range. With too few earlier years you get no range. In the recorded test with made-up data the ranges missed their target in every group, as the limits say.",
+  "rules": [
+   {"text":"For each maturity and method in the same currency, use nonnegative absolute errors on distinct resolved cohorts. Radius is the ceil((n+1)*9/10)th ordered error. If rank is above n or n is below 12, return unavailable. Signed interval is point prediction plus or minus radius with no zero clamp.","source":3,"place":"interval.rule"},
+   {"text":"Calibration uses only distinct, earlier accident years with 48-month outcomes closed by the prediction valuation date.","source":4,"place":"GF-M92 reserve intervals under historical triangle truncation"},
+   {"text":"Bounds use exact integer minor units. They may be negative when documented recoveries dominate net cash. Fewer than 12 resolved cohorts yields a null interval and an explicit reason.","source":4,"place":"GF-M92 reserve intervals under historical triangle truncation"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"outstandingMinor","value":"-4"},
+   {"field":1,"place":"calibration","rows":12},
+   {"field":2,"place":"maturityMonths","value":"36"},
+   {"field":3,"place":"method","value":"chain_ladder"},
+   {"field":4,"place":"valuationDate","value":"2022-12-31"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"lowerMinor","value":"-15"},
+   {"field":1,"place":"upperMinor","value":"7"},
+   {"field":2,"place":"widthMinor","value":"22"},
+   {"label":"Earlier years that were used","kind":"count","unit":{"text":"Count","place":"outputSchema.oneOf[1].required[15]"},"place":"calibrationCount","value":"12"},
+   {"label":"Place of the error that was picked","kind":"number","place":"orderStatisticRank","value":"12"},
+   {"label":"Part of the results that the range aims to hold","kind":"number","place":"nominalCoverage","value":"0.90"}
+  ],
+  "version": {"state":"recorded","text":"reserving-intervals-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"synthetic signed-minor-unit arithmetic fixture","source":2,"place":"population","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"12","source":1,"place":"horizon.minResolvedCohorts"},
+   {"text":"50","source":1,"place":"horizon.maxResolvedCohorts"},
+   {"text":"48","source":1,"place":"horizon.targetDevelopmentMonths"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"no rounding; checked integer addition, subtraction and width","source":1,"place":"rounding.money"},
+   {"text":"ceil((n+1)*9/10)","source":1,"place":"rounding.nominalOrderStatistic"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"tagged unavailable with null bounds and width","source":1,"place":"missingValues.sparseInterval"},
+   {"text":"blocked without numerical bounds","source":1,"place":"missingValues.completeWorkloadProof"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Synthetic research or separately authorized sensitivity analysis of provisional signed reserve bounds.","source":1,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Nominal 90 percent is a method parameter; the synthetic registered coverage threshold was missed in every evaluated group.","source":1,"place":"limitations[0]"},
+   {"text":"Input point reserves, source rights, observed errors and insurer provenance must be authorized and independently bound at execution.","source":1,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Calibration years are distinct and earlier than the target; their 48-month resolution date cannot exceed the as-of valuation.","source":1,"place":"crossFieldValidation[0]"},
+   {"text":"Every calibration row shares the method and maturity. Producer validates actual dates, year relation, and int64 bounds.","source":1,"place":"crossFieldValidation[1]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/evaluation/gfm_protocols/v2.GF-M92.json","sha256":"cdb74b751a6bef9dbb336fee4a24bb5cee24af1d7992fe363bc601fc689f79a6"},
+  {"path":"platform/services/quant-engine/declarations/reserving-intervals-1.0.0.json","sha256":"46836b61a4cb9e6e92f667ce645521e2dbe2e33b8beb8c3ea7a3a40abe493f25"},
+  {"path":"platform/services/quant-engine/declarations/reserving-intervals-1.0.0-example.json","sha256":"8f64cfecc8f241f0ab5b62e68df790620d71b31780458c4ec297af937e9f01f2"},
+  {"path":"platform/evaluation/protocols/gfm92-truncation-intervals-v1.json","sha256":"a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197"},
+  {"path":"platform/evaluation/GFM92-RESERVE-INTERVALS.md","sha256":"903e6ffc9ffcab72a727db113cf3042bc6aa246a7deef6a6c8c73fbdd9df6a1f"}
+ ]
+}

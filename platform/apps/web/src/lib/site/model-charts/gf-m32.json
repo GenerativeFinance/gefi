@@ -1,0 +1,666 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M32",
+  "slug": "vc-method-valuation",
+  "views": [
+    {
+      "id": "worth-by-sale-price",
+      "title": "Worth of a young company today, by the price it may be sold for later",
+      "shows": "For one made-up young company, what it is worth today when it is later sold for eight, ten or twelve times its yearly sales.",
+      "doesNotShow": "It does not show which sale price will come true.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "sensitivity",
+              "place": "result.currency"
+            },
+            {
+              "text": "2",
+              "source": "sensitivity",
+              "place": "result.minorDigits"
+            }
+          ]
+        },
+        {
+          "label": "parts per million",
+          "stated": []
+        },
+        {
+          "label": "share of the company, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Later sale price",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "value",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "sensitivity",
+          "path": "platform/apps/web/src/lib/m8/venture-sensitivity-observed.json",
+          "sha256": "d0f35911f8f07b5b84c6fa5b25c31e846ff4718eefd3239fc53fab89e3d60971"
+        }
+      ],
+      "lists": [
+        {
+          "source": "sensitivity",
+          "place": "result.tables.exitMultiplePpm",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Worth before the new money",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "impliedPreMoneyMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "Worth with the new money",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "impliedPostMoneyMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "multiple",
+          "label": "Input: sale price divided by yearly sales",
+          "role": "input",
+          "unit": "parts per million",
+          "list": 0,
+          "field": "value",
+          "value": "decimal"
+        },
+        {
+          "id": "share",
+          "label": "Share of the company that the investor needs",
+          "role": "result",
+          "unit": "share of the company, from 0 to 1",
+          "list": 0,
+          "field": "requiredCurrentOwnership",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Recalculation with one changed assumption",
+        "recorded": null,
+        "outcome": null,
+        "source": null,
+        "place": null,
+        "note": "The record holds the recalculated values and names no outcome.",
+        "because": [
+          {
+            "text": "public_synthetic_reference_only",
+            "source": "sensitivity",
+            "place": "scope"
+          },
+          {
+            "text": "gefi.venture-sensitivity-view.v1",
+            "source": "sensitivity",
+            "place": "schema"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_reference_only",
+          "source": "sensitivity",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"8000000","name":"Eight times the yearly sales","at":[0],"values":["1829","1929"],"cells":["8000000","162/3125"]},
+        {"order":"10000000","name":"Ten times the yearly sales","at":[1],"values":["2311","2411"],"cells":["10000000","648/15625"]},
+        {"order":"12000000","name":"Twelve times the yearly sales","at":[2],"values":["2794","2894"],"cells":["12000000","108/3125"]}
+      ]
+    },
+    {
+      "id": "worth-by-yearly-gain",
+      "title": "Worth of a young company today, by the yearly gain that the investor wants",
+      "shows": "For the same made-up company, what it is worth today when the investor wants a small, a middle or a very large gain per year.",
+      "doesNotShow": "It does not show which gain an investor should ask for.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "sensitivity",
+              "place": "result.currency"
+            },
+            {
+              "text": "2",
+              "source": "sensitivity",
+              "place": "result.minorDigits"
+            }
+          ]
+        },
+        {
+          "label": "parts per million",
+          "stated": []
+        },
+        {
+          "label": "share of the company, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Yearly gain that the investor wants",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "value",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "sensitivity",
+          "path": "platform/apps/web/src/lib/m8/venture-sensitivity-observed.json",
+          "sha256": "d0f35911f8f07b5b84c6fa5b25c31e846ff4718eefd3239fc53fab89e3d60971"
+        }
+      ],
+      "lists": [
+        {
+          "source": "sensitivity",
+          "place": "result.tables.targetPpm",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Worth before the new money",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "impliedPreMoneyMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "Worth with the new money",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "impliedPostMoneyMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "gain",
+          "label": "Input: yearly gain wanted",
+          "role": "input",
+          "unit": "parts per million",
+          "list": 0,
+          "field": "value",
+          "value": "decimal"
+        },
+        {
+          "id": "share",
+          "label": "Share of the company that the investor needs",
+          "role": "result",
+          "unit": "share of the company, from 0 to 1",
+          "list": 0,
+          "field": "requiredCurrentOwnership",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Recalculation with one changed assumption",
+        "recorded": null,
+        "outcome": null,
+        "source": null,
+        "place": null,
+        "note": "The record holds the recalculated values and names no outcome.",
+        "because": [
+          {
+            "text": "public_synthetic_reference_only",
+            "source": "sensitivity",
+            "place": "scope"
+          },
+          {
+            "text": "gefi.venture-sensitivity-view.v1",
+            "source": "sensitivity",
+            "place": "schema"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_reference_only",
+          "source": "sensitivity",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"100000","name":"Ten percent","at":[0],"values":["3626","3726"],"cells":["100000","161051/6000000"]},
+        {"order":"200000","name":"Twenty percent","at":[1],"values":["2311","2411"],"cells":["200000","648/15625"]},
+        {"order":"300000","name":"Thirty percent","at":[2],"values":["1516","1616"],"cells":["300000","371293/6000000"]},
+        {"order":"1500000","name":"One hundred and fifty percent, not possible","at":[3],"values":["-39","61"],"cells":["1500000","625/384"]}
+      ]
+    },
+    {
+      "id": "worth-by-new-shares",
+      "title": "Worth of a young company today, by the new shares that others will get later",
+      "shows": "For the same made-up company, what it is worth today when later rounds of new shares take nothing, a part or all of what the investor holds.",
+      "doesNotShow": "It does not show how many rounds a real company will need.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "sensitivity",
+              "place": "result.currency"
+            },
+            {
+              "text": "2",
+              "source": "sensitivity",
+              "place": "result.minorDigits"
+            }
+          ]
+        },
+        {
+          "label": "parts per million",
+          "stated": []
+        },
+        {
+          "label": "share of the company, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Later rounds of new shares",
+        "kind": "name",
+        "unit": null,
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "sensitivity",
+          "path": "platform/apps/web/src/lib/m8/venture-sensitivity-observed.json",
+          "sha256": "d0f35911f8f07b5b84c6fa5b25c31e846ff4718eefd3239fc53fab89e3d60971"
+        }
+      ],
+      "lists": [
+        {
+          "source": "sensitivity",
+          "place": "result.tables.dilutionPpm",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Worth before the new money",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "impliedPreMoneyMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "Worth with the new money",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "impliedPostMoneyMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "first",
+          "label": "Input: share taken in the first round",
+          "role": "input",
+          "unit": "parts per million",
+          "list": 0,
+          "field": "value[0]",
+          "value": "decimal"
+        },
+        {
+          "id": "second",
+          "label": "Input: share taken in the second round",
+          "role": "input",
+          "unit": "parts per million",
+          "list": 0,
+          "field": "value[1]",
+          "value": "decimal"
+        },
+        {
+          "id": "share",
+          "label": "Share of the company that the investor needs",
+          "role": "result",
+          "unit": "share of the company, from 0 to 1",
+          "list": 0,
+          "field": "requiredCurrentOwnership",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "When a later round takes everything the investor keeps nothing, so the model gives no worth.",
+      "test": {
+        "name": "Recalculation with one changed assumption",
+        "recorded": null,
+        "outcome": null,
+        "source": null,
+        "place": null,
+        "note": "The record holds the recalculated values and names no outcome.",
+        "because": [
+          {
+            "text": "public_synthetic_reference_only",
+            "source": "sensitivity",
+            "place": "scope"
+          },
+          {
+            "text": "gefi.venture-sensitivity-view.v1",
+            "source": "sensitivity",
+            "place": "schema"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_reference_only",
+          "source": "sensitivity",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"1","name":"No later rounds","at":[0],"values":["3919","4019"],"cells":["0","0","1944/78125"]},
+        {"order":"2","name":"Two rounds as planned","at":[1],"values":["2311","2411"],"cells":["200000","250000","648/15625"]},
+        {"order":"3","name":"Two larger rounds","at":[2],"values":["1729","1829"],"cells":["300000","350000","15552/284375"]},
+        {"order":"4","name":"Not possible: second round takes everything","at":[3],"values":[null,null],"cells":["200000","1000000",null]}
+      ]
+    },
+    {
+      "id": "worth-by-sale-date",
+      "title": "Worth of a young company today, by the date it is sold",
+      "shows": "For the same made-up company, what it is worth today when the sale comes earlier or later.",
+      "doesNotShow": "It does not show the days between two dates.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "sensitivity",
+              "place": "result.currency"
+            },
+            {
+              "text": "2",
+              "source": "sensitivity",
+              "place": "result.minorDigits"
+            }
+          ]
+        },
+        {
+          "label": "share of the company, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Date of the sale",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "value",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "sensitivity",
+          "path": "platform/apps/web/src/lib/m8/venture-sensitivity-observed.json",
+          "sha256": "d0f35911f8f07b5b84c6fa5b25c31e846ff4718eefd3239fc53fab89e3d60971"
+        }
+      ],
+      "lists": [
+        {
+          "source": "sensitivity",
+          "place": "result.tables.exitDate",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Worth before the new money",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "impliedPreMoneyMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "Worth with the new money",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "impliedPostMoneyMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "state",
+          "label": "What the model did",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "status",
+          "value": "text"
+        },
+        {
+          "id": "share",
+          "label": "Share of the company that the investor needs",
+          "role": "result",
+          "unit": "share of the company, from 0 to 1",
+          "list": 0,
+          "field": "requiredCurrentOwnership",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "One date is refused, because the model only accepts a whole number of years.",
+      "test": {
+        "name": "Recalculation with one changed assumption",
+        "recorded": null,
+        "outcome": null,
+        "source": null,
+        "place": null,
+        "note": "The record holds the recalculated values and names no outcome.",
+        "because": [
+          {
+            "text": "public_synthetic_reference_only",
+            "source": "sensitivity",
+            "place": "scope"
+          },
+          {
+            "text": "gefi.venture-sensitivity-view.v1",
+            "source": "sensitivity",
+            "place": "schema"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_reference_only",
+          "source": "sensitivity",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2028-12-31","at":[0],"values":["3372","3472"],"cells":["computed","18/625"]},
+        {"order":"2030-06-01","at":[1],"values":[null,null],"cells":["refused",null]},
+        {"order":"2030-12-31","at":[2],"values":["2311","2411"],"cells":["computed","648/15625"]},
+        {"order":"2032-12-30","at":[3],"values":["1574","1674"],"cells":["computed","23328/390625"]}
+      ]
+    },
+    {
+      "id": "worth-by-case",
+      "title": "Worth of a young company today, by tested case",
+      "shows": "For small made-up cases with known answers, what the company is worth before and after the new money.",
+      "doesNotShow": "It does not show a price that anyone has offered.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "sensitivity",
+              "place": "result.currency"
+            },
+            {
+              "text": "2",
+              "source": "sensitivity",
+              "place": "result.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "sensitivity",
+          "path": "platform/apps/web/src/lib/m8/venture-sensitivity-observed.json",
+          "sha256": "d0f35911f8f07b5b84c6fa5b25c31e846ff4718eefd3239fc53fab89e3d60971"
+        },
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/vc-valuation-2026-12-04-observed.json",
+          "sha256": "b0d8acee3690f8a9e69aa6059cb5de265f035dbd78396a17779c1c2f760671dc"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Worth before the new money",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.impliedPreMoneyMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "Worth with the new money",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.impliedPostMoneyMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "Where later shares take everything the model gives no worth, and a refused input is not calculated.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-two-round-dilution","name":"Two later rounds of new shares","at":[0],"values":["500","600"],"cells":[]},
+        {"order":"net-debt-bridge","name":"Company with debt","at":[1],"values":["350","450"],"cells":[]},
+        {"order":"annual-rate-target","name":"Wanted gain given per year","at":[2],"values":["2311","2411"],"cells":[]},
+        {"order":"full-future-dilution","name":"Not possible: later shares take everything","at":[3],"values":[null,null],"cells":[]},
+        {"order":"ownership-above-one","name":"Not possible: investor would need more than the whole company","at":[4],"values":["-100","600"],"cells":[]},
+        {"order":"dilution-after-exit","name":"Input refused: new shares after the sale","at":[5],"values":[null,null],"cells":[]},
+        {"order":"moic-with-day-count","name":"Input refused: wanted gain given in two ways","at":[6],"values":[null,null],"cells":[]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,586 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M54",
+  "slug": "reversal-detector",
+  "views": [
+    {
+      "id": "warnings-by-method",
+      "title": "Warnings that a price move will turn, and how many were false, by method",
+      "shows": "How many warnings each method gave on made-up prices, and how many of them matched no turning point close by.",
+      "doesNotShow": "It does not show how the methods would do on real prices.",
+      "form": "bars",
+      "unit": "warnings",
+      "units": [
+        {
+          "label": "warnings",
+          "stated": []
+        },
+        {
+          "label": "turning points",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Method",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm54-purged-replay/attempt-1.json",
+          "sha256": "d0ece3b0bf9ca2dedbddf6157b30749deec8636bfd03c521687b9abeefc7e244"
+        },
+        {
+          "id": "repeat",
+          "path": "platform/evaluation/results/gfm54-purged-replay/reference-python311.json",
+          "sha256": "9edd87cac61f6b023a5a0436d64235e8b39b3f4435a0d7bbeb12c97c72b85a47"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "summary",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "warnings",
+          "label": "Warnings given",
+          "role": "result",
+          "unit": "warnings",
+          "list": 0,
+          "field": "overall.signals",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "false",
+          "label": "False warnings",
+          "role": "result",
+          "unit": "warnings",
+          "list": 0,
+          "field": "overall.falseWarnings",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "points",
+          "label": "Turning points in the prices",
+          "role": "note",
+          "unit": "turning points",
+          "list": 0,
+          "field": "overall.turningPoints",
+          "value": "decimal"
+        },
+        {
+          "id": "missed",
+          "label": "Turning points without a warning",
+          "role": "note",
+          "unit": "turning points",
+          "list": 0,
+          "field": "overall.missedReversals",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Paper trading test on made-up prices",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "A repeat of the small reference cases with an older version of the programming language failed, because some numbers changed in their last digits.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "repeat",
+            "place": "status"
+          },
+          {
+            "text": "changed complete observations",
+            "source": "repeat",
+            "place": "reason"
+          },
+          {
+            "text": "0.1389413988657845",
+            "source": "repeat",
+            "place": "differences[0].archived"
+          },
+          {
+            "text": "0.13894139886578452",
+            "source": "repeat",
+            "place": "differences[0].actual"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_event_replay_not_empirical_predictive_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"slowdown","name":"Model: warn when a move slows down","at":["slowdown"],"values":["86","56"],"cells":["25","5"]},
+        {"order":"simpleExtreme","name":"Simple rule: warn after every larger move","at":["simpleExtreme"],"values":["201","142"],"cells":["25","2"]},
+        {"order":"noSignal","name":"Never warn","at":["noSignal"],"values":["0","0"],"cells":["25","25"]}
+      ]
+    },
+    {
+      "id": "paper-result-by-method",
+      "title": "Sum of the paper trade results after all warnings, by method",
+      "shows": "The results of one paper trade after each warning, added up before costs, after the lower and after the higher of the tested trading costs.",
+      "doesNotShow": "It does not show the result of a portfolio, because the trades may overlap and every one counts alone.",
+      "form": "bars",
+      "unit": "share of the amount traded, added up over all warnings",
+      "units": [
+        {
+          "label": "share of the amount traded, added up over all warnings",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Method",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm54-purged-replay/attempt-1.json",
+          "sha256": "d0ece3b0bf9ca2dedbddf6157b30749deec8636bfd03c521687b9abeefc7e244"
+        },
+        {
+          "id": "repeat",
+          "path": "platform/evaluation/results/gfm54-purged-replay/reference-python311.json",
+          "sha256": "9edd87cac61f6b023a5a0436d64235e8b39b3f4435a0d7bbeb12c97c72b85a47"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "summary",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Before costs",
+          "role": "result",
+          "unit": "share of the amount traded, added up over all warnings",
+          "list": 0,
+          "field": "overall.grossSum",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "After the lower costs",
+          "role": "result",
+          "unit": "share of the amount traded, added up over all warnings",
+          "list": 0,
+          "field": "overall.netSum",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "after-higher",
+          "label": "After the higher costs",
+          "role": "result",
+          "unit": "share of the amount traded, added up over all warnings",
+          "list": 0,
+          "field": "overall.stressCostNetSum",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Paper trading test on made-up prices",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "A repeat of the small reference cases with an older version of the programming language failed, because some numbers changed in their last digits.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "repeat",
+            "place": "status"
+          },
+          {
+            "text": "changed complete observations",
+            "source": "repeat",
+            "place": "reason"
+          },
+          {
+            "text": "0.1389413988657845",
+            "source": "repeat",
+            "place": "differences[0].archived"
+          },
+          {
+            "text": "0.13894139886578452",
+            "source": "repeat",
+            "place": "differences[0].actual"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_event_replay_not_empirical_predictive_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"slowdown","name":"Model: warn when a move slows down","at":["slowdown"],"values":["-0.660075377331082","-0.8320753773310821","-1.176075377331082"],"cells":[]},
+        {"order":"simpleExtreme","name":"Simple rule: warn after every larger move","at":["simpleExtreme"],"values":["-1.72284993941724","-2.12484993941724","-2.92884993941724"],"cells":[]},
+        {"order":"noSignal","name":"Never warn","at":["noSignal"],"values":["0.0","0.0","0.0"],"cells":[]}
+      ]
+    },
+    {
+      "id": "input-prices",
+      "title": "Input prices of the made-up markets, by time step",
+      "shows": "The made-up prices that the model was given for each market.",
+      "doesNotShow": "It does not show results of the model or prices of a real market.",
+      "form": "line",
+      "unit": "price units, currency not recorded",
+      "units": [
+        {
+          "label": "price units, currency not recorded",
+          "stated": [
+            {
+              "text": "caller_declared_price_units",
+              "source": "result",
+              "place": "replays[0].methods.slowdown.trials.base.output.units.prices"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Time step",
+        "kind": "step",
+        "unit": "step",
+        "from": "position",
+        "field": null,
+        "first": 0,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm54-purged-replay/attempt-1.json",
+          "sha256": "d0ece3b0bf9ca2dedbddf6157b30749deec8636bfd03c521687b9abeefc7e244"
+        },
+        {
+          "id": "repeat",
+          "path": "platform/evaluation/results/gfm54-purged-replay/reference-python311.json",
+          "sha256": "9edd87cac61f6b023a5a0436d64235e8b39b3f4435a0d7bbeb12c97c72b85a47"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "replays[0].methods.slowdown.trials.base.input.prices",
+          "recorded": 160,
+          "kept": 160,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "replays[2].methods.slowdown.trials.base.input.prices",
+          "recorded": 160,
+          "kept": 160,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "replays[4].methods.slowdown.trials.base.input.prices",
+          "recorded": 160,
+          "kept": 160,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "replays[6].methods.slowdown.trials.base.input.prices",
+          "recorded": 160,
+          "kept": 160,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "swing",
+          "label": "Input: market that swings",
+          "role": "input",
+          "unit": "price units, currency not recorded",
+          "list": 0,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "trend",
+          "label": "Input: market that keeps its direction",
+          "role": "input",
+          "unit": "price units, currency not recorded",
+          "list": 1,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "shock",
+          "label": "Input: market with a sudden shock",
+          "role": "input",
+          "unit": "price units, currency not recorded",
+          "list": 2,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "zigzag",
+          "label": "Input: market with short false moves",
+          "role": "input",
+          "unit": "price units, currency not recorded",
+          "list": 3,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": {
+        "by": "rows",
+        "rows": 40
+      },
+      "missing": null,
+      "test": {
+        "name": "Paper trading test on made-up prices",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "A repeat of the small reference cases with an older version of the programming language failed, because some numbers changed in their last digits.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "repeat",
+            "place": "status"
+          },
+          {
+            "text": "changed complete observations",
+            "source": "repeat",
+            "place": "reason"
+          },
+          {
+            "text": "0.1389413988657845",
+            "source": "repeat",
+            "place": "differences[0].archived"
+          },
+          {
+            "text": "0.13894139886578452",
+            "source": "repeat",
+            "place": "differences[0].actual"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_event_replay_not_empirical_predictive_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"0","at":[0,0,0,0],"values":["100.31","100.27","100.34","100.39"],"cells":[]},
+        {"order":"1","at":[1,1,1,1],"values":["100.70","100.54","100.66","100.72"],"cells":[]},
+        {"order":"2","at":[2,2,2,2],"values":["101.01","100.83","101.07","101.05"],"cells":[]},
+        {"order":"3","at":[3,3,3,3],"values":["101.41","101.13","101.49","101.42"],"cells":[]},
+        {"order":"4","at":[4,4,4,4],"values":["101.71","101.54","101.84","101.13"],"cells":[]},
+        {"order":"5","at":[5,5,5,5],"values":["102.02","101.93","102.14","100.75"],"cells":[]},
+        {"order":"6","at":[6,6,6,6],"values":["102.42","102.20","102.51","100.48"],"cells":[]},
+        {"order":"7","at":[7,7,7,7],"values":["102.74","102.53","102.84","100.21"],"cells":[]},
+        {"order":"8","at":[8,8,8,8],"values":["103.07","102.86","103.19","100.54"],"cells":[]},
+        {"order":"9","at":[9,9,9,9],"values":["103.42","103.14","103.62","100.82"],"cells":[]},
+        {"order":"10","at":[10,10,10,10],"values":["103.72","103.50","103.89","101.13"],"cells":[]},
+        {"order":"11","at":[11,11,11,11],"values":["104.03","103.77","104.20","101.51"],"cells":[]},
+        {"order":"12","at":[12,12,12,12],"values":["103.65","104.08","104.62","101.20"],"cells":[]},
+        {"order":"13","at":[13,13,13,13],"values":["103.30","104.47","104.90","100.93"],"cells":[]},
+        {"order":"14","at":[14,14,14,14],"values":["102.90","104.82","105.22","100.64"],"cells":[]},
+        {"order":"15","at":[15,15,15,15],"values":["102.63","105.24","105.59","100.34"],"cells":[]},
+        {"order":"16","at":[16,16,16,16],"values":["102.33","105.61","105.16","100.71"],"cells":[]},
+        {"order":"17","at":[17,17,17,17],"values":["102.04","105.95","104.86","100.98"],"cells":[]},
+        {"order":"18","at":[18,18,18,18],"values":["101.62","106.32","104.58","101.35"],"cells":[]},
+        {"order":"19","at":[19,19,19,19],"values":["101.22","106.70","104.27","101.75"],"cells":[]},
+        {"order":"20","at":[20,20,20,20],"values":["100.93","107.07","103.99","101.39"],"cells":[]},
+        {"order":"21","at":[21,21,21,21],"values":["100.62","107.34","103.62","101.12"],"cells":[]},
+        {"order":"22","at":[22,22,22,22],"values":["100.19","107.77","103.25","100.79"],"cells":[]},
+        {"order":"23","at":[23,23,23,23],"values":["99.78","108.18","102.94","100.43"],"cells":[]},
+        {"order":"24","at":[24,24,24,24],"values":["100.19","108.49","102.52","100.83"],"cells":[]},
+        {"order":"25","at":[25,25,25,25],"values":["100.60","108.79","102.09","101.26"],"cells":[]},
+        {"order":"26","at":[26,26,26,26],"values":["100.93","109.21","101.76","101.66"],"cells":[]},
+        {"order":"27","at":[27,27,27,27],"values":["101.23","109.56","101.48","101.94"],"cells":[]},
+        {"order":"28","at":[28,28,28,28],"values":["101.50","109.86","101.13","101.51"],"cells":[]},
+        {"order":"29","at":[29,29,29,29],"values":["101.85","110.21","100.76","101.14"],"cells":[]},
+        {"order":"30","at":[30,30,30,30],"values":["102.21","110.63","100.43","100.72"],"cells":[]},
+        {"order":"31","at":[31,31,31,31],"values":["102.60","110.99","100.05","100.38"],"cells":[]},
+        {"order":"32","at":[32,32,32,32],"values":["103.00","111.36","100.47","100.81"],"cells":[]},
+        {"order":"33","at":[33,33,33,33],"values":["103.43","111.65","100.81","101.18"],"cells":[]},
+        {"order":"34","at":[34,34,34,34],"values":["103.80","112.01","101.16","101.47"],"cells":[]},
+        {"order":"35","at":[35,35,35,35],"values":["104.08","112.42","101.59","101.76"],"cells":[]},
+        {"order":"36","at":[36,36,36,36],"values":["103.69","112.82","101.98","101.38"],"cells":[]},
+        {"order":"37","at":[37,37,37,37],"values":["103.31","113.10","102.33","100.99"],"cells":[]},
+        {"order":"38","at":[38,38,38,38],"values":["102.93","113.50","102.68","100.72"],"cells":[]},
+        {"order":"39","at":[39,39,39,39],"values":["102.62","113.77","102.98","100.29"],"cells":[]},
+        {"order":"40","at":[40,40,40,40],"values":["101.90","114.61","103.31","100.99"],"cells":[]},
+        {"order":"41","at":[41,41,41,41],"values":["100.51","115.70","104.58","101.95"],"cells":[]},
+        {"order":"42","at":[42,42,42,42],"values":["99.70","116.87","105.16","103.29"],"cells":[]},
+        {"order":"43","at":[43,43,43,43],"values":["99.02","117.74","106.19","104.51"],"cells":[]},
+        {"order":"44","at":[44,44,44,44],"values":["98.15","118.72","106.70","103.91"],"cells":[]},
+        {"order":"45","at":[45,45,45,45],"values":["97.71","119.41","107.54","102.62"],"cells":[]},
+        {"order":"46","at":[46,46,46,46],"values":["96.89","119.99","108.11","102.21"],"cells":[]},
+        {"order":"47","at":[47,47,47,47],"values":["95.52","120.71","109.28","101.03"],"cells":[]},
+        {"order":"48","at":[48,48,48,48],"values":["96.59","121.99","107.92","101.86"],"cells":[]},
+        {"order":"49","at":[49,49,49,49],"values":["96.89","123.15","106.70","103.32"],"cells":[]},
+        {"order":"50","at":[50,50,50,50],"values":["98.44","123.53","106.15","103.81"],"cells":[]},
+        {"order":"51","at":[51,51,51,51],"values":["99.25","123.79","104.81","104.30"],"cells":[]},
+        {"order":"52","at":[52,52,52,52],"values":["100.79","124.17","103.40","103.58"],"cells":[]},
+        {"order":"53","at":[53,53,53,53],"values":["101.13","124.60","102.37","102.74"],"cells":[]},
+        {"order":"54","at":[54,54,54,54],"values":["102.11","125.81","101.06","101.62"],"cells":[]},
+        {"order":"55","at":[55,55,55,55],"values":["102.60","126.59","100.50","100.15"],"cells":[]},
+        {"order":"56","at":[56,56,56,56],"values":["102.91","126.96","99.44","101.15"],"cells":[]},
+        {"order":"57","at":[57,57,57,57],"values":["104.28","127.54","98.17","101.61"],"cells":[]},
+        {"order":"58","at":[58,58,58,58],"values":["105.19","129.07","97.69","102.91"],"cells":[]},
+        {"order":"59","at":[59,59,59,59],"values":["106.45","130.53","96.27","104.33"],"cells":[]},
+        {"order":"60","at":[60,60,60,60],"values":["105.76","131.72","95.14","102.90"],"cells":[]},
+        {"order":"61","at":[61,61,61,61],"values":["105.08","132.60","94.42","102.46"],"cells":[]},
+        {"order":"62","at":[62,62,62,62],"values":["103.53","133.79","93.77","102.10"],"cells":[]},
+        {"order":"63","at":[63,63,63,63],"values":["102.85","134.22","93.48","101.74"],"cells":[]},
+        {"order":"64","at":[64,64,64,64],"values":["101.68","135.06","94.84","102.21"],"cells":[]},
+        {"order":"65","at":[65,65,65,65],"values":["100.72","135.40","95.51","102.80"],"cells":[]},
+        {"order":"66","at":[66,66,66,66],"values":["100.26","136.64","96.77","103.86"],"cells":[]},
+        {"order":"67","at":[67,67,67,67],"values":["99.39","137.21","98.04","105.01"],"cells":[]},
+        {"order":"68","at":[68,68,68,68],"values":["98.16","138.06","99.42","103.89"],"cells":[]},
+        {"order":"69","at":[69,69,69,69],"values":["96.90","138.58","100.58","102.76"],"cells":[]},
+        {"order":"70","at":[70,70,70,70],"values":["96.09","139.97","101.37","102.37"],"cells":[]},
+        {"order":"71","at":[71,71,71,71],"values":["95.58","141.13","101.99","101.30"],"cells":[]},
+        {"order":"72","at":[72,72,72,72],"values":["95.84","142.47","102.68","102.12"],"cells":[]},
+        {"order":"73","at":[73,73,73,73],"values":["97.36","143.14","100.22","102.94"],"cells":[]},
+        {"order":"74","at":[74,74,74,74],"values":["97.90","144.61","100.53","103.56"],"cells":[]},
+        {"order":"75","at":[75,75,75,75],"values":["98.79","145.47","101.54","104.79"],"cells":[]},
+        {"order":"76","at":[76,76,76,76],"values":["99.71","146.93","102.53","103.97"],"cells":[]},
+        {"order":"77","at":[77,77,77,77],"values":["101.25","147.99","103.76","102.81"],"cells":[]},
+        {"order":"78","at":[78,78,78,78],"values":["101.57","149.35","108.65","102.34"],"cells":[]},
+        {"order":"79","at":[79,79,79,79],"values":["102.19","149.77","109.93","101.90"],"cells":[]},
+        {"order":"80","at":[80,80,80,80],"values":["102.47","150.05","109.58","102.19"],"cells":[]},
+        {"order":"81","at":[81,81,81,81],"values":["102.74","150.39","109.24","102.59"],"cells":[]},
+        {"order":"82","at":[82,82,82,82],"values":["103.04","150.69","108.93","102.96"],"cells":[]},
+        {"order":"83","at":[83,83,83,83],"values":["103.42","151.10","108.53","103.39"],"cells":[]},
+        {"order":"84","at":[84,84,84,84],"values":["103.13","151.38","108.25","103.07"],"cells":[]},
+        {"order":"85","at":[85,85,85,85],"values":["102.79","151.80","107.92","102.65"],"cells":[]},
+        {"order":"86","at":[86,86,86,86],"values":["102.37","152.08","107.65","102.37"],"cells":[]},
+        {"order":"87","at":[87,87,87,87],"values":["101.94","152.37","107.37","102.10"],"cells":[]},
+        {"order":"88","at":[88,88,88,88],"values":["101.63","152.70","106.96","102.48"],"cells":[]},
+        {"order":"89","at":[89,89,89,89],"values":["101.23","153.05","106.62","102.81"],"cells":[]},
+        {"order":"90","at":[90,90,90,90],"values":["100.92","152.64","106.32","103.14"],"cells":[]},
+        {"order":"91","at":[91,91,91,91],"values":["100.58","152.22","106.01","103.50"],"cells":[]},
+        {"order":"92","at":[92,92,92,92],"values":["100.23","151.80","105.59","103.08"],"cells":[]},
+        {"order":"93","at":[93,93,93,93],"values":["99.89","151.48","105.16","102.66"],"cells":[]},
+        {"order":"94","at":[94,94,94,94],"values":["99.57","151.07","104.78","102.28"],"cells":[]},
+        {"order":"95","at":[95,95,95,95],"values":["99.29","150.70","104.38","101.97"],"cells":[]},
+        {"order":"96","at":[96,96,96,96],"values":["99.57","150.36","104.66","102.37"],"cells":[]},
+        {"order":"97","at":[97,97,97,97],"values":["99.98","150.07","104.95","102.64"],"cells":[]},
+        {"order":"98","at":[98,98,98,98],"values":["100.32","149.67","105.27","103.02"],"cells":[]},
+        {"order":"99","at":[99,99,99,99],"values":["100.75","149.35","105.65","103.42"],"cells":[]},
+        {"order":"100","at":[100,100,100,100],"values":["101.12","149.00","106.02","103.06"],"cells":[]},
+        {"order":"101","at":[101,101,101,101],"values":["101.53","148.70","106.29","102.73"],"cells":[]},
+        {"order":"102","at":[102,102,102,102],"values":["101.86","148.41","106.57","102.42"],"cells":[]},
+        {"order":"103","at":[103,103,103,103],"values":["102.24","148.09","106.99","102.01"],"cells":[]},
+        {"order":"104","at":[104,104,104,104],"values":["102.62","147.82","107.38","102.44"],"cells":[]},
+        {"order":"105","at":[105,105,105,105],"values":["103.00","147.43","107.74","102.75"],"cells":[]},
+        {"order":"106","at":[106,106,106,106],"values":["103.30","147.10","108.15","103.11"],"cells":[]},
+        {"order":"107","at":[107,107,107,107],"values":["103.63","146.74","108.43","103.38"],"cells":[]},
+        {"order":"108","at":[108,108,108,108],"values":["103.28","146.32","108.75","103.03"],"cells":[]},
+        {"order":"109","at":[109,109,109,109],"values":["102.97","146.05","109.13","102.71"],"cells":[]},
+        {"order":"110","at":[110,110,110,110],"values":["102.54","145.77","109.47","102.33"],"cells":[]},
+        {"order":"111","at":[111,111,111,111],"values":["102.25","145.50","109.84","102.06"],"cells":[]},
+        {"order":"112","at":[112,112,112,112],"values":["101.87","145.11","109.51","102.48"],"cells":[]},
+        {"order":"113","at":[113,113,113,113],"values":["101.51","144.74","109.24","102.78"],"cells":[]},
+        {"order":"114","at":[114,114,114,114],"values":["101.15","144.46","108.89","103.05"],"cells":[]},
+        {"order":"115","at":[115,115,115,115],"values":["100.88","144.04","108.61","103.45"],"cells":[]},
+        {"order":"116","at":[116,116,116,116],"values":["100.49","143.66","108.34","103.15"],"cells":[]},
+        {"order":"117","at":[117,117,117,117],"values":["100.18","143.38","108.07","102.79"],"cells":[]},
+        {"order":"118","at":[118,118,118,118],"values":["99.87","143.10","107.64","102.51"],"cells":[]},
+        {"order":"119","at":[119,119,119,119],"values":["99.59","142.74","107.26","102.22"],"cells":[]},
+        {"order":"120","at":[120,120,120,120],"values":["100.64","141.84","106.84","102.50"],"cells":[]},
+        {"order":"121","at":[121,121,121,121],"values":["101.66","140.56","105.48","103.99"],"cells":[]},
+        {"order":"122","at":[122,122,122,122],"values":["102.90","139.01","103.94","105.31"],"cells":[]},
+        {"order":"123","at":[123,123,123,123],"values":["104.02","137.58","98.92","105.78"],"cells":[]},
+        {"order":"124","at":[124,124,124,124],"values":["104.59","137.02","98.18","105.04"],"cells":[]},
+        {"order":"125","at":[125,125,125,125],"values":["105.27","135.97","97.63","104.02"],"cells":[]},
+        {"order":"126","at":[126,126,126,126],"values":["105.94","134.54","96.38","103.69"],"cells":[]},
+        {"order":"127","at":[127,127,127,127],"values":["106.20","133.68","95.91","102.21"],"cells":[]},
+        {"order":"128","at":[128,128,128,128],"values":["106.72","132.99","96.70","102.53"],"cells":[]},
+        {"order":"129","at":[129,129,129,129],"values":["108.05","131.54","101.91","103.71"],"cells":[]},
+        {"order":"130","at":[130,130,130,130],"values":["109.21","132.36","103.40","104.48"],"cells":[]},
+        {"order":"131","at":[131,131,131,131],"values":["109.69","133.91","103.88","105.25"],"cells":[]},
+        {"order":"132","at":[132,132,132,132],"values":["108.26","135.35","105.35","104.80"],"cells":[]},
+        {"order":"133","at":[133,133,133,133],"values":["107.95","136.71","105.88","103.26"],"cells":[]},
+        {"order":"134","at":[134,134,134,134],"values":["106.61","138.06","106.19","102.85"],"cells":[]},
+        {"order":"135","at":[135,135,135,135],"values":["105.08","138.93","107.09","102.17"],"cells":[]},
+        {"order":"136","at":[136,136,136,136],"values":["104.12","139.32","108.32","103.61"],"cells":[]},
+        {"order":"137","at":[137,137,137,137],"values":["103.72","140.42","108.76","105.12"],"cells":[]},
+        {"order":"138","at":[138,138,138,138],"values":["103.36","141.74","109.73","105.90"],"cells":[]},
+        {"order":"139","at":[139,139,139,139],"values":["102.82","142.86","111.25","106.37"],"cells":[]},
+        {"order":"140","at":[140,140,140,140],"values":["102.43","144.32","112.42","104.94"],"cells":[]},
+        {"order":"141","at":[141,141,141,141],"values":["101.43","145.85","113.88","104.12"],"cells":[]},
+        {"order":"142","at":[142,142,142,142],"values":["100.91","146.35","115.28","103.69"],"cells":[]},
+        {"order":"143","at":[143,143,143,143],"values":["100.17","146.81","116.52","103.19"],"cells":[]},
+        {"order":"144","at":[144,144,144,144],"values":["100.70","147.99","116.08","103.67"],"cells":[]},
+        {"order":"145","at":[145,145,145,145],"values":["101.08","148.86","115.36","104.18"],"cells":[]},
+        {"order":"146","at":[146,146,146,146],"values":["101.86","150.05","114.56","104.66"],"cells":[]},
+        {"order":"147","at":[147,147,147,147],"values":["102.84","151.32","113.16","105.28"],"cells":[]},
+        {"order":"148","at":[148,148,148,148],"values":["103.62","152.57","112.76","104.32"],"cells":[]},
+        {"order":"149","at":[149,149,149,149],"values":["104.25","153.67","111.64","103.69"],"cells":[]},
+        {"order":"150","at":[150,150,150,150],"values":["105.31","154.50","110.82","102.95"],"cells":[]},
+        {"order":"151","at":[151,151,151,151],"values":["106.24","155.34","109.46","101.63"],"cells":[]},
+        {"order":"152","at":[152,152,152,152],"values":["106.78","156.10","109.19","102.67"],"cells":[]},
+        {"order":"153","at":[153,153,153,153],"values":["107.19","156.97","108.85","103.96"],"cells":[]},
+        {"order":"154","at":[154,154,154,154],"values":["108.44","158.09","108.02","104.64"],"cells":[]},
+        {"order":"155","at":[155,155,155,155],"values":["109.75","159.37","107.55","105.22"],"cells":[]},
+        {"order":"156","at":[156,156,156,156],"values":["108.20","160.47","107.22","103.76"],"cells":[]},
+        {"order":"157","at":[157,157,157,157],"values":["107.20","161.20","106.48","102.87"],"cells":[]},
+        {"order":"158","at":[158,158,158,158],"values":["105.95","161.69","106.19","101.47"],"cells":[]},
+        {"order":"159","at":[159,159,159,159],"values":["105.16","162.85","105.43","100.65"],"cells":[]}
+      ]
+    }
+  ]
+}

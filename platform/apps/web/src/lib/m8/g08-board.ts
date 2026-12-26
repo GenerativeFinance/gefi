@@ -29,10 +29,13 @@ export type Screen = {
 export const SCREEN_KEYS = ["reports", "builder", "saved", "detail", "templates", "audience", "schedule", "delivery", "revoke", "collab", "invites", "assign", "discuss", "reentry"] as const;
 export type ScreenKey = (typeof SCREEN_KEYS)[number];
 
-/** Where each screen lives in the app. /reports holds two screens, so the builder uses its own query key. */
-const ROUTES: Record<ScreenKey, { path: string; param: string; anchor?: string }> = {
-  reports: { path: "/reports", param: "state", anchor: "reports-board" },
-  builder: { path: "/reports", param: "build", anchor: "build-states" },
+/**
+ * Where each screen lives in the app. /reports holds two screens, so the builder uses its own query key.
+ * `anchor` is the board of design states. A link that names no state goes to the working page instead: `home`.
+ */
+const ROUTES: Record<ScreenKey, { path: string; param: string; anchor?: string; home?: string }> = {
+  reports: { path: "/reports", param: "state", anchor: "reports-board", home: "" },
+  builder: { path: "/reports", param: "build", anchor: "build-states", home: "report-builder" },
   saved: { path: "/reports/saved", param: "state" },
   detail: { path: "/reports/saved/RPT-0021", param: "state" },
   templates: { path: "/reports/templates", param: "state" },
@@ -60,7 +63,8 @@ export function screenHref(screen: ScreenKey, state?: string): string {
   if (screen === "reentry") query.set("from", "MSG-0204");
   if (state && !(screen === "revoke" && state === "already")) query.set(route.param, state);
   const qs = query.toString();
-  return `${path}${qs ? `?${qs}` : ""}${route.anchor ? `#${route.anchor}` : ""}`;
+  const anchor = state ? route.anchor : route.home ?? route.anchor;
+  return `${path}${qs ? `?${qs}` : ""}${anchor ? `#${anchor}` : ""}`;
 }
 
 /** The requested state if the screen has it, otherwise the screen's first (default) state. */

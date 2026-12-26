@@ -131,6 +131,7 @@ const R = (() => {
       id: "HLD-02",
       record: "REV-0152",
       by: "A. Okafor",
+      confirmedBy: "M. Haddad",
       reason: "Demo dispute about the older bank extract",
       placed: "2026-12-01T14:00:00Z",
       reviewBy: "2027-06-30",
@@ -284,7 +285,7 @@ const R = (() => {
     ["2026-11-20T15:00:00Z", "T. Weber", "Run approved", "REV-0152"],
     ["2026-12-01T09:00:00Z", "R. Lindqvist", "Data stored", "DS-091"],
     ["2026-12-01T09:10:00Z", "R. Lindqvist", "Data stored", "DS-092"],
-    ["2026-12-01T14:00:00Z", "A. Okafor", "Legal hold placed", "HLD-02"],
+    ["2026-12-01T14:00:00Z", "A. Okafor", "Legal hold placed, confirmed by M. Haddad", "HLD-02"],
     ["2026-12-02T10:00:00Z", "R. Lindqvist", "Run finished", "RUN-2381"],
     ["2026-12-03T11:00:00Z", "T. Weber", "Run approved", "REV-0151"],
     ["2026-12-04T10:00:00Z", "R. Lindqvist", "Model version saved", "MDL-0061 version 2"],
@@ -542,7 +543,9 @@ const R = (() => {
       ...REVIEWS.map((r) => ({ id: r.id, at: r.at, from: [r.run], mark: fp(r) })),
     ];
   }
-  const holdActive = (h, now) => ms(h.placed) <= ms(now) && (h.released === null || ms(now) < ms(h.released));
+  // owner decision: one authorized person places or releases a hold and a second one confirms; neither step counts alone
+  const byTwo = (x) => !!x && !!x.by && !!x.confirmedBy && x.by !== x.confirmedBy;
+  const holdActive = (h, now) => byTwo(h) && ms(h.placed) <= ms(now) && !(byTwo(h.released) && ms(now) >= ms(h.released.at));
   function group(recs, root) {
     const hit = new Set([root]);
     for (let n = 0; n !== hit.size;) {
@@ -1192,7 +1195,7 @@ export class Screen extends ScreenLogic {
     const mis = R.missing(W.exceptions),
       misT = LST(mis.map((x) => x.item)),
       late = R.RUNS.filter((r) => MS(r.at) > MS(W.readAt)).map((r) => r.id);
-    const lastRead = "Read " + UT(W.readAt).replace(", 1", ", 1");
+    const lastRead = "Read " + UT(W.readAt);
     // ---- the eight steps
     const jf = st.rows.filter((j) => j.outcome === "finished"),
       js_ = st.rows.filter((j) => j.outcome === "stopped"),
@@ -1729,7 +1732,8 @@ export class Screen extends ScreenLogic {
       a: x.item,
       b:
         x.key === "hold"
-          ? x.what + ". Its date is a review day. Only a release ends the hold."
+          ? x.what +
+            ". A. Okafor placed it and M. Haddad confirmed it. Its date is a review day. Only a release by one authorized person, confirmed by a second, ends it."
           : x.key === "copy"
             ? x.what.replace("the RUN-2381 result", "RUN-2381") + ". It cannot be erased from here."
             : x.what,
@@ -1862,7 +1866,7 @@ export class Screen extends ScreenLogic {
       lateH = R.plan(R.records(opt), R.HOLDS, nxt).steps.filter((x) => x.action === "hold").length,
       freeH = R.plan(
         R.records(opt),
-        R.HOLDS.map((h) => ({ ...h, released: nxt })),
+        R.HOLDS.map((h) => ({ ...h, released: { at: nxt, by: "A. Okafor", confirmedBy: "M. Haddad" } })),
         nxt,
       ).steps.filter((x) => x.action === "delete").length;
     // ---- model
@@ -1928,7 +1932,7 @@ export class Screen extends ScreenLogic {
         ["Access", "0 of " + sg.accessWaiting + " confirmed ended", GRY],
         ["Deletion", sg.deletionPending + " would be deleted, none started", GRY],
         ["Legal hold", sg.onHold + " kept by the hold, " + sg.needed + " more for a kept run", AMB],
-        ["Completion", sg.confirmed + " confirmed. Not before " + DL(sg.lastDate) + ", and only if the hold is released", GRY],
+        ["Completion", sg.confirmed + " confirmed. Not before " + DL(sg.lastDate) + ", and only if two people release the hold", GRY],
       ].map(([a, b, c]) => ({ a, b, c }));
     const SS = R.stale(),
       RS_ = PRG(R.start()),
@@ -2118,7 +2122,7 @@ export class Screen extends ScreenLogic {
           wiP: s.wi ? "true" : "false",
           wiF: () => set({ wi: !s.wi }),
           dlP: wiL(
-            "If nobody releases HLD-02, " +
+            "If HLD-02 is not released and confirmed, " +
               PL(lateH, "record is", "records are") +
               " still held on " +
               DL(nxt) +

@@ -1,4 +1,5 @@
 "use client";
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import { RunEvidenceStates } from "./run-evidence-states";
 import Link from "next/link";
 import Form from "next/form";
@@ -206,7 +207,7 @@ export function DataWorkbench({
     <Form noValidate className="row" action={`/${view}`}>
         <label className="col sm">
           Exact dataset version
-          <select key={selected} className="btn" name="dataset" defaultValue={selected}>
+          <select className="btn" name="dataset" defaultValue={selected}>
             {!records.some((record) => datasetKey(record) === selected) && (
               <option value={selected}>
                 {versionLabel(selected)} · not accessible to this project
@@ -227,6 +228,7 @@ export function DataWorkbench({
         <button className="btn" type="submit">
           Open dataset version
         </button>
+        <FieldsFollowPage values={{ dataset: selected }} />
       </Form>
   );
   return (

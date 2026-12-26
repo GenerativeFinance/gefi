@@ -1,0 +1,98 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M17",
+ "slug": "regulatory-change-summariser",
+ "name": "Regulatory Change Summariser",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"events","label":"Changes found, with the text before and after","kind":"rows","unit":null},
+   {"path":"reviewTasks","label":"Review tasks for the owner of each policy","kind":"rows","unit":null},
+   {"path":"daysUntilEffective","label":"Days until the new text takes effect","kind":"number","unit":null}
+  ],
+  "all": {"sourceId":"string","jurisdiction":"string","documentVersion":"string","dates":"object","dateFindings":"array","daysUntilEffective":"integer","comparison":"string","obligationCatalogueVersion":"string","events":"array","suppressedDuplicateEventKeys":"array","reviewTasks":"array","summaryText":"string","legalApplicability":"string"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","status"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"predecessor.passages","label":"Passages of the older version","kind":"rows","unit":null},
+   {"path":"current.passages","label":"Passages of the newer version","kind":"rows","unit":null},
+   {"path":"current.status","label":"State of the newer version","kind":"status","unit":null},
+   {"path":"obligationCatalogue.entries","label":"List that links passages to internal policies","kind":"rows","unit":null},
+   {"path":"asOfDate","label":"Day of the comparison","kind":"date","unit":null}
+  ],
+  "all": {"sourceId":"string","jurisdiction":"string","asOfDate":"string","predecessor":"object","current":"object","obligationCatalogue":"object","emittedEventKeys":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {"state":"absent","sentence":"No unit is declared for this model."},
+ "method": {
+  "state": "recorded",
+  "give": "You give two versions of one document, passage by passage, with their dates and state, and a list that links passages to internal policies.",
+  "does": "The calculation compares the two versions passage by passage. It records what was added, removed, changed or only renumbered. Every date stays apart, and a change that was already reported is not reported again.",
+  "get": "You get the changes with the text before and after, the days until they take effect, and review tasks for the owner of each policy. A person must confirm that a change applies.",
+  "rules": [
+   {"text":"The engine compares a source snapshot with its predecessor passage by passage. It reports passage_added, passage_removed and passage_modified with the exact before/after text","source":1,"place":"#130 GF-M17 — regulatory_change (regulatory-change-1.0.0)"},
+   {"text":"Identical text under a new identifier is passage_renumbered (non-substantive).","source":1,"place":"#130 GF-M17 — regulatory_change (regulatory-change-1.0.0)"},
+   {"text":"Keys that were already emitted are suppressed, so re-capturing the same content yields no new events or tasks.","source":1,"place":"#130 GF-M17 — regulatory_change (regulatory-change-1.0.0)"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 0,
+  "inputPlace": "cases[reference-consultation-to-final].input",
+  "inputs": [
+   {"field":0,"place":"predecessor.passages","rows":3},
+   {"field":1,"place":"current.passages","rows":4},
+   {"field":2,"place":"current.status","value":"final"},
+   {"field":3,"place":"obligationCatalogue.entries","rows":2},
+   {"field":4,"place":"asOfDate","value":"2026-10-01"},
+   {"label":"Day the newer version takes effect","kind":"date","place":"current.effectiveDate","value":"2027-01-01"}
+  ],
+  "outputPlace": "cases[reference-consultation-to-final].observed",
+  "outputs": [
+   {"field":0,"place":"events","rows":6},
+   {"field":1,"place":"reviewTasks","rows":2},
+   {"field":2,"place":"daysUntilEffective","value":"92"},
+   {"label":"First changed passage, before","kind":"text","place":"events[0].beforeText","value":"Firms must report X quarterly."},
+   {"label":"First changed passage, after","kind":"text","place":"events[0].afterText","value":"Firms must report X monthly."},
+   {"label":"First review task","kind":"status","place":"reviewTasks[0].kind","value":"policy_review"}
+  ],
+  "version": {"state":"recorded","text":"regulatory-change-1.0.0","source":0,"place":"cases[reference-consultation-to-final].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":0,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Passages p1..p5 in id order: p1 text changed (quarterly->monthly) -> passage_modified; p2 identical; p3 removed and p4 added with identical text -> renumbering p3->p4; p5 new -> passage_added. Then status consultation->final; publication unchanged; adoption null->2026-09-15; effective null->2027-01-01 (critical). Events: [modified p1, added p5, renumbered p4, status, adoption, effective]. p1 maps to policy-reporting (owner compliance-reporting), final -> policy_review; p5 unmapped -> map_change_to_obligations for the catalogue owner. As-of 2026-10-01 to 2027-01-01 = 31+30+31 = 92 days. Effective after adoption: no date findings.","source":0,"place":"cases[reference-consultation-to-final].reference"}
+  ]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {"state":"absent","sentence":"No rounding rule is recorded for this model."},
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Changed passages map through a versioned obligation catalogue to review tasks whose applicability stays unconfirmed until a human confirms it.","source":2,"place":"description of the file"}
+  ]
+ },
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Neither generates text or extracts from documents, and neither makes a legal applicability or sustainability certification claim.","source":1,"place":"GF-M17 and GF-M18 bounded engine slices (Session 03)"},
+   {"text":"Reviewer acceptance by topic still needs reviewer records.","source":1,"place":"#130 GF-M17 — regulatory_change (regulatory-change-1.0.0)"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":0,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":0,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/regulatory-change-2026-12-04-observed.json","sha256":"a738a3201db41a42899ac294de1f90f50577c410435e3f45526bcb18248c67cf"},
+  {"path":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","sha256":"2bf92f9de6d42888e99c4df05118709ebc44d304129a520ddd2924a643d17c60"},
+  {"path":"platform/services/quant-engine/gefi_quant/regulatory_change.py","sha256":"866c6f7774a75b414ffd5736701f057d809bec73c712bf66f0008ca489d67c07"}
+ ]
+}

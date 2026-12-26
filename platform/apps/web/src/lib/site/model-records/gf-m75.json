@@ -1,0 +1,142 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M75",
+ "slug": "strategy-construction-engine",
+ "name": "Strategy Construction Engine",
+ "version": {
+  "state": "described",
+  "version": "strategy-nonlinear-costs-1.0.0",
+  "file": "strategy-nonlinear-costs-1.0.0.json",
+  "source": 2,
+  "chosenBy": "hand",
+  "reason": "Three versions were declared when this record was built. This one turns signals into positions with full costs, and a recorded study measured it. One of the others only combines signals, and the third one searches several assets together.",
+  "others": ["signal-composition-1.0.0.json","strategy-joint-lots-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/strategy_nonlinear_costs.py","entry":"gefi_quant.strategy_nonlinear_costs.construct_with_convex_costs"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"Does the existing separable nonlinear-cost constructor agree with an independent per-asset finite-grid objective oracle, preserve exact accounting/limits and refuse unsupported inputs? How often does its returned failure coexist with a feasible joint grid book, and how do its simulated outcomes differ from its unchanged linear baseline and no-rebalance proposals?","source":0,"place":"question"},
+  "others": [
+   {"kind":"research","text":"A strategy-construction engine converts a supplied signal or ranking into an explicit, constrained proposal for portfolio exposures and position sizes.","source":1,"place":"1.1 What the engine is for"}
+  ]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"costAware.stages.search.assets[].chosenShares","label":"Shares to hold when costs count","kind":"shares","unit":{"text":"Signed integer shares; lot sizing toward zero; ADV in shares/day.","place":"units.shares"}},
+   {"path":"costAware.oneWayTurnover","label":"Part of the portfolio that changes","kind":"number","unit":{"text":"One-way sum(abs(trade notional))/(2*NAV).","place":"units.turnover"}},
+   {"path":"comparison.baselineUnderConvexCost.repricedCostMinor","label":"Cost of the plan that ignores rising costs","kind":"minor_units","unit":{"text":"Exact rational integer-string minor units in one supplied currency; no FX.","place":"units.money"}},
+   {"path":"costAware.residualCashMinor","label":"Cash that is left","kind":"minor_units","unit":{"text":"Exact rational integer-string minor units in one supplied currency; no FX.","place":"units.money"}}
+  ],
+  "all": {"baseline":"object","comparison":"null|object","convexCostModel":"object","costAware":"object","costChargeLedger":"array"},
+  "housekeeping": ["assurance","baselineVersion","computationStatus","configurationSha256","experimentStatus","model","modelVersion","searchMethod","sourceIdentityStatus","stageVersions","units","code"],
+  "source": 2
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"construction.signals","label":"Signals for each asset","kind":"rows","unit":null},
+   {"path":"construction.portfolio.navMinor","label":"Value of the portfolio","kind":"minor_units","unit":{"text":"Exact rational integer-string minor units in one supplied currency; no FX.","place":"units.money"}},
+   {"path":"construction.portfolio.positions","label":"Positions you hold now","kind":"rows","unit":null},
+   {"path":"construction.riskModel.annualisedVol{}","label":"Yearly movement of each asset","kind":"number","unit":null},
+   {"path":"construction.constraints.maxGross","label":"Largest sum of all positions","kind":"number","unit":null},
+   {"path":"convexCostModel.tiers","label":"Cost steps for larger trades","kind":"rows","unit":null}
+  ],
+  "all": {"construction":"object","convexCostModel":"object"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 2
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Exact rational integer-string minor units in one supplied currency; no FX.","source":2,"place":"units.money"},
+   {"text":"Signed integer shares; lot sizing toward zero; ADV in shares/day.","source":2,"place":"units.shares"},
+   {"text":"Declared horizon signal alpha minus annualised diagonal variance penalty minus cost/NAV; not a calibrated forecast.","source":2,"place":"units.objective"},
+   {"text":"One-way sum(abs(trade notional))/(2*NAV).","source":2,"place":"units.turnover"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give a signal for each asset, your positions now, how much each asset moves, your limits, and a cost table in which larger trades cost more for each share.",
+  "does": "The calculation divides each signal by the movement of the asset, so that calm assets get more weight. Then it moves from your position toward that target only as far as the gain is worth the cost.",
+  "get": "You get the shares to hold, the trades, their cost, the cash that is left, and a plan that ignores rising costs for comparison. A broken limit is shown and not repaired. No order is sent.",
+  "rules": [
+   {"text":"cost(q) = price*sum_i rate_i*(shares of |q| in band i) + eta*price*|q|*(|q|/ADV)^(p-1).","source":5,"place":"Cost formula and exactness"},
+   {"text":"The search maximises the slice-1 composite alphaScale*w*score - riskAversion*(w*vol)^2 - cost(s - held)/NAV.","source":5,"place":"Decision rules"},
+   {"text":"Raw weight score/vol, scaled so sum|w| = targetGross exactly","source":6,"place":"Stages (each reports its own version, status and costChargedMinor)"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 3,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"construction.signals","rows":4},
+   {"field":1,"place":"construction.portfolio.navMinor","value":"1000000"},
+   {"field":2,"place":"construction.portfolio.positions","rows":4},
+   {"field":3,"label":"Yearly movement of asset A","place":"construction.riskModel.annualisedVol{A}","value":"0.2"},
+   {"field":4,"place":"construction.constraints.maxGross","value":"1"},
+   {"field":5,"place":"convexCostModel.tiers","rows":3},
+   {"label":"Signal of the first asset","kind":"number","place":"construction.signals[0].score","value":"0.6"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"label":"Shares of the first asset when costs count","place":"costAware.stages.search.assets[0].chosenShares","value":"140"},
+   {"field":1,"place":"costAware.oneWayTurnover","value":"31/100"},
+   {"field":2,"place":"comparison.baselineUnderConvexCost.repricedCostMinor","value":"13250"},
+   {"field":3,"place":"costAware.residualCashMinor","value":"860000"},
+   {"label":"Cost with a simple flat rate","kind":"minor_units","place":"comparison.baselineLinearCharged.chargedCostMinor","value":"799"}
+  ],
+  "version": {"state":"recorded","text":"strategy-nonlinear-costs-1.0.0","source":3,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":4,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [{"text":"Supplied 1–3660 calendar-day signal horizon; dated signals must not be after decisionDate; max age explicit.","source":2,"place":"horizon"}]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Exact rational tiers/quadratic impact; exponent1.5 uses an exact rational square root or certified upper enclosure at scale1e30. No binary64 money.","source":2,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Missing/stale/incompatible signals or missing volatility are retained as excluded; unavailable/infeasible targets and costs stay null/not-run. No zero-success substitute.","source":2,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Caller-authorized research proposals and synthetic numerical conformance; never real order routing.","source":2,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Separable lot-grid search between existing holdings and baseline targets, not joint convex portfolio optimization.","source":2,"place":"limitations[0]"},
+   {"text":"A rejected proposed book need not prove global infeasibility; lot rounding may breach constraints, reported explicitly.","source":2,"place":"limitations[1]"},
+   {"text":"Supplied signals, volatility, costs and provenance are caller-declared; no calibration, return forecast, market-data rights or tenant authorization is established.","source":2,"place":"limitations[2]"},
+   {"text":"No full covariance in this entry; no financing, multi-period realised outcomes, Black-Litterman, CVaR, RL or generative strategy in this version.","source":2,"place":"limitations[3]"},
+   {"text":"Reference conformance is not a registered investment experiment; full-workload proofs unsupported.","source":2,"place":"limitations[4]"}
+  ]
+ },
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Shape validation does not establish calendar, aligned asset keys, signed64 limits, decimal magnitude, positive volatility, convexity, terminal tier, joint constraints, cost identity or mathematical optimality.","source":2,"place":"runtimeValidation[0]"},
+   {"text":"Baseline impactCoefficient must be zero; this declaration selects canonical decimal spelling0. Other exact-zero spellings accepted by the legacy producer are outside this interface.","source":2,"place":"runtimeValidation[1]"},
+   {"text":"The pinned producer remains authoritative for semantic checks; S06 must bind current authorized input and canonical result bytes, not accept caller-asserted output.","source":2,"place":"runtimeValidation[2]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/evaluation/protocols/gfm75-cost-mechanics-v1.json","sha256":"3e7c55ce2cbfe56bd1cecfee3b198c18714a6db1ad0222e08934e5eadf39c082"},
+  {"path":"platform/docs/financial/gf-m75-strategy-construction-engine-research.md","sha256":"7be3ff16110f8cc9c84b46640b44e735c90f2fb4fddac356daa38ac1b52832e5"},
+  {"path":"platform/services/quant-engine/declarations/strategy-nonlinear-costs-1.0.0.json","sha256":"e72ec5580e7c08450986594d3f2db6386b173a90a0ace756be556092b95d2f2e"},
+  {"path":"platform/services/quant-engine/declarations/strategy-nonlinear-costs-1.0.0-example.json","sha256":"d167d3b0f6a4fa1cfe122c85129a05c048e07caefd94a44811249ad370df4c20"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/strategy-nonlinear-costs-2026-12-04-observed.json","sha256":"10dce5006e9291e77ecfba57172c1d2fe497edbf159675c6cb36c8cbf1b70cd1"},
+  {"path":"platform/services/quant-engine/STRATEGY-NONLINEAR-COSTS-HANDOFF.md","sha256":"b627f4c96eab98c3b8a33bce0dd8e680851fd46b4af8300cedb39d732d702e5d"},
+  {"path":"platform/services/quant-engine/STRATEGY-CONSTRUCTION-HANDOFF.md","sha256":"b744038bd099ee00e9b7fbda3e698462f851ebf6553e12004da732aca7749119"}
+ ]
+}

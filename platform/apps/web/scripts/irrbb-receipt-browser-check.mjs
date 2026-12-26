@@ -40,8 +40,8 @@ try {
     await inspect(initial, refresh);
     await baseline.getByRole("region", { name: "Retained ALM input binding" }).getByText("curve-r1", { exact: false }).waitFor();
     assert.ok((await baseline.innerText()).includes("2026-12-01"));
-    assert.ok((await baseline.innerText()).includes("777750"));
-    assert.ok((await baseline.innerText()).includes("77000"));
+    assert.ok((await baseline.innerText()).includes("777,750"));
+    assert.ok((await baseline.innerText()).includes("77,000"));
     assert.ok(!(await baseline.innerText()).includes("curve-r2"));
     assert.ok((await page.getByRole("region", { name: "Comparison receipt", exact: true }).innerText()).includes("curve-r2"));
     assert.ok((await baseline.innerText()).includes("3-period curve grid"));

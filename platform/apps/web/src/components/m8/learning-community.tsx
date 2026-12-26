@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 
 const discussions = [
   { id: "runway", title: "Why did this changed-assumption case cross zero?", model: "MDL-0007 v1.3", href: "/models/builder?run=RUN-2292", evidence: "RUN-2292, compared with RUN-2291: inspect all 24 periods and the changed growth input.", disclosure: "Illustrative model-builder author; assumes the sample input sources. No real person or community activity is represented." },
@@ -17,7 +17,8 @@ export function LearningCommunity({ title = "Discuss the evidence · labelled ex
   const opener = useRef<HTMLButtonElement | null>(null);
   useEffect(() => { if (error) status.current?.focus(); }, [error]);
   useEffect(() => { if (selected || draft) panel.current?.focus(); }, [selected, draft]);
-  useEffect(() => { onDraftCount?.(draft ? 1 : 0); }, [draft, onDraftCount]);
+  // Before the paint, so the summary never shows the old count beside a draft that was just kept.
+  useLayoutEffect(() => { onDraftCount?.(draft ? 1 : 0); }, [draft, onDraftCount]);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const discussion = discussions.find(d => d.id === selected);

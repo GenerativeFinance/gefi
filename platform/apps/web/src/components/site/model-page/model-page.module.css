@@ -1,0 +1,169 @@
+/* The first screen and the parts of a model page. They stand in the light public site and in the dark workspace, so
+   every colour takes the variable of the theme that is present. */
+.page {
+  --mp-tx: var(--ptx, var(--tx));
+  --mp-mu: var(--pmu, var(--mu));
+  --mp-card: var(--pcard, var(--s1));
+  --mp-soft: var(--neus, var(--s2));
+  --mp-ln: var(--pln, var(--ln));
+  --mp-ctl: var(--pctl, var(--control-border));
+  --mp-link: var(--plink, var(--prit));
+  --mp-text: 16px;
+  --mp-small: 14px;
+  --mp-h2: 24px;
+  --mp-own: 20px;
+  --mp-h3: 18px;
+  --mp-lead: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  color: var(--mp-tx);
+  font-size: var(--mp-text);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.page[data-address="workspace"] { --mp-text: 14px; --mp-small: 13px; --mp-h2: 18px; --mp-own: 16px; --mp-h3: 15px; --mp-lead: 17px; }
+/* The smallest texts of the workspace theme are 11px. On this page nothing is below 12px. */
+.page[data-address="workspace"] :is(:global(.xs), :global(.chip), :global(.tbl) th) { font-size: 12px; }
+
+/* The chip of the evidence register brings its own size. As a link on this page it is 44px high. */
+.page a[data-evidence-chip] { align-items: center !important; min-height: 44px !important; }
+
+/* ---------- the first screen ---------- */
+
+.page[data-first-screen] { gap: 14px; }
+.lead { font-size: var(--mp-lead); line-height: 1.5; max-width: 80ch; }
+.under { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; }
+.under > details[open] { flex-basis: 100%; }
+.designed { margin-top: 8px; max-width: 100ch; }
+.note { margin-top: 4px; font-size: var(--mp-small); color: var(--mp-mu); max-width: 90ch; }
+.answers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); gap: 16px; }
+.answer { display: grid; align-content: start; gap: 8px; padding: 16px 18px; border: 1px solid var(--mp-ln); border-radius: 12px; background: var(--mp-card); }
+.answer h2 { font-size: var(--mp-small); font-weight: 600; line-height: 1.4; color: var(--mp-mu); }
+.answer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.unit { display: block; font-size: var(--mp-small); color: var(--mp-mu); }
+.strong { font-weight: 600; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.links :global(.btn) { height: auto; min-height: 44px; padding-block: 8px; white-space: normal; }
+.links a:not(:global(.btn)), .alone { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- a part ---------- */
+
+.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 22px 24px; border: 1px solid var(--mp-ln); border-radius: 12px; background: var(--mp-card); }
+.group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.part > h2, .group > h2 { font-size: var(--mp-h2); font-weight: 700; line-height: 1.3; }
+.part h3 { margin-top: 6px; font-size: var(--mp-h3); font-weight: 600; line-height: 1.4; }
+.part > h3:first-child { margin-top: 0; }
+.part h4 { font-size: var(--mp-text); font-weight: 600; line-height: 1.4; }
+.part p, .part li { max-width: 80ch; }
+.part a:not(:global(.btn)) { color: var(--mp-link); text-decoration: underline; text-underline-offset: 3px; }
+.part > h2:focus-visible, .group > h2:focus-visible, .part h3:focus-visible { outline-offset: 4px; }
+/* The panels of one model and the records of the technical part keep their own markup. Here they get one look:
+   public sections lose the padding of a whole page, headings stand below the heading of the part, and every control and
+   every link that stands alone is 44px high. */
+.group :global(.sec) { padding: 22px 24px; border: 1px solid var(--mp-ln); border-radius: 12px; background: var(--mp-card); }
+.group :global(.sec) > :global(.wrap) { max-width: none !important; padding: 0; }
+.group :is(:global(.sec), :global(.card)) h2 { font-size: var(--mp-own); font-weight: 600; line-height: 1.35; letter-spacing: normal; }
+.group :global(.sec) h3 { font-size: var(--mp-h3); }
+.group :is(h3, h4) { font-weight: 600; }
+.group :is(:global(.sec), :global(.card)) :is(p, li) { max-width: 80ch; }
+.group :global(.card) > ul { display: grid; gap: 6px; margin: 0; padding-left: 20px; }
+/* Both themes remove the markers of every list. Lists that keep room for them get them back. */
+.group :global(.sec) ul, .group :global(.card) > ul, .group ul[style*="padding-left"] { list-style: disc; }
+.group :global(.sec) ol, .group ol[style*="padding-left"] { list-style: decimal; }
+.group :is(button, select, summary, input:not([type="radio"], [type="checkbox"]), :global(.btn)) { height: auto; min-height: 44px !important; }
+.group button:not([class]) { padding: 6px 14px; border: 1px solid var(--mp-ctl); border-radius: 8px; }
+.group label:has(> input:is([type="radio"], [type="checkbox"])) { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.group label > input { flex: none; }
+.group :is(td, dd, li) > a:only-child, .group :is(section, fieldset, :global(.row), :global(.col)) > a { display: inline-flex; align-items: center; min-height: 44px; }
+.group :global(.kvs) { align-items: baseline; }
+.group > :global(.btn), .group :global(.col) > :global(.btn) { justify-self: start; align-self: flex-start; white-space: normal; }
+
+/* The two outcomes of a model whose experiment and study disagree, from the evidence register. */
+.part [data-evidence-pairs] { grid-template-columns: minmax(0, 1fr); }
+.part [data-evidence-pair] :global(.xs) { font-size: var(--mp-small); }
+.page[data-address="workspace"] [data-evidence-pair] { padding: 12px 14px; border: 1px solid var(--wa); border-radius: 10px; }
+
+.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.views { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.view + .view { padding-top: 20px; border-top: 1px solid var(--mp-ln); }
+.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding-left: 22px; list-style: disc; }
+ol.list { list-style: decimal; }
+.plain { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.small { font-size: var(--mp-small); color: var(--mp-mu); }
+.code { font-family: var(--m); font-size: var(--mp-small); overflow-wrap: anywhere; }
+.facts { display: grid; grid-template-columns: fit-content(18em) minmax(0, 1fr); align-items: baseline; gap: 8px 18px; margin: 0; }
+.facts dt { color: var(--mp-mu); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.pair { display: contents; }
+.quote { margin: 0; padding: 4px 14px; border-left: 3px solid var(--mp-ln); overflow-wrap: anywhere; }
+.more > summary { padding-block: 10px; min-height: 44px; font-weight: 600; line-height: 24px; color: var(--mp-link); cursor: pointer; }
+.page .more[open] > summary { margin-bottom: 4px; }
+.moreBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
+/* ---------- tables ---------- */
+
+.scroll { overflow-x: auto; border: 1px solid var(--mp-ln); border-radius: 12px; }
+.table { width: 100%; border-collapse: collapse; font-size: inherit; }
+.table caption { padding: 10px 14px; text-align: left; font-size: var(--mp-small); color: var(--mp-mu); }
+.table :is(th, td) { padding: 10px 14px; border-top: 1px solid var(--mp-ln); text-align: left; vertical-align: top; }
+/* A link with the height of a target stands on one line with the text of its row. */
+.stack :is(th, td) { vertical-align: baseline; }
+.table thead th { font-size: var(--mp-small); font-weight: 600; color: var(--mp-mu); background: var(--mp-soft); overflow-wrap: normal; }
+.table tbody th { font-weight: 600; min-width: 9em; }
+.table tbody td { min-width: 6.5em; }
+.value { font-family: var(--m); font-variant-numeric: tabular-nums; }
+/* Room for the short form of a number, so that it is not broken into two lines. */
+.table tbody td.value { min-width: calc(12ch + 30px); }
+/* A column is never narrower than its longest word. Only a long number goes over several lines. */
+.table tbody :is(th, td), .group[data-part="own"] :is(th, td) { overflow-wrap: break-word; }
+.digits { overflow-wrap: anywhere; }
+/* The heading above a scroll box has the same words as the caption of its table. */
+.scroll caption { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- an outcome in words, with an icon and a colour that repeat them ---------- */
+
+.outcome { display: inline-flex; align-items: flex-start; gap: 6px; padding: 2px 10px; border: 1px solid currentColor; border-radius: 14px; font-size: var(--mp-small); font-weight: 600; line-height: 1.5; vertical-align: middle; white-space: nowrap; }
+.outcome svg { flex: none; margin-top: 0.22em; }
+.outcome[data-tone="passed"] { color: var(--ok); background: var(--oks); }
+.outcome[data-tone="failed"] { color: var(--bad); background: var(--bads); }
+.outcome[data-tone="inconclusive"] { color: var(--wa); background: var(--was); border-style: dashed; }
+.outcome[data-tone="blocked"], .outcome[data-tone="unavailable"] { color: var(--wa); background: none; }
+.outcome[data-tone="absent"], .outcome[data-tone="not_run"] { color: var(--mp-mu); background: none; border-style: dotted; }
+
+/* ---------- long numbers: one switch shows every digit, without a script ---------- */
+
+.values { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 10px; }
+.values > input { width: 20px; height: 20px; margin: 0; accent-color: var(--mp-link); }
+.page[data-address="workspace"] .values > input { color-scheme: dark; }
+.values > label { display: flex; align-items: center; min-height: 44px; font-size: var(--mp-small); cursor: pointer; }
+.values > div { grid-column: 1 / -1; min-width: 0; }
+.values > input:not(:checked) ~ div .whole, .values > input:checked ~ div .short { display: none; }
+
+/* Two-column tables below each other have their second column at the same place. */
+@media (min-width: 701px) {
+  .stack th:first-child:nth-last-child(2) { width: 42%; }
+}
+@media (max-width: 1000px) {
+  .answers { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .page { --mp-h2: 21px; --mp-own: 19px; --mp-lead: 18px; }
+  .page[data-address="workspace"] { --mp-h2: 17px; --mp-lead: 16px; }
+  .part { padding: 18px 16px; }
+  .group :global(.sec) { padding: 18px 16px; }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .facts dd { margin-bottom: 10px; }
+  .links :global(.btn) { width: 100%; }
+  .outcome { white-space: normal; }
+  .part [data-evidence-pair] > div { grid-template-columns: minmax(0, 1fr) !important; }
+  /* Rows of short tables become blocks, so nothing scrolls sideways. */
+  .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .stack, .stack :is(caption, tbody, tr, th, td) { display: block; min-width: 0; }
+  .stack caption { padding-inline: 0; }
+  .stack tr { padding: 10px 0; border-top: 1px solid var(--mp-ln); }
+  .stack :is(tbody th, td) { padding: 3px 0; border: 0; }
+  .stack a { overflow-wrap: anywhere; }
+  .scroll .stack tr { padding-inline: 14px; }
+}

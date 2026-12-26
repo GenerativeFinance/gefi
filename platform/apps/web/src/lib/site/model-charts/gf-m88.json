@@ -1,0 +1,333 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M88",
+  "slug": "monte-carlo-simulation-service",
+  "views": [
+    {
+      "id": "end-values",
+      "title": "Simulated end value of a made-up index, by share of the paths that end lower",
+      "shows": "The index level below which a given share of the simulated paths ends after one year.",
+      "doesNotShow": "It does not show the levels between the recorded points or a forecast of a real index.",
+      "form": "line",
+      "unit": "index points",
+      "units": [
+        {
+          "label": "index points",
+          "stated": [
+            {
+              "text": "dimensionless_index_level",
+              "source": "reference",
+              "place": "cases[2].observed.stateUnit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Share of the paths that end lower",
+        "kind": "probability",
+        "unit": "share",
+        "from": "field",
+        "field": "probability",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/monte-carlo-2026-12-04-observed.json",
+          "sha256": "f255fe2186123c01b36be3bac80deab85c39ec635d6464f33f061f691707eb27"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/monte-carlo-run-1.0.0.json",
+          "sha256": "568a7944c48dd8b6d7fa3a4ccefb2ca0f3401b21be5f67b26851a04a08d0fa4e"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[2].observed.terminal[0].quantiles",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "level",
+          "label": "Index level at the end",
+          "role": "result",
+          "unit": "index points",
+          "list": 0,
+          "field": "level",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "error",
+          "label": "Standard error of the level",
+          "role": "note",
+          "unit": "index points",
+          "list": 0,
+          "field": "standardError",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with the part of the model that runs the simulation, not with the whole version that is declared today.",
+        "because": [
+          {
+            "text": "monte-carlo-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "monte-carlo-run-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"0.05","at":[0],"values":["73.77814482699794"],"cells":["0.30157451555050563"]},
+        {"order":"0.25","at":[1],"values":["90.06955276379877"],"cells":["0.280278994706079"]},
+        {"order":"0.5","at":[2],"values":["103.16685575794028"],"cells":["0.2660874555099786"]},
+        {"order":"0.75","at":[3],"values":["118.31271472514722"],"cells":["0.26813920307517297"]},
+        {"order":"0.95","at":[4],"values":["142.7323314557504"],"cells":["0.6889553769654486"]}
+      ]
+    },
+    {
+      "id": "simulated-and-exact",
+      "title": "Average end value of the simulation and exact average, by made-up case",
+      "shows": "The average of the simulated end values beside the exact average from the formula of the same process.",
+      "doesNotShow": "It does not show how far single paths lie from the average.",
+      "form": "bars",
+      "unit": "index points",
+      "units": [
+        {
+          "label": "index points",
+          "stated": [
+            {
+              "text": "dimensionless_index_level",
+              "source": "reference",
+              "place": "cases[2].observed.stateUnit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/monte-carlo-2026-12-04-observed.json",
+          "sha256": "f255fe2186123c01b36be3bac80deab85c39ec635d6464f33f061f691707eb27"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/monte-carlo-run-1.0.0.json",
+          "sha256": "568a7944c48dd8b6d7fa3a4ccefb2ca0f3401b21be5f67b26851a04a08d0fa4e"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "simulated",
+          "label": "Average of the simulated end values",
+          "role": "result",
+          "unit": "index points",
+          "list": 0,
+          "field": "observed.terminal[0].terminalMean",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "exact",
+          "label": "Exact average",
+          "role": "comparison",
+          "unit": "index points",
+          "list": 0,
+          "field": "observed.terminal[0].analyticMean",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A case with a refused input has no value, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with the part of the model that runs the simulation, not with the whole version that is declared today.",
+        "because": [
+          {
+            "text": "monte-carlo-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "monte-carlo-run-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"zero-volatility-constant","name":"No randomness and no growth","at":[0],"values":["100.0","100.0"],"cells":[]},
+        {"order":"zero-volatility-four-steps","name":"No randomness, growth in several steps","at":[1],"values":["108.32870676749583","108.32870676749586"],"cells":[]},
+        {"order":"arithmetic-drift-sampled","name":"Many random paths","at":[2],"values":["105.11418508593941","105.12710963760242"],"cells":[]},
+        {"order":"log-return-mean-single-path","name":"One random path","at":[3],"values":["86.86044850449916","107.25081812542166"],"cells":[]},
+        {"order":"singular-perfect-correlation","name":"First of two indices that move together","at":[4],"values":["92.30731297771064","105.12710963760242"],"cells":[]},
+        {"order":"non-psd-correlation","name":"Input refused: impossible correlation","at":[5],"values":[null,null],"cells":[]},
+        {"order":"resource-limit","name":"Input refused: too many paths","at":[6],"values":[null,null],"cells":[]},
+        {"order":"currency-rejected","name":"Input refused: currency","at":[7],"values":[null,null],"cells":[]}
+      ]
+    },
+    {
+      "id": "path-without-randomness",
+      "title": "Index level at each step of one simulated path without randomness",
+      "shows": "How the made-up index grows step by step when the simulation has no random part.",
+      "doesNotShow": "It does not show a random path, because the record holds no random path with more than its start and its end.",
+      "form": "line",
+      "unit": "index points",
+      "units": [
+        {
+          "label": "index points",
+          "stated": [
+            {
+              "text": "dimensionless_index_level",
+              "source": "reference",
+              "place": "cases[2].observed.stateUnit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Step",
+        "kind": "step",
+        "unit": "step",
+        "from": "position",
+        "field": null,
+        "first": 0,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/monte-carlo-2026-12-04-observed.json",
+          "sha256": "f255fe2186123c01b36be3bac80deab85c39ec635d6464f33f061f691707eb27"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/monte-carlo-run-1.0.0.json",
+          "sha256": "568a7944c48dd8b6d7fa3a4ccefb2ca0f3401b21be5f67b26851a04a08d0fa4e"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[1].observed.samplePaths[0].levels",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "level",
+          "label": "Index level",
+          "role": "result",
+          "unit": "index points",
+          "list": 0,
+          "field": "[0]",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with the part of the model that runs the simulation, not with the whole version that is declared today.",
+        "because": [
+          {
+            "text": "monte-carlo-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "monte-carlo-run-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"0","at":[0],"values":["100"],"cells":[]},
+        {"order":"1","at":[1],"values":["102.02013400267558"],"cells":[]},
+        {"order":"2","at":[2],"values":["104.08107741923881"],"cells":[]},
+        {"order":"3","at":[3],"values":["106.18365465453594"],"cells":[]},
+        {"order":"4","at":[4],"values":["108.32870676749583"],"cells":[]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M87",
+ "slug": "defi-protocol-risk-scorer",
+ "sources": [
+  {"path":"platform/evaluation/GFM-EXPERIMENTS.md","sha256":"484de0a7959016df38d8b04f56bb3b79e12d4a29aec7997fdc10fa2f069fdb3c"},
+  {"path":"platform/evaluation/gfm_protocols/GF-M87.json","sha256":"52416a7402fa9161e8fb9e2957e92bcb2ef29efa003c317597b936585a460849"}
+ ],
+ "measures": [
+  {
+   "kind": "accuracy",
+   "id": "incidents-found",
+   "title": "Share of made-up incidents that were rated as serious",
+   "meaning": "The share of the true cases that the method found.",
+   "better": {"side":"higher","because":"1 would mean that no true case was missed."},
+   "test": {
+    "id": "GF-M87",
+    "name": "Fixed checks on made-up protocol incidents",
+    "protocol": "v1",
+    "outcome": {"text":"passed","source":0,"place":"GF-M87 DeFi Protocol Risk Scorer (#199): passed"},
+    "otherAttempts": [],
+    "note": null
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public synthetic hand-constructed cases; no customer, market or personal data","source":1,"place":"dataRights"}},
+   "units": [{"label":"share of the incidents, from 0 to 1","stated":[{"text":"ratio","source":0,"place":"GF-M87 DeFi Protocol Risk Scorer (#199): passed, synthetic-incident-detection-recall"}]}],
+   "rows": [
+    {
+     "label": "All made-up incidents",
+     "figures": [
+      {"role":"model","label":"Model","value":"1","unit":"share of the incidents, from 0 to 1","range":null,"source":0,"place":"GF-M87 DeFi Protocol Risk Scorer (#199): passed, synthetic-incident-detection-recall","missing":null},
+      {"role":"limit","label":"Value required to pass","value":"1","unit":"share of the incidents, from 0 to 1","range":null,"source":1,"place":"criteria[5].threshold","missing":null}
+     ],
+     "about": [{"label":"Incidents","text":"6","source":0,"place":"GF-M87 DeFi Protocol Risk Scorer (#199): passed, synthetic-incident-detection-recall"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method is recorded for this share."},
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"How the incidents were made","text":"Detected material points / material points on the constructed syntheticIncidents grid (denominator 6). Labels are constructed from the issue rule that a loss-making exploit, oracle manipulation or governance attack inside the lookback must not be rated below high, so the expected recall is exactly 1; this is synthetic and says nothing about historical recall","source":1,"place":"criteria[5].description"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-04","source":1,"place":"registeredAt"}]},
+   "notes": ["The incidents were made from a rule that the model follows. A full score shows that the rule was followed, not that real incidents would be found."],
+   "limits": [
+    {"text":"unavailable: no permitted dated historical incident dataset with pre-incident evidence snapshots is in the public synthetic population","source":1,"place":"descriptiveMetrics[6].availability"},
+    {"text":"They are not real-world precision, recall, calibration or detection.","source":0,"place":"What these results do not show"}
+   ],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "false-warnings",
+   "title": "Other made-up cases that were rated as serious",
+   "meaning": "How many warnings were stronger than the made-up data called for.",
+   "better": {"side":"lower","because":"Each one is a false warning, so none is best."},
+   "test": {
+    "id": "GF-M87",
+    "name": "Fixed checks on made-up protocol incidents",
+    "protocol": "v1",
+    "outcome": {"text":"passed","source":0,"place":"GF-M87 DeFi Protocol Risk Scorer (#199): passed"},
+    "otherAttempts": [],
+    "note": null
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public synthetic hand-constructed cases; no customer, market or personal data","source":1,"place":"dataRights"}},
+   "units": [{"label":"cases","stated":[{"text":"grid points","source":0,"place":"GF-M87 DeFi Protocol Risk Scorer (#199): passed, synthetic-incident-false-alarm-count"}]}],
+   "rows": [
+    {
+     "label": "All cases that the written rule does not call serious",
+     "figures": [
+      {"role":"model","label":"Rated as serious all the same","value":"0","unit":"cases","range":null,"source":0,"place":"GF-M87 DeFi Protocol Risk Scorer (#199): passed, synthetic-incident-false-alarm-count","missing":null}
+     ],
+     "about": [{"label":"Cases","text":"54","source":0,"place":"GF-M87 DeFi Protocol Risk Scorer (#199): passed, synthetic-incident-false-alarm-count"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method is recorded for this count."},
+   "sample": {
+    "state": "recorded",
+    "text": "The made-up incidents that are left when the serious ones are taken out.",
+    "facts": [
+     {"label":"When an incident is serious, in the test plan","text":"material iff kind in {exploit, oracle_manipulation, governance_attack} and lossMinor > 0 and date is 2026-06-01","source":1,"place":"population.perturbationGrid.syntheticIncidents.groundTruth"},
+     {"label":"How it was counted","text":"non-material syntheticIncidents points whose incidents tier is high or critical","source":1,"place":"descriptiveMetrics[4].method"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-04","source":1,"place":"registeredAt"}]},
+   "notes": ["Not all of these cases are harmless. In some of them money was lost, but in another kind of incident or outside the time that the rule looks at."],
+   "limits": [
+    {"text":"unavailable: requires outcome-labelled assessments of real protocols followed over time; none are available","source":1,"place":"descriptiveMetrics[7].availability"},
+    {"text":"They are not real-world precision, recall, calibration or detection.","source":0,"place":"What these results do not show"}
+   ],
+   "notMeasured": []
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

@@ -1,0 +1,104 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M83",
+ "slug": "deposit-behavior-model",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/deposit-behavior-observed.json","sha256":"3f45b71a1885cb1c9bd7934d4c5b358fbc29fd878c2dfcabdbefb35fae5ed6ef"},
+  {"path":"platform/evaluation/results/deposit-retention-2026-12-07/manifest.json","sha256":"ed5132509cea28751d7028a9394005be8675d3093d72fc61204e73c7427bcd34"},
+  {"path":"platform/evaluation/results/deposit-retention-2026-12-07/performance.json","sha256":"66a20195cad8aefd6391f228e37c298e146bbfe9aa839303097e73aafcacbcc6"},
+  {"path":"platform/services/quant-engine/DEPOSIT-RETENTION-HANDOFF.md","sha256":"eb80b05788da1c7eba3377848bc72973b90d2658737cf1c1e09b79b7ecb9d5e7"},
+  {"path":"platform/services/quant-engine/tests/benchmark_deposit_retention.py","sha256":"cc0a98bd6eb8a87d1f9099f3c86024908c8a9662e4395e4c01f91597ac8a014f"},
+  {"path":"platform/services/quant-engine/tests/record_model_evidence.py","sha256":"b808da9edbef14be66e9b6aac5fc0d81fb06b990c813a6344e44c38ea6d2d35d"}
+ ],
+ "measures": [
+  {
+   "kind": "speed",
+   "id": "account-lists",
+   "title": "Time for a long list of accounts",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"deposit-retention-2026-12-07","name":"Timed runs with many accounts","protocol":null,"outcome":null,"otherAttempts":[],"note":"The file records times and no outcome."},
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Authored synthetic exact account-retention research.","source":1,"place":"scope"}},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Longer list",
+     "figures": [{"role":"model","label":"Time","value":"0.6471573750022799","unit":"seconds","range":null,"source":2,"place":"maximumBook.wallSecondsIncludingJson","missing":null}],
+     "about": [{"label":"Accounts","text":"50000","source":2,"place":"maximumBook.accounts"},{"label":"Different account ages","text":"36501","source":2,"place":"maximumBook.distinctAges"}],
+     "outcome": null,
+     "note": "This time includes writing the result as text."
+    },
+    {
+     "label": "Shorter list",
+     "figures": [{"role":"model","label":"Time","value":"0.05455679201986641","unit":"seconds","range":null,"source":2,"place":"comparison5000.newTwoCurvesPlusVarianceSeconds","missing":null}],
+     "about": [{"label":"Accounts, in the hand-off note","text":"5000-row comparison","source":3,"place":"Resource profile and actual validation"}],
+     "outcome": null,
+     "note": "This time does not include writing the result."
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"The file also times an older calculation. It did less work, so the two times cannot be compared, and the older one is not shown."},
+   "sample": {"state":"recorded","text":"Two made-up lists of accounts.","facts":[{"label":"In the study","text":"Authored synthetic exact account-retention research.","source":1,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [{"text":"Observed local timings, not CI thresholds","source":2,"place":"scope"}],
+   "notMeasured": [],
+   "basis": "benchmark",
+   "covers": {
+    "text": "One run of the calculation. For the longer list the clock also covered writing the result as text.",
+    "stated": {"text":"start=time.perf_counter();out=deposit_retention(c)","source":4,"place":"line 19"}
+   },
+   "machine": {
+    "state": "recorded",
+    "text": "The time file names no computer. The list of files of the same study names this one.",
+    "facts": [
+     {"label":"Operating system and processor type","text":"macOS-26.5.2-arm64-arm-64bit","source":1,"place":"environment.platform"},
+     {"label":"Python version","text":"3.11.16 (main, Sep  1 2026, 14:08:22) [Clang 22.1.3 ]","source":1,"place":"environment.python"}
+    ]
+   },
+   "runs": {"state":"absent","sentence":"The record holds one time for each list and does not state a number of runs."}
+  },
+  {
+   "kind": "speed",
+   "id": "examples-deposit-behavior",
+   "title": "Time of one calculation: how long deposits stay",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"deposit-behavior","name":"Worked examples: how long deposits stay","protocol":null,"outcome":{"text":"passed","source":0,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.000479556999948727","unit":"seconds","range":null,"source":0,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"beta-km-surge-cutoff","source":0,"place":"cases[0].id"},
+      {"label":"Version","text":"deposit-behavior-1.0.0","source":0,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":0,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":0,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":5,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":5,"place":"line 42"}]}
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [{"id":"deposit-behavior","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null}],
+ "explained": [],
+ "leftOut": []
+}

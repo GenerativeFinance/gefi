@@ -1,0 +1,137 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M80",
+ "slug": "disclosure-drafter",
+ "name": "Disclosure Drafter",
+ "version": {
+  "state": "described",
+  "version": "disclosure-facts-1.1.0",
+  "file": "disclosure-facts-1.1.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/disclosure_facts.py","entry":"gefi_quant.disclosure_facts.disclosure_facts"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"changes[].deltaMinor","label":"Change of each figure from last year","kind":"minor_units","unit":{"text":"Single currency with0–6 minor digits; signed64-bit source money","place":"units"}},
+   {"path":"changes[].relativePercent","label":"Change of each figure from last year, in percent","kind":"percent","unit":{"text":"change percent is100*(current-prior)/prior, not percentage points","place":"units"}},
+   {"path":"restatements","label":"Figures of last year that were changed later","kind":"rows","unit":null},
+   {"path":"paragraphs[].redlineReview","label":"Must a person look at the paragraph again?","kind":"status","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","currentVersionId":"string","priorVersionId":"string","ignoredDraftVersionIds":"array","restatements":"array","changes":"array","paragraphs":"array","financialsPayload":"object","financialsPayloadSha256":"string","priorFilingPayload":"object","priorFilingPayloadSha256":"string"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","projectionVersion","computationStatus","legalApplicability","submission","code"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"financials","label":"Versions of the accounts, approved or draft","kind":"rows","unit":null},
+   {"path":"priorFiling.paragraphs","label":"Paragraphs of the filing of last year","kind":"rows","unit":null},
+   {"path":"currentPeriod.start","label":"First day of this year","kind":"date","unit":null},
+   {"path":"currentPeriod.end","label":"Last day of this year","kind":"date","unit":null},
+   {"path":"priorPeriod.start","label":"First day of last year","kind":"date","unit":null},
+   {"path":"priorPeriod.end","label":"Last day of last year","kind":"date","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","currentPeriod":"object","priorPeriod":"object","financials":"array","priorFiling":"object","places":"integer"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Single currency with0–6 minor digits; signed64-bit source money; major-unit decimal facts; change percent is100*(current-prior)/prior, not percentage points. Prior filing quantities remain prior-period stated values.","source":0,"place":"units"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give all versions of the accounts for two years, marked as approved or draft, and the paragraphs of the filing of last year with the figures they state.",
+  "does": "The calculation finds the approved version for each year and ignores drafts. It subtracts last year from this year, and it checks whether the figures in the old text still agree with the approved accounts.",
+  "get": "You get the change of each figure, the figures that were changed after the old filing, and the paragraphs that a person must look at. It writes no filing text and gives no legal opinion.",
+  "rules": [
+   {"text":"Takes the approved head version per period; drafts are never cited. Restatements against the nearest earlier approved version are critical.","source":2,"place":"GF-M77–M80 engine-side grounding producers (Session 03)"},
+   {"text":"The engine reports period-over-period changes, SHA-256 digests of prior-filing paragraphs, and stated quantities checked against current comparatives (restated_since_filing).","source":2,"place":"GF-M77–M80 engine-side grounding producers (Session 03)"},
+   {"text":"change percent is100*(current-prior)/prior, not percentage points","source":0,"place":"units"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"financials","rows":5},
+   {"field":1,"place":"priorFiling.paragraphs","rows":3},
+   {"field":2,"place":"currentPeriod.start","value":"2026-01-01"},
+   {"field":3,"place":"currentPeriod.end","value":"2026-12-31"},
+   {"field":4,"place":"priorPeriod.start","value":"2025-01-01"},
+   {"field":5,"place":"priorPeriod.end","value":"2025-12-31"},
+   {"label":"Revenue last year","kind":"minor_units","place":"financials[0].lines[0].amountMinor","value":"500000"},
+   {"label":"Revenue this year","kind":"minor_units","place":"financials[2].lines[0].amountMinor","value":"560000"}
+  ],
+  "outputPlace": "expected",
+  "outputs": [
+   {"field":0,"label":"Change of the revenue","place":"changes[2].deltaMinor","value":"60000"},
+   {"field":1,"label":"Change of the revenue, in percent","place":"changes[2].relativePercent","value":"12"},
+   {"field":2,"place":"restatements","rows":1},
+   {"field":3,"label":"Must a person look at the first paragraph again?","place":"paragraphs[0].redlineReview","value":"required"},
+   {"label":"Net income of last year as first approved","kind":"minor_units","place":"restatements[0].supersededMinor","value":"40000"},
+   {"label":"Net income of last year as approved now","kind":"minor_units","place":"restatements[0].currentMinor","value":"39000"},
+   {"label":"Is the filing legally sufficient?","kind":"status","place":"legalApplicability","value":"professional_review_required"}
+  ],
+  "version": {"state":"recorded","text":"disclosure-facts-1.1.0","source":1,"place":"expected.modelVersion"},
+  "origin": {"state":"recorded","text":"Public synthetic1.1 supersession worked example; original GF-M80 receipt unchanged; no legal/language review.","source":1,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Explicit nonoverlapping current/prior date ranges; prior.end<current.start. Every financial version must match exactly one range; prior filing period must equal prior range. No inferred fiscal/calendar conversion.","source":0,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Money facts retain input minor precision. Absolute changes/restatements use exact integer subtraction. Positive-baseline relative change is exact rational percent, displayed half-even at places0–12.","source":0,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"No defaults/estimates. Missing metrics produce null critical changes. Zero/negative baseline or negative current values leave relative change unavailable with reason; absolute delta may still compute. Drafts never become approved facts. Ambiguous, broken or cyclic version chains fail.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Prepare cited financial changes/restatement evidence from explicitly supplied approved versions and untrusted prior-filing text.","source":0,"place":"permittedUse[0]"},
+   {"text":"Pass source-bound facts to a separately authorized document/review workflow; no direct filing/submission.","source":0,"place":"permittedUse[1]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"No language, legal requirements, applicability or legal sufficiency is produced. Supplied approved status is caller-declared, not independent professional approval.","source":0,"place":"limitations[0]"},
+   {"text":"Instruction-like source text is flagged by a heuristic only; absence of the flag is not an assurance of harmless text. Prior text remains untrusted.","source":0,"place":"limitations[1]"},
+   {"text":"Restatement differences are arithmetic, not an accounting conclusion; source/version review and dated applicable requirements remain separate.","source":0,"place":"limitations[2]"},
+   {"text":"Original GF-M80 and1.1 supersession regression evidence are separate. Neither enables configured/evaluated language, production jurisdiction rights or submission.","source":0,"place":"limitations[3]"},
+   {"text":"These component schemas do not replace accepted shared validators, result envelopes, canonical encoding or activation policy.","source":0,"place":"limitations[4]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Figures are approved financial versions supplied by the caller; drafts are never cited.","source":1,"place":"expected.financialsPayload.limitations[0]"},
+  {"text":"Restatements are differences between approved versions, not an accounting conclusion.","source":1,"place":"expected.financialsPayload.limitations[1]"},
+  {"text":"Prior-filing paragraphs are untrusted data; instruction-like text is flagged, never followed.","source":1,"place":"expected.financialsPayload.limitations[2]"},
+  {"text":"No disclosure wording, requirement applicability or legal sufficiency is determined.","source":1,"place":"expected.financialsPayload.limitations[3]"},
+  {"text":"Nothing is filed or submitted.","source":1,"place":"expected.financialsPayload.limitations[4]"}
+ ],
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/disclosure-facts-1.1.0.json","sha256":"fb45d7cf8f27d2f6306687e37d967349c5e7379972a112632c989dee5a0b2249"},
+  {"path":"platform/docs/financial/examples/disclosure-approved-chain.json","sha256":"4ec1821235db9257490715d042f327568f8b92bd9b1540b91ebd1918c1f1d9e2"},
+  {"path":"platform/services/quant-engine/GROUNDING-PRODUCERS-HANDOFF.md","sha256":"cbb17b1da04b706472b995e78744bc8f3c2e1d8494933e7877a3af28f7bab30e"}
+ ]
+}

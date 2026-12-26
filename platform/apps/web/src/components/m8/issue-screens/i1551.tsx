@@ -722,8 +722,8 @@ function View({ v }: { v: Values }) {
                   ))}
                 </ul>
                 <p style={st.smallMuted}>
-                  The review covers the board cash section only. Whether that is enough for the committee memo RPT-0042 or for a funding
-                  submission is an owner decision.
+                  The review covers the board cash section only. The committee memo RPT-0042 and a funding submission each need their own
+                  review.
                 </p>
               </div>
             </div>
@@ -833,31 +833,10 @@ function View({ v }: { v: Values }) {
               </p>
             ) : null}
             <h4 style={st.h14}>An approver loses access later. Does the approval still count?</h4>
-            <div role="group" aria-label="Rule for an approval after access ends" style={st.wrap8}>
-              {(v.cnts ?? []).map((o: Values, i0: number) => (
-                <button
-                  key={i0}
-                  type="button"
-                  aria-pressed={o?.on}
-                  onClick={o?.go}
-                  style={{
-                    minHeight: "44px",
-                    padding: "6px 14px",
-                    borderRadius: "8px",
-                    border: o?.bd,
-                    background: o?.bg,
-                    color: "var(--tx)",
-                    font: "inherit",
-                    fontSize: "13px",
-                    fontWeight: "600",
-                    cursor: "pointer",
-                    textAlign: "left",
-                  }}
-                >
-                  {o?.t}
-                </button>
-              ))}
-            </div>
+            <p style={st.text}>
+              Yes, for the exact version they approved, if they had access when they approved it. The record shows that their access ended.
+              A new version needs a new reviewer in their place.
+            </p>
             <p
               id="ct1551"
               tabIndex={-1}
@@ -890,13 +869,11 @@ function View({ v }: { v: Values }) {
                     Show the open owner decisions: {v.owT}
                   </button>
                 </div>
-                <p style={st.tinyMutedText}>Which rule applies is one of them.</p>
+                <p style={st.tinyMutedText}>These questions have no rule yet.</p>
               </div>
             </div>
             {v.owO ? (
               <ul style={st.bulletList}>
-                <li>Is an approval of the board cash section enough for memo RPT-0042 or a funding submission?</li>
-                <li>Does an approval still count after the approver’s access ends?</li>
                 <li>
                   Who confirms a bridge receipt? Today any active reviewer could record one, including the person who set the condition.
                 </li>
@@ -1239,6 +1216,16 @@ function View({ v }: { v: Values }) {
                     review.places
                     <br />
                     <span style={st.muted}>Demo record. Places GR-01 to GR-06, access until 1 Apr 2027.</span>
+                  </li>
+                  <li style={st.logEntry}>
+                    <strong>Approval after access ends, and a review for each use</strong>
+                    <br />
+                    None
+                    <br />
+                    <span style={st.muted}>
+                      Decided by the owner on 25 Dec 2026. Not built: a stored cash review today stops counting an approval when the
+                      reviewer’s access ends.
+                    </span>
                   </li>
                   <li style={st.logEntry}>
                     <strong>Stored reviews today</strong>

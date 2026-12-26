@@ -1,0 +1,139 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M60",
+ "slug": "fixed-income-arbitrage-engine",
+ "name": "Fixed Income Arbitrage Engine",
+ "version": {
+  "state": "described",
+  "version": "fixed-income-arb-1.0.0",
+  "file": "fixed-income-arb-1.0.0.json",
+  "source": 0,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/fixed_income_arb.py","entry":"gefi_quant.fixed_income_arb.fixed_income_arb"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"entrySpreadBps","label":"Yield gap at the start","kind":"basis_points","unit":{"text":"Bps","place":"outputSchema.oneOf[1].required[12]"}},
+   {"path":"paths[].netOutcome","label":"Result of each path after costs","kind":"money","unit":{"text":"Binary64 currency PnL/cost/margin/DV01 (currency/bp), not minor-unit postings","place":"units.amounts"}},
+   {"path":"initialMarginDemand","label":"Margin needed at the start","kind":"money","unit":{"text":"Binary64 currency PnL/cost/margin/DV01 (currency/bp), not minor-unit postings","place":"units.amounts"}}
+  ],
+  "all": {"entryCost":"number","entrySpreadBps":"number","hedge":"object","initialMarginDemand":"number","legs":"object","paths":"array","targetSpreadBps":"number"},
+  "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","limitations","missingValuePolicy","permittedUse","roundingPolicy","units"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"entry.longYield","label":"Yield of the bond you buy","kind":"rate","unit":{"text":"yields annual street convention with stated frequency.","place":"units.price"}},
+   {"path":"entry.shortYield","label":"Yield of the bond you sell short","kind":"rate","unit":{"text":"yields annual street convention with stated frequency.","place":"units.price"}},
+   {"path":"entry.longFace","label":"Face value of the bond you buy","kind":"money","unit":{"text":"Binary64 currency PnL/cost/margin/DV01 (currency/bp), not minor-unit postings; face/lot input positive decimal <=10^15.","place":"units.amounts"}},
+   {"path":"entry.repoRate","label":"Rate for borrowing against the bond","kind":"rate","unit":{"text":"ACT/360 simple; positive repo is a long cost, reverseRepoRate is short-cash income, including negative caller rates.","place":"units.funding"}},
+   {"path":"paths","label":"Later yields, funding rates and margins","kind":"rows","unit":null}
+  ],
+  "all": {"costs":"object","entry":"object","hedgeLotFace":"string","long":"object","paths":"array","settlement":"string","short":"object"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Exact rational coupon accrued per100 and fraction; 30/360 uses the producer days360 function (including its February handling), or ACT/ACT_ICMA.","source":0,"place":"units.accrual"},
+   {"text":"Binary64 currency PnL/cost/margin/DV01 (currency/bp), not minor-unit postings; face/lot input positive decimal <=10^15.","source":0,"place":"units.amounts"},
+   {"text":"ACT/360 simple; positive repo is a long cost, reverseRepoRate is short-cash income, including negative caller rates.","source":0,"place":"units.funding"},
+   {"text":"Per100face, currency implicit and common across both legs; yields annual street convention with stated frequency.","source":0,"place":"units.price"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give two bonds with their yields, the size of the first one, the funding rates and margins, the costs, and paths of later market values.",
+  "does": "The calculation sizes the second bond so that both move by the same amount when yields change a little. It then replays each path day by day, with interest, funding, price changes and costs.",
+  "get": "You get the yield gap at the start, the margin that is needed, the result of each path with its parts, and whether the gap closed.",
+  "rules": [
+   {"text":"The DV01-neutral hedge face is rounded to the lot, and the residual DV01 is reported.","source":2,"place":"GF-M60 — DV01-hedged bond relative value"},
+   {"text":"The long leg is repo-financed and the short leg uses reverse repo. Margin is set by haircuts.","source":2,"place":"GF-M60 — DV01-hedged bond relative value"},
+   {"text":"Exact accrued fraction; street price/DV01 and cash use binary64.","source":0,"place":"rounding.policy"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"entry.longYield","value":"0.046"},
+   {"field":1,"place":"entry.shortYield","value":"0.045"},
+   {"field":2,"place":"entry.longFace","value":"10000000"},
+   {"field":3,"place":"entry.repoRate","value":"0.04"},
+   {"field":4,"place":"paths","rows":6}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"entrySpreadBps","value":"10.000000000000009"},
+   {"field":1,"label":"Result of the first path after costs","place":"paths[0].netOutcome","value":"63820.17028645794"},
+   {"field":2,"place":"initialMarginDemand","value":"401414.22247145994"},
+   {"label":"Face value of the bond sold short","kind":"money","place":"legs.short.face","value":"10200000.0"},
+   {"label":"Did the gap close?","kind":"status","place":"paths[0].convergence","value":"converged"}
+  ],
+  "version": {"state":"recorded","text":"fixed-income-arb-1.0.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Authored public synthetic observed integration example, not an oracle, historical data, activated API or empirical experiment.","source":1,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"1..20 paths,1..500 strictly increasing marks per path; settlement and every mark strictly before both maturities.","source":0,"place":"horizon.bounds"},
+   {"text":"Initial fixed faces; no rehedging, borrowing renewal, default, forced liquidation or capital-availability decision.","source":0,"place":"horizon.policy"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Interval rates are set at prior mark. Long principal=initial dirty cash*(1-initial long haircut); short principal=initial dirty cash. Subsequent haircuts change margin, NOT funding principal.","source":0,"place":"rounding.financing"},
+   {"text":"Exact accrued fraction; street price/DV01 and cash use binary64. Hedge lots Python round-half-even on floating exactHedgeFace/lot; no decimal cash rounding.","source":0,"place":"rounding.policy"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"All fields explicit; no interpolated marks. Zero lot-rounded short face is permitted. Zero costs/rates are assumptions, not measured real-market absence.","source":0,"place":"missingValues.policy"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-authorized research/simulation only; no real order or guarantee of convergence/profit.","source":0,"place":"permittedUse[0]"},
+   {"text":"research_relative_value_analysis_not_execution","source":1,"place":"output.permittedUse"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Only two fixed-coupon bullets and supplied yield paths; not a general swap/curve, credit, maturity cash-flow or futures-delivery system.","source":0,"place":"limitations[0]"},
+   {"text":"Price change already includes accrued-interest change; coupons add only payments in (previous,current]. MarginCall is demand minus initial margin, not a cash payment.","source":0,"place":"limitations[1]"},
+   {"text":"No repo commitment/availability, collateral reinvestment, margin-funded interest or refinancing is specified. Widening/non-convergence remains possible.","source":0,"place":"limitations[2]"},
+   {"text":"Full GF-M60 experiment not_run; workload proof unsupported. Existing source/version and historical outcomes are unchanged.","source":0,"place":"limitations[3]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Two fixed-coupon bullets; no curve model, optionality, inflation linkage or futures delivery","source":1,"place":"output.limitations[0]"},
+  {"text":"Yields per mark are caller-declared; dirty price change already includes accrued interest","source":1,"place":"output.limitations[1]"},
+  {"text":"Full GF-M60 experiment not_run; complete-workload proof unsupported","source":1,"place":"output.limitations[2]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Closed JSON shape plus source domain/range/date/ordering/identity checks. Schemas do not replace runtime cross-field checks.","source":0,"place":"runtimeValidation[0]"},
+   {"text":"Decimal inputs use the existing parser (abs<=10^6 except explicit positive notional<=10^15); no missing-value defaults.","source":0,"place":"runtimeValidation[1]"},
+   {"text":"No shared API/schema/CI/UI change, model activation, tenant grant or durable result admission is created.","source":0,"place":"runtimeValidation[2]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/fixed-income-arb-1.0.0.json","sha256":"f825ae3f5d4a53dc0ab6f5e6ea9073db2123a0987277702b61c0067456b0e1a6"},
+  {"path":"platform/services/quant-engine/declarations/fixed-income-arb-1.0.0-example.json","sha256":"9e047fad860b7cd8bb34bef3fb82814bdd6c9d70d83b0830bbb1bc71d130a3bc"},
+  {"path":"platform/services/quant-engine/SESSION07-DIRECTIONAL-ARBITRAGE-HANDOFF.md","sha256":"b41616f4f59a7d2c186bae8c421750b6da1d1093f67bade1c13413ff628bf1db"}
+ ]
+}

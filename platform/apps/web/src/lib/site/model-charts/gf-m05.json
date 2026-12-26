@@ -1,0 +1,675 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M05",
+  "slug": "commodities-flow-nowcast",
+  "views": [
+    {
+      "id": "cargo-small-port",
+      "title": "Oil cargo by week at a port for small ships: the full total and what was known in time",
+      "shows": "For each week, the cargo really loaded, the part that was reported by the decision date, and that part scaled up by the known number of ships.",
+      "doesNotShow": "It does not show the model's own estimate, because the record holds many possible totals for each week and no single middle value.",
+      "form": "line",
+      "unit": "barrels",
+      "units": [
+        {
+          "label": "barrels",
+          "stated": [
+            {
+              "text": "barrels",
+              "source": "result",
+              "place": "contract.criteria[1].unit"
+            },
+            {
+              "text": "barrels",
+              "source": "result",
+              "place": "observations[0].asOfObserved.unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Week starting",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "origin.weekStart",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm05-missing-quantity/final-attempt-1.json",
+          "sha256": "b11da262d7a363285aead0c6e20c562d4d9047987bfb999ec58dcfe0b611bcfc"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm05-missing-quantity-v1.json",
+          "sha256": "4fa98b754fb4bb2a1e7bc2fc81892e88d26488ed58ce9fa0cd94c25a9158e94a"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "observations",
+          "recorded": 48,
+          "kept": 24,
+          "subset": "only the made-up port for small ships."
+        }
+      ],
+      "series": [
+        {
+          "id": "total",
+          "label": "Cargo really loaded, known later",
+          "role": "actual",
+          "unit": "barrels",
+          "list": 0,
+          "field": "realizedTotalBarrels",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "scaled",
+          "label": "Reported cargo scaled up to every ship",
+          "role": "comparison",
+          "unit": "barrels",
+          "list": 0,
+          "field": "samples.countScaled[0]",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "reported",
+          "label": "Input: cargo reported by the decision date",
+          "role": "input",
+          "unit": "barrels",
+          "list": 0,
+          "field": "asOfObserved.observedQuantity",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": {
+        "by": "month"
+      },
+      "missing": null,
+      "test": {
+        "name": "Test on made-up port weeks that were held back",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Public synthetic source, no AIS, satellite, customs credentials, market data, or price-related modeling.",
+          "source": "protocol",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"2025-01-06","at":[0],"values":["3810","3336.0","2085.000000000000"],"cells":[]},
+        {"order":"2025-01-13","at":[2],"values":["5116","5142.0","2571.000000000000"],"cells":[]},
+        {"order":"2025-01-20","at":[4],"values":["2906","2496.0","936.000000000000"],"cells":[]},
+        {"order":"2025-01-27","at":[6],"values":["4892","4104.0","1539.000000000000"],"cells":[]},
+        {"order":"2025-02-03","at":[8],"values":["3175","2885.3333333333335","1082.000000000000"],"cells":[]},
+        {"order":"2025-02-10","at":[10],"values":["2633","2474.6666666666665","928.000000000000"],"cells":[]},
+        {"order":"2025-02-17","at":[12],"values":["4344","4304.0","2152.000000000000"],"cells":[]},
+        {"order":"2025-02-24","at":[14],"values":["4138","3546.6666666666665","1330.000000000000"],"cells":[]},
+        {"order":"2025-03-03","at":[16],"values":["4127","3812.8","2383.000000000000"],"cells":[]},
+        {"order":"2025-03-10","at":[18],"values":["3838","3830.0","1915.000000000000"],"cells":[]},
+        {"order":"2025-03-17","at":[20],"values":["3410","3800.0","1425.000000000000"],"cells":[]},
+        {"order":"2025-03-24","at":[22],"values":["3931","4339.2","2712.000000000000"],"cells":[]},
+        {"order":"2025-03-31","at":[24],"values":["2176","2558.0","1279.000000000000"],"cells":[]},
+        {"order":"2025-04-07","at":[26],"values":["2839","3378.0","1689.000000000000"],"cells":[]},
+        {"order":"2025-04-14","at":[28],"values":["4749","5162.0","2581.000000000000"],"cells":[]},
+        {"order":"2025-04-21","at":[30],"values":["3754","3941.3333333333335","1478.000000000000"],"cells":[]},
+        {"order":"2025-04-28","at":[32],"values":["4403","4300.8","2688.000000000000"],"cells":[]},
+        {"order":"2025-05-05","at":[34],"values":["4108","3585.6","2241.000000000000"],"cells":[]},
+        {"order":"2025-05-12","at":[36],"values":["5453","4448.0","2780.000000000000"],"cells":[]},
+        {"order":"2025-05-19","at":[38],"values":["4856","5389.333333333333","2021.000000000000"],"cells":[]},
+        {"order":"2025-05-26","at":[40],"values":["3804","3768.0","1884.000000000000"],"cells":[]},
+        {"order":"2025-06-02","at":[42],"values":["2640","2632.0","987.000000000000"],"cells":[]},
+        {"order":"2025-06-09","at":[44],"values":["3057","2846.4","1779.000000000000"],"cells":[]},
+        {"order":"2025-06-16","at":[46],"values":["3093","2578.6666666666665","967.000000000000"],"cells":[]}
+      ]
+    },
+    {
+      "id": "error-by-week-small",
+      "title": "Error of the weekly cargo estimate at the made-up port for small ships",
+      "shows": "How far the middle of each estimate was from the cargo really loaded, week by week and method by method.",
+      "doesNotShow": "It does not show in which direction an estimate was wrong, because the record holds the size of the error only.",
+      "form": "bars",
+      "unit": "barrels",
+      "units": [
+        {
+          "label": "barrels",
+          "stated": [
+            {
+              "text": "barrels",
+              "source": "result",
+              "place": "contract.criteria[1].unit"
+            },
+            {
+              "text": "barrels",
+              "source": "result",
+              "place": "observations[0].asOfObserved.unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Week starting",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "origin.weekStart",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm05-missing-quantity/final-attempt-1.json",
+          "sha256": "b11da262d7a363285aead0c6e20c562d4d9047987bfb999ec58dcfe0b611bcfc"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm05-missing-quantity-v1.json",
+          "sha256": "4fa98b754fb4bb2a1e7bc2fc81892e88d26488ed58ce9fa0cd94c25a9158e94a"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "observations",
+          "recorded": 48,
+          "kept": 24,
+          "subset": "only the made-up port for small ships."
+        }
+      ],
+      "series": [
+        {
+          "id": "model",
+          "label": "Model: fill the gap from past weeks of the same ship size",
+          "role": "result",
+          "unit": "barrels",
+          "list": 0,
+          "field": "scores.conditional.maeBarrels",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "scaled",
+          "label": "Scale up by the number of ships",
+          "role": "comparison",
+          "unit": "barrels",
+          "list": 0,
+          "field": "scores.countScaled.maeBarrels",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "pooled",
+          "label": "Fill the gap from all past weeks",
+          "role": "comparison",
+          "unit": "barrels",
+          "list": 0,
+          "field": "scores.pooled.maeBarrels",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "reported",
+          "label": "Count reported cargo only",
+          "role": "comparison",
+          "unit": "barrels",
+          "list": 0,
+          "field": "scores.observedOnly.maeBarrels",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": {
+        "by": "month"
+      },
+      "missing": null,
+      "test": {
+        "name": "Test on made-up port weeks that were held back",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Public synthetic source, no AIS, satellite, customs credentials, market data, or price-related modeling.",
+          "source": "protocol",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"2025-01-06","at":[0],"values":["174","474.0","231","1725"],"cells":[]},
+        {"order":"2025-01-13","at":[2],"values":["722","26.0","173","2545"],"cells":[]},
+        {"order":"2025-01-20","at":[4],"values":["439","410.0","880","1970"],"cells":[]},
+        {"order":"2025-01-27","at":[6],"values":["942","788.0","10545","3353"],"cells":[]},
+        {"order":"2025-02-03","at":[8],"values":["316","289.6666666666665","11226","2093"],"cells":[]},
+        {"order":"2025-02-10","at":[10],"values":["706","158.33333333333348","10011","1705"],"cells":[]},
+        {"order":"2025-02-17","at":[12],"values":["303","40.0","456","2192"],"cells":[]},
+        {"order":"2025-02-24","at":[14],"values":["397","591.3333333333335","134","2808"],"cells":[]},
+        {"order":"2025-03-03","at":[16],"values":["321","314.1999999999998","3905","1744"],"cells":[]},
+        {"order":"2025-03-10","at":[18],"values":["47","8.0","353","1923"],"cells":[]},
+        {"order":"2025-03-17","at":[20],"values":["504","390.0","957","1985"],"cells":[]},
+        {"order":"2025-03-24","at":[22],"values":["204","408.1999999999998","491","1219"],"cells":[]},
+        {"order":"2025-03-31","at":[24],"values":["852","382.0","1425","897"],"cells":[]},
+        {"order":"2025-04-07","at":[26],"values":["599","539.0","7651","1150"],"cells":[]},
+        {"order":"2025-04-14","at":[28],"values":["269","413.0","9388","2168"],"cells":[]},
+        {"order":"2025-04-21","at":[30],"values":["135","187.33333333333348","703","2276"],"cells":[]},
+        {"order":"2025-04-28","at":[32],"values":["292","102.19999999999982","6346","1715"],"cells":[]},
+        {"order":"2025-05-05","at":[34],"values":["486","522.4000000000001","117","1867"],"cells":[]},
+        {"order":"2025-05-12","at":[36],"values":["1166","1005.0","717","2673"],"cells":[]},
+        {"order":"2025-05-19","at":[38],"values":["489","533.333333333333","8881","2835"],"cells":[]},
+        {"order":"2025-05-26","at":[40],"values":["31","36.0","9326","1920"],"cells":[]},
+        {"order":"2025-06-02","at":[42],"values":["864","8.0","1197","1653"],"cells":[]},
+        {"order":"2025-06-09","at":[44],"values":["107","210.5999999999999","706","1278"],"cells":[]},
+        {"order":"2025-06-16","at":[46],"values":["220","514.3333333333335","816","2126"],"cells":[]}
+      ]
+    },
+    {
+      "id": "cargo-large-port",
+      "title": "Oil cargo by week at a port for large ships: the full total and what was known in time",
+      "shows": "For each week, the cargo really loaded, the part that was reported by the decision date, and that part scaled up by the known number of ships.",
+      "doesNotShow": "It does not show the model's own estimate, because the record holds many possible totals for each week and no single middle value.",
+      "form": "line",
+      "unit": "barrels",
+      "units": [
+        {
+          "label": "barrels",
+          "stated": [
+            {
+              "text": "barrels",
+              "source": "result",
+              "place": "contract.criteria[1].unit"
+            },
+            {
+              "text": "barrels",
+              "source": "result",
+              "place": "observations[0].asOfObserved.unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Week starting",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "origin.weekStart",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm05-missing-quantity/final-attempt-1.json",
+          "sha256": "b11da262d7a363285aead0c6e20c562d4d9047987bfb999ec58dcfe0b611bcfc"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm05-missing-quantity-v1.json",
+          "sha256": "4fa98b754fb4bb2a1e7bc2fc81892e88d26488ed58ce9fa0cd94c25a9158e94a"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "observations",
+          "recorded": 48,
+          "kept": 24,
+          "subset": "only the made-up port for large ships."
+        }
+      ],
+      "series": [
+        {
+          "id": "total",
+          "label": "Cargo really loaded, known later",
+          "role": "actual",
+          "unit": "barrels",
+          "list": 0,
+          "field": "realizedTotalBarrels",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "scaled",
+          "label": "Reported cargo scaled up to every ship",
+          "role": "comparison",
+          "unit": "barrels",
+          "list": 0,
+          "field": "samples.countScaled[0]",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "reported",
+          "label": "Input: cargo reported by the decision date",
+          "role": "input",
+          "unit": "barrels",
+          "list": 0,
+          "field": "asOfObserved.observedQuantity",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": {
+        "by": "month"
+      },
+      "missing": null,
+      "test": {
+        "name": "Test on made-up port weeks that were held back",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Public synthetic source, no AIS, satellite, customs credentials, market data, or price-related modeling.",
+          "source": "protocol",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"2025-01-06","at":[1],"values":["25698","25640.0","9615.000000000000"],"cells":[]},
+        {"order":"2025-01-13","at":[3],"values":["29245","27792.0","10422.000000000000"],"cells":[]},
+        {"order":"2025-01-20","at":[5],"values":["24296","27140.0","13570.000000000000"],"cells":[]},
+        {"order":"2025-01-27","at":[7],"values":["27189","28618.0","14309.000000000000"],"cells":[]},
+        {"order":"2025-02-03","at":[9],"values":["29039","27432.0","17145.000000000000"],"cells":[]},
+        {"order":"2025-02-10","at":[11],"values":["26125","28506.0","14253.000000000000"],"cells":[]},
+        {"order":"2025-02-17","at":[13],"values":["27972","22616.0","8481.000000000000"],"cells":[]},
+        {"order":"2025-02-24","at":[15],"values":["26174","31257.6","19536.000000000000"],"cells":[]},
+        {"order":"2025-03-03","at":[17],"values":["28073","26316.8","16448.000000000000"],"cells":[]},
+        {"order":"2025-03-10","at":[19],"values":["26490","25754.666666666668","9658.000000000000"],"cells":[]},
+        {"order":"2025-03-17","at":[21],"values":["27157","25168.0","12584.000000000000"],"cells":[]},
+        {"order":"2025-03-24","at":[23],"values":["23449","25889.6","16181.000000000000"],"cells":[]},
+        {"order":"2025-03-31","at":[25],"values":["24724","24520.0","12260.000000000000"],"cells":[]},
+        {"order":"2025-04-07","at":[27],"values":["28033","29992.0","11247.000000000000"],"cells":[]},
+        {"order":"2025-04-14","at":[29],"values":["30552","30956.0","15478.000000000000"],"cells":[]},
+        {"order":"2025-04-21","at":[31],"values":["30074","29179.2","18237.000000000000"],"cells":[]},
+        {"order":"2025-04-28","at":[33],"values":["26703","25138.666666666668","9427.000000000000"],"cells":[]},
+        {"order":"2025-05-05","at":[35],"values":["25417","23280.0","8730.000000000000"],"cells":[]},
+        {"order":"2025-05-12","at":[37],"values":["22001","20955.2","13097.000000000000"],"cells":[]},
+        {"order":"2025-05-19","at":[39],"values":["25401","23816.0","8931.000000000000"],"cells":[]},
+        {"order":"2025-05-26","at":[41],"values":["27625","26444.8","16528.000000000000"],"cells":[]},
+        {"order":"2025-06-02","at":[43],"values":["27167","25478.0","12739.000000000000"],"cells":[]},
+        {"order":"2025-06-09","at":[45],"values":["27044","28947.2","18092.000000000000"],"cells":[]},
+        {"order":"2025-06-16","at":[47],"values":["27817","24526.0","12263.000000000000"],"cells":[]}
+      ]
+    },
+    {
+      "id": "error-by-week-large",
+      "title": "Error of the weekly cargo estimate at the made-up port for large ships",
+      "shows": "How far the middle of each estimate was from the cargo really loaded, week by week and method by method.",
+      "doesNotShow": "It does not show in which direction an estimate was wrong, because the record holds the size of the error only.",
+      "form": "bars",
+      "unit": "barrels",
+      "units": [
+        {
+          "label": "barrels",
+          "stated": [
+            {
+              "text": "barrels",
+              "source": "result",
+              "place": "contract.criteria[1].unit"
+            },
+            {
+              "text": "barrels",
+              "source": "result",
+              "place": "observations[0].asOfObserved.unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Week starting",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "origin.weekStart",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm05-missing-quantity/final-attempt-1.json",
+          "sha256": "b11da262d7a363285aead0c6e20c562d4d9047987bfb999ec58dcfe0b611bcfc"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm05-missing-quantity-v1.json",
+          "sha256": "4fa98b754fb4bb2a1e7bc2fc81892e88d26488ed58ce9fa0cd94c25a9158e94a"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "observations",
+          "recorded": 48,
+          "kept": 24,
+          "subset": "only the made-up port for large ships."
+        }
+      ],
+      "series": [
+        {
+          "id": "model",
+          "label": "Model: fill the gap from past weeks of the same ship size",
+          "role": "result",
+          "unit": "barrels",
+          "list": 0,
+          "field": "scores.conditional.maeBarrels",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "scaled",
+          "label": "Scale up by the number of ships",
+          "role": "comparison",
+          "unit": "barrels",
+          "list": 0,
+          "field": "scores.countScaled.maeBarrels",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "pooled",
+          "label": "Fill the gap from all past weeks",
+          "role": "comparison",
+          "unit": "barrels",
+          "list": 0,
+          "field": "scores.pooled.maeBarrels",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "reported",
+          "label": "Count reported cargo only",
+          "role": "comparison",
+          "unit": "barrels",
+          "list": 0,
+          "field": "scores.observedOnly.maeBarrels",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": {
+        "by": "month"
+      },
+      "missing": null,
+      "test": {
+        "name": "Test on made-up port weeks that were held back",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Public synthetic source, no AIS, satellite, customs credentials, market data, or price-related modeling.",
+          "source": "protocol",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"2025-01-06","at":[1],"values":["366","58.0","2185","16083"],"cells":[]},
+        {"order":"2025-01-13","at":[3],"values":["2335","1453.0","15973","18823"],"cells":[]},
+        {"order":"2025-01-20","at":[5],"values":["2965","2844.0","1925","10726"],"cells":[]},
+        {"order":"2025-01-27","at":[7],"values":["446","1429.0","4079","12880"],"cells":[]},
+        {"order":"2025-02-03","at":[9],"values":["2512","1607.0","9910","11894"],"cells":[]},
+        {"order":"2025-02-10","at":[11],"values":["1779","2381.0","316","11872"],"cells":[]},
+        {"order":"2025-02-17","at":[13],"values":["2525","5356.0","5593","19491"],"cells":[]},
+        {"order":"2025-02-24","at":[15],"values":["2595","5083.5999999999985","989","6638"],"cells":[]},
+        {"order":"2025-03-03","at":[17],"values":["2245","1756.2000000000007","9641","11625"],"cells":[]},
+        {"order":"2025-03-10","at":[19],"values":["344","735.3333333333321","13768","16832"],"cells":[]},
+        {"order":"2025-03-17","at":[21],"values":["1048","1989.0","2355","14573"],"cells":[]},
+        {"order":"2025-03-24","at":[23],"values":["2710","2440.5999999999985","5284","7268"],"cells":[]},
+        {"order":"2025-03-31","at":[25],"values":["1187","204.0","10030","12464"],"cells":[]},
+        {"order":"2025-04-07","at":[27],"values":["180","1959.0","3467","16786"],"cells":[]},
+        {"order":"2025-04-14","at":[29],"values":["1748","404.0","12730","15074"],"cells":[]},
+        {"order":"2025-04-21","at":[31],"values":["2359","894.7999999999993","9853","11837"],"cells":[]},
+        {"order":"2025-04-28","at":[33],"values":["121","1564.3333333333321","14448","17276"],"cells":[]},
+        {"order":"2025-05-05","at":[35],"values":["279","2137.0","2789","16687"],"cells":[]},
+        {"order":"2025-05-12","at":[37],"values":["574","1045.7999999999993","6948","8904"],"cells":[]},
+        {"order":"2025-05-19","at":[39],"values":["681","1585.0","13491","16470"],"cells":[]},
+        {"order":"2025-05-26","at":[41],"values":["1332","1180.2000000000007","2816","11097"],"cells":[]},
+        {"order":"2025-06-02","at":[43],"values":["903","1689.0","5627","14428"],"cells":[]},
+        {"order":"2025-06-09","at":[45],"values":["526","1903.2000000000007","6996","8952"],"cells":[]},
+        {"order":"2025-06-16","at":[47],"values":["2228","3291.0","3998","15554"],"cells":[]}
+      ]
+    },
+    {
+      "id": "average-error",
+      "title": "Average error of the weekly cargo estimate, by method",
+      "shows": "Error scores for each method, averaged by the test over all ports and tested weeks, where a lower score is better.",
+      "doesNotShow": "It does not show how the methods do at a real port, because every ship and every report is made up.",
+      "form": "bars",
+      "unit": "barrels",
+      "units": [
+        {
+          "label": "barrels",
+          "stated": [
+            {
+              "text": "barrels",
+              "source": "result",
+              "place": "contract.criteria[1].unit"
+            },
+            {
+              "text": "barrels",
+              "source": "result",
+              "place": "observations[0].asOfObserved.unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Method",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm05-missing-quantity/final-attempt-1.json",
+          "sha256": "b11da262d7a363285aead0c6e20c562d4d9047987bfb999ec58dcfe0b611bcfc"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm05-missing-quantity-v1.json",
+          "sha256": "4fa98b754fb4bb2a1e7bc2fc81892e88d26488ed58ce9fa0cd94c25a9158e94a"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "summary",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "middle-error",
+          "label": "Average error of the middle estimate",
+          "role": "result",
+          "unit": "barrels",
+          "list": 0,
+          "field": "maeBarrels",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "range-score",
+          "label": "CRPS error score of the whole range",
+          "role": "result",
+          "unit": "barrels",
+          "list": 0,
+          "field": "crpsBarrels",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Test on made-up port weeks that were held back",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Public synthetic source, no AIS, satellite, customs credentials, market data, or price-related modeling.",
+          "source": "protocol",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"observedOnly","name":"Count reported cargo only","at":["observedOnly"],"values":["7751.125","7751.125"],"cells":[]},
+        {"order":"countScaled","name":"Scale up by the number of ships","at":["countScaled"],"values":["1111.2708333333333","1111.2708333333333"],"cells":[]},
+        {"order":"pooled","name":"Fill the gap from all past weeks","at":["pooled"],"values":["5246.791666666667","3116.4532521565757"],"cells":[]},
+        {"order":"conditional","name":"Model: fill the gap from past weeks of the same ship size","at":["conditional"],"values":["928.6041666666666","655.7149658203125"],"cells":[]}
+      ]
+    }
+  ]
+}

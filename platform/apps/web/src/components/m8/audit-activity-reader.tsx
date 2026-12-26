@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AUDIT_FEED_LIMIT, auditView, type AuditView } from "@/lib/m8/audit-activity";
+import { SIGN_IN_OPTIONS, serviceAnswer } from "@/lib/m8/service-state-copy";
 
 export function AuditActivityReader() {
   const [view, setView] = useState<AuditView>({ phase: "idle" });
@@ -24,7 +25,7 @@ export function AuditActivityReader() {
       next = auditView(response.status, await response.json().catch(() => null));
     } catch {
       if (controller.signal.aborted) return;
-      next = auditView(503, null);
+      next = auditView(0, null); // no answer reached the browser
     }
     if (request.current === controller) setView(next);
   }
@@ -89,20 +90,28 @@ export function AuditActivityReader() {
       {(view.phase === "refused" || view.phase === "unavailable") && (
         <section className={`st${view.phase === "unavailable" ? " warn" : " err"}`} role="alert" data-testid="audit-activity-problem">
           <h3 className="sm b">{view.title}</h3>
-          <div className="sm mu">
-            {view.detail} (HTTP {view.status}{view.phase === "refused" ? ` · ${view.error}` : ""})
-          </div>
+          <div className="sm mu">{view.detail}</div>
           {view.phase === "refused" && view.next && (
             <p className="sm" data-testid="audit-activity-next">
               <Link className="btn s" href={view.next.href}>{view.next.label}</Link>{" "}
               <span className="mu">{view.next.detail}</span>
             </p>
           )}
-          {view.phase === "unavailable" && (
-            <button className="btn s" type="button" onClick={() => void load(true)}>
-              Try again
-            </button>
-          )}
+          <div className="row">
+            {view.phase === "unavailable" && (
+              <button className="btn s" type="button" onClick={() => void load(true)}>
+                Try again
+              </button>
+            )}
+            {view.phase === "refused" && view.status === 401 && (
+              <Link className="btn s" href={SIGN_IN_OPTIONS.href}>{SIGN_IN_OPTIONS.label}</Link>
+            )}
+            <Link className="btn s" href="/admin">Back to Administration</Link>
+          </div>
+          <details className="sm mu">
+            <summary style={{ minHeight: 44, paddingBlock: 12 }}>Details</summary>
+            <p>{serviceAnswer(view.status, view.phase === "refused" ? view.error : "")}</p>
+          </details>
         </section>
       )}
       {view.phase === "loaded" && (

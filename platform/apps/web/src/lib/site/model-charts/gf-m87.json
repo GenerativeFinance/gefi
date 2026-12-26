@@ -1,0 +1,283 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M87",
+  "slug": "defi-protocol-risk-scorer",
+  "views": [
+    {
+      "id": "points-by-case",
+      "title": "Risk points of a lending service, by tested case",
+      "shows": "For each made-up case, the risk points of a lending service that runs as a public computer program, where more points mean more risk.",
+      "doesNotShow": "It does not show that a service with few points is safe, because one very serious risk can hide behind a low number.",
+      "form": "bars",
+      "unit": "risk points, from 0 to 100",
+      "units": [
+        {
+          "label": "risk points, from 0 to 100",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/defi-protocol-risk-2026-12-04-observed.json",
+          "sha256": "8dbb9510961e0bf3dfe4d4c6a09221f69604cf0165462489ed767b48a3ec27e0"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "points",
+          "label": "Risk points",
+          "role": "result",
+          "unit": "risk points, from 0 to 100",
+          "list": 0,
+          "field": "observed.composite.score0To100",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "level",
+          "label": "Risk level in words",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.composite.tier",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input or request has no result, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-protocol","name":"Service with several open risks","at":[0],"values":["170/3"],"cells":["high"]},
+        {"order":"upgrade-invalidation","name":"Program changed after its last check","at":[1],"values":["160/3"],"cells":["high"]},
+        {"order":"critical-floor","name":"One very serious risk, all others low","at":[2],"values":["15/1"],"cells":["critical"]},
+        {"order":"unfixed-exploit","name":"Attack whose cause was never fixed","at":[3],"values":["185/3"],"cells":["critical"]},
+        {"order":"upgrade-history-mismatch","name":"Input refused: list of changes does not fit the program","at":[4],"values":[null],"cells":[null]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[5],"values":[null],"cells":[null]}
+      ]
+    },
+    {
+      "id": "one-level-better-or-worse",
+      "title": "How the points change when one area gets one level better or worse",
+      "shows": "The points of the made-up service if a single area changed by one level, beside the points it has now.",
+      "doesNotShow": "It does not show how likely such a change is.",
+      "form": "bars",
+      "unit": "risk points, from 0 to 100",
+      "units": [
+        {
+          "label": "risk points, from 0 to 100",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Area",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "dimension",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/defi-protocol-risk-2026-12-04-observed.json",
+          "sha256": "8dbb9510961e0bf3dfe4d4c6a09221f69604cf0165462489ed767b48a3ec27e0"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.scoreSensitivity",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "better",
+          "label": "One level better",
+          "role": "result",
+          "unit": "risk points, from 0 to 100",
+          "list": 0,
+          "field": "oneTierBetter.score",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "worse",
+          "label": "One level worse",
+          "role": "result",
+          "unit": "risk points, from 0 to 100",
+          "list": 0,
+          "field": "oneTierWorse.score",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [
+        {
+          "id": "now",
+          "label": "Points now",
+          "unit": "risk points, from 0 to 100",
+          "value": "170/3",
+          "source": "reference",
+          "place": "cases[0].observed.composite.score0To100"
+        }
+      ],
+      "periods": null,
+      "missing": "An area that already has the best level cannot get better.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"smart_contract","name":"Program code","at":[0],"values":["145/3","65/1"],"cells":[]},
+        {"order":"governance","name":"Who may change the rules","at":[1],"values":[null,"185/3"],"cells":[]},
+        {"order":"oracle","name":"Source of the prices","at":[2],"values":["155/3","185/3"],"cells":[]},
+        {"order":"incidents","name":"Past attacks and failures","at":[3],"values":["155/3","185/3"],"cells":[]},
+        {"order":"dependencies","name":"Need for other services","at":[4],"values":["160/3","60/1"],"cells":[]},
+        {"order":"economic","name":"Losses when prices fall","at":[5],"values":["50/1","190/3"],"cells":[]}
+      ]
+    },
+    {
+      "id": "losses-when-prices-fall",
+      "title": "Loss of a lending service when prices fall suddenly",
+      "shows": "The part of the loans that the pledged coins would no longer cover, in two made-up tests with a sudden fall of prices.",
+      "doesNotShow": "It does not show losses from an attack or from a fault in the program.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.dimensions.economic.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.dimensions.economic.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Test",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "scenarioId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/defi-protocol-risk-2026-12-04-observed.json",
+          "sha256": "8dbb9510961e0bf3dfe4d4c6a09221f69604cf0165462489ed767b48a3ec27e0"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.dimensions.economic.scenarios",
+          "recorded": 2,
+          "kept": 2,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "loss",
+          "label": "Loss of the service",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "badDebtMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"drop20","name":"Prices fall by a fifth","at":[0],"values":["10000"],"cells":[]},
+        {"order":"drop50","name":"Prices fall by half","at":[1],"values":["90000"],"cells":[]}
+      ]
+    }
+  ]
+}

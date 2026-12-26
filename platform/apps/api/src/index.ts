@@ -6,6 +6,7 @@ import { registerProjectRoutes } from "./project-routes.js";
 import { registerModelVersionRoutes } from "./model-version-routes.js";
 import { registerProjectGrantRoutes } from "./project-grant-routes.js";
 import { registerMemberRoutes } from "./member-routes.js";
+import { isPersonalRoute, registerPersonalRoutes } from "./personal/routes.js";
 import { registerJobObservationRoutes } from "./job-observation-routes.js";
 import { checkBrowserSession, registerBrowserSessionRoutes } from "./browser-sessions.js";
 import { registerCashRoutes } from "./cash-routes.js";
@@ -127,6 +128,7 @@ export function createApp(
     }
     try {
       if(c.req.method==='POST'&&c.req.path==='/v1/billing/webhook'){await next();return;}
+      if (isPersonalRoute(c.req.path)) { await next(); return; }
       let delegated=false;
       const managedAcceptance=c.req.method==='POST'&&/^\/v1\/federation\/rounds\/[^/]+\/aggregate$/.test(c.req.path);
       let subject: string | null = null, identity: VerifiedIdentity | null = null;
@@ -375,6 +377,7 @@ export function createApp(
   registerProjectRoutes(app);
   registerProjectGrantRoutes(app);
   registerMemberRoutes(app);
+  registerPersonalRoutes(app, { repository, tenantId, security, demo });
   registerToolRoutes(app, demo, tenantId);
 
   // --- Federated learning control plane ---

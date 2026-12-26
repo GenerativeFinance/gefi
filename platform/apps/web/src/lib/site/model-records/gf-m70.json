@@ -1,0 +1,113 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M70",
+ "slug": "risk-parity-allocator",
+ "name": "Risk Parity Allocator",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"The most common asset-allocation implementation is equal risk contribution (ERC): portfolio weights are chosen so each asset or asset class contributes the same amount to a selected measure of portfolio risk.","source":0,"place":"Executive summary"},
+  "others": []
+ },
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"weights[].weight","label":"Weight of each asset","kind":"number","unit":null},
+   {"path":"candidate.requiredLeverage","label":"Money invested for each unit of your own capital","kind":"number","unit":null},
+   {"path":"candidate.exposuresMinor","label":"Amount for each asset","kind":"rows","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","period":"object","covarianceForRiskBudget":"string","regularization":"string","psdTolerance":"string","solverTolerance":"number","constraintTolerance":"number","riskBudgets":"array","solver":"string","exposurePolicy":"string","comparisons":"object","solverStatus":"string","iterations":"integer","stationarityResidual":"number","candidate":"object","weights":"array","financingCost":"string"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"riskBudgets","label":"Part of the risk that each asset may carry","kind":"number","unit":null},
+   {"path":"market.covariance","label":"How the asset returns move, alone and together","kind":"rows","unit":null},
+   {"path":"capitalMinor","label":"Your own capital, in the smallest unit of the currency","kind":"number","unit":null},
+   {"path":"limits.lower","label":"Smallest weight of each asset","kind":"number","unit":null},
+   {"path":"limits.upper","label":"Largest weight of each asset","kind":"number","unit":null},
+   {"path":"maxLeverage","label":"Largest amount invested for each unit of capital","kind":"number","unit":null}
+  ],
+  "all": {"market":"object","capitalMinor":"string","riskBudgets":"array","limits":"object","targetVolatility":"null","maxLeverage":"string","solver":"object"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Distinguish normalized diagnostic composition from gross asset weights, exact rational minor-unit exposures/borrowing/cash, fractional period volatility, risk-share and variance/stddev-contribution units.","source":2,"place":"GF-M70 bounded risk-budget allocator"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give one to four assets, a table that says how their returns move alone and together, the part of the risk that each asset may carry, your capital, and your limits.",
+  "does": "The calculation looks for the weights at which each asset carries exactly the part of the risk that you allowed. It refuses weights that break a limit. It also works out an equal split and the split with the smallest risk, so that you can compare.",
+  "get": "You get the weights, the amount for each asset, what must be borrowed or stays in cash, and both comparisons. When no answer fits your limits, no weights are given.",
+  "rules": [
+   {"text":"Solve .5*x'Q*x − sum(b_i*log(x_i)), x>0, on an explicitly positive-definite effective covariance.","source":2,"place":"GF-M70 bounded risk-budget allocator"},
+   {"text":"Exact rational covariance and bounded linear-constraint utilities (1–4 assets).","source":3,"place":"description of the file"},
+   {"text":"The supported decision rule requires the supplied positive risk budgets exactly within tolerance.","source":2,"place":"GF-M70 bounded risk-budget allocator"},
+   {"text":"Target volatility scales the converged composition against original covariance.","source":2,"place":"GF-M70 bounded risk-budget allocator"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "cases[diagonal_unequal].input",
+  "inputs": [
+   {"field":0,"place":"riskBudgets","values":["0.8","0.2"]},
+   {"field":1,"place":"market.covariance","rows":2},
+   {"field":2,"place":"capitalMinor","value":"10000"},
+   {"field":3,"place":"limits.lower","values":["0","0"]},
+   {"field":4,"place":"limits.upper","values":["1","1"]},
+   {"field":5,"place":"maxLeverage","value":"2"},
+   {"label":"Assets","kind":"text","place":"market.assetIds","values":["a","b"]}
+  ],
+  "outputPlace": "cases[diagonal_unequal].observed",
+  "outputs": [
+   {"field":0,"label":"Weight of asset a","place":"weights[0].weight","value":"22360679774997900/29814239699997199"},
+   {"field":1,"place":"candidate.requiredLeverage","value":"1.0"},
+   {"field":2,"place":"candidate.exposuresMinor","rows":2},
+   {"label":"Weight of asset b","kind":"number","place":"weights[1].weight","value":"7453559924999299/29814239699997199"},
+   {"label":"Movement of an equal split in the period","kind":"number","place":"comparisons.equalWeight.risk.volatility","value":"0.18027756377319948"},
+   {"label":"Was an answer found?","kind":"status","place":"solverStatus","value":"converged"}
+  ],
+  "version": {"state":"recorded","text":"risk-parity-1.0.1","source":1,"place":"cases[diagonal_unequal].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":1,"place":"scope","madeUp":true},
+  "working": [{"text":"w proportional sqrt(b/diagonal variance), weights=.75/.25.","source":1,"place":"cases[diagonal_unequal].reference"}]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {
+  "state": "recorded",
+  "items": [{"text":"Successful coordinate values are rationalized only after convergence","source":2,"place":"GF-M70 bounded risk-budget allocator"}]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Non-convergence returns solver_failed with null weights.","source":2,"place":"GF-M70 bounded risk-budget allocator"},
+   {"text":"Singular/zero-risk covariance remains unavailable","source":2,"place":"GF-M70 bounded risk-budget allocator"}
+  ]
+ },
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Statistical superiority requires permitted data, preregistration and held-out evaluation; complete-workload proof unsupported.","source":2,"place":"GF-M70 bounded risk-budget allocator"},
+   {"text":"No shared selector/schema, catalogue admission or financial superiority claim is introduced.","source":2,"place":"GF-M70 bounded risk-budget allocator"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":1,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":1,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"_research/risk-parity-allocator.md","sha256":"489573889443cd2966db428843bf14a1d94bcfac1c76929143b2cc77b903c23a"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/risk-parity-scaled-2026-12-03-observed.json","sha256":"d0f28343bc48acb10c2127c645111154081502586bcab0ecdccc2d283a7eba0f"},
+  {"path":"platform/services/quant-engine/RISK-PARITY-HANDOFF.md","sha256":"ea5d14e5092b62d237836a88ee851668d852630ae1c2b39c5277effe7f41e578"},
+  {"path":"platform/services/quant-engine/gefi_quant/portfolio_math.py","sha256":"c4e6a30f885ef5b8a05f5504730c5af1666bee880b0ca8c6ad8dfd0555fc51fc"}
+ ]
+}

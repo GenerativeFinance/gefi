@@ -12,6 +12,9 @@
 :where(.site) a{color:var(--plink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 :where(.site) a:hover{color:var(--plinkh);text-decoration-thickness:2px}
 :where(.site) :focus-visible{outline:3px solid var(--pfocus);outline-offset:2px;border-radius:4px}
+/* A page title may take the focus when its page opens. It is not a control, so it shows no ring. */
+:where(.site) h1[tabindex="-1"]:focus-visible{outline:none}
+:where(.site) :is(.dark,.ftr) :focus-visible{outline-color:var(--nprit)}
 :where(.site) :is(button,input,select,textarea){font:inherit;color:inherit}
 :where(.site) .mono,:where(.site) .num{font-family:var(--m);font-variant-numeric:tabular-nums}:where(.site) .num{white-space:nowrap}
 :where(.site) .wrap{max-width:var(--w);margin:0 auto;padding:0 var(--gut)}
@@ -27,7 +30,7 @@
 :where(.site) .nav a:hover{background:var(--neus);color:var(--ptx)}
 :where(.site) .nav a[aria-current=page]{color:var(--plink);box-shadow:inset 0 -2px 0 var(--plink);border-radius:0}
 :where(.site) .hacts{display:flex;gap:8px;align-items:center}
-:where(.site) .hacts .menu-btn{display:none}
+:where(.site) .hmenu{display:none;gap:4px;align-items:center;margin-left:auto}
 /* buttons */
 :where(.site) .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--rc);border:1px solid var(--pctl);background:#fff;color:var(--ptx);font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
 :where(.site) .btn:hover{background:var(--neus);color:var(--ptx);text-decoration:none}
@@ -88,13 +91,14 @@
 :where(.site) .ftr a{color:var(--ntx);text-decoration:none}:where(.site) .ftr a:hover{text-decoration:underline;color:#fff}
 :where(.site) .ftr h4,:where(.site) .ftr .fh{font:600 13px var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--nmu);margin-bottom:12px}
 :where(.site) .ftr ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;font-size:15px}
+@media (max-width:960px){:where(.site) .ftr ul{gap:0}:where(.site) .ftr ul a{display:inline-flex;align-items:center;min-height:44px}}
 :where(.site) .ftr .fine{border-top:1px solid var(--ns2);margin-top:40px;padding-top:20px;font-size:13px;color:var(--nmu)}
-/* Header items stay on one line; the links collapse into the site menu at 960px and below.
+/* Header items stay on one line; at 960px and below the links collapse into the site menu and "Sign in" stays beside it.
    Between 961 and 1239px tighter spacing keeps the links and the three actions on one row. */
 @media (min-width:961px){:where(.site) .nav a,:where(.site) .hacts .btn{white-space:nowrap}}
 @media (min-width:961px) and (max-width:1239px){:where(.site) .hdr .wrap{gap:8px}:where(.site) .nav{gap:0}:where(.site) .nav a{padding:10px 6px;font-size:14px}:where(.site) .hacts{gap:4px}:where(.site) .hacts .btn{font-size:14px}:where(.site) .hacts .btn.q{padding:0 6px}:where(.site) .hacts .btn.p{padding:0 10px}}
-@media (max-width:960px){:where(.site) .nav,:where(.site) .hacts .hide-m{display:none}:where(.site) .hacts{margin-left:auto}:where(.site) .hacts .menu-btn{display:inline-flex}:where(.site) .hdr .wrap{gap:12px}
- :where(.site) .hdr[data-open=true] .nav{display:flex;flex-direction:column;align-items:stretch;flex-basis:100%;order:3;padding:8px 0 16px;border-top:1px solid var(--pln)}
+@media (max-width:960px){:where(.site) .nav,:where(.site) .hacts{display:none}:where(.site) .hmenu{display:flex}:where(.site) .hdr .wrap{gap:8px;padding-block:12px}
+ :where(.site) .hdr[data-open=true] .nav{display:flex;flex-direction:column;align-items:stretch;flex-basis:100%;padding:8px 0 16px;border-top:1px solid var(--pln)}
  :where(.site) .hdr[data-open=true] .nav .m-only{display:flex;justify-content:center;margin-top:8px}}
 @media (max-width:700px){.site{--gut:20px}:where(.site) .h1{font-size:38px}:where(.site) .h2{font-size:30px}:where(.site) .lead{font-size:18px}:where(.site) .sec{padding:48px 0}:where(.site) .card{padding:18px}:where(.site) .kpi .v{font-size:24px}:where(.site) .btn{white-space:normal;text-align:center}}
 @media (max-width:340px){:where(.site) .h1{font-size:34px}}
@@ -124,7 +128,10 @@
 /* Unconfirmed public facts (#328): a linked status chip plus owner and date. */
 :where(.site) .pending{display:inline}:where(.site) .app a.pending-chip,.site a.pending-chip{text-decoration:none;min-height:24px;font-size:12px;vertical-align:baseline}.site a.pending-chip:hover{text-decoration:underline}
 :where(.site) .open-items{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}:where(.site) .open-items li:target{outline:2px solid var(--wa);background:var(--was)}
-/* Public home ways in (G01-S01): label beside value, label above value at narrow widths. */
+/* Evidence labels (#1280): the row a label link opened is outlined and says so in words. */
+:where(.site) .legend-followed{display:none}:where(.site) .legend-row:target{outline:2px solid var(--pfocus);outline-offset:-2px;background:var(--pbrands)}:where(.site) .legend-row:target .legend-followed{display:block;margin-top:6px;font-size:13px;font-weight:600;color:var(--plink)}
+/* Public home ways in (G01-S01): the last row fills the width; label beside value, label above value at narrow widths. */
+:where(.site) .entry-cards{display:flex;flex-wrap:wrap;gap:20px}:where(.site) .entry-cards>li{flex:1 1 min(100%,300px)}
 :where(.site) .entry-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0}:where(.site) .entry-facts dd{margin:0}
 @media (max-width:360px){:where(.site) .entry-facts{grid-template-columns:minmax(0,1fr);gap:0}:where(.site) .entry-facts dd{margin-bottom:6px}}
 /* G02-S03–S05 public runway result: long local result IDs wrap, outcome tiles, chart labels, confirmation dialog. */
@@ -137,3 +144,18 @@
 :where(.site) .cdlg-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 @media (max-width:390px){:where(.site) .rc-mid{display:none}:where(.site) .rtiles{grid-template-columns:minmax(0,1fr)}:where(.site) .rtiles .rtile-mean{order:-1}}
 @media (max-width:340px){:where(.site) .cdlg{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border-radius:0}:where(.site) .cdlg-act{flex-direction:column}:where(.site) .cdlg-act .btn{width:100%}}
+/* Public calculator: the answer beside the form, then the chart in the wide column; one column in reading order at 960px and below. */
+:where(.site) .try{display:grid;grid-template-columns:minmax(0,1fr);gap:20px 40px;align-items:start}
+@media (min-width:961px){:where(.site) .try{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto 1fr}:where(.site) .try-main{grid-column:1}:where(.site) .try-side{grid-column:2;grid-row:1/-1}}
+/* An amount too long for its row goes below its label. */
+:where(.site) .try .arow{display:flex;flex-wrap:wrap}:where(.site) .try .arow>:first-child{flex:1 1 0;min-width:min-content}:where(.site) .try .arow>.num{margin-left:auto}
+/* Calculator tables: labels wrap, so three columns fit a phone; where they do not, the first column stays in view. */
+:where(.site) .rc-t th{white-space:normal}:where(.site) .rc-t th:first-child{position:sticky;left:0;background:#fff}:where(.site) .rc-t tr:last-child th[scope=row]{border-bottom:0}
+@media (max-width:480px){:where(.site) .rc-t th,:where(.site) .rc-t td{padding-inline:10px}:where(.site) .rc-t th:first-child{background:linear-gradient(to left,var(--pln2) 1px,#fff 1px)}}
+/* Sample cash chart (home and worked example): the lines fill the box, the axis is page text of one size at every width. */
+:where(.site) .sc{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:8px;margin:18px 0 12px;font:500 12px/16px var(--m);color:var(--pmu2)}:where(.site) .dark .sc{color:var(--nmu)}
+:where(.site) .sc>svg{grid-area:1/2;display:block;width:100%;height:210px;overflow:visible}
+:where(.site) .sc-y,:where(.site) .sc-x{position:relative}:where(.site) .sc-y span{position:absolute;right:0;transform:translateY(-50%)}
+:where(.site) .sc-note{grid-area:1/2;align-self:end;justify-self:end;margin:0 20% 16px 0}
+:where(.site) .sc-x{grid-area:2/2;display:flex;justify-content:space-between;margin-top:8px}:where(.site) .sc-x .rc-mid{position:absolute;transform:translateX(-50%)}
+@media (max-width:700px){:where(.site) .sc>svg{height:140px}:where(.site) .sc-note{grid-area:3/1/auto/-1;justify-self:start;margin:8px 0 0}}

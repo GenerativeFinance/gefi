@@ -1,0 +1,242 @@
+diff --git a/dist/client/components/router-reducer/reducers/server-patch-reducer.js b/dist/client/components/router-reducer/reducers/server-patch-reducer.js
+index c27ff05309efdf4b6b9e16e3d60ea95ef4ba5262..ceb13d2682100c55612290ee80b1a6ae8076d23a 100644
+--- a/dist/client/components/router-reducer/reducers/server-patch-reducer.js
++++ b/dist/client/components/router-reducer/reducers/server-patch-reducer.js
+@@ -15,10 +15,54 @@ const _navigatereducer = require("./navigate-reducer");
+ const _applyflightdata = require("../apply-flight-data");
+ const _handlemutable = require("../handle-mutable");
+ const _approuter = require("../../app-router");
++const _matchsegments = require("../../match-segments");
++const _createroutercachekey = require("../create-router-cache-key");
++/**
++ * A response belongs to the tree it was requested for. Returns true when a later navigation (Back, Forward) has put
++ * another page at the place that the response is for.
++ */ function hasLeftRequestedPlace(segmentPath, requested, current) {
++    for(let i = 0; i < segmentPath.length && requested && current; i += 2){
++        if (!(0, _matchsegments.matchSegment)(requested[0], current[0])) {
++            return true;
++        }
++        requested = requested[1][segmentPath[i]];
++        current = current[1][segmentPath[i]];
++    }
++    return requested && current ? !isSameTree(requested, current) : requested !== current;
++}
++function isSameTree(a, b) {
++    const keys = Object.keys(a[1]);
++    return (0, _matchsegments.matchSegment)(a[0], b[0]) && keys.length === Object.keys(b[1]).length && keys.every((key)=>b[1][key] !== undefined && isSameTree(a[1][key], b[1][key]));
++}
++/**
++ * Whatever the requested page still misses is requested again when that page is next rendered. Without this it would
++ * wait forever for a response that was not applied.
++ */ function forgetPendingRequests(cacheNode, tree) {
++    if (cacheNode.rsc === null) {
++        cacheNode.lazyData = null;
++    }
++    for(const key in tree[1]){
++        const segments = cacheNode.parallelRoutes.get(key);
++        const child = segments && segments.get((0, _createroutercachekey.createRouterCacheKey)(tree[1][key][0]));
++        if (child) {
++            forgetPendingRequests(child, tree[1][key]);
++        }
++    }
++}
+ function serverPatchReducer(state, action) {
+     const { serverResponse: { flightData, canonicalUrl: canonicalUrlOverride }, navigatedAt } = action;
+     const mutable = {};
+     mutable.preserveCustomHistoryState = false;
++    // A response for a page that has been left must not replace the page that the URL names now.
++    if (typeof flightData === 'string' ? hasLeftRequestedPlace([], action.previousTree, state.tree) : flightData.some((part)=>hasLeftRequestedPlace(part.segmentPath, action.previousTree, state.tree))) {
++        forgetPendingRequests(state.cache, action.previousTree);
++        return {
++            ...state,
++            cache: {
++                ...state.cache
++            }
++        };
++    }
+     // Handle case when navigating to page in `pages` from `app`
+     if (typeof flightData === 'string') {
+         return (0, _navigatereducer.handleExternalUrl)(state, mutable, flightData, state.pushRef.pendingPush);
+diff --git a/dist/compiled/react-dom/cjs/react-dom-client.development.js b/dist/compiled/react-dom/cjs/react-dom-client.development.js
+index 4376913076151ad78dcc4059ad4152fad25478da..4995c843e0dcb901efc61832ddb0e8728bd08885 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-client.development.js
++++ b/dist/compiled/react-dom/cjs/react-dom-client.development.js
+@@ -16469,8 +16469,9 @@
+           (workInProgressRootRenderLanes & 62914560) ===
+             workInProgressRootRenderLanes &&
+           now$1() - globalMostRecentFallbackTime < FALLBACK_THROTTLE_MS)
+-          ? (executionContext & RenderContext) === NoContext &&
+-            prepareFreshStack(root, 0)
++          ? (executionContext & RenderContext) === NoContext
++            ? prepareFreshStack(root, 0)
++            : (workInProgressRootPingedLanes |= pingedLanes)
+           : (workInProgressRootPingedLanes |= pingedLanes),
+         workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
+           (workInProgressSuspendedRetryLanes = 0));
+diff --git a/dist/compiled/react-dom/cjs/react-dom-client.production.js b/dist/compiled/react-dom/cjs/react-dom-client.production.js
+index 755076a5cf15273f024c18fdc6a8805f1e36860b..8ba86221b864cfa4b416dec9af6023219835eab9 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-client.production.js
++++ b/dist/compiled/react-dom/cjs/react-dom-client.production.js
+@@ -11733,7 +11733,9 @@ function pingSuspendedRoot(root, wakeable, pingedLanes) {
+       (workInProgressRootRenderLanes & 62914560) ===
+         workInProgressRootRenderLanes &&
+       300 > now() - globalMostRecentFallbackTime)
+-      ? 0 === (executionContext & 2) && prepareFreshStack(root, 0)
++      ? 0 === (executionContext & 2)
++        ? prepareFreshStack(root, 0)
++        : (workInProgressRootPingedLanes |= pingedLanes)
+       : (workInProgressRootPingedLanes |= pingedLanes),
+     workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
+       (workInProgressSuspendedRetryLanes = 0));
+diff --git a/dist/compiled/react-dom/cjs/react-dom-profiling.development.js b/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
+index 43d0363849598f796873fffaf33117d54b76de19..a03eab081f3b7250ca271b28955b0901908590c0 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
++++ b/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
+@@ -16477,8 +16477,9 @@
+           (workInProgressRootRenderLanes & 62914560) ===
+             workInProgressRootRenderLanes &&
+           now$1() - globalMostRecentFallbackTime < FALLBACK_THROTTLE_MS)
+-          ? (executionContext & RenderContext) === NoContext &&
+-            prepareFreshStack(root, 0)
++          ? (executionContext & RenderContext) === NoContext
++            ? prepareFreshStack(root, 0)
++            : (workInProgressRootPingedLanes |= pingedLanes)
+           : (workInProgressRootPingedLanes |= pingedLanes),
+         workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
+           (workInProgressSuspendedRetryLanes = 0));
+diff --git a/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js b/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
+index 85185b07d38d122ada8ed308523b181da102ccad..3001351b0223532891beb0dff9c26af8172878c4 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
++++ b/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
+@@ -12404,7 +12404,9 @@ function pingSuspendedRoot(root, wakeable, pingedLanes) {
+       (workInProgressRootRenderLanes & 62914560) ===
+         workInProgressRootRenderLanes &&
+       300 > now$1() - globalMostRecentFallbackTime)
+-      ? 0 === (executionContext & 2) && prepareFreshStack(root, 0)
++      ? 0 === (executionContext & 2)
++        ? prepareFreshStack(root, 0)
++        : (workInProgressRootPingedLanes |= pingedLanes)
+       : (workInProgressRootPingedLanes |= pingedLanes),
+     workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
+       (workInProgressSuspendedRetryLanes = 0));
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js b/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js
+index 00530847f2c96e18ef96e2b172ab1f0c5955e029..b8f1229bc4325cb8eecde1a65ab48e85a3b2bd63 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js
+@@ -20678,8 +20678,9 @@
+           (workInProgressRootRenderLanes & 62914560) ===
+             workInProgressRootRenderLanes &&
+           now$1() - globalMostRecentFallbackTime < FALLBACK_THROTTLE_MS)
+-          ? (executionContext & RenderContext) === NoContext &&
+-            prepareFreshStack(root, 0)
++          ? (executionContext & RenderContext) === NoContext
++            ? prepareFreshStack(root, 0)
++            : (workInProgressRootPingedLanes |= pingedLanes)
+           : (workInProgressRootPingedLanes |= pingedLanes),
+         workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
+           (workInProgressSuspendedRetryLanes = 0));
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js b/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js
+index 1f7a79567a3e6ff140709894f70c266498e5110d..fb065d1d2ddffe74c53075f766aa5bfba0b8878c 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js
+@@ -14034,7 +14034,9 @@ function pingSuspendedRoot(root, wakeable, pingedLanes) {
+       (workInProgressRootRenderLanes & 62914560) ===
+         workInProgressRootRenderLanes &&
+       300 > now() - globalMostRecentFallbackTime)
+-      ? 0 === (executionContext & 2) && prepareFreshStack(root, 0)
++      ? 0 === (executionContext & 2)
++        ? prepareFreshStack(root, 0)
++        : (workInProgressRootPingedLanes |= pingedLanes)
+       : (workInProgressRootPingedLanes |= pingedLanes),
+     workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
+       (workInProgressSuspendedRetryLanes = 0));
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js
+index ba87af29890227eeff25a3eb7ce8b3d604822227..59259237e9a8eb02d9b78b2e55b23d4fab43b136 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js
+@@ -20686,8 +20686,9 @@
+           (workInProgressRootRenderLanes & 62914560) ===
+             workInProgressRootRenderLanes &&
+           now$1() - globalMostRecentFallbackTime < FALLBACK_THROTTLE_MS)
+-          ? (executionContext & RenderContext) === NoContext &&
+-            prepareFreshStack(root, 0)
++          ? (executionContext & RenderContext) === NoContext
++            ? prepareFreshStack(root, 0)
++            : (workInProgressRootPingedLanes |= pingedLanes)
+           : (workInProgressRootPingedLanes |= pingedLanes),
+         workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
+           (workInProgressSuspendedRetryLanes = 0));
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js
+index 8c82c27064dcd3538105e677d375b8f43ff70bc7..d4ab5c8f2ecebfc5a38cfbb3abaabe750f25f324 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js
+@@ -15728,7 +15728,9 @@ function pingSuspendedRoot(root, wakeable, pingedLanes) {
+       (workInProgressRootRenderLanes & 62914560) ===
+         workInProgressRootRenderLanes &&
+       300 > now$1() - globalMostRecentFallbackTime)
+-      ? 0 === (executionContext & 2) && prepareFreshStack(root, 0)
++      ? 0 === (executionContext & 2)
++        ? prepareFreshStack(root, 0)
++        : (workInProgressRootPingedLanes |= pingedLanes)
+       : (workInProgressRootPingedLanes |= pingedLanes),
+     workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
+       (workInProgressSuspendedRetryLanes = 0));
+diff --git a/dist/esm/client/components/router-reducer/reducers/server-patch-reducer.js b/dist/esm/client/components/router-reducer/reducers/server-patch-reducer.js
+index f9c445607baa673c674413bb4456e3b94303b9d8..3f3c609ecafa54ac493137bf773c676559578d86 100644
+--- a/dist/esm/client/components/router-reducer/reducers/server-patch-reducer.js
++++ b/dist/esm/client/components/router-reducer/reducers/server-patch-reducer.js
+@@ -5,10 +5,54 @@ import { handleExternalUrl } from './navigate-reducer';
+ import { applyFlightData } from '../apply-flight-data';
+ import { handleMutable } from '../handle-mutable';
+ import { createEmptyCacheNode } from '../../app-router';
++import { matchSegment } from '../../match-segments';
++import { createRouterCacheKey } from '../create-router-cache-key';
++/**
++ * A response belongs to the tree it was requested for. Returns true when a later navigation (Back, Forward) has put
++ * another page at the place that the response is for.
++ */ function hasLeftRequestedPlace(segmentPath, requested, current) {
++    for(let i = 0; i < segmentPath.length && requested && current; i += 2){
++        if (!matchSegment(requested[0], current[0])) {
++            return true;
++        }
++        requested = requested[1][segmentPath[i]];
++        current = current[1][segmentPath[i]];
++    }
++    return requested && current ? !isSameTree(requested, current) : requested !== current;
++}
++function isSameTree(a, b) {
++    const keys = Object.keys(a[1]);
++    return matchSegment(a[0], b[0]) && keys.length === Object.keys(b[1]).length && keys.every((key)=>b[1][key] !== undefined && isSameTree(a[1][key], b[1][key]));
++}
++/**
++ * Whatever the requested page still misses is requested again when that page is next rendered. Without this it would
++ * wait forever for a response that was not applied.
++ */ function forgetPendingRequests(cacheNode, tree) {
++    if (cacheNode.rsc === null) {
++        cacheNode.lazyData = null;
++    }
++    for(const key in tree[1]){
++        const segments = cacheNode.parallelRoutes.get(key);
++        const child = segments && segments.get(createRouterCacheKey(tree[1][key][0]));
++        if (child) {
++            forgetPendingRequests(child, tree[1][key]);
++        }
++    }
++}
+ export function serverPatchReducer(state, action) {
+     const { serverResponse: { flightData, canonicalUrl: canonicalUrlOverride }, navigatedAt } = action;
+     const mutable = {};
+     mutable.preserveCustomHistoryState = false;
++    // A response for a page that has been left must not replace the page that the URL names now.
++    if (typeof flightData === 'string' ? hasLeftRequestedPlace([], action.previousTree, state.tree) : flightData.some((part)=>hasLeftRequestedPlace(part.segmentPath, action.previousTree, state.tree))) {
++        forgetPendingRequests(state.cache, action.previousTree);
++        return {
++            ...state,
++            cache: {
++                ...state.cache
++            }
++        };
++    }
+     // Handle case when navigating to page in `pages` from `app`
+     if (typeof flightData === 'string') {
+         return handleExternalUrl(state, mutable, flightData, state.pushRef.pendingPush);

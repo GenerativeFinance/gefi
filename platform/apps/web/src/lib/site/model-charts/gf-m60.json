@@ -1,0 +1,331 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M60",
+  "slug": "fixed-income-arbitrage-engine",
+  "views": [
+    {
+      "id": "result-by-path",
+      "title": "Result of buying one bond and selling a similar one, by price path",
+      "shows": "For seven made-up paths, the gain or loss after interest, borrowing costs and trading costs, where only the path on which the two prices come together ends with a gain.",
+      "doesNotShow": "It does not show how likely each path is.",
+      "form": "bars",
+      "unit": "money units, currency not recorded",
+      "units": [
+        {
+          "label": "money units, currency not recorded",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Path",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "stress",
+          "path": "platform/evaluation/results/gfm60-fixed-income-paper-stress/attempt-1.json",
+          "sha256": "997ba0b7d50323fd0baa1e0e599cd39e535077305c599cd513369dec56342e6c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "stress",
+          "place": "scenarios",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "net",
+          "label": "Gain or loss after costs",
+          "role": "result",
+          "unit": "money units, currency not recorded",
+          "list": 0,
+          "field": "observed.netOutcome",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "fall",
+          "label": "Largest loss on the way",
+          "role": "result",
+          "unit": "money units, currency not recorded",
+          "list": 0,
+          "field": "observed.maxDrawdown",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "Without a price to sell at, the model gives no result instead of an invented one.",
+      "test": {
+        "name": "Seven price paths on paper",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "stress",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_hand_constructed",
+          "source": "stress",
+          "place": "dataClass"
+        }
+      },
+      "rows": [
+        {"order":"converged-control","name":"Prices come together","at":["converged-control"],"values":["64722.88407593899"],"cells":["3343.075054249014"]},
+        {"order":"coupon-window","name":"Prices stay as far apart as before","at":["coupon-window"],"values":["-3846.704843058452"],"cells":["3846.704843058452"]},
+        {"order":"wide-execution-spread","name":"Trading costs much more","at":["wide-execution-spread"],"values":["-39940.882651506356"],"cells":["39940.882651506356"]},
+        {"order":"curve-twist","name":"Prices move further apart","at":["curve-twist"],"values":["-230181.6487346449"],"cells":["230181.6487346449"]},
+        {"order":"funding-spike","name":"Borrowing becomes very expensive","at":["funding-spike"],"values":["-241063.82567173487"],"cells":["241063.82567173487"]},
+        {"order":"funding-withdrawn","name":"Stopped: lender takes the money back, no price to sell","at":["funding-withdrawn"],"values":[null],"cells":[null]},
+        {"order":"curve-twist-no-exit","name":"Stopped: prices further apart, no price to sell","at":["curve-twist-no-exit"],"values":[null],"cells":[null]}
+      ]
+    },
+    {
+      "id": "value-by-date",
+      "title": "Gain or loss of the trade so far, by date",
+      "shows": "For three of the made-up paths, the gain or loss up to each date, before the costs of selling.",
+      "doesNotShow": "It does not show the days between two dates, so the line between two dates is only a drawing aid.",
+      "form": "line",
+      "unit": "money units, currency not recorded",
+      "units": [
+        {
+          "label": "money units, currency not recorded",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "stress",
+          "path": "platform/evaluation/results/gfm60-fixed-income-paper-stress/attempt-1.json",
+          "sha256": "997ba0b7d50323fd0baa1e0e599cd39e535077305c599cd513369dec56342e6c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "stress",
+          "place": "scenarios[\"converged-control\"].observed.marks",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "stress",
+          "place": "scenarios[\"coupon-window\"].observed.marks",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "stress",
+          "place": "scenarios[\"curve-twist\"].observed.marks",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "together",
+          "label": "Prices come together",
+          "role": "result",
+          "unit": "money units, currency not recorded",
+          "list": 0,
+          "field": "cumulativePnl",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "same",
+          "label": "Prices stay as far apart as before",
+          "role": "result",
+          "unit": "money units, currency not recorded",
+          "list": 1,
+          "field": "cumulativePnl",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "apart",
+          "label": "Prices move further apart",
+          "role": "result",
+          "unit": "money units, currency not recorded",
+          "list": 2,
+          "field": "cumulativePnl",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Seven price paths on paper",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "stress",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_hand_constructed",
+          "source": "stress",
+          "place": "dataClass"
+        }
+      },
+      "rows": [
+        {"order":"2026-04-01","at":[0,0,0],"values":["-3343.075054249014","-3343.075054249014","-3343.075054249014"],"cells":[]},
+        {"order":"2026-08-14","at":[1,1,1],"values":["-1921.302641791831","-1921.302641791831","-1921.302641791831"],"cells":[]},
+        {"order":"2026-08-15","at":[2,2,2],"values":["-1875.9905096125042","-1875.9905096125042","-115357.00778216035"],"cells":[]},
+        {"order":"2026-08-17","at":[3,3,3],"values":["66734.26650880008","-1842.1800548537287","-228184.5683063033"],"cells":[]}
+      ]
+    },
+    {
+      "id": "parts-of-the-result",
+      "title": "Where the gain or loss comes from",
+      "shows": "For each path, the change of the two bond prices, the interest received and paid, the cost of borrowing and the costs of trading.",
+      "doesNotShow": "It does not show the money that must be kept aside as security for the lender.",
+      "form": "bars",
+      "unit": "money units, currency not recorded",
+      "units": [
+        {
+          "label": "money units, currency not recorded",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Path",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "stress",
+          "path": "platform/evaluation/results/gfm60-fixed-income-paper-stress/attempt-1.json",
+          "sha256": "997ba0b7d50323fd0baa1e0e599cd39e535077305c599cd513369dec56342e6c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "stress",
+          "place": "scenarios",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "prices",
+          "label": "Change of the prices",
+          "role": "result",
+          "unit": "money units, currency not recorded",
+          "list": 0,
+          "field": "observed.decomposition.dirtyPriceChange",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "interest",
+          "label": "Interest of the bonds",
+          "role": "result",
+          "unit": "money units, currency not recorded",
+          "list": 0,
+          "field": "observed.decomposition.couponCarry",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "borrowing",
+          "label": "Cost of borrowing",
+          "role": "result",
+          "unit": "money units, currency not recorded",
+          "list": 0,
+          "field": "observed.decomposition.repoFinancing",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "buying",
+          "label": "Costs at the start",
+          "role": "result",
+          "unit": "money units, currency not recorded",
+          "list": 0,
+          "field": "observed.decomposition.entryCost",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "selling",
+          "label": "Costs at the end",
+          "role": "result",
+          "unit": "money units, currency not recorded",
+          "list": 0,
+          "field": "observed.decomposition.exitCost",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "Without a price to sell at, the costs at the end are not known.",
+      "test": {
+        "name": "Seven price paths on paper",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "stress",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_hand_constructed",
+          "source": "stress",
+          "place": "dataClass"
+        }
+      },
+      "rows": [
+        {"order":"converged-control","name":"Prices come together","at":["converged-control"],"values":["62743.87120745561","8250.0","-2252.5335862982383","-2007.0711123572994","-2011.3824328610885"],"cells":[]},
+        {"order":"coupon-window","name":"Prices stay as far apart as before","at":["coupon-window"],"values":["-5832.575356198191","8250.0","-2252.5335862982383","-2007.0711123572994","-2004.5247882047233"],"cells":[]},
+        {"order":"wide-execution-spread","name":"Trading costs much more","at":["wide-execution-spread"],"values":["-5832.575356198191","8250.0","-2252.5335862982383","-12042.426674143797","-28063.347034866125"],"cells":[]},
+        {"order":"curve-twist","name":"Prices move further apart","at":["curve-twist"],"values":["-232174.96360764775","8250.0","-2252.5335862982383","-2007.0711123572994","-1997.0804283416032"],"cells":[]},
+        {"order":"funding-spike","name":"Borrowing becomes very expensive","at":["funding-spike"],"values":["-5832.575356198191","8250.0","-239469.65441497465","-2007.0711123572994","-2004.5247882047233"],"cells":[]},
+        {"order":"funding-withdrawn","name":"Stopped: lender takes the money back, no price to sell","at":["funding-withdrawn"],"values":["219048.07824282267","-216750.0","-234272.5366698754","-2007.0711123572994",null],"cells":[]},
+        {"order":"curve-twist-no-exit","name":"Stopped: prices further apart, no price to sell","at":["curve-twist-no-exit"],"values":["-232174.96360764775","8250.0","-2252.5335862982383","-2007.0711123572994",null],"cells":[]}
+      ]
+    }
+  ]
+}

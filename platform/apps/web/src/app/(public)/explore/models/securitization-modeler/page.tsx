@@ -2,6 +2,9 @@ import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteIcon } from "@/components/site/icon";
+import { ModelEvidencePairs } from "@/components/site/model-evidence";
+import { ModelParts } from "@/components/site/model-page/model-parts";
+import { loadModelPage } from "@/lib/site/model-page-view";
 
 export const metadata: Metadata = publicPageMetadata("/explore/models/securitization-modeler", {
   title: "Securitization Modeler — research specification",
@@ -109,7 +112,8 @@ const sources = [
   },
 ];
 
-export default function SecuritizationModelerPage() {
+export default async function SecuritizationModelerPage() {
+  const page = await loadModelPage("securitization-modeler", "public");
   return (
     <>
       <section className="sec" style={{ paddingTop: 40, paddingBottom: 36 }}>
@@ -158,7 +162,7 @@ export default function SecuritizationModelerPage() {
               This is a cash-flow and structural-risk model specification, not a credit-rating model, a legal interpretation engine or a regulatory-capital calculator.
             </p>
           </div>
-          <aside className="b card">
+          <aside className="b card" aria-label="Model identity">
             <h2 className="b" style={{ fontSize: 17 }}>Model identity</h2>
             <dl className="sm" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "7px 14px", marginTop: 12 }}>
               <dt className="mu">Catalogue ID</dt><dd className="mono" style={{ margin: 0 }}>GF-M50</dd>
@@ -306,7 +310,7 @@ export default function SecuritizationModelerPage() {
               That is evidence of numerical consistency over the declared synthetic workload. It is not evidence of predictive accuracy, calibration to real portfolios, legal correctness of a deal waterfall or performance on arbitrary production transaction data. The declaration still marks complete-workload proof as unsupported, and the public inventory therefore remains at research-specification status.
             </p>
           </div>
-          <aside className="b card" style={{ padding: 20 }}>
+          <aside className="b card" aria-label="Synthetic stress study" style={{ padding: 20 }}>
             <p className="eyebrow">Synthetic stress study</p>
             <div className="g2" style={{ marginTop: 12 }}>
               <div><p className="mono" style={{ fontSize: 24 }}>240</p><p className="xs mu">generated deals</p></div>
@@ -396,6 +400,20 @@ export default function SecuritizationModelerPage() {
             <Link className="btn p" href="/contact?topic=model">Request this model</Link>
             <Link className="btn" href="/explore/models">Browse all models</Link>
           </div>
+        </div>
+      </section>
+
+      <section className="sec alt" aria-labelledby="catalogue-record">
+        <div className="wrap stack" style={{ gap: 20 }}>
+          <div>
+            <h2 id="catalogue-record" className="h2">What is on record for GF-M50</h2>
+            <p style={{ marginTop: 8, maxWidth: "80ch" }}>
+              <b>{page.answer.label}.</b> {page.answer.sentence} {page.answer.tests} {page.answer.stored}{" "}
+              <Link href={page.other.href}>{page.other.label}</Link>
+            </p>
+            {page.answer.passed && <p className="sm mu" style={{ marginTop: 8, maxWidth: "80ch" }}>{page.answer.passed}</p>}
+          </div>
+          <ModelParts page={page} charts={<ModelEvidencePairs evidence={page.evidence} />} />
         </div>
       </section>
     </>

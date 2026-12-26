@@ -1,4 +1,4 @@
-import { cp, mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { websiteHeaders } from "../pages-headers.mjs";
 
@@ -16,7 +16,24 @@ for (const file of await readdir(runtime)) {
     await cp(join(runtime, file), join(worker, file), { recursive: true });
   }
 }
-await rename(join(worker, "pages-entry.js"), join(worker, "index.js"));
+// After this build Cloudflare bundles index.js once more without shortening it, which adds about a sixth to
+// a large file. It uploads every other module in this folder as it is, so index.js only hands over to it.
+await rename(join(worker, "pages-entry.js"), join(worker, "server.js"));
+await writeFile(join(worker, "index.js"), 'export { default } from "./server.js";\n');
+
+// Cloudflare Pages refuses server code over 25 MiB, and on GitHub it only says "Build failed".
+const limit = 25 * 1024 ** 2;
+let size = 64 * 1024; // index.js is about 25 kB once Cloudflare has added its Node.js parts
+for (const file of await readdir(worker, { recursive: true })) {
+  const entry = await stat(join(worker, file));
+  if (entry.isFile()) size += entry.size;
+}
+const mib = (bytes) => `${(bytes / 1024 ** 2).toFixed(1)} MiB`;
+if (size > limit) {
+  throw new Error(`The server code is ${mib(size)}, and Cloudflare Pages refuses more than ${mib(limit)}. ` +
+    "See \"Size of the server code\" in platform/infra/pages/README.md.");
+}
+console.log(`Server code: ${mib(size)} of the ${mib(limit)} that Cloudflare Pages accepts.`);
 
 // Pages serves versioned chunks and public files directly. All other URLs
 // (including App Router navigation, server actions and the control API) reach

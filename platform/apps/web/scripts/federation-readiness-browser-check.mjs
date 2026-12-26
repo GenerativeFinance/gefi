@@ -171,12 +171,14 @@ try {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(base + "/federations?dataset=DS-0102%403", { waitUntil: "networkidle" });
     await checkRosterGeometry(width);
+    await checkServiceAndRoutes(width);
     await page.screenshot({ path: `${output}/federations-roster-${width}.png` });
     report.push(`${width}px roster: every column readable clear of the pinned Participant column; scroll hint described; keyboard scroll`);
   }
   for (const width of [1440, 1024, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(base + "/federations?dataset=DS-0102%403", { waitUntil: "networkidle" });
+    await checkServiceAndRoutes(width);
     const view = page.getByTestId("federation-readiness");
     const blockers = page.getByTestId("federation-blockers").locator("li");
     const kinds = await blockers.evaluateAll((items) => items.map((item) => item.dataset.kind));
@@ -266,6 +268,46 @@ try {
   console.log(JSON.stringify({ report }, null, 2));
 } finally {
   await browser.close();
+}
+
+// #1578: what the service states, and the three routes, are text only. Nothing can be chosen or started from them.
+async function checkServiceAndRoutes(width) {
+  const service = page.getByTestId("federation-service-statement");
+  assert.match(await service.getByRole("heading", { level: 2 }).innerText(), /^What the service states today$/);
+  assert.match(await page.getByTestId("federation-privacy-claim").innerText(), /^Ordinary private aggregation, .* are unavailable\. .* do not establish those guarantees\.$/);
+  const stated = await service.innerText();
+  assert.match(stated, /fewer than three approved participants/);
+  assert.match(stated, /does not accept a round between institutions/);
+  assert.match(stated, /at least three institutions\. Legal counsel has not reviewed this, and the product does not enforce it\./);
+  assert.match(stated, /This page reads no round\./);
+  assert.doesNotMatch(stated, /zero-knowledge|FZKML/i);
+  assert.equal(await service.locator("button, form, input, select, textarea, a").count(), 0, `${width}: no control in the service statement`);
+
+  const pointer = page.getByTestId("federation-routes-pointer").getByRole("link", { name: "Compare the three routes" });
+  assert.equal(await pointer.getAttribute("href"), "#sharing-routes");
+  if (width <= 390) assert.ok((await pointer.boundingBox()).height >= 44, `${width}: the pointer link is a 44px target`);
+
+  const routes = page.getByTestId("sharing-routes");
+  assert.equal(await routes.getAttribute("id"), "sharing-routes");
+  assert.match(await routes.getByTestId("sharing-routes-status").innerText(), /a comparison for a decision, not a decision\. .*the hold stands.*No costs were measured\./);
+  // The recorded status line, with its issue numbers, stays readable in the closed details.
+  assert.match(await routes.getByTestId("sharing-source").textContent(), /not a decision \(#1578\)\..*the hold in #1250 stands.*no product flow; compared in #1577/);
+  const comparison = routes.getByRole("region", { name: "Comparison of the three routes" });
+  assert.deepEqual(await comparison.locator("thead th").allTextContents(), ["Question", "Minimal aggregate", "Customer-controlled", "Federated round"]);
+  assert.deepEqual(await comparison.locator("tbody th[scope=row]").allTextContents(),
+    ["What happens", "What leaves an institution", "What the coordinator sees", "Smallest group", "Withdrawal before sending", "Withdrawal after release", "Privacy guarantee", "Ready in GeFi"]);
+  assert.match(await routes.getByTestId("sharing-row-privacy-guarantee").innerText(), /none can be claimed today/);
+  assert.match(await routes.getByTestId("sharing-row-ready-in-gefi").innerText(), /no product flow[\s\S]*admission, quorum and accounting code only, with synthetic tests/);
+  assert.match(await routes.getByTestId("sharing-smallest-group").innerText(), /25 Dec 2026[\s\S]*does not enforce it[\s\S]*enforces no smallest group for a minimal aggregate/);
+  assert.match(await routes.getByTestId("sharing-payment").innerText(), /^Payment for contributions is a separate decision\./);
+  const unavailable = routes.getByTestId("sharing-not-available").locator("dt");
+  assert.equal(await unavailable.count(), 5);
+  assert.match(await unavailable.last().innerText(), /zero-knowledge machine learning/, "a proof method is the last line, not the headline");
+  assert.doesNotMatch(await routes.getByRole("heading", { level: 2 }).innerText(), /zero-knowledge|proof/i);
+  assert.equal(await routes.locator("button, form, input, select, textarea, a").count(), 0, `${width}: no control in the route comparison`);
+  const enforced = routes.getByTestId("sharing-enforced");
+  if (width <= 390) assert.ok((await enforced.locator("summary").boundingBox()).height >= 44, `${width}: the enforced cases open from a 44px target`);
+  report.push(`${width}px: service statement and three-route comparison are text only (8 rows, 5 unavailable items, no control)`);
 }
 
 async function checkPreRun(width) {

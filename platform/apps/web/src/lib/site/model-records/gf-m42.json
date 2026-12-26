@@ -1,0 +1,134 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M42",
+ "slug": "project-finance-modeler",
+ "name": "Project Finance Modeler",
+ "version": {
+  "state": "described",
+  "version": "project-finance-1.0.0",
+  "file": "project-finance-1.0.0.json",
+  "source": 1,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": ["project-finance-joint-stress-1.0.0.json","project-finance-sensitivity-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/project_finance.py","entry":"gefi_quant.project_finance.project_finance"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"use_case","text":"Does a capital project still justify its cost under stress?","source":0,"place":"use case evaluate-capital-projects"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"minimumOperationDscr","label":"Lowest cover: cash flow divided by debt service","kind":"ratio","unit":{"text":"DSCR and LLCR are exact rationals {status, numerator, denominator}; minimumOperationDscr is an exact rational.","place":"units.ratios"}},
+   {"path":"sponsorIrr.annualRate","label":"Yearly return of the owners","kind":"rate","unit":{"text":"Sponsor and project IRR are ACT/365F dated IRRs with their declared status, bracket and tolerances.","place":"units.irr"}},
+   {"path":"periods","label":"Each period with cash flow, cover and payments to the owners","kind":"rows","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","periods":"array","breachDates":"array","minimumOperationDscr":"null|object","debtTailMinor":"string","sponsorCashFlows":"array","projectCashFlows":"array","sponsorIrr":"object","projectIrr":"object"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","computationStatus"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"periods[].revenueMinor","label":"Revenue of each period","kind":"minor_units","unit":{"text":"money as canonical signed 64-bit integer minor-unit strings","place":"units.money"}},
+   {"path":"periods[].cashOperatingCostMinor","label":"Operating cost of each period","kind":"minor_units","unit":{"text":"money as canonical signed 64-bit integer minor-unit strings","place":"units.money"}},
+   {"path":"periods[].constructionCapexMinor","label":"Cost of building","kind":"minor_units","unit":{"text":"money as canonical signed 64-bit integer minor-unit strings","place":"units.money"}},
+   {"path":"facilities[].commitmentMinor","label":"Size of each loan","kind":"minor_units","unit":{"text":"money as canonical signed 64-bit integer minor-unit strings","place":"units.money"}},
+   {"path":"periods[].equityContributionMinor","label":"Money from the owners","kind":"minor_units","unit":{"text":"money as canonical signed 64-bit integer minor-unit strings","place":"units.money"}},
+   {"path":"dscrMinimumPpm","label":"Lowest cover the lenders accept","kind":"parts_per_million","unit":{"text":"Covenant minima are integer ppm (1000000 = 1.0x).","place":"units.ratios"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","openingCashMinor":"string","reserveCashMinor":"string","periodDays":"integer","facilities":"array","periods":"array","dscrMinimumPpm":"integer","llcrMinimumPpm":"integer","loanDiscountRatePpmPerPeriod":"integer"},
+  "housekeeping": ["cfadsDefinition","dscrDefinition","llcrDefinition","reservePolicy"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"One caller-supplied currency with 0-6 minor digits; money as canonical signed 64-bit integer minor-unit strings. Working-capital increase may be negative. No FX conversion.","source":1,"place":"units.money"},
+   {"text":"DSCR and LLCR are exact rationals {status, numerator, denominator}; minimumOperationDscr is an exact rational. Covenant minima are integer ppm (1000000 = 1.0x).","source":1,"place":"units.ratios"},
+   {"text":"Facility rates follow the debt producer: integer ppm per year with explicit day count. loanDiscountRatePpmPerPeriod is a per-period ppm rate used for the LLCR.","source":1,"place":"units.rates"},
+   {"text":"Sponsor and project IRR are ACT/365F dated IRRs with their declared status, bracket and tolerances.","source":1,"place":"units.irr"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the building costs, the money from the owners and the loans, the revenue, costs and taxes of each period, the repayments, and the cover the lenders ask for.",
+  "does": "The calculation works out the cash flow of each period, pays the loans in their order and fills the reserve. It divides the cash flow by the debt service that is due. The owners are paid only when the cover is high enough.",
+  "get": "You get the cash, the cover and the payments to the owners for each period, the dates on which the cover is too low, and the yearly return of the project and of the owners.",
+  "rules": [
+   {"text":"CFADS = revenue - cash operating costs - tax paid - working-capital increase - maintenance capex.","source":4,"place":"GF-M42 numerical handoff — project-finance-1.0.0"},
+   {"text":"Debt service for DSCR means due interest plus mandatory principal, excluding fees and optional sweeps; fees still reduce actual cash.","source":4,"place":"GF-M42 numerical handoff — project-finance-1.0.0"},
+   {"text":"Portfolio LLCR discounts remaining operation-phase CFADS through the latest contract maturity of loans currently drawn, divided by current principal after start draws.","source":4,"place":"GF-M42 numerical handoff — project-finance-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"label":"Revenue of the second period","place":"periods[1].revenueMinor","value":"300"},
+   {"field":1,"label":"Operating cost of the second period","place":"periods[1].cashOperatingCostMinor","value":"100"},
+   {"field":2,"label":"Cost of building in the first period","place":"periods[0].constructionCapexMinor","value":"1000"},
+   {"field":3,"label":"Size of the loan","place":"facilities[0].commitmentMinor","value":"400"},
+   {"field":4,"label":"Money from the owners in the first period","place":"periods[0].equityContributionMinor","value":"600"},
+   {"field":5,"place":"dscrMinimumPpm","value":"1200000"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"minimumOperationDscr","value":"5/4"},
+   {"field":1,"place":"sponsorIrr.annualRate","value":"-0.2375565505656494"},
+   {"field":2,"place":"periods","rows":4},
+   {"label":"Cash flow of the second period","kind":"minor_units","place":"periods[1].cfadsMinor","value":"200"},
+   {"label":"Paid to the owners in the second period","kind":"minor_units","place":"periods[1].sponsorDistributionMinor","value":"180"},
+   {"label":"Yearly return of the project","kind":"rate","place":"projectIrr.annualRate","value":"-0.14818242120238642"}
+  ],
+  "version": {"state":"recorded","text":"project-finance-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Arithmetic on public synthetic fixtures only","source":3,"place":"description of the file","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"1-120 contiguous periods of exactly periodDays (1-366) days each, start-inclusive and end-exclusive. Facilities follow debt_schedule limits; the LLCR needs the period grid to reach the latest maturity of any drawn facility.","source":1,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"CFADS, debt service, cash, reserve and distributions are exact integer sums; interest and fees accrue in the debt producer with half-even rounding once per facility-period. DSCR and LLCR are exact rationals (LLCR discounts eligible CFADS by the per-period rate with exact rational factors). No floating-point money.","source":1,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every input key is required and none defaults; the covenant, CFADS, LLCR and reserve definitions must be the declared constants or the call is refused (UNRESOLVED_PROJECT_COVENANT_POLICY). DSCR is {status: undefined, reason: zero_debt_service} whenever interest plus mandatory principal due is zero, never 0 or infinity. LLCR is undefined with zero drawn principal and unavailable when the periods do not reach the latest drawn maturity. Unpaid mandatory service before the final period stops the run with computationStatus blocked_default_terms_required and both IRRs unavailable.","source":1,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Reconcile caller-supplied construction and operating cash flows, equity and senior debt terms into CFADS, debt service, DSCR, LLCR, reserve, cash trap, sponsor distributions and IRRs under the declared definitions, on synthetic or permitted research data; no lender, accounting, tax or investment approval.","source":1,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Revenue, costs, tax, working capital, capex and equity are supplied scenarios, not forecasts. Covenant definitions and minima are fixed inputs, not reviewed loan-agreement terms.","source":1,"place":"limitations[0]"},
+   {"text":"A zero-debt-service operating period is labelled compliant on the LLCR alone (see covenantTesting.llcrOnly); a lender's documents may define that period differently.","source":1,"place":"limitations[1]"},
+   {"text":"Debt follows debt_schedule with sweepPpm 0 and the facility_priority_fees_interest_principal_then_sweep waterfall. Default remedies, cures, step-ins and DSRA top-up mechanics beyond reserve retention are not modelled.","source":1,"place":"limitations[2]"},
+   {"text":"JSON Schema validates structure; the producer additionally enforces the period grid, policy constants, facility rules and signed 64-bit sums.","source":1,"place":"limitations[3]"},
+   {"text":"No authorised project execution, dataset permission, catalogue activation, API allowlist entry or complete-workload proof is provided by this declaration.","source":1,"place":"limitations[4]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
+  {"path":"platform/services/quant-engine/declarations/project-finance-1.0.0.json","sha256":"e9809350428e5c9276804e10efadc62aa9d81b87163c23c7736a999126131d8b"},
+  {"path":"platform/services/quant-engine/declarations/project-finance-1.0.0-example.json","sha256":"5f36ff39604313029441a776b69b21048092f1a5291d734f91a7b93df5556f16"},
+  {"path":"platform/evaluation/tests/test_project_finance_declaration.py","sha256":"bf62297182cf2c4e4fb4eb94e0fd87137f961845adbe951ebfd44078401278d4"},
+  {"path":"platform/services/quant-engine/PROJECT-FINANCE-HANDOFF.md","sha256":"4783afaabede34bbeb4bd36b15d94d095bcafd45f101faa7d065f55763fca008"}
+ ]
+}

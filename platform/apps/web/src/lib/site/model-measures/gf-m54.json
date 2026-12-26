@@ -1,0 +1,342 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M54",
+ "slug": "reversal-detector",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm54-purged-replay/attempt-1.json","sha256":"d0ece3b0bf9ca2dedbddf6157b30749deec8636bfd03c521687b9abeefc7e244"},
+  {"path":"platform/evaluation/protocols/gfm54-purged-replay-v1.json","sha256":"0cac16e3028c549eb7791aae7a70c379d758024c616b0044ebed675df453d5ac"},
+  {"path":"platform/evaluation/results/gfm54-purged-replay/reference-python311.json","sha256":"9edd87cac61f6b023a5a0436d64235e8b39b3f4435a0d7bbeb12c97c72b85a47"},
+  {"path":"platform/evaluation/results/gfm54-alarm-threshold-development/summary.json","sha256":"9a1af2e310823a46349237aaf7d7303d8c7afc5aa1512dda4181449c8a6908ec"}
+ ],
+ "measures": [
+  {
+   "kind": "accuracy",
+   "id": "warnings-right",
+   "title": "Warnings that were right",
+   "meaning": "The share of the warnings that were followed by a turning point of the price.",
+   "better": {"side":"higher","because":"1 would mean that every warning was right."},
+   "test": {
+    "id": "gfm54-purged-replay",
+    "name": "Paper trading test on made-up prices",
+    "protocol": null,
+    "outcome": {"text":"passed","source":0,"place":"status"},
+    "otherAttempts": [{"label":"Older worked examples, calculated again with another version of Python","text":"failed","source":2,"place":"status"}],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the warnings or the returns. Older worked examples were also calculated again with another version of Python. Three values changed in the last digit, and this repeat is kept as failed."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_authored_synthetic_event_replay_not_empirical_predictive_performance","source":0,"place":"scope"}},
+   "units": [{"label":"share of the warnings, from 0 to 1","stated":[]}],
+   "rows": [
+    {
+     "label": "All made-up prices",
+     "figures": [
+      {"role":"other","label":"Rule that looks for a slowdown","value":"0.3488372093023256","unit":"share of the warnings, from 0 to 1","range":null,"source":0,"place":"summary.slowdown.overall.precision","missing":null},
+      {"role":"baseline","label":"Rule that looks for extreme prices","value":"0.2935323383084577","unit":"share of the warnings, from 0 to 1","range":null,"source":0,"place":"summary.simpleExtreme.overall.precision","missing":null},
+      {"role":"baseline","label":"Never a warning","value":null,"unit":"share of the warnings, from 0 to 1","range":null,"source":0,"place":"summary.noSignal.overall.precision","missing":"Without a warning there is no share to count."}
+     ],
+     "about": [
+      {"label":"Warnings of the slowdown rule","text":"86","source":0,"place":"summary.slowdown.overall.signals"},
+      {"label":"Warnings of the simpler rule","text":"201","source":0,"place":"summary.simpleExtreme.overall.signals"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Calm prices",
+     "figures": [
+      {"role":"other","label":"Rule that looks for a slowdown","value":"0.15789473684210525","unit":"share of the warnings, from 0 to 1","range":null,"source":0,"place":"summary.slowdown.calm.precision","missing":null},
+      {"role":"baseline","label":"Rule that looks for extreme prices","value":"0.2","unit":"share of the warnings, from 0 to 1","range":null,"source":0,"place":"summary.simpleExtreme.calm.precision","missing":null},
+      {"role":"baseline","label":"Never a warning","value":null,"unit":"share of the warnings, from 0 to 1","range":null,"source":0,"place":"summary.noSignal.calm.precision","missing":"Without a warning there is no share to count."}
+     ],
+     "about": [
+      {"label":"Warnings of the slowdown rule","text":"19","source":0,"place":"summary.slowdown.calm.signals"},
+      {"label":"Warnings of the simpler rule","text":"50","source":0,"place":"summary.simpleExtreme.calm.signals"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Restless prices",
+     "figures": [
+      {"role":"other","label":"Rule that looks for a slowdown","value":"0.40298507462686567","unit":"share of the warnings, from 0 to 1","range":null,"source":0,"place":"summary.slowdown.stressed.precision","missing":null},
+      {"role":"baseline","label":"Rule that looks for extreme prices","value":"0.32450331125827814","unit":"share of the warnings, from 0 to 1","range":null,"source":0,"place":"summary.simpleExtreme.stressed.precision","missing":null},
+      {"role":"baseline","label":"Never a warning","value":null,"unit":"share of the warnings, from 0 to 1","range":null,"source":0,"place":"summary.noSignal.stressed.precision","missing":"Without a warning there is no share to count."}
+     ],
+     "about": [
+      {"label":"Warnings of the slowdown rule","text":"67","source":0,"place":"summary.slowdown.stressed.signals"},
+      {"label":"Warnings of the simpler rule","text":"151","source":0,"place":"summary.simpleExtreme.stressed.signals"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "A simpler rule, and never giving a warning.",
+    "facts": [
+     {"label":"Simpler rule in the test plan","text":"causal simpleExtreme score rule","source":1,"place":"methods.baselines[0]"},
+     {"label":"No warning in the test plan","text":"noSignal with zero scores","source":1,"place":"methods.baselines[1]"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [{"label":"Made-up price histories","text":"4","source":1,"place":"population.panels"},{"label":"Turning points","text":"25","source":0,"place":"summary.slowdown.overall.turningPoints"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":1,"place":"registeredAt"}]},
+   "notes": ["The model does not find turning points by itself. It checks warnings that a user supplies. These figures describe a simple rule that was written for the test."],
+   "limits": [],
+   "notMeasured": [{"text":"trained reversal predictions or real-market precision/calibration","source":1,"place":"unmeasured[1]"}]
+  },
+  {
+   "kind": "accuracy",
+   "id": "turning-points-found",
+   "title": "Turning points that got a warning",
+   "meaning": "The share of the turning points for which the rule gave a warning.",
+   "better": {"side":"higher","because":"1 would mean that every turning point got a warning."},
+   "test": {
+    "id": "gfm54-purged-replay",
+    "name": "Paper trading test on made-up prices",
+    "protocol": null,
+    "outcome": {"text":"passed","source":0,"place":"status"},
+    "otherAttempts": [{"label":"Older worked examples, calculated again with another version of Python","text":"failed","source":2,"place":"status"}],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the warnings or the returns. Older worked examples were also calculated again with another version of Python. Three values changed in the last digit, and this repeat is kept as failed."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_authored_synthetic_event_replay_not_empirical_predictive_performance","source":0,"place":"scope"}},
+   "units": [{"label":"share of the turning points, from 0 to 1","stated":[]}],
+   "rows": [
+    {
+     "label": "All made-up prices",
+     "figures": [
+      {"role":"other","label":"Rule that looks for a slowdown","value":"0.8","unit":"share of the turning points, from 0 to 1","range":null,"source":0,"place":"summary.slowdown.overall.recall","missing":null},
+      {"role":"baseline","label":"Rule that looks for extreme prices","value":"0.92","unit":"share of the turning points, from 0 to 1","range":null,"source":0,"place":"summary.simpleExtreme.overall.recall","missing":null},
+      {"role":"baseline","label":"Never a warning","value":"0.0","unit":"share of the turning points, from 0 to 1","range":null,"source":0,"place":"summary.noSignal.overall.recall","missing":null}
+     ],
+     "about": [
+      {"label":"Turning points","text":"25","source":0,"place":"summary.slowdown.overall.turningPoints"},
+      {"label":"Turning points without a warning of the slowdown rule","text":"5","source":0,"place":"summary.slowdown.overall.missedReversals"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Calm prices",
+     "figures": [
+      {"role":"other","label":"Rule that looks for a slowdown","value":"0.5","unit":"share of the turning points, from 0 to 1","range":null,"source":0,"place":"summary.slowdown.calm.recall","missing":null},
+      {"role":"baseline","label":"Rule that looks for extreme prices","value":"0.8333333333333334","unit":"share of the turning points, from 0 to 1","range":null,"source":0,"place":"summary.simpleExtreme.calm.recall","missing":null},
+      {"role":"baseline","label":"Never a warning","value":"0.0","unit":"share of the turning points, from 0 to 1","range":null,"source":0,"place":"summary.noSignal.calm.recall","missing":null}
+     ],
+     "about": [
+      {"label":"Turning points","text":"6","source":0,"place":"summary.slowdown.calm.turningPoints"},
+      {"label":"Turning points without a warning of the slowdown rule","text":"3","source":0,"place":"summary.slowdown.calm.missedReversals"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Restless prices",
+     "figures": [
+      {"role":"other","label":"Rule that looks for a slowdown","value":"0.8947368421052632","unit":"share of the turning points, from 0 to 1","range":null,"source":0,"place":"summary.slowdown.stressed.recall","missing":null},
+      {"role":"baseline","label":"Rule that looks for extreme prices","value":"0.9473684210526315","unit":"share of the turning points, from 0 to 1","range":null,"source":0,"place":"summary.simpleExtreme.stressed.recall","missing":null},
+      {"role":"baseline","label":"Never a warning","value":"0.0","unit":"share of the turning points, from 0 to 1","range":null,"source":0,"place":"summary.noSignal.stressed.recall","missing":null}
+     ],
+     "about": [
+      {"label":"Turning points","text":"19","source":0,"place":"summary.slowdown.stressed.turningPoints"},
+      {"label":"Turning points without a warning of the slowdown rule","text":"2","source":0,"place":"summary.slowdown.stressed.missedReversals"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "A simpler rule, and never giving a warning.",
+    "facts": [
+     {"label":"Simpler rule in the test plan","text":"causal simpleExtreme score rule","source":1,"place":"methods.baselines[0]"},
+     {"label":"No warning in the test plan","text":"noSignal with zero scores","source":1,"place":"methods.baselines[1]"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [{"label":"Made-up price histories","text":"4","source":1,"place":"population.panels"},{"label":"Turning points","text":"25","source":0,"place":"summary.slowdown.overall.turningPoints"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":1,"place":"registeredAt"}]},
+   "notes": ["The model does not find turning points by itself. It checks warnings that a user supplies. These figures describe a simple rule that was written for the test."],
+   "limits": [],
+   "notMeasured": [{"text":"trained reversal predictions or real-market precision/calibration","source":1,"place":"unmeasured[1]"}]
+  },
+  {
+   "kind": "accuracy",
+   "id": "chance-of-a-turn",
+   "title": "Error of the stated chance of a turning point",
+   "meaning": "The average squared distance between the stated probability and what happened, which counts as 1 when the event occurred and as 0 when it did not. It runs from 0 to 1.",
+   "better": {"side":"lower","because":"Zero would mean that every probability was certain and right."},
+   "test": {
+    "id": "gfm54-purged-replay",
+    "name": "Paper trading test on made-up prices",
+    "protocol": null,
+    "outcome": {"text":"passed","source":0,"place":"status"},
+    "otherAttempts": [{"label":"Older worked examples, calculated again with another version of Python","text":"failed","source":2,"place":"status"}],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the warnings or the returns. Older worked examples were also calculated again with another version of Python. Three values changed in the last digit, and this repeat is kept as failed."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_authored_synthetic_event_replay_not_empirical_predictive_performance","source":0,"place":"scope"}},
+   "units": [{"label":"squared probability","stated":[]}],
+   "rows": [
+    {
+     "label": "All made-up prices",
+     "figures": [
+      {"role":"other","label":"Rule that looks for a slowdown","value":"0.20960227272727272","unit":"squared probability","range":null,"source":0,"place":"summary.slowdown.overall.brierScore","missing":null},
+      {"role":"baseline","label":"Rule that looks for extreme prices","value":"0.3062121212121212","unit":"squared probability","range":null,"source":0,"place":"summary.simpleExtreme.overall.brierScore","missing":null},
+      {"role":"baseline","label":"Never a warning","value":"0.0946969696969697","unit":"squared probability","range":null,"source":0,"place":"summary.noSignal.overall.brierScore","missing":null}
+     ],
+     "about": [{"label":"Days scored","text":"264","source":0,"place":"summary.slowdown.overall.scoredBars"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Calm prices",
+     "figures": [
+      {"role":"other","label":"Rule that looks for a slowdown","value":"0.15511363636363637","unit":"squared probability","range":null,"source":0,"place":"summary.slowdown.calm.brierScore","missing":null},
+      {"role":"baseline","label":"Rule that looks for extreme prices","value":"0.2406818181818182","unit":"squared probability","range":null,"source":0,"place":"summary.simpleExtreme.calm.brierScore","missing":null},
+      {"role":"baseline","label":"Never a warning","value":"0.06818181818181818","unit":"squared probability","range":null,"source":0,"place":"summary.noSignal.calm.brierScore","missing":null}
+     ],
+     "about": [{"label":"Days scored","text":"88","source":0,"place":"summary.slowdown.calm.scoredBars"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Restless prices",
+     "figures": [
+      {"role":"other","label":"Rule that looks for a slowdown","value":"0.2368465909090909","unit":"squared probability","range":null,"source":0,"place":"summary.slowdown.stressed.brierScore","missing":null},
+      {"role":"baseline","label":"Rule that looks for extreme prices","value":"0.3389772727272727","unit":"squared probability","range":null,"source":0,"place":"summary.simpleExtreme.stressed.brierScore","missing":null},
+      {"role":"baseline","label":"Never a warning","value":"0.10795454545454546","unit":"squared probability","range":null,"source":0,"place":"summary.noSignal.stressed.brierScore","missing":null}
+     ],
+     "about": [{"label":"Days scored","text":"176","source":0,"place":"summary.slowdown.stressed.scoredBars"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "A simpler rule, and never giving a warning.",
+    "facts": [
+     {"label":"Simpler rule in the test plan","text":"causal simpleExtreme score rule","source":1,"place":"methods.baselines[0]"},
+     {"label":"No warning in the test plan","text":"noSignal with zero scores","source":1,"place":"methods.baselines[1]"}
+    ]
+   },
+   "sample": {"state":"recorded","text":null,"facts":[{"label":"Days scored","text":"264","source":0,"place":"summary.slowdown.overall.scoredBars"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":1,"place":"registeredAt"}]},
+   "notes": ["The model does not find turning points by itself. It checks warnings that a user supplies. These figures describe a simple rule that was written for the test.","Never giving a warning had the smallest error in every row."],
+   "limits": [{"text":"uncalibrated supplied scores, not producer-generated probabilities.","source":1,"place":"methods.primary"}],
+   "notMeasured": []
+  },
+  {
+   "kind": "portfolio",
+   "id": "result-of-the-warnings",
+   "title": "Result of following the warnings, after costs",
+   "meaning": "What was gained or lost after all charged costs, compared with the starting amount. Below zero is a loss.",
+   "better": {"side":"higher","because":"A higher number means that more was left after costs."},
+   "test": {
+    "id": "gfm54-purged-replay",
+    "name": "Paper trading test on made-up prices",
+    "protocol": null,
+    "outcome": {"text":"passed","source":0,"place":"status"},
+    "otherAttempts": [{"label":"Older worked examples, calculated again with another version of Python","text":"failed","source":2,"place":"status"}],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the warnings or the returns. Older worked examples were also calculated again with another version of Python. Three values changed in the last digit, and this repeat is kept as failed."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_authored_synthetic_event_replay_not_empirical_predictive_performance","source":0,"place":"scope"}},
+   "units": [{"label":"sum over all warnings, as a fraction of the amount put into each","stated":[{"text":"fraction","source":0,"place":"replays[0].methods.slowdown.trials.base.output.units.returns"}]}],
+   "rows": [
+    {
+     "label": "All made-up prices",
+     "figures": [
+      {"role":"other","label":"Rule that looks for a slowdown","value":"-0.8320753773310821","unit":"sum over all warnings, as a fraction of the amount put into each","range":null,"source":0,"place":"summary.slowdown.overall.netSum","missing":null},
+      {"role":"baseline","label":"Rule that looks for extreme prices","value":"-2.12484993941724","unit":"sum over all warnings, as a fraction of the amount put into each","range":null,"source":0,"place":"summary.simpleExtreme.overall.netSum","missing":null},
+      {"role":"baseline","label":"Never a warning","value":"0.0","unit":"sum over all warnings, as a fraction of the amount put into each","range":null,"source":0,"place":"summary.noSignal.overall.netSum","missing":null}
+     ],
+     "about": [
+      {"label":"Cost of the slowdown rule","text":"0.172","source":0,"place":"summary.slowdown.overall.costSum"},
+      {"label":"Result of the slowdown rule with higher costs","text":"-1.176075377331082","source":0,"place":"summary.slowdown.overall.stressCostNetSum"},
+      {"label":"Cost of the rule for extreme prices","text":"0.402","source":0,"place":"summary.simpleExtreme.overall.costSum"},
+      {"label":"Result of the rule for extreme prices with higher costs","text":"-2.92884993941724","source":0,"place":"summary.simpleExtreme.overall.stressCostNetSum"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Calm prices",
+     "figures": [
+      {"role":"other","label":"Rule that looks for a slowdown","value":"-0.010228909213089561","unit":"sum over all warnings, as a fraction of the amount put into each","range":null,"source":0,"place":"summary.slowdown.calm.netSum","missing":null},
+      {"role":"baseline","label":"Rule that looks for extreme prices","value":"-0.3375028768024079","unit":"sum over all warnings, as a fraction of the amount put into each","range":null,"source":0,"place":"summary.simpleExtreme.calm.netSum","missing":null},
+      {"role":"baseline","label":"Never a warning","value":"0.0","unit":"sum over all warnings, as a fraction of the amount put into each","range":null,"source":0,"place":"summary.noSignal.calm.netSum","missing":null}
+     ],
+     "about": [
+      {"label":"Cost of the slowdown rule","text":"0.038","source":0,"place":"summary.slowdown.calm.costSum"},
+      {"label":"Result of the slowdown rule with higher costs","text":"-0.08622890921308958","source":0,"place":"summary.slowdown.calm.stressCostNetSum"},
+      {"label":"Cost of the rule for extreme prices","text":"0.1","source":0,"place":"summary.simpleExtreme.calm.costSum"},
+      {"label":"Result of the rule for extreme prices with higher costs","text":"-0.5375028768024079","source":0,"place":"summary.simpleExtreme.calm.stressCostNetSum"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Restless prices",
+     "figures": [
+      {"role":"other","label":"Rule that looks for a slowdown","value":"-0.8218464681179924","unit":"sum over all warnings, as a fraction of the amount put into each","range":null,"source":0,"place":"summary.slowdown.stressed.netSum","missing":null},
+      {"role":"baseline","label":"Rule that looks for extreme prices","value":"-1.7873470626148322","unit":"sum over all warnings, as a fraction of the amount put into each","range":null,"source":0,"place":"summary.simpleExtreme.stressed.netSum","missing":null},
+      {"role":"baseline","label":"Never a warning","value":"0.0","unit":"sum over all warnings, as a fraction of the amount put into each","range":null,"source":0,"place":"summary.noSignal.stressed.netSum","missing":null}
+     ],
+     "about": [
+      {"label":"Cost of the slowdown rule","text":"0.134","source":0,"place":"summary.slowdown.stressed.costSum"},
+      {"label":"Result of the slowdown rule with higher costs","text":"-1.0898464681179925","source":0,"place":"summary.slowdown.stressed.stressCostNetSum"},
+      {"label":"Cost of the rule for extreme prices","text":"0.302","source":0,"place":"summary.simpleExtreme.stressed.costSum"},
+      {"label":"Result of the rule for extreme prices with higher costs","text":"-2.391347062614832","source":0,"place":"summary.simpleExtreme.stressed.stressCostNetSum"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "A simpler rule, and never giving a warning.",
+    "facts": [
+     {"label":"Simpler rule in the test plan","text":"causal simpleExtreme score rule","source":1,"place":"methods.baselines[0]"},
+     {"label":"No warning in the test plan","text":"noSignal with zero scores","source":1,"place":"methods.baselines[1]"}
+    ]
+   },
+   "sample": {"state":"recorded","text":null,"facts":[{"label":"Warnings of the slowdown rule","text":"86","source":0,"place":"summary.slowdown.overall.signals"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":1,"place":"registeredAt"}]},
+   "notes": ["The model does not find turning points by itself. It checks warnings that a user supplies. These figures describe a simple rule that was written for the test."],
+   "limits": [{"text":"NOT a capital-constrained portfolio, compounding or executable market PnL.","source":1,"place":"costs"}],
+   "notMeasured": [{"text":"market execution,cost estimates,liquidity,borrow/funding and portfolio feasibility","source":1,"place":"unmeasured[3]"}],
+   "costs": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Cost of each purchase or sale, as a fraction of the amount","text":"0.001","source":0,"place":"replays[0].methods.slowdown.trials.base.input.evaluation.costPerTrade"},
+     {"label":"In the test plan","text":"primary .001 per side, stress .003 per side.","source":1,"place":"costs"}
+    ]
+   },
+   "period": {"state":"absent","sentence":"The made-up prices are numbered and carry no dates."},
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  }
+ ],
+ "unread": [
+  {
+   "id": "gfm54-alarm-threshold-development",
+   "name": "Check of the alarm level during development",
+   "outcome": "passed",
+   "reason": null,
+   "read": [{"text":"passed","source":3,"place":"status","use":"result"}],
+   "filesRead": 3
+  }
+ ],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

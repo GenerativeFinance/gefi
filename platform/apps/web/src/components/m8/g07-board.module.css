@@ -34,8 +34,6 @@
 /* Board navigation stays a wrapping row of links at every width. */
 .nav { display: flex; flex-wrap: wrap; gap: 8px; }
 .nav :global(.btn)[aria-current="page"] { border-color: currentColor; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-/* The heading takes programmatic focus after navigation; it is not a control, so no ring. */
-.heading:focus { outline: none; }
 @media (max-width: 700px) {
   .nav :global(.btn) { min-height: 44px; }
   .actions :global(.btn), .full { width: 100%; min-height: 44px; white-space: normal; height: auto; }

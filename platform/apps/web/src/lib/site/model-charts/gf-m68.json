@@ -1,0 +1,539 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M68",
+  "slug": "momentum-factor-screener",
+  "views": [
+    {
+      "id": "index-second-attempt",
+      "title": "Index of paper trades that buy the best ranked and sell the worst ranked shares, by date",
+      "shows": "How the index moves on the made-up test dates when only records that were already published are used, for the model and for each of its signals alone.",
+      "doesNotShow": "It does not show a portfolio that could be traded, and so few dates say nothing about how good the ranking is.",
+      "form": "line",
+      "unit": "index that starts at 1",
+      "units": [
+        {
+          "label": "index that starts at 1",
+          "stated": [
+            {
+              "text": "Per-method paper spread index compounds 1+netSpread from 1 separately within each partition; max peak-to-trough fraction. Not a capital/margin-validated NAV.",
+              "source": "protocol",
+              "place": "measurements.drawdown"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Ranking date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "asOfDate",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "second",
+          "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json",
+          "sha256": "79f8475c5f1b27f2cf4640a63030e13990f68ca71b24525005f3a609d48c9386"
+        },
+        {
+          "id": "first",
+          "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json",
+          "sha256": "27884862ffd5d5bef085de1025cd88ffcad99abbc71a740e2c9559335f13aa2f"
+        },
+        {
+          "id": "inputs",
+          "path": "platform/evaluation/results/gfm68-point-in-time-replay/inputs.json",
+          "sha256": "a8cc79388d83588efb1a6b664630e857ea1b8f6ccbe1653b06ba32d8726f915c"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm68-point-in-time-replay-v1.json",
+          "sha256": "e3136d701ec423de50c2f1a0c852ec973b26ab8aaf071929aca330fb2cbcb45e"
+        }
+      ],
+      "lists": [
+        {
+          "source": "inputs",
+          "place": "periods",
+          "recorded": 6,
+          "kept": 4,
+          "subset": "only the ranking dates that were held back."
+        },
+        {
+          "source": "second",
+          "place": "partitions.holdout.paperDiagnostics.combined.origins",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "second",
+          "place": "partitions.holdout.paperDiagnostics.priceOnly.origins",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "second",
+          "place": "partitions.holdout.paperDiagnostics.surpriseOnly.origins",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "combined",
+          "label": "Model: price rise and earnings surprise together",
+          "role": "result",
+          "unit": "index that starts at 1",
+          "list": 1,
+          "field": "paperSpreadIndex",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "priceOnly",
+          "label": "Price rise only",
+          "role": "comparison",
+          "unit": "index that starts at 1",
+          "list": 2,
+          "field": "paperSpreadIndex",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "surpriseOnly",
+          "label": "Earnings surprise only",
+          "role": "comparison",
+          "unit": "index that starts at 1",
+          "list": 3,
+          "field": "paperSpreadIndex",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "phase",
+          "label": "Made-up market phase",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "regime",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Replay of made-up share prices with their publication dates, second attempt",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "second",
+        "place": "contract.states.computation",
+        "note": "The first attempt failed, because it used records that were not yet published on the ranking date, and this attempt corrected it.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "first",
+            "place": "contract.states.computation"
+          },
+          {
+            "text": "failed",
+            "source": "first",
+            "place": "contract.criterionOutcomes[\"forbidden-consensus-used\"]"
+          },
+          {
+            "text": "6",
+            "source": "first",
+            "place": "contract.metrics[2].value"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Generated fictional securities and source records. No external or restricted market data.",
+          "source": "inputs",
+          "place": "rights"
+        }
+      },
+      "rows": [
+        {"order":"2026-09-01","at":[2,0,0,0],"values":["0.971","1.016","0.996"],"cells":["ordinary_fixture"]},
+        {"order":"2026-10-01","at":[3,1,1,1],"values":["0.957406","0.586232","1.81272"],"cells":["delisting_window"]},
+        {"order":"2026-11-01","at":[4,2,2,2],"values":["0.40594014400000006","0.158868872","1.58250456"],"cells":["sharp_rebound"]},
+        {"order":"2026-12-01","at":[5,3,3,3],"values":["0.38604907694400004","0.154261674712","1.5350294232"],"cells":["ordinary_fixture"]}
+      ]
+    },
+    {
+      "id": "index-first-attempt",
+      "title": "Index of paper trades that buy the best ranked and sell the worst ranked shares, by date, in the first attempt that failed",
+      "shows": "The index of the first attempt, which also used records that were not yet published on the ranking date.",
+      "doesNotShow": "It does not show a portfolio that could be traded, and so few dates say nothing about how good the ranking is.",
+      "form": "line",
+      "unit": "index that starts at 1",
+      "units": [
+        {
+          "label": "index that starts at 1",
+          "stated": [
+            {
+              "text": "Per-method paper spread index compounds 1+netSpread from 1 separately within each partition; max peak-to-trough fraction. Not a capital/margin-validated NAV.",
+              "source": "protocol",
+              "place": "measurements.drawdown"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Ranking date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "asOfDate",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "first",
+          "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json",
+          "sha256": "27884862ffd5d5bef085de1025cd88ffcad99abbc71a740e2c9559335f13aa2f"
+        },
+        {
+          "id": "inputs",
+          "path": "platform/evaluation/results/gfm68-point-in-time-replay/inputs.json",
+          "sha256": "a8cc79388d83588efb1a6b664630e857ea1b8f6ccbe1653b06ba32d8726f915c"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm68-point-in-time-replay-v1.json",
+          "sha256": "e3136d701ec423de50c2f1a0c852ec973b26ab8aaf071929aca330fb2cbcb45e"
+        }
+      ],
+      "lists": [
+        {
+          "source": "inputs",
+          "place": "periods",
+          "recorded": 6,
+          "kept": 4,
+          "subset": "only the ranking dates that were held back."
+        },
+        {
+          "source": "first",
+          "place": "partitions.holdout.paperDiagnostics.combined.origins",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "first",
+          "place": "partitions.holdout.paperDiagnostics.priceOnly.origins",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "first",
+          "place": "partitions.holdout.paperDiagnostics.surpriseOnly.origins",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "combined",
+          "label": "Model: price rise and earnings surprise together",
+          "role": "result",
+          "unit": "index that starts at 1",
+          "list": 1,
+          "field": "paperSpreadIndex",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "priceOnly",
+          "label": "Price rise only",
+          "role": "comparison",
+          "unit": "index that starts at 1",
+          "list": 2,
+          "field": "paperSpreadIndex",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "surpriseOnly",
+          "label": "Earnings surprise only",
+          "role": "comparison",
+          "unit": "index that starts at 1",
+          "list": 3,
+          "field": "paperSpreadIndex",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "phase",
+          "label": "Made-up market phase",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "regime",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Replay of made-up share prices with their publication dates, first attempt",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "first",
+        "place": "contract.states.computation",
+        "note": "The first attempt failed: it used records that were not yet published on the ranking date, and the second attempt corrected this.",
+        "because": [
+          {
+            "text": "Project the fixed supplied records into the existing date-only input without enforcing publication/availability. This diagnostic reproduces an unsafe caller preparation, not a claim that the old producer verifies data authenticity. Retain its measured mismatches/failures.",
+            "source": "protocol",
+            "place": "plannedArms[\"legacy-date-only\"]"
+          },
+          {
+            "text": "6",
+            "source": "first",
+            "place": "contract.metrics[2].value"
+          },
+          {
+            "text": "35",
+            "source": "first",
+            "place": "contract.metrics[1].value"
+          },
+          {
+            "text": "2",
+            "source": "first",
+            "place": "contract.metrics[0].value"
+          },
+          {
+            "text": "98.0",
+            "source": "first",
+            "place": "contract.metrics[3].value"
+          },
+          {
+            "text": "18",
+            "source": "first",
+            "place": "contract.metrics[4].value"
+          },
+          {
+            "text": "6",
+            "source": "first",
+            "place": "contract.metrics[5].value"
+          },
+          {
+            "text": "1.0",
+            "source": "first",
+            "place": "contract.metrics[9].value"
+          },
+          {
+            "text": "0.8099999999999999",
+            "source": "first",
+            "place": "contract.metrics[10].value"
+          },
+          {
+            "text": "failed",
+            "source": "first",
+            "place": "contract.criterionOutcomes[\"forbidden-consensus-used\"]"
+          },
+          {
+            "text": "failed",
+            "source": "first",
+            "place": "contract.criterionOutcomes[\"source-decision-mismatches\"]"
+          },
+          {
+            "text": "failed",
+            "source": "first",
+            "place": "contract.criterionOutcomes[\"eligibility-mismatches\"]"
+          },
+          {
+            "text": "failed",
+            "source": "first",
+            "place": "contract.criterionOutcomes[\"signal-value-max-error\"]"
+          },
+          {
+            "text": "failed",
+            "source": "first",
+            "place": "contract.criterionOutcomes[\"ranking-oracle-mismatches\"]"
+          },
+          {
+            "text": "failed",
+            "source": "first",
+            "place": "contract.criterionOutcomes[\"future-canary-changes\"]"
+          },
+          {
+            "text": "failed",
+            "source": "first",
+            "place": "contract.criterionOutcomes[\"turnover-max-error\"]"
+          },
+          {
+            "text": "failed",
+            "source": "first",
+            "place": "contract.criterionOutcomes[\"net-spread-max-error\"]"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Generated fictional securities and source records. No external or restricted market data.",
+          "source": "inputs",
+          "place": "rights"
+        }
+      },
+      "rows": [
+        {"order":"2026-09-01","at":[2,0,0,0],"values":["0.981","1.006","0.986"],"cells":["ordinary_fixture"]},
+        {"order":"2026-10-01","at":[3,1,1,1],"values":["0.973152","0.5915279999999999","0.99586"],"cells":["delisting_window"]},
+        {"order":"2026-11-01","at":[4,2,2,2],"values":["0.47684448","0.160895616","1.2697215"],"cells":["sharp_rebound"]},
+        {"order":"2026-12-01","at":[5,3,3,3],"values":["0.45157172256","0.15558606067199998","1.2379784624999999"],"cells":["ordinary_fixture"]}
+      ]
+    },
+    {
+      "id": "input-prices",
+      "title": "Input prices of one made-up share, by date",
+      "shows": "The closing prices of one made-up share that the model was given, with their publication times.",
+      "doesNotShow": "It does not show a normal price path, because some rows hold an odd price on days that the model has to leave out.",
+      "form": "table",
+      "unit": null,
+      "units": [
+        {
+          "label": "price units, currency not recorded",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "payload.date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "second",
+          "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json",
+          "sha256": "79f8475c5f1b27f2cf4640a63030e13990f68ca71b24525005f3a609d48c9386"
+        },
+        {
+          "id": "first",
+          "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json",
+          "sha256": "27884862ffd5d5bef085de1025cd88ffcad99abbc71a740e2c9559335f13aa2f"
+        },
+        {
+          "id": "inputs",
+          "path": "platform/evaluation/results/gfm68-point-in-time-replay/inputs.json",
+          "sha256": "a8cc79388d83588efb1a6b664630e857ea1b8f6ccbe1653b06ba32d8726f915c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "inputs",
+          "place": "collections.prices",
+          "recorded": 256,
+          "kept": 18,
+          "subset": "only the prices of the made-up share with the name A."
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "price",
+          "label": "Input: closing price",
+          "role": "input",
+          "unit": "price units, currency not recorded",
+          "list": 0,
+          "field": "payload.close",
+          "value": "decimal"
+        },
+        {
+          "id": "published",
+          "label": "Published at",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "publishedAt",
+          "value": "text"
+        },
+        {
+          "id": "record",
+          "label": "Name of the record",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "recordId",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Replay of made-up share prices with their publication dates, second attempt",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "second",
+        "place": "contract.states.computation",
+        "note": "The first attempt failed, because it used records that were not yet published on the ranking date, and this attempt corrected it.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "first",
+            "place": "contract.states.computation"
+          },
+          {
+            "text": "failed",
+            "source": "first",
+            "place": "contract.criterionOutcomes[\"forbidden-consensus-used\"]"
+          },
+          {
+            "text": "6",
+            "source": "first",
+            "place": "contract.metrics[2].value"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Generated fictional securities and source records. No external or restricted market data.",
+          "source": "inputs",
+          "place": "rights"
+        }
+      },
+      "rows": [
+        {"order":"2026-05-02","at":[0],"values":[],"cells":["100","2026-05-02T16:05:00Z","p1-A-start"]},
+        {"order":"2026-06-02","at":[42],"values":[],"cells":["100","2026-06-02T16:05:00Z","p2-A-start"]},
+        {"order":"2026-06-21","at":[1],"values":[],"cells":["130","2026-06-21T16:05:00Z","p1-A-end"]},
+        {"order":"2026-06-22","at":[2],"values":[],"cells":["777","2026-06-22T16:05:00Z","p1-A-skip"]},
+        {"order":"2026-07-03","at":[84],"values":[],"cells":["100","2026-07-03T16:05:00Z","p3-A-start"]},
+        {"order":"2026-07-22","at":[43],"values":[],"cells":["110","2026-07-22T16:05:00Z","p2-A-end"]},
+        {"order":"2026-07-23","at":[44],"values":[],"cells":["777","2026-07-23T16:05:00Z","p2-A-skip"]},
+        {"order":"2026-08-02","at":[127],"values":[],"cells":["100","2026-08-02T16:05:00Z","p4-A-start"]},
+        {"order":"2026-08-22","at":[85],"values":[],"cells":["100","2026-08-22T16:05:00Z","p3-A-end"]},
+        {"order":"2026-08-23","at":[86],"values":[],"cells":["777","2026-08-23T16:05:00Z","p3-A-skip"]},
+        {"order":"2026-09-02","at":[170],"values":[],"cells":["100","2026-09-02T16:05:00Z","p5-A-start"]},
+        {"order":"2026-09-21","at":[128],"values":[],"cells":["120","2026-09-21T16:05:00Z","p4-A-end"]},
+        {"order":"2026-09-22","at":[129],"values":[],"cells":["777","2026-09-22T16:05:00Z","p4-A-skip"]},
+        {"order":"2026-10-02","at":[213],"values":[],"cells":["100","2026-10-02T16:05:00Z","p6-A-start"]},
+        {"order":"2026-10-22","at":[171],"values":[],"cells":["130","2026-10-22T16:05:00Z","p5-A-end"]},
+        {"order":"2026-10-23","at":[172],"values":[],"cells":["777","2026-10-23T16:05:00Z","p5-A-skip"]},
+        {"order":"2026-11-21","at":[214],"values":[],"cells":["105","2026-11-21T16:05:00Z","p6-A-end"]},
+        {"order":"2026-11-22","at":[215],"values":[],"cells":["777","2026-11-22T16:05:00Z","p6-A-skip"]}
+      ]
+    }
+  ]
+}

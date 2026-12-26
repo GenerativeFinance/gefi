@@ -1,0 +1,127 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M72",
+ "slug": "transformer-sentiment-alpha",
+ "name": "Transformer Sentiment Alpha",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"Does a chosen, version-pinned financial sentiment classifier produce reliable negative/neutral/positive labels on the actual target sources (news wires, earnings-call transcripts and licensed analyst notes)?","source":0,"place":"1.1 Text measurement"},
+  "others": [
+   {"kind":"research","text":"Does a fixed, preregistered mapping from point-in-time classifier outputs to issuer signals add predictive information or net portfolio utility beyond appropriate baselines?","source":0,"place":"1.2 Economic signal value"}
+  ]
+ },
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"signals[].signalExact","label":"Signal of the company, from minus one to one","kind":"number","unit":null},
+   {"path":"signals[].agreementExact","label":"Part of the texts that agree","kind":"number","unit":null},
+   {"path":"signals[].clusterCount","label":"Separate texts that were counted","kind":"number","unit":null},
+   {"path":"signals[].status","label":"State of the result","kind":"status","unit":null}
+  ],
+  "all": {"inference":"string","classifier":"object","decisionTime":"string","horizonDays":"integer","lookbackHours":"integer","maxStaleHours":"integer","agreementThreshold":"object","signals":"array","clusters":"array","excludedDocuments":"array","labelAudit":"object"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","units","permittedUse"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"documents","label":"News texts with their times","kind":"rows","unit":null},
+   {"path":"labels","label":"Mood of each text, from your own classifier","kind":"rows","unit":null},
+   {"path":"decisionTime","label":"Time of the decision","kind":"timestamp","unit":null},
+   {"path":"lookbackHours","label":"Hours to look back","kind":"number","unit":null},
+   {"path":"maxStaleHours","label":"Hours after which the news counts as old","kind":"number","unit":null},
+   {"path":"agreementThreshold","label":"Smallest part that must agree","kind":"number","unit":null}
+  ],
+  "all": {"decisionTime":"string","horizonDays":"integer","lookbackHours":"integer","maxStaleHours":"integer","agreementThreshold":"string","issuerIds":"array","documents":"array","labels":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"ISO-8601 UTC, whole seconds, Z suffix","source":1,"place":"cases[syndicated_duplicate_counted_once].observed.units.timestamps"},
+   {"text":"caller classifier score in [-1,1], dimensionless","source":1,"place":"cases[syndicated_duplicate_counted_once].observed.units.score"},
+   {"text":"equal-weighted mean of cluster-representative scores in [-1,1]","source":1,"place":"cases[syndicated_duplicate_counted_once].observed.units.signal"},
+   {"text":"fraction of included clusters carrying the majority label","source":1,"place":"cases[syndicated_duplicate_counted_once].observed.units.agreement"},
+   {"text":"fraction of issuer signal","source":1,"place":"cases[syndicated_duplicate_counted_once].observed.units.weight"},
+   {"text":"hours","source":1,"place":"cases[syndicated_duplicate_counted_once].observed.units.lookbackHours"},
+   {"text":"hours","source":1,"place":"cases[syndicated_duplicate_counted_once].observed.units.maxStaleHours"},
+   {"text":"days of 24 hours","source":1,"place":"cases[syndicated_duplicate_counted_once].observed.units.horizonDays"},
+   {"text":"simple return as decimal fraction","source":1,"place":"cases[syndicated_duplicate_counted_once].observed.units.forwardReturn"},
+   {"text":"Spearman rank correlation","source":1,"place":"cases[syndicated_duplicate_counted_once].observed.units.informationCoefficient"},
+   {"text":"fraction of declared issuers","source":1,"place":"cases[syndicated_duplicate_counted_once].observed.units.attributionCoverage"},
+   {"text":"fraction","source":1,"place":"cases[syndicated_duplicate_counted_once].observed.units.f1"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give news texts with the times at which they were published, the mood that your own classifier found in each one, and the time of the decision.",
+  "does": "The calculation uses only texts that were published by that time. Copies of the same text count once. It takes the average mood of the separate texts for each company and measures how far they agree.",
+  "get": "You get one signal for each company, the part of the texts that agree, marks for old or mixed news, and the texts that were left out. The model does not read the texts itself.",
+  "rules": [
+   {"text":"Signal per declared issuer: equal-weighted mean representative score over included clusters with first publication in [decisionTime − lookbackHours, decisionTime].","source":2,"place":"Supported scope and decision rules"},
+   {"text":"Edit history: each document resolves to its latest version with publishedAt <= decisionTime.","source":2,"place":"Supported scope and decision rules"},
+   {"text":"Agreement is the majority-label share; ties are reported as several majorityLabels.","source":2,"place":"Supported scope and decision rules"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "cases[syndicated_duplicate_counted_once].input",
+  "inputs": [
+   {"field":0,"place":"documents","rows":3},
+   {"field":1,"place":"labels","rows":3},
+   {"field":2,"place":"decisionTime","value":"2026-03-02T14:00:00Z"},
+   {"field":3,"place":"lookbackHours","value":"96"},
+   {"field":4,"place":"maxStaleHours","value":"48"},
+   {"field":5,"place":"agreementThreshold","value":"0.6"},
+   {"label":"First text","kind":"text","place":"documents[0].versions[0].text","value":"Acme beats estimates."},
+   {"label":"Mood of the first text","kind":"number","place":"labels[0].score","value":"0.8"},
+   {"label":"Mood of the second text, a copy of the first","kind":"number","place":"labels[1].score","value":"0.6"},
+   {"label":"Mood of the third text","kind":"number","place":"labels[2].score","value":"0.4"}
+  ],
+  "outputPlace": "cases[syndicated_duplicate_counted_once].observed",
+  "outputs": [
+   {"field":0,"place":"signals[0].signalExact","value":"3/5"},
+   {"field":1,"place":"signals[0].agreementExact","value":"1"},
+   {"field":2,"place":"signals[0].clusterCount","value":"2"},
+   {"field":3,"place":"signals[0].status","value":"computed_provisional"},
+   {"label":"Most frequent mood","kind":"text","place":"signals[0].majorityLabels","values":["positive"]}
+  ],
+  "version": {"state":"recorded","text":"sentiment-signal-1.0.0","source":1,"place":"cases[syndicated_duplicate_counted_once].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":1,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"d1/d2 normalise to \"acme beats estimates\" -> one cluster, rep d1 (0.8); d3 0.4; mean (0.8+0.4)/2 = 3/5; d2 label ignored","source":1,"place":"cases[syndicated_duplicate_counted_once].reference"}
+  ]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {"state":"absent","sentence":"No rounding rule is recorded for this model."},
+ "missingValues": {
+  "state": "recorded",
+  "items": [{"text":"If no cluster is included, the issuer gets status no_sources and a null signal.","source":2,"place":"Supported scope and decision rules"}]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"research_signal_only_not_investment_advice","source":1,"place":"cases[syndicated_duplicate_counted_once].observed.permittedUse"}]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"No transformer inference or text generation is implemented.","source":2,"place":"GF-M72 sentiment source-timing and signal-mapping slice"},
+   {"text":"No predictive, calibration or investment utility. A passing arithmetic test is not evidence of alpha.","source":2,"place":"Not claimed"},
+   {"text":"Normalised-digest dedup only catches exact syndication after normalisation, not near-duplicates or paraphrases.","source":2,"place":"Not claimed"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":1,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":1,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"_research/transformer-sentiment-alpha-evidence.md","sha256":"c1181a3f66ace284ccb8c95f6e76576e53fceff9567602e6645fb6fad79aaad4"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/sentiment-signal-2026-12-04-observed.json","sha256":"80e862afb345811b1600bd44ef67c505705667404ed25c3b3ea5775a73146d55"},
+  {"path":"platform/services/quant-engine/SENTIMENT-SIGNAL-HANDOFF.md","sha256":"7c061af273c01b5dd69490ab45f571d219cba67606136d62861bd9d72a04569e"}
+ ]
+}

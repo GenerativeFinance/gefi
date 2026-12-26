@@ -1,0 +1,127 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M55",
+ "slug": "global-macro-signal-engine",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm55-release-replay/attempt-1.json","sha256":"1226ef8e46cfd09bfb5acc0c6fe411f10c0c1bc67881ecb72e905c710b5f172d"},
+  {"path":"platform/evaluation/protocols/gfm55-release-replay-v1.json","sha256":"da20923c19de6cb4060f9af9b171b36923f964d0b1f9b8c687c0ba5f4b15c856"},
+  {"path":"platform/evaluation/results/gfm55-release-replay/rank-diagnostic.json","sha256":"4c63261d88c25b17cf914d241e1e3c9adeb5da0b5728fd17ce6014e347c90080"}
+ ],
+ "measures": [
+  {
+   "kind": "portfolio",
+   "id": "return-after-costs",
+   "title": "Return after costs",
+   "meaning": "What was gained or lost after all charged costs, compared with the starting amount. Below zero is a loss.",
+   "better": {"side":"higher","because":"A higher number means that more was left after costs."},
+   "test": {
+    "id": "gfm55-release-replay",
+    "name": "Paper test on a made-up calendar of economic news",
+    "protocol": null,
+    "outcome": {"text":"failed","source":0,"place":"status"},
+    "otherAttempts": [],
+    "note": "The test failed: for one event, the match between the ranking and the later returns differed from the independent calculation. The model ranked two equal positions apart, because of a rounding remainder. The positions and the results after costs agreed."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_authored_synthetic_release_calendar_not_empirical_market_performance","source":0,"place":"scope"}},
+   "units": [{"label":"share of the starting amount","stated":[{"text":"fraction_per_event_window","source":0,"place":"rows[0].kernelOutput.units.returns"}]}],
+   "rows": [
+    {
+     "label": "All events",
+     "figures": [
+      {"role":"model","label":"Model","value":"0.020121217467282994","unit":"share of the starting amount","range":null,"source":0,"place":"summary.methods.model.netReturn","missing":null},
+      {"role":"baseline","label":"The same amount in every asset, never changed","value":"0.0195","unit":"share of the starting amount","range":null,"source":0,"place":"summary.methods.unchangedExposure.netReturn","missing":null},
+      {"role":"other","label":"Simple rule with the same amount of money","value":"0.028166666666666666","unit":"share of the starting amount","range":null,"source":0,"place":"summary.methods.simpleSurpriseMatched.netReturn","missing":null},
+      {"role":"other","label":"Simple rule with more borrowed money","value":"0.0845","unit":"share of the starting amount","range":null,"source":0,"place":"summary.methods.simpleSurpriseNative.netReturn","missing":null},
+      {"role":"other","label":"No position","value":"0.0","unit":"share of the starting amount","range":null,"source":0,"place":"summary.methods.idle.netReturn","missing":null}
+     ],
+     "about": [
+      {"label":"Events","text":"18","source":0,"place":"summary.eventCount"},
+      {"label":"Return of the model before costs","text":"0.02826572099521954","source":0,"place":"summary.methods.model.grossReturn"},
+      {"label":"Cost of the model","text":"0.00814450352793655","source":0,"place":"summary.methods.model.cost"},
+      {"label":"Most money at work in the larger simple rule, as a multiple of the starting amount","text":"3.0","source":0,"place":"summary.methods.simpleSurpriseNative.maxGrossExposure"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The same amount in every asset, and three other choices: two simple rules and no position.",
+    "facts": [
+     {"label":"Never changed","text":"Fixed .25 each asset; initial entry and terminal unwind charged once per fold.","source":1,"place":"baselines.unchangedExposure"},
+     {"label":"Simple rule with the same amount","text":"Same signal vector rescaled only if gross>model maxGross1; same clocks, fee, initial/terminal conventions. This is an evaluation baseline, not a kernel change.","source":1,"place":"baselines.simpleSurpriseMatched"},
+     {"label":"Simple rule with more borrowed money","text":"Exact kernel policy: sign(first inflation surprise)*inflation exposure vector; no cap in existing kernel, gross3 when nonzero. Report separately with its actual gross/turnover/cost.","source":1,"place":"baselines.simpleSurpriseNative"}
+    ]
+   },
+   "sample": {"state":"recorded","text":null,"facts":[{"label":"Events","text":"18","source":0,"place":"summary.eventCount"},{"label":"Assets","text":"4","source":1,"place":"population.assets"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":1,"place":"registeredAt"}]},
+   "notes": ["Both simple rules earned more than the model on these made-up events."],
+   "limits": [],
+   "notMeasured": [
+    {"text":"empirical predictive performance or calibrated uncertainty","source":1,"place":"unmeasured[1]"},
+    {"text":"real holiday calendars, latency, fills, borrow/funding and impact","source":1,"place":"unmeasured[2]"}
+   ],
+   "costs": {"state":"recorded","text":null,"facts":[{"label":"Cost for each unit traded, as a fraction of the amount","text":"0.001","source":1,"place":"accounting.costPerUnitTurnover"}]},
+   "period": {
+    "state": "recorded",
+    "text": "The dates are made up.",
+    "facts": [
+     {"label":"Periods in the test plan","text":"three chronological six-event paper folds: expansion Jan-Mar2028, inflation-stress Apr-Jun2028, reversal Jul-Sep2028; all mappings fixed before execution","source":1,"place":"population.partition"}
+    ]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  },
+  {
+   "kind": "accuracy",
+   "id": "order-match",
+   "title": "Match between the ranking and the later returns",
+   "meaning": "How well the order in which the method ranked the assets matched the order of their later returns. 1 is the same order, 0 is no link and -1 is the reverse order.",
+   "better": {"side":"higher","because":"1 would mean that the order was exactly right."},
+   "test": {
+    "id": "gfm55-release-replay",
+    "name": "Paper test on a made-up calendar of economic news",
+    "protocol": null,
+    "outcome": {"text":"failed","source":0,"place":"status"},
+    "otherAttempts": [],
+    "note": "The test failed: for one event, the match between the ranking and the later returns differed from the independent calculation. The model ranked two equal positions apart, because of a rounding remainder. The positions and the results after costs agreed."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_authored_synthetic_release_calendar_not_empirical_market_performance","source":0,"place":"scope"}},
+   "units": [{"label":"from -1 to 1","stated":[]}],
+   "rows": [
+    {
+     "label": "All events",
+     "figures": [
+      {"role":"model","label":"Model","value":"0.1250731501083048","unit":"from -1 to 1","range":null,"source":0,"place":"summary.methods.model.meanRankIC","missing":null},
+      {"role":"other","label":"Model, when equal positions get the same rank (calculated later)","value":"0.13273230496233934","unit":"from -1 to 1","range":null,"source":2,"place":"summary.exactRankIC","missing":null},
+      {"role":"baseline","label":"Simple rule","value":"0.1032072938718429","unit":"from -1 to 1","range":null,"source":0,"place":"summary.methods.simpleSurpriseMatched.meanRankIC","missing":null}
+     ],
+     "about": [
+      {"label":"Events compared for the model","text":"18","source":0,"place":"summary.methods.model.rankICCount"},
+      {"label":"Events compared for the simple rule","text":"16","source":0,"place":"summary.methods.simpleSurpriseMatched.rankICCount"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "A simple rule that follows only the surprise in the inflation figure.",
+    "facts": [
+     {"label":"In the test plan","text":"Exact kernel policy: sign(first inflation surprise)*inflation exposure vector; no cap in existing kernel, gross3 when nonzero. Report separately with its actual gross/turnover/cost.","source":1,"place":"baselines.simpleSurpriseNative"}
+    ]
+   },
+   "sample": {"state":"recorded","text":null,"facts":[{"label":"Events","text":"18","source":0,"place":"summary.eventCount"},{"label":"Assets","text":"4","source":1,"place":"population.assets"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":1,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [],
+   "notMeasured": [{"text":"empirical predictive performance or calibrated uncertainty","source":1,"place":"unmeasured[1]"}]
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

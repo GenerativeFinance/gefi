@@ -161,10 +161,10 @@
     "title": "Held or unavailable here",
     "paragraphs": [],
     "items": [
-     "Ending access, erasing and confirming the exit: GeFi cannot remove a member, erase records or confirm an exit yet. Only a permission for a single project can end today. The security review (#1287) has not approved real customer data, and the rules for deletion (#1253) and member removal (#1276) are not in the product. The owner decides after the review.",
+     "Ending access, erasing and confirming the exit: GeFi cannot end the access of a whole organisation, erase records or confirm an exit yet. On main, an owner or administrator can remove one member at a time through the API (#2054), which also ends that person’s project permissions and sessions. No page calls it. The security review (#1287) has not approved real customer data, and the rules for deletion (#1253) are not in the product. The owner decides after the review.",
      "Offline copies: CPY-0041 cannot be erased from here. It stays as an exception with an owner and a date.",
      "Handing the package to anyone outside: There is no download. The export and its reader are proposed code. No person outside GeFi has tried the reader.",
-     "Releasing a hold: HLD-02 has a review day. That day does not end it. Who may place and release a hold is not decided.",
+     "Releasing a hold: HLD-02 has a review day. That day does not end it. Decided by the owner on 25 Dec 2026: one authorized person places or releases a legal hold, and a second authorized person confirms it. Neither can do it alone. Legal counsel has not reviewed this. Who is authorized for a real organisation is not named yet, and GeFi has no function for a hold.",
      "Stopping new jobs for a real organisation: The cutoff exists only in this rehearsal."
     ],
     "ordered": false
@@ -269,14 +269,15 @@
      "Sending an undelivered message again: Unavailable. It would need an approval by A. Okafor and fresh checks of right, waiting job, deadline, rules, remaining limits and region. The page shows the checks but never sends.",
      "Releasing a deployment: Unavailable in the pilot (#1250). It is not part of this page.",
      "Starting, opening or stopping a real background run: Unavailable. The product has no way for people to do this yet, and no hosted message list. Every action on this page is simulated.",
-     "Proof that work has ended: Unavailable until #1521 is done and connected to jobs. TR-0380 and TR-0381 are demo ids."
+     "Proof that work has ended: Unavailable until #1521 is done and connected to jobs. TR-0380 and TR-0381 are demo ids.",
+     "Deleting the content of an undelivered message: Not built. Decided by the owner on 25 Dec 2026: the content is kept for 30 days and then deleted. The record of the delivery stays."
     ],
     "ordered": false
    },
    {
     "title": "Start condition and dependencies",
     "paragraphs": [
-     "Starts once a supervisor can prove when an attempt has stopped (#1521). That is not met yet, so this screen is a proposal. Code for stored jobs exists, but no page for people uses it. The code for messages, receipts and result files is proposed and tested on its own. It is not part of the running product."
+     "Starts once a supervisor can prove when an attempt has stopped (#1521). A supervisor is on main (#2012), but it is not connected to stored jobs. So this is not met yet, and this screen is a proposal. Code for stored jobs exists, but no page for people uses it. The code for messages, receipts and result files is on main and tested on its own. Nothing in the running product calls it."
     ],
     "items": [
      "#1521 one reference calculation in an isolated container, with proof of stop, open",
@@ -382,7 +383,7 @@
    {
     "title": "Start condition and dependencies",
     "paragraphs": [
-     "Starts once every run keeps one fixed id through all its attempts (#1522). Invented prices only. The rules are proposed code, tested on its own, not part of the running product."
+     "Starts once every run keeps one fixed id through all its attempts (#1522). Invented prices only. The rules are on main as code that was tested on its own (#1933). Nothing in the running product calls it."
     ],
     "items": [
      "#1522 background jobs and cancelling them, open",
@@ -403,7 +404,8 @@
     "items": [
      "All prices are invented (simulated), from price list RC-SYN-03. No real price is published.",
      "There is no checkout, payment or payout. Money that is held is an entry in this demo only.",
-     "A run begins only when money and slot are taken together in one step: both or neither."
+     "A run begins only when money and slot are taken together in one step: both or neither.",
+     "Decided by the owner on 25 Dec 2026: a failed or cancelled run uses the budget for its measured compute up to the stop, and the rest of the reservation is released. The cost per result is the total cost, with failed and cancelled runs, divided by the results that finished successfully. GeFi does not calculate either today."
     ],
     "ordered": false
    },
@@ -505,7 +507,8 @@
     "items": [
      "Internal only. The report shows totals of invented test operations, no single operation and nothing about a customer. Investigations and reviews are simulated on the page.",
      "No service objective, uptime figure or promise to customers appears.",
-     "Alerts go only to a test inbox in a rehearsal. Nothing is sent to anyone."
+     "Alerts go only to a test inbox in a rehearsal. Nothing is sent to anyone.",
+     "Cost per result: Decided by the owner on 25 Dec 2026. It is the total cost, with failed and cancelled runs, divided by the results that finished successfully. GeFi does not calculate it today."
     ],
     "ordered": false
    },
@@ -529,7 +532,7 @@
    {
     "title": "Decision this screen answers",
     "paragraphs": [
-     "What can still be spent in December, and what needs a decision? At the start USD 142.60 can be reserved for new runs. USD 222.60 of USD 500.00 is available, but USD 80.00 of it is not assigned to a project. RUN-2294 needs proof of what happened, and DPT-007 needs a decision. The December statement can only be interim.",
+     "What can still be spent in December, and what needs a decision? At the start USD 140.20 can be reserved for new runs. USD 220.20 of USD 500.00 is available, but USD 80.00 of it is not assigned to a project. RUN-2294 needs proof of what happened, and DPT-007 needs a decision. The December statement can only be interim.",
      "For: A. Okafor, budget owner and administrator, and M. Haddad, reviewer. R. Lindqvist, analyst, sees PRJ-014 only on this page. All these rights are proposed."
     ],
     "items": [],
@@ -611,7 +614,8 @@
     "items": [
      "All runs and amounts are invented. No real charge, no price and no bank details.",
      "There is no control for buying, checkout or payment. A short text in the statement card says that they are unavailable.",
-     "The usage statement is not a bill. It is kept apart from project funding and supplier payouts."
+     "The usage statement is not a bill. It is kept apart from project funding and supplier payouts.",
+     "Decided by the owner on 25 Dec 2026: a failed or cancelled run uses the budget for its measured compute up to the stop, and the rest of the reservation is released. The cost per result is the total cost, with failed and cancelled runs, divided by the results that finished successfully. GeFi does not calculate either today."
     ],
     "ordered": false
    },
@@ -619,9 +623,9 @@
     "title": "Evidence to return (a mockup cannot show success)",
     "paragraphs": [],
     "items": [
-     "The implementation or decision record with its exact revision, and a repeatable test with a failed run, an approved retry, a cancelled run and repeated messages in any order. Give expected against observed amounts. On this screen all five runs match, USD 91.30.",
+     "The implementation or decision record with its exact revision, and a repeatable test with a failed run, an approved retry, a cancelled run and repeated messages in any order. Give expected against observed amounts. On this screen all five runs match, USD 93.70.",
      "The four server checks: adding a person, reserving, starting a run and opening a record, with expected against observed answers. None of them exists today.",
-     "The private usage statement and the dispute history, checked by an independent validator, with no real charge. Also the open decisions: whether a run or an attempt is the unit, whether failed and cancelled runs are charged, whether records are kept after a smaller package, and whether the allowance is money or a number of runs. This screen cannot show that a real charge would be right."
+     "The private usage statement and the dispute history, checked by an independent validator, with no real charge. Also the open decisions: whether a run or an attempt is the unit, whether records are kept after a smaller package, and whether the allowance is money or a number of runs. This screen cannot show that a real charge would be right."
     ],
     "ordered": false
    }
@@ -705,7 +709,7 @@
      "#101 capability matrix and evidence inspector, open",
      "#1250 research plan and order of work, open",
      "#1287 security review before real customer data, open",
-     "Pull request #2049 (receipt check), open, not on main"
+     "Pull request #2049 (receipt check), merged on 25 Dec 2026. Code with tests only: no route, store or screen"
     ],
     "ordered": false
    },
@@ -817,7 +821,7 @@
      "#1253 data classes, retention and deletion, open",
      "#1254 contracting entity, countries and counsel review, open",
      "#1520 where institutional data is processed and stored, open",
-     "Pull request #1948 (withdrawal tests and comparison of the ways), open, not on main"
+     "Pull request #1948 (withdrawal tests and comparison of the ways), merged on 25 Dec 2026: tests and one document"
     ],
     "ordered": false
    },
@@ -827,7 +831,8 @@
     "items": [
      "The hold on sharing between institutions stands. This whole screen is outside the pilot.",
      "A simulated check never counts as a real one. No optional method is shown as ready.",
-     "No round starts, no data is sent, and no payment is worked out from activity. Fictional data only."
+     "No round starts, no data is sent, and no payment is worked out from activity. Fictional data only.",
+     "Decided by the owner on 25 Dec 2026: a combined result needs at least three institutions. Legal counsel has not reviewed this. GeFi does not enforce this today."
     ],
     "ordered": false
    },

@@ -1,0 +1,107 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M59",
+ "slug": "convertible-arbitrage-modeler",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm59-convertible-paper-stress/attempt-1.json","sha256":"7ec56051a7d7d72397ea286cc3d2f7cf8074648466eb3c046fab0612d6872638"},
+  {"path":"platform/evaluation/protocols/gfm59-convertible-paper-stress-v1.json","sha256":"231c60b5f6ad03d1a0f4138119ff0373f9dd317be981b2dc15bee4189b237d0d"},
+  {"path":"platform/services/quant-engine/declarations/convertible-arb-1.0.0.json","sha256":"0190d1cf61aed6946771fb290a41e6578ac7f3142c3c0e6f8a84f0f1e15cedd3"}
+ ],
+ "measures": [
+  {
+   "kind": "portfolio",
+   "id": "scenario-results",
+   "title": "Result of the hedged bond in each scenario, after costs",
+   "meaning": "What was gained or lost after all charged costs. Below zero is a loss.",
+   "better": {"side":null,"because":"The rows are made-up scenarios. A loss shows what the scenario would cost, not how good the model is."},
+   "test": {
+    "id": "gfm59-convertible-paper-stress",
+    "name": "Paper scenarios for a made-up convertible bond",
+    "protocol": null,
+    "outcome": {"text":"passed","source":0,"place":"status"},
+    "otherAttempts": [],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the results."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_synthetic_hand_constructed","source":0,"place":"dataClass"}},
+   "units": [{"label":"currency units for one bond","stated":[{"text":"Currency per one bond","source":2,"place":"units.value"}]}],
+   "rows": [
+    {
+     "label": "The credit of the company gets worse",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":"-1.503969195073383","unit":"currency units for one bond","range":null,"source":0,"place":"smoothAndShocks.shocks[\"credit-shock\"].netPaperPnl","missing":null},
+      {"role":"detail","label":"Interest on borrowed money","value":"-0.0","unit":"currency units for one bond","range":null,"source":0,"place":"smoothAndShocks.shocks[\"credit-shock\"].bondFinancing","missing":null},
+      {"role":"detail","label":"Cost of borrowed shares","value":"-0.0","unit":"currency units for one bond","range":null,"source":0,"place":"smoothAndShocks.shocks[\"credit-shock\"].stockBorrow","missing":null},
+      {"role":"detail","label":"Trading cost","value":"-0.14054171750197672","unit":"currency units for one bond","range":null,"source":0,"place":"smoothAndShocks.shocks[\"credit-shock\"].observed.decomposition.transactionCosts","missing":null},
+      {"role":"detail","label":"Part that comes from the hedge with shares","value":"-0.0","unit":"currency units for one bond","range":null,"source":0,"place":"smoothAndShocks.shocks[\"credit-shock\"].observed.stockHedgePnl","missing":null}
+     ],
+     "about": [
+      {"label":"Change of the share price, as a fraction","text":"0","source":1,"place":"shocks[0].stockMove"},
+      {"label":"Rise of the credit spread, in hundredths of a percentage point","text":"300","source":1,"place":"shocks[0].spreadShiftBps"},
+      {"label":"Years that passed","text":"0","source":1,"place":"shocks[0].elapsedYears"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "The share price jumps up",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":"5.664660701931313","unit":"currency units for one bond","range":null,"source":0,"place":"smoothAndShocks.shocks[\"equity-jump\"].netPaperPnl","missing":null},
+      {"role":"detail","label":"Interest on borrowed money","value":"-0.0","unit":"currency units for one bond","range":null,"source":0,"place":"smoothAndShocks.shocks[\"equity-jump\"].bondFinancing","missing":null},
+      {"role":"detail","label":"Cost of borrowed shares","value":"-0.0","unit":"currency units for one bond","range":null,"source":0,"place":"smoothAndShocks.shocks[\"equity-jump\"].stockBorrow","missing":null},
+      {"role":"detail","label":"Trading cost","value":"-0.14054171750197672","unit":"currency units for one bond","range":null,"source":0,"place":"smoothAndShocks.shocks[\"equity-jump\"].observed.decomposition.transactionCosts","missing":null},
+      {"role":"detail","label":"Part that comes from the hedge with shares","value":"-21.803876424622086","unit":"currency units for one bond","range":null,"source":0,"place":"smoothAndShocks.shocks[\"equity-jump\"].observed.stockHedgePnl","missing":null}
+     ],
+     "about": [
+      {"label":"Change of the share price, as a fraction","text":"0.35","source":1,"place":"shocks[1].stockMove"},
+      {"label":"Rise of the credit spread, in hundredths of a percentage point","text":"0","source":1,"place":"shocks[1].spreadShiftBps"},
+      {"label":"Years that passed","text":"0","source":1,"place":"shocks[1].elapsedYears"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "The share price falls and the credit gets worse over three months",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":"1.3168858423445544","unit":"currency units for one bond","range":null,"source":0,"place":"smoothAndShocks.shocks[\"financed-joint-stress\"].netPaperPnl","missing":null},
+      {"role":"detail","label":"Interest on borrowed money","value":"-1.0939332260965946","unit":"currency units for one bond","range":null,"source":0,"place":"smoothAndShocks.shocks[\"financed-joint-stress\"].bondFinancing","missing":null},
+      {"role":"detail","label":"Cost of borrowed shares","value":"-0.31148394892317266","unit":"currency units for one bond","range":null,"source":0,"place":"smoothAndShocks.shocks[\"financed-joint-stress\"].stockBorrow","missing":null},
+      {"role":"detail","label":"Trading cost","value":"-0.14054171750197672","unit":"currency units for one bond","range":null,"source":0,"place":"smoothAndShocks.shocks[\"financed-joint-stress\"].observed.decomposition.transactionCosts","missing":null},
+      {"role":"detail","label":"Part that comes from the hedge with shares","value":"15.574197446158633","unit":"currency units for one bond","range":null,"source":0,"place":"smoothAndShocks.shocks[\"financed-joint-stress\"].observed.stockHedgePnl","missing":null}
+     ],
+     "about": [
+      {"label":"Change of the share price, as a fraction","text":"-0.25","source":1,"place":"shocks[2].stockMove"},
+      {"label":"Rise of the credit spread, in hundredths of a percentage point","text":"250","source":1,"place":"shocks[2].spreadShiftBps"},
+      {"label":"Years that passed","text":"0.25","source":1,"place":"shocks[2].elapsedYears"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No total without the hedge is recorded. The part that comes from the hedge is shown beside the result."},
+   "sample": {"state":"recorded","text":null,"facts":[{"label":"Value of the bond at the start, in currency units","text":"109.39332260965946","source":0,"place":"smoothAndShocks.openingValue"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [],
+   "notMeasured": [
+    {"text":"empirical value, implied volatility and hedge effectiveness","source":1,"place":"unmeasured[0]"},
+    {"text":"real financing, borrow availability, execution and default recovery","source":1,"place":"unmeasured[1]"}
+   ],
+   "costs": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Yearly interest on borrowed money, as a fraction","text":"0.04","source":1,"place":"funding.annualBondFinancingRate"},
+     {"label":"Yearly cost of borrowed shares, as a fraction","text":"0.02","source":1,"place":"funding.annualStockBorrowRate"}
+    ]
+   },
+   "period": {"state":"absent","sentence":"The scenarios carry no dates."},
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

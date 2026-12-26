@@ -56,10 +56,10 @@ export function HomeAccessCard({ offline }: { offline: boolean }) {
   const role = workspaceRoleText(access);
   return (
     <section className="card col" aria-labelledby="h-permitted">
-      <h2 id="h-permitted">Open a permitted project</h2>
+      <h2 id="h-permitted" className="b">Open a permitted project</h2>
       <p>
-        Real projects come from your organization&apos;s grants. Checking
-        them needs a signed-in session. A demo perspective, such as
+        Your organization decides which projects you can open, and you see
+        them only after you sign in. A demo perspective, such as
         &ldquo;Model builder&rdquo;, only changes page emphasis; it does not
         sign you in or grant access.
       </p>
@@ -88,12 +88,7 @@ export function HomeAccessCard({ offline }: { offline: boolean }) {
           </>
         )}
         {access.kind === "signed_out" && (
-          <>
-            <h3 className="b">You are signed out — the demo still works</h3>
-            <p className="sm">
-              Nothing from an earlier session is shown. Local demo work in this tab is kept; check project access to sign in again.
-            </p>
-          </>
+          <p><b>You are signed out.</b> The demo works without an account.</p>
         )}
         {access.kind === "denied" && <p className="sm">{accessMessage({ kind: "denied" })}</p>}
         {access.kind === "unknown" && (
@@ -106,7 +101,7 @@ export function HomeAccessCard({ offline }: { offline: boolean }) {
         {role && (
           <div className="col" data-testid="home-role">
             <p className="sm"><b>{role.label}</b></p>
-            {role.notes.map((note) => <p key={note} className="xs mu">{note}</p>)}
+            {role.notes.map((note) => <p key={note} className="sm mu">{note}</p>)}
             {access.kind === "member" && <Link className="sm" href="/workspace/access">See project access</Link>}
           </div>
         )}

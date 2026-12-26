@@ -891,7 +891,7 @@ const trial = (k, c, had) => {
   if (k === "r42") {
     o.T = "Refused. The open draft cannot be copied.";
     o.P =
-      "The draft of RPT-0042 includes the downside section, and REV-0131 has only 1 of 2 approvals. That review covers the board cash section only; whether it is enough for this memo is for the owner to decide. Version 1, without the downside, was approved on 15 Dec 2026, 08:50 UTC. It is not offered here.";
+      "The draft of RPT-0042 includes the downside section, and REV-0131 has only 1 of 2 approvals. That review covers the board cash section only, so this memo needs its own review. Version 1, without the downside, was approved on 15 Dec 2026, 08:50 UTC. It is not offered here.";
   }
   return { ...o, r, wide, n, same };
 };
@@ -1337,7 +1337,7 @@ export class Screen extends ScreenLogic {
       rem = hid.reduce((t, f) => t + f.cents, 0),
       remP = hid.reduce((t, f) => t + f.people, 0);
     const NC =
-      "Not checked here, and not approved by anyone: the terms of source DS-052, S. Brandt’s identity, and permission to share outside Northwind.";
+      "Not checked here, and not approved by anyone: the terms of source DS-052, S. Brandt’s identity, and the data owner’s approval of this share.";
     const good =
       "The " +
       n.shown +
@@ -1471,7 +1471,7 @@ export class Screen extends ScreenLogic {
         ? NXC
         : up7
           ? "A. Okafor can replace this copy with CPY-0007, which is approved and holds newer figures." +
-            (st === "approved" ? " Issuing is held until the owner allows sharing outside." : "")
+            (st === "approved" ? " Issuing is held. This share would also need the data owner’s approval." : "")
           : st === "blocked"
             ? c.id === 7 && !s.r135 && bl.length === 1
               ? "M. Haddad decides REV-0135."
@@ -1487,7 +1487,7 @@ export class Screen extends ScreenLogic {
                     : st === "waiting"
                       ? ap + " approves this exact copy or asks for changes. Approval sends nothing: issuing is held."
                       : (c.id === 7 && !closed(c6) ? "A. Okafor can replace CPY-0006 with this copy. " : "none in GeFi. ") +
-                        "Issuing is held until the owner allows sharing outside.");
+                        "Issuing is held. This share would also need the data owner’s approval.");
     const K3 = {
       ended: ["Ended", "on 10 Dec 2026"],
       revoked: ["Revoked", "by A. Okafor"],
@@ -1740,7 +1740,7 @@ export class Screen extends ScreenLogic {
               : "Until " + at17(c.date)) + ". The deletion date is not decided",
             "Later reads are refused. Saved files cannot be recalled",
             "One line for each read, with its outcome",
-            "Calculated on this page. Issuing is held",
+            "Calculated on this page. Issuing is held. Each share also needs the data owner’s approval",
           ],
         ],
         [
@@ -1755,7 +1755,7 @@ export class Screen extends ScreenLogic {
             "Needs a deletion date and a confirmation of deletion",
             "Cannot recall a saved file",
             "A line for the download",
-            "Unavailable. Needs a decision by the owner and terms that allow it",
+            "Unavailable. Each share needs the data owner’s approval and terms that allow it",
           ],
         ],
         [
@@ -1987,7 +1987,7 @@ export class Screen extends ScreenLogic {
           ...(c.id === 7 && !cl
             ? [["Against CPY-0006", dif.length ? dif.join("; ").replace(/^i/, "I") : "Same purpose, last day and choice of figures"]]
             : []),
-          ...(cl ? [] : [["Not covered", "DS-052 terms, S. Brandt’s identity, permission to share outside"]]),
+          ...(cl ? [] : [["Not covered", "DS-052 terms, S. Brandt’s identity, the data owner’s approval of this share"]]),
         ]),
         apO: !cl && !c.dec,
         wyL: same ? "Reason, needed to approve or to ask for changes" : "Reason, needed to ask for changes",

@@ -20,7 +20,7 @@ Neither producer is changed here.
 
 ## Limits
 
-- **Rounding falls:** with weights 6:6:2, raising proceeds from 10 to 11 lowers the third class from 2 to 1. Such an installment is `withheld_rounding_policy` until #1242 is decided.
+- **Rounding falls:** with weights 6:6:2, raising proceeds from 10 to 11 lowers the third class from 2 to 1. Such an installment is `withheld_rounding_policy`. The owner kept the rounding rule on 22 December 2026 (#1242, commit `2c24cfcb1`, `WATERFALL-HANDOFF.md`); how to pay an installment whose displayed payout falls is still undecided, so the status stays.
 - Cash on the mark date is refused, because the record cannot show whether the mark already includes it.
 - At most 720 same-day sequences are tried; more are refused.
 - Linking stored agreement versions, the report input and the screens remain open on #1563.

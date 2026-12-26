@@ -503,6 +503,31 @@ const R = (() => {
             ? "rejected"
             : "changes_requested";
   }
+  // [demo, owner rule] an upheld rights challenge reopens the milestone: it is not accepted. The reviewer who decides says whether a
+  // corrected version can replace the work. found is null while no rights challenge on this version was upheld.
+  // about: the latest challenge concerns the rights, directly or because it challenges the decision on a rights challenge
+  function rightsRecord(log, id) {
+    let found = null,
+      open = false,
+      about = false;
+    for (const e of log.events) {
+      if (e.submissionId !== id) continue;
+      if (e.kind === "dispute") {
+        about = e.ground === "rights" || (e.ground === "decision" && about);
+        open = true;
+      }
+      if (e.kind === "decide") {
+        if (!open) about = false;
+        if (e.decision === "accept") found = null;
+        else if (e.upheld !== false && about) found = e.decision === "request_changes" ? "may_replace" : "no_replacement";
+        open = false;
+      }
+    }
+    return { found, about };
+  }
+  const rightsUpheld = (log, id) => rightsRecord(log, id).found;
+  // rights that are challenged, or work refused or reopened after a challenge
+  const inQuestion = (log, id) => ["disputed", "rejected"].includes(submissionState(log, id)) || rightsUpheld(log, id) !== null;
   const claimants = (log) => {
     const s = new Set();
     for (const e of log.events) {
@@ -597,17 +622,17 @@ const R = (() => {
         if (s.ownershipTerms !== (s.under || log.offer).rights) return no("ownership_differs");
         if (
           w.uses.some((v) =>
-            logs.some((l) =>
-              l.events.some(
-                (x) => x.kind === "submit" && WORK[x.id].deliverable === v && ["disputed", "rejected"].includes(submissionState(l, x.id)),
-              ),
-            ),
+            logs.some((l) => l.events.some((x) => x.kind === "submit" && WORK[x.id].deliverable === v && inQuestion(l, x.id))),
           )
         )
           return no("input_challenged");
       }
       const r = recordWork({ ...log, offer: { ...log.offer, reviewerId: who } }, e);
       return { log: { ...r.log, offer: log.offer }, result: r.result };
+    }
+    if (e.kind === "submit") {
+      const l = log.events.filter((x) => x.kind === "submit").pop();
+      if (l && rightsUpheld(log, l.id) === "no_replacement") return no("replacement_not_allowed");
     }
     return recordWork(log, e);
   }
@@ -657,9 +682,9 @@ const R = (() => {
   // [demo] submissions built from a version whose rights are challenged or refused, whatever their own state
   const affected = (logs) => {
     const all = Object.values(logs).flatMap((l) =>
-        l.events.filter((e) => e.kind === "submit").map((e) => ({ id: e.id, state: submissionState(l, e.id) })),
+        l.events.filter((e) => e.kind === "submit").map((e) => ({ id: e.id, state: submissionState(l, e.id), bad: inQuestion(l, e.id) })),
       ),
-      bad = all.filter((x) => ["disputed", "rejected"].includes(x.state)).map((x) => WORK[x.id].deliverable);
+      bad = all.filter((x) => x.bad).map((x) => WORK[x.id].deliverable);
     return all.filter((x) => WORK[x.id].uses.some((v) => bad.includes(v)));
   };
   const late = (dueOn, at) => at.slice(0, 10) > dueOn; // [demo] by UTC date; the due day itself is on time
@@ -775,6 +800,7 @@ const R = (() => {
     test_not_passed: "The agreed test is not met, so this cannot be accepted.",
     ownership_differs: "The ownership text differs from the agreed rights. Ask for a corrected version.",
     input_challenged: "This work is built from a file whose rights are challenged or refused. Decide that first.",
+    replacement_not_allowed: "The reviewer decided that no corrected version can replace this work.",
     same_person: "Choose someone other than the current owner.",
     successor_is_reviewer: "A reviewer or validator cannot also maintain the work.",
     successor_no_access: "This person has no edit access to PRJ-023.",
@@ -819,6 +845,8 @@ const R = (() => {
     submitEvent,
     start,
     submissionState,
+    rightsRecord,
+    rightsUpheld,
     claimants,
     recordWork,
     deciderFor,
@@ -1384,7 +1412,9 @@ export class Screen extends ScreenLogic {
         );
     const stOf = (id) => R.submissionState(lg[R.WORK[id].unit], id),
       lastV = (u) => subsOf(u).slice(-1)[0],
-      isLast = (id) => lastV(R.WORK[id].unit) === id;
+      isLast = (id) => lastV(R.WORK[id].unit) === id,
+      upOf = (id) => R.rightsUpheld(lg[R.WORK[id].unit], id),
+      stT = (id) => (upOf(id) && stOf(id) !== "disputed" ? "Reopened, not accepted" : ST[stOf(id)]);
     const whoD = (id) => R.deciderFor(lg[R.WORK[id].unit], id),
       opnW = vis.filter((id) => isLast(id) && ["submitted", "disputed"].includes(stOf(id)));
     const v = vis.includes(s.vs)
@@ -1416,14 +1446,23 @@ export class Screen extends ScreenLogic {
       l.events.forEach((e, i) => {
         cf.filter((c) => c.pos === i).forEach((c) => o.push(CF(c)));
         if (e.kind === "submit" && e.id === id) o.push(ft(e.at || R.WORK[id].at) + ", " + NM[e.actorId] + " submitted it as " + id + ".");
+        const up = e.kind === "decide" ? R.rightsUpheld({ ...l, events: l.events.slice(0, i + 1) }, id) : null;
         if (e.kind === "decide" && e.submissionId === id)
           o.push(
             ft(e.at) +
               ", " +
               NM[e.actorId] +
               " " +
-              { accept: "accepted it", reject: "refused it", request_changes: "asked for changes" }[e.decision] +
-              " and declared no conflict of interest. Reason: " +
+              (e.upheld === false
+                ? "did not uphold the challenge, so the earlier decision stands. " + NM[e.actorId]
+                : up
+                  ? "upheld the rights challenge, so it is not accepted and the milestone reopens. " +
+                    (up === "may_replace" ? "A" : "No") +
+                    " corrected version can replace it. " +
+                    NM[e.actorId]
+                  : { accept: "accepted it", reject: "refused it", request_changes: "asked for changes" }[e.decision]) +
+              (e.upheld === false || up ? "" : " and") +
+              " declared no conflict of interest. Reason: " +
               dot(e.rationale),
           );
         if (e.kind === "dispute" && e.submissionId === id)
@@ -1455,9 +1494,13 @@ export class Screen extends ScreenLogic {
     const rsT = trim(s.rs),
       crT = trim(s.cr);
     const moneyS = () => (vu === "B1" ? "" : " No amount received changed.");
-    const NOM2 =
-        "Milestone 2 cannot be accepted until a corrected gauge file with a new version number replaces DS-061 v1. That step is not in this demo.",
-      m1Of = (l) => R.unitState(l.M1).state;
+    const m1Up = (l) => R.rightsUpheld(l.M1, "SUB-041"),
+      noM2T = (l) =>
+        m1Up(l) === "no_replacement"
+          ? "Milestone 2 cannot be accepted: it is built from DS-061 v1, and the reviewer decided that no corrected version can replace that file. What happens next is still open."
+          : "Milestone 2 cannot be accepted until a corrected gauge file with a new version number replaces DS-061 v1. That step is not in this demo.",
+      NOM2 = noM2T(lg),
+      m1Of = (l) => (R.unitState(l.M1).state !== "disputed" && m1Up(l) ? "rejected" : R.unitState(l.M1).state);
     const affT = (l) => {
       const a = R.affected(SPN(l)).filter(
         (x) => R.WORK[x.id].unit === "M2" && x.id === l.M2.events.filter((e) => e.kind === "submit").pop().id,
@@ -1467,13 +1510,27 @@ export class Screen extends ScreenLogic {
           x.state === "accepted"
             ? "Milestone 2 was accepted on work built from the same file. It stays accepted, but the file is in question."
             : m1Of(l) === "rejected"
-              ? NOM2
+              ? noM2T(l)
               : "Milestone 2 is built from the same file, so it cannot be accepted for now.",
         )
         .join("");
     };
-    const m1S = R.unitState(lg.M1).state,
+    // "rejected" here covers both a refused file and one whose rights challenge was upheld: neither can be built on
+    const m1S = m1Of(lg),
+      m1R = m1S === "disputed" ? "are challenged" : m1Up(lg) ? "were challenged, and the challenge was upheld" : "are refused",
       m1X = ["disputed", "rejected"].includes(m1S) && vu === "M2";
+    // the decision before the open challenge, and whether the challenge is about the rights or about the decision on a rights challenge
+    const evV = v ? vl.events : [],
+      dspI = evV.map((e) => e.kind === "dispute" && e.submissionId === v).lastIndexOf(true),
+      ground = vst === "disputed" ? evV[dspI].ground : "",
+      priorE = evV.slice(0, Math.max(dspI, 0)).filter((e) => e.kind === "decide" && e.submissionId === v),
+      priorD = priorE.length ? priorE[priorE.length - 1].decision : "",
+      rtC = vst === "disputed" && R.rightsRecord(vl, v).about;
+    const upT = (id, up) =>
+      up === "no_replacement"
+        ? "The reviewer decided that no corrected version can replace the work. What happens next is still open."
+        : "A corrected version can replace the work. " +
+          (id === "SUB-043" ? "R. Lindqvist can submit version 3." : "That step is not in this demo.");
     const decide = () => {
       if (!opnV || dcd !== w) return;
       if (!s.cf) {
@@ -1493,14 +1550,16 @@ export class Screen extends ScreenLogic {
         badF({ rs: "Use 500 characters or fewer." }, "rs");
         return;
       }
-      const e = {
+      const stands = !conf && s.de === "stands",
+        e = {
           id: "D-" + s.n,
           kind: "decide",
           actorId: w,
           submissionId: v,
-          decision: conf ? "reject" : s.de,
+          decision: conf ? "reject" : stands ? priorD : s.de,
           rationale: rsT,
           conflict: conf ? rsT : null,
+          ...(stands ? { upheld: false } : {}),
         },
         q = step_(vu, e),
         nd = R.deciderFor(q.lg[vu], v);
@@ -1523,10 +1582,13 @@ export class Screen extends ScreenLogic {
           "Not recorded. " +
             ({
               input_challenged:
-                "This work is built from DS-061 v1, whose rights are " +
-                (R.unitState(lg.M1).state === "disputed"
-                  ? "challenged. The challenge on milestone 1 must be decided first."
-                  : "refused. Only a corrected file with a new version number would unblock it, and that step is not in this demo.") +
+                "This work is built from DS-061 v1, whose rights " +
+                m1R +
+                (m1S === "disputed"
+                  ? ". The challenge on milestone 1 must be decided first."
+                  : m1Up(lg) === "no_replacement"
+                    ? ". The reviewer decided that no corrected version can replace that file."
+                    : ". Only a corrected file with a new version number would unblock it, and that step is not in this demo.") +
                 " You can still ask for changes or refuse.",
               ownership_differs:
                 "The test passes, but the ownership text differs from the agreed rights. It is judged against " +
@@ -1538,25 +1600,34 @@ export class Screen extends ScreenLogic {
                   ? ""
                   : m1S === "disputed"
                     ? " The challenge on milestone 1 must also be decided before any version is accepted."
-                    : " DS-061 v1 is refused, so a corrected version could not be accepted in this demo either."),
+                    : " The rights of DS-061 v1 " + m1R + ", so a corrected version could not be accepted in this demo either."),
               test_not_passed: "The agreed test is not met, so this version cannot be accepted.",
             }[q.r] || R.SAY[q.r]),
         );
         return;
       }
-      const t = { accept: "accepted", reject: "refused", request_changes: "asked for changes on" }[s.de],
-        ts = R.unitState(q.lg[vu]).state;
+      const up = stands ? null : R.rightsUpheld(q.lg[vu], v),
+        t = stands
+          ? "did not uphold the challenge on"
+          : up
+            ? "upheld the rights challenge on"
+            : { accept: "accepted", reject: "refused", request_changes: "asked for changes on" }[s.de],
+        ts = vu === "M1" ? m1Of(q.lg) : R.unitState(q.lg[vu]).state;
       rec(
         "wk",
         t + " " + v + " (" + nmW(v) + "). " + dot(rsT),
-        (s.de === "accept"
-          ? nmW(v) + " is accepted. This is not a payment."
-          : s.de === "reject"
-            ? nmW(v) + " is refused. The submitted version stays on record."
-            : "Changes requested on " +
-              nmW(v) +
-              ". " +
-              (v === "SUB-043" ? "R. Lindqvist can submit version 3." : "No further version is part of this demo.")) +
+        (stands
+          ? "Challenge not upheld. The earlier decision on " + nmW(v) + " stands."
+          : up
+            ? (vu === "B1" ? "BNT-008" : UN[vu] + " of SPN-003") + " is reopened and not accepted. " + upT(v, up)
+            : s.de === "accept"
+              ? nmW(v) + " is accepted. This is not a payment."
+              : s.de === "reject"
+                ? nmW(v) + " is refused. The submitted version stays on record."
+                : "Changes requested on " +
+                  nmW(v) +
+                  ". " +
+                  (v === "SUB-043" ? "R. Lindqvist can submit version 3." : "No further version is part of this demo.")) +
           (vu === "M1" && ts === "rejected" && spY
             ? " " + affT(q.lg)
             : vu === "M2" && ts !== "accepted" && m1S === "rejected"
@@ -1568,7 +1639,18 @@ export class Screen extends ScreenLogic {
           cl,
           vu === "B1"
             ? {}
-            : momO(q.lg, nmV(v) + " " + { accept: "accepted", reject: "refused", request_changes: "needs changes" }[s.de] + " by " + nm),
+            : momO(
+                q.lg,
+                nmV(v) +
+                  " " +
+                  (stands
+                    ? "challenge not upheld"
+                    : up
+                      ? "reopened"
+                      : { accept: "accepted", reject: "refused", request_changes: "needs changes" }[s.de]) +
+                  " by " +
+                  nm,
+              ),
         ),
       );
     };
@@ -1630,16 +1712,15 @@ export class Screen extends ScreenLogic {
         ),
       );
     };
-    const canV3 = lastV("M2") === "SUB-043" && ["changes_requested", "rejected"].includes(stOf("SUB-043")),
+    const canV3 =
+        lastV("M2") === "SUB-043" && ["changes_requested", "rejected"].includes(stOf("SUB-043")) && upOf("SUB-043") !== "no_replacement",
       okR = !v ? false : W0.ownership === jr.rights;
     const bAcc = subsOf("B1").includes("SUB-051") && stOf("SUB-051") === "accepted";
     // ---- headline and next step
     const isA_ = (n) => (n > 1 ? " are" : " is"),
       HM = (n) => NUMW[n] + (n > 1 ? " milestones" : " milestone") + " of SPN-003" + isA_(n);
     const m2A =
-      R.unitState(lg.M2).state === "accepted" && ["disputed", "rejected"].includes(m1S)
-        ? "built from a file whose rights are " + (m1S === "disputed" ? "challenged" : "refused")
-        : "";
+      R.unitState(lg.M2).state === "accepted" && ["disputed", "rejected"].includes(m1S) ? "built from a file whose rights " + m1R : "";
     const hT = agL.both
       ? "Yes, in this demo. Revision " +
         L.revision +
@@ -1673,6 +1754,10 @@ export class Screen extends ScreenLogic {
       " accepted" +
       (disN ? ", and " + NUMW[disN].toLowerCase() + isA_(disN) + " disputed" : "") +
       ". " +
+      ["M1", "M2"]
+        .filter((u) => upOf(lastV(u)) && stOf(lastV(u)) !== "disputed")
+        .map((u) => UN[u] + " is reopened after an upheld rights challenge. ")
+        .join("") +
       (m2A ? "Milestone 2 is " + m2A + ". " : "") +
       (bAcc ? "The work on BNT-008 is accepted too and counted separately. " : "") +
       "No money has been received." +
@@ -1942,23 +2027,19 @@ export class Screen extends ScreenLogic {
     // what a decision on a challenge does to the work, in the words of the button
     const deL = (q) => {
       if (vst !== "disputed") return { accept: "Accept", request_changes: "Ask for changes", reject: "Refuse" }[q];
-      const E = vl.events,
-        i = E.map((e) => e.kind === "dispute" && e.submissionId === v).lastIndexOf(true),
-        pd = E.slice(0, i)
-          .filter((e) => e.kind === "decide" && e.submissionId === v)
-          .pop(),
-        b = pd ? pd.decision : "",
+      if (q === "stands") return "Challenge not upheld: the earlier decision stands";
+      const b = priorD,
         x = {
           accept: b === "accept" ? "keep the work accepted" : "accept the work",
-          request_changes: "ask for changes to the work",
-          reject: "refuse the work",
+          request_changes: rtC ? "reopen, and a corrected version can replace the work" : "ask for changes to the work",
+          reject: rtC ? "reopen, and no corrected version can replace the work" : "refuse the work",
         }[q];
       const up =
-        !b || b === "accept"
+        !b || b === "accept" || ground === "rights"
           ? q === "accept"
             ? "Challenge not upheld: "
             : "Challenge upheld: "
-          : E[i].ground === "decision"
+          : ground === "decision"
             ? q === "accept"
               ? "Challenge upheld: "
               : q === b
@@ -2049,7 +2130,7 @@ export class Screen extends ScreenLogic {
                 k3: m0("0"),
                 k3s: "No bank record",
                 k4l: "Your work",
-                k4: b51 ? ST[stOf("SUB-051")] : "Nothing submitted",
+                k4: b51 ? stT("SUB-051") : "Nothing submitted",
                 k4s: bAcc ? "Agreed value " + m0(R.BOUNTY.amount.minor) + ". Not a payment." : "Due " + fd(R.BOUNTY.milestones[0].dueOn),
               }),
         hT,
@@ -2290,7 +2371,7 @@ export class Screen extends ScreenLogic {
           "BNT-008 is counted separately and is not in these bars. Agreed value " +
           m0(R.BOUNTY.amount.minor) +
           ", " +
-          (b51 ? ST[stOf("SUB-051")].toLowerCase() : "nothing submitted") +
+          (b51 ? stT("SUB-051").toLowerCase() : "nothing submitted") +
           ". Not a payment." +
           (L.milestoneMinor[2] === lastA.terms.milestoneMinor[2]
             ? ""
@@ -2364,11 +2445,11 @@ export class Screen extends ScreenLogic {
           ? ""
           : spY
             ? "SPN-003, " +
-              ["M1", "M2"].map((u) => UN[u].toLowerCase() + ": " + ST[stOf(lastV(u))].toLowerCase()).join("; ") +
+              ["M1", "M2"].map((u) => UN[u].toLowerCase() + ": " + stT(lastV(u)).toLowerCase()).join("; ") +
               "; milestone 3: not started. BNT-008: " +
-              (b51 ? ST[stOf("SUB-051")].toLowerCase() : "nothing submitted") +
+              (b51 ? stT("SUB-051").toLowerCase() : "nothing submitted") +
               "."
-            : cap(nmW(v)) + ": " + ST[vst].toLowerCase() + ".",
+            : cap(nmW(v)) + ": " + stT(v).toLowerCase() + ".",
         wkP: spY
           ? "Each version is judged against the revision both parties had agreed when it was submitted. Every version stays readable."
           : "",
@@ -2386,7 +2467,7 @@ export class Screen extends ScreenLogic {
             d:
               DAY(x.dueOn) +
               (u.state === "accepted" ? "" : dd === 0 ? ", today" : dd > 0 ? ", in " + pl_(dd, "day") : ", " + pl_(-dd, "day") + " ago"),
-            e: ST[u.state] + ".",
+            e: (u.submission ? stT(u.submission) : ST[u.state]) + ".",
             f: u.submission
               ? u.submission +
                 ", " +
@@ -2401,7 +2482,7 @@ export class Screen extends ScreenLogic {
         }),
         vsY: vis.length > 1,
         vss: vis.map((id) =>
-          ch(id === v, (spY || R.WORK[id].unit !== "B1" ? nmV(id) : nmV(id)) + ": " + ST[stOf(id)].toLowerCase(), () =>
+          ch(id === v, (spY || R.WORK[id].unit !== "B1" ? nmV(id) : nmV(id)) + ": " + stT(id).toLowerCase(), () =>
             set({ vs: id, cf: "", de: "", rs: "", cgO: false, cg: "", cr: "", err: {}, mg: {} }),
           ),
         ),
@@ -2459,8 +2540,8 @@ export class Screen extends ScreenLogic {
                 ? "Submitted after the due date."
                 : "Submitted before the due date.") +
               (m1X
-                ? " It is built from DS-061 v1, whose rights are " +
-                  (m1S === "disputed" ? "challenged" : "refused") +
+                ? " It is built from DS-061 v1, whose rights " +
+                  m1R +
                   (vst === "accepted"
                     ? "."
                     : ", so it cannot be accepted" + (m1S === "disputed" ? " until that challenge is decided." : "."))
@@ -2469,6 +2550,9 @@ export class Screen extends ScreenLogic {
           };
         })(),
         dcO: opnV && dcd === w,
+        dcR: rtC
+          ? "If you uphold a challenge to the rights, the milestone reopens and is not accepted. You also decide whether a corrected version can replace the work."
+          : "",
         dcH: vst === "disputed" ? "Decide the challenge" : "Your review",
         dcQ: ((c) => (c.length ? c.join(" ") + " The question is asked again for each version." : ""))(
           ((vl && vl.conflicts) || [])
@@ -2491,7 +2575,12 @@ export class Screen extends ScreenLogic {
         ),
         cfY: s.cf === "y",
         cfN: s.cf === "n",
-        des: ["accept", ...(vu === "M1" ? [] : ["request_changes"]), "reject"].map((q) =>
+        des: [
+          ...(ground === "rights" && priorD && priorD !== "accept" ? ["stands"] : []),
+          "accept",
+          ...(vu === "M1" && !rtC ? [] : ["request_changes"]),
+          "reject",
+        ].map((q) =>
           ch(s.de === q, deL(q), () => {
             const e = Object.assign({}, err);
             delete e.de;
@@ -2514,17 +2603,21 @@ export class Screen extends ScreenLogic {
                   : vu === "M1"
                     ? "Prepared part of the gauge file"
                     : "Co-wrote the hold-out test"
-                : s.de === "accept"
-                  ? vu === "M1"
-                    ? "The licence of the gauge records is confirmed for company use."
-                    : "The agreed test is met and the ownership text matches the agreed rights."
-                  : s.de === "reject"
+                : s.de === "stands"
+                  ? "The challenge names nothing that the earlier decision left out."
+                  : s.de === "accept"
                     ? vu === "M1"
-                      ? "The licence of some gauge records is not confirmed."
-                      : "The work does not meet the agreed terms."
-                    : okR
-                      ? "The known limits need more detail."
-                      : "The ownership text must match the agreed rights.",
+                      ? "The licence of the gauge records is confirmed for company use."
+                      : "The agreed test is met and the ownership text matches the agreed rights."
+                    : s.de === "reject"
+                      ? vu === "M1"
+                        ? "The licence of some gauge records is not confirmed."
+                        : "The work does not meet the agreed terms."
+                      : vu === "M1"
+                        ? "The licence of some gauge records is not confirmed. A corrected file without them can replace this one."
+                        : okR
+                          ? "The known limits need more detail."
+                          : "The ownership text must match the agreed rights.",
           });
         },
         ...(() => {
@@ -2548,7 +2641,9 @@ export class Screen extends ScreenLogic {
                     t:
                       vst === "accepted"
                         ? "Accepted. It can be challenged, and the decision then goes to someone else."
-                        : "This version is closed. No further version is part of this demo.",
+                        : upOf(v)
+                          ? "Reopened and not accepted. " + upT(v, upOf(v))
+                          : "This version is closed. No further version is part of this demo.",
                     b: "",
                     go: NOA.go,
                   };
@@ -2656,8 +2751,8 @@ export class Screen extends ScreenLogic {
           : hold_.length
             ? (hold_[0] === w ? "You hold" : holdN + " holds") +
               " the only claim. " +
-              (b51 ? "Version 1: " + ST[stOf("SUB-051")].toLowerCase() + "." : "Nothing is submitted.")
-            : "Nobody. An invited person can claim it." + (b51 ? " Version 1: " + ST[stOf("SUB-051")].toLowerCase() + "." : ""),
+              (b51 ? "Version 1: " + stT("SUB-051").toLowerCase() + "." : "Nothing is submitted.")
+            : "Nobody. An invited person can claim it." + (b51 ? " Version 1: " + stT("SUB-051").toLowerCase() + "." : ""),
         bnP:
           "Fixed at " +
           m2(R.BOUNTY.amount.minor) +

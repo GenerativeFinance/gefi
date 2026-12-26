@@ -1,0 +1,328 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M19",
+  "slug": "liquidation-valuation",
+  "views": [
+    {
+      "id": "who-gets-what",
+      "title": "Who gets the money when a company is closed, by tested case",
+      "shows": "For each made-up closing of a company, how much the first and the second creditor get, how much is held back for a disputed claim and how much is left over.",
+      "doesNotShow": "It does not show what a court would decide, because the claims and their order are given in advance.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/liquidation-2026-12-04-observed.json",
+          "sha256": "e00d8156275afbf15379e50f6cf0c94114c66f6c654c40214c76677fa53240cc"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 10,
+          "kept": 10,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "first",
+          "label": "Paid to the first creditor",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.claims[0].paidMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "second",
+          "label": "Paid to the second creditor",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.claims[1].paidMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "reserve",
+          "label": "Held back for a disputed claim",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.contestedReserveMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "left",
+          "label": "Left over",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.retainedResidualMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "The case with one creditor has no second one, and a refused input is not calculated.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-seniority","name":"First creditor before the second","at":[0],"values":["50","20","0","0"],"cells":[]},
+        {"order":"contested-senior-reserved","name":"Claim of the first creditor disputed","at":[1],"values":["0","20","50","0"],"cells":[]},
+        {"order":"equal-rank-largest-remainder","name":"Two creditors of equal rank","at":[2],"values":["23","47","0","0"],"cells":[]},
+        {"order":"exhausted-estate-funding-gap","name":"Nothing recovered","at":[3],"values":["0","0","0","0"],"cells":[]},
+        {"order":"interim-gap-half-even-recoveries","name":"Three assets sold, only one creditor","at":[4],"values":["32",null,"0","0"],"cells":[]},
+        {"order":"surplus-retained","name":"More money than claims","at":[5],"values":["50","10","0","10"],"cells":[]},
+        {"order":"unresolved-priority-blocks","name":"Stopped: order of the creditors not known","at":[6],"values":["0","0","0","70"],"cells":[]},
+        {"order":"realisation-after-distribution","name":"Input refused: sale after the payout","at":[7],"values":[null,null,null,null],"cells":[]},
+        {"order":"negative-priority","name":"Input refused: rank below zero","at":[8],"values":[null,null,null,null],"cells":[]},
+        {"order":"unsupported-priority-policy","name":"Input refused: unknown rule for the order","at":[9],"values":[null,null,null,null],"cells":[]}
+      ]
+    },
+    {
+      "id": "money-from-assets",
+      "title": "What the sale of each asset brings in",
+      "shows": "For the case with three assets, the money from each sale, the costs of selling and what is left after these costs.",
+      "doesNotShow": "It does not show what real assets bring in, because the share that a sale recovers is an assumption given to the model.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Asset",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/liquidation-2026-12-04-observed.json",
+          "sha256": "e00d8156275afbf15379e50f6cf0c94114c66f6c654c40214c76677fa53240cc"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[4].observed.assets",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "gross",
+          "label": "Money from the sale",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "grossRecoveryMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "costs",
+          "label": "Costs of selling",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "saleCostsMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "net",
+          "label": "Left after the costs",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "netRecoveryMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"plant","name":"Factory","at":[0],"values":["50","0","50"],"cells":[]},
+        {"order":"stock","name":"Goods in store","at":[1],"values":["11","1","10"],"cells":[]},
+        {"order":"tie","name":"Small third asset","at":[2],"values":["2","0","2"],"cells":[]}
+      ]
+    },
+    {
+      "id": "cash-before-payout",
+      "title": "Cash of the closed company before anyone is paid, by date",
+      "shows": "For the case with three assets, the cash on each date before the creditors are paid, where a bar below zero means that the costs came before the first sale.",
+      "doesNotShow": "It does not show who lends the missing money, because the model only reports the gap.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/liquidation-2026-12-04-observed.json",
+          "sha256": "e00d8156275afbf15379e50f6cf0c94114c66f6c654c40214c76677fa53240cc"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[4].observed.cashPointsBeforeDistribution",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "cash",
+          "label": "Cash before the payout",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "cashBeforeDistributionsMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0],"values":["-30"],"cells":[]},
+        {"order":"2026-09-01","at":[1],"values":["30"],"cells":[]},
+        {"order":"2026-12-31","at":[2],"values":["32"],"cells":[]}
+      ]
+    }
+  ]
+}

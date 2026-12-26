@@ -72,6 +72,12 @@ try {
       await snapshot.getByText("2026-02-28", { exact: true }).first().waitFor();
       await submit("staleAllowed");
       await snapshot.getByText(/Stale at projection start.*31 days old/).waitFor();
+      const warnings = page.getByTestId("runway-warnings").getByText("stale_source_observation", { exact: true });
+      await warnings.waitFor();
+      await receiptLink.click();
+      await snapshot.getByText("Reopened historical result").waitFor();
+      await warnings.waitFor(); // the stored receipt keeps the warning
+      await page.goto(url.href);
       await submit("staleBlocked");
       await page.getByText("Run refused because the supplied source observation is stale.", { exact: true }).waitFor();
       assert.equal(await snapshot.count(), 0);

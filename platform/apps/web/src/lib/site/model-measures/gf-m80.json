@@ -1,0 +1,73 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M80",
+ "slug": "disclosure-drafter",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm80-deterministic-review/attempt-1.json","sha256":"31de0b51acd73563bc7f89472e420e94c0f8c27d8dceea41af14d434ffdb181e"},
+  {"path":"platform/services/quant-engine/tests/disclosure-facts-observed.json","sha256":"f5954a41df3e648cb7931c825836cbda3e52379b3c99b2f60953532534a1964b"},
+  {"path":"platform/services/quant-engine/tests/record_model_evidence.py","sha256":"b808da9edbef14be66e9b6aac5fc0d81fb06b990c813a6344e44c38ea6d2d35d"},
+  {"path":"platform/docs/generative/disclosure-review-evaluation.md","sha256":"ec058fb59dd8b15e5c55729ea85f986791780287d553d25ec52f3502411eb969"}
+ ],
+ "measures": [
+  {
+   "kind": "speed",
+   "id": "examples-disclosure-facts",
+   "title": "Time of one calculation: facts for a disclosure text",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"disclosure-facts","name":"Worked examples: facts for a disclosure text","protocol":null,"outcome":{"text":"passed","source":1,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.0005259160000150587","unit":"seconds","range":null,"source":1,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"restated-comparative-zero-baseline-injection","source":1,"place":"cases[0].id"},
+      {"label":"Version","text":"disclosure-facts-1.0.0","source":1,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":1,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"0.00028375799990953965","unit":"seconds","range":null,"source":1,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"no-restatement-agreeing-quantities","source":1,"place":"cases[1].id"},
+      {"label":"Version","text":"disclosure-facts-1.0.0","source":1,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":1,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":1,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":2,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":2,"place":"line 42"}]}
+  }
+ ],
+ "unread": [],
+ "attempts": [{"study":"gfm80-deterministic-review","trial":false,"text":"failed","source":0,"place":"status"}],
+ "testFiles": [{"id":"disclosure-facts","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null}],
+ "explained": [
+  {
+   "id": "gfm80-deterministic-review",
+   "name": "Review test with made-up company reports",
+   "note": "The test failed: a draft report said nothing about risks, although a source on risks was given. The model did not point this out, and in the test the draft could still be signed off and exported. The rule was changed after the test. No later run of the test is recorded.",
+   "stated": {"text":"The risk source was present, with zero risk facts or replacements in the draft and zero omission flags.","source":3,"place":"Observed outcomes"}
+  }
+ ],
+ "leftOut": []
+}

@@ -2,11 +2,13 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { axisTicks } from "@/lib/m8/chart-axis";
 import {
   CONTROLLED_PAIR_SHA256, CONTROLLED_PAIR_SOURCE, PAIR_QUERY, monthlyClosingQuantiles,
   readPairSelection, receiptsReduction, verifyControlledPair, type ControlledPair, type PairCondition,
 } from "@/lib/m8/scenario-controlled-comparison";
 import { scenarioMoney } from "@/lib/m8/scenario-reference";
+import { ChartKey, ValueLines } from "./chart-parts";
 import { EXACT_PATHS_ID, ScenarioTailView } from "./scenario-tail-view";
 
 type Read = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; pair: ControlledPair };
@@ -71,7 +73,7 @@ export function ScenarioControlledComparison() {
   }
 
   return <section className="card col" style={{ minWidth: 0, maxWidth: "100%" }} aria-labelledby="controlled-pair-title" id="controlled-stress-comparison">
-    <h2 className="b" id="controlled-pair-title" tabIndex={-1} ref={heading}>One changed assumption · recorded synthetic comparison</h2>
+    <h3 className="b" id="controlled-pair-title" tabIndex={-1} ref={heading}>One changed assumption · recorded synthetic comparison</h3>
     <p className="sm">Same cashflow-generator-1.3.1, invented 60-month unit-test history through December 2024, January–June 2025 horizon, 40 paths and seed 7. Only the six future stress flags change. This is a computed worked example, not a registered holdout run, real history or future forecast.</p>
     <p className="xs mu">These two recorded outputs are independent of your configuration request above and the separate 1.3.0 registered study. Editing a request does not recalculate this comparison. New generation and private export remain unavailable.</p>
     {selection.kind !== "ready" ? <>
@@ -183,24 +185,30 @@ function MonthlyPair({ runs }: { runs: Runs }) {
   const lo = Math.min(0, ...all.map(Number));
   const hi = Math.max(1, ...all.map(Number));
   const x = (i: number) => 70 + i * 104;
-  const y = (value: bigint) => 185 - (Number(value) - lo) / (hi - lo) * 160;
+  const y = (minor: bigint | number) => 185 - (Number(minor) - lo) / (hi - lo) * 160;
+  // The drawing keeps the highest value at its top edge, so only the round values inside it get a line.
+  const ticks = axisTicks([lo / 100, hi / 100]).filter(usd => usd * 100 >= lo && usd * 100 <= hi);
   const points = (rows: typeof base.rows, field: typeof quantileFields[number]) => rows.map((row, i) => `${x(i)},${y(row[field])}`).join(" ");
   return <>
-    {safe ? <figure>
-      <div className="tw" role="region" tabIndex={0} aria-label="Controlled synthetic closing-cash quantile chart">
+    {safe ? <figure className="col" style={{ margin: 0 }}>
+      <p className="sm b">Month-end closing cash, USD · January–June 2025 · 40 recorded paths per condition</p>
+      <div className="tw" role="region" tabIndex={0} aria-label="Controlled synthetic closing-cash quantile chart" style={{ maxWidth: 860 }}>
         <svg viewBox="0 0 640 230" width="100%" style={{ minWidth: 640, display: "block" }} role="img"
           aria-label={`Monthly closing cash in USD. ${runName(base.run)} and ${runName(comparison.run)}. Exact quantiles follow in the table.`}>
+          <ValueLines ticks={ticks} y={usd => y(usd * 100)} left={60} right={600} />
           {series.map(({ run, rows, color, dash }) => <g key={run.role} data-condition={run.condition} aria-label={runName(run)}>
             <polygon points={`${points(rows, "p5")} ${rows.map((row, i) => `${x(i)},${y(row.p95)}`).reverse().join(" ")}`} fill={color} opacity=".15" />
             <polyline points={points(rows, "p50")} fill="none" stroke={color} strokeWidth="2.5" strokeDasharray={dash} />
           </g>)}
-          <text x="10" y="14" fill="var(--mu)" fontSize="12">Closing cash · USD · shared scale</text>
-          <text x="12" y={y(0n)} fill="var(--mu)" fontSize="12">0</text>
-          {base.rows.map((row, i) => <text key={row.month} x={x(i)} y="215" textAnchor="middle" fill="var(--mu)" fontSize="12">{row.month}</text>)}
+          {base.rows.map((row, i) => <text key={row.month} x={x(i)} y="215" textAnchor="middle" fill="currentColor" fontSize="12">{row.month}</text>)}
         </svg>
       </div>
-      <figcaption className="xs mu">
-        {series.map(({ run, dash }) => `${runName(run)}: ${dash ? "dashed yellow" : "solid purple"} median.`).join(" ")}{" "}
+      <ChartKey items={series.map(({ run, color, dash }) => ({
+        id: run.role,
+        mark: <line x1="0" x2="24" y1="6" y2="6" stroke={color} strokeWidth="2.5" strokeDasharray={dash} />,
+        text: `${runName(run)}, median`,
+      }))} />
+      <figcaption className="sm mu">
         Shading shows each 40-path sample&apos;s nearest-rank p5–p95. Narrow bands may be visually indistinguishable. The chart scrolls horizontally, and exact values follow below.
       </figcaption>
     </figure> : <p>Chart coordinates unavailable at this amount scale. The exact table is available below.</p>}
