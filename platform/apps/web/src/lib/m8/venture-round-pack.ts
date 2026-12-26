@@ -9,12 +9,13 @@ import { vcRefusal, type VcRefusal } from "./vc-valuation-refusals.ts";
 // project grants. This module holds the request, response and grid rules; it renders nothing and grants nothing.
 
 export const vcVersionId = "vc-valuation-1_0_0";
+export const planVersionId = "startup-1_0_0";
 export { runwayVersionId };
 export const DATASET_STATEMENT = "No dataset: every input entered by you";
 export const NOT_RUN = "Not run";
 
 export type PackScope = { tenantId: string; projectId: string };
-export type PackVersion = typeof vcVersionId | typeof runwayVersionId;
+export type PackVersion = typeof vcVersionId | typeof runwayVersionId | typeof planVersionId;
 
 const basePath = (projectId: string) => "/v1/projects/" + encodeURIComponent(projectId);
 export const runPath = (scope: PackScope, versionId: PackVersion) =>
