@@ -162,6 +162,27 @@ class CleanImport(unittest.TestCase):
         fields = store.select("SELECT fields_json FROM register_evidence WHERE project_id = ? AND evidence_id = 'EV-0002'")
         self.assertIn('"resource_id":"R-18"', fields[0][0])  # the cited historical ID is preserved as evidence
 
+    def test_a_formula_hidden_behind_invisible_characters_is_still_a_formula(self):
+        for lead in ("\n", "\r\n", "\u00a0", "\x0b", "\x0c", "\u2028", "\u3000", "\ufeff", "\u200b", " \n\u00a0", "\t"):
+            for sign in "=+-@":
+                with self.subTest(lead=lead, sign=sign):
+                    self.assertTrue(rg.formula_risk(f"{lead}{sign}HYPERLINK(1)"))
+        for cell in ("\nplain text", "\u00a0" + "12.5", " -3 ", "a=b", "\ufeffTitle"):
+            self.assertFalse(rg.formula_risk(cell), repr(cell))
+
+    def test_unreadable_input_has_a_stable_refusal(self):
+        with self.assertRaises(md.StoreError) as caught:
+            run(fresh()[1], resources=[R_HEAD, res("RES-0001", "lone \ud800 surrogate")])
+        self.assertEqual(caught.exception.code, "cell_encoding_invalid")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "tab.csv"
+            path.write_bytes(b"a,b\n\xff\xfe,1\n")
+            with self.assertRaises(md.StoreError) as caught:
+                rg.read_csv(path)
+            self.assertEqual(caught.exception.code, "csv_invalid")
+            path.write_text("a,b\n" + "x" * 200_000 + ",1\n", encoding="utf-8")
+            self.assertEqual(len(rg.read_csv(path)[1][0]), 200_000)  # read, so the importer can stage it
+
     def test_numbers_and_dash_placeholders_are_not_treated_as_formulas(self):
         _, store = fresh()
         report = run(store, resources=[R_HEAD, res("RES-1", revision="-5", notes="+44"),
@@ -573,7 +594,7 @@ class EvidenceLinkMigration(unittest.TestCase):
         run(store)
         before = {t: conn.execute(f"SELECT * FROM {t} ORDER BY 1, 2").fetchall()
                   for t in ("register_resources", "register_evidence", "register_crosswalk", "register_versions")}
-        self.assertEqual(mg.migrate(conn, now=NOW), [4])
+        self.assertEqual(mg.migrate(conn, now=NOW), [4, 5, 6])
         for table, rows in before.items():
             self.assertEqual(conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2").fetchall(), rows, table)
         self.assertEqual(mg.schema_digest(conn), mg.schema_digest(fresh()[0]))
@@ -587,3 +608,186 @@ class EvidenceLinkMigration(unittest.TestCase):
             conn.execute("INSERT INTO register_crosswalk VALUES ('alpha', 'master-register:evidence', 'H-1', "
                          "'evidence', 'EV-NONE', 'b1')")
         conn.execute("INSERT INTO register_evidence VALUES ('alpha', 'EV-U', NULL, '{}', ?, 'b1', 'b1')", ("0" * 64,))
+
+
+# Copied by hand from the reconciliation audit (23 Dec 2026). The pairs are two of the six real "review before merge"
+# rows; the bracketed notes are part of the IDs as written.
+AUDIT_RECONCILIATION_HEADERS = ("Agent | Wave | Original ID | Resource | URL | Revision | Canonical candidate | "
+                                "Disposition").split(" | ")
+DISTINCT = "Distinct metadata — semantic review pending"
+EXACT = "Exact metadata match — review before merge"
+P = " [PENDING_REGISTER_LOOKUP]"
+
+
+def rec(agent, wave, original, candidate, disposition):
+    return [agent, wave, original, "A resource", "https://example.com/r", "", candidate, disposition]
+
+
+RECONCILIATION = [AUDIT_RECONCILIATION_HEADERS,
+                  rec("C02", "1", "R001", "C02:1:R001", DISTINCT),                              # row 2: itself
+                  rec("Gemini", "3", "RES-071" + P, "Gemini:3:RES-071" + P, EXACT),             # row 3: itself
+                  rec("Gemini", "4", "RES-150" + P, "Gemini:3:RES-071" + P, EXACT),             # row 4: proposal
+                  rec("Gemini", "3", "RES-090" + P, "Gemini:3:RES-090" + P, EXACT),             # row 5: itself
+                  rec("Gemini", "4", "RES-148" + P, "Gemini:3:RES-090" + P, EXACT)]             # row 6: proposal
+PAIRS = [("Gemini:4:RES-150" + P, "Gemini:3:RES-071" + P, EXACT, 4),
+         ("Gemini:4:RES-148" + P, "Gemini:3:RES-090" + P, EXACT, 6)]
+
+
+def with_live_resources(project="alpha"):
+    conn, store = fresh(project)
+    live_run(store, resources=[live_row("resources", agent=a, wave=w, entry_id=e) for a, w, e in (
+        ("C02", "1", "R001"), ("Gemini", "3", "RES-071" + P), ("Gemini", "4", "RES-150" + P),
+        ("Gemini", "3", "RES-090" + P), ("Gemini", "4", "RES-148" + P))], evidence=[])
+    return conn, store
+
+
+def reconcile(store, rows=None, batch="R1"):
+    return rg.import_reconciliation(store, rows=copy.deepcopy(rows or RECONCILIATION), batch_id=batch,
+                                    source_revision="sheet-rev-rec", now=NOW)
+
+
+def decide(store, batch, *decisions):
+    with store.batch(batch, source="review", source_revision="-", input_sha256=md.sha256(batch.encode()),
+                     now=NOW) as w:
+        for from_id, to_id, decision, person in decisions:
+            rg.decide_merge(w, from_id, to_id, decision, decided_by=person)
+
+
+class MergeProposals(unittest.TestCase):
+    def test_only_rows_pointing_at_another_record_become_pending_proposals_and_nothing_is_merged(self):
+        _, store = with_live_resources()
+        before = store.select("SELECT resource_id, fields_sha256 FROM register_resources WHERE project_id = ? "
+                              "ORDER BY resource_id")
+        report = reconcile(store)
+        self.assertEqual((report.status, report.rows, report.self_matches, report.proposals_added), ("committed", 5, 3, 2))
+        self.assertEqual(report.dispositions, {DISTINCT: 1, EXACT: 4})
+        self.assertEqual(rg.pending_merges(store), PAIRS)
+        self.assertEqual(store.select("SELECT resource_id, fields_sha256 FROM register_resources WHERE project_id = ? "
+                                      "ORDER BY resource_id"), before)
+        self.assertEqual(store.count("register_crosswalk"), 0)
+        self.assertEqual(rg.resolve(store, "resources", PAIRS[0][0]), PAIRS[0][0])  # still its own record
+
+    def test_reimports_never_duplicate_or_reopen_a_proposal(self):
+        _, store = with_live_resources()
+        reconcile(store)
+        self.assertEqual(reconcile(store, batch="R2").status, "already_imported")
+        decide(store, "D1", (*PAIRS[0][:2], "distinct", "Reviewer A"))
+        reordered = [RECONCILIATION[0], *reversed(RECONCILIATION[1:]), [""] * 8]
+        report = reconcile(store, reordered, batch="R3")
+        self.assertEqual((report.proposals_added, report.proposals_existing, report.blank_rows), (0, 2, 1))
+        self.assertEqual(store.select("SELECT from_id, status, decided_by FROM register_merge_proposals "
+                                      "WHERE project_id = ? ORDER BY source_row"),
+                         [(PAIRS[0][0], "distinct", "Reviewer A"), (PAIRS[1][0], "pending", None)])
+
+    def test_a_decision_needs_a_person_is_final_and_changes_no_identifier(self):
+        _, store = with_live_resources()
+        reconcile(store)
+        for args, code in (((*PAIRS[0][:2], "merged", "Reviewer A"), "value_invalid"),
+                           ((*PAIRS[0][:2], "same_work", "  "), "value_invalid"),
+                           (("C02:1:R001", PAIRS[0][1], "same_work", "Reviewer A"), "proposal_missing")):
+            with self.subTest(code), self.assertRaises(md.StoreError) as caught:
+                decide(store, f"D-{code}-{args[2]}", args)
+            self.assertEqual(caught.exception.code, code)
+        decide(store, "D1", (*PAIRS[0][:2], "same_work", "Reviewer A"))
+        with self.assertRaises(md.StoreError) as caught:
+            decide(store, "D2", (*PAIRS[0][:2], "distinct", "Reviewer B"))
+        self.assertEqual(caught.exception.code, "merge_decision_final")
+        self.assertEqual(rg.pending_merges(store), PAIRS[1:])
+        self.assertEqual(store.count("register_crosswalk"), 0)
+        self.assertEqual(rg.resolve(store, "resources", PAIRS[0][0]), PAIRS[0][0])
+
+    def test_a_proposal_naming_a_record_that_was_never_imported_stops_the_batch(self):
+        conn, store = fresh()
+        live_run(store, resources=[live_row("resources", agent="Gemini", wave="4", entry_id="RES-150" + P)],
+                 evidence=[])
+        batches = store.count("batches")
+        with self.assertRaises(md.StoreError) as caught:
+            reconcile(store)
+        self.assertEqual(caught.exception.code, "reconciliation_unresolved")
+        self.assertIn("Gemini:3:RES-071" + P, str(caught.exception))
+        self.assertEqual((store.count("batches"), store.count("register_merge_proposals")), (batches, 0))
+
+    def test_unusable_rows_and_headers_stop_the_batch_and_write_nothing(self):
+        cases = {
+            "formula": [RECONCILIATION[0], rec("Gemini", "4", "RES-150" + P, "=HYPERLINK(1)", EXACT)],
+            "no candidate": [RECONCILIATION[0], rec("Gemini", "4", "RES-150" + P, "", EXACT)],
+            "no disposition": [RECONCILIATION[0], rec("Gemini", "4", "RES-150" + P, "Gemini:3:RES-071" + P, "")],
+            "ambiguous part": [RECONCILIATION[0], rec("Gemini:4", "4", "RES-150", "Gemini:3:RES-071" + P, EXACT)],
+            "same pair, two dispositions": [RECONCILIATION[0], RECONCILIATION[3],
+                                            rec("Gemini", "4", "RES-150" + P, "Gemini:3:RES-071" + P, DISTINCT)],
+            "short row": [RECONCILIATION[0], RECONCILIATION[3][:7]],
+        }
+        for name, rows in cases.items():
+            with self.subTest(name):
+                _, store = with_live_resources()
+                batches = store.count("batches")
+                with self.assertRaises(md.StoreError) as caught:
+                    reconcile(store, rows)
+                self.assertEqual(caught.exception.code, "reconciliation_row_invalid")
+                self.assertEqual((store.count("batches"), store.count("register_merge_proposals")), (batches, 0))
+        _, store = with_live_resources()
+        with self.assertRaises(md.StoreError) as caught:
+            reconcile(store, [AUDIT_RECONCILIATION_HEADERS[:-1]] + [r[:-1] for r in RECONCILIATION[1:]])
+        self.assertEqual(caught.exception.code, "header_mismatch")
+
+    def test_a_proposal_and_its_reverse_never_both_wait_for_a_decision(self):
+        forward, backward = RECONCILIATION[3], rec("Gemini", "3", "RES-071" + P, "Gemini:4:RES-150" + P, EXACT)
+        _, store = with_live_resources()
+        with self.assertRaises(md.StoreError) as caught:
+            reconcile(store, [RECONCILIATION[0], forward, backward])
+        self.assertEqual(caught.exception.code, "reconciliation_row_invalid")
+        self.assertIn("reverses row 2", str(caught.exception))
+        reconcile(store, [RECONCILIATION[0], forward])
+        with self.assertRaises(md.StoreError) as caught:
+            reconcile(store, [RECONCILIATION[0], backward], batch="R2")
+        self.assertEqual(caught.exception.code, "reconciliation_reversed")
+        self.assertEqual(store.count("register_merge_proposals"), 1)
+
+    def test_a_changed_disposition_is_reported_and_the_recorded_text_is_kept(self):
+        _, store = with_live_resources()
+        self.assertEqual(reconcile(store).changed_dispositions, [])
+        changed = [list(row) for row in RECONCILIATION]
+        changed[3] = rec("Gemini", "4", "RES-150" + P, "Gemini:3:RES-071" + P, DISTINCT)
+        report = reconcile(store, changed, batch="R2")
+        self.assertEqual(report.changed_dispositions, [f"Gemini:4:RES-150{P} -> Gemini:3:RES-071{P}"])
+        self.assertEqual(rg.pending_merges(store), PAIRS)
+
+    def test_a_contract_without_a_reconciliation_tab_is_refused(self):
+        _, store = fresh()
+        with self.assertRaises(md.StoreError) as caught:
+            rg.import_reconciliation(store, rows=RECONCILIATION, batch_id="R1", source_revision="x", now=NOW,
+                                     contract=CONTRACT)
+        self.assertEqual(caught.exception.code, "contract_invalid")
+
+    def test_proposals_are_scoped_to_one_project(self):
+        conn, alpha = with_live_resources("alpha")
+        reconcile(alpha)
+        beta = md.ProjectStore(conn, "beta")
+        with self.assertRaises(md.StoreError) as caught:
+            reconcile(beta)  # beta has no register resources of its own
+        self.assertEqual(caught.exception.code, "reconciliation_unresolved")
+        self.assertEqual(rg.pending_merges(beta), [])
+        with self.assertRaises(md.StoreError) as caught:
+            decide(beta, "D1", (*PAIRS[0][:2], "same_work", "Reviewer A"))
+        self.assertEqual(caught.exception.code, "proposal_missing")
+        self.assertEqual(rg.pending_merges(alpha), PAIRS)
+
+    def test_the_schema_keeps_proposals_and_decisions_as_written(self):
+        conn, store = with_live_resources()
+        reconcile(store)
+        decide(store, "D1", (*PAIRS[0][:2], "same_work", "Reviewer A"))
+        statements = {
+            "delete": "DELETE FROM register_merge_proposals",
+            "change a decision": "UPDATE register_merge_proposals SET status = 'distinct' WHERE status = 'same_work'",
+            "rewrite a pending disposition": "UPDATE register_merge_proposals SET disposition = 'merged' "
+                                             "WHERE status = 'pending'",
+            "retarget a pending proposal": "UPDATE register_merge_proposals SET to_id = 'C02:1:R001' "
+                                           "WHERE status = 'pending'",
+        }
+        for name, sql in statements.items():
+            with self.subTest(name), self.assertRaises(sqlite3.IntegrityError):
+                conn.execute(sql)
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "FOREIGN KEY"):
+            conn.execute("INSERT INTO register_merge_proposals (project_id, from_id, to_id, disposition, source_row, "
+                         "batch_id, status) VALUES ('alpha', 'C02:1:R001', 'C02:9:NONE', ?, 2, 'R1', 'pending')",
+                         (EXACT,))

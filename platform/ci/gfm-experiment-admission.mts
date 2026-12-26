@@ -4,6 +4,7 @@ import { DOMAIN_VERSION, bytesDigest, canonical, digest, type Admission } from "
 import { evaluate, type EvidenceRepository, type ExperimentPlan, type ExperimentResult } from "../packages/schemas/src/domain/evidence.ts";
 import { buildManifest, type ManifestRepository, type RunManifest } from "../packages/schemas/src/domain/manifests.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
+import { protocolVersions, sameExecutedProtocol } from "./gfm-protocol-revision.mts";
 
 /** Registered GF-M catalogue experiments, admitted through the shared #73
  * ExperimentPlan/ExperimentResult contracts. Plans are frozen from the protocols committed
@@ -30,6 +31,8 @@ if (new Set(REGISTERED_EXPERIMENTS).size !== REGISTERED_EXPERIMENTS.length) thro
 /** Whether an inconsistent report detail (reportDetailInconsistencies) refuses admission. false: it is only reported, in
  * summary.json gfmReportDetail, until hosted runs show no inconsistency on real reports; true makes it fail the stage. */
 export const GFM_REPORT_DETAIL_ENFORCED = false;
+/** Selects the protocol version that runs (#1835). */
+const SELECTION = "gfm_protocol_versions.py";
 /** A protocol may register a descriptive metric as unavailable for its population; the reason is mandatory. */
 const UNAVAILABLE = /^unavailable: \S/;
 
@@ -37,10 +40,12 @@ const UNAVAILABLE = /^unavailable: \S/;
 // grid and frozen study (#1229), never from a report. `basis` says whether the text alone fixed the count.
 const expectedInventory = JSON.parse(readFileSync(
   new URL("../evaluation/gfm-expected-inventory.v1.json", import.meta.url), "utf8",
-)).experiments as Record<string, { protocolSha256: string; referenceChecks: number; modelExecutions: number }>;
+)).experiments as Record<string, { protocolSha256: string; referenceChecks: number; modelExecutions: number;
+  /** Later protocol versions with the same population and criteria, so the same counts (#1835). */
+  revisions?: { version: string; protocolSha256: string }[] }>;
 
 type Protocol = {
-  experimentId: string; version: string; modelDefinitionId: string; declaredBeforeExecution: boolean; engine: string;
+  experimentId: string; version: string; issue?: number; registeredAt?: string; registeredBy?: string; modelDefinitionId: string; declaredBeforeExecution: boolean; engine: string;
   population: { study: string; inputSha256: string; caseIds: string[];
     /** Further frozen studies the measure executes. One with `module` runs a second producer, which is bound too. */
     additionalStudies?: { study: string; module?: string; entry?: string }[] };
@@ -77,21 +82,23 @@ export async function measurementIdentity(declared: Identity | undefined, evalua
 /** The producer version admitted for a frozen reference study (ci/financial-owner-reference-plans.json). */
 export type ReferencePlan = { id: string; modelDefinitionId: string; producer: string; unitBinding: { algorithmVersion: string } };
 
+/** Each registered experiment's newest protocol version. `file` names the bytes; earlier versions stay beside it. */
 export function loadProtocols(folder: string) {
   const names = readdirSync(folder).filter(name => name.endsWith(".json")).map(name => name.slice(0, -5)).sort();
   const missing = REGISTERED_EXPERIMENTS.filter(id => !names.includes(id));
   if (missing.length) throw new Error(`gfm_protocol_missing:${missing.join(",")}`);
-  const unregistered = names.filter(id => !REGISTERED_EXPERIMENTS.includes(id));
+  const versions = new Map(REGISTERED_EXPERIMENTS.map(id => [id, protocolVersions<Protocol>(folder, id)] as const));
+  const known = new Set([...versions.values()].flat().map(({ file }) => file.slice(0, -5)));
+  const unregistered = names.filter(name => !known.has(name));
   if (unregistered.length) throw new Error(`gfm_protocol_unregistered:${unregistered.join(",")}`);
   return REGISTERED_EXPERIMENTS.map(id => {
-    const bytes = readFileSync(join(folder, `${id}.json`));
-    const protocol = JSON.parse(bytes.toString("utf8")) as Protocol;
+    const { protocol, bytes, file } = versions.get(id)!.at(-1)!;
     if (protocol.experimentId !== id || protocol.declaredBeforeExecution !== true || protocol.dataSplit.train.length
         || protocol.dataSplit.validation.length || !protocol.criteria.length
         || protocol.descriptiveMetrics.some(d => d.availability !== undefined && !UNAVAILABLE.test(d.availability))) {
       throw new Error(`gfm_protocol_invalid:${id}`);
     }
-    return { protocol, bytes };
+    return { protocol, bytes, file };
   });
 }
 
@@ -183,7 +190,7 @@ export function inventoryInconsistencies(report: Report, protocolSha256: string)
   if (!Object.hasOwn(expectedInventory, report.experimentId)) return ["expected_inventory_missing"];
   const inventory = expectedInventory[report.experimentId];
   // A changed protocol needs its counts derived again, so stale counts are not compared.
-  if (inventory.protocolSha256 !== protocolSha256) return ["expected_inventory_protocol"];
+  if (![inventory, ...(inventory.revisions ?? [])].some(entry => entry.protocolSha256 === protocolSha256)) return ["expected_inventory_protocol"];
   const found: string[] = [];
   const denominator = (id: string) => report.metrics.find(metric => metric.id === id)?.denominator;
   if (denominator("reference-check-agreement") !== inventory.referenceChecks) found.push("expected_reference_inventory");
@@ -256,7 +263,8 @@ type Declaration = {
  * Admission refuses evidence the declaration contradicts, so a receipt is never recorded under another version:
  * - a role pinning this protocol (`registered`, `primary`, or the flat form) admits the declaration's own version;
  *   `historical` admits only the older version it names; `originalRegistered` admits only its `replayVersionMapping`.
- *   The pinned protocol file must still have its pinned digest and be the protocol being admitted.
+ *   The pinned protocol file must still have its pinned digest and be the protocol being admitted, or the earlier
+ *   version whose population, criteria and producer that protocol executes unchanged (#1835).
  * - a declaration for the admitted version pins the engine and every dependency it lists; each must match today's bytes.
  * Modules without a declaration are unchanged. Throws `gfm_declaration_<reason>:<experimentId>:<declaration file>`.
  */
@@ -292,7 +300,7 @@ export async function checkDeclarations(protocol: Protocol, version: string, eng
       if (pinned !== undefined) {
         let bytes: Buffer;
         try { bytes = readFileSync(join(platformRoot, path)); } catch { return fail("protocol"); }
-        if (await bytesDigest(bytes) !== pinned || canonical(JSON.parse(bytes.toString("utf8"))) !== canonical(protocol)) fail("protocol");
+        if (await bytesDigest(bytes) !== pinned || !sameExecutedProtocol(JSON.parse(bytes.toString("utf8")), protocol)) fail("protocol");
       }
       if (!versions.includes(version)) fail("version");
     }
@@ -332,7 +340,9 @@ export async function admitGfmExperiments(opts: {
     const measurement = await measurementIdentity(declaredMeasures[protocol.experimentId], opts.evaluationRoot, protocol.experimentId);
     const parameters = { scope: GFM_SCOPE, experimentId: protocol.experimentId, experimentVersion: protocol.version, protocolSha256,
       populationInputSha256: protocol.population.inputSha256, population: protocol.population.caseIds,
-      referencePlanId: producer.referencePlanId, producer: producer.producer, experimentRunner: { sha256: opts.runner.sha256, bytes: opts.runner.bytes }, measurement };
+      referencePlanId: producer.referencePlanId, producer: producer.producer, experimentRunner: { sha256: opts.runner.sha256, bytes: opts.runner.bytes }, measurement,
+      // A later version is resolved outside the runner, so that code is bound too. A v1 manifest is unchanged.
+      ...(protocol.version !== "v1" && { protocolSelection: { module: SELECTION, sha256: await bytesDigest(readFileSync(join(opts.evaluationRoot, SELECTION))) } }) };
     const bounds = protocol.computeBounds;
     const manifest = await runs.admit(context, await buildManifest({ schemaVersion: DOMAIN_VERSION, scope,
       modelDefinitionId: protocol.modelDefinitionId, modelVersionId: producer.modelVersionId,

@@ -257,6 +257,8 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
   });
   stage = "gfm-experiments";
   const gfmRunner = join(root, "evaluation/gfm_experiments.py");
+  // Runs each experiment under its newest protocol version, through gfmRunner (#1835).
+  const gfmVersions = join(root, "evaluation/gfm_protocol_versions.py");
   const gfmRunnerBytes = readFileSync(gfmRunner);
   const gfmExperiments = await admitGfmExperiments({
     runs, evidence, context, scope, sourceRevision: before, sourceDigest, environmentDigest, policy, output,
@@ -267,7 +269,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     measures: () => JSON.parse(command(python, [gfmRunner, "--measures"])),
     observe() {
       const reports = join(output, "gfm-reports");
-      command(python, [gfmRunner, reports]);
+      command(python, [gfmVersions, reports]);
       return reports;
     },
   });
@@ -287,7 +289,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
   let replayed = false;
   const gfmReplays = await replayGfmExperiments({
     runs, context, admitted: gfmExperiments,
-    inputs: experimentId => ({ protocol: readFileSync(join(gfmProtocols, `${experimentId}.json`)),
+    inputs: experimentId => ({ protocol: replayProtocols.find(({ protocol }) => protocol.experimentId === experimentId)!.bytes,
       measurement: readFileSync(join(root, "evaluation", parametersOf(experimentId).measurement.module)),
       dependencies: parametersOf(experimentId).measurement.dependencies.map(({ module }) => ({ module, bytes: readFileSync(join(root, "evaluation", module)) })) }),
     stored: experimentId => readFileSync(join(output, `gfm-experiment-${experimentId}.json`)),
@@ -300,7 +302,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     },
     execute(experimentId) {
       // One fresh execution of every experiment, into a new folder, serves all replays of this run.
-      if (!replayed) { command(python, [gfmRunner, replayReports]); replayed = true; }
+      if (!replayed) { command(python, [gfmVersions, replayReports]); replayed = true; }
       return readFileSync(join(replayReports, `${experimentId}.json`));
     },
   });
@@ -337,8 +339,8 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     declarations: modelDeclarations.declarations,
     studies: registeredStudies.studies,
     protocols: Object.fromEntries(gfmExperiments.map(({ experimentId }) => {
-      const { registeredBy, registeredAt, issue } = JSON.parse(readFileSync(join(root, "evaluation/gfm_protocols", `${experimentId}.json`), "utf8"));
-      return [experimentId, { registeredBy, registeredAt, issue }];
+      const { registeredBy, registeredAt, issue } = replayProtocols.find(({ protocol }) => protocol.experimentId === experimentId)!.protocol;
+      return [experimentId, { registeredBy: registeredBy!, registeredAt: registeredAt!, issue: issue! }];
     })),
   });
   writeFileSync(join(output, "experiment-coverage.json"), JSON.stringify(coverage, null, 2) + "\n");

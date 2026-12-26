@@ -14,6 +14,21 @@ an admissible current scenario. Missing producer configuration, current
 rights, or an applicable scenario yields a blocked capability. Treat a scoped
 404 as unavailable for that caller.
 
+## Adding an approved version to a project
+
+An owner or admin with `models:write` on the project adds a version (#1276). Only versions in this release's pinned
+producer list can be added. The project must first hold the version's passed evidence, adopted through
+`POST …/model-evidence/admission-bundles`. Adding a version activates nothing.
+
+| Route | Result |
+|---|---|
+| `GET /v1/projects/:projectId/approved-model-versions` | The approved versions, each with `inProject`. |
+| `POST /v1/projects/:projectId/model-registry/:versionId` with `{ experimentResultId }` | `201` with the version, and an audit event. The same request again returns `200`. |
+
+Refusals: `409 model_version_not_approved`, `409 model_version_evidence_unavailable` (the project does not hold that
+evidence, or it is for another version), `409 model_version_exists` (added earlier on other evidence), and `403` for
+any other role. The caller cannot state the engine, configuration or capabilities.
+
 ## Project activation of an admitted capability
 
 A passed catalogue experiment does not make a capability available by
