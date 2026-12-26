@@ -470,7 +470,7 @@ describe.skipIf(!url)("personal workspace storage against PostgreSQL as the appl
     const rehashed = <T extends Parameters<typeof auditEventHash>[0]>(event: T, change: Partial<T>) => { Object.assign(event, change); event.hash = auditEventHash(event); };
     for (const [name, work] of Object.entries<(state: PersonalState) => void>({
       "added by hand": state => { state.auditEvents.push({ ...saved, id: randomUUID(), createdAt: new Date() }); },
-      "changed after it was made": state => { appendAuditEvent(state, saved).payload.version = 2; },
+      "changed after it was made": state => { Object.assign(appendAuditEvent(state, saved).payload, { version: 2 }); },
       "a gap in the sequence": state => { const event = appendAuditEvent(state, saved); rehashed(event, { sequence: event.sequence + 1 }); },
       "another previous hash": state => { rehashed(appendAuditEvent(state, saved), { previousHash: "0".repeat(64) }); },
       "the second of two": state => { appendAuditEvent(state, saved); appendAuditEvent(state, saved).hash = "f".repeat(64); },

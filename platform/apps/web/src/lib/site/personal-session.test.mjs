@@ -378,12 +378,14 @@ async function signInPage(t, { offered, search = {}, session }) {
   Object.assign(process.env, env);
   globalThis.pageHeaders = new Headers({ host: offered ? "gefi.io" : "preview.example", ...(session ? { cookie: session } : {}) });
   const html = renderToStaticMarkup(await SignIn({ searchParams: Promise.resolve(search) }));
-  const text = html.replace(/<[^>]*>/g, "\n").replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
-  const links = [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map(([, href, body]) => [body.replace(/<[^>]*>/g, ""), href.replaceAll("&amp;", "&")]);
+  const text = words(html, "\n").replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
+  const links = [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map(([, href, body]) => [words(body), href.replaceAll("&amp;", "&")]);
   const headings = [...html.matchAll(/<(h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/g)].map(([, level, body]) => [level, body]);
   return { html, text, links, headings };
 }
 const count = (text, part) => text.split(part).length - 1;
+/** The text of rendered markup, for comparing words only. */
+const words = (html, between = "") => html.split(/<[^>]*>/).join(between);
 const HEADINGS = [["h1", "Sign in to GeFi"], ["h2", "My workspace · Only you"], ["h2", "Your organization’s projects"]];
 
 test("signed out, both ways in are said, and a provider's button is shown only where that provider is configured", async (t) => {
