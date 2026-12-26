@@ -30,7 +30,9 @@ const outputIdentity = moneyContext.extend({ modelVersion: z.string(),
   computationStatus: z.enum(["computed", "blocked_unresolved_priorities", "blocked_insufficient_refinancing", "blocked_debt_funding",
     "blocked_funding", "blocked_unmapped_ledger", "computed_with_diligence_gaps",
     // Growth equity without enough new cash, and project finance after a missed payment whose terms are not given.
-    "blocked_issuer_funding", "blocked_default_terms_required"]) });
+    "blocked_issuer_funding", "blocked_default_terms_required",
+    // Infrastructure debt left at handback, and an acquisition whose sources do not cover it. A covered one is "funded_scenario".
+    "blocked_terminal_debt", "funded_scenario", "unfunded_scenario"]) });
 const runwayIdentity = z.object({
   model: z.literal("GF-M38"),
   modelVersion: z.string(),
@@ -60,6 +62,16 @@ const debtOutput = z.discriminatedUnion("computationStatus", [
   z.object({ computationStatus: z.literal("blocked"), fundingStatus: z.literal("shortfall"), reason: z.literal("DEFAULT_OR_ARREARS_TERMS_REQUIRED") }),
 ]);
 
+// GF-M30 reports a status for each indicative price, and none for the offering.
+const ipoOutput = z.object({ model: z.literal("GF-M30"),
+  priceSensitivity: z.array(z.object({ computationStatus: z.enum(["computed", "blocked_fee_funding"]) })).min(1) });
+// GF-M47 compares two present costs and has no blocked state.
+const leaseBuyOutput = z.object({ model: z.literal("GF-M47"), lowerPresentCost: z.enum(["lease", "buy", "equal"]) });
+
+// Where a version's input holds its currency and exponent, when that is not the top level.
+const moneyInputs: Record<string, string> = { "fund-cash-model-1_0_0": "plan", "carve-out-1_0_0": "separation",
+  "infrastructure-1_0_0": "project", "re-development-1_0_0": "debt" };
+
 function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
   if (versionId === "runway-1_0_0") {
     const expected = moneyContext.parse(input.cash);
@@ -82,9 +94,7 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
-  const expected = moneyContext.parse(
-    versionId === "fund-cash-model-1_0_0" ? input.plan : versionId === "carve-out-1_0_0" ? input.separation : input,
-  );
+  const expected = moneyContext.parse(moneyInputs[versionId] ? input[moneyInputs[versionId]] : input);
   if (versionId === "startup-1_0_0") {
     const startup = startupIdentity.parse(output);
     if (startup.modelVersion !== tag || startup.currency !== expected.currency || startup.minorDigits !== expected.minorDigits
@@ -103,11 +113,22 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
       ? { status: "blocked", reason: observed.reason } as const
       : { status: "passed", reason: "valuation_output_recorded" } as const;
   }
+  if (versionId === "ipo-1_0_0" || versionId === "lease-buy-1_0_0") {
+    const summary = versionIdentity.parse(output);
+    if (summary.modelVersion !== tag || summary.currency !== expected.currency || summary.minorDigits !== expected.minorDigits) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (versionId === "lease-buy-1_0_0") leaseBuyOutput.parse(output);
+    else if (ipoOutput.parse(output).priceSensitivity.every(price => price.computationStatus === "blocked_fee_funding")) {
+      return { status: "blocked", reason: "blocked_fee_funding" } as const;
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
   const summary = outputIdentity.parse(output);
   if (summary.modelVersion !== tag || summary.currency !== expected.currency || summary.minorDigits !== expected.minorDigits) {
     throw new Error("valuation_output_identity_mismatch");
   }
-  return summary.computationStatus === "computed"
+  return summary.computationStatus === "computed" || summary.computationStatus === "funded_scenario"
     ? { status: "passed", reason: "valuation_output_recorded" } as const
     : { status: "blocked", reason: summary.computationStatus } as const;
 }

@@ -1,0 +1,460 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M30",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-ipo-model",
+    "modelVersionId": "ipo-1_0_0",
+    "module": "gefi_quant.ipo",
+    "path": "services/quant-engine/gefi_quant/ipo.py",
+    "version": "ipo-1.0.0",
+    "entry": "gefi_quant.ipo.ipo",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-ipo",
+      "sha256": "bb986d9a6cd1350964353cb82ac79f028ad7ad3b78ced05b12f23b82a7e7f4e9",
+      "mediaType": "text/x-python",
+      "bytes": 6148
+    }
+  },
+  "source": {
+    "revision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1",
+    "digest": "e33b9143e9616a114a0af90c123d13565b7da07bfece4b81753559ffb46fbdea"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "23874470fd2f58ae72af146da697cbab7bc56f9cf9e7291a500a3f08101a7900",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-ipo-model",
+      "modelVersionId": "ipo-1_0_0",
+      "sourceRevision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1",
+      "sourceDigest": "e33b9143e9616a114a0af90c123d13565b7da07bfece4b81753559ffb46fbdea",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-ipo",
+        "sha256": "bb986d9a6cd1350964353cb82ac79f028ad7ad3b78ced05b12f23b82a7e7f4e9",
+        "mediaType": "text/x-python",
+        "bytes": 6148
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M30",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M30",
+        "experimentVersion": "v1",
+        "protocolSha256": "28783ae4c02d6f2654bae124e40afa1216b5db9952b35459b75c7ad8887506a7",
+        "populationInputSha256": "f5e6e7c96b221a86acc218f2f3b3addc843fbddb8592f251de169f7f8fca2692",
+        "population": [
+          "reference-conversion-shoe-range",
+          "half-even-underwriting-fee",
+          "issuer-fixed-fee-gap",
+          "two-for-one-split",
+          "fractional-conversion",
+          "secondary-oversale",
+          "descending-price-points"
+        ],
+        "referencePlanId": "ipo-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.ipo",
+          "path": "services/quant-engine/gefi_quant/ipo.py",
+          "version": "ipo-1.0.0",
+          "entry": "gefi_quant.ipo.ipo",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_s03_transactions.py",
+          "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9",
+          "dependencies": [
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M30",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "23874470fd2f58ae72af146da697cbab7bc56f9cf9e7291a500a3f08101a7900",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 22,
+        "description": "Every hand-derived check of the frozen ipo reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "share-conservation-residual-max",
+        "metricId": "share-conservation-residual-max",
+        "unit": "shares",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions without errorCode of |preOfferingCommonShares - sum of units x commonNumerator / commonDenominator x splitNumerator / splitDenominator| (from the input), |sum of convertedSecurities postSplitCommonShares - preOfferingCommonShares|, |postOfferingCommonShares - pre - (primaryShares + extraPrimaryShares)|, |publicOfferedShares - (primary + extraPrimary + secondary + extraSecondary)|, |postOfferingCommonShares - retainedExistingShares - publicOfferedShares|, |lockup.retainedShares - retainedExistingShares|, |publicOwnership x post - publicOffered| and |primaryDilutionFraction x post - (primary + extraPrimary)|, exact rationals (shareResidual is never read); covers the 4 non-error reference cases (including two-for-one-split) and both grid points"
+      },
+      {
+        "id": "proceeds-reconciliation-residual-max",
+        "metricId": "proceeds-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every priceSensitivity row of executions without errorCode, with P = primary + extraPrimary and S = secondary + extraSecondary from the input, of |primaryGrossMinor - P x price|, |secondaryGrossMinor - S x price|, |issuerUnderwritingMinor - half-even(primaryGross x underwritingFeePpm / 1000000)|, the same for the seller, |primaryGross + secondaryGross - issuerNet - sellerNet - issuerUnderwriting - sellerUnderwriting - issuerFixedFeesMinor - sellerFixedFeesMinor|, |sellerFeeGapMinor - max(0, -sellerNetProceedsMinor)| and |issuerFundingGapMinor - max(0, -issuerClosingCashMinor)|, integers (proceedsResidualMinor is never read); same executions"
+      },
+      {
+        "id": "issuer-cash-isolation-residual-max",
+        "metricId": "issuer-cash-isolation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every priceSensitivity row of executions without errorCode of |issuerClosingCashMinor - (issuerOpeningCashMinor + P x price - half-even(P x price x underwritingFeePpm / 1000000) - issuerFixedFeesMinor)| and |issuerNetProceedsMinor - (P x price - half-even(...) - issuerFixedFeesMinor)|, computed from primary inputs only so any shareholder-sale cash in issuer funding shows as a residual; same executions, including the secondary-only grid point"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "2e232b7b46e8ed3cb001aad8f4bb29e629696ce5880339e6bb80faadb715bcc7",
+  "attempt": {
+    "id": "GF-M30-attempt-1",
+    "runId": "GF-M30",
+    "manifestId": "23874470fd2f58ae72af146da697cbab7bc56f9cf9e7291a500a3f08101a7900",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-26T23:41:11.859Z"
+  },
+  "receipt": {
+    "id": "GF-M30-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M30",
+    "attemptId": "GF-M30-attempt-1",
+    "manifestId": "23874470fd2f58ae72af146da697cbab7bc56f9cf9e7291a500a3f08101a7900",
+    "modelVersionId": "ipo-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M30",
+      "sha256": "b26106bacd1d0f2e0087571f181159d5f836e9adb68178094e339c4e3a90f691",
+      "mediaType": "application/json",
+      "bytes": 6467
+    },
+    "createdAt": "2026-12-26T23:41:22.452Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M30-result-1",
+    "experimentId": "GF-M30",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M30",
+      "status": "passed",
+      "sourceRevision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1"
+    },
+    "attemptId": "GF-M30-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "23874470fd2f58ae72af146da697cbab7bc56f9cf9e7291a500a3f08101a7900",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "df5930d54752fe1fc5fdc52b0482c28d181cf9ecfbcc574fec6e71666745071c",
+    "criteriaDigest": "2e232b7b46e8ed3cb001aad8f4bb29e629696ce5880339e6bb80faadb715bcc7",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 22,
+        "unit": "checks",
+        "denominator": 22,
+        "interval": null
+      },
+      {
+        "id": "share-conservation-residual-max",
+        "value": 0,
+        "unit": "shares",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "proceeds-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 12,
+        "interval": null
+      },
+      {
+        "id": "issuer-cash-isolation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 12,
+        "interval": null
+      },
+      {
+        "id": "primary-dilution-reference",
+        "value": 0.18699186991869918,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "net-cash-price-sensitivity",
+        "value": 214,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "net-cash-mix-sensitivity",
+        "value": 326,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "unresolved-structure-count",
+        "value": 4,
+        "unit": "items",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 9,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M30-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-26T23:41:11.859Z",
+    "completedAt": "2026-12-26T23:41:22.452Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M30",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M30-attempt-1",
+    "status": "passed",
+    "sourceRevision": "8ec1a390b309e344961f90ded2aec8719cfcd6e1",
+    "manifestId": "23874470fd2f58ae72af146da697cbab7bc56f9cf9e7291a500a3f08101a7900",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "df5930d54752fe1fc5fdc52b0482c28d181cf9ecfbcc574fec6e71666745071c",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 22,
+        "description": "Every hand-derived check of the frozen ipo reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "share-conservation-residual-max",
+        "metricId": "share-conservation-residual-max",
+        "unit": "shares",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions without errorCode of |preOfferingCommonShares - sum of units x commonNumerator / commonDenominator x splitNumerator / splitDenominator| (from the input), |sum of convertedSecurities postSplitCommonShares - preOfferingCommonShares|, |postOfferingCommonShares - pre - (primaryShares + extraPrimaryShares)|, |publicOfferedShares - (primary + extraPrimary + secondary + extraSecondary)|, |postOfferingCommonShares - retainedExistingShares - publicOfferedShares|, |lockup.retainedShares - retainedExistingShares|, |publicOwnership x post - publicOffered| and |primaryDilutionFraction x post - (primary + extraPrimary)|, exact rationals (shareResidual is never read); covers the 4 non-error reference cases (including two-for-one-split) and both grid points"
+      },
+      {
+        "id": "proceeds-reconciliation-residual-max",
+        "metricId": "proceeds-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every priceSensitivity row of executions without errorCode, with P = primary + extraPrimary and S = secondary + extraSecondary from the input, of |primaryGrossMinor - P x price|, |secondaryGrossMinor - S x price|, |issuerUnderwritingMinor - half-even(primaryGross x underwritingFeePpm / 1000000)|, the same for the seller, |primaryGross + secondaryGross - issuerNet - sellerNet - issuerUnderwriting - sellerUnderwriting - issuerFixedFeesMinor - sellerFixedFeesMinor|, |sellerFeeGapMinor - max(0, -sellerNetProceedsMinor)| and |issuerFundingGapMinor - max(0, -issuerClosingCashMinor)|, integers (proceedsResidualMinor is never read); same executions"
+      },
+      {
+        "id": "issuer-cash-isolation-residual-max",
+        "metricId": "issuer-cash-isolation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every priceSensitivity row of executions without errorCode of |issuerClosingCashMinor - (issuerOpeningCashMinor + P x price - half-even(P x price x underwritingFeePpm / 1000000) - issuerFixedFeesMinor)| and |issuerNetProceedsMinor - (P x price - half-even(...) - issuerFixedFeesMinor)|, computed from primary inputs only so any shareholder-sale cash in issuer funding shows as a residual; same executions, including the secondary-only grid point"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 22,
+        "unit": "checks",
+        "denominator": 22,
+        "interval": null
+      },
+      {
+        "id": "share-conservation-residual-max",
+        "value": 0,
+        "unit": "shares",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "proceeds-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 12,
+        "interval": null
+      },
+      {
+        "id": "issuer-cash-isolation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 12,
+        "interval": null
+      },
+      {
+        "id": "primary-dilution-reference",
+        "value": 0.18699186991869918,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "net-cash-price-sensitivity",
+        "value": 214,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "net-cash-mix-sensitivity",
+        "value": 326,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "unresolved-structure-count",
+        "value": 4,
+        "unit": "items",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 9,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "b26106bacd1d0f2e0087571f181159d5f836e9adb68178094e339c4e3a90f691"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M30.json",
+    "sha256": "b26106bacd1d0f2e0087571f181159d5f836e9adb68178094e339c4e3a90f691",
+    "bytes": 6467,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M30\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 143,\n  \"modelDefinitionId\": \"model-ipo-model\",\n  \"protocolSha256\": \"28783ae4c02d6f2654bae124e40afa1216b5db9952b35459b75c7ad8887506a7\",\n  \"population\": {\n    \"study\": \"ipo-2026-12-04\",\n    \"inputSha256\": \"f5e6e7c96b221a86acc218f2f3b3addc843fbddb8592f251de169f7f8fca2692\",\n    \"referenceCases\": 7,\n    \"modelExecutions\": 9\n  },\n  \"baseline\": {\n    \"kind\": \"independent hand derivation\",\n    \"source\": \"reference text and checks of ipo-2026-12-04-inputs.json, written before the engine was run on them\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 22,\n      \"description\": \"Every hand-derived check of the frozen ipo reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"share-conservation-residual-max\",\n      \"metricId\": \"share-conservation-residual-max\",\n      \"unit\": \"shares\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over executions without errorCode of |preOfferingCommonShares - sum of units x commonNumerator / commonDenominator x splitNumerator / splitDenominator| (from the input), |sum of convertedSecurities postSplitCommonShares - preOfferingCommonShares|, |postOfferingCommonShares - pre - (primaryShares + extraPrimaryShares)|, |publicOfferedShares - (primary + extraPrimary + secondary + extraSecondary)|, |postOfferingCommonShares - retainedExistingShares - publicOfferedShares|, |lockup.retainedShares - retainedExistingShares|, |publicOwnership x post - publicOffered| and |primaryDilutionFraction x post - (primary + extraPrimary)|, exact rationals (shareResidual is never read); covers the 4 non-error reference cases (including two-for-one-split) and both grid points\"\n    },\n    {\n      \"id\": \"proceeds-reconciliation-residual-max\",\n      \"metricId\": \"proceeds-reconciliation-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over every priceSensitivity row of executions without errorCode, with P = primary + extraPrimary and S = secondary + extraSecondary from the input, of |primaryGrossMinor - P x price|, |secondaryGrossMinor - S x price|, |issuerUnderwritingMinor - half-even(primaryGross x underwritingFeePpm / 1000000)|, the same for the seller, |primaryGross + secondaryGross - issuerNet - sellerNet - issuerUnderwriting - sellerUnderwriting - issuerFixedFeesMinor - sellerFixedFeesMinor|, |sellerFeeGapMinor - max(0, -sellerNetProceedsMinor)| and |issuerFundingGapMinor - max(0, -issuerClosingCashMinor)|, integers (proceedsResidualMinor is never read); same executions\"\n    },\n    {\n      \"id\": \"issuer-cash-isolation-residual-max\",\n      \"metricId\": \"issuer-cash-isolation-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over every priceSensitivity row of executions without errorCode of |issuerClosingCashMinor - (issuerOpeningCashMinor + P x price - half-even(P x price x underwritingFeePpm / 1000000) - issuerFixedFeesMinor)| and |issuerNetProceedsMinor - (P x price - half-even(...) - issuerFixedFeesMinor)|, computed from primary inputs only so any shareholder-sale cash in issuer funding shows as a residual; same executions, including the secondary-only grid point\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"share-conservation-residual-max\": \"passed\",\n    \"proceeds-reconciliation-residual-max\": \"passed\",\n    \"issuer-cash-isolation-residual-max\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_s03_transactions.py\",\n    \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 22.0,\n      \"unit\": \"checks\",\n      \"denominator\": 22,\n      \"interval\": null\n    },\n    {\n      \"id\": \"share-conservation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"shares\",\n      \"denominator\": 6,\n      \"interval\": null\n    },\n    {\n      \"id\": \"proceeds-reconciliation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 12,\n      \"interval\": null\n    },\n    {\n      \"id\": \"issuer-cash-isolation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 12,\n      \"interval\": null\n    },\n    {\n      \"id\": \"primary-dilution-reference\",\n      \"value\": 0.18699186991869918,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"net-cash-price-sensitivity\",\n      \"value\": 214.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"net-cash-mix-sensitivity\",\n      \"value\": 326.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"unresolved-structure-count\",\n      \"value\": 4.0,\n      \"unit\": \"items\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 9,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}
