@@ -37,7 +37,8 @@ export const resolveProjectGrants: DomainGrants = (state, actor, projectId) => {
   };
 };
 
-const datasetAuthority: DatasetServices = {
+/** Current provider rights: an unrevoked, unexpired provider grant for this dataset. */
+export const datasetAuthority: DatasetServices = {
   resolveGrants: resolveProjectGrants,
   approveProvider(state, actor, dataset) {
     const now = new Date();

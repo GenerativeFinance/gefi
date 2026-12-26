@@ -102,6 +102,11 @@ POSTGRES_FIXTURES = {
         "postgres-institutional-journey": "tests/institutional-journey.test.ts",
         "postgres-institutional-journey-restore": "tests/institutional-journey-restore.test.ts",
     },
+    # #1536: uploaded files in quarantine through the restricted application role, then a server restart.
+    "test-dataset-uploads.sh": {
+        "postgres-dataset-uploads": "tests/dataset-uploads.test.ts",
+        "postgres-dataset-uploads-restart": "tests/dataset-uploads-restart.test.ts",
+    },
     # #1555: the stored control register through the restricted application role, then a server restart.
     "test-control-records.sh": {
         "postgres-control-records": "tests/control-records.test.ts",
@@ -196,6 +201,19 @@ POSTGRES_LIVE_CASES = {
         "the database itself refuses a second reservation, a skipped exposure and any rewrite",
         "agrees with the SQLite reference on the same sequence of calls",
     )),
+    "postgres-dataset-uploads": tuple("uploaded files in quarantine on PostgreSQL " + case for case in (
+        "resumes an interrupted upload, reconciles it, and lets only a second person make it selectable",
+        "records refusals and exceptions, and resolves an exception only with a corrected file that names it",
+        "queues one of two simultaneous imports of the same file, from two API processes",
+        "refuses an expired grant and deletes abandoned parts, but keeps a finished file",
+        "deletes a file while it is queued, and an admitted file's snapshot can no longer be used",
+        "asks for the right again at every step, so a revoked or expired right stops later access",
+        "refuses an unregistered source, a wrong schema, other content, bad input and a reused key",
+        "keeps the other organisation out and refuses writes that skip the service",
+    )),
+    "postgres-dataset-uploads-restart": (
+        "uploaded files after a restart reads the admitted file and finishes the review that was waiting",
+    ),
     "postgres-funding-records": tuple("funding records on PostgreSQL " + case for case in (
         "runs as an application role that cannot bypass row-level security",
         "takes one application from a bound calculation to an award and its obligations without changing cash",
