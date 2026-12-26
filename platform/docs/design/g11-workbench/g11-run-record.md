@@ -122,7 +122,7 @@ If the service does not return a field, the strip prints "Not returned" for it.
 
 ### G11-S16 · History and comparison
 
-History lists the runs of the model version, newest first: run id, time, outcome, review state. Comparison takes two run ids and shows one row per evidence item.
+History lists the runs of the model version, newest first: run id, time and outcome. It reads `GET /v1/projects/:projectId/model-registry/:versionId/runs`, which returns valuation runs in pages. That list has no review state, so the column is left out until it does. Comparison takes two run ids and shows one row per evidence item.
 
 - **Same:** both items are bound and their sorted `(kind, id, sha256)` lists are equal.
 - **Changed:** both are bound and the lists differ. The row names the kinds that changed.
@@ -140,11 +140,11 @@ Generated. "Support on main" says whether the page can produce the state from to
 |---|---|---|---|---|---|---|
 | `G11-S10.loading` | Loading | requests in flight | Loading the run record | none | stays where it was | ready |
 | `G11-S10.complete` | Complete | `complete: true` | All twelve items are recorded. This does not mean the run passed or was approved. | Ask for a review | page heading on arrival by link | contract has no such run yet |
-| `G11-S10.partial` | Partial | `complete: false` | <n> of 12 items recorded. Each missing item says why. | Go to the first missing item | page heading | ready |
+| `G11-S10.partial` | Partial | `complete: false` | <n> of 12 items recorded. Each missing item says why. | Go to the first missing item | page heading | blocked: no route returns the evidence bundle (#1264) |
 | `G11-S10.unsaved` | Not stored | demo or browser-only run | This run is not stored. Most evidence items cannot be shown. | Calculate it in a project | page heading | ready |
 | `G11-S10.failed` | Failed, kept | attempt evidence `status: failed` | Failed · <recorded reason>. The attempt and its records are kept. | Read stored evidence | page heading | ready |
 | `G11-S10.superseded` | Superseded | no field exists | A corrected run replaces this one. This record stays readable. | Open the corrected run | page heading | blocked: no supersession field |
-| `G11-S10.stalereview` | Review out of date | review item absent with `review_stale` | The evidence changed after the review. A new review is needed. | Ask for a new review | review item heading | ready; decisions need #1264 |
+| `G11-S10.stalereview` | Review out of date | review item absent with `review_stale` | The evidence changed after the review. A new review is needed. | Ask for a new review | review item heading | blocked: no route returns the evidence bundle or a review (#1264) |
 | `G11-S10.invalid` | Invalid link | `invalid_link` | This link does not name a project and a run. | Go to your projects | message heading | ready |
 | `G11-S10.noaccess` | No current access | `no_current_access` | You do not have access to this project now. The service does not say whether access was removed, expired or never given. | Ask a project owner | message heading | ready |
 | `G11-S10.signin` | Session ended | `unavailable` with status 401 | Your session has ended. Nothing from the record is shown. | Sign in again | message heading | ready |
@@ -157,8 +157,8 @@ Generated. "Support on main" says whether the page can produce the state from to
 | `G11-S14.repeated` | Repeated request | `replayed: true` | Stored result for a repeated request. No new run was made. | Open the stored run | run-again result | ready |
 | `G11-S14.replay` | Replay attempt | attempt with `parentAttemptId` | A new attempt of this run, listed under the attempt it repeats, with its own outcome. | Compare output digests | run-again result | blocked: valuation replay route (#1265) |
 | `G11-S14.refused` | Run again refused | the service refuses the run request | The owner did not run it: <recorded reason>. Nothing was added. | Read stored evidence | run-again result | ready |
-| `G11-S16.empty` | No runs yet | no run for this model version | No runs of this model version in this project. | Open the model | unchanged | blocked: no run-list read |
-| `G11-S16.diff` | Two runs compared | two bundles of one model | <n> items differ. Each row says same, changed, or recorded in one run only. | Open the other run | comparison heading | ready for two known run ids |
+| `G11-S16.empty` | No runs yet | no run for this model version | No runs of this model version in this project. | Open the model | unchanged | ready for valuation runs |
+| `G11-S16.diff` | Two runs compared | two bundles of one model | <n> items differ. Each row says same, changed, or recorded in one run only. | Open the other run | comparison heading | blocked: no route returns the evidence bundle (#1264) |
 <!-- /generated:states -->
 
 Access removed, expired and never granted share one state because the service answers them alike. Telling them apart would need a new API answer, and would reveal that a project exists.
@@ -181,7 +181,7 @@ Generated from `fixtures.ts`, the GF-M32 protocol, its declaration and evidence 
 | Baseline and benchmark | Not recorded for this run: Demo run: calculated in the browser and never stored. | Not recorded for this run: Demo run: calculated in the browser and never stored. | independent hand derivation: reference text and checks of vc-valuation-2026-12-04-inputs.json, written before the engine was run on them |
 | Limitations and failure state | Not recorded for this run: Demo run: calculated in the browser and never stored. | Not recorded for this run: Demo run: calculated in the browser and never stored. | Passed in a recorded evidence check · 24 reference checks, 15 executions · No forecast, external benchmark or valuation recommendation. No fractional-year annual compounding in this version. A strategy sensitivity cell is not an observed market price. Complete-workload proof is unsupported. |
 | Reviewer decision | Not recorded for this run: Demo run: calculated in the browser and never stored. | Not recorded for this run: Demo run: calculated in the browser and never stored. | Not recorded for this run: No review decision is recorded. |
-| Reproduction command | Not recorded for this run: Demo run: calculated in the browser and never stored. | Not recorded for this run: Demo run: calculated in the browser and never stored. | python ci/run.py financial (from platform/) · recorded replay class: exact_reproduction |
+| Reproduction command | Not recorded for this run: Demo run: calculated in the browser and never stored. | Not recorded for this run: Demo run: calculated in the browser and never stored. | python ci/run.py financial (from platform/) · the register calls its replay "exact_reproduction", which is not a replay class of the bundle contract |
 <!-- /generated:records -->
 
 The complete state is drawn on a fourth record labelled "Fictional record · not a stored run". No stored run can reach it today, because no run kind records logs.
@@ -219,7 +219,8 @@ The complete state is drawn on a fourth record labelled "Fictional record · not
 | Gap | Effect here | Owner |
 |---|---|---|
 | No supersession link between runs | `G11-S10.superseded` cannot be produced | #1262 or #1292 |
-| No read that lists runs of a model version | `G11-S16` history is empty until it exists | #1292 |
+| The run list covers valuation runs only and has no review state | `G11-S16` cannot list other kinds of run or show whether a run was reviewed | #1264 and #1292 |
+| No route returns a run's evidence bundle | `G11-S10.partial`, `G11-S10.stalereview` and `G11-S16.diff` cannot be produced | #1264 |
 | Review requests and decisions are not served | "Awaiting review" and item 11 stay unrecorded | #1264 |
 | Valuation replay route | `G11-S14.replay` works for cash runs only | #1265 |
 | Demo runs and the GF-M32 study have no bundle, and the contract has no reason code for that | the board uses its own text, kept apart from contract reasons | #1262 |
