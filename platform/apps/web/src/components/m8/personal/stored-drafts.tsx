@@ -7,12 +7,12 @@
 // write, and the report step stays exactly as it is without it. A draft is called saved only for a record the
 // service returned. Owner's answers of 25 Dec 2026, which counsel has not reviewed: reports are stored for
 // "Only you" only (answer 4), and a report for a project audience stays unavailable (answer 7).
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { partNames, reopenChoices, type Reopened, type Selection } from "@/lib/m8/personal-report";
 import {
   STORED_DRAFT_TEXT, draftProblem, draftState, draftsUnread, heldDraft, listDrafts, reopenDraft, saveDraft, savedDraftLabel, savedMessage, withDraft, type StoredDraft,
 } from "@/lib/m8/personal-stored-report";
-import { saveProblem, savedAtText, type Fetcher, type Refusal, type RunVersionView } from "@/lib/m8/personal-workspace";
+import { SAVE_UNSURE, saveProblem, savedAtText, type Fetcher, type Refusal, type RunVersionView } from "@/lib/m8/personal-workspace";
 import css from "./personal.module.css";
 
 type Message = { bad: boolean; text: string };
@@ -29,6 +29,8 @@ export type StoredDrafts = {
   /** The draft this page saved or reopened last. A save can continue it as its next version. */
   open: StoredDraft | null;
   busy: boolean;
+  /** True from a lost answer until a save is confirmed: that draft may have been stored. */
+  unsure: boolean;
   message: Message | null;
   /** The words for what is chosen now: the saved label only while a stored draft holds exactly these choices. */
   state: (selection: Selection | null) => { saved: boolean; text: string };
@@ -37,14 +39,13 @@ export type StoredDrafts = {
 };
 
 /** The stored drafts of the signed-in person, read once when the report step opens. */
-export function useStoredDrafts(asks: Fetcher, onRefusal: (refusal: Refusal) => void): StoredDrafts {
+export function useStoredDrafts(asks: Fetcher, onRefusal: (refusal: Refusal, said?: string) => void): StoredDrafts {
   const [list, setList] = useState<StoredDraft[] | null>(null);
   const [unread, setUnread] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
-  // True from a lost answer until a save is confirmed: that draft may have been stored.
-  const unsure = useRef(false);
+  const [unsure, setUnsure] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -64,18 +65,18 @@ export function useStoredDrafts(asks: Fetcher, onRefusal: (refusal: Refusal) => 
     setMessage(null);
     void saveDraft(choice, continued ? { reportId: continued.displayId, basedOn: continued.version } : null, undefined, asks).then((outcome) => {
       setBusy(false);
-      if (outcome.kind === "signed_out" || outcome.kind === "changed") return onRefusal(outcome);
+      if (outcome.kind === "signed_out" || outcome.kind === "changed") return onRefusal(outcome, unsure ? SAVE_UNSURE : "The draft was not saved.");
       if (outcome.kind !== "ok") {
-        setMessage({ bad: true, text: saveProblem(draftProblem("save", outcome), unsure.current) });
-        unsure.current ||= outcome.kind === "unconfirmed";
+        setMessage({ bad: true, text: saveProblem(draftProblem("save", outcome), unsure) });
+        if (outcome.kind === "unconfirmed") setUnsure(true);
         return;
       }
-      unsure.current = false;
+      setUnsure(false);
       setList((before) => (before ? withDraft(before, outcome.data, "first") : before));
       setOpenId(outcome.data.displayId);
       setMessage({ bad: false, text: savedMessage(outcome) });
     });
-  }, [asks, busy, onRefusal]);
+  }, [asks, busy, unsure, onRefusal]);
 
   const reopen = useCallback((draft: StoredDraft, runs: Runs, select: (choices: Choices) => void) => {
     if (busy) return;
@@ -101,8 +102,9 @@ export function useStoredDrafts(asks: Fetcher, onRefusal: (refusal: Refusal) => 
     list: drafts,
     open: drafts.find((draft) => draft.displayId === openId) ?? null,
     busy,
+    unsure,
     message,
-    state: (selection) => draftState(drafts, selection),
+    state: (selection) => draftState(drafts, selection, unsure),
     save,
     reopen,
   };
@@ -126,7 +128,7 @@ export function StoredDraftsPanel({ drafts, selection, runs, onSelect }: PanelPr
       <h2 id="personal-report-drafts-h" className={css.h2}>Drafts in My workspace</h2>
       <p className={css.muted}>{STORED_DRAFT_TEXT}</p>
       {drafts.list.length === 0 ? (
-        <p data-testid="personal-report-drafts-empty">No draft is kept yet.</p>
+        !drafts.unsure && <p data-testid="personal-report-drafts-empty">No draft is kept yet.</p>
       ) : (
         <div className={css.scroll} role="region" tabIndex={0} aria-label="Report drafts kept in My workspace">
           <table className={css.table} data-testid="personal-report-drafts-list">

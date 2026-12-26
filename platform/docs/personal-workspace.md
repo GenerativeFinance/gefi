@@ -34,7 +34,11 @@ A person who signs in and belongs to no organization gets one workspace, named "
   version the person was shown; when a later one exists, nothing is erased.
 - **Two people, one browser.** Run and report numbers start again for each person, so `RUN-0001` is another run for each of them. A
   page adds `?workspace=<workspace id>` to its requests. When someone else has signed in meanwhile, the request is refused and
-  nothing is read, saved or erased. A caller that leaves it out is answered for whoever is signed in.
+  nothing is read, saved or erased. A person without a workspace has no id to name yet. The answer to `GET /v1/personal/workspace`
+  then carries `visitor`, an opaque mark of that person, and the page adds `?visitor=<mark>` instead. So a page that one person
+  left open never makes a workspace for the next one. The mark is a digest over the hosting organization id and the person's
+  identity. These routes never return that id, so the mark cannot be worked out from an account number alone. A caller that leaves
+  both out is answered for whoever is signed in.
 - **What it does not hold.** No email, no free text, no file, no dataset, no model other than the example.
 - **What it is not.** It is not a demo role and not a hidden project of an organization.
 
@@ -94,13 +98,13 @@ belongs in the #1287 review.
 | `personal_workspace_not_offered` | 403 | The switch is off, or the deployment runs in production mode |
 | `workspace_limit_reached` | 403 | The cap is reached |
 | `session_required`, `session_revoked` | 401 | Sign in again |
-| `not_found` | 404 | Unknown record. Another person's record gives the same answer |
+| `not_found` | 404 | Unknown record. Another person's record gives the same answer. For `GET /v1/personal/workspace` it means that this person has no workspace yet; only that answer also carries `visitor` |
 | `idempotency_conflict` | 409 | The same key was used with another request |
 | `version_conflict` | 409 | The request names a version that is no longer the latest. Nothing was saved or erased |
 | `unchanged_inputs` | 409 | The inputs equal the latest version |
 | `notice_required` | 409 | The notice version is out of date |
 | `run_limit_reached` | 409 | 200 versions are kept per workspace |
-| `workspace_changed` | 409 | The request names another workspace than the signed-in person's. Nothing was read, saved or erased |
+| `workspace_changed` | 409 | The request names another workspace, or another person's mark, than the signed-in person's. Nothing was read, saved, made or erased |
 | `invalid_request`, `idempotency_key_required` | 400 | The request could not be read. Nothing was stored |
 | `payload_too_large` | 413 | The request is over 16 KiB. Nothing was stored |
 | `verified_email_required` | 403 | The identity provider has not verified the account's email address |

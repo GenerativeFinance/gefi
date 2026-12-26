@@ -7,10 +7,11 @@
 // saved run; ?run= and ?v= then only preselect), otherwise the list of saved runs.
 // Every state names its view and says what the space is and who can open it, before and after signing in.
 // No deployment switches personal workspaces on yet: where they are not offered the page says so.
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCameWithPage } from "@/components/m8/focus-on-mount";
 import {
-  ABOUT_TEXT, NOTICE_TEXT, SCOPE_LINE, VIEW_NAMES, addressedRun, checkedAgainText, forWorkspace, personalView, readWorkspace,
-  type Outcome, type PersonalView, type Refusal, type WorkspaceView,
+  ABOUT_TEXT, NOTICE_TEXT, SCOPE_LINE, VIEW_NAMES, addressedRun, checkedAgainText, forVisitor, forWorkspace, personalView, readWorkspace,
+  type Fetcher, type Outcome, type PersonalView, type Refusal, type WorkspaceView,
 } from "@/lib/m8/personal-workspace";
 import { Gate, WaysOn, type GateProps } from "./first-visit";
 import { PersonalReport } from "./personal-report";
@@ -20,7 +21,6 @@ import { SavedRuns } from "./saved-runs";
 import css from "./personal.module.css";
 
 type Props = { step?: string; run?: string; version?: string; view?: string };
-const never = () => () => {};
 
 export function PersonalWorkspace({ step, run, version, view }: Props) {
   const name = personalView({ step, run, version, view });
@@ -29,13 +29,21 @@ export function PersonalWorkspace({ step, run, version, view }: Props) {
   const [attempt, setAttempt] = useState(0);
   // The status line: what "Check again", or a refused request, has to say in one view, and whether an answer is still awaited.
   const [again, setAgain] = useState<{ view: PersonalView; busy: boolean; text: string } | null>(null);
+  // Whose page this is: the workspace it opened, or the mark of a person who has none yet. "Check again" names that, so it
+  // never opens the workspace of someone who has signed in since.
+  const opened = useRef<Fetcher | undefined>(undefined);
+  // The answer the page stands on. An older request can still be answered after "another account is signed in": that state
+  // stays until a full page load, so nothing of the earlier account comes back.
+  const standing = useRef<Outcome<WorkspaceView> | null>(null);
   const answer = useCallback((outcome: Outcome<WorkspaceView>) => {
+    if (standing.current?.kind === "changed") return;
+    standing.current = outcome;
     setAccess(outcome);
     if (outcome.kind === "ok" || outcome.kind === "first_visit") setOffered(true);
   }, []);
   useEffect(() => {
     const controller = new AbortController();
-    void readWorkspace(controller.signal).then((outcome) => {
+    void readWorkspace(controller.signal, opened.current).then((outcome) => {
       if (controller.signal.aborted) return;
       answer(outcome);
       setAgain((before) => before && { ...before, busy: false, text: checkedAgainText(outcome) });
@@ -53,24 +61,28 @@ export function PersonalWorkspace({ step, run, version, view }: Props) {
   // views that held private records unmount. What an earlier "Check again" said no longer holds then. `said` tells what
   // became of that request, in the view the person is in by then: what replaces the views would not tell.
   const onRefusal = useCallback((refusal: Refusal, said = "") => { setAgain(named.current && { view: named.current, busy: false, text: said }); answer(refusal); }, [answer]);
-  // How many runs this page erased. The person may be in another view by the time of the answer: that view then reads its
-  // runs again, so it keeps no figure of an erased run.
-  const [erasures, setErasures] = useState(0);
+  // How often this page saved or erased a run. The person may be in another view by the time of the answer: that view then
+  // reads its runs again, so it lists the new version and keeps no figure of an erased run.
+  const [changes, setChanges] = useState(0);
+  const onChanged = useCallback(() => setChanges((n) => n + 1), []);
   const onCreated = useCallback((workspace: WorkspaceView) => { setAgain(null); answer({ kind: "ok", data: workspace, replayed: false }); }, [answer]);
 
   const open = access?.kind === "ok" ? access.data : null;
   const openId = open?.workspaceId ?? null;
   const asks = useMemo(() => (openId ? forWorkspace(openId) : null), [openId]);
+  const visitor = access?.kind === "first_visit" ? access.visitor : null;
+  const names = useMemo(() => asks ?? (visitor ? forVisitor(visitor) : null), [asks, visitor]);
+  useEffect(() => { if (names) opened.current = names; }, [names]);
   // Another tab can sign out or sign in with another account. The question is asked again when this tab comes back into
   // view, also from the browser's page cache. Only an ended or changed session alters the page; a failed answer does not.
   useEffect(() => {
-    if (!asks) return;
+    if (!names) return;
     let controller = new AbortController();
     const ask = () => {
       controller.abort();
       controller = new AbortController();
       const { signal } = controller;
-      void readWorkspace(signal, asks).then((outcome) => {
+      void readWorkspace(signal, names).then((outcome) => {
         if (!signal.aborted && (outcome.kind === "signed_out" || outcome.kind === "changed")) onRefusal(outcome);
       });
     };
@@ -83,12 +95,12 @@ export function PersonalWorkspace({ step, run, version, view }: Props) {
       document.removeEventListener("visibilitychange", seen);
       window.removeEventListener("pageshow", shown);
     };
-  }, [asks, onRefusal]);
+  }, [names, onRefusal]);
 
   // The heading that names the view takes focus when a person arrives by a link or changes the view. A full page load
   // leaves focus alone, so the first Tab still reaches the skip link.
   const heading = useRef<HTMLHeadingElement>(null);
-  const [loaded] = useState(useSyncExternalStore(never, () => false, () => true));
+  const loaded = useCameWithPage();
   const named = useRef<PersonalView | null>(loaded ? name : null);
   useEffect(() => {
     if (named.current === name) return;
@@ -111,14 +123,14 @@ export function PersonalWorkspace({ step, run, version, view }: Props) {
       <div data-testid="personal-about">{ABOUT_TEXT.map((line) => <p key={line}>{line}</p>)}</div>
       {open && <p className={css.row}><span className={css.pill} data-testid="personal-scope">{SCOPE_LINE}</span></p>}
       <p className={css.notice} role="note" data-testid="personal-notice">{NOTICE_TEXT}</p>
-      {name === "save" ? <SaveRun gate={gate} asks={asks} /> : (
+      {name === "save" ? <SaveRun gate={gate} asks={asks} onChanged={onChanged} /> : (
         <>
           {/* Before that, each panel holds these links itself. */}
           {(open || access?.kind === "first_visit") && <WaysOn calculator />}
           <Gate {...gate} view={name} draftId={null} />
-          {asks && name === "report" && <PersonalReport asks={asks} address={address} erasures={erasures} onRefusal={onRefusal} />}
-          {asks && name === "run" && <RunVersions asks={asks} runId={address?.runId ?? null} version={address?.version ?? null} onErased={() => setErasures((n) => n + 1)} onRefusal={onRefusal} />}
-          {open && asks && name === "runs" && <SavedRuns asks={asks} workspace={open} erasures={erasures} onRefusal={onRefusal} />}
+          {asks && name === "report" && <PersonalReport asks={asks} address={address} changes={changes} onRefusal={onRefusal} />}
+          {asks && name === "run" && <RunVersions asks={asks} runId={address?.runId ?? null} version={address?.version ?? null} onChanged={onChanged} onRefusal={onRefusal} />}
+          {open && asks && name === "runs" && <SavedRuns asks={asks} workspace={open} changes={changes} onRefusal={onRefusal} />}
         </>
       )}
     </div>

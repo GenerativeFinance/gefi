@@ -172,10 +172,13 @@ function Missing({ runId }: { runId: string | null }) {
   );
 }
 
-export function RunVersions({ asks, runId, version, onErased, onRefusal }: {
-  asks: Fetcher; runId: string | null; version: number | null; onErased: () => void; onRefusal: (refusal: Refusal, said?: string) => void;
+export function RunVersions({ asks, runId, version, onChanged, onRefusal }: {
+  asks: Fetcher; runId: string | null; version: number | null; onChanged: () => void; onRefusal: (refusal: Refusal, said?: string) => void;
 }) {
   const router = useRouter();
+  // False once this view is gone: the person chose another one, or the page was closed for another account.
+  const shown = useRef(true);
+  useEffect(() => { shown.current = true; return () => { shown.current = false; }; }, []);
   // What was read, with the address it was read for: an answer for another run or version is never shown.
   const [held, setHeld] = useState<{ key: string; state: State }>({ key: "", state: null });
   const [attempt, setAttempt] = useState(0);
@@ -326,8 +329,10 @@ export function RunVersions({ asks, runId, version, onErased, onRefusal }: {
       {record.version === latest.version
         ? <ChangeForm key={record.recordId} asks={asks} latest={record} busy={busy} setBusy={setBusy} onRefusal={onRefusal} onSaved={(made) => {
             setJustSaved(made);
-            // The address names the new version; the earlier one keeps its own address.
-            router.push(runHref(made.displayId, made.version));
+            onChanged();
+            // The address names the new version; the earlier one keeps its own address. An answer that comes after the person
+            // left this view moves nobody.
+            if (shown.current) router.push(runHref(made.displayId, made.version));
           }} />
         : (
           <section className={css.panel} aria-labelledby="personal-older">
@@ -336,7 +341,7 @@ export function RunVersions({ asks, runId, version, onErased, onRefusal }: {
             <div className={css.row}><Link className={css.link} href={runHref(latest.displayId, latest.version)}>Open the latest version, v{latest.version}</Link></div>
           </section>
         )}
-      <EraseRun asks={asks} versions={versions} busy={busy} setBusy={setBusy} onErased={(record) => { setErased(record); onErased(); }} onRefusal={onRefusal} />
+      <EraseRun asks={asks} versions={versions} busy={busy} setBusy={setBusy} onErased={(record) => { setErased(record); onChanged(); }} onRefusal={onRefusal} />
     </>
   );
 }

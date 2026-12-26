@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CreateWorkspaceRequest, displayRunId, monthLabel, NOT_OFFERED_CODES, NOTICE_VERSION, PERSONAL_ENGINE, PERSONAL_ERRORS, PersonalError, RunList, RunSummary, RunVersionView, SaveRunRequest,
+import { CreateWorkspaceRequest, displayRunId, FirstVisit, monthLabel, NOT_OFFERED_CODES, NOTICE_VERSION, PERSONAL_ENGINE, PERSONAL_ERRORS, PersonalError, RunList, RunSummary, RunVersionView, SaveRunRequest,
   SixInputs, WorkspaceView } from "./personal-workspace";
 
 // The Atlas example from the public calculator. Invented figures.
@@ -126,6 +126,10 @@ describe("personal workspace contract", () => {
     expect(accepts(PersonalError, { error: "personal_workspace_not_offered" })).toBe(true);
     expect(accepts(PersonalError, { error: "saved" })).toBe(false);
     expect(accepts(PersonalError, { error: "not_found", detail: "RUN-0001" })).toBe(false);
+    // Only the answer to a person without a workspace carries more: an opaque mark, never an account number.
+    expect(accepts(FirstVisit, { error: "not_found", visitor: "a".repeat(64) })).toBe(true);
+    for (const bad of [{ error: "not_found" }, { error: "not_found", visitor: "google|1001" }, { error: "session_required", visitor: "a".repeat(64) }, { error: "not_found", visitor: "a".repeat(64), email: "x" }])
+      expect(accepts(FirstVisit, bad)).toBe(false);
     for (const code of NOT_OFFERED_CODES) expect(PERSONAL_ERRORS[code]).not.toBe(401);
     // A failure of one request says nothing about what the deployment offers.
     expect(NOT_OFFERED_CODES).not.toContain("personal_store_failed");

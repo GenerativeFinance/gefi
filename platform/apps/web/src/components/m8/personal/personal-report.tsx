@@ -24,7 +24,7 @@ import css from "./personal.module.css";
 import { DRAFTS_UNREAD_TEXT } from "@/lib/m8/personal-stored-report";
 import { StoredDraftsPanel, useStoredDrafts } from "./stored-drafts";
 
-type Props = { asks: Fetcher; address: { runId: string; version: number | null } | null; erasures: number; onRefusal: (refusal: Refusal) => void };
+type Props = { asks: Fetcher; address: { runId: string; version: number | null } | null; changes: number; onRefusal: (refusal: Refusal, said?: string) => void };
 type Listed = { kind: "ok"; runs: RunVersionView[] } | { kind: "problem"; reason: string } | null;
 
 // Printing shows the previewed report alone, dark text on white. The controls are left out of the print.
@@ -143,7 +143,7 @@ function ReportBody({ report }: { report: Report }) {
   );
 }
 
-export function PersonalReport({ asks, address, erasures, onRefusal }: Props) {
+export function PersonalReport({ asks, address, changes, onRefusal }: Props) {
   const [listed, setListed] = useState<Listed>(null);
   const [listAttempt, setListAttempt] = useState(0);
   // null until the person chooses: until then the address may preselect, when the service's lists hold what it names.
@@ -172,7 +172,7 @@ export function PersonalReport({ asks, address, erasures, onRefusal }: Props) {
       setListed({ kind: "problem", reason: outcome.kind === "unconfirmed" || outcome.kind === "refused" ? outcome.reason : "The workspace service did not find your saved runs." });
     });
     return () => controller.abort();
-  }, [asks, listAttempt, erasures, onRefusal]);
+  }, [asks, listAttempt, changes, onRefusal]);
 
   const runs = listed?.kind === "ok" ? listed.runs : [];
   const fromAddress = pick ? null : preselected(address, runs);

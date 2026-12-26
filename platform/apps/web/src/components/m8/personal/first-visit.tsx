@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { useState, type RefObject } from "react";
 import {
-  NOTICE_TEXT, PERSONAL_ROUTE, REPORT_SOURCE_TEXT, SAVE_UNSURE, askingAgainCanHelp, calculatorHref, closedReason, closedRefusal, closedTitle, createWorkspace, isPageRefusal, signInHref,
+  NOTICE_TEXT, PERSONAL_ROUTE, REPORT_SOURCE_TEXT, SAVE_UNSURE, askingAgainCanHelp, calculatorHref, closedReason, closedRefusal, closedTitle, createWorkspace, forVisitor, isPageRefusal, signInHref,
   type ClosedRefusal, type Outcome, type PersonalView, type Refusal, type WorkspaceView,
 } from "@/lib/m8/personal-workspace";
 import css from "./personal.module.css";
@@ -37,8 +37,8 @@ export function Gate({ access, offered, busy, said, onCreated, onRefusal, onRetr
     <>
       {access === null && <Checking draftId={draftId} />}
       {access?.kind === "signed_out" && <SignedOut view={view} draftId={draftId} unsure={unsure} title={panelTitle} />}
-      {access?.kind === "changed" && <OtherAccount draftId={draftId} title={panelTitle} />}
-      {access?.kind === "first_visit" && <FirstVisit view={view} onCreated={onCreated} onRefusal={onRefusal} />}
+      {access?.kind === "changed" && <OtherAccount draftId={draftId} unsure={unsure} title={panelTitle} />}
+      {access?.kind === "first_visit" && <FirstVisit visitor={access.visitor} view={view} onCreated={onCreated} onRefusal={onRefusal} />}
       {refusal && <Unavailable refusal={refusal} view={view} draftId={draftId} unsure={unsure} offered={offered} busy={busy} onRetry={onRetry} title={panelTitle} />}
       <p className={css.said} role="status" data-testid="personal-checked-again">{said}</p>
     </>
@@ -87,14 +87,15 @@ function SignedOut({ view, draftId, unsure, title }: { view: PersonalView; draft
 
 /**
  * Another account signed in with this browser while the page was open. A full page load starts the page again for that
- * account, so nothing of the earlier one stays in memory.
+ * account, so nothing of the earlier one stays in memory. A save or an erasure of the earlier account can still be on its
+ * way, so this panel does not say what became of the last request: the page adds that where it knows.
  */
-function OtherAccount({ draftId, title }: { draftId: string | null; title: HeadingRef }) {
+function OtherAccount({ draftId, unsure, title }: { draftId: string | null; unsure: boolean; title: HeadingRef }) {
   return (
     <section className={`${css.panel} ${css.warn}`} aria-labelledby="personal-other-account" data-testid="personal-other-account">
       <h2 id="personal-other-account" ref={title} tabIndex={-1} className={css.h2}>Another account is signed in now</h2>
-      <p>This page was opened for a different account, so its records are no longer shown. The last request was refused and changed nothing.</p>
-      {draftId && <p>Your calculation is still in this tab.</p>}
+      <p>This page was opened for a different account, so its records are no longer shown. Nothing was read or changed in the account that is signed in now.</p>
+      {draftId && <p>Your calculation is still in this tab. {unsure ? "Your last save was not confirmed, so it may already be in the earlier workspace." : "It was not saved."}</p>}
       <div className={css.row}>
         <button type="button" className={`${css.button} ${css.primary}`} onClick={() => window.location.assign(PERSONAL_ROUTE)}>Open My workspace</button>
         <Link className={css.link} href={calculatorHref(draftId)}>Back to the calculator</Link>
@@ -154,16 +155,17 @@ function Unavailable({ refusal, view, draftId, unsure, offered, busy, onRetry, t
 
 /**
  * First visit: the person has no workspace yet. It is made only when they choose Create; nothing is made for them
- * silently. An organization invitation is a separate choice and leads to the organization's own access page.
+ * silently. The request names them by the service's mark (`visitor`), so it never makes a workspace for someone who has signed
+ * in since. An organization invitation is a separate choice and leads to the organization's own access page.
  */
-function FirstVisit({ view, onCreated, onRefusal }: { view: PersonalView; onCreated: (workspace: WorkspaceView) => void; onRefusal: (refusal: Refusal) => void }) {
+function FirstVisit({ visitor, view, onCreated, onRefusal }: { visitor: string; view: PersonalView; onCreated: (workspace: WorkspaceView) => void; onRefusal: (refusal: Refusal) => void }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   async function create() {
     if (busy) return;
     setBusy(true);
     setProblem(null);
-    const outcome = await createWorkspace();
+    const outcome = await createWorkspace(undefined, forVisitor(visitor));
     setBusy(false);
     if (outcome.kind === "ok") return onCreated(outcome.data);
     if (isPageRefusal(outcome)) return onRefusal(outcome);

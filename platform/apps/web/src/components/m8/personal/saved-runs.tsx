@@ -12,7 +12,7 @@ import css from "./personal.module.css";
 
 type Runs = { runs: RunVersionView[] };
 
-export function SavedRuns({ asks, workspace, erasures, onRefusal }: { asks: Fetcher; workspace: WorkspaceView; erasures: number; onRefusal: (refusal: Refusal) => void }) {
+export function SavedRuns({ asks, workspace, changes, onRefusal }: { asks: Fetcher; workspace: WorkspaceView; changes: number; onRefusal: (refusal: Refusal) => void }) {
   const [state, setState] = useState<Outcome<Runs> | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -24,7 +24,7 @@ export function SavedRuns({ asks, workspace, erasures, onRefusal }: { asks: Fetc
       setState(outcome);
     });
     return () => controller.abort();
-  }, [asks, attempt, erasures, onRefusal]);
+  }, [asks, attempt, changes, onRefusal]);
   const retry = () => { setState(null); setAttempt((n) => n + 1); };
 
   return (

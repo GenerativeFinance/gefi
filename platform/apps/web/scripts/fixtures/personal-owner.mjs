@@ -158,9 +158,9 @@ export function personalOwner({ mode = "on", workspaceLimit = WORKSPACE_LIMIT, s
       .map((row) => ({ version: row.version, recordId: row.recordId, inputDigest: row.inputDigest, resultDigest: row.resultDigest, erasedAt: row.erasedAt })) }];
   }
 
-  /** One request. `authorization` is the header value, `workspace` the query field; `body` is the parsed JSON body or undefined. */
-  function handle(method, path, { authorization, idempotencyKey, workspace } = {}, body) {
-    state.requests.push({ method, path, authorization: authorization ?? null, idempotencyKey: idempotencyKey ?? null, workspace: workspace ?? null });
+  /** One request. `authorization` is the header value, `workspace` and `visitor` the query fields; `body` is the parsed JSON body or undefined. */
+  function handle(method, path, { authorization, idempotencyKey, workspace, visitor } = {}, body) {
+    state.requests.push({ method, path, authorization: authorization ?? null, idempotencyKey: idempotencyKey ?? null, workspace: workspace ?? null, visitor: visitor ?? null });
     if (path !== "/v1/personal" && !path.startsWith("/v1/personal/")) return [404, "Not Found"];
     // The order a real deployment would use: what the deployment offers first, then who is asking.
     const refusal = MODES[state.mode];
@@ -169,15 +169,16 @@ export function personalOwner({ mode = "on", workspaceLimit = WORKSPACE_LIMIT, s
     if (!subject || !Object.hasOwn(PEOPLE, subject)) return refuse(401, "session_required");
     const route = path.slice("/v1/personal".length);
     const person = state.people.get(PEOPLE[subject]);
-    // A page that names its workspace is answered only for the person it belongs to.
-    if (workspace !== undefined && workspace !== person?.view.workspaceId) return refuse(409, "workspace_changed");
+    // A page that names its workspace, or the mark of a person who has none yet, is answered only for that person.
+    const mark = sha("visitor", PEOPLE[subject]);
+    if ((workspace !== undefined && workspace !== person?.view.workspaceId) || (visitor !== undefined && visitor !== mark)) return refuse(409, "workspace_changed");
     const write = method === "POST";
     // Erasing takes no request key: a repeat changes nothing.
     const erasure = /^\/runs\/(RUN-[0-9]{4,9})\/erasure$/.exec(route);
     if (write && erasure) return person ? eraseRun(person, erasure[1], body) : refuse(404, "not_found");
     if (write && (typeof idempotencyKey !== "string" || !/^[A-Za-z0-9-]{8,128}$/.test(idempotencyKey))) return refuse(400, "idempotency_key_required");
 
-    if (route === "/workspace" && method === "GET") return person ? [200, person.view] : refuse(404, "not_found");
+    if (route === "/workspace" && method === "GET") return person ? [200, person.view] : [404, { error: "not_found", visitor: mark }];
     if (route === "/workspace" && write) {
       if (!exactKeys(body, ["noticeVersion"])) return refuse(400, "invalid_request");
       if (body.noticeVersion !== NOTICE_VERSION) return refuse(409, "notice_required");
@@ -229,7 +230,7 @@ export async function startPersonalOwner(options) {
     }
     const { pathname, searchParams } = new URL(request.url, "http://fake");
     return send(...owner.handle(request.method, pathname,
-      { authorization: request.headers.authorization, idempotencyKey: request.headers["idempotency-key"], workspace: searchParams.get("workspace") ?? undefined }, body));
+      { authorization: request.headers.authorization, idempotencyKey: request.headers["idempotency-key"], workspace: searchParams.get("workspace") ?? undefined, visitor: searchParams.get("visitor") ?? undefined }, body));
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");

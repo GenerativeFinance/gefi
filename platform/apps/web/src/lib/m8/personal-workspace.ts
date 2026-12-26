@@ -5,6 +5,7 @@
 // deployment the usual answer is "not offered".
 import {
   CreateWorkspaceRequest,
+  FirstVisit,
   HORIZON_MONTHS,
   INPUT_IDS,
   NOT_OFFERED_CODES,
@@ -52,7 +53,7 @@ export type Kind = "workspace" | "read" | "write";
  * What one answer means for the page.
  * - signed_out: 401. Private content is cleared.
  * - changed: another account has signed in with this browser since the page was opened. Private content is cleared.
- * - first_visit: the service says this person has no workspace yet.
+ * - first_visit: the service says this person has no workspace yet. `visitor` is its mark of this person.
  * - not_found: no such record in this person's workspace (another person's record gives the same answer).
  * - not_offered: this deployment does not offer saving. Never shown as saved.
  * - refused: the service read the request and stored nothing, for the stated reason.
@@ -62,7 +63,7 @@ export type Outcome<T> =
   | { kind: "ok"; data: T; replayed: boolean }
   | { kind: "signed_out" }
   | { kind: "changed" }
-  | { kind: "first_visit" }
+  | { kind: "first_visit"; visitor: string }
   | { kind: "not_found" }
   | { kind: "not_offered"; status: number; code: string; reason: string }
   | { kind: "refused"; status: number; code: string; reason: string }
@@ -97,13 +98,17 @@ export function notOfferedReason(status: number, code: string): string {
   return `The workspace service does not offer personal workspaces here (answer ${status}).`;
 }
 
-/** The state mapping, by what the server answered. `code` is the `error` field of a JSON refusal, or "". */
-export function personalOutcome(kind: Kind, status: number, code: string): Refusal | { kind: "ok" } {
+/** The state mapping, by what the server answered. `code` is the `error` field of a JSON refusal, or "". `visitor` is the mark
+ * in the answer to a person without a workspace. Without a mark no page could make the workspace for that person only. */
+export function personalOutcome(kind: Kind, status: number, code: string, visitor?: string): Refusal | { kind: "ok" } {
   if (status === 200 || status === 201) return { kind: "ok" };
   if (status === 401) return { kind: "signed_out" };
   if (status === PERSONAL_ERRORS.workspace_changed && code === "workspace_changed") return { kind: "changed" };
   // Only the contract's own answer counts as "no record". A bare 404 means the routes are not there.
-  if (status === 404 && code === "not_found") return kind === "workspace" ? { kind: "first_visit" } : { kind: "not_found" };
+  if (status === 404 && code === "not_found") {
+    if (kind !== "workspace") return { kind: "not_found" };
+    return visitor ? { kind: "first_visit", visitor } : { kind: "unconfirmed", status, reason: UNREADABLE };
+  }
   const known = Object.hasOwn(PERSONAL_ERRORS, code) ? (code as PersonalErrorCode) : null;
   if (known && NOT_OFFERED_CODES.includes(known)) return { kind: "not_offered", status, code, reason: notOfferedReason(status, code) };
   const refusal = known && kind === "write" ? SAVE_REFUSALS[known] : undefined;
@@ -118,6 +123,7 @@ export function personalOutcome(kind: Kind, status: number, code: string): Refus
   return { kind: "unconfirmed", status, reason: unconfirmedReason(kind) };
 }
 
+const UNREADABLE = "The service answered, but its record could not be read. Nothing is shown.";
 function unconfirmedReason(kind: Kind) {
   return kind === "write"
     ? "The save was not confirmed: the request was cut off or the answer could not be read. A record may or may not be stored. Trying again is safe: it cannot be saved twice."
@@ -241,13 +247,14 @@ type Shape<T> = { safeParse: (value: unknown) => { success: true; data: T } | { 
 async function answer<T>(kind: Kind, response: Response, shape: Shape<T>): Promise<Outcome<T>> {
   const body: unknown = await response.json().catch(() => null);
   const code = typeof body === "object" && body !== null && typeof (body as { error?: unknown }).error === "string" ? (body as { error: string }).error : "";
-  const outcome = personalOutcome(kind, response.status, code);
+  const visit = FirstVisit.safeParse(body);
+  const outcome = personalOutcome(kind, response.status, code, visit.success ? visit.data.visitor : undefined);
   if (outcome.kind !== "ok") return outcome;
   const parsed = shape.safeParse(body);
   // An answer this page cannot read is never treated as a record.
   if (!parsed.success) return { kind: "unconfirmed", status: response.status, reason: kind === "write"
     ? "The service answered, but its record could not be read, so this page does not call it saved. A record may be stored. Open My workspace to check."
-    : "The service answered, but its record could not be read. Nothing is shown." };
+    : UNREADABLE };
   return { kind: "ok", data: parsed.data, replayed: response.status === 200 && kind === "write" };
 }
 
@@ -279,21 +286,28 @@ async function post<T>(path: string, payload: unknown, shape: Shape<T>, keys: Pe
 
 const browserFetch: Fetcher = (input, init) => fetch(input, init);
 
+const naming = (fetcher: Fetcher, field: string, value: string): Fetcher =>
+  (input, init) => fetcher(`${input}${input.includes("?") ? "&" : "?"}${field}=${encodeURIComponent(value)}`, init);
+
 /**
  * Requests for the workspace a page shows. Two accounts can use one browser, and RUN-0001 is another run for each of them.
  * With the workspace named, the service refuses the request once another account has signed in, and does nothing. Every
- * function below that reads or changes a record needs it; only finding out which workspace is open, and making it, do not.
+ * function below that reads or changes a record needs it; only the first question, which workspace is open, does not.
  */
 export function forWorkspace(workspaceId: string, fetcher: Fetcher = browserFetch): Fetcher {
-  return (input, init) => fetcher(`${input}${input.includes("?") ? "&" : "?"}workspace=${encodeURIComponent(workspaceId)}`, init);
+  return naming(fetcher, "workspace", workspaceId);
+}
+/** The same for a person who has no workspace yet. The mark comes with that answer, and the workspace is made only for that person. */
+export function forVisitor(visitor: string, fetcher: Fetcher = browserFetch): Fetcher {
+  return naming(fetcher, "visitor", visitor);
 }
 
 export function readWorkspace(signal?: AbortSignal, fetcher: Fetcher = browserFetch) {
   return get("workspace", "/workspace", WorkspaceView, fetcher, signal);
 }
 
-/** Makes "My workspace" for the signed-in person. The service keeps one for each person; a repeat returns the same one. */
-export function createWorkspace(keys: PersonalKeys = personalKeys(), fetcher: Fetcher = browserFetch, signal?: AbortSignal) {
+/** Makes "My workspace" for the person `fetcher` names. The service keeps one for each person; a repeat returns the same one. */
+export function createWorkspace(keys: PersonalKeys = personalKeys(), fetcher: Fetcher, signal?: AbortSignal) {
   const request = CreateWorkspaceRequest.parse({ noticeVersion: NOTICE_VERSION });
   return post("/workspace", request, WorkspaceView, keys, fetcher, signal);
 }

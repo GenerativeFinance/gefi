@@ -144,12 +144,17 @@ export const PERSONAL_ERRORS = {
   unchanged_inputs: 409,
   notice_required: 409,
   run_limit_reached: 409,
-  /** The request names another workspace than the signed-in person's: someone else signed in with this browser. Nothing was read or changed. */
+  /** The request names another workspace, or another person's mark, than the signed-in person's: someone else signed in with this browser. Nothing was read or changed. */
   workspace_changed: 409,
 } as const;
 export type PersonalErrorCode = keyof typeof PERSONAL_ERRORS;
 export const PersonalErrorCode = z.enum(Object.keys(PERSONAL_ERRORS) as [PersonalErrorCode, ...PersonalErrorCode[]]);
 export const PersonalError = z.strictObject({ error: PersonalErrorCode });
 export type PersonalError = z.infer<typeof PersonalError>;
+/** The answer to "which workspace is mine?" for a person who has none yet. `visitor` is an opaque mark of that person. A page
+ * has no workspace id to name before the workspace is made, so it names the mark: two people can use one browser, and a request
+ * that names another person's mark is refused with `workspace_changed`. */
+export const FirstVisit = z.strictObject({ error: z.literal("not_found"), visitor: Digest });
+export type FirstVisit = z.infer<typeof FirstVisit>;
 /** The refusals that mean "this deployment does not offer saving". A client shows them as unavailable, never as saved. */
 export const NOT_OFFERED_CODES: readonly PersonalErrorCode[] = ["authenticated_mode_required", "personal_workspace_unavailable", "personal_workspace_not_offered", "workspace_limit_reached"];

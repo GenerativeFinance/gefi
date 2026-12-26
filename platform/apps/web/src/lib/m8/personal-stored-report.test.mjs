@@ -10,7 +10,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { CreateReportRequest, NewReportVersionRequest, REPORT_ERRORS, ReportList, ReportVersionView } from "@gefi/schemas/domain/personal-report";
 import { personalOwner } from "../../../scripts/fixtures/personal-owner.mjs";
-import { createWorkspace, personalKeys } from "./personal-workspace.ts";
+import { createWorkspace, personalKeys, saveProblem } from "./personal-workspace.ts";
 import { CONTENT_CHOICES, DRAFTS_KEPT_TEXT, NOT_STORED_TEXT, downloadNote, partNames, reopenChoices, sameChoices } from "./personal-report.ts";
 import {
   DRAFTS_UNREAD_TEXT, DRAFT_NOT_SAVED_STATE, STORED_DRAFT_TEXT, draftOutcome, draftProblem, draftRequest, draftState, draftsUnread, heldDraft, listDrafts, readDraft, reopenDraft, saveDraft,
@@ -175,6 +175,8 @@ test("every refusal is a plain state with its reason, and none of them reads as 
     [[409, { error: "idempotency_conflict" }], "refused"], [[400, { error: "invalid_request" }], "refused"], [[413, { error: "payload_too_large" }], "refused"],
     [[500, { error: "internal" }], "unconfirmed"], [[502, "Bad Gateway"], "unconfirmed"], [[503, "upstream timed out"], "unconfirmed"],
   ];
+  // After a lost answer the page passes these words through saveProblem: none of them then says that nothing was saved.
+  const afterLostAnswer = (words) => assert.doesNotMatch(saveProblem(words, true), /nothing (new )?was/i, words);
   for (const [scripted, kind] of expected) {
     const service = draftService();
     service.state.next.push(scripted);
@@ -183,6 +185,7 @@ test("every refusal is a plain state with its reason, and none of them reads as 
     const words = draftProblem("save", outcome);
     assert.doesNotMatch(words, SAVED, words);
     assert.match(words, /Nothing (new )?was saved|may or may not be stored|signed out/, words);
+    afterLostAnswer(words);
     assert.equal(service.state.drafts.length, 0);
   }
   // Each named refusal of the draft routes has its own words, and the contract lists it as a 409.
@@ -206,6 +209,7 @@ test("every refusal is a plain state with its reason, and none of them reads as 
   assert.match(cut.reason, /A draft may or may not be stored\. Trying again is safe: it cannot be saved twice\./);
   const noKey = await saveDraft(choice, null, { keyFor: async () => { throw new Error("no crypto"); }, forget() {} }, async () => { throw new Error("must not be called"); });
   assert.deepEqual([noKey.kind, noKey.code], ["refused", "request_key_unavailable"]);
+  afterLostAnswer(noKey.reason);
   // After the service said the key holds another request, the key is forgotten so the next try uses a new one.
   const service = draftService();
   const keys = memoryKeys();
@@ -356,6 +360,9 @@ test("the state beside the heading says saved only while a stored draft holds ex
     assert.equal(heldDraft(drafts, selection), null);
   }
   assert.deepEqual(draftState([], { runId: "RUN-0001", version: 2, contents: ["inputs"] }), { saved: false, text: "private draft · not saved" });
+  // After a lost answer that draft may have been stored, so the state does not deny it.
+  assert.deepEqual(draftState([], { runId: "RUN-0001", version: 2, contents: ["inputs"] }, true), { saved: false, text: "private draft · save not confirmed" });
+  assert.equal(draftState(drafts, { runId: "RUN-0001", version: 2, contents: ["inputs"] }, true).text, "Saved to My workspace · RPT-0001 v1");
   // After a save the draft's latest version is first; after a reopen it keeps its place. A draft is listed once.
   const next = (await saveDraft({ runId: "RUN-0001", version: 1, contents: [] }, { reportId: "RPT-0001", basedOn: 1 }, keys, service.fetcher)).data;
   assert.deepEqual(withDraft(drafts, next, "first").map((draft) => `${draft.displayId} v${draft.version}`), ["RPT-0001 v2", "RPT-0002 v1"]);

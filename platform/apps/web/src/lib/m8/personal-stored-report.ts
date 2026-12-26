@@ -25,6 +25,8 @@ export const STORED_DRAFT_TEXT = "A draft kept in My workspace holds your choice
 export const DRAFTS_UNREAD_TEXT = "The drafts in My workspace could not be read just now, so this page cannot say whether a draft of this report is stored there. Load the page again to read them.";
 /** The state shown while what is chosen is not what a stored draft holds. */
 export const DRAFT_NOT_SAVED_STATE = "private draft \u00b7 not saved";
+/** The same after a lost answer to a save: that draft may have been stored. */
+export const DRAFT_UNSURE_STATE = "private draft \u00b7 save not confirmed";
 
 /** The words for a stored draft. Used only with a record the service returned. */
 export const savedDraftLabel = (record: Pick<StoredDraft, "displayId" | "version">) => `Saved to My workspace \u00b7 ${record.displayId} v${record.version}`;
@@ -82,7 +84,7 @@ async function post<T>(path: string, payload: unknown, shape: Shape<T>, keys: Pe
   const body = JSON.stringify(payload);
   let held: Awaited<ReturnType<PersonalKeys["keyFor"]>>;
   try { held = await keys.keyFor(path, body); }
-  catch { return { kind: "refused", status: 0, code: "request_key_unavailable", reason: "This browser could not prepare the save, so nothing was sent and nothing was saved." }; }
+  catch { return { kind: "refused", status: 0, code: "request_key_unavailable", reason: "This browser could not prepare the save. Nothing was sent and nothing was saved." }; }
   try {
     const response = await fetcher(PERSONAL_API + path, {
       method: "POST", cache: "no-store", signal, body,
@@ -168,9 +170,9 @@ export function heldDraft(drafts: readonly StoredDraft[], selection: Selection |
 }
 
 /** The state beside the heading: the saved words only while a draft the service returned holds exactly what is chosen. */
-export function draftState(drafts: readonly StoredDraft[], selection: Selection | null): { saved: boolean; text: string } {
+export function draftState(drafts: readonly StoredDraft[], selection: Selection | null, unsure = false): { saved: boolean; text: string } {
   const held = heldDraft(drafts, selection);
-  return held ? { saved: true, text: savedDraftLabel(held) } : { saved: false, text: DRAFT_NOT_SAVED_STATE };
+  return held ? { saved: true, text: savedDraftLabel(held) } : { saved: false, text: unsure ? DRAFT_UNSURE_STATE : DRAFT_NOT_SAVED_STATE };
 }
 
 /**

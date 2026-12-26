@@ -6,12 +6,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import {
-  NOTICE_VERSION, PERSONAL_ERRORS, PersonalError, RunList, RunVersionView, SaveRunRequest, WorkspaceView,
+  FirstVisit, NOTICE_VERSION, PERSONAL_ERRORS, PersonalError, RunList, RunVersionView, SaveRunRequest, WorkspaceView,
 } from "@gefi/schemas/domain/personal-workspace";
 import { PEOPLE, personalOwner, startPersonalOwner, summarize } from "../../../scripts/fixtures/personal-owner.mjs";
 import {
   ABOUT_TEXT, CALCULATOR_HREF, NOTICE_IN_STEP, NOTICE_TEXT, PERSONAL_API, REPORT_SOURCE_TEXT, SAVE_UNSURE, SCOPE_LINE, UNAVAILABLE_TITLE, VIEW_NAMES, addressedRun, askingAgainCanHelp,
-  calculatorHref, checkedAgainText, closedReason, closedRefusal, closedTitle, createWorkspace, firstNegativeText, forWorkspace, isPageRefusal, personalView,
+  calculatorHref, checkedAgainText, closedReason, closedRefusal, closedTitle, createWorkspace, firstNegativeText, forVisitor, forWorkspace, isPageRefusal, personalView,
   inputRows, listRuns, notOfferedReason, personalKeys, personalOutcome, readRun, readRunVersion, readWorkspace, runHref,
   runwayText, sameResult, saveProblem, saveRun, saveRunRequest, savedAtText, savedLabel, signInHref, usdAmount, versionDifference,
 } from "./personal-workspace.ts";
@@ -38,7 +38,9 @@ test("state mapping: what each answer means for the page", () => {
     for (const k of ["workspace", "read", "write"]) assert.equal(kind(k, 401, code), "signed_out", `${k} ${code}`);
   }
   // 404: the contract's own answer means "no record"; a bare 404 means the routes are not there.
-  assert.equal(kind("workspace", 404, "not_found"), "first_visit");
+  assert.deepEqual(personalOutcome("workspace", 404, "not_found", "a".repeat(64)), { kind: "first_visit", visitor: "a".repeat(64) });
+  // Without the service's mark of this person no page could make a workspace for them only, so none is offered.
+  assert.equal(kind("workspace", 404, "not_found"), "unconfirmed");
   assert.equal(kind("read", 404, "not_found"), "not_found");
   assert.equal(kind("write", 404, "not_found"), "not_found");
   assert.equal(kind("workspace", 404, ""), "not_offered");
@@ -322,10 +324,17 @@ test("the fake owner over HTTP: every answer fits the shared shapes, through the
   assert.equal((await anonymous(`${PERSONAL_API}/no-such-path`)).status, 401);
 
   // First visit, then one workspace for each person; a repeat returns the same one.
-  assert.equal((await readWorkspace(undefined, a)).kind, "first_visit");
+  const visit = await readWorkspace(undefined, a);
+  assert.equal(visit.kind, "first_visit");
+  // One browser, two accounts, before anyone has a workspace: the page that A opened names A, so for B it asks and makes nothing.
+  const firstPageOfA = (session) => forVisitor(visit.visitor, session);
+  assert.deepEqual(await readWorkspace(undefined, firstPageOfA(b)), { kind: "changed" });
+  assert.deepEqual(await createWorkspace(personalKeys(storage()), firstPageOfA(b)), { kind: "changed" });
+  assert.equal((await readWorkspace(undefined, b)).kind, "first_visit", "nothing was made for B");
+  assert.deepEqual(await readWorkspace(undefined, firstPageOfA(a)), visit);
   assert.equal((await listRuns(undefined, a)).kind, "not_found");
   assert.equal((await saveRun(at(0.04), true, undefined, personalKeys(storage()), a)).kind, "not_found", "no workspace, no save");
-  const created = await createWorkspace(keysA, a);
+  const created = await createWorkspace(keysA, firstPageOfA(a));
   assert.equal(created.kind, "ok");
   assert.deepEqual([created.data.name, created.data.visibility, created.data.dataClass], ["My workspace", "only_you", "synthetic"]);
   const repeat = await createWorkspace(personalKeys(storage()), a);
@@ -448,7 +457,9 @@ test("the fake owner over HTTP: every answer fits the shared shapes, through the
     }
     // 400 is outside the contract's list: it is the answer to a body the contract refuses.
     if (status === 400) { assert.ok(["invalid_request", "idempotency_key_required"].includes(body.error), where); continue; }
-    assert.ok(PersonalError.safeParse(body).success, `${where}: ${JSON.stringify(body)}`);
+    // Only the first question's "no workspace yet" carries more than the code: the mark of the person who asked.
+    const shape = path === "/workspace" && method === "GET" && status === 404 ? FirstVisit : PersonalError;
+    assert.ok(shape.safeParse(body).success, `${where}: ${JSON.stringify(body)}`);
     assert.equal(PERSONAL_ERRORS[body.error], status, where);
     seen.add(body.error);
   }
@@ -474,11 +485,13 @@ test("the open views have one way to the service, and it names the workspace on 
   for (const [name, text] of views) {
     assert.doesNotMatch(text, /\bfetch\(|XMLHttpRequest|sendBeacon/, name);
     assert.equal((text.match(/forWorkspace\(/g) ?? []).length, name === "personal-workspace.tsx" ? 1 : 0, name);
+    // Before there is a workspace: the question asked again, and the request that makes it.
+    assert.equal((text.match(/forVisitor\(/g) ?? []).length, ["personal-workspace.tsx", "first-visit.tsx"].includes(name) ? 1 : 0, name);
   }
   assert.equal((read("./personal-workspace.ts").match(/\bfetch\(/g) ?? []).length, 1);
-  // Only the question which workspace is open, and making one, may be asked without it.
+  // Only the first question, which workspace is open, may be asked without naming a person.
   const unbound = [...read("./personal-workspace.ts").matchAll(/export (?:async )?function (\w+)\([^{]*fetcher: Fetcher = browserFetch/g)].map((match) => match[1]);
-  assert.deepEqual(unbound, ["forWorkspace", "readWorkspace", "createWorkspace"]);
+  assert.deepEqual(unbound, ["forWorkspace", "forVisitor", "readWorkspace"]);
 });
 
 test("the fake owner's limits: the workspace cap and the version limit answer as the contract lists them", () => {
