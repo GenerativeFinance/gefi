@@ -107,6 +107,27 @@ async function verifySupportDetail(width) {
     recovery: ["unknown-case", "restricted-after-reload", "directory-unavailable", "retry", "resource-back", "reload", "queue-return"] };
 }
 
+// A page opened by a link to a case moves focus to that case. A reader who is on a control by then, because the page's
+// scripts came late, stays there: the next key still reaches that control.
+async function verifyEarlyFocus() {
+  const page = await newPage(1440);
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route(/\/_next\/static\/.*\.js/, async (route) => { await held; await route.continue(); });
+  await page.goto(`${base}/admin?case=SUP-0118`, { waitUntil: "commit" });
+  const again = page.locator("#service-readiness").getByRole("button", { name: "Read again" });
+  await again.focus();
+  release();
+  const actor = page.getByTestId("admin-casework").getByLabel("Act as (demo perspective)");
+  await actor.evaluate(async (el) => { while (el.disabled || !Object.keys(el).some((key) => key.startsWith("__react"))) await new Promise(requestAnimationFrame); });
+  await page.waitForTimeout(300);
+  assert.ok(await again.evaluate((el) => document.activeElement === el), "the case does not take the focus from a control the reader is on");
+  await page.keyboard.press("Enter");
+  await page.waitForURL((url) => url.searchParams.has("reading") && url.searchParams.get("case") === "SUP-0118");
+  await page.waitForFunction(() => document.activeElement?.id === "service-readiness-result");
+  await page.close();
+}
+
 // S8-G3, S8-G5, S9-G1 and the /admin wording: the read-only sections above the casework, at 320 px and at 640 px
 // (1280 px at 200% zoom). The service reading is made by the web server, so the browser sends no request for it.
 // Set WEB_TEST_READINESS_STATE to require one state, for example reported_ready with the API in demo mode,
@@ -311,6 +332,7 @@ try {
     const supportDetail = await verifySupportDetail(width);
     checks.push({ width, steps, log, supportDetail });
   }
+  await verifyEarlyFocus();
   const readers = [];
   for (const width of [320, 640]) readers.push(await verifyAdminReaders(width));
   assert.deepEqual(errors, []);

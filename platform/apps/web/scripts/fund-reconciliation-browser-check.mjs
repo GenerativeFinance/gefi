@@ -99,6 +99,21 @@ try {
     await page.goBack();
     await fund.getByRole("heading", { name: "Converting a note into shares", exact: true }).waitFor();
 
+    // An address that names a check moves focus to it once the page is ready, but not away from a control the reader is on by then.
+    if (width === 1440) for (const early of [false, true]) {
+      let release;
+      const held = new Promise((resolve) => (release = resolve));
+      await page.route(/\/_next\/static\/.*\.js/, async (route) => { await held; await route.continue(); });
+      await page.goto(`${base}${path}?fund=rates&q=fund`, { waitUntil: "commit" });
+      await submit.waitFor();
+      if (early) await submit.focus();
+      release();
+      await submit.evaluate(async (element) => { while (!Object.keys(element).some((key) => key.startsWith("__react"))) await new Promise(requestAnimationFrame); });
+      await page.waitForTimeout(300);
+      assert.equal(await page.evaluate(() => document.activeElement?.id || document.activeElement?.textContent), early ? "Show this check" : "fund-reconciliation-result");
+      await page.unrouteAll({ behavior: "wait" });
+    }
+
     for (const query of ["fund=missing", "fund=value&fund=rates"]) {
       await page.goto(`${base}${path}?${query}`);
       await fund.getByRole("heading", { name: "Fund check unavailable", exact: true }).waitFor();
