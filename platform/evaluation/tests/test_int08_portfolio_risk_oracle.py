@@ -518,6 +518,16 @@ def oracle_ecl(e, scenarios, per_year=1, discount=False, horizon=None):
     return o.lifetime_expected_loss(sc, e["eadMinor"], rate, per_year, horizon)[0]
 
 
+class LifetimeLossTerms(unittest.TestCase):
+    def test_the_period_length_is_stated_and_changes_the_discounting(self):
+        scenarios = {"base": (F(1), [F(1, 2)], [F(1)])}
+        # Expected loss 50 one period ahead at 12% a year: 50/1.12 for a year, 50/1.01 for a month.
+        self.assertEqual(o.lifetime_expected_loss(scenarios, [100], F(12, 100), 1, None)[0], F(1250, 28))
+        self.assertEqual(o.lifetime_expected_loss(scenarios, [100], F(12, 100), 12, None)[0], F(5000, 101))
+        with self.assertRaises(TypeError):
+            o.lifetime_expected_loss(scenarios, [100], F(12, 100))
+
+
 class ExpectedLossTests(unittest.TestCase):
     def test_single_period_el_is_pd_lgd_ead(self):
         rows = [("0.02", "0.45", 1_000_000), ("0.1", "0.6", 250_000), ("0", "1", 99), ("1", "0", 99)]
@@ -555,12 +565,12 @@ class ExpectedLossTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertEqual(refusal(ecl, ecl_config([exposure("e", kw["ead"], kw["pd"], kw["lgd"])])), producer_code)
                 sc = {"base": (F(1), kw["pd"]["base"], kw["lgd"]["base"])}
-                self.assertEqual(refusal(o.lifetime_expected_loss, sc, kw["ead"]), oracle_code)
+                self.assertEqual(refusal(o.lifetime_expected_loss, sc, kw["ead"], None, 1, None), oracle_code)
         c = ecl_config([exposure("e", [1], {"base": ["0.1"], "down": ["0.2"]}, {"base": ["1"], "down": ["1"]})],
                        scenarios=(("base", "0.6"), ("down", "0.5")))
         self.assertEqual(refusal(ecl, c), "SCENARIO_WEIGHTS_SUM")
         self.assertEqual(refusal(o.lifetime_expected_loss,
-                                 {"base": ("0.6", ["0.1"], ["1"]), "down": ("0.5", ["0.2"], ["1"])}, [1]), "WEIGHTS_SUM")
+                                 {"base": ("0.6", ["0.1"], ["1"]), "down": ("0.5", ["0.2"], ["1"])}, [1], None, 1, None), "WEIGHTS_SUM")
 
     def test_multi_period_scenarios_and_discounting_exact(self):
         scenarios = (("base", "0.7"), ("down", "0.3"))

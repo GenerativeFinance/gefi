@@ -1,0 +1,692 @@
+{
+ "identity": "Fictional fixture: Northwind Analytics (demo) / PRJ-014 Atlas Runway Plan; GF-M32 is a repository record on synthetic inputs",
+ "meta": {
+  "g": "G11",
+  "title": "Run record: where a result came from",
+  "issues": [
+   "#1260",
+   "#1292",
+   "#1262",
+   "#103"
+  ],
+  "route": "/workspace/runs?project=<project id>&run=<run id>",
+  "generatedBy": "apps/web/scripts/run-record-board.mjs"
+ },
+ "items": [
+  {
+   "n": 1,
+   "bundleField": "items.modelVersion",
+   "pageItem": "model_version",
+   "label": "Model and version",
+   "recordKinds": [
+    "model_version",
+    "engine"
+   ],
+   "readFrom": "manifest `modelDefinitionId`, `modelVersionId`, `engine`"
+  },
+  {
+   "n": 2,
+   "bundleField": "items.datasets",
+   "pageItem": "dataset_rights",
+   "label": "Dataset snapshot and rights record",
+   "recordKinds": [
+    "dataset_snapshot",
+    "dataset_policy"
+   ],
+   "readFrom": "manifest `datasets[]`: `snapshotId`, `snapshotDigest`, `datasetId`, `policyDigest`"
+  },
+  {
+   "n": 3,
+   "bundleField": "items.cutoffAndSplit",
+   "pageItem": "cutoff_split",
+   "label": "Cutoff and split",
+   "recordKinds": [
+    "protocol",
+    "cutoff",
+    "split"
+   ],
+   "readFrom": "a study's protocol file, or version-2 manifest `cutoff` and `split`"
+  },
+  {
+   "n": 4,
+   "bundleField": "items.configuration",
+   "pageItem": "configuration",
+   "label": "Configuration and assumptions",
+   "recordKinds": [
+    "configuration",
+    "input"
+   ],
+   "readFrom": "result `configurationDigest`; version-2 manifest `inputs[]`"
+  },
+  {
+   "n": 5,
+   "bundleField": "items.runtime",
+   "pageItem": "runtime_dependencies",
+   "label": "Runtime and dependencies",
+   "recordKinds": [
+    "source",
+    "environment",
+    "dependencies"
+   ],
+   "readFrom": "manifest `sourceRevision`, `sourceDigest`, `environmentDigest`; version-2 `dependencies`"
+  },
+  {
+   "n": 6,
+   "bundleField": "items.randomness",
+   "pageItem": "seed_runtime_profile",
+   "label": "Seed and runtime profile",
+   "recordKinds": [
+    "randomness",
+    "runtime_profile"
+   ],
+   "readFrom": "version-2 manifest `randomness`, `runtimeProfile`"
+  },
+  {
+   "n": 7,
+   "bundleField": "items.validation",
+   "pageItem": "schema_validation",
+   "label": "Schema validation",
+   "recordKinds": [
+    "manifest",
+    "plan",
+    "attempt",
+    "result",
+    "receipt",
+    "artifact"
+   ],
+   "readFrom": "each stored record that passed its closed schema"
+  },
+  {
+   "n": 8,
+   "bundleField": "items.logs",
+   "pageItem": "redacted_logs",
+   "label": "Redacted logs",
+   "recordKinds": [],
+   "readFrom": "none: no record type exists"
+  },
+  {
+   "n": 9,
+   "bundleField": "items.baseline",
+   "pageItem": "baseline",
+   "label": "Baseline and benchmark",
+   "recordKinds": [
+    "baseline"
+   ],
+   "readFrom": "a study's protocol `baseline`"
+  },
+  {
+   "n": 10,
+   "bundleField": "items.outcome",
+   "pageItem": "limitations",
+   "label": "Limitations and failure state",
+   "recordKinds": [
+    "outcome"
+   ],
+   "readFrom": "result `wire.status`, `wire.reason`, `states`, `limitations`"
+  },
+  {
+   "n": 11,
+   "bundleField": "items.review",
+   "pageItem": "reviewer_decision",
+   "label": "Reviewer decision",
+   "recordKinds": [
+    "review.numerical_validation",
+    "review.scientific_evaluation",
+    "review.research_use",
+    "review.paper_use"
+   ],
+   "readFrom": "`ReviewRecord` whose `subjectDigest` is this bundle's"
+  },
+  {
+   "n": 12,
+   "bundleField": "items.reproduction",
+   "pageItem": "reproduction_command",
+   "label": "Reproduction command",
+   "recordKinds": [
+    "reproduction"
+   ],
+   "readFrom": "`Reproduction`: `replayClass`, `command`"
+  }
+ ],
+ "absentReasons": {
+  "no_dataset_input": "No dataset: inputs entered by the analyst.",
+  "cutoff_or_split_not_recorded": "The run manifest does not record both a cutoff and a data split.",
+  "randomness_not_declared": "This manifest version does not declare a seed or a runtime profile.",
+  "logs_not_recorded": "No run kind records redacted logs yet.",
+  "baseline_not_recorded": "Only a registered study names a baseline.",
+  "not_reviewed": "No review decision is recorded.",
+  "review_scope_not_recorded": "A review exists, but it was recorded without a scope, so it cannot fill this item.",
+  "review_stale": "The evidence changed after the review. A new review is needed.",
+  "reproduction_not_available": "No way to repeat this kind of run is recorded."
+ },
+ "noBundleReasons": {
+  "demo_not_stored": "Demo run: calculated in the browser and never stored.",
+  "study_file_silent": "The two study files do not record it, and no evidence bundle for this study is stored in the repository."
+ },
+ "records": [
+  {
+   "key": "RUN-2291",
+   "heading": "RUN-2291 · Baseline",
+   "scope": "Fictional fixture",
+   "project": "PRJ-014 Atlas Runway Plan",
+   "identity": {
+    "runId": "RUN-2291",
+    "bundleDigest": null,
+    "manifestId": null
+   },
+   "origin": "open question on #1255 part 3: Demo or Synthetic fixture",
+   "outcome": null,
+   "storage": "Not a stored run",
+   "items": {
+    "modelVersion": {
+     "recorded": true,
+     "value": "MDL-0007 v1.3",
+     "source": "src/lib/m8/fixtures.ts"
+    },
+    "datasets": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "no_dataset_input",
+     "detail": "No dataset: inputs entered by the analyst."
+    },
+    "cutoffAndSplit": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "demo_not_stored",
+     "detail": "Demo run: calculated in the browser and never stored."
+    },
+    "configuration": {
+     "recorded": true,
+     "value": "ASM-0007 v4 · no changed inputs",
+     "source": "src/lib/m8/fixtures.ts `RUNS`"
+    },
+    "runtime": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "demo_not_stored",
+     "detail": "Demo run: calculated in the browser and never stored."
+    },
+    "randomness": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "demo_not_stored",
+     "detail": "Demo run: calculated in the browser and never stored."
+    },
+    "validation": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "demo_not_stored",
+     "detail": "Demo run: calculated in the browser and never stored."
+    },
+    "logs": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "logs_not_recorded",
+     "detail": "No run kind records redacted logs yet."
+    },
+    "baseline": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "demo_not_stored",
+     "detail": "Demo run: calculated in the browser and never stored."
+    },
+    "outcome": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "demo_not_stored",
+     "detail": "Demo run: calculated in the browser and never stored."
+    },
+    "review": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "demo_not_stored",
+     "detail": "Demo run: calculated in the browser and never stored."
+    },
+    "reproduction": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "demo_not_stored",
+     "detail": "Demo run: calculated in the browser and never stored."
+    }
+   }
+  },
+  {
+   "key": "RUN-2292",
+   "heading": "RUN-2292 · Downside (user-defined)",
+   "scope": "Fictional fixture",
+   "project": "PRJ-014 Atlas Runway Plan",
+   "identity": {
+    "runId": "RUN-2292",
+    "bundleDigest": null,
+    "manifestId": null
+   },
+   "origin": "open question on #1255 part 3: Demo or Synthetic fixture",
+   "outcome": null,
+   "storage": "Not a stored run",
+   "items": {
+    "modelVersion": {
+     "recorded": true,
+     "value": "MDL-0007 v1.3",
+     "source": "src/lib/m8/fixtures.ts"
+    },
+    "datasets": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "no_dataset_input",
+     "detail": "No dataset: inputs entered by the analyst."
+    },
+    "cutoffAndSplit": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "demo_not_stored",
+     "detail": "Demo run: calculated in the browser and never stored."
+    },
+    "configuration": {
+     "recorded": true,
+     "value": "ASM-0007 v4 · Revenue growth 0.06 → 0.02 (%/month, as a fraction)",
+     "source": "src/lib/m8/fixtures.ts `RUNS`"
+    },
+    "runtime": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "demo_not_stored",
+     "detail": "Demo run: calculated in the browser and never stored."
+    },
+    "randomness": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "demo_not_stored",
+     "detail": "Demo run: calculated in the browser and never stored."
+    },
+    "validation": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "demo_not_stored",
+     "detail": "Demo run: calculated in the browser and never stored."
+    },
+    "logs": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "logs_not_recorded",
+     "detail": "No run kind records redacted logs yet."
+    },
+    "baseline": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "demo_not_stored",
+     "detail": "Demo run: calculated in the browser and never stored."
+    },
+    "outcome": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "demo_not_stored",
+     "detail": "Demo run: calculated in the browser and never stored."
+    },
+    "review": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "demo_not_stored",
+     "detail": "Demo run: calculated in the browser and never stored."
+    },
+    "reproduction": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "demo_not_stored",
+     "detail": "Demo run: calculated in the browser and never stored."
+    }
+   }
+  },
+  {
+   "key": "GF-M32",
+   "heading": "VC Method Valuation · recorded study",
+   "scope": "Repository record on synthetic inputs",
+   "project": null,
+   "identity": {
+    "runId": null,
+    "runIdText": "Not recorded for this run",
+    "studyId": "vc-valuation-2026-12-04",
+    "experiment": "GF-M32 v1",
+    "protocolSha256": "de3ae0359922a65c796a4ce5cd3cd0fa763ef53cb0f2543d134dda35ff4e536d",
+    "bundleDigest": null
+   },
+   "origin": "Synthetic fixture",
+   "outcome": "passed",
+   "storage": "Repository evidence",
+   "items": {
+    "modelVersion": {
+     "recorded": true,
+     "value": "vc-valuation-1.0.0 · declaration 37d872e340c3799283ce5616777d0f8f0b18487a762ed0d12df73de563ea5268 · producer 9da59aef0cb1cd99f89cbb0e894e8a52cf41cacff189fe75d05d7bcc87e06017",
+     "source": "apps/web/src/lib/m8/vc-valuation-evidence.json; services/quant-engine/declarations/vc-valuation-1.0.0.json"
+    },
+    "datasets": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "no_dataset_input",
+     "detail": "No dataset: public synthetic hand-constructed cases; no customer, market or personal data."
+    },
+    "cutoffAndSplit": {
+     "recorded": true,
+     "value": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population. Test set: every case of the frozen reference study plus the declared perturbation grid. Protocol de3ae0359922a65c796a4ce5cd3cd0fa763ef53cb0f2543d134dda35ff4e536d",
+     "source": "evaluation/gfm_protocols/GF-M32.json `informationCutoff`, `dataSplit`"
+    },
+    "configuration": {
+     "recorded": true,
+     "value": "Study vc-valuation-2026-12-04 · 7 cases · input b55dc831329ad93654732eff5d0d6530f76ce3c059e551d01e926214039a9af2",
+     "source": "evaluation/gfm_protocols/GF-M32.json `population`"
+    },
+    "runtime": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "study_file_silent",
+     "detail": "The two study files do not record it, and no evidence bundle for this study is stored in the repository."
+    },
+    "randomness": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "study_file_silent",
+     "detail": "The two study files do not record it, and no evidence bundle for this study is stored in the repository."
+    },
+    "validation": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "study_file_silent",
+     "detail": "The two study files do not record it, and no evidence bundle for this study is stored in the repository."
+    },
+    "logs": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "logs_not_recorded",
+     "detail": "No run kind records redacted logs yet."
+    },
+    "baseline": {
+     "recorded": true,
+     "value": "independent hand derivation: reference text and checks of vc-valuation-2026-12-04-inputs.json, written before the engine was run on them",
+     "source": "evaluation/gfm_protocols/GF-M32.json `baseline`"
+    },
+    "outcome": {
+     "recorded": true,
+     "value": "Passed in a recorded evidence check · 24 reference checks, 15 executions · No forecast, external benchmark or valuation recommendation. No fractional-year annual compounding in this version. A strategy sensitivity cell is not an observed market price. Complete-workload proof is unsupported.",
+     "source": "apps/web/src/lib/m8/vc-valuation-evidence.json; services/quant-engine/declarations/vc-valuation-1.0.0.json `limitations`"
+    },
+    "review": {
+     "recorded": false,
+     "text": "Not recorded for this run",
+     "reason": "not_reviewed",
+     "detail": "No review decision is recorded."
+    },
+    "reproduction": {
+     "recorded": true,
+     "value": "python ci/run.py financial (from platform/) · the register calls its replay \"exact_reproduction\", which is not a replay class of the bundle contract",
+     "source": "docs/financial/model-evidence-register.json `regenerate`, `experiment.replay`"
+    }
+   }
+  },
+  {
+   "key": "FICTIONAL-COMPLETE",
+   "heading": "Every item recorded · layout example",
+   "scope": "Fictional record · not a stored run",
+   "project": "PRJ-014 Atlas Runway Plan",
+   "identity": {
+    "runId": "FICTIONAL-RUN",
+    "bundleDigest": null
+   },
+   "origin": "Fictional record",
+   "outcome": null,
+   "storage": "Not a stored run",
+   "note": "Cannot occur today: no run kind records redacted logs, so the bundle's `complete` is always false.",
+   "items": {
+    "modelVersion": {
+     "recorded": true,
+     "value": "Example value",
+     "source": "layout example"
+    },
+    "datasets": {
+     "recorded": true,
+     "value": "Example value",
+     "source": "layout example"
+    },
+    "cutoffAndSplit": {
+     "recorded": true,
+     "value": "Example value",
+     "source": "layout example"
+    },
+    "configuration": {
+     "recorded": true,
+     "value": "Example value",
+     "source": "layout example"
+    },
+    "runtime": {
+     "recorded": true,
+     "value": "Example value",
+     "source": "layout example"
+    },
+    "randomness": {
+     "recorded": true,
+     "value": "Example value",
+     "source": "layout example"
+    },
+    "validation": {
+     "recorded": true,
+     "value": "Example value",
+     "source": "layout example"
+    },
+    "logs": {
+     "recorded": true,
+     "value": "Example value",
+     "source": "layout example"
+    },
+    "baseline": {
+     "recorded": true,
+     "value": "Example value",
+     "source": "layout example"
+    },
+    "outcome": {
+     "recorded": true,
+     "value": "Example value",
+     "source": "layout example"
+    },
+    "review": {
+     "recorded": true,
+     "value": "Example value",
+     "source": "layout example"
+    },
+    "reproduction": {
+     "recorded": true,
+     "value": "Example value",
+     "source": "layout example"
+    }
+   }
+  }
+ ],
+ "states": [
+  {
+   "id": "G11-S10.loading",
+   "label": "Loading",
+   "condition": "requests in flight",
+   "message": "Loading the run record",
+   "action": "none",
+   "focus": "stays where it was",
+   "support": "ready"
+  },
+  {
+   "id": "G11-S10.complete",
+   "label": "Complete",
+   "condition": "`complete: true`",
+   "message": "All twelve items are recorded. This does not mean the run passed or was approved.",
+   "action": "Ask for a review",
+   "focus": "page heading on arrival by link",
+   "support": "contract has no such run yet"
+  },
+  {
+   "id": "G11-S10.partial",
+   "label": "Partial",
+   "condition": "`complete: false`",
+   "message": "<n> of 12 items recorded. Each missing item says why.",
+   "action": "Go to the first missing item",
+   "focus": "page heading",
+   "support": "blocked: no route returns the evidence bundle (#1264)"
+  },
+  {
+   "id": "G11-S10.unsaved",
+   "label": "Not stored",
+   "condition": "demo or browser-only run",
+   "message": "This run is not stored. Most evidence items cannot be shown.",
+   "action": "Calculate it in a project",
+   "focus": "page heading",
+   "support": "ready"
+  },
+  {
+   "id": "G11-S10.failed",
+   "label": "Failed, kept",
+   "condition": "attempt evidence `status: failed`",
+   "message": "Failed · <recorded reason>. The attempt and its records are kept.",
+   "action": "Read stored evidence",
+   "focus": "page heading",
+   "support": "ready"
+  },
+  {
+   "id": "G11-S10.superseded",
+   "label": "Superseded",
+   "condition": "no field exists",
+   "message": "A corrected run replaces this one. This record stays readable.",
+   "action": "Open the corrected run",
+   "focus": "page heading",
+   "support": "blocked: no supersession field"
+  },
+  {
+   "id": "G11-S10.stalereview",
+   "label": "Review out of date",
+   "condition": "review item absent with `review_stale`",
+   "message": "The evidence changed after the review. A new review is needed.",
+   "action": "Ask for a new review",
+   "focus": "review item heading",
+   "support": "blocked: no route returns the evidence bundle or a review (#1264)"
+  },
+  {
+   "id": "G11-S10.invalid",
+   "label": "Invalid link",
+   "condition": "`invalid_link`",
+   "message": "This link does not name a project and a run.",
+   "action": "Go to your projects",
+   "focus": "message heading",
+   "support": "ready"
+  },
+  {
+   "id": "G11-S10.noaccess",
+   "label": "No current access",
+   "condition": "`no_current_access`",
+   "message": "You do not have access to this project now. The service does not say whether access was removed, expired or never given.",
+   "action": "Ask a project owner",
+   "focus": "message heading",
+   "support": "ready"
+  },
+  {
+   "id": "G11-S10.signin",
+   "label": "Session ended",
+   "condition": "`unavailable` with status 401",
+   "message": "Your session has ended. Nothing from the record is shown.",
+   "action": "Sign in again",
+   "focus": "message heading",
+   "support": "ready"
+  },
+  {
+   "id": "G11-S10.notfound",
+   "label": "Not found",
+   "condition": "`not_found`",
+   "message": "Not found or not shared with you.",
+   "action": "Check the link with the person who sent it",
+   "focus": "message heading",
+   "support": "ready"
+  },
+  {
+   "id": "G11-S10.unavailable",
+   "label": "Unavailable",
+   "condition": "`unavailable`, any other status",
+   "message": "The run service did not answer. Nothing is shown in its place.",
+   "action": "Try again",
+   "focus": "message heading",
+   "support": "ready"
+  },
+  {
+   "id": "G11-S14.idle",
+   "label": "Nothing asked yet",
+   "condition": "no request made",
+   "message": "No stored evidence has been read and no run has been asked for.",
+   "action": "Read stored evidence",
+   "focus": "unchanged",
+   "support": "ready"
+  },
+  {
+   "id": "G11-S14.match",
+   "label": "Stored evidence matches",
+   "condition": "artifact digest equals the receipt's",
+   "message": "Stored evidence matches this record. It was read back; nothing was calculated.",
+   "action": "Open the stored output",
+   "focus": "read result",
+   "support": "ready"
+  },
+  {
+   "id": "G11-S14.mismatch",
+   "label": "Stored evidence differs",
+   "condition": "`artifact_*_mismatch`",
+   "message": "Stored evidence does not match the opened result. The output is withheld.",
+   "action": "Copy the two digests",
+   "focus": "read result",
+   "support": "ready"
+  },
+  {
+   "id": "G11-S14.rerun",
+   "label": "New run recorded",
+   "condition": "run request accepted, `replayed: false`",
+   "message": "New run, not a reproduction. The new run has its own id; this record is unchanged.",
+   "action": "Compare the two runs",
+   "focus": "run-again result",
+   "support": "ready"
+  },
+  {
+   "id": "G11-S14.repeated",
+   "label": "Repeated request",
+   "condition": "`replayed: true`",
+   "message": "Stored result for a repeated request. No new run was made.",
+   "action": "Open the stored run",
+   "focus": "run-again result",
+   "support": "ready"
+  },
+  {
+   "id": "G11-S14.replay",
+   "label": "Replay attempt",
+   "condition": "attempt with `parentAttemptId`",
+   "message": "A new attempt of this run, listed under the attempt it repeats, with its own outcome.",
+   "action": "Compare output digests",
+   "focus": "run-again result",
+   "support": "blocked: valuation replay route (#1265)"
+  },
+  {
+   "id": "G11-S14.refused",
+   "label": "Run again refused",
+   "condition": "the service refuses the run request",
+   "message": "The owner did not run it: <recorded reason>. Nothing was added.",
+   "action": "Read stored evidence",
+   "focus": "run-again result",
+   "support": "ready"
+  },
+  {
+   "id": "G11-S16.empty",
+   "label": "No runs yet",
+   "condition": "no run for this model version",
+   "message": "No runs of this model version in this project.",
+   "action": "Open the model",
+   "focus": "unchanged",
+   "support": "ready for valuation runs"
+  },
+  {
+   "id": "G11-S16.diff",
+   "label": "Two runs compared",
+   "condition": "two bundles of one model",
+   "message": "<n> items differ. Each row says same, changed, or recorded in one run only.",
+   "action": "Open the other run",
+   "focus": "comparison heading",
+   "support": "blocked: no route returns the evidence bundle (#1264)"
+  }
+ ]
+}

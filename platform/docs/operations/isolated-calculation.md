@@ -24,6 +24,8 @@ The interpreter version matters. The stat-arb reference is bit-identical on Pyth
 | Wall time and grant expiry | supervisor | `wall_limit`, `grant_expired` |
 | Output | supervisor, from the announced length | `output_limit` |
 
+The engine can report a memory kill late or never: a hosted run missed 3 of 20 and still had not named them 2 seconds later. The calculation therefore runs in a child process inside the container. Its parent survives the kill, reads the kernel's count and exits with the code `MEMORY_LIMIT`. If neither the engine nor the parent names a memory kill, the reason is `worker_exit:137`.
+
 The workspace is memory-backed, so files in it also count towards the memory ceiling. If the host's counters cannot be read, usage is recorded as `null`, never as zero, and the whole-container CPU check does not apply.
 
 ## Stops and restarts

@@ -1,0 +1,1166 @@
+{
+  "model": "GF-M48",
+  "module": "gefi_quant/debt.py and gefi_quant/debt_construction.py",
+  "producerVersion": "debt-1.0.0 and debt-construction-capitalization-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. File-digest tests are not among them. This is a new list; the counts in the issue came from an earlier list that was not kept as data. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "debt.py",
+      "old": "    if b < a:\n",
+      "new": "    if b < a:\n",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "date-order",
+      "rule": "a period does not run backwards",
+      "file": "debt.py",
+      "old": "    if b < a:\n",
+      "new": "    if False:\n",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_year_fraction_does_not_run_backwards"
+      ]
+    },
+    {
+      "id": "act365",
+      "rule": "ACT/365F divides by 365",
+      "file": "debt.py",
+      "old": "return Fraction((b - a).days, 365)\n",
+      "new": "return Fraction((b - a).days, 366)\n",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_independent_year_fractions_and_reset_interest"
+      ]
+    },
+    {
+      "id": "act360",
+      "rule": "ACT/360 divides by 360",
+      "file": "debt.py",
+      "old": "return Fraction((b - a).days, 360)",
+      "new": "return Fraction((b - a).days, 365)",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_hand_reconciled_schedules",
+        "test_debt.DebtTests.test_independent_year_fractions_and_reset_interest",
+        "test_debt.DebtTests.test_interest_fees_do_not_become_principal_and_undefined_cost_is_explicit",
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_boundaries.DebtBoundaryTests.test_draw_above_float_precision_keeps_minor_unit",
+        "test_debt_boundaries.DebtBoundaryTests.test_opening_arrears_have_priority_but_do_not_inflate_period_cost",
+        "test_debt_boundaries.DebtBoundaryTests.test_undrawn_fee_rounds_before_adding_fixed_fee",
+        "test_debt_construction.DebtConstructionTests.test_cap_excess_is_cash_pay_and_bridge_opens_the_existing_operating_engine",
+        "test_debt_construction.DebtConstructionTests.test_capitalizes_at_period_end_and_compounds_only_in_the_next_period",
+        "test_debt_construction.DebtConstructionTests.test_combined_unfunded_capex_and_cash_coupon_stop_the_path",
+        "test_debt_construction.DebtConstructionTests.test_half_even_interest_at_positive_ties",
+        "test_debt_construction.DebtConstructionTests.test_seeded_independent_decimal_and_balance_reconciliations",
+        "test_debt_draws.DebtDrawTests.test_large_draws_keep_every_minor_unit_in_interest_cash_and_cost",
+        "test_debt_escaped_faults.Amounts.test_construction_uses_sponsor_cash_and_accepts_a_full_draw",
+        "test_debt_result_contract.DebtResultContractTests.test_cash_shortfall_distinguishes_arrears_from_reserve_gap",
+        "test_debt_result_contract.DebtResultContractTests.test_construction_reconciles_pinned_cash_paid_capitalized_and_unpaid_interest",
+        "test_debt_result_contract.DebtResultContractTests.test_floating_reset_repayments_and_next_period_opening",
+        "test_debt_result_contract.DebtResultContractTests.test_negative_reference_applies_floor_before_spread"
+      ]
+    },
+    {
+      "id": "isda-leap",
+      "rule": "ISDA uses 366 days in a leap year",
+      "file": "debt.py",
+      "old": "366 if calendar.isleap(a.year) else 365",
+      "new": "365",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_hand_reconciled_schedules",
+        "test_debt.DebtTests.test_independent_year_fractions_and_reset_interest"
+      ]
+    },
+    {
+      "id": "isda-split",
+      "rule": "ISDA splits at the year end",
+      "file": "debt.py",
+      "old": "boundary = min(b, date(a.year + 1, 1, 1)) if a.year < 9999 else b",
+      "new": "boundary = b",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_hand_reconciled_schedules",
+        "test_debt.DebtTests.test_independent_year_fractions_and_reset_interest"
+      ]
+    },
+    {
+      "id": "daycount-unknown",
+      "rule": "other day counts are refused",
+      "file": "debt.py",
+      "old": "if convention != \"ACT/ACT_ISDA\":",
+      "new": "if convention == \"30/360\":",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_missing_ambiguous_and_unsupported_contract_clauses"
+      ]
+    },
+    {
+      "id": "negative",
+      "rule": "amounts are not negative",
+      "file": "debt.py",
+      "old": "    if result < 0:\n        raise NumericalError(\"NEGATIVE_DOMAIN\", field)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_facility_terms"
+      ]
+    },
+    {
+      "id": "rate-on-start",
+      "rule": "a rate set on the first day applies",
+      "file": "debt.py",
+      "old": "if d <= start]",
+      "new": "if d < start]",
+      "expectedFailingTests": [
+        "test_debt_boundaries.DebtBoundaryTests.test_round_once_across_reset_and_apply_boundary_on_next_day"
+      ]
+    },
+    {
+      "id": "rate-latest",
+      "rule": "the latest known rate applies",
+      "file": "debt.py",
+      "old": "current = known[-1][1]",
+      "new": "current = known[0][1]",
+      "expectedFailingTests": [
+        "test_debt_boundaries.DebtBoundaryTests.test_round_once_across_reset_and_apply_boundary_on_next_day"
+      ]
+    },
+    {
+      "id": "rate-on-end",
+      "rule": "a rate set on the last day does not apply",
+      "file": "debt.py",
+      "old": "if start < d < end] +",
+      "new": "if start < d <= end] +",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "floor",
+      "rule": "the floor applies to the reference rate",
+      "file": "debt.py",
+      "old": "max(current, facility[\"referenceFloorPpm\"]) + facility[\"spreadPpm\"]",
+      "new": "max(current + facility[\"spreadPpm\"], facility[\"referenceFloorPpm\"])",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_hand_reconciled_schedules",
+        "test_debt_boundaries.DebtBoundaryTests.test_floor_precedes_spread_under_negative_reference",
+        "test_debt_result_contract.DebtResultContractTests.test_negative_reference_applies_floor_before_spread"
+      ]
+    },
+    {
+      "id": "coupon-negative",
+      "rule": "a negative coupon is refused",
+      "file": "debt.py",
+      "old": "if effective < 0:",
+      "new": "if effective < -1_000_000:",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_facility_terms"
+      ]
+    },
+    {
+      "id": "coupon-zero",
+      "rule": "a zero coupon is allowed",
+      "file": "debt.py",
+      "old": "if effective < 0:",
+      "new": "if effective <= 0:",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_hand_reconciled_schedules",
+        "test_debt.DebtTests.test_linked_periods_and_stop_on_unfunded_contractual_payments",
+        "test_debt.DebtTests.test_principal_and_cash_invariants_with_capacity_exhaustion",
+        "test_debt_boundaries.DebtBoundaryTests.test_just_matured_facility_stops_charging_unused_capacity",
+        "test_debt_boundaries.DebtBoundaryTests.test_sweep_skips_protected_loan_and_uses_one_half_even_budget",
+        "test_debt_boundaries.DebtBoundaryTests.test_undrawn_fee_rounds_before_adding_fixed_fee",
+        "test_debt_draws.DebtDrawTests.test_draw_requested_after_maturity_is_refused",
+        "test_debt_draws.DebtDrawTests.test_large_draws_keep_every_minor_unit_in_interest_cash_and_cost",
+        "test_debt_escaped_faults.Amounts.test_a_scheduled_payment_stops_at_the_balance",
+        "test_debt_escaped_faults.Amounts.test_a_shortfall_that_is_later_covered_is_still_reported",
+        "test_debt_escaped_faults.Refusals.test_a_matured_facility_with_a_balance_needs_default_terms",
+        "test_debt_escaped_faults.Refusals.test_facility_and_period_limits",
+        "test_debt_escaped_faults.Refusals.test_facility_terms",
+        "test_debt_escaped_faults.Refusals.test_period_dates"
+      ]
+    },
+    {
+      "id": "segment-rounding",
+      "rule": "interest is rounded once",
+      "file": "debt.py",
+      "old": "        accrued += value\n",
+      "new": "        accrued += round(value)\n",
+      "expectedFailingTests": [
+        "test_debt_boundaries.DebtBoundaryTests.test_round_once_across_reset_and_apply_boundary_on_next_day"
+      ]
+    },
+    {
+      "id": "waterfall",
+      "rule": "one waterfall is supported",
+      "file": "debt.py",
+      "old": "if config[\"waterfall\"] != \"facility_priority_fees_interest_principal_then_sweep\":",
+      "new": "if not config[\"waterfall\"]:",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_facility_terms"
+      ]
+    },
+    {
+      "id": "facility-max",
+      "rule": "at most 20 facilities",
+      "file": "debt.py",
+      "old": "not 1 <= len(config[\"facilities\"]) <= 20",
+      "new": "not 1 <= len(config[\"facilities\"]) <= 21",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_facility_and_period_limits"
+      ]
+    },
+    {
+      "id": "period-max",
+      "rule": "at most 120 periods",
+      "file": "debt.py",
+      "old": "not 1 <= len(config[\"periods\"]) <= 120",
+      "new": "not 1 <= len(config[\"periods\"]) <= 121",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_facility_and_period_limits"
+      ]
+    },
+    {
+      "id": "period-max-low",
+      "rule": "120 periods are allowed",
+      "file": "debt.py",
+      "old": "not 1 <= len(config[\"periods\"]) <= 120",
+      "new": "not 1 <= len(config[\"periods\"]) <= 119",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_facility_and_period_limits"
+      ]
+    },
+    {
+      "id": "facility-id",
+      "rule": "facility ids are unique",
+      "file": "debt.py",
+      "old": "            or identity in ids\n        ):\n            raise NumericalError(\"FACILITY_ID\"",
+      "new": "        ):\n            raise NumericalError(\"FACILITY_ID\"",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_each_facility_is_named_and_acts_once"
+      ]
+    },
+    {
+      "id": "priority-tie",
+      "rule": "priorities are unique",
+      "file": "debt.py",
+      "old": "if priority in priorities:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "kind",
+      "rule": "kinds are listed",
+      "file": "debt.py",
+      "old": "f[\"kind\"] not in (\"term\", \"revolver\", \"note\")",
+      "new": "not f[\"kind\"]",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_facility_terms"
+      ]
+    },
+    {
+      "id": "draw-policy",
+      "rule": "draw policies are listed",
+      "file": "debt.py",
+      "old": "or f[\"drawPolicy\"] not in (\"none\", \"up_to_commitment\")",
+      "new": "or not f[\"drawPolicy\"]",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_facility_terms"
+      ]
+    },
+    {
+      "id": "prepay-type",
+      "rule": "prepayAllowed is a boolean",
+      "file": "debt.py",
+      "old": "or type(f[\"prepayAllowed\"]) is not bool",
+      "new": "or f[\"prepayAllowed\"] not in (True, False)",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_facility_terms"
+      ]
+    },
+    {
+      "id": "prepay-fee",
+      "rule": "a prepayment fee is unsupported",
+      "file": "debt.py",
+      "old": "f[\"prepaymentFeePolicy\"] != \"none\"\n            or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_missing_ambiguous_and_unsupported_contract_clauses"
+      ]
+    },
+    {
+      "id": "capitalize",
+      "rule": "capitalised interest is unsupported",
+      "file": "debt.py",
+      "old": "            or f[\"interestCapitalization\"] != \"none\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_facility_terms"
+      ]
+    },
+    {
+      "id": "arrears-policy",
+      "rule": "one arrears policy is supported",
+      "file": "debt.py",
+      "old": "            or f[\"arrearsPolicy\"] != \"stop_on_missed_mandatory\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_facility_terms"
+      ]
+    },
+    {
+      "id": "over-commitment",
+      "rule": "opening principal fits the commitment",
+      "file": "debt.py",
+      "old": "if principal > commitment:",
+      "new": "if principal > 2 * commitment:",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_facility_terms"
+      ]
+    },
+    {
+      "id": "at-commitment",
+      "rule": "a fully drawn facility is allowed",
+      "file": "debt.py",
+      "old": "if principal > commitment:",
+      "new": "if principal >= commitment:",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_hand_reconciled_schedules",
+        "test_debt.DebtTests.test_independent_year_fractions_and_reset_interest",
+        "test_debt.DebtTests.test_interest_fees_do_not_become_principal_and_undefined_cost_is_explicit",
+        "test_debt.DebtTests.test_linked_periods_and_stop_on_unfunded_contractual_payments",
+        "test_debt.DebtTests.test_missing_ambiguous_and_unsupported_contract_clauses",
+        "test_debt.DebtTests.test_principal_and_cash_invariants_with_capacity_exhaustion",
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_boundaries.DebtBoundaryTests.test_floor_precedes_spread_under_negative_reference",
+        "test_debt_boundaries.DebtBoundaryTests.test_opening_arrears_have_priority_but_do_not_inflate_period_cost",
+        "test_debt_boundaries.DebtBoundaryTests.test_round_once_across_reset_and_apply_boundary_on_next_day",
+        "test_debt_boundaries.DebtBoundaryTests.test_sweep_skips_protected_loan_and_uses_one_half_even_budget",
+        "test_debt_construction.DebtConstructionTests.test_cap_excess_is_cash_pay_and_bridge_opens_the_existing_operating_engine",
+        "test_debt_escaped_faults.Amounts.test_a_scheduled_payment_stops_at_the_balance",
+        "test_debt_escaped_faults.Amounts.test_a_shortfall_that_is_later_covered_is_still_reported",
+        "test_debt_escaped_faults.Refusals.test_each_facility_is_named_and_acts_once",
+        "test_debt_escaped_faults.Refusals.test_facility_and_period_limits",
+        "test_debt_escaped_faults.Refusals.test_facility_terms",
+        "test_debt_escaped_faults.Refusals.test_period_dates",
+        "test_debt_result_contract.DebtResultContractTests.test_cash_shortfall_distinguishes_arrears_from_reserve_gap",
+        "test_debt_result_contract.DebtResultContractTests.test_exhaustion_reports_denied_draw_and_zero_commitment",
+        "test_debt_result_contract.DebtResultContractTests.test_floating_reset_repayments_and_next_period_opening",
+        "test_debt_result_contract.DebtResultContractTests.test_negative_reference_applies_floor_before_spread"
+      ]
+    },
+    {
+      "id": "rate-limit",
+      "rule": "at most 1200 rates",
+      "file": "debt.py",
+      "old": "<= len(f[\"ratePath\"]) <= 1200",
+      "new": "<= len(f[\"ratePath\"])",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_facility_terms"
+      ]
+    },
+    {
+      "id": "rate-order",
+      "rule": "rates are in date order",
+      "file": "debt.py",
+      "old": "effective <= previous:",
+      "new": "effective < previous:",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_facility_terms"
+      ]
+    },
+    {
+      "id": "sort",
+      "rule": "facilities are paid by priority",
+      "file": "debt.py",
+      "old": "    facilities.sort(key=lambda f: f[\"priority\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_hand_reconciled_schedules",
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_result_contract.DebtResultContractTests.test_exhaustion_reports_denied_draw_and_zero_commitment",
+        "test_debt_result_contract.DebtResultContractTests.test_floating_reset_repayments_and_next_period_opening"
+      ]
+    },
+    {
+      "id": "sort-reverse",
+      "rule": "the lowest number is paid first",
+      "file": "debt.py",
+      "old": "facilities.sort(key=lambda f: f[\"priority\"])",
+      "new": "facilities.sort(key=lambda f: -f[\"priority\"])",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_hand_reconciled_schedules",
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_result_contract.DebtResultContractTests.test_exhaustion_reports_denied_draw_and_zero_commitment",
+        "test_debt_result_contract.DebtResultContractTests.test_floating_reset_repayments_and_next_period_opening"
+      ]
+    },
+    {
+      "id": "period-length",
+      "rule": "a period is at most 366 days",
+      "file": "debt.py",
+      "old": "integer((end - start).days, 1, 366, \"periodDays\")",
+      "new": "integer((end - start).days, 1, 3660, \"periodDays\")",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_period_dates"
+      ]
+    },
+    {
+      "id": "contiguous",
+      "rule": "periods are contiguous",
+      "file": "debt.py",
+      "old": "if prior_end is not None and start != prior_end:",
+      "new": "if prior_end is not None and start < prior_end:",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_period_dates"
+      ]
+    },
+    {
+      "id": "actions-all",
+      "rule": "every facility has an action",
+      "file": "debt.py",
+      "old": "if not isinstance(period[\"actions\"], list) or len(period[\"actions\"]) != len(\n            facilities\n        ):",
+      "new": "if not isinstance(period[\"actions\"], list) or len(period[\"actions\"]) > len(\n            facilities\n        ):",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_each_facility_is_named_and_acts_once"
+      ]
+    },
+    {
+      "id": "action-twice",
+      "rule": "a facility acts once",
+      "file": "debt.py",
+      "old": "                or identity in actions\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_each_facility_is_named_and_acts_once"
+      ]
+    },
+    {
+      "id": "maturity-inside",
+      "rule": "a maturity inside a period is refused",
+      "file": "debt.py",
+      "old": "if start < maturity < end:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_missing_ambiguous_and_unsupported_contract_clauses",
+        "test_debt.DebtTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "matured-debt",
+      "rule": "matured debt needs default terms",
+      "file": "debt.py",
+      "old": "if maturity <= start and (",
+      "new": "if maturity < start and (",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_a_matured_facility_with_a_balance_needs_default_terms"
+      ]
+    },
+    {
+      "id": "matured-interest",
+      "rule": "matured unpaid interest needs terms",
+      "file": "debt.py",
+      "old": "state[\"principal\"] or state[\"interest\"] or state[\"fees\"]",
+      "new": "state[\"principal\"] or state[\"fees\"]",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_a_matured_facility_with_a_balance_needs_default_terms"
+      ]
+    },
+    {
+      "id": "matured-fees",
+      "rule": "matured unpaid fees need terms",
+      "file": "debt.py",
+      "old": "state[\"principal\"] or state[\"interest\"] or state[\"fees\"]",
+      "new": "state[\"principal\"] or state[\"interest\"]",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_a_matured_facility_with_a_balance_needs_default_terms"
+      ]
+    },
+    {
+      "id": "draw-none",
+      "rule": "a facility without draws refuses one",
+      "file": "debt.py",
+      "old": "(f[\"drawPolicy\"] == \"none\" or maturity <= start)",
+      "new": "(maturity <= start)",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_a_facility_without_draws_refuses_one"
+      ]
+    },
+    {
+      "id": "draw-matured",
+      "rule": "a matured facility refuses a draw",
+      "file": "debt.py",
+      "old": "(f[\"drawPolicy\"] == \"none\" or maturity <= start)",
+      "new": "(f[\"drawPolicy\"] == \"none\")",
+      "expectedFailingTests": [
+        "test_debt_draws.DebtDrawTests.test_draw_requested_after_maturity_is_refused"
+      ]
+    },
+    {
+      "id": "draw-capacity",
+      "rule": "a draw stops at the commitment",
+      "file": "debt.py",
+      "old": "draw = min(action[\"drawMinor\"], capacity)",
+      "new": "draw = action[\"drawMinor\"]",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_hand_reconciled_schedules",
+        "test_debt.DebtTests.test_principal_and_cash_invariants_with_capacity_exhaustion",
+        "test_debt_boundaries.DebtBoundaryTests.test_draw_above_float_precision_keeps_minor_unit",
+        "test_debt_draws.DebtDrawTests.test_large_draws_keep_every_minor_unit_in_interest_cash_and_cost",
+        "test_debt_result_contract.DebtResultContractTests.test_exhaustion_reports_denied_draw_and_zero_commitment"
+      ]
+    },
+    {
+      "id": "interest-on-draw",
+      "rule": "a draw earns interest from the start",
+      "file": "debt.py",
+      "old": "_interest(principal, start, end, f)",
+      "new": "_interest(state[\"principal\"], start, end, f)",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_boundaries.DebtBoundaryTests.test_draw_above_float_precision_keeps_minor_unit",
+        "test_debt_draws.DebtDrawTests.test_large_draws_keep_every_minor_unit_in_interest_cash_and_cost",
+        "test_debt_result_contract.DebtResultContractTests.test_cash_shortfall_distinguishes_arrears_from_reserve_gap",
+        "test_debt_result_contract.DebtResultContractTests.test_floating_reset_repayments_and_next_period_opening",
+        "test_debt_result_contract.DebtResultContractTests.test_negative_reference_applies_floor_before_spread"
+      ]
+    },
+    {
+      "id": "fee-on-commitment",
+      "rule": "the undrawn fee is on the undrawn part",
+      "file": "debt.py",
+      "old": "amount(f[\"commitmentMinor\"]) - principal if maturity > start else 0\n            )\n            raw_fee",
+      "new": "amount(f[\"commitmentMinor\"]) if maturity > start else 0\n            )\n            raw_fee",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_boundaries.DebtBoundaryTests.test_just_matured_facility_stops_charging_unused_capacity",
+        "test_debt_boundaries.DebtBoundaryTests.test_undrawn_fee_rounds_before_adding_fixed_fee",
+        "test_debt_result_contract.DebtResultContractTests.test_cash_shortfall_distinguishes_arrears_from_reserve_gap",
+        "test_debt_result_contract.DebtResultContractTests.test_floating_reset_repayments_and_next_period_opening"
+      ]
+    },
+    {
+      "id": "fee-before-draw",
+      "rule": "the undrawn fee is after the draw",
+      "file": "debt.py",
+      "old": "amount(f[\"commitmentMinor\"]) - principal if maturity > start else 0\n            )\n            raw_fee",
+      "new": "amount(f[\"commitmentMinor\"]) - state[\"principal\"] if maturity > start else 0\n            )\n            raw_fee",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_boundaries.DebtBoundaryTests.test_undrawn_fee_rounds_before_adding_fixed_fee",
+        "test_debt_result_contract.DebtResultContractTests.test_cash_shortfall_distinguishes_arrears_from_reserve_gap",
+        "test_debt_result_contract.DebtResultContractTests.test_floating_reset_repayments_and_next_period_opening"
+      ]
+    },
+    {
+      "id": "fee-matured",
+      "rule": "a matured facility has no undrawn fee",
+      "file": "debt.py",
+      "old": "- principal if maturity > start else 0\n            )\n            raw_fee",
+      "new": "- principal\n            )\n            raw_fee",
+      "expectedFailingTests": [
+        "test_debt_boundaries.DebtBoundaryTests.test_just_matured_facility_stops_charging_unused_capacity"
+      ]
+    },
+    {
+      "id": "fixed-fee",
+      "rule": "the fixed fee is charged",
+      "file": "debt.py",
+      "old": "                + action[\"fixedFeeMinor\"],",
+      "new": "                + 0 * action[\"fixedFeeMinor\"],",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_hand_reconciled_schedules",
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_boundaries.DebtBoundaryTests.test_opening_arrears_have_priority_but_do_not_inflate_period_cost",
+        "test_debt_boundaries.DebtBoundaryTests.test_undrawn_fee_rounds_before_adding_fixed_fee",
+        "test_debt_result_contract.DebtResultContractTests.test_cash_shortfall_distinguishes_arrears_from_reserve_gap",
+        "test_debt_result_contract.DebtResultContractTests.test_floating_reset_repayments_and_next_period_opening"
+      ]
+    },
+    {
+      "id": "cost-fees",
+      "rule": "the accrual cost includes fees",
+      "file": "debt.py",
+      "old": "Fraction(interest + fee) / basis",
+      "new": "Fraction(interest) / basis",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_boundaries.DebtBoundaryTests.test_opening_arrears_have_priority_but_do_not_inflate_period_cost"
+      ]
+    },
+    {
+      "id": "balloon",
+      "rule": "all principal is due at maturity",
+      "file": "debt.py",
+      "old": "                if maturity == end\n",
+      "new": "                if False\n",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_hand_reconciled_schedules",
+        "test_debt_boundaries.DebtBoundaryTests.test_just_matured_facility_stops_charging_unused_capacity",
+        "test_debt_draws.DebtDrawTests.test_draw_requested_after_maturity_is_refused"
+      ]
+    },
+    {
+      "id": "schedule-cap",
+      "rule": "scheduled principal stops at the balance",
+      "file": "debt.py",
+      "old": "min(action[\"scheduledPrincipalMinor\"], principal)",
+      "new": "action[\"scheduledPrincipalMinor\"]",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Amounts.test_a_scheduled_payment_stops_at_the_balance"
+      ]
+    },
+    {
+      "id": "interest-arrears",
+      "rule": "unpaid interest stays due",
+      "file": "debt.py",
+      "old": "checked(state[\"interest\"] + interest)",
+      "new": "checked(interest)",
+      "expectedFailingTests": [
+        "test_debt_boundaries.DebtBoundaryTests.test_opening_arrears_have_priority_but_do_not_inflate_period_cost"
+      ]
+    },
+    {
+      "id": "fee-arrears",
+      "rule": "unpaid fees stay due",
+      "file": "debt.py",
+      "old": "checked(state[\"fees\"] + fee)",
+      "new": "checked(fee)",
+      "expectedFailingTests": [
+        "test_debt_boundaries.DebtBoundaryTests.test_opening_arrears_have_priority_but_do_not_inflate_period_cost"
+      ]
+    },
+    {
+      "id": "draw-cash",
+      "rule": "draws add cash",
+      "file": "debt.py",
+      "old": "cash = checked(cash + total_draw, \"availableCashMinor\")",
+      "new": "cash = checked(cash, \"availableCashMinor\")",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_hand_reconciled_schedules",
+        "test_debt.DebtTests.test_linked_periods_and_stop_on_unfunded_contractual_payments",
+        "test_debt.DebtTests.test_principal_and_cash_invariants_with_capacity_exhaustion",
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_draws.DebtDrawTests.test_large_draws_keep_every_minor_unit_in_interest_cash_and_cost",
+        "test_debt_result_contract.DebtResultContractTests.test_cash_shortfall_distinguishes_arrears_from_reserve_gap",
+        "test_debt_result_contract.DebtResultContractTests.test_exhaustion_reports_denied_draw_and_zero_commitment",
+        "test_debt_result_contract.DebtResultContractTests.test_floating_reset_repayments_and_next_period_opening",
+        "test_debt_result_contract.DebtResultContractTests.test_negative_reference_applies_floor_before_spread"
+      ]
+    },
+    {
+      "id": "fees-first",
+      "rule": "fees are paid before interest",
+      "file": "debt.py",
+      "old": "                (\"feesDueMinor\", \"feesPaidMinor\"),\n                (\"interestDueMinor\", \"interestPaidMinor\"),",
+      "new": "                (\"interestDueMinor\", \"interestPaidMinor\"),\n                (\"feesDueMinor\", \"feesPaidMinor\"),",
+      "expectedFailingTests": [
+        "test_debt_boundaries.DebtBoundaryTests.test_opening_arrears_have_priority_but_do_not_inflate_period_cost"
+      ]
+    },
+    {
+      "id": "reserve-sweep",
+      "rule": "the sweep leaves the reserve",
+      "file": "debt.py",
+      "old": "max(0, cash - reserve) * sweep",
+      "new": "max(0, cash) * sweep",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_boundaries.DebtBoundaryTests.test_sweep_skips_protected_loan_and_uses_one_half_even_budget",
+        "test_debt_result_contract.DebtResultContractTests.test_cash_shortfall_distinguishes_arrears_from_reserve_gap",
+        "test_debt_result_contract.DebtResultContractTests.test_floating_reset_repayments_and_next_period_opening"
+      ]
+    },
+    {
+      "id": "sweep-negative",
+      "rule": "no sweep below the reserve",
+      "file": "debt.py",
+      "old": "round_even(max(0, cash - reserve) * sweep",
+      "new": "round_even((cash - reserve) * sweep",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_result_contract.DebtResultContractTests.test_cash_shortfall_distinguishes_arrears_from_reserve_gap"
+      ]
+    },
+    {
+      "id": "sweep-rate",
+      "rule": "the sweep takes its share",
+      "file": "debt.py",
+      "old": "max(0, cash - reserve) * sweep, 1_000_000",
+      "new": "max(0, cash - reserve) * 1_000_000, 1_000_000",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_hand_reconciled_schedules",
+        "test_debt.DebtTests.test_linked_periods_and_stop_on_unfunded_contractual_payments",
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_boundaries.DebtBoundaryTests.test_round_once_across_reset_and_apply_boundary_on_next_day",
+        "test_debt_boundaries.DebtBoundaryTests.test_sweep_skips_protected_loan_and_uses_one_half_even_budget",
+        "test_debt_boundaries.DebtBoundaryTests.test_undrawn_fee_rounds_before_adding_fixed_fee",
+        "test_debt_construction.DebtConstructionTests.test_cap_excess_is_cash_pay_and_bridge_opens_the_existing_operating_engine",
+        "test_debt_draws.DebtDrawTests.test_large_draws_keep_every_minor_unit_in_interest_cash_and_cost",
+        "test_debt_result_contract.DebtResultContractTests.test_floating_reset_repayments_and_next_period_opening"
+      ]
+    },
+    {
+      "id": "prepay",
+      "rule": "a loan that forbids prepayment is not swept",
+      "file": "debt.py",
+      "old": "min(principal, budget) if f[\"prepayAllowed\"] else 0",
+      "new": "min(principal, budget)",
+      "expectedFailingTests": [
+        "test_debt_boundaries.DebtBoundaryTests.test_sweep_skips_protected_loan_and_uses_one_half_even_budget"
+      ]
+    },
+    {
+      "id": "sweep-budget",
+      "rule": "the sweep is spent once",
+      "file": "debt.py",
+      "old": "            budget -= optional\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_result_contract.DebtResultContractTests.test_exhaustion_reports_denied_draw_and_zero_commitment"
+      ]
+    },
+    {
+      "id": "carry-interest",
+      "rule": "unpaid interest carries over",
+      "file": "debt.py",
+      "old": "                \"interest\": int(row[\"interestDueMinor\"])\n                - int(row[\"interestPaidMinor\"]),",
+      "new": "                \"interest\": 0,",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_boundaries.DebtBoundaryTests.test_opening_arrears_have_priority_but_do_not_inflate_period_cost",
+        "test_debt_result_contract.DebtResultContractTests.test_cash_shortfall_distinguishes_arrears_from_reserve_gap"
+      ]
+    },
+    {
+      "id": "carry-fees",
+      "rule": "unpaid fees carry over",
+      "file": "debt.py",
+      "old": "                \"fees\": int(row[\"feesDueMinor\"]) - int(row[\"feesPaidMinor\"]),",
+      "new": "                \"fees\": 0,",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_result_contract.DebtResultContractTests.test_cash_shortfall_distinguishes_arrears_from_reserve_gap"
+      ]
+    },
+    {
+      "id": "capacity-at-maturity",
+      "rule": "a maturing facility has no capacity",
+      "file": "debt.py",
+      "old": "if day(f[\"maturityDate\"], \"maturityDate\") > end",
+      "new": "if day(f[\"maturityDate\"], \"maturityDate\") >= end",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_hand_reconciled_schedules",
+        "test_debt_boundaries.DebtBoundaryTests.test_just_matured_facility_stops_charging_unused_capacity"
+      ]
+    },
+    {
+      "id": "shortfall-reserve",
+      "rule": "a reserve breach is a shortfall",
+      "file": "debt.py",
+      "old": "mandatory_unpaid + max(0, reserve - cash)",
+      "new": "mandatory_unpaid + max(0, -cash)",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_boundaries.DebtBoundaryTests.test_opening_arrears_have_priority_but_do_not_inflate_period_cost",
+        "test_debt_escaped_faults.Amounts.test_a_shortfall_that_is_later_covered_is_still_reported",
+        "test_debt_result_contract.DebtResultContractTests.test_cash_shortfall_distinguishes_arrears_from_reserve_gap"
+      ]
+    },
+    {
+      "id": "shortfall-unpaid",
+      "rule": "an unpaid amount is a shortfall",
+      "file": "debt.py",
+      "old": "mandatory_unpaid + max(0, reserve - cash)",
+      "new": "max(0, reserve - cash)",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_hand_reconciled_schedules",
+        "test_debt.DebtTests.test_versioned_reference_study_replays",
+        "test_debt_boundaries.DebtBoundaryTests.test_opening_arrears_have_priority_but_do_not_inflate_period_cost",
+        "test_debt_result_contract.DebtResultContractTests.test_cash_shortfall_distinguishes_arrears_from_reserve_gap"
+      ]
+    },
+    {
+      "id": "concentration",
+      "rule": "loans maturing together are added",
+      "file": "debt.py",
+      "old": "buckets.get(key, 0) + int(row[\"closingPrincipalMinor\"])",
+      "new": "int(row[\"closingPrincipalMinor\"])",
+      "expectedFailingTests": [
+        "test_debt_boundaries.DebtBoundaryTests.test_sweep_skips_protected_loan_and_uses_one_half_even_budget"
+      ]
+    },
+    {
+      "id": "event-date-draw",
+      "rule": "draws are dated at the start",
+      "file": "debt.py",
+      "old": "\"id\": f\"draw_{row['facilityId']}_{index}\",\n                \"date\": start.isoformat()",
+      "new": "\"id\": f\"draw_{row['facilityId']}_{index}\",\n                \"date\": end.isoformat()",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "event-date-service",
+      "rule": "payments are dated at the end",
+      "file": "debt.py",
+      "old": "\"id\": f\"service_{row['facilityId']}_{index}\",\n                \"date\": end.isoformat()",
+      "new": "\"id\": f\"service_{row['facilityId']}_{index}\",\n                \"date\": start.isoformat()",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "event-sweep",
+      "rule": "payment events include the sweep",
+      "file": "debt.py",
+      "old": "                            \"mandatoryPrincipalPaidMinor\",\n                            \"sweepPrincipalPaidMinor\",\n",
+      "new": "                            \"mandatoryPrincipalPaidMinor\",\n",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "stop",
+      "rule": "an unpaid amount stops the schedule",
+      "file": "debt.py",
+      "old": "if mandatory_unpaid and index + 1",
+      "new": "if mandatory_unpaid > 10**12 and index + 1",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_linked_periods_and_stop_on_unfunded_contractual_payments"
+      ]
+    },
+    {
+      "id": "stop-last",
+      "rule": "the last period does not block",
+      "file": "debt.py",
+      "old": "if mandatory_unpaid and index + 1 < len(config[\"periods\"]):",
+      "new": "if mandatory_unpaid:",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "blocked-index",
+      "rule": "the blocked period is the next one",
+      "file": "debt.py",
+      "old": "\"blockedPeriodIndex\": index + 1",
+      "new": "\"blockedPeriodIndex\": index",
+      "expectedFailingTests": [
+        "test_debt.DebtTests.test_linked_periods_and_stop_on_unfunded_contractual_payments"
+      ]
+    },
+    {
+      "id": "status",
+      "rule": "a shortfall in any period is reported",
+      "file": "debt.py",
+      "old": "if any(int(p[\"fundingShortfallMinor\"]) for p in results)",
+      "new": "if int(results[-1][\"fundingShortfallMinor\"])",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Amounts.test_a_shortfall_that_is_later_covered_is_still_reported"
+      ]
+    },
+    {
+      "id": "c-over-commitment",
+      "rule": "opening principal fits the commitment",
+      "file": "debt_construction.py",
+      "old": "if principal > commitment:",
+      "new": "if principal > 2 * commitment:",
+      "expectedFailingTests": [
+        "test_debt_construction.DebtConstructionTests.test_fails_closed_on_missing_terms_gaps_maturity_and_proof"
+      ]
+    },
+    {
+      "id": "c-at-commitment",
+      "rule": "a fully drawn facility is allowed",
+      "file": "debt_construction.py",
+      "old": "if principal > commitment:",
+      "new": "if principal >= commitment:",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Amounts.test_construction_uses_sponsor_cash_and_accepts_a_full_draw"
+      ]
+    },
+    {
+      "id": "c-coupon-max",
+      "rule": "the coupon is at most 100%",
+      "file": "debt_construction.py",
+      "old": "0, 1_000_000, \"annualCouponPpm\"",
+      "new": "0, 10_000_000, \"annualCouponPpm\"",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_construction_limits"
+      ]
+    },
+    {
+      "id": "c-period-empty",
+      "rule": "there is at least one period",
+      "file": "debt_construction.py",
+      "old": "not 1 <= len(periods) <= 120",
+      "new": "len(periods) > 120",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_construction_limits"
+      ]
+    },
+    {
+      "id": "c-period-max",
+      "rule": "at most 120 periods",
+      "file": "debt_construction.py",
+      "old": "not 1 <= len(periods) <= 120",
+      "new": "not 1 <= len(periods) <= 121",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_construction_limits"
+      ]
+    },
+    {
+      "id": "c-period-length",
+      "rule": "a period is at most 366 days",
+      "file": "debt_construction.py",
+      "old": ".days, 1, 366,",
+      "new": ".days, 1, 3660,",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_construction_limits"
+      ]
+    },
+    {
+      "id": "c-contiguous",
+      "rule": "periods are contiguous",
+      "file": "debt_construction.py",
+      "old": "previous_end != start:",
+      "new": "previous_end > start:",
+      "expectedFailingTests": [
+        "test_debt_construction.DebtConstructionTests.test_fails_closed_on_missing_terms_gaps_maturity_and_proof"
+      ]
+    },
+    {
+      "id": "c-maturity",
+      "rule": "a period ends before maturity",
+      "file": "debt_construction.py",
+      "old": "if end >= maturity:",
+      "new": "if end > maturity:",
+      "expectedFailingTests": [
+        "test_debt_construction.DebtConstructionTests.test_fails_closed_on_missing_terms_gaps_maturity_and_proof"
+      ]
+    },
+    {
+      "id": "c-draw-cap",
+      "rule": "a draw stops at the commitment",
+      "file": "debt_construction.py",
+      "old": "draw = min(requested_draw, commitment - opening_principal)",
+      "new": "draw = requested_draw",
+      "expectedFailingTests": [
+        "test_debt_construction.DebtConstructionTests.test_combined_unfunded_capex_and_cash_coupon_stop_the_path",
+        "test_debt_construction.DebtConstructionTests.test_seeded_independent_decimal_and_balance_reconciliations",
+        "test_debt_result_contract.DebtResultContractTests.test_construction_reconciles_pinned_cash_paid_capitalized_and_unpaid_interest"
+      ]
+    },
+    {
+      "id": "c-interest-draw",
+      "rule": "a draw accrues from the start",
+      "file": "debt_construction.py",
+      "old": "year * (drawn_principal * coupon)",
+      "new": "year * (opening_principal * coupon)",
+      "expectedFailingTests": [
+        "test_debt_construction.DebtConstructionTests.test_combined_unfunded_capex_and_cash_coupon_stop_the_path",
+        "test_debt_construction.DebtConstructionTests.test_seeded_independent_decimal_and_balance_reconciliations",
+        "test_debt_result_contract.DebtResultContractTests.test_construction_reconciles_pinned_cash_paid_capitalized_and_unpaid_interest"
+      ]
+    },
+    {
+      "id": "c-capital-cap",
+      "rule": "capitalised interest stops at the commitment",
+      "file": "debt_construction.py",
+      "old": "capitalized = min(interest, commitment - drawn_principal)",
+      "new": "capitalized = interest",
+      "expectedFailingTests": [
+        "test_debt_construction.DebtConstructionTests.test_cap_excess_is_cash_pay_and_bridge_opens_the_existing_operating_engine",
+        "test_debt_construction.DebtConstructionTests.test_combined_unfunded_capex_and_cash_coupon_stop_the_path",
+        "test_debt_construction.DebtConstructionTests.test_seeded_independent_decimal_and_balance_reconciliations",
+        "test_debt_escaped_faults.Amounts.test_construction_uses_sponsor_cash_and_accepts_a_full_draw",
+        "test_debt_result_contract.DebtResultContractTests.test_construction_reconciles_pinned_cash_paid_capitalized_and_unpaid_interest"
+      ]
+    },
+    {
+      "id": "c-capital-none",
+      "rule": "interest is capitalised",
+      "file": "debt_construction.py",
+      "old": "principal = drawn_principal + capitalized",
+      "new": "principal = drawn_principal",
+      "expectedFailingTests": [
+        "test_debt_construction.DebtConstructionTests.test_cap_excess_is_cash_pay_and_bridge_opens_the_existing_operating_engine",
+        "test_debt_construction.DebtConstructionTests.test_capitalizes_at_period_end_and_compounds_only_in_the_next_period",
+        "test_debt_construction.DebtConstructionTests.test_seeded_independent_decimal_and_balance_reconciliations",
+        "test_debt_result_contract.DebtResultContractTests.test_construction_reconciles_pinned_cash_paid_capitalized_and_unpaid_interest"
+      ]
+    },
+    {
+      "id": "c-sponsor",
+      "rule": "sponsor funding is cash",
+      "file": "debt_construction.py",
+      "old": "opening_cash + sponsor + draw - capex, \"cashBefore",
+      "new": "opening_cash + draw - capex, \"cashBefore",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Amounts.test_construction_uses_sponsor_cash_and_accepts_a_full_draw"
+      ]
+    },
+    {
+      "id": "c-capex",
+      "rule": "capital spending is paid",
+      "file": "debt_construction.py",
+      "old": "opening_cash + sponsor + draw - capex, \"cashBefore",
+      "new": "opening_cash + sponsor + draw, \"cashBefore",
+      "expectedFailingTests": [
+        "test_debt_construction.DebtConstructionTests.test_combined_unfunded_capex_and_cash_coupon_stop_the_path",
+        "test_debt_escaped_faults.Amounts.test_construction_uses_sponsor_cash_and_accepts_a_full_draw",
+        "test_debt_result_contract.DebtResultContractTests.test_construction_reconciles_pinned_cash_paid_capitalized_and_unpaid_interest"
+      ]
+    },
+    {
+      "id": "c-paid-negative",
+      "rule": "no interest is paid from negative cash",
+      "file": "debt_construction.py",
+      "old": "min(max(0, available), cash_interest)",
+      "new": "min(available, cash_interest)",
+      "expectedFailingTests": [
+        "test_debt_construction.DebtConstructionTests.test_combined_unfunded_capex_and_cash_coupon_stop_the_path",
+        "test_debt_result_contract.DebtResultContractTests.test_construction_reconciles_pinned_cash_paid_capitalized_and_unpaid_interest"
+      ]
+    },
+    {
+      "id": "c-short-cash",
+      "rule": "negative cash is a shortfall",
+      "file": "debt_construction.py",
+      "old": "checked(max(0, -cash) + unpaid,",
+      "new": "checked(unpaid,",
+      "expectedFailingTests": [
+        "test_debt_construction.DebtConstructionTests.test_combined_unfunded_capex_and_cash_coupon_stop_the_path",
+        "test_debt_result_contract.DebtResultContractTests.test_construction_reconciles_pinned_cash_paid_capitalized_and_unpaid_interest"
+      ]
+    },
+    {
+      "id": "c-short-unpaid",
+      "rule": "unpaid interest is a shortfall",
+      "file": "debt_construction.py",
+      "old": "checked(max(0, -cash) + unpaid,",
+      "new": "checked(max(0, -cash),",
+      "expectedFailingTests": [
+        "test_debt_construction.DebtConstructionTests.test_combined_unfunded_capex_and_cash_coupon_stop_the_path",
+        "test_debt_result_contract.DebtResultContractTests.test_construction_reconciles_pinned_cash_paid_capitalized_and_unpaid_interest"
+      ]
+    },
+    {
+      "id": "c-stop",
+      "rule": "the path stops at a shortfall",
+      "file": "debt_construction.py",
+      "old": "        if shortfall:\n            break\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_debt_construction.DebtConstructionTests.test_combined_unfunded_capex_and_cash_coupon_stop_the_path",
+        "test_debt_result_contract.DebtResultContractTests.test_construction_reconciles_pinned_cash_paid_capitalized_and_unpaid_interest"
+      ]
+    },
+    {
+      "id": "c-handoff",
+      "rule": "no handoff after a shortfall",
+      "file": "debt_construction.py",
+      "old": "handoff = None if shortfall else {",
+      "new": "handoff = {",
+      "expectedFailingTests": [
+        "test_debt_construction.DebtConstructionTests.test_combined_unfunded_capex_and_cash_coupon_stop_the_path",
+        "test_debt_result_contract.DebtResultContractTests.test_construction_reconciles_pinned_cash_paid_capitalized_and_unpaid_interest"
+      ]
+    },
+    {
+      "id": "c-handoff-date",
+      "rule": "the handoff starts at the last end",
+      "file": "debt_construction.py",
+      "old": "\"startDate\": end, \"openingCashMinor\": str(cash)",
+      "new": "\"startDate\": start, \"openingCashMinor\": str(cash)",
+      "expectedFailingTests": [
+        "test_debt_construction.DebtConstructionTests.test_cap_excess_is_cash_pay_and_bridge_opens_the_existing_operating_engine",
+        "test_debt_construction.DebtConstructionTests.test_capitalizes_at_period_end_and_compounds_only_in_the_next_period",
+        "test_debt_result_contract.DebtResultContractTests.test_construction_reconciles_pinned_cash_paid_capitalized_and_unpaid_interest"
+      ]
+    },
+    {
+      "id": "c-denied",
+      "rule": "the refused draw is reported",
+      "file": "debt_construction.py",
+      "old": "str(requested_draw - draw)",
+      "new": "str(0)",
+      "expectedFailingTests": [
+        "test_debt_construction.DebtConstructionTests.test_combined_unfunded_capex_and_cash_coupon_stop_the_path",
+        "test_debt_result_contract.DebtResultContractTests.test_construction_reconciles_pinned_cash_paid_capitalized_and_unpaid_interest"
+      ]
+    },
+    {
+      "id": "c-capacity",
+      "rule": "the undrawn capacity is after interest",
+      "file": "debt_construction.py",
+      "old": "\"undrawnCapacityMinor\": str(commitment - principal)",
+      "new": "\"undrawnCapacityMinor\": str(commitment - drawn_principal)",
+      "expectedFailingTests": [
+        "test_debt_result_contract.DebtResultContractTests.test_construction_reconciles_pinned_cash_paid_capitalized_and_unpaid_interest"
+      ]
+    },
+    {
+      "id": "c-negative-capex",
+      "rule": "capital spending is not negative",
+      "file": "debt_construction.py",
+      "old": "nonnegative(period[\"constructionCapexMinor\"], \"constructionCapexMinor\")",
+      "new": "int(period[\"constructionCapexMinor\"])",
+      "expectedFailingTests": [
+        "test_debt_escaped_faults.Refusals.test_construction_limits"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "date-order",
+      "negative",
+      "coupon-negative",
+      "waterfall",
+      "facility-max",
+      "period-max",
+      "period-max-low",
+      "facility-id",
+      "kind",
+      "draw-policy",
+      "prepay-type",
+      "capitalize",
+      "arrears-policy",
+      "over-commitment",
+      "rate-limit",
+      "rate-order",
+      "period-length",
+      "contiguous",
+      "actions-all",
+      "action-twice",
+      "matured-debt",
+      "matured-interest",
+      "matured-fees",
+      "draw-none",
+      "schedule-cap",
+      "status",
+      "c-at-commitment",
+      "c-coupon-max",
+      "c-period-empty",
+      "c-period-max",
+      "c-period-length",
+      "c-sponsor",
+      "c-negative-capex"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "negative",
+      "coupon-negative",
+      "waterfall",
+      "facility-id",
+      "kind",
+      "capitalize",
+      "over-commitment",
+      "contiguous",
+      "actions-all",
+      "draw-none",
+      "schedule-cap",
+      "c-period-empty"
+    ]
+  }
+}

@@ -1,0 +1,678 @@
+{
+  "model": "GF-M06",
+  "module": "gefi_quant/credit_oracle.py",
+  "producerVersion": "credit-oracle-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "credit_oracle.py",
+      "old": "        names.add(f['name'])\n",
+      "new": "        names.add(f['name'])\n",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "duplicate-feature",
+      "rule": "a feature appears once",
+      "file": "credit_oracle.py",
+      "old": "        names.add(f['name'])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditScore.test_boundaries"
+      ]
+    },
+    {
+      "id": "post-outcome",
+      "rule": "a feature from after the outcome is refused",
+      "file": "credit_oracle.py",
+      "old": "        if f['postOutcome']:\n",
+      "new": "        if False:\n",
+      "expectedFailingTests": [
+        "test_credit_decision_review.CreditDecisionReviewTests.test_future_or_post_outcome_observations_are_not_supported_reasons",
+        "test_credit_oracle.CreditScoringTests.test_leakage_and_input_validation",
+        "test_credit_oracle_missing.CreditMissingnessTests.test_future_post_default_missing_and_contradictory_inputs_refused"
+      ]
+    },
+    {
+      "id": "negative-exposure",
+      "rule": "the exposure is not negative",
+      "file": "credit_oracle.py",
+      "old": "    if ead < 0:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_credit_oracle_missing.CreditMissingnessTests.test_monetary_zero_negative_overflow_and_half_even"
+      ]
+    },
+    {
+      "id": "policy-order",
+      "rule": "approval is at most decline",
+      "file": "credit_oracle.py",
+      "old": "if approve > decline:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_credit_oracle.CreditScoringTests.test_leakage_and_input_validation",
+        "test_credit_oracle_missing.CreditMissingnessTests.test_future_post_default_missing_and_contradictory_inputs_refused"
+      ]
+    },
+    {
+      "id": "policy-equal-refused",
+      "rule": "approval may equal decline",
+      "file": "credit_oracle.py",
+      "old": "if approve > decline:",
+      "new": "if approve >= decline:",
+      "expectedFailingTests": [
+        "test_credit_decision_review.CreditDecisionReviewTests"
+      ]
+    },
+    {
+      "id": "undeclared-feature",
+      "rule": "every feature is declared",
+      "file": "credit_oracle.py",
+      "old": " or set(a['features']) - {n for n, *_ in features}:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_credit_oracle.CreditScoringTests.test_leakage_and_input_validation"
+      ]
+    },
+    {
+      "id": "missing-required",
+      "rule": "a missing required feature is reported",
+      "file": "credit_oracle.py",
+      "old": "                missing.append(name)\n",
+      "new": "                pass\n",
+      "expectedFailingTests": [
+        "test_credit_decision_review.CreditDecisionReviewTests.test_absent_features_have_no_invented_observation_or_source",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_all_sixteen_supported_reviews_are_bound_to_score_and_input",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_complete_log_odds_include_baseline_and_favorable_terms",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_frozen_population_original_sources_and_hand_results",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_individual_uncertainty_is_unavailable_not_zero",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_missing_required_explanation_is_explicitly_partial",
+        "test_credit_oracle.CreditScoringTests.test_missing_required_feature_is_unavailable_and_escalated",
+        "test_credit_oracle_missing.CreditMissingnessTests.test_required_null_or_absence_stays_unavailable_and_escalated"
+      ]
+    },
+    {
+      "id": "future-feature",
+      "rule": "a feature is known at the decision",
+      "file": "credit_oracle.py",
+      "old": "raise NumericalError('FEATURE_AFTER_DECISION', f'applicant.features.{name}')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_credit_oracle.CreditScoringTests.test_leakage_and_input_validation",
+        "test_credit_oracle_missing.CreditMissingnessTests.test_future_post_default_missing_and_contradictory_inputs_refused"
+      ]
+    },
+    {
+      "id": "same-day-refused",
+      "rule": "a feature of the decision day is known",
+      "file": "credit_oracle.py",
+      "old": ".observedAt') > decision:",
+      "new": ".observedAt') >= decision:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditScore.test_boundaries"
+      ]
+    },
+    {
+      "id": "reason-without-reference",
+      "rule": "a reason is measured from the reference",
+      "file": "credit_oracle.py",
+      "old": "coef * (value - ref), name",
+      "new": "coef * value, name",
+      "expectedFailingTests": [
+        "test_credit_decision_review.CreditDecisionReviewTests.test_absent_features_have_no_invented_observation_or_source",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_all_sixteen_supported_reviews_are_bound_to_score_and_input",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_complete_log_odds_include_baseline_and_favorable_terms",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_frozen_population_original_sources_and_hand_results",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_individual_uncertainty_is_unavailable_not_zero",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_observed_zero_remains_distinct_from_missing_reference",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_reading_calls_neither_scoring_nor_fitting_and_mutates_nothing",
+        "test_credit_oracle.CreditScoringTests.test_hand_pd_el_reasons_and_escalation"
+      ]
+    },
+    {
+      "id": "imputed-at-zero",
+      "rule": "a missing optional feature takes its reference",
+      "file": "credit_oracle.py",
+      "old": "            z += coef * ref\n",
+      "new": "            pass\n",
+      "expectedFailingTests": [
+        "test_credit_decision_review.CreditDecisionReviewTests.test_absent_features_have_no_invented_observation_or_source",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_all_sixteen_supported_reviews_are_bound_to_score_and_input",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_complete_log_odds_include_baseline_and_favorable_terms",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_frozen_population_original_sources_and_hand_results",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_individual_uncertainty_is_unavailable_not_zero",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_observed_zero_remains_distinct_from_missing_reference",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_reading_calls_neither_scoring_nor_fitting_and_mutates_nothing",
+        "test_credit_oracle.CreditScoringTests.test_hand_pd_el_reasons_and_escalation",
+        "test_credit_oracle_missing.CreditMissingnessTests.test_concrete_optional_null_bug_and_correction",
+        "test_credit_oracle_missing.CreditMissingnessTests.test_independent_70_digit_oracle_grid_and_immutability"
+      ]
+    },
+    {
+      "id": "reasons-ascending",
+      "rule": "the largest reason is first",
+      "file": "credit_oracle.py",
+      "old": "key=lambda t: (-t[0], t[1])",
+      "new": "key=lambda t: (t[0], t[1])",
+      "expectedFailingTests": [
+        "test_credit_decision_review.CreditDecisionReviewTests.test_absent_features_have_no_invented_observation_or_source",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_all_sixteen_supported_reviews_are_bound_to_score_and_input",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_complete_log_odds_include_baseline_and_favorable_terms",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_frozen_population_original_sources_and_hand_results",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_individual_uncertainty_is_unavailable_not_zero",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_observed_zero_remains_distinct_from_missing_reference",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_reading_calls_neither_scoring_nor_fitting_and_mutates_nothing",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_twenty_one_substitutions_return_no_review",
+        "test_credit_oracle.CreditScoringTests.test_hand_pd_el_reasons_and_escalation"
+      ]
+    },
+    {
+      "id": "reason-tie",
+      "rule": "equal reasons are in name order",
+      "file": "credit_oracle.py",
+      "old": "key=lambda t: (-t[0], t[1])",
+      "new": "key=lambda t: -t[0]",
+      "expectedFailingTests": [
+        "test_credit_decision_review.CreditDecisionReviewTests.test_absent_features_have_no_invented_observation_or_source",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_all_sixteen_supported_reviews_are_bound_to_score_and_input",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_complete_log_odds_include_baseline_and_favorable_terms",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_frozen_population_original_sources_and_hand_results",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_individual_uncertainty_is_unavailable_not_zero",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_top_four_ties_do_not_claim_to_reconcile_the_whole_score"
+      ]
+    },
+    {
+      "id": "reasons-helpful",
+      "rule": "only features that raise the risk are reasons",
+      "file": "credit_oracle.py",
+      "old": "if v > 0][:4]",
+      "new": "if v != 0][:4]",
+      "expectedFailingTests": [
+        "test_credit_decision_review.CreditDecisionReviewTests.test_absent_features_have_no_invented_observation_or_source",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_all_sixteen_supported_reviews_are_bound_to_score_and_input",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_complete_log_odds_include_baseline_and_favorable_terms",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_exact_threshold_inclusion_and_zero_width_band",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_frozen_population_original_sources_and_hand_results",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_individual_uncertainty_is_unavailable_not_zero"
+      ]
+    },
+    {
+      "id": "reasons-limit",
+      "rule": "at most four reasons",
+      "file": "credit_oracle.py",
+      "old": "if v > 0][:4]",
+      "new": "if v > 0][:5]",
+      "expectedFailingTests": [
+        "test_credit_decision_review.CreditDecisionReviewTests.test_absent_features_have_no_invented_observation_or_source",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_all_sixteen_supported_reviews_are_bound_to_score_and_input",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_complete_log_odds_include_baseline_and_favorable_terms",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_frozen_population_original_sources_and_hand_results",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_individual_uncertainty_is_unavailable_not_zero",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_top_four_ties_do_not_claim_to_reconcile_the_whole_score"
+      ]
+    },
+    {
+      "id": "thin-at-minimum",
+      "rule": "a file at the minimum is not thin",
+      "file": "credit_oracle.py",
+      "old": "'thinFile') < min_lines",
+      "new": "'thinFile') <= min_lines",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditScore.test_boundaries"
+      ]
+    },
+    {
+      "id": "thin-missing",
+      "rule": "a missing count means a thin file",
+      "file": "credit_oracle.py",
+      "old": "thin_file = thin_obs is None or ",
+      "new": "thin_file = thin_obs is not None and ",
+      "expectedFailingTests": [
+        "test_credit_decision_review.CreditDecisionReviewTests.test_absent_features_have_no_invented_observation_or_source",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_all_sixteen_supported_reviews_are_bound_to_score_and_input",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_complete_log_odds_include_baseline_and_favorable_terms",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_frozen_population_original_sources_and_hand_results",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_individual_uncertainty_is_unavailable_not_zero",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_missing_required_explanation_is_explicitly_partial",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_observed_zero_remains_distinct_from_missing_reference",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_reading_calls_neither_scoring_nor_fitting_and_mutates_nothing",
+        "test_credit_oracle.CreditScoringTests.test_hand_pd_el_reasons_and_escalation"
+      ]
+    },
+    {
+      "id": "grey-at-approve",
+      "rule": "the approval limit is inside the band",
+      "file": "credit_oracle.py",
+      "old": "if pd is not None and approve <= pd < decline:",
+      "new": "if pd is not None and approve < pd < decline:",
+      "expectedFailingTests": [
+        "test_credit_decision_review.CreditDecisionReviewTests.test_absent_features_have_no_invented_observation_or_source",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_all_sixteen_supported_reviews_are_bound_to_score_and_input",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_complete_log_odds_include_baseline_and_favorable_terms",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_exact_threshold_inclusion_and_zero_width_band",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_frozen_population_original_sources_and_hand_results",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_individual_uncertainty_is_unavailable_not_zero"
+      ]
+    },
+    {
+      "id": "grey-at-decline",
+      "rule": "the decline limit is outside the band",
+      "file": "credit_oracle.py",
+      "old": "approve <= pd < decline:",
+      "new": "approve <= pd <= decline:",
+      "expectedFailingTests": [
+        "test_credit_decision_review.CreditDecisionReviewTests.test_absent_features_have_no_invented_observation_or_source",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_all_sixteen_supported_reviews_are_bound_to_score_and_input",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_complete_log_odds_include_baseline_and_favorable_terms",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_exact_threshold_inclusion_and_zero_width_band",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_frozen_population_original_sources_and_hand_results",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_individual_uncertainty_is_unavailable_not_zero"
+      ]
+    },
+    {
+      "id": "candidate-swapped",
+      "rule": "a low chance is an approval",
+      "file": "credit_oracle.py",
+      "old": "'approve_candidate' if pd < approve else 'decline_candidate'",
+      "new": "'decline_candidate' if pd < approve else 'approve_candidate'",
+      "expectedFailingTests": [
+        "test_credit_decision_review.CreditDecisionReviewTests.test_absent_features_have_no_invented_observation_or_source",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_all_sixteen_supported_reviews_are_bound_to_score_and_input",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_complete_log_odds_include_baseline_and_favorable_terms",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_exact_threshold_inclusion_and_zero_width_band",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_frozen_population_original_sources_and_hand_results",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_individual_uncertainty_is_unavailable_not_zero",
+        "test_credit_oracle.CreditScoringTests.test_full_file_approve_candidate"
+      ]
+    },
+    {
+      "id": "loss-without-lgd",
+      "rule": "the loss uses the severity",
+      "file": "credit_oracle.py",
+      "old": "posted(pd * lgd * ead)",
+      "new": "posted(pd * ead)",
+      "expectedFailingTests": [
+        "test_credit_decision_review.CreditDecisionReviewTests.test_absent_features_have_no_invented_observation_or_source",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_all_sixteen_supported_reviews_are_bound_to_score_and_input",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_complete_log_odds_include_baseline_and_favorable_terms",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_exact_threshold_inclusion_and_zero_width_band",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_frozen_population_original_sources_and_hand_results",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_individual_uncertainty_is_unavailable_not_zero",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_observed_zero_remains_distinct_from_missing_reference",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_reading_calls_neither_scoring_nor_fitting_and_mutates_nothing",
+        "test_credit_decision_review.CreditDecisionReviewTests.test_top_four_ties_do_not_claim_to_reconcile_the_whole_score",
+        "test_credit_fit.CreditFitTests.test_fitted_scorecard_feeds_score_borrower",
+        "test_credit_oracle.CreditScoringTests.test_hand_pd_el_reasons_and_escalation",
+        "test_credit_oracle_missing.CreditMissingnessTests.test_concrete_optional_null_bug_and_correction",
+        "test_credit_oracle_missing.CreditMissingnessTests.test_independent_70_digit_oracle_grid_and_immutability"
+      ]
+    },
+    {
+      "id": "precision-without-ties",
+      "rule": "tied scores form one group",
+      "file": "credit_oracle.py",
+      "old": "ap += (recall - last_recall) * F(tp, seen)",
+      "new": "ap += (recall - last_recall) * F(tp, seen + len(group) - 1)",
+      "expectedFailingTests": [
+        "test_credit_oracle.CreditEvaluationTests.test_tied_scores_form_one_threshold"
+      ]
+    },
+    {
+      "id": "precision-recall-total",
+      "rule": "each step adds its own recall",
+      "file": "credit_oracle.py",
+      "old": "(recall - last_recall) * F(tp, seen)",
+      "new": "recall * F(tp, seen)",
+      "expectedFailingTests": [
+        "test_credit_oracle.CreditEvaluationTests.test_hand_metrics"
+      ]
+    },
+    {
+      "id": "label-after-default",
+      "rule": "features come before the default",
+      "file": "credit_oracle.py",
+      "old": "if observed >= when:",
+      "new": "if observed > when:",
+      "expectedFailingTests": [
+        "test_credit_oracle.CreditEvaluationTests.test_split_label_and_probability_checks"
+      ]
+    },
+    {
+      "id": "default-on-origination",
+      "rule": "a default is after origination",
+      "file": "credit_oracle.py",
+      "old": "if not origination < when <= end:",
+      "new": "if not origination <= when <= end:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditEvaluation.test_label_window"
+      ]
+    },
+    {
+      "id": "default-window-end",
+      "rule": "a default on the last day counts",
+      "file": "credit_oracle.py",
+      "old": "if not origination < when <= end:",
+      "new": "if not origination < when < end:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditEvaluation.test_label_window"
+      ]
+    },
+    {
+      "id": "default-after-window",
+      "rule": "a default after the window is refused",
+      "file": "credit_oracle.py",
+      "old": "if not origination < when <= end:",
+      "new": "if not origination < when:",
+      "expectedFailingTests": [
+        "test_credit_oracle.CreditEvaluationTests.test_split_label_and_probability_checks"
+      ]
+    },
+    {
+      "id": "date-without-default",
+      "rule": "a paid loan has no default date",
+      "file": "credit_oracle.py",
+      "old": "    elif r['defaultDate'] is not None:\n",
+      "new": "    elif False:\n",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditEvaluation.test_label_window"
+      ]
+    },
+    {
+      "id": "late-features",
+      "rule": "features come before origination",
+      "file": "credit_oracle.py",
+      "old": "    if observed > origination:\n",
+      "new": "    if False:\n",
+      "expectedFailingTests": [
+        "test_credit_fit.CreditFitTests.test_leakage_maturity_and_design_checks",
+        "test_credit_oracle.CreditEvaluationTests.test_split_label_and_probability_checks"
+      ]
+    },
+    {
+      "id": "open-window-used",
+      "rule": "an open window is not scored",
+      "file": "credit_oracle.py",
+      "old": "return None if end > evaluated else origination",
+      "new": "return origination",
+      "expectedFailingTests": [
+        "test_credit_fit.CreditFitTests.test_leakage_maturity_and_design_checks",
+        "test_credit_oracle.CreditEvaluationTests.test_hand_metrics",
+        "test_fourth_fault_batch.CreditEvaluation.test_only_the_test_part_is_reported",
+        "test_fourth_fault_batch.CreditEvaluation.test_scores_on_an_edge"
+      ]
+    },
+    {
+      "id": "window-end-day-open",
+      "rule": "a window that ends on the day is closed",
+      "file": "credit_oracle.py",
+      "old": "return None if end > evaluated",
+      "new": "return None if end >= evaluated",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditEvaluation.test_label_window"
+      ]
+    },
+    {
+      "id": "edges-start",
+      "rule": "the bins start at zero",
+      "file": "credit_oracle.py",
+      "old": "edges[0] != 0 or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditEvaluation.test_split_and_edges"
+      ]
+    },
+    {
+      "id": "edges-end",
+      "rule": "the bins end at one",
+      "file": "credit_oracle.py",
+      "old": "edges[-1] != 1 or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditEvaluation.test_split_and_edges"
+      ]
+    },
+    {
+      "id": "edges-repeat",
+      "rule": "bins are not empty",
+      "file": "credit_oracle.py",
+      "old": "any(a >= b for a, b",
+      "new": "any(a > b for a, b",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditEvaluation.test_split_and_edges"
+      ]
+    },
+    {
+      "id": "duplicate-loan-evaluation",
+      "rule": "a loan appears once",
+      "file": "credit_oracle.py",
+      "old": "        seen.add(r['loanId'])\n        identity(r['lenderId']); identity(r['group'])",
+      "new": "        identity(r['lenderId']); identity(r['group'])",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditEvaluation.test_split_and_edges"
+      ]
+    },
+    {
+      "id": "lender-leak",
+      "rule": "a lender is in one part",
+      "file": "credit_oracle.py",
+      "old": "raise NumericalError('LENDER_LEAKAGE', 'rows.lenderId')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_credit_oracle.CreditEvaluationTests.test_split_label_and_probability_checks"
+      ]
+    },
+    {
+      "id": "time-leak",
+      "rule": "training is older than the test",
+      "file": "credit_oracle.py",
+      "old": "raise NumericalError('OUT_OF_TIME', 'rows.originationDate')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_credit_oracle.CreditEvaluationTests.test_split_label_and_probability_checks",
+        "test_fourth_fault_batch.CreditEvaluation.test_split_and_edges"
+      ]
+    },
+    {
+      "id": "time-leak-same-day",
+      "rule": "training ends before the test starts",
+      "file": "credit_oracle.py",
+      "old": "for d in train) >= min(",
+      "new": "for d in train) > min(",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditEvaluation.test_split_and_edges"
+      ]
+    },
+    {
+      "id": "brier-absolute",
+      "rule": "the score is squared",
+      "file": "credit_oracle.py",
+      "old": "mean((d['pd'] - d['y']) ** 2 for d in group)",
+      "new": "mean(abs(d['pd'] - d['y']) for d in group)",
+      "expectedFailingTests": [
+        "test_credit_oracle.CreditEvaluationTests.test_hand_metrics"
+      ]
+    },
+    {
+      "id": "calibration-sign",
+      "rule": "calibration is forecast less actual",
+      "file": "credit_oracle.py",
+      "old": "text(mean(d['pd'] for d in group) - F(sum(d['y'] for d in group), len(group)))",
+      "new": "text(F(sum(d['y'] for d in group), len(group)) - mean(d['pd'] for d in group))",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditEvaluation.test_only_the_test_part_is_reported"
+      ]
+    },
+    {
+      "id": "bin-lower-open",
+      "rule": "a bin holds its lower edge",
+      "file": "credit_oracle.py",
+      "old": "lo <= d['pd'] < hi or",
+      "new": "lo < d['pd'] < hi or",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditEvaluation.test_scores_on_an_edge"
+      ]
+    },
+    {
+      "id": "bin-last-open",
+      "rule": "the last bin holds one",
+      "file": "credit_oracle.py",
+      "old": " or (k == len(edges) - 2 and d['pd'] == hi)",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditEvaluation.test_scores_on_an_edge"
+      ]
+    },
+    {
+      "id": "bins-use-training",
+      "rule": "calibration uses the test part",
+      "file": "credit_oracle.py",
+      "old": "inside = [d for d in test if",
+      "new": "inside = [d for d in data if",
+      "expectedFailingTests": [
+        "test_credit_oracle.CreditEvaluationTests.test_hand_metrics",
+        "test_fourth_fault_batch.CreditEvaluation.test_scores_on_an_edge"
+      ]
+    },
+    {
+      "id": "cutoff-approves-equal",
+      "rule": "a chance at the limit is declined",
+      "file": "credit_oracle.py",
+      "old": "approved = [d for d in test if d['pd'] < cut]",
+      "new": "approved = [d for d in test if d['pd'] <= cut]",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditEvaluation.test_scores_on_an_edge"
+      ]
+    },
+    {
+      "id": "declined-misses-equal",
+      "rule": "a chance at the limit is declined",
+      "file": "credit_oracle.py",
+      "old": "declined = [d for d in test if d['pd'] >= cut]",
+      "new": "declined = [d for d in test if d['pd'] > cut]",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditEvaluation.test_scores_on_an_edge"
+      ]
+    },
+    {
+      "id": "declined-share-of-count",
+      "rule": "the share is of all defaults",
+      "file": "credit_oracle.py",
+      "old": "F(sum(d['y'] for d in declined), bad)",
+      "new": "F(sum(d['y'] for d in declined), len(test))",
+      "expectedFailingTests": [
+        "test_credit_oracle.CreditEvaluationTests.test_hand_metrics",
+        "test_fourth_fault_batch.CreditEvaluation.test_scores_on_an_edge"
+      ]
+    },
+    {
+      "id": "subgroup-uses-training",
+      "rule": "groups use the test part",
+      "file": "credit_oracle.py",
+      "old": "summary([d for d in test if d['group'] == g])",
+      "new": "summary([d for d in data if d['group'] == g])",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditEvaluation.test_only_the_test_part_is_reported"
+      ]
+    },
+    {
+      "id": "fit-duplicate-loan",
+      "rule": "a loan appears once",
+      "file": "credit_oracle.py",
+      "old": "        seen.add(r['loanId'])\n        lenders.add",
+      "new": "        lenders.add",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditFit.test_refusals"
+      ]
+    },
+    {
+      "id": "fit-features-differ",
+      "rule": "each loan has every feature",
+      "file": "credit_oracle.py",
+      "old": " or set(r['features']) != set(names):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_credit_fit.CreditFitTests.test_leakage_maturity_and_design_checks"
+      ]
+    },
+    {
+      "id": "fit-duplicate-feature",
+      "rule": "a feature appears once",
+      "file": "credit_oracle.py",
+      "old": "in names or type(f['required']) is not bool:",
+      "new": "in () or type(f['required']) is not bool:",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditFit.test_refusals"
+      ]
+    },
+    {
+      "id": "fit-reference",
+      "rule": "the reference is the training average",
+      "file": "credit_oracle.py",
+      "old": "zip(names, coef[1:], fit['means'], spec)",
+      "new": "zip(names, coef[1:], [0.0] * len(names), spec)",
+      "expectedFailingTests": [
+        "test_credit_fit.CreditFitTests.test_closed_form_binary_feature"
+      ]
+    },
+    {
+      "id": "fit-coefficient-range",
+      "rule": "a very large coefficient is refused",
+      "file": "credit_oracle.py",
+      "old": " and all(abs(v) <= 100 for v in coef)",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditFit.test_a_very_large_coefficient_is_not_offered"
+      ]
+    },
+    {
+      "id": "fit-log-loss-total",
+      "rule": "the log loss is an average",
+      "file": "credit_oracle.py",
+      "old": "F(-fit['logLikelihood'] / n)",
+      "new": "F(-fit['logLikelihood'])",
+      "expectedFailingTests": [
+        "test_fourth_fault_batch.CreditFit.test_log_loss_is_an_average"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "duplicate-feature",
+      "same-day-refused",
+      "thin-at-minimum",
+      "default-on-origination",
+      "default-window-end",
+      "date-without-default",
+      "window-end-day-open",
+      "edges-start",
+      "edges-end",
+      "edges-repeat",
+      "duplicate-loan-evaluation",
+      "time-leak-same-day",
+      "calibration-sign",
+      "bin-lower-open",
+      "bin-last-open",
+      "cutoff-approves-equal",
+      "declined-misses-equal",
+      "subgroup-uses-training",
+      "fit-duplicate-loan",
+      "fit-duplicate-feature",
+      "fit-coefficient-range",
+      "fit-log-loss-total"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_fourth_fault_batch",
+      "test_credit_oracle",
+      "test_credit_fit",
+      "test_credit_oracle_missing",
+      "test_credit_decision_review"
+    ]
+  }
+}

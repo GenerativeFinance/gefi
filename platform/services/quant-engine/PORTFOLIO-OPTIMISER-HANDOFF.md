@@ -29,3 +29,15 @@ Test-only slice on base `7ea8ec55`; `portfolio-optimiser-1.0.0`, its declaration
 - `../../evaluation/tests/test_gfm02_heldout_readback.py` reads the final attempt back without recomputing it: its bytes are SHA-256 pinned; the primary metric equals `holdout.meanReduction` (0.16016) and lies inside [0.0866, 0.2376]; 40/40 solved; equal weight was better in 14 of 40 universes and inverse variance in 18 of 40; the descriptive comparisons are as recorded. Per-universe rows are not retained, so no independent bootstrap is claimed.
 
 Still blocked, with decision owners: authorized run path, dataset snapshot binding and activation (S01 with S04/S06 and #85); admission of the retained attempts into the financial tier (S02, S09); scheduled/release-tier statistical runs (S02); catalogue state beyond `planned` (S09/S13, S12 for pages); empirical results on permitted data and covariance/cost/liquidity policy (repository owner via #1257 and #1258). Any behaviour change needs an owner-approved successor version.
+
+## black-litterman-returns-1.0.0 (#115)
+
+`gefi_quant.black_litterman_returns.black_litterman_returns` combines an equilibrium prior with investor views into expected returns, as `docs/financial/portfolio-optimiser-research.md` asks: a separate versioned step, not another optimiser objective. `portfolio-optimiser-1.0.0` is unchanged and can read `optimiserExpectedReturns`.
+
+- Prior: `riskAversion x covariance x equilibrium weights`. Views are excess returns on a row of asset exposures, with a full covariance so correlated views are supported.
+- Every asset's change is split exactly by view. `viewCovarianceScales` shows how the answer moves with view confidence.
+- Contradictory certain views have no unique answer and are refused (`VIEW_SYSTEM_SINGULAR`).
+- `optimiserExpectedReturns` is rounded half-even to 12 places, the most the optimiser accepts. Exact ratios are also returned.
+- `meanEstimateCovariance` is the uncertainty of the mean. It is not added to the return covariance.
+
+Views are caller statements, not validated forecasts. No study was run. Pooling views across institutions is not supported.

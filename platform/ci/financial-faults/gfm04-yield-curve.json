@@ -1,0 +1,504 @@
+{
+  "model": "GF-M04",
+  "module": "gefi_quant/yield_curve.py",
+  "producerVersion": "yield-curve-1.0.0 and yield-curve-evaluation-1.1.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "yield_curve.py",
+      "old": "            base = 1 + r * t\n",
+      "new": "            base = 1 + r * t\n",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "simple-as-annual",
+      "rule": "simple rates do not compound",
+      "file": "yield_curve.py",
+      "old": "            base = 1 + r * t\n",
+      "new": "            base = 1 + r\n",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Curves.test_refusals",
+        "test_yield_curve.YieldCurveConventionTests.test_hand_discount_factors_by_compounding",
+        "test_yield_curve.YieldCurveConventionTests.test_negative_yields_allowed_but_nonpositive_base_rejected"
+      ]
+    },
+    {
+      "id": "simple-zero-base",
+      "rule": "a discount base is positive",
+      "file": "yield_curve.py",
+      "old": "            base = 1 + r * t\n            if base <= 0:",
+      "new": "            base = 1 + r * t\n            if base < 0:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Curves.test_refusals"
+      ]
+    },
+    {
+      "id": "compound-zero-base",
+      "rule": "a discount base is positive",
+      "file": "yield_curve.py",
+      "old": "        base = 1 + r / m\n        if base <= 0:",
+      "new": "        base = 1 + r / m\n        if base < 0:",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Curves.test_refusals"
+      ]
+    },
+    {
+      "id": "semiannual-as-annual",
+      "rule": "semiannual rates compound twice a year",
+      "file": "yield_curve.py",
+      "old": "        m = 1 if compounding == 'annual' else 2\n        base",
+      "new": "        m = 1\n        base",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveConventionTests.test_hand_discount_factors_by_compounding"
+      ]
+    },
+    {
+      "id": "month-thirteen",
+      "rule": "a month is 1 to 12",
+      "file": "yield_curve.py",
+      "old": "(0[1-9]|1[0-2])",
+      "new": "[0-9]{2}",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Curves.test_refusals"
+      ]
+    },
+    {
+      "id": "bp-as-percent",
+      "rule": "a basis point is a hundredth of a percent",
+      "file": "yield_curve.py",
+      "old": "scale = 100 if unit == 'percent' else 10000",
+      "new": "scale = 100",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveConventionTests.test_units_are_explicit_percent_or_bp"
+      ]
+    },
+    {
+      "id": "equal-tenors",
+      "rule": "tenors increase",
+      "file": "yield_curve.py",
+      "old": "if months <= last:",
+      "new": "if months < last:",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveConventionTests.test_validation"
+      ]
+    },
+    {
+      "id": "rate-floor",
+      "rule": "a rate is at least -20%",
+      "file": "yield_curve.py",
+      "old": "-20 * scale // 100",
+      "new": "-21 * scale // 100",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Curves.test_refusals"
+      ]
+    },
+    {
+      "id": "rate-ceiling",
+      "rule": "a rate is at most 100%",
+      "file": "yield_curve.py",
+      "old": ", 100 * scale // 100)",
+      "new": ", 101 * scale // 100)",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveConventionTests.test_validation"
+      ]
+    },
+    {
+      "id": "extrapolates",
+      "rule": "no value beyond the last tenor",
+      "file": "yield_curve.py",
+      "old": "    if not knots[0][0] <= months <= knots[-1][0]:\n        return None\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveConventionTests.test_forward_implied_curve_is_labelled_and_hand_checked",
+        "test_yield_curve.YieldCurveConventionTests.test_log_discount_interpolation_and_short_end",
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "short-end-refused",
+      "rule": "the first rate holds before the first tenor",
+      "file": "yield_curve.py",
+      "old": "if 0 < months < knots[0][0]:",
+      "new": "if False:",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveConventionTests.test_log_discount_interpolation_and_short_end",
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "linear-discount",
+      "rule": "discount factors are interpolated in logs",
+      "file": "yield_curve.py",
+      "old": "return ((1 - w) * d0.ln() + w * d1.ln()).exp()",
+      "new": "return (1 - w) * d0 + w * d1",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveConventionTests.test_log_discount_interpolation_and_short_end",
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "weights-swapped",
+      "rule": "a nearer tenor has more weight",
+      "file": "yield_curve.py",
+      "old": "return ((1 - w) * d0.ln() + w * d1.ln()).exp()",
+      "new": "return (w * d0.ln() + (1 - w) * d1.ln()).exp()",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveConventionTests.test_forward_implied_curve_is_labelled_and_hand_checked",
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "forward-is-spot",
+      "rule": "a forward rate starts at the horizon",
+      "file": "yield_curve.py",
+      "old": "rate_from_discount(end / start, months",
+      "new": "rate_from_discount(end, months",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveConventionTests.test_forward_implied_curve_is_labelled_and_hand_checked",
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "forward-end",
+      "rule": "a forward period ends a tenor after the horizon",
+      "file": "yield_curve.py",
+      "old": "interpolated_df(curve, horizon + months)",
+      "new": "interpolated_df(curve, months)",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveConventionTests.test_forward_implied_curve_is_labelled_and_hand_checked",
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "curvature-loading",
+      "rule": "curvature is slope less the decay",
+      "file": "yield_curve.py",
+      "old": "F(slope - e)]",
+      "new": "F(slope + e)]",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Curves.test_curvature_is_the_slope_loading_less_the_decay"
+      ]
+    },
+    {
+      "id": "three-tenors",
+      "rule": "a fit needs four tenors",
+      "file": "yield_curve.py",
+      "old": "if len(curve['points']) < 4:",
+      "new": "if len(curve['points']) < 3:",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveConventionTests.test_validation"
+      ]
+    },
+    {
+      "id": "rmse-in-percent",
+      "rule": "fit errors are basis points",
+      "file": "yield_curve.py",
+      "old": "return x * 10000",
+      "new": "return x * 100",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.CurveForecasts.test_a_two_month_forecast_learns_from_two_month_changes",
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "two-pairs",
+      "rule": "a factor model needs three pairs",
+      "file": "yield_curve.py",
+      "old": "if len(pairs) < 3:",
+      "new": "if len(pairs) < 2:",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "one-step-pairs",
+      "rule": "pairs are the horizon apart",
+      "file": "yield_curve.py",
+      "old": "pairs = [(series[s], series[s + h]) for s in range(len(series) - h)]",
+      "new": "pairs = [(series[s], series[s + 1]) for s in range(len(series) - 1)]",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.CurveForecasts.test_a_two_month_forecast_learns_from_two_month_changes"
+      ]
+    },
+    {
+      "id": "intercept-lost",
+      "rule": "a factor model has an intercept",
+      "file": "yield_curve.py",
+      "old": "a + b * series[-1]",
+      "new": "b * series[-1]",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.CurveForecasts.test_a_two_month_forecast_learns_from_two_month_changes",
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "tenors-change",
+      "rule": "the tenors stay the same",
+      "file": "yield_curve.py",
+      "old": "[m for m, _ in cur['points']] != tenors or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Curves.test_the_convention_stays_the_same"
+      ]
+    },
+    {
+      "id": "compounding-changes",
+      "rule": "the compounding stays the same",
+      "file": "yield_curve.py",
+      "old": "cur['compounding'] != first['compounding']\n",
+      "new": "False\n",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveRollingTests.test_convention_and_calendar_checks"
+      ]
+    },
+    {
+      "id": "construction-changes",
+      "rule": "the construction stays the same",
+      "file": "yield_curve.py",
+      "old": "cur['constructionVersion'] != first['constructionVersion'] or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.Curves.test_the_convention_stays_the_same"
+      ]
+    },
+    {
+      "id": "geography-changes",
+      "rule": "the geography stays the same",
+      "file": "yield_curve.py",
+      "old": " or cur['geography'] != first['geography']",
+      "new": "",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveRollingTests.test_curve_geography_and_availability_must_be_consistent"
+      ]
+    },
+    {
+      "id": "period-gap",
+      "rule": "periods follow each other",
+      "file": "yield_curve.py",
+      "old": "            raise NumericalError('NON_CONSECUTIVE_PERIODS', f'curves.{i}.period')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveRollingTests.test_convention_and_calendar_checks"
+      ]
+    },
+    {
+      "id": "published-early",
+      "rule": "a curve is not published before its month",
+      "file": "yield_curve.py",
+      "old": "(published.year, published.month) < (y, mo) or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveRollingTests.test_curve_geography_and_availability_must_be_consistent"
+      ]
+    },
+    {
+      "id": "published-same-time",
+      "rule": "each curve is published after the last",
+      "file": "yield_curve.py",
+      "old": "published <= curves[i - 1]['asOf']",
+      "new": "published < curves[i - 1]['asOf']",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveRollingTests.test_curve_geography_and_availability_must_be_consistent"
+      ]
+    },
+    {
+      "id": "registered-late",
+      "rule": "the study is registered before the first outcome",
+      "file": "yield_curve.py",
+      "old": "curves[minimum + h - 1:]",
+      "new": "curves[minimum + h:]",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveRollingTests.test_convention_and_calendar_checks"
+      ]
+    },
+    {
+      "id": "future-factors",
+      "rule": "a forecast uses curves up to its origin",
+      "file": "yield_curve.py",
+      "old": "_ar_forecast(betas[:t + 1], h)",
+      "new": "_ar_forecast(betas[:t + 2], h)",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.CurveForecasts.test_a_two_month_forecast_learns_from_two_month_changes",
+        "test_seventh_fault_batch.CurveForecasts.test_an_interval_uses_only_errors_already_known",
+        "test_seventh_fault_batch.CurveForecasts.test_intervals",
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "target-next-month",
+      "rule": "the target is the horizon away",
+      "file": "yield_curve.py",
+      "old": "origin, actual = curves[t], curves[t + h]",
+      "new": "origin, actual = curves[t], curves[t + 1]",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.CurveForecasts.test_a_two_month_forecast_learns_from_two_month_changes",
+        "test_seventh_fault_batch.CurveForecasts.test_an_interval_uses_only_errors_already_known"
+      ]
+    },
+    {
+      "id": "last-origin-lost",
+      "rule": "every origin with an outcome is scored",
+      "file": "yield_curve.py",
+      "old": "range(minimum - 1, len(curves) - h)",
+      "new": "range(minimum - 1, len(curves) - h - 1)",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.CurveForecasts.test_an_interval_uses_only_errors_already_known",
+        "test_seventh_fault_batch.CurveForecasts.test_intervals",
+        "test_yield_curve.YieldCurveRollingTests.test_long_horizon_intervals_only_use_matured_errors",
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "first-origin-late",
+      "rule": "forecasts start with the minimum history",
+      "file": "yield_curve.py",
+      "old": "range(minimum - 1, len(curves) - h)",
+      "new": "range(minimum, len(curves) - h)",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.CurveForecasts.test_an_interval_uses_only_errors_already_known",
+        "test_seventh_fault_batch.CurveForecasts.test_intervals",
+        "test_yield_curve.YieldCurveRollingTests.test_long_horizon_intervals_only_use_matured_errors",
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "unpublished-error",
+      "rule": "an interval uses published errors only",
+      "file": "yield_curve.py",
+      "old": "matured = records[-h]['tenors']",
+      "new": "matured = records[-1]['tenors']",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.CurveForecasts.test_an_interval_uses_only_errors_already_known"
+      ]
+    },
+    {
+      "id": "signed-error",
+      "rule": "an interval uses absolute errors",
+      "file": "yield_curve.py",
+      "old": "abs(previous['model'] - previous['actual'])",
+      "new": "previous['model'] - previous['actual']",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.CurveForecasts.test_an_interval_uses_only_errors_already_known",
+        "test_seventh_fault_batch.CurveForecasts.test_intervals",
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "interval-rank",
+      "rule": "the rank counts one more than the errors",
+      "file": "yield_curve.py",
+      "old": "math.ceil(level * (len(q) + 1))",
+      "new": "math.ceil(level * len(q))",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.CurveForecasts.test_intervals"
+      ]
+    },
+    {
+      "id": "interval-always",
+      "rule": "too few errors give no interval",
+      "file": "yield_curve.py",
+      "old": "width = q[rank - 1] if q and rank <= len(q) else None",
+      "new": "width = q[min(rank, len(q)) - 1] if q else None",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.CurveForecasts.test_intervals"
+      ]
+    },
+    {
+      "id": "at-width-not-covered",
+      "rule": "an error equal to the width is covered",
+      "file": "yield_curve.py",
+      "old": "abs(model - truth) <= width",
+      "new": "abs(model - truth) < width",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.CurveForecasts.test_an_interval_uses_only_errors_already_known",
+        "test_seventh_fault_batch.CurveForecasts.test_intervals"
+      ]
+    },
+    {
+      "id": "regime-of-origin",
+      "rule": "the regime is that of the target month",
+      "file": "yield_curve.py",
+      "old": "'regime': actual['regime']",
+      "new": "'regime': origin['regime']",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "factor-error-origin",
+      "rule": "factor errors use the target month",
+      "file": "yield_curve.py",
+      "old": "zip(factors, betas[t + h])",
+      "new": "zip(factors, betas[t])",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "unchanged-is-actual",
+      "rule": "the unchanged forecast is the curve of the origin",
+      "file": "yield_curve.py",
+      "old": "'unchanged': now",
+      "new": "'unchanged': truth",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.CurveForecasts.test_a_two_month_forecast_learns_from_two_month_changes",
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "coverage-all-origins",
+      "rule": "coverage counts origins with an interval",
+      "file": "yield_curve.py",
+      "old": "text(F(sum(cov), len(cov)))",
+      "new": "text(F(sum(cov), len(cells)))",
+      "expectedFailingTests": [
+        "test_seventh_fault_batch.CurveForecasts.test_an_interval_uses_only_errors_already_known",
+        "test_seventh_fault_batch.CurveForecasts.test_intervals",
+        "test_yield_curve.YieldCurveRollingTests.test_parallel_trend_ar_beats_unchanged_by_hand"
+      ]
+    },
+    {
+      "id": "horizon-ignored",
+      "rule": "the snapshot uses its horizon",
+      "file": "yield_curve.py",
+      "old": "fwd = forward_implied(curve, h, tenors)\n    return",
+      "new": "fwd = forward_implied(curve, 0, tenors)\n    return",
+      "expectedFailingTests": [
+        "test_yield_curve.YieldCurveConventionTests.test_forward_implied_curve_is_labelled_and_hand_checked"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "simple-zero-base",
+      "compound-zero-base",
+      "month-thirteen",
+      "rate-floor",
+      "curvature-loading",
+      "one-step-pairs",
+      "tenors-change",
+      "construction-changes",
+      "target-next-month",
+      "unpublished-error",
+      "interval-rank",
+      "interval-always",
+      "at-width-not-covered"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "month-thirteen",
+      "curvature-loading",
+      "unpublished-error"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_seventh_fault_batch",
+      "test_yield_curve"
+    ]
+  }
+}
