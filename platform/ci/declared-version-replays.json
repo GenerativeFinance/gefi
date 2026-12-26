@@ -31,6 +31,13 @@
    "test": "evaluation/tests/test_basel_controls_declaration.py::BaselControlsDeclarationTests.test_independent_exact_grid_and_retained_complete_observations"
   },
   {
+   "version": "black-litterman-returns-1.0.0",
+   "entry": "gefi_quant.black_litterman_returns.black_litterman_returns",
+   "evidence": "services/quant-engine/declarations/black-litterman-returns-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_black_litterman_returns_declaration.py::BlackLittermanReturnsDeclaration.test_the_example_replays_and_conforms"
+  },
+  {
    "version": "black76-forward-greeks-1.0.0",
    "entry": "gefi_quant.black76_greeks.black76_greeks",
    "evidence": "services/quant-engine/tests/reference_studies/black76-greeks-independent-2026-12-07.json",
@@ -78,6 +85,13 @@
    "evidence": "services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json",
    "kind": "retained-output",
    "test": "evaluation/tests/test_carve_out_bridge_declaration.py::CarveOutBridgeDeclaration.test_frozen_gf_m26_cases_replay_and_conform_through_1_1_0"
+  },
+  {
+   "version": "carve-out-1.2.0",
+   "entry": "gefi_quant.carve_out_settlement.carve_out_settlement_path",
+   "evidence": "services/quant-engine/declarations/carve-out-1.2.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_carve_out_settlement_declaration.py::CarveOutSettlementDeclaration.test_the_example_replays_and_conforms"
   },
   {
    "version": "carve-out-intercompany-1.0.0",
@@ -227,6 +241,13 @@
    "test": "services/quant-engine/declaration-tests/test_s11_version_declarations.py::S11VersionDeclarationTests.test_stored_files_are_what_the_builder_produces"
   },
   {
+   "version": "fund-cash-1.0.0",
+   "entry": "gefi_quant.fund_cash.fund_cash_flow",
+   "evidence": "services/quant-engine/declarations/fund-cash-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_fund_cash_declaration.py::FundCashDeclaration.test_the_example_replays_and_conforms"
+  },
+  {
    "version": "fund-cash-dispersion-1.0.0",
    "entry": "gefi_quant.fund_cash_dispersion.fund_cash_dispersion",
    "evidence": "services/quant-engine/tests/reference_studies/fund-cash-dispersion-2026-12-04-observed.json",
@@ -246,6 +267,20 @@
    "evidence": "services/quant-engine/declarations/fund-cash-model-1.0.0-example.json",
    "kind": "worked-example",
    "test": "evaluation/tests/test_fund_cash_model_example_replay.py::FundCashModelExampleReplay.test_retained_example_reproduces_exactly"
+  },
+  {
+   "version": "fund-cash-scenarios-1.0.0",
+   "entry": "gefi_quant.fund_cash_scenarios.fund_cash_scenarios",
+   "evidence": "services/quant-engine/declarations/fund-cash-scenarios-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_fund_cash_scenarios_declaration.py::FundCashScenariosDeclaration.test_the_example_replays_and_conforms"
+  },
+  {
+   "version": "fund-cash-stress-1.0.0",
+   "entry": "gefi_quant.fund_cash_stress.fund_cash_stress",
+   "evidence": "services/quant-engine/declarations/fund-cash-stress-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_fund_cash_stress_declaration.py::FundCashStressDeclaration.test_the_example_replays_and_conforms"
   },
   {
    "version": "fund-performance-1.0.1",
@@ -290,6 +325,13 @@
    "test": "evaluation/tests/test_growth_equity_exit_declaration.py::GrowthEquityExitDeclaration.test_reference_study_is_measured_at_the_declared_bytes"
   },
   {
+   "version": "growth-equity-sensitivity-1.0.0",
+   "entry": "gefi_quant.growth_equity_sensitivity.growth_equity_sensitivity",
+   "evidence": "services/quant-engine/declarations/growth-equity-sensitivity-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_growth_equity_sensitivity_declaration.py::GrowthEquitySensitivityDeclaration.test_the_example_replays_and_conforms"
+  },
+  {
    "version": "infrastructure-1.0.0",
    "entry": "gefi_quant.infrastructure.infrastructure",
    "evidence": "services/quant-engine/tests/reference_studies/infrastructure-2026-12-04-observed.json",
@@ -316,6 +358,13 @@
    "evidence": "services/quant-engine/tests/reference_studies/ipo-comparables-2026-12-07-observed.json",
    "kind": "retained-output",
    "test": "evaluation/tests/test_ipo_comparables_declaration.py::Evidence.test_recorded_observation_replays_and_is_not_admitted"
+  },
+  {
+   "version": "ipo-holder-ledger-1.0.0",
+   "entry": "gefi_quant.ipo_holder_ledger.ipo_holder_ledger",
+   "evidence": "services/quant-engine/declarations/ipo-holder-ledger-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_ipo_holder_ledger_declaration.py::IpoHolderLedgerDeclaration.test_the_example_replays_and_conforms"
   },
   {
    "version": "irrbb-1.0.0",
@@ -372,6 +421,13 @@
    "evidence": "services/quant-engine/tests/reference_studies/liquidity-2026-12-03-observed.json",
    "kind": "retained-output",
    "test": "services/quant-engine/tests/test_liquidity_stress.py::LiquidityTests.test_independent_references_and_complete_replay"
+  },
+  {
+   "version": "liquidity-stress-1.1.0",
+   "entry": "gefi_quant.liquidity_shock_scope.scoped_liquidity_stress",
+   "evidence": "services/quant-engine/declarations/liquidity-stress-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_liquidity_shock_scope_declaration.py::LiquidityShockScopeDeclaration.test_the_example_replays_and_conforms"
   },
   {
    "version": "lp-report-facts-1.0.0",
@@ -451,6 +507,13 @@
    "test": "evaluation/tests/test_mortgage_competing_risk_experiment.py::ProducerDeclaration.test_request_response_and_required_proof"
   },
   {
+   "version": "mortgage-hazard-1.1.0",
+   "entry": "gefi_quant.mortgage_dated_path.project_mortgage_path",
+   "evidence": "services/quant-engine/declarations/mortgage-hazard-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_mortgage_dated_path_declaration.py::MortgageDatedPathDeclaration.test_the_example_replays_and_conforms"
+  },
+  {
    "version": "multifactor-ranking-1.0.0",
    "entry": "gefi_quant.multifactor_ranking.multifactor_ranking",
    "evidence": "services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
@@ -484,6 +547,20 @@
    "evidence": "services/quant-engine/declarations/payment-router-1.0.0-example.json",
    "kind": "worked-example",
    "test": "evaluation/tests/test_payment_router_declaration.py::PaymentRouterDeclaration.test_schemas_example_and_blocked_output"
+  },
+  {
+   "version": "payment-router-fee-tiers-1.0.0",
+   "entry": "gefi_quant.payment_router_tiers.recommend_route",
+   "evidence": "services/quant-engine/declarations/payment-router-fee-tiers-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_payment_tiers_declaration.py::PaymentTiersDeclaration.test_the_example_replays_and_conforms"
+  },
+  {
+   "version": "payment-tier-route-eval-1.0.0",
+   "entry": "gefi_quant.payment_tier_eval.evaluate_tier_routes",
+   "evidence": "services/quant-engine/declarations/payment-tier-route-eval-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_payment_tier_eval_declaration.py::PaymentTierEvaluationDeclaration.test_the_example_replays_and_conforms"
   },
   {
    "version": "portfolio-optimiser-1.0.0",
@@ -598,11 +675,25 @@
    "test": "evaluation/tests/test_recapitalization_funding_priority_study.py::FundingPriorityStudy.test_attempt_replays_to_identical_bytes"
   },
   {
+   "version": "recapitalization-before-after-1.0.0",
+   "entry": "gefi_quant.recapitalization_before_after.recapitalization_before_after",
+   "evidence": "services/quant-engine/declarations/recapitalization-before-after-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_recapitalization_before_after_declaration.py::RecapitalizationBeforeAfterDeclaration.test_the_example_replays_and_conforms"
+  },
+  {
    "version": "recapitalization-equity-rounds-1.0.0",
    "entry": "gefi_quant.recapitalization_equity_rounds.recapitalization_equity_rounds",
    "evidence": "services/quant-engine/declarations/recapitalization-equity-rounds-1.0.0-example.json",
    "kind": "worked-example",
    "test": "evaluation/tests/test_recapitalization_equity_rounds_declaration.py::RecapitalizationEquityRoundsDeclaration.test_example_replays_and_reconciles"
+  },
+  {
+   "version": "recapitalization-rate-sweep-1.0.0",
+   "entry": "gefi_quant.recapitalization_scenarios.recapitalization_scenarios",
+   "evidence": "services/quant-engine/declarations/recapitalization-rate-sweep-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_recapitalization_rate_sweep_declaration.py::RecapitalizationRateSweepDeclaration.test_the_example_replays_and_conforms"
   },
   {
    "version": "renewable-1.1.0",
@@ -631,6 +722,13 @@
    "evidence": "services/quant-engine/tests/reference_studies/reversal-detector-2026-12-04-observed.json",
    "kind": "retained-output",
    "test": "services/quant-engine/tests/test_reversal_detector.py::ReversalDetectorTests.test_independent_versioned_reference_outputs"
+  },
+  {
+   "version": "royalty-intangible-1.0.0",
+   "entry": "gefi_quant.royalty_intangible.royalty_intangible",
+   "evidence": "services/quant-engine/declarations/royalty-intangible-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_royalty_intangible_declaration.py::RoyaltyIntangibleDeclaration.test_the_example_replays_and_conforms"
   },
   {
    "version": "runway-1.0.0",
@@ -690,6 +788,13 @@
    "test": "evaluation/tests/test_spin_off_perimeter_declaration.py::SpinOffPerimeterDeclaration.test_frozen_gf_m25_cases_replay_and_conform_through_1_1_0"
   },
   {
+   "version": "spin-off-1.2.0",
+   "entry": "gefi_quant.spin_off_funding.spin_off_separation_funding",
+   "evidence": "services/quant-engine/declarations/spin-off-1.2.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_spin_off_funding_declaration.py::SpinOffFundingDeclaration.test_the_example_replays_and_conforms"
+  },
+  {
    "version": "spin-off-statements-1.0.0",
    "entry": "gefi_quant.spin_off_statements.spin_off_statements",
    "evidence": "services/quant-engine/declarations/spin-off-statements-1.0.0-example.json",
@@ -746,6 +851,55 @@
    "test": "evaluation/tests/test_gfm11_claim_review_declaration.py::ClaimReviewDeclaration.test_closed_schemas_example_and_complete_source_closure"
   },
   {
+   "version": "tm-explainer-claim-review-1.1.0",
+   "entry": "gefi_quant.tm_counterparty_review.explain_alert_with_counterparty_review",
+   "evidence": "services/quant-engine/declarations/tm-explainer-claim-review-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_tm_counterparty_review_declaration.py::CounterpartyReviewDeclaration.test_the_example_replays_and_conforms"
+  },
+  {
+   "version": "trade-doc-bundle-1.0.0",
+   "entry": "gefi_quant.trade_doc_bundle.check_bundle",
+   "evidence": "services/quant-engine/declarations/trade-doc-bundle-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_trade_doc_bundle_declarations.py::TradeDocBundleDeclaration.test_the_example_replays_and_conforms"
+  },
+  {
+   "version": "trade-doc-bundle-1.1.0",
+   "entry": "gefi_quant.trade_doc_110.check_bundle",
+   "evidence": "services/quant-engine/declarations/trade-doc-bundle-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_trade_doc_110_declarations.py::TradeDocument110Declarations.test_the_examples_replay_and_conform"
+  },
+  {
+   "version": "trade-doc-bundle-confidence-1.0.0",
+   "entry": "gefi_quant.trade_doc_bundle.check_bundle_with_extraction_confidence",
+   "evidence": "services/quant-engine/declarations/trade-doc-bundle-confidence-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_trade_doc_bundle_declarations.py::TradeDocBundleConfidenceDeclaration.test_the_example_replays_and_conforms"
+  },
+  {
+   "version": "trade-doc-bundle-confidence-1.1.0",
+   "entry": "gefi_quant.trade_doc_110.check_bundle_with_extraction_confidence",
+   "evidence": "services/quant-engine/declarations/trade-doc-bundle-confidence-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_trade_doc_110_declarations.py::TradeDocument110Declarations.test_the_examples_replay_and_conform"
+  },
+  {
+   "version": "trade-doc-extraction-evaluation-1.0.0",
+   "entry": "gefi_quant.trade_doc_110.evaluate_extraction",
+   "evidence": "services/quant-engine/declarations/trade-doc-extraction-evaluation-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_trade_doc_110_declarations.py::TradeDocument110Declarations.test_the_examples_replay_and_conform"
+  },
+  {
+   "version": "trade-doc-field-type-evaluation-1.0.0",
+   "entry": "gefi_quant.trade_doc_110.evaluate_field_types",
+   "evidence": "services/quant-engine/declarations/trade-doc-field-type-evaluation-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_trade_doc_110_declarations.py::TradeDocument110Declarations.test_the_examples_replay_and_conform"
+  },
+  {
    "version": "trade-doc-ocr-recovery-1.0.0",
    "entry": "gefi_quant.trade_doc_ocr_recovery.capture_review_packet",
    "evidence": "services/quant-engine/declarations/trade-doc-ocr-recovery-1.0.0-example.json",
@@ -753,11 +907,53 @@
    "test": "evaluation/tests/test_gfm13_ocr_recovery_declaration.py::OcrRecoveryDeclaration.test_declaration_example_and_original_evidence_pins"
   },
   {
+   "version": "trade-doc-page-integrity-evaluation-1.0.0",
+   "entry": "gefi_quant.trade_doc_110.evaluate_page_integrity",
+   "evidence": "services/quant-engine/declarations/trade-doc-page-integrity-evaluation-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_trade_doc_110_declarations.py::TradeDocument110Declarations.test_the_examples_replay_and_conform"
+  },
+  {
+   "version": "trade-doc-presentation-1.0.0",
+   "entry": "gefi_quant.trade_doc_presentation.check_presentation",
+   "evidence": "services/quant-engine/declarations/trade-doc-presentation-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_trade_doc_presentation_declaration.py::TradeDocPresentationDeclaration.test_the_example_replays_and_conforms"
+  },
+  {
+   "version": "trade-doc-presentation-1.1.0",
+   "entry": "gefi_quant.trade_doc_110.check_presentation",
+   "evidence": "services/quant-engine/declarations/trade-doc-presentation-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_trade_doc_110_declarations.py::TradeDocument110Declarations.test_the_examples_replay_and_conform"
+  },
+  {
+   "version": "trade-doc-recon-1.0.0",
+   "entry": "gefi_quant.trade_doc_recon.reconcile_documents",
+   "evidence": "services/quant-engine/declarations/trade-doc-recon-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_trade_doc_recon_declaration.py::TradeDocReconDeclaration.test_the_example_replays_and_conforms"
+  },
+  {
+   "version": "trade-doc-recon-1.1.0",
+   "entry": "gefi_quant.trade_doc_110.reconcile_documents",
+   "evidence": "services/quant-engine/declarations/trade-doc-recon-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_trade_doc_110_declarations.py::TradeDocument110Declarations.test_the_examples_replay_and_conform"
+  },
+  {
    "version": "trade-document-review-1.0.0",
    "entry": "gefi_quant.trade_document_review.review_documents",
    "evidence": "services/quant-engine/declarations/trade-document-review-1.0.0-example.json",
    "kind": "worked-example",
    "test": "evaluation/tests/test_gfm13_review_declaration.py::TradeReviewDeclaration.test_closed_interface_example_and_complete_source_pins"
+  },
+  {
+   "version": "trade-document-review-1.1.0",
+   "entry": "gefi_quant.trade_document_review_110.review_documents",
+   "evidence": "services/quant-engine/declarations/trade-document-review-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_trade_doc_110_declarations.py::TradeDocument110Declarations.test_the_examples_replay_and_conform"
   },
   {
    "version": "trend-following-1.0.0",
@@ -788,6 +984,13 @@
    "test": "services/quant-engine/tests/test_vc_valuation.py::VCTests.test_versioned_reference_study_replays"
   },
   {
+   "version": "vc-valuation-1.1.0",
+   "entry": "gefi_quant.vc_multiple_basis.vc_valuation_with_basis",
+   "evidence": "services/quant-engine/declarations/vc-valuation-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_vc_multiple_basis_declaration.py::VcMultipleBasisDeclaration.test_the_example_replays_and_conforms"
+  },
+  {
    "version": "vendor-dependencies-1.0.0",
    "entry": "gefi_quant.vendor_dependencies.analyse_dependencies",
    "evidence": "services/quant-engine/declarations/vendor-dependencies-1.0.0-example.json",
@@ -807,6 +1010,13 @@
    "evidence": "evaluation/results/gfm09-reviewer-case/attempt-1.json",
    "kind": "retained-output",
    "test": "evaluation/tests/test_gfm09_reviewer_case_evidence.py::VendorReviewerCaseEvidenceTests.test_retained_baseline_miss_and_all_other_frozen_checks_are_reproducible"
+  },
+  {
+   "version": "vendor-risk-1.1.0",
+   "entry": "gefi_quant.vendor_risk_coverage.assess_vendors_with_coverage",
+   "evidence": "services/quant-engine/declarations/vendor-risk-1.1.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_vendor_risk_coverage_declaration.py::VendorRiskCoverageDeclaration.test_the_example_replays_and_conforms"
   },
   {
    "version": "vol-arb-black76-residual-1.0.0",
