@@ -28,7 +28,9 @@ To measure what Cloudflare receives, run this in `platform/` after `build:pages`
 apps/web/node_modules/.bin/wrangler pages functions build --build-output-directory apps/web/.pages --outfile /tmp/pages.bundle --compatibility-date=2026-12-01 --compatibility-flags=nodejs_compat --compatibility-flags=fetch_redirect_error
 ```
 
-On 26 December 2026 that was 21.6 MiB. The largest single part, about a quarter, is Next.js's list per page of the client components that the page can load (`page_client-reference-manifest.js`).
+On 26 December 2026 that was 20.4 MiB, with the data of the 92 model pages.
+
+For every page, Next.js lists the client components that the page can load (`page_client-reference-manifest.js`), and most entries are the same on every page. `patches/@opennextjs__cloudflare@1.20.19.patch` stores each entry once, which saves 4.4 MiB. Check that patch when the adapter is updated.
 
 ## Fork previews
 

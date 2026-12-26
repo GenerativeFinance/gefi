@@ -20,3 +20,6 @@ patchedDependencies:
   # for the page before replaced the page that the address names now (server-patch-reducer.js).
   # Drop this patch with the upgrade to a Next release that has both (15.5.31 has neither).
   next@15.5.29: patches/next@15.5.29.patch
+  # The Cloudflare build repeated every entry of Next's module lists for each page, about 5 MB of the 25 MiB limit.
+  # It stores each entry once. Drop this patch when the adapter does so itself.
+  "@opennextjs/cloudflare@1.20.19": patches/@opennextjs__cloudflare@1.20.19.patch

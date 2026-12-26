@@ -12,6 +12,9 @@ overrides:
   '@node-minify/terser@10.5.0>terser': 5.51.3
 
 patchedDependencies:
+  '@opennextjs/cloudflare@1.20.19':
+    hash: 103a030428320140786f284a1716791442316763c68608a0ace4a335ed47dff2
+    path: patches/@opennextjs__cloudflare@1.20.19.patch
   next@15.5.29:
     hash: ff11ffcfd0e6630c1749eb7289a4de20e0b41ffb2df10fb69ec33bf102c21c11
     path: patches/next@15.5.29.patch
@@ -105,7 +108,7 @@ importers:
         version: 3.3.7
       '@opennextjs/cloudflare':
         specifier: 1.20.19
-        version: 1.20.19(next@15.5.29(patch_hash=ff11ffcfd0e6630c1749eb7289a4de20e0b41ffb2df10fb69ec33bf102c21c11)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(wrangler@4.171.0(@types/node@20.19.43)(vitest@4.1.12(@types/node@20.19.43)(vite@7.3.8(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))))
+        version: 1.20.19(patch_hash=103a030428320140786f284a1716791442316763c68608a0ace4a335ed47dff2)(next@15.5.29(patch_hash=ff11ffcfd0e6630c1749eb7289a4de20e0b41ffb2df10fb69ec33bf102c21c11)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(wrangler@4.171.0(@types/node@20.19.43)(vitest@4.1.12(@types/node@20.19.43)(vite@7.3.8(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))))
       '@tailwindcss/postcss':
         specifier: ^4
         version: 4.3.5
@@ -5285,7 +5288,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opennextjs/cloudflare@1.20.19(next@15.5.29(patch_hash=ff11ffcfd0e6630c1749eb7289a4de20e0b41ffb2df10fb69ec33bf102c21c11)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(wrangler@4.171.0(@types/node@20.19.43)(vitest@4.1.12(@types/node@20.19.43)(vite@7.3.8(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))))':
+  '@opennextjs/cloudflare@1.20.19(patch_hash=103a030428320140786f284a1716791442316763c68608a0ace4a335ed47dff2)(next@15.5.29(patch_hash=ff11ffcfd0e6630c1749eb7289a4de20e0b41ffb2df10fb69ec33bf102c21c11)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(wrangler@4.171.0(@types/node@20.19.43)(vitest@4.1.12(@types/node@20.19.43)(vite@7.3.8(@types/node@20.19.43)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.3)(tsx@4.23.15)(yaml@2.9.1))))':
     dependencies:
       '@ast-grep/napi': 0.45.3
       '@dotenvx/dotenvx': 2.38.2
