@@ -13,6 +13,8 @@ body {
 
 /* All application-owned scroll surfaces inherit one operable baseline. */
 :root { --scroll-track:#0B0E1A; --scroll-thumb:#8890AC; --scroll-hover:#A3AAC2; --scroll-active:#B3AAFF; scrollbar-gutter:stable; }
+/* The public pages are light: so are their scroll bars, and the space that shows when a page is pulled past its end. */
+:root:has(.site) { --background:#FAFBFF; --foreground:#0B0E1A; --scroll-track:#EEF0F6; --scroll-thumb:#7180AC; --scroll-hover:#5B6382; --scroll-active:#4F3FE0; }
 * { scrollbar-width:auto; scrollbar-color:var(--scroll-thumb) var(--scroll-track); }
 *::-webkit-scrollbar { width:12px; height:12px; }
 *::-webkit-scrollbar-track { background:var(--scroll-track); }

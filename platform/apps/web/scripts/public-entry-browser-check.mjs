@@ -165,6 +165,25 @@ try {
     await context.close();
   }
 
+  // The scroll bar and the space beyond the page take the colours of the page: light here, dark in the workspace, also after a link.
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    const around = () => page.evaluate(() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.documentElement).scrollbarColor]);
+    const light = ["rgb(250, 251, 255)", "rgb(113, 128, 172) rgb(238, 240, 246)"], dark = ["rgb(2, 6, 23)", "rgb(136, 144, 172) rgb(11, 14, 26)"];
+    await page.goto(base + "/");
+    assert.deepEqual(await around(), light);
+    await page.locator('[data-entry-state="firstvisit"]').waitFor();
+    await page.locator('[data-entry-card="personal"]').getByRole("link").click();
+    await page.getByRole("heading", { level: 1, name: "My workspace" }).waitFor();
+    assert.deepEqual(await around(), dark);
+    await page.goBack();
+    await page.locator(".site h1").waitFor();
+    assert.deepEqual(await around(), light);
+    observed.push({ state: "scroll bar", public: "light", workspace: "dark" });
+    await context.close();
+  }
+
   // Client-side navigation checks access again: an earlier 200 is not reused once the session ends.
   {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
