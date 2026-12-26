@@ -14,6 +14,7 @@ import argparse
 import contextlib
 import io
 import json
+import sys
 import unittest
 from pathlib import Path
 
@@ -177,6 +178,9 @@ def evidence(results: dict[str, dict[str, str]], source_sha: str) -> dict:
 
 def qualify(source_sha: str, root: Path = ROOT) -> dict:
     verify_source(source_sha, root)
+    for folder in (root / "platform" / "ci", root / "platform" / "ci" / "tests"):  # some tests import a helper by its bare name
+        if str(folder) not in sys.path:
+            sys.path.append(str(folder))
     results = {module: run_module(f"tests.test_intelligence_{module}") for module in MODULES}
     verify_source(source_sha, root)
     return evidence(results, source_sha)

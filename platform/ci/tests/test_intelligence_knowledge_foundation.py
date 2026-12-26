@@ -47,11 +47,12 @@ def passing():
 class Receipt(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        sys.path.insert(0, str(ci24.ROOT / "platform" / "ci"))
+        sys.path[:0] = [str(ci24.ROOT / "platform" / "ci"), str(ci24.ROOT / "platform" / "ci" / "tests")]
         cls.results = passing()
 
     def test_every_named_case_and_module_exists(self):
         receipt = foundation.evidence(self.results, SHA)
+        self.assertFalse([test for module in self.results.values() for test in module if "_FailedTest" in test])
         self.assertEqual({name: item["not_passed"] for name, item in receipt["threats"].items() if item["not_passed"]}, {})
         self.assertTrue(receipt["all_passed"])
         self.assertEqual(receipt["tests"], sum(map(len, self.results.values())))
