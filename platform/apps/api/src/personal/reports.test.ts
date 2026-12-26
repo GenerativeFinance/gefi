@@ -24,6 +24,12 @@ const save = (inputs: Record<string, number> = SIX, basedOn?: { runId: string; v
 const draft = (runId: string, version: number, contents: unknown[] = ["answer", "limits"], extra: Record<string, unknown> = {}) =>
   ({ source: { runId, version }, contents, audience: "only_you", ...extra });
 const CHECKS = { checks: [...SELF_CHECK_IDS] }, ERASE = { erase: "figures_of_every_version" };
+/** The text without record ids and digests: their random digits can hold any short number, such as a person's account number. */
+const withoutIds = (text: string) => text.replace(/\b(?:[0-9a-f]{64}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\b/g, "id");
+/** None of these values is in the text. A bare number is looked for outside the ids and digests. */
+const hides = (text: string, values: string[], label = "") => {
+  for (const value of values) expect(/^\d+$/.test(value) ? withoutIds(text) : text, `${label}: ${value}`).not.toContain(value);
+};
 const key = () => randomUUID();
 const sha = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 
@@ -220,9 +226,9 @@ describe("a stored report draft", () => {
       "requestKeyDigest", "runId", "runNumber", "runResultDigest", "runVersion", "version", "workspaceId"]);
     expect(row).toMatchObject({ organizationId: TENANT, identitySubject: "github|9001", runId: v2.recordId, runNumber: 1, runVersion: 2, runResultDigest: v2.resultDigest,
       contents: parts, audience: "only_you", previousId: null });
-    expect(JSON.stringify(row)).not.toMatch(/250000|closingCash|runwayMonths|A-0[1-6]/);
+    expect(withoutIds(JSON.stringify(row))).not.toMatch(/250000|closingCash|runwayMonths|A-0[1-6]/);
     // The answer names neither the partition nor the person.
-    expect(made.text).not.toMatch(new RegExp(`${TENANT}|github\\||9001|@`));
+    hides(made.text, [TENANT, "github|", "9001", "@"]);
     expect(v1.resultDigest).not.toBe(v2.resultDigest);
   });
 
@@ -405,7 +411,7 @@ describe("the self-check and the export", () => {
     expect([document.contents, document.omitted]).toEqual([["answer", "inputs", "monthly", "difference", "limits"], []]);
     expect(document.selfCheck).toMatchObject({ by: "owner", checks: [...SELF_CHECK_IDS] });
     // The document names neither the partition nor the person, and claims no review by anyone else.
-    expect(exported.text).not.toMatch(new RegExp(`${TENANT}|github\\||9001|@`));
+    hides(exported.text, [TENANT, "github|", "9001", "@"]);
     expect(exported.text).not.toMatch(/approved|verified by|signed off|certified|reviewed by/i);
     // Reading it stores nothing and writes no event; the same version gives the same bytes.
     const events = store.audit.length, rows = JSON.stringify(store.person("github|9001"));
@@ -486,7 +492,7 @@ describe("two people", () => {
       ];
       for (const answer of answers) {
         expect([answer.status, answer.json], label).toEqual([404, { error: "not_found" }]);
-        for (const secret of secrets) expect(answer.text, `${label}: ${secret}`).not.toContain(secret);
+        hides(answer.text, secrets, label);
       }
     };
     expect((await call("GET", "/v1/personal/reports", "Bearer gho_B")).json).toEqual({ error: "not_found" });
@@ -504,7 +510,7 @@ describe("two people", () => {
     expect((await call("POST", "/v1/personal/reports/RPT-0001/versions/1/self-check", "Bearer gho_B", CHECKS)).status).toBe(201);
     const exportB = await call("GET", "/v1/personal/reports/RPT-0001/versions/1/export", "Bearer gho_B");
     expect([exportB.status, exportB.json.report.recordId, exportB.json.inputs["A-01"]]).toEqual([200, own.json.recordId, 7]);
-    for (const secret of secrets) expect(exportB.text, secret).not.toContain(secret);
+    hides(exportB.text, secrets);
     for (const path of ["/v1/personal/reports", "/v1/personal/reports/RPT-0001", "/v1/personal/reports/RPT-0001/versions/1/export"]) {
       const answer = await call("GET", path, "Bearer gho_A");
       expect(answer.status, path).toBe(200);
@@ -542,7 +548,7 @@ describe("erasing a run", () => {
     const rows = store.person("github|9001").runs;
     expect(rows.map(row => [row.id, row.runNumber, row.version, row.inputs, row.summary, row.erasedAt instanceof Date, row.inputDigest, row.resultDigest, row.previousId])).toEqual([
       [v1.recordId, 1, 1, null, null, true, v1.inputDigest, v1.resultDigest, null], [v2.recordId, 1, 2, null, null, true, v2.inputDigest, v2.resultDigest, v1.recordId]]);
-    expect(JSON.stringify(store.person("github|9001"))).not.toMatch(/250000|closingCash|runwayMonths|"A-0[1-6]"/);
+    expect(withoutIds(JSON.stringify(store.person("github|9001")))).not.toMatch(/250000|closingCash|runwayMonths|"A-0[1-6]"/);
 
     // The export that worked a moment ago is refused, and says why. The report stays, as a record that cites a run without figures.
     const blocked = await call("GET", "/v1/personal/reports/RPT-0001/versions/1/export", "Bearer gho_A");
@@ -605,7 +611,7 @@ describe("the audit trail", () => {
       expect(event.actorId, event.kind).toBe(workspaceId);
       expect(event.organizationId).toBe(TENANT);
       expect(figureFree(event.payload), JSON.stringify(event.payload)).toBe(true);
-      expect(JSON.stringify([event.actorId, event.subjectId, event.payload])).not.toMatch(/github\||9001|closingCash|runwayMonths|A-0[1-6]|@/);
+      expect(withoutIds(JSON.stringify([event.actorId, event.subjectId, event.payload]))).not.toMatch(/github\||9001|closingCash|runwayMonths|A-0[1-6]|@/);
     }
     expect(events[0]).toMatchObject({ subjectId: made.json.recordId, payload: { workspaceId, reportNumber: 1, version: 1, previousId: null, runRecordId: v2.recordId, runNumber: 1, runVersion: 2,
       runResultDigest: v2.resultDigest, contents: ["answer", "inputs", "monthly", "difference", "limits"], audience: "only_you", dataClass: "synthetic" } });

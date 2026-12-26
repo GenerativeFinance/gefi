@@ -18,6 +18,12 @@ const TENANT = "12560000-0000-4000-8000-0000000000aa";
 const SIX = { "A-01": 250000, "A-02": 40000, "A-03": 0.06, "A-04": 0.7, "A-05": 90000, "A-06": 0.01 };
 const save = (inputs: Record<string, number> = SIX, basedOn?: { runId: string; version: number }) => ({ engine: "example-runway-1", inputs,
   dataClass: "synthetic", noticeVersion: NOTICE_VERSION, consent: { copies: "six_inputs", destination: "my_workspace" }, ...(basedOn ? { basedOn } : {}) });
+/** The text without record ids and digests: their random digits can hold any short number, such as a person's account number. */
+const withoutIds = (text: string) => text.replace(/\b(?:[0-9a-f]{64}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\b/g, "id");
+/** None of these values is in the text. A bare number is looked for outside the ids and digests. */
+const hides = (text: string, values: string[], label = "") => {
+  for (const value of values) expect(/^\d+$/.test(value) ? withoutIds(text) : text, `${label}: ${value}`).not.toContain(value);
+};
 const key = () => randomUUID();
 
 type Person = { workspace: PersonalWorkspaceRow | null; runs: PersonalRunRow[]; sessions: PersonalSessionRow[] };
@@ -173,7 +179,7 @@ describe("the service functions", () => {
     const view = WorkspaceView.parse(made.body);
     expect(view).toMatchObject({ name: "My workspace", visibility: "only_you", dataClass: "synthetic", noticeVersion: NOTICE_VERSION });
     // The view carries no subject, no email and no organisation id.
-    expect(JSON.stringify(view)).not.toMatch(/github\||9001|@/);
+    expect(withoutIds(JSON.stringify(view))).not.toMatch(/github\||9001|@/);
     expect(JSON.stringify(view)).not.toContain(TENANT);
     expect(createWorkspace(state, { idempotencyKey: key(), body: { noticeVersion: NOTICE_VERSION } })).toEqual({ status: 200, body: view });
     expect(readWorkspace(state)).toEqual({ status: 200, body: view });
@@ -209,7 +215,7 @@ describe("the service functions", () => {
     const event = state.auditEvents.at(-1)!;
     expect([event.kind, event.subjectType, event.subjectId, event.actorId]).toEqual(["personal_run.saved", "personal_run", view.recordId, state.workspace!.id]);
     expect(Object.keys(event.payload).sort()).toEqual(["dataClass", "engine", "inputDigest", "noticeVersion", "previousId", "resultDigest", "runNumber", "version", "workspaceId"]);
-    expect(JSON.stringify(event)).not.toMatch(/250000|40000|90000|A-0|closingCash|github\||9001|@/);
+    expect(withoutIds(JSON.stringify(event))).not.toMatch(/250000|40000|90000|A-0|closingCash|github\||9001|@/);
   });
 
   it("every vector of the engine saves with the engine's digests", () => {
@@ -425,7 +431,7 @@ describe("the guard of /v1/personal", () => {
         await call("GET", `/v1/personal/runs/${run.recordId}`, "Bearer gho_B"), await call("GET", "/v1/personal/runs/RUN-0001/versions/2", "Bearer gho_B"),
         await call("POST", "/v1/personal/runs", "Bearer gho_B", save({ ...SIX, "A-01": 7 }, { runId: "RUN-0001", version: 2 })),
         await call("DELETE", "/v1/personal/runs/RUN-0001", "Bearer gho_B"), await call("PUT", "/v1/personal/runs/RUN-0001/versions/1", "Bearer gho_B", save())];
-      for (const answer of answers) for (const secret of secrets) expect(answer.text, `${label}: ${secret}`).not.toContain(secret);
+      for (const answer of answers) hides(answer.text, secrets, label);
       return answers;
     };
     // B has no workspace: everything is the one 404.
@@ -445,7 +451,7 @@ describe("the guard of /v1/personal", () => {
     // Nothing personal entered the organisation's store, and the events hold ids and digests only.
     expect(JSON.stringify(memory)).not.toMatch(/personal_|RUN-0001/);
     expect(store.audit.map(event => event.kind)).toEqual(["personal_workspace.created", "personal_run.saved", "personal_run.saved", "personal_workspace.created", "personal_run.saved"]);
-    expect(JSON.stringify(store.audit)).not.toMatch(/github\||9001|9002|250000|A-01|@/);
+    expect(withoutIds(JSON.stringify(store.audit))).not.toMatch(/github\||9001|9002|250000|A-01|@/);
   });
 
   it("a person without a membership is still refused on the organisation's routes", async () => {

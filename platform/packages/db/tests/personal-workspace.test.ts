@@ -31,6 +31,12 @@ const REPORT_TABLES = ["personal_report_checks", "personal_reports"];
 /** Every personal table, in the order the catalogue lists them. */
 const ALL_PERSONAL_TABLES = [...REPORT_TABLES, ...PERSONAL_TABLES];
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
+/** The text without record ids and digests: their random digits can hold any short number, such as a person's account number. */
+const withoutIds = (text: string) => text.replace(/\b(?:[0-9a-f]{64}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\b/g, "id");
+/** None of these values is in the text. A bare number is looked for outside the ids and digests. */
+const hides = (text: string, values: string[], label = "") => {
+  for (const value of values) expect(/^\d+$/.test(value) ? withoutIds(text) : text, `${label}: ${value}`).not.toContain(value);
+};
 const SIX = { "A-01": 250000, "A-02": 40000, "A-03": 0.06, "A-04": 0.7, "A-05": 90000, "A-06": 0.01 };
 const SUMMARY = { horizonMonths: 24, runwayMonths: 7, firstNegativeMonth: 8, closingCash: -123456.5 };
 
@@ -448,7 +454,7 @@ describe.skipIf(!url)("personal workspace storage against PostgreSQL as the appl
     expect(report.ok).toBe(true);
     // The event holds ids and digests only: no figure, no subject.
     const [event] = await admin`select payload::text as payload, actor_id from audit_events where id = ${personalEvent.id}`;
-    expect(event!.payload).not.toMatch(/synthetic-person|250000|A-01/);
+    expect(withoutIds(event!.payload)).not.toMatch(/synthetic-person|250000|A-01/);
     expect(event!.actor_id).toBe(workspace.id);
     // A stored event cannot be rewritten or dropped from the personal unit of work, and none can be written for another partition.
     await expect(personal(D, async state => { state.auditEvents[0]!.kind = "edited"; })).rejects.toThrow("personal_audit_append_only");
@@ -648,7 +654,7 @@ describe.skipIf(!url)("personal routes against PostgreSQL as the application rol
     expect(row).toMatchObject({ organization_id: ROUTE_ORG, workspace_id: workspaceIdA, identity_subject: "github|125601", run_number: 1, version: 1, previous_id: null,
       data_class: "synthetic", engine: "example-runway-1", notice_version: NOTICE, inputs: SIX, summary: v1.json.summary, input_digest: runA.inputDigest,
       result_digest: runA.resultDigest, erased_at: null });
-    for (const answer of [made, v1]) expect(answer.text).not.toMatch(new RegExp(`${ROUTE_ORG}|github\\||125601|@`));
+    for (const answer of [made, v1]) hides(answer.text, [ROUTE_ORG, "github|", "125601", "@"]);
     const stored1 = await storedRow(runA.recordId);
 
     const replay = await call("POST", "/v1/personal/runs", "Bearer gho_A", saveBody(), { "idempotency-key": key1 });
@@ -702,7 +708,7 @@ describe.skipIf(!url)("personal routes against PostgreSQL as the application rol
       ];
       for (const answer of answers) {
         expect([answer.status, answer.json], label).toEqual([404, { error: "not_found" }]);
-        for (const secret of secretsOfA()) expect(answer.text, `${label}: ${secret}`).not.toContain(secret);
+        hides(answer.text, secretsOfA(), label);
       }
     };
     expect((await call("GET", "/v1/personal/workspace", "Bearer gho_B")).json).toEqual({ error: "not_found" });
@@ -731,14 +737,14 @@ describe.skipIf(!url)("personal routes against PostgreSQL as the application rol
     // The events exist in the partition's chain, and hold ids and digests only.
     const events = await sql`select kind, subject_type, actor_id, payload::text as payload from audit_events where organization_id = ${ROUTE_ORG} and kind like 'personal_%' order by sequence`;
     expect(events.map(event => event.kind)).toEqual(["personal_workspace.created", "personal_run.saved", "personal_run.saved", "personal_workspace.created", "personal_run.saved"]);
-    for (const event of events) expect(`${event.actor_id} ${event.payload}`).not.toMatch(/github\||125601|125602|250000|A-0[1-6]|closingCash|@/);
+    for (const event of events) expect(withoutIds(`${event.actor_id} ${event.payload}`)).not.toMatch(/github\||125601|125602|250000|A-0[1-6]|closingCash|@/);
     expect(events[1]).toMatchObject({ subject_type: "personal_run", actor_id: workspaceIdA });
     expect((await verifyAuditChains(url!)).ok).toBe(true);
 
     for (const path of ["/v1/audit", "/v1/members", "/v1/projects", "/v1/auth/me", "/v1/models", "/v1/invitations", "/v1/financial/cash-runs", "/v1/financial/cash-projects"]) {
       const answer = await call("GET", path, "Bearer gho_C");
       expect(answer.status === 503 || answer.status < 500, `${path} returned ${answer.status}`).toBe(true);
-      for (const secret of [...secretsOfA(), "personal_", "RUN-0001", "My workspace"]) expect(answer.text, `${path}: ${secret}`).not.toContain(secret);
+      hides(answer.text, [...secretsOfA(), "personal_", "RUN-0001", "My workspace"], path);
     }
     const feed = await call("GET", "/v1/audit", "Bearer gho_C");
     expect(feed.status).toBe(200);
@@ -755,7 +761,7 @@ describe.skipIf(!url)("personal routes against PostgreSQL as the application rol
     expect((await call("GET", "/v1/personal/runs/RUN-0001", "Bearer gho_C")).json).toEqual({ error: "not_found" });
     // The ordinary unit of work, which serves every organisation route, holds no personal row.
     const organisationState = await routeRepo.transaction(ROUTE_ORG, async state => JSON.stringify(Object.fromEntries(Object.entries(state).filter(([name]) => name !== "auditEvents"))));
-    for (const secret of secretsOfA()) expect(organisationState).not.toContain(secret);
+    hides(organisationState, secretsOfA());
   });
 
   it("a person without a membership is refused on the organisation's routes with 403", async () => {
@@ -1602,7 +1608,7 @@ describe.skipIf(!url)("stored private reports and erasing a run against PostgreS
       ];
       for (const answer of answers) {
         expect([answer.status, answer.json], label).toEqual([404, { error: "not_found" }]);
-        for (const secret of secretsOfP()) expect(answer.text, `${label}: ${secret}`).not.toContain(secret);
+        hides(answer.text, secretsOfP(), label);
       }
     };
     expect((await call("GET", "/v1/personal/reports", "Bearer gho_Q")).json).toEqual({ error: "not_found" });
@@ -1626,7 +1632,7 @@ describe.skipIf(!url)("stored private reports and erasing a run against PostgreS
     expect((await call("POST", "/v1/personal/reports/RPT-0001/versions/1/self-check", "Bearer gho_Q", CHECKS)).status).toBe(201);
     const exportQ = await call("GET", "/v1/personal/reports/RPT-0001/versions/1/export", "Bearer gho_Q");
     expect([exportQ.status, exportQ.json.report.recordId, exportQ.json.source.recordId, exportQ.json.monthly.length]).toEqual([200, ownReport.json.recordId, runQ.recordId, 24]);
-    for (const secret of secretsOfP()) expect(exportQ.text, secret).not.toContain(secret);
+    hides(exportQ.text, secretsOfP());
     expect(await checksOf(reportP2.recordId)).toBe(0);
     // And the reverse: P sees nothing of Q, and P's RPT-0001 is still P's.
     for (const path of ["/v1/personal/reports", "/v1/personal/reports/RPT-0001", "/v1/personal/reports/RPT-0001/versions/1/export"]) {
@@ -1653,7 +1659,7 @@ describe.skipIf(!url)("stored private reports and erasing a run against PostgreS
     for (const path of ["/v1/audit", "/v1/members", "/v1/projects", "/v1/auth/me", "/v1/models"]) {
       const answer = await call("GET", path, "Bearer gho_R");
       expect(answer.status === 503 || answer.status < 500, `${path} returned ${answer.status}`).toBe(true);
-      for (const secret of [...secretsOfP(), "personal_", "RPT-0001", "only_you", "private_draft"]) expect(answer.text, `${path}: ${secret}`).not.toContain(secret);
+      hides(answer.text, [...secretsOfP(), "personal_", "RPT-0001", "only_you", "private_draft"], path);
     }
     const feed = await call("GET", "/v1/audit", "Bearer gho_R");
     expect(feed.status).toBe(200);
@@ -1665,7 +1671,7 @@ describe.skipIf(!url)("stored private reports and erasing a run against PostgreS
     expect((await call("POST", "/v1/personal/reports/RPT-0001/versions/2/self-check", "Bearer gho_R", CHECKS)).json).toEqual({ error: "not_found" });
     // The ordinary unit of work, which serves every organisation route, holds no report row.
     const organisationState = await repo.transaction(REPORT_ORG, async state => JSON.stringify(Object.fromEntries(Object.entries(state).filter(([name]) => name !== "auditEvents"))));
-    for (const secret of [...secretsOfP(), "RPT-0001", "only_you"]) expect(organisationState, secret).not.toContain(secret);
+    hides(organisationState, [...secretsOfP(), "RPT-0001", "only_you"]);
     expect(await checksOf(reportP2.recordId)).toBe(0);
   });
 
