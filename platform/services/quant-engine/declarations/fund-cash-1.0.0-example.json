@@ -1,0 +1,96 @@
+{
+ "input": {
+  "currency": "USD",
+  "minorDigits": 2,
+  "startDate": "2026-01-01",
+  "investmentPeriodEndExclusive": "2030-01-01",
+  "recyclingEndExclusive": "2030-01-01",
+  "recyclingLimitMinor": "0",
+  "allocationPolicy": "remaining_uncalled_commitment_and_original_commitment_distributions",
+  "openingPolicy": "new_fund_zero_prior_activity",
+  "lps": [
+   {
+    "id": "lpA",
+    "commitmentMinor": "60",
+    "callFulfillmentPpm": 1000000
+   },
+   {
+    "id": "lpB",
+    "commitmentMinor": "40",
+    "callFulfillmentPpm": 500000
+   }
+  ],
+  "periods": [
+   {
+    "startDate": "2026-01-01",
+    "endExclusive": "2027-01-01",
+    "ordinaryCallMinor": "50",
+    "recallCallMinor": "0",
+    "investmentsMinor": "45",
+    "recycledInvestmentMinor": "0",
+    "feesMinor": "0",
+    "expensesMinor": "0",
+    "portfolioDistributionsMinor": "0",
+    "lpDistributionsMinor": "0",
+    "recallableLpDistributionsMinor": "0",
+    "retainedForRecyclingMinor": "0"
+   }
+  ]
+ },
+ "output": {
+  "model": "GF-M39",
+  "modelVersion": "fund-cash-1.0.0",
+  "experimentStatus": "not_run",
+  "assurance": "unsupported_complete_workload",
+  "currency": "USD",
+  "minorDigits": 2,
+  "periods": [
+   {
+    "startDate": "2026-01-01",
+    "endExclusive": "2027-01-01",
+    "openingCashMinor": "0",
+    "actualContributionsMinor": "40",
+    "closingCashMinor": "-5",
+    "closingRecyclingReserveMinor": "0",
+    "fundingGapMinor": "5",
+    "lps": [
+     {
+      "lpId": "lpA",
+      "ordinaryCallMinor": "30",
+      "recallCallMinor": "0",
+      "actualContributionMinor": "30",
+      "distributionMinor": "0",
+      "unfundedOriginalCommitmentMinor": "30",
+      "uncalledOriginalCommitmentMinor": "30",
+      "unpaidCallsMinor": "0",
+      "recallableUncalledMinor": "0",
+      "commitmentResidualMinor": "0"
+     },
+     {
+      "lpId": "lpB",
+      "ordinaryCallMinor": "20",
+      "recallCallMinor": "0",
+      "actualContributionMinor": "10",
+      "distributionMinor": "0",
+      "unfundedOriginalCommitmentMinor": "30",
+      "uncalledOriginalCommitmentMinor": "20",
+      "unpaidCallsMinor": "10",
+      "recallableUncalledMinor": "0",
+      "commitmentResidualMinor": "0"
+     }
+    ],
+    "cumulativeRecycledInvestmentMinor": "0",
+    "cashResidualMinor": "0",
+    "recyclingResidualMinor": "0"
+   }
+  ],
+  "computationStatus": "unfunded_plan",
+  "endingUnfundedOriginalCommitmentMinor": "60",
+  "endingRecallableUncalledMinor": "0",
+  "forecastError": {
+   "status": "unavailable",
+   "reason": "no_realised_observations"
+  },
+  "noticeStatus": "simulation_only_not_issued"
+ }
+}

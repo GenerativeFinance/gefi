@@ -149,6 +149,33 @@
         ]
       },
       {
+        "destination": "app/services/quant-engine/declarations",
+        "intoDirectory": true,
+        "sources": [
+          "services/quant-engine/declarations/runway-1.0.0.json",
+          "services/quant-engine/declarations/startup-1.0.0.json",
+          "services/quant-engine/declarations/vc-valuation-1.0.0.json"
+        ]
+      },
+      {
+        "destination": "app/services/quant-engine/declarations/accountability",
+        "intoDirectory": true,
+        "sources": [
+          "services/quant-engine/declarations/accountability/runway-1.0.0.json",
+          "services/quant-engine/declarations/accountability/startup-1.0.0.json",
+          "services/quant-engine/declarations/accountability/vc-valuation-1.0.0.json"
+        ]
+      },
+      {
+        "destination": "app/services/quant-engine/tests/reference_studies",
+        "intoDirectory": true,
+        "sources": [
+          "services/quant-engine/tests/reference_studies/runway-2026-12-04-observed.json",
+          "services/quant-engine/tests/reference_studies/startup-2026-12-04-observed.json",
+          "services/quant-engine/tests/reference_studies/vc-valuation-2026-12-04-observed.json"
+        ]
+      },
+      {
         "destination": "app/apps/api/src/model-results/project-finance-schedule-readback.ts",
         "intoDirectory": false,
         "sources": [
