@@ -173,6 +173,29 @@ describe.skipIf(!url)("calculation jobs from submission to download", () => {
     expect((await call("owner", `${path}/${first.body.jobId}/cancellation`, {})).status).toBe(200);
   });
 
+  it("keeps a result of a superseded model version readable to an authorised reviewer, and to nobody else (#1525)", async () => {
+    const name = (await submit("whole")).body.jobId as string, run = await runOf(name);
+    const read = async (who: Person, at: typeof runtime) => { const response = await call(who, `${path}/${name}/result`, undefined, at);
+      return { status: response.status, digest: response.headers.get("x-content-sha256"), body: await response.text() }; };
+    const before = await read("viewer", runtime);
+    expect(before.status).toBe(200);
+    // The configuration has a new version of the model, and then no longer the calculation at all.
+    for (const change of [{ modelVersionId: "superseding", modelVersion: "superseding" }, { id: "withdrawn" }]) {
+      const next = open(ORG, change);
+      try {
+        expect(await read("viewer", next)).toEqual(before);
+        expect((await read("reader", next)).status).toBe(404);
+        const [grant] = await sql`delete from domain_project_grants where organization_id = ${ORG} and user_id = ${id(people.viewer[0])} returning project_id, permissions`;
+        const revoked = await read("viewer", next);
+        await sql`insert into domain_project_grants(organization_id, project_id, user_id, permissions) values (${ORG}, ${grant.project_id}, ${id(people.viewer[0])}, ${grant.permissions})`;
+        expect(revoked).toMatchObject({ status: 404, digest: null });
+      } finally { await Promise.all([next.calculationJobs?.close(), next.repository.close(), next.readiness.close()]); }
+    }
+    // The run still names the version that produced it.
+    const [{ version }] = await sql`select m.manifest->'body'->>'modelVersionId' as version from domain_run_manifests m join domain_jobs j on j.body->'spec'->>'manifestId' = m.id where j.body->'spec'->>'runId' = ${run} and m.organization_id = ${ORG} and m.project_id = ${PROJECT}`;
+    expect(version).toBe(calculated.modelVersionId);
+  });
+
   it("refuses input that cannot be stored or read everywhere, and more than fifty waiting jobs", async () => {
     let deep: unknown = 1;
     for (let n = 0; n < 3000; n++) deep = [deep];
