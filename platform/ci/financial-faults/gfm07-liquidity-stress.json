@@ -1,0 +1,706 @@
+{
+  "model": "GF-M07",
+  "module": "gefi_quant/liquidity_stress.py",
+  "producerVersion": "liquidity-stress-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "liquidity_stress.py",
+      "old": "raise NumericalError('FUTURE_POLICY', 'scenario.effectiveDate')",
+      "new": "raise NumericalError('FUTURE_POLICY', 'scenario.effectiveDate')",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "future-scenario",
+      "rule": "a scenario from the future is refused",
+      "file": "liquidity_stress.py",
+      "old": "raise NumericalError('FUTURE_POLICY', 'scenario.effectiveDate')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_liquidity_stress.LiquidityTests.test_zero_invalid_boundaries_overflow_and_input_immutability"
+      ]
+    },
+    {
+      "id": "scenario-same-day-refused",
+      "rule": "a scenario effective on the start date is allowed",
+      "file": "liquidity_stress.py",
+      "old": "'scenario.effectiveDate') > start",
+      "new": "'scenario.effectiveDate') >= start",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_duplicate_capacity_is_rejected",
+        "test_funding_runoff.FundingRunoffTests.test_exact_posting_at_and_above_javascript_safe_integer",
+        "test_funding_runoff.FundingRunoffTests.test_invalid_profile_policy_and_bounds",
+        "test_funding_runoff.FundingRunoffTests.test_joint_shocks_against_independent_decimal_cash_bridge",
+        "test_funding_runoff.FundingRunoffTests.test_multiple_cohorts_use_independent_rates_and_explicit_dates",
+        "test_liquidity_stress.LiquidityTests.test_clustered_obligations_stop_before_indivisible_unfunded_payment",
+        "test_liquidity_stress.LiquidityTests.test_delayed_inflow_and_within_day_order_are_explicit",
+        "test_liquidity_stress.LiquidityTests.test_hand_leap_ladder_and_every_pool_identity",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay",
+        "test_liquidity_stress.LiquidityTests.test_pledged_late_and_once_only_collateral_capacity",
+        "test_liquidity_stress.LiquidityTests.test_restricted_release_adverse_coefficients_and_rounding",
+        "test_liquidity_stress.LiquidityTests.test_zero_invalid_boundaries_overflow_and_input_immutability",
+        "test_second_fault_batch.LiquidityStress.test_a_release_is_not_stressed_and_waits_for_outflows",
+        "test_second_fault_batch.LiquidityStress.test_collateral_is_stressed_delayed_and_cut_off_at_the_end",
+        "test_second_fault_batch.LiquidityStress.test_collateral_terms",
+        "test_second_fault_batch.LiquidityStress.test_flow_terms",
+        "test_second_fault_batch.LiquidityStress.test_limits",
+        "test_second_fault_batch.LiquidityStress.test_scheduled_free_outflows_leave_out_restricted_ones",
+        "test_second_fault_batch.LiquidityStress.test_stress_never_improves_the_position"
+      ]
+    },
+    {
+      "id": "inflow-factor-above-one",
+      "rule": "stress does not raise inflows",
+      "file": "liquidity_stress.py",
+      "old": "not 0 <= inflow_factor <= 1",
+      "new": "not 0 <= inflow_factor",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_stress_never_improves_the_position"
+      ]
+    },
+    {
+      "id": "outflow-factor-below-one",
+      "rule": "stress does not lower outflows",
+      "file": "liquidity_stress.py",
+      "old": "not 1 <= outflow_factor <= 10",
+      "new": "not 0 <= outflow_factor <= 10",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_stress_never_improves_the_position"
+      ]
+    },
+    {
+      "id": "outflow-factor-unbounded",
+      "rule": "the outflow factor is at most 10",
+      "file": "liquidity_stress.py",
+      "old": "not 1 <= outflow_factor <= 10",
+      "new": "not 1 <= outflow_factor",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_stress_never_improves_the_position"
+      ]
+    },
+    {
+      "id": "haircut-above-one",
+      "rule": "a haircut is at most one",
+      "file": "liquidity_stress.py",
+      "old": "not 0 <= haircut <= 1",
+      "new": "not 0 <= haircut",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_stress_never_improves_the_position"
+      ]
+    },
+    {
+      "id": "horizon-limit",
+      "rule": "at most 3660 days",
+      "file": "liquidity_stress.py",
+      "old": "<= 3660:",
+      "new": "<= 3661:",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_limits"
+      ]
+    },
+    {
+      "id": "horizon-empty",
+      "rule": "the horizon has at least one day",
+      "file": "liquidity_stress.py",
+      "old": "if not 1 <= (end",
+      "new": "if not 0 <= (end",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_limits"
+      ]
+    },
+    {
+      "id": "duplicate-id",
+      "rule": "flow and collateral ids are shared",
+      "file": "liquidity_stress.py",
+      "old": "        ids.add(value)\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay"
+      ]
+    },
+    {
+      "id": "duplicate-funding-source",
+      "rule": "one source funds one asset",
+      "file": "liquidity_stress.py",
+      "old": "        funding_sources.add(source)\n",
+      "new": "        pass\n",
+      "expectedFailingTests": [
+        "test_liquidity_stress.LiquidityTests.test_pledged_late_and_once_only_collateral_capacity",
+        "test_second_fault_batch.LiquidityStress.test_collateral_terms"
+      ]
+    },
+    {
+      "id": "inflow-on-collateral-source",
+      "rule": "an inflow cannot reuse a collateral source",
+      "file": "liquidity_stress.py",
+      "old": "or (flow['kind'] == 'inflow' and flow['sourceId'] in funding_sources)",
+      "new": "",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_collateral_terms"
+      ]
+    },
+    {
+      "id": "flow-names-collateral",
+      "rule": "a flow cannot name collateral",
+      "file": "liquidity_stress.py",
+      "old": "if flow['collateralId'] is not None or",
+      "new": "if",
+      "expectedFailingTests": [
+        "test_liquidity_stress.LiquidityTests.test_pledged_late_and_once_only_collateral_capacity"
+      ]
+    },
+    {
+      "id": "outflow-on-collateral-source-refused",
+      "rule": "an outflow may share the source id",
+      "file": "liquidity_stress.py",
+      "old": "(flow['kind'] == 'inflow' and flow['sourceId'] in funding_sources)",
+      "new": "flow['sourceId'] in funding_sources",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_collateral_terms"
+      ]
+    },
+    {
+      "id": "collateral-currency",
+      "rule": "collateral is in the reporting currency",
+      "file": "liquidity_stress.py",
+      "old": "if asset['currency'] != c['currency'] or",
+      "new": "if",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_collateral_terms"
+      ]
+    },
+    {
+      "id": "pledged-type",
+      "rule": "pledged is true or false",
+      "file": "liquidity_stress.py",
+      "old": "or type(asset['pledged']) is not bool",
+      "new": "",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_collateral_terms"
+      ]
+    },
+    {
+      "id": "monetize-before-maturity",
+      "rule": "collateral is not cashed before maturity",
+      "file": "liquidity_stress.py",
+      "old": "(when < maturity or when < start)",
+      "new": "(when < start)",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_collateral_terms"
+      ]
+    },
+    {
+      "id": "monetize-before-start",
+      "rule": "collateral is not cashed before the start",
+      "file": "liquidity_stress.py",
+      "old": "(when < maturity or when < start)",
+      "new": "(when < maturity)",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_collateral_terms"
+      ]
+    },
+    {
+      "id": "monetize-at-maturity-refused",
+      "rule": "collateral may be cashed on its maturity date",
+      "file": "liquidity_stress.py",
+      "old": "(when < maturity or",
+      "new": "(when <= maturity or",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_duplicate_capacity_is_rejected",
+        "test_funding_runoff.FundingRunoffTests.test_exact_posting_at_and_above_javascript_safe_integer",
+        "test_funding_runoff.FundingRunoffTests.test_invalid_profile_policy_and_bounds",
+        "test_funding_runoff.FundingRunoffTests.test_joint_shocks_against_independent_decimal_cash_bridge",
+        "test_funding_runoff.FundingRunoffTests.test_multiple_cohorts_use_independent_rates_and_explicit_dates",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay",
+        "test_liquidity_stress.LiquidityTests.test_pledged_late_and_once_only_collateral_capacity",
+        "test_liquidity_stress.LiquidityTests.test_restricted_release_adverse_coefficients_and_rounding",
+        "test_second_fault_batch.LiquidityStress.test_collateral_is_stressed_delayed_and_cut_off_at_the_end",
+        "test_second_fault_batch.LiquidityStress.test_collateral_terms",
+        "test_second_fault_batch.LiquidityStress.test_limits"
+      ]
+    },
+    {
+      "id": "haircut-ignored",
+      "rule": "a haircut lowers proceeds",
+      "file": "liquidity_stress.py",
+      "old": "face * (1 - haircut) * inflow_factor",
+      "new": "face * inflow_factor",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_exact_posting_at_and_above_javascript_safe_integer",
+        "test_funding_runoff.FundingRunoffTests.test_joint_shocks_against_independent_decimal_cash_bridge",
+        "test_funding_runoff.FundingRunoffTests.test_multiple_cohorts_use_independent_rates_and_explicit_dates",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay",
+        "test_liquidity_stress.LiquidityTests.test_pledged_late_and_once_only_collateral_capacity",
+        "test_liquidity_stress.LiquidityTests.test_restricted_release_adverse_coefficients_and_rounding",
+        "test_second_fault_batch.LiquidityStress.test_collateral_is_stressed_delayed_and_cut_off_at_the_end"
+      ]
+    },
+    {
+      "id": "haircut-is-value-kept",
+      "rule": "the haircut is the part lost",
+      "file": "liquidity_stress.py",
+      "old": "(1 - haircut)",
+      "new": "haircut",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_exact_posting_at_and_above_javascript_safe_integer",
+        "test_funding_runoff.FundingRunoffTests.test_joint_shocks_against_independent_decimal_cash_bridge",
+        "test_funding_runoff.FundingRunoffTests.test_multiple_cohorts_use_independent_rates_and_explicit_dates",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay",
+        "test_liquidity_stress.LiquidityTests.test_pledged_late_and_once_only_collateral_capacity",
+        "test_second_fault_batch.LiquidityStress.test_collateral_is_stressed_delayed_and_cut_off_at_the_end",
+        "test_second_fault_batch.LiquidityStress.test_collateral_terms"
+      ]
+    },
+    {
+      "id": "inflow-factor-skips-collateral",
+      "rule": "inflow stress applies to collateral",
+      "file": "liquidity_stress.py",
+      "old": "face * (1 - haircut) * inflow_factor",
+      "new": "face * (1 - haircut)",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_exact_posting_at_and_above_javascript_safe_integer",
+        "test_funding_runoff.FundingRunoffTests.test_joint_shocks_against_independent_decimal_cash_bridge",
+        "test_funding_runoff.FundingRunoffTests.test_multiple_cohorts_use_independent_rates_and_explicit_dates",
+        "test_second_fault_batch.LiquidityStress.test_collateral_is_stressed_delayed_and_cut_off_at_the_end"
+      ]
+    },
+    {
+      "id": "proceeds-round-up",
+      "rule": "proceeds round down",
+      "file": "liquidity_stress.py",
+      "old": "raw.numerator // raw.denominator",
+      "new": "-(-raw.numerator // raw.denominator)",
+      "expectedFailingTests": [
+        "test_liquidity_stress.LiquidityTests.test_restricted_release_adverse_coefficients_and_rounding"
+      ]
+    },
+    {
+      "id": "proceeds-half-even",
+      "rule": "proceeds round down",
+      "file": "liquidity_stress.py",
+      "old": "checked(raw.numerator // raw.denominator)",
+      "new": "posted(raw)",
+      "expectedFailingTests": [
+        "test_liquidity_stress.LiquidityTests.test_restricted_release_adverse_coefficients_and_rounding"
+      ]
+    },
+    {
+      "id": "pledged-cash-used",
+      "rule": "pledged collateral brings no cash",
+      "file": "liquidity_stress.py",
+      "old": "'pledged_capacity_unavailable' if asset['pledged'] else 'scheduled'",
+      "new": "'scheduled'",
+      "expectedFailingTests": [
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay",
+        "test_liquidity_stress.LiquidityTests.test_pledged_late_and_once_only_collateral_capacity"
+      ]
+    },
+    {
+      "id": "collateral-not-delayed",
+      "rule": "the delay applies to collateral",
+      "file": "liquidity_stress.py",
+      "old": "available_date = delayed(when) if",
+      "new": "available_date = when if",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_exact_posting_at_and_above_javascript_safe_integer",
+        "test_funding_runoff.FundingRunoffTests.test_joint_shocks_against_independent_decimal_cash_bridge",
+        "test_second_fault_batch.LiquidityStress.test_collateral_is_stressed_delayed_and_cut_off_at_the_end"
+      ]
+    },
+    {
+      "id": "collateral-on-end-date",
+      "rule": "the end date is outside the horizon",
+      "file": "liquidity_stress.py",
+      "old": "available_date >= end",
+      "new": "available_date > end",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_collateral_is_stressed_delayed_and_cut_off_at_the_end"
+      ]
+    },
+    {
+      "id": "flow-currency",
+      "rule": "a flow is in the reporting currency",
+      "file": "liquidity_stress.py",
+      "old": "if flow['currency'] != c['currency'] or flow['kind']",
+      "new": "if flow['kind']",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_flow_terms"
+      ]
+    },
+    {
+      "id": "release-from-free",
+      "rule": "a release comes from restricted cash",
+      "file": "liquidity_stress.py",
+      "old": "raise NumericalError('RESTRICTED_RELEASE_ACCOUNT', 'account')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_flow_terms"
+      ]
+    },
+    {
+      "id": "flow-before-start",
+      "rule": "a flow is not before the start",
+      "file": "liquidity_stress.py",
+      "old": "raise NumericalError('FLOW_BEFORE_START', 'settlementDate')",
+      "new": "pass",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_flow_terms"
+      ]
+    },
+    {
+      "id": "flow-on-start-refused",
+      "rule": "a flow may be on the start date",
+      "file": "liquidity_stress.py",
+      "old": "        if when < start:\n            raise NumericalError('FLOW",
+      "new": "        if when <= start:\n            raise NumericalError('FLOW",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_flow_terms"
+      ]
+    },
+    {
+      "id": "release-stressed",
+      "rule": "a release is not stressed",
+      "file": "liquidity_stress.py",
+      "old": "outflow_factor if flow['kind'] == 'outflow' else 1)",
+      "new": "outflow_factor)",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_a_release_is_not_stressed_and_waits_for_outflows"
+      ]
+    },
+    {
+      "id": "outflow-unstressed",
+      "rule": "outflows are stressed",
+      "file": "liquidity_stress.py",
+      "old": "outflow_factor if flow['kind'] == 'outflow' else 1)",
+      "new": "1)",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_joint_shocks_against_independent_decimal_cash_bridge",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay",
+        "test_liquidity_stress.LiquidityTests.test_restricted_release_adverse_coefficients_and_rounding"
+      ]
+    },
+    {
+      "id": "inflow-unstressed",
+      "rule": "inflows are stressed",
+      "file": "liquidity_stress.py",
+      "old": "inflow_factor if flow['kind'] == 'inflow' else",
+      "new": "1 if flow['kind'] == 'inflow' else",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_exact_posting_at_and_above_javascript_safe_integer",
+        "test_funding_runoff.FundingRunoffTests.test_joint_shocks_against_independent_decimal_cash_bridge",
+        "test_funding_runoff.FundingRunoffTests.test_multiple_cohorts_use_independent_rates_and_explicit_dates",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay",
+        "test_liquidity_stress.LiquidityTests.test_restricted_release_adverse_coefficients_and_rounding"
+      ]
+    },
+    {
+      "id": "inflow-not-delayed",
+      "rule": "inflows arrive late",
+      "file": "liquidity_stress.py",
+      "old": "            when = delayed(when)\n",
+      "new": "            pass\n",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_exact_posting_at_and_above_javascript_safe_integer",
+        "test_funding_runoff.FundingRunoffTests.test_joint_shocks_against_independent_decimal_cash_bridge",
+        "test_liquidity_stress.LiquidityTests.test_delayed_inflow_and_within_day_order_are_explicit",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay",
+        "test_second_fault_batch.LiquidityStress.test_limits"
+      ]
+    },
+    {
+      "id": "all-delayed",
+      "rule": "outflows are not delayed",
+      "file": "liquidity_stress.py",
+      "old": "        if flow['kind'] == 'inflow':\n            when = delayed(when)",
+      "new": "        if True:\n            when = delayed(when)",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_exact_posting_at_and_above_javascript_safe_integer",
+        "test_funding_runoff.FundingRunoffTests.test_joint_shocks_against_independent_decimal_cash_bridge",
+        "test_funding_runoff.FundingRunoffTests.test_multiple_cohorts_use_independent_rates_and_explicit_dates",
+        "test_liquidity_stress.LiquidityTests.test_delayed_inflow_and_within_day_order_are_explicit",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay"
+      ]
+    },
+    {
+      "id": "order-ignored",
+      "rule": "the settlement order is the caller's choice",
+      "file": "liquidity_stress.py",
+      "old": "if c['settlementOrder'] == 'inflows_before_outflows' else",
+      "new": "if True else",
+      "expectedFailingTests": [
+        "test_liquidity_stress.LiquidityTests.test_delayed_inflow_and_within_day_order_are_explicit",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay",
+        "test_second_fault_batch.LiquidityStress.test_a_release_is_not_stressed_and_waits_for_outflows"
+      ]
+    },
+    {
+      "id": "release-last",
+      "rule": "a release settles between inflows and outflows",
+      "file": "liquidity_stress.py",
+      "old": "{'inflow': 0, 'release_restricted': 1, 'outflow': 2}",
+      "new": "{'inflow': 0, 'release_restricted': 2, 'outflow': 1}",
+      "expectedFailingTests": [
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay",
+        "test_liquidity_stress.LiquidityTests.test_restricted_release_adverse_coefficients_and_rounding",
+        "test_second_fault_batch.LiquidityStress.test_a_release_is_not_stressed_and_waits_for_outflows"
+      ]
+    },
+    {
+      "id": "release-first-outflows-first",
+      "rule": "a release settles after outflows in the other order",
+      "file": "liquidity_stress.py",
+      "old": "{'outflow': 0, 'release_restricted': 1, 'inflow': 2}",
+      "new": "{'outflow': 1, 'release_restricted': 0, 'inflow': 2}",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_a_release_is_not_stressed_and_waits_for_outflows"
+      ]
+    },
+    {
+      "id": "tie-by-reverse-id",
+      "rule": "equal events settle by id",
+      "file": "liquidity_stress.py",
+      "old": "priority[e['kind']], e['id'])",
+      "new": "priority[e['kind']], [-ord(x) for x in e['id']])",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_joint_shocks_against_independent_decimal_cash_bridge",
+        "test_liquidity_stress.LiquidityTests.test_clustered_obligations_stop_before_indivisible_unfunded_payment",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay"
+      ]
+    },
+    {
+      "id": "exact-balance-refused",
+      "rule": "an amount equal to the balance is paid",
+      "file": "liquidity_stress.py",
+      "old": "value > account_balance:",
+      "new": "value >= account_balance > 0:",
+      "expectedFailingTests": [
+        "test_liquidity_stress.LiquidityTests.test_delayed_inflow_and_within_day_order_are_explicit",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay",
+        "test_liquidity_stress.LiquidityTests.test_pledged_late_and_once_only_collateral_capacity",
+        "test_liquidity_stress.LiquidityTests.test_restricted_release_adverse_coefficients_and_rounding",
+        "test_second_fault_batch.LiquidityStress.test_a_release_is_not_stressed_and_waits_for_outflows"
+      ]
+    },
+    {
+      "id": "gap-is-required",
+      "rule": "the gap is what is missing",
+      "file": "liquidity_stress.py",
+      "old": "'gapMinor': str(value - account_balance)",
+      "new": "'gapMinor': str(value)",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_exact_posting_at_and_above_javascript_safe_integer",
+        "test_funding_runoff.FundingRunoffTests.test_joint_shocks_against_independent_decimal_cash_bridge",
+        "test_liquidity_stress.LiquidityTests.test_clustered_obligations_stop_before_indivisible_unfunded_payment",
+        "test_liquidity_stress.LiquidityTests.test_delayed_inflow_and_within_day_order_are_explicit",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay"
+      ]
+    },
+    {
+      "id": "wrong-account-balance",
+      "rule": "the balance of the paying account counts",
+      "file": "liquidity_stress.py",
+      "old": "account_balance = free if e['account'] == 'free' else restricted",
+      "new": "account_balance = free + restricted",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_exact_posting_at_and_above_javascript_safe_integer",
+        "test_funding_runoff.FundingRunoffTests.test_joint_shocks_against_independent_decimal_cash_bridge",
+        "test_funding_runoff.FundingRunoffTests.test_multiple_cohorts_use_independent_rates_and_explicit_dates",
+        "test_liquidity_stress.LiquidityTests.test_clustered_obligations_stop_before_indivisible_unfunded_payment",
+        "test_liquidity_stress.LiquidityTests.test_delayed_inflow_and_within_day_order_are_explicit",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay",
+        "test_liquidity_stress.LiquidityTests.test_pledged_late_and_once_only_collateral_capacity",
+        "test_second_fault_batch.LiquidityStress.test_a_release_is_not_stressed_and_waits_for_outflows"
+      ]
+    },
+    {
+      "id": "continues-after-gap",
+      "rule": "the run stops at the first unpaid obligation",
+      "file": "liquidity_stress.py",
+      "old": "        if first is not None:\n            break",
+      "new": "        if False:\n            break",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_joint_shocks_against_independent_decimal_cash_bridge",
+        "test_funding_runoff.FundingRunoffTests.test_multiple_cohorts_use_independent_rates_and_explicit_dates",
+        "test_liquidity_stress.LiquidityTests.test_clustered_obligations_stop_before_indivisible_unfunded_payment",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay"
+      ]
+    },
+    {
+      "id": "release-not-counted-out",
+      "rule": "a release leaves restricted cash",
+      "file": "liquidity_stress.py",
+      "old": "ro = checked(ro + value); fi = checked(fi + value)",
+      "new": "ro = checked(ro + value); fi = checked(fi + 0)",
+      "expectedFailingTests": [
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay",
+        "test_liquidity_stress.LiquidityTests.test_restricted_release_adverse_coefficients_and_rounding",
+        "test_second_fault_batch.LiquidityStress.test_a_release_is_not_stressed_and_waits_for_outflows"
+      ]
+    },
+    {
+      "id": "due-includes-releases",
+      "rule": "scheduled outflows are outflows only",
+      "file": "liquidity_stress.py",
+      "old": "if e['account'] == 'free' and e['kind'] == 'outflow')",
+      "new": "if e['kind'] != 'inflow')",
+      "expectedFailingTests": [
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay",
+        "test_second_fault_batch.LiquidityStress.test_scheduled_free_outflows_leave_out_restricted_ones"
+      ]
+    },
+    {
+      "id": "due-counts-restricted",
+      "rule": "scheduled free outflows are free only",
+      "file": "liquidity_stress.py",
+      "old": "if e['account'] == 'free' and e['kind'] == 'outflow')",
+      "new": "if e['kind'] == 'outflow')",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_scheduled_free_outflows_leave_out_restricted_ones"
+      ]
+    },
+    {
+      "id": "coverage-without-opening",
+      "rule": "coverage counts opening cash",
+      "file": "liquidity_stress.py",
+      "old": "F(opening_free + fi, due_free)",
+      "new": "F(fi, due_free)",
+      "expectedFailingTests": [
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay",
+        "test_second_fault_batch.LiquidityStress.test_scheduled_free_outflows_leave_out_restricted_ones"
+      ]
+    },
+    {
+      "id": "days-covered-off",
+      "rule": "the day of the gap is not covered",
+      "file": "liquidity_stress.py",
+      "old": "- start).days if first else",
+      "new": "- start).days + 1 if first else",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_joint_shocks_against_independent_decimal_cash_bridge",
+        "test_liquidity_stress.LiquidityTests.test_clustered_obligations_stop_before_indivisible_unfunded_payment",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay"
+      ]
+    },
+    {
+      "id": "state-not-updated",
+      "rule": "cashed collateral is marked",
+      "file": "liquidity_stress.py",
+      "old": "['state'] = 'monetized_once'",
+      "new": "['state'] = 'scheduled'",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_joint_shocks_against_independent_decimal_cash_bridge",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay",
+        "test_liquidity_stress.LiquidityTests.test_pledged_late_and_once_only_collateral_capacity",
+        "test_second_fault_batch.LiquidityStress.test_collateral_is_stressed_delayed_and_cut_off_at_the_end"
+      ]
+    },
+    {
+      "id": "pending-dropped",
+      "rule": "unprocessed events are listed",
+      "file": "liquidity_stress.py",
+      "old": "for e in events if e['id'] not in processed]",
+      "new": "for e in events if False]",
+      "expectedFailingTests": [
+        "test_funding_runoff.FundingRunoffTests.test_multiple_cohorts_use_independent_rates_and_explicit_dates",
+        "test_liquidity_stress.LiquidityTests.test_clustered_obligations_stop_before_indivisible_unfunded_payment",
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay"
+      ]
+    },
+    {
+      "id": "status-hides-gap",
+      "rule": "a gap changes the status",
+      "file": "liquidity_stress.py",
+      "old": "'truncated_first_unmet_obligation' if first else",
+      "new": "'computed_provisional' if first else",
+      "expectedFailingTests": [
+        "test_liquidity_stress.LiquidityTests.test_independent_references_and_complete_replay"
+      ]
+    },
+    {
+      "id": "event-limit",
+      "rule": "at most 1000 flows",
+      "file": "liquidity_stress.py",
+      "old": "> 1000",
+      "new": "> 1001",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_limits"
+      ]
+    },
+    {
+      "id": "collateral-limit",
+      "rule": "at most 100 assets",
+      "file": "liquidity_stress.py",
+      "old": "> 100:",
+      "new": "> 101:",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_limits"
+      ]
+    },
+    {
+      "id": "delay-limit",
+      "rule": "at most 3660 days of delay",
+      "file": "liquidity_stress.py",
+      "old": "0, 3660, 'inflowDelayDays'",
+      "new": "0, 3661, 'inflowDelayDays'",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_limits"
+      ]
+    },
+    {
+      "id": "overflow-leaks",
+      "rule": "a date outside the calendar is a typed refusal",
+      "file": "liquidity_stress.py",
+      "old": "except OverflowError as error:",
+      "new": "except KeyError as error:",
+      "expectedFailingTests": [
+        "test_second_fault_batch.LiquidityStress.test_limits"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "inflow-factor-above-one",
+      "outflow-factor-below-one",
+      "outflow-factor-unbounded",
+      "haircut-above-one",
+      "horizon-limit",
+      "horizon-empty",
+      "inflow-on-collateral-source",
+      "outflow-on-collateral-source-refused",
+      "collateral-currency",
+      "pledged-type",
+      "monetize-before-maturity",
+      "monetize-before-start",
+      "collateral-on-end-date",
+      "flow-currency",
+      "release-from-free",
+      "flow-before-start",
+      "flow-on-start-refused",
+      "release-stressed",
+      "release-first-outflows-first",
+      "due-counts-restricted",
+      "event-limit",
+      "collateral-limit",
+      "delay-limit",
+      "overflow-leaks"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "outflow-factor-below-one",
+      "inflow-on-collateral-source",
+      "flow-on-start-refused",
+      "release-stressed"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_liquidity_stress",
+      "test_funding_runoff",
+      "test_second_fault_batch"
+    ]
+  }
+}

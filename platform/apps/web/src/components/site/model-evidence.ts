@@ -91,7 +91,7 @@ export function ModelEvidenceSection({ evidence }: { evidence: ModelEvidence }) 
               ...item.facts.map((fact) => h("li", { key: fact }, fact))),
             h("p", { className: "xs", style: { margin: "8px 0 0", overflowWrap: "anywhere" } }, "Record: ", h("a", { href: item.record.href }, item.record.label))))),
       h("p", { className: "xs mu", style: { marginTop: 14, maxWidth: 820 } },
-        `The model label ladder is proposed and awaits a decision due ${MODEL_LABEL_DECISION.due} (state: ${MODEL_LABEL_DECISION.state}).`)));
+        `The owner chose this closed list of labels (${MODEL_LABEL_DECISION.state}, #${MODEL_LABEL_DECISION.issue} part ${MODEL_LABEL_DECISION.part}).`)));
 }
 
 /* ---------------------------------------------------------------------------------------------- */
@@ -139,7 +139,7 @@ export function EvidenceLegend() {
       h("h2", { id: "model-labels", className: "h3" }, "Model evidence labels"),
       h("p", { className: "sm mu", style: { marginTop: 8, maxWidth: 820 } },
         "The chip in a model page header. It is derived from the model's row in the evidence register; ",
-        `the ladder is proposed and awaits a decision due ${MODEL_LABEL_DECISION.due} (state: ${MODEL_LABEL_DECISION.state}).`),
+        `the owner chose this closed list (${MODEL_LABEL_DECISION.state}, #${MODEL_LABEL_DECISION.issue} part ${MODEL_LABEL_DECISION.part}).`),
       table("Model evidence labels, their meaning and how many register rows carry each",
         ["Label", "Meaning", "Register rows"],
         MODEL_DISPLAY_LABELS.map((label) => [h(EvidenceChipLink, { chip: sampleChip(label, toneForModelLabel(label), anchorFor("model", label)) }),
