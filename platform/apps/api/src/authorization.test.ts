@@ -36,6 +36,14 @@ describe("route policy",()=>{
    expect(()=>authorizeRoute({...principal,role:"analyst"},"POST","/v1/models")).not.toThrow();
    expect(()=>authorizeRoute({...principal,role:"analyst"},"POST","/v1/federation/rounds/round/aggregate")).toThrow("permission_denied");
  });
+ it("lets a reviewer replay a stored valuation run and start nothing else (#1265)",()=>{
+   const runs="/v1/projects/p/model-registry/vc-valuation-1_0_0/runs",replays=`${runs}/run/replays`;
+   const may=(role:string,method:string,path:string)=>{try{authorizeRoute({...principal,role},method,path);return true;}catch(error){expect(error).toMatchObject({status:403});return false;}};
+   for(const role of ["owner","admin","analyst","developer","reviewer"]) expect(may(role,"POST",replays),role).toBe(true);
+   for(const role of ["viewer","regulator","support"]) expect(may(role,"POST",replays),role).toBe(false);
+   expect(may("reviewer","GET",`${replays}/replay`)).toBe(true);
+   for(const path of [runs,`${replays}/replay`,`${replays}/`,"/v1/financial/cash-runs","/v1/financial/cash-runs/run/replays","/v1/projects/p/model-registry/v","/v1/projects/p/model-registry/v/activations","/v1/projects/p/evidence-reviews"]) expect(may("reviewer","POST",path),path).toBe(false);
+ });
 });
 
 describe("private binding adapter",()=>{
