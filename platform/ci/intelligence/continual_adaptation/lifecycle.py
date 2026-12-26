@@ -171,7 +171,9 @@ class Lifecycle:
             components = adaptation_identity(method, base["profile"], profile)
             if design.get("components") != components or design.get("method") != method:
                 raise Refused("generation_learning_review_mismatch")
-            dependencies = sorted(inputs | set(base["admissions"]) | set(base.get("dependencies", ())))
+            # A withdrawn parent, or the design it was built from, also withdraws everything built on it.
+            inherited = {parent, *base["admissions"], *base.get("dependencies", ()), base.get("learning_review")} - {None}
+            dependencies = sorted(inputs | inherited)
             body = {"schema": "gefi.int12.generation.v1", "parent": parent, "profile": dict(profile),
                     "admissions": design["admissions"], "dependencies": dependencies, "method": method,
                     "proposer": actor, "components": components, "learning_review": learning_review}
