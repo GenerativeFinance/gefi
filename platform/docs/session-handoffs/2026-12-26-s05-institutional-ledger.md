@@ -6,7 +6,7 @@ All data in this work is synthetic. No application was submitted, no funder cont
 
 ## Open stack, in merge order
 
-Each PR contains the ones above it. Use merge commits. On 26 December, 18 to 25 hosted checks on each head had not finished, and none had passed.
+Each PR contains the ones above it. Use merge commits. On 26 December, 18 to 25 hosted checks on each of the first four heads had not finished, and none had passed.
 
 | PR | Head | Migration | What it adds |
 |---|---|---|---|
@@ -14,6 +14,7 @@ Each PR contains the ones above it. Use merge commits. On 26 December, 18 to 25 
 | #2170 | `1bdfae858` | 0069 | Stored upload quarantine (#1536) |
 | #2173 | `701330b58` | 0070 | Bounded audit exports (#1557) |
 | #2177 | `8914b7e3e` | 0071 | Funding gaps calculated from approved cash results (#1568) |
+| #2179 | `c9919e080` | 0072 | Dated CSV uploads and stored dated views (#1538) |
 
 Numbers held by other open PRs: #2051 and #1972 use 0056 and 0057, #2130 uses 0058, #2111 uses 0060 and 0061, #2154 uses 0063 and 0064. The journal must stay in time order. If a lower number merges after this stack, its journal time must be moved later.
 
@@ -28,10 +29,14 @@ PostgreSQL 16 on an unprivileged user, Node 22. Hosted CI uses Node 24.
 | `701330b58` | audit exports | 8 pass |
 | `8914b7e3e` | reports, schedules, funding gaps, journey, with restores; funding records and routes | 47 and 20 pass |
 | `8914b7e3e` | row-level security and routes; schemas; API | 178, 953 and 833 pass |
+| `c9919e080` | uploads and dated views; dataset rights; funding records | 15, 22 and 20 pass |
+| `c9919e080` | row-level security and routes; schemas; API | 182, 962 and 833 pass |
 
-## Defect found
+## Defects found
 
-A funding package carried its own funding-gap calculation. The export checked that the numbers matched their own digest and named approved runs. It did not check that the numbers came from those runs, so invented amounts passed. The routes in #2137 made this reachable. #2177 fixes it. Do not use the funding routes without #2177.
+**Funding gap.** A funding package carried its own funding-gap calculation. The export checked that the numbers matched their own digest and named approved runs. It did not check that the numbers came from those runs, so invented amounts passed. The routes in #2137 made this reachable. #2177 fixes it. Do not use the funding routes without #2177.
+
+**Cleared uploads.** In #2170, once retention cleared one upload's records, listing and completing uploads failed for the whole project. #2179 fixes it.
 
 ## Issues
 
@@ -57,9 +62,9 @@ A funding package carried its own funding-gap calculation. The export checked th
 | #1252 | Register on main; #2123 open | Counsel reviews each source |
 | #1253 | Tested rule in #2164 | No scheduled retention job (#1521). Counsel reviews the retention table |
 | #1266 | On main; #1926 open | Not audited |
-| #1536 | #2170, CSV only | Workbooks, an isolated job (#1521), a timer for expiry |
-| #1537 | Rule in #2164. Enforced for calculation, reports, uploads, funding gaps and funding exports | AI use and the remaining export paths |
-| #1538 | Tested rule on main | Store the view and bind its digest to a run |
+| #1536 | #2170 and #2179, CSV only | Workbooks, an isolated job (#1521), a timer for expiry |
+| #1537 | Rule in #2164. Enforced for calculation, reports, uploads, dated views, funding gaps and funding exports | AI use and the remaining export paths |
+| #1538 | #2179 stores views over admitted files | No run reads a view yet; backtest inputs are in #2051 |
 | #1539 | Offline reference in #2164 | A buyer has to choose the connector |
 | #1540 | Tested rule on main | Stored profiles, study and appeals |
 | #1515 | Rule in #2164 | Counsel and signed provider evidence |
@@ -123,8 +128,8 @@ The platform treats each missing item as a refusal: only fictional funders, only
 
 ## Next, in order
 
-1. Read the hosted checks of the four PRs and fix what they find.
-2. #1538: store the dated view over admitted uploads.
+1. Read the hosted checks of the five PRs and fix what they find.
+2. #1538: bind a stored view to a backtest once #2051 is on main.
 3. #1579: extend the journey with an upload, an audit export and the exit from #2154.
 4. #1537 on AI use, then #1558, #1567, #1570 and #1540.
 5. Audit the issues marked "Not audited" criterion by criterion.
