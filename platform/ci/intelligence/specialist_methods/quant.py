@@ -3,7 +3,8 @@
 Every method takes `(arguments, evidence)` and returns a receipt-ready result, or raises `Refusal`. Conventions:
 
 * European options on a forward F, strike K, discount factor D, years T and annualised volatility. Black (1976).
-* Prices are computed with 60 significant digits and rounded to 12 decimals of a minor unit, half to even.
+* Prices are computed with 60 significant digits and rounded to 12 decimals of a minor unit, half to even. If that
+  would cross a no-arbitrage bound, the price is that exact bound instead.
 * A quote is calibrated over its whole tick, premium +/- half a tick. If that interval reaches a no-arbitrage
   bound, the quote does not identify a volatility and none is returned.
 * A record is visible only when it was both published and available at or before the cutoff. A well-formed record
@@ -74,7 +75,7 @@ def option_price(args, _evidence=None):
     with localcontext() as context:
         context.prec = PRECISION
         price = _price(forward, strike, discount, years, _decimal(volatility), kind)
-        price = Fraction(price.quantize(QUANTUM, ROUND_HALF_EVEN))
+        price = min(max(Fraction(price.quantize(QUANTUM, ROUND_HALF_EVEN)), lower), upper)
     return {"currency": unit, "unit": "minor", "method": "black-76", "price": ratio(price), "rounded_to": "1e-12",
             "lower_bound": ratio(lower), "upper_bound": ratio(upper)}
 

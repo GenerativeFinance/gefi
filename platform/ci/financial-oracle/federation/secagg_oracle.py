@@ -22,6 +22,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import math
 from decimal import Decimal, localcontext
 from fractions import Fraction
 from typing import Any
@@ -38,6 +39,11 @@ G = pow(2, (Q - 1) // P, Q)
 H = pow(int.from_bytes(hashlib.sha256(b"gefi.oracle.pedersen.h.v1").digest(), "big") % Q, (Q - 1) // P, Q)
 
 THRESHOLD = 2
+# Below three participants, one of them can subtract its own update and read another's.
+MIN_COHORT = 3
+# Largest absolute update a round admits. With the weight total it bounds the true sum, so the field cannot wrap.
+# An enrolled participant that shares a larger value is outside this oracle: only a range proof can show that.
+UPDATE_BOUND = 10 ** 12
 RECIPIENTS = ("r1", "r2", "r3")
 RECIPIENT_X = {"r1": 1, "r2": 2, "r3": 3}
 
@@ -46,6 +52,9 @@ RECIPIENT_X = {"r1": 1, "r2": 2, "r3": 3}
 # reads that file as text and fails on drift. The arithmetic below is independent.
 RDP_ORDERS = (1.25, 1.5, 1.75, 2.0, 3.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0, 256.0, 512.0)
 
+COUNTED_STATES = ("reserved", "possible", "disclosed")
+CANCELLED_STATES = ("cancelled", "cancelled_before_dispatch")
+MIN_NOISE, MAX_NOISE = 0.5, 100
 PROOF_STATES = ("verified", "rejected", "unavailable")
 SUBMISSION_FIELDS = {"participant", "round_id", "nonce", "commitments", "shares", "proof", "mac"}
 LIMITATIONS = (
@@ -87,20 +96,24 @@ def decode(element: int) -> int:
     return element - P if element > P // 2 else element
 
 
+def _decimal_text(value: Any, reason: str, detail: str) -> int:
+    # `isdigit` alone also accepts superscripts and other scripts' digits.
+    if (type(value) is not str or not value.isascii() or not value.isdigit() or len(value) > 32
+            or (len(value) > 1 and value[0] == "0")):
+        raise Refusal(reason, detail)
+    return int(value)
+
+
 def _field(value: Any, reason: str, detail: str) -> int:
     # Fixtures carry field elements as decimal strings so JSON never rounds them.
-    if type(value) is not str or not value.isdigit() or (len(value) > 1 and value[0] == "0"):
-        raise Refusal(reason, detail)
-    number = int(value)
+    number = _decimal_text(value, reason, detail)
     if number >= P:
         raise Refusal(reason, detail)
     return number
 
 
 def _group(value: Any, detail: str) -> int:
-    if type(value) is not str or not value.isdigit() or (len(value) > 1 and value[0] == "0"):
-        raise Refusal("malformed_commitment", detail)
-    number = int(value)
+    number = _decimal_text(value, "malformed_commitment", detail)
     if not 1 <= number < Q or pow(number, P, Q) != 1:
         raise Refusal("malformed_commitment", detail)
     return number
@@ -129,6 +142,8 @@ def make_submission(*, round_id: str, participant: str, key_hex: str, update: in
     The weighted contribution c = weight*update is split as f(x) = c + secret_slope*x,
     blinded by g(x) = blind0 + blind1*x, committed as C_k = G^{f_k} H^{g_k}.
     """
+    if type(update) is not int or abs(update) > UPDATE_BOUND:
+        raise Refusal("update_out_of_bound", participant)
     c = encode(weight * update)
     a, b0, b1 = secret_slope % P, blind0 % P, blind1 % P
     commitments = [str(pedersen(c, b0)), str(pedersen(a, b1))]
@@ -167,28 +182,59 @@ def reserve_release(ledger: dict, release: dict) -> dict:
     an operation key replayed with the same input returns the earlier reservation
     and charges nothing; the same key with different input is refused; the bound
     includes every reserved, possible and disclosed release (no refunds once
-    possible); exceeding the scope maximum refuses before any release.
+    possible); exceeding the scope maximum refuses before any release. The input is the
+    input digest and the noise multiplier. A cancelled reservation is not counted, so its
+    key can never be replayed: a retry needs a new key and is charged. A ledger with an
+    unknown state, noise or limit is refused, because its spent budget is not known.
     """
+    _check_ledger(ledger)
     scope = ledger["scope"]
     sigma, key, input_digest = release["noise_multiplier"], release["operation_key"], release["input_digest"]
-    if type(sigma) not in (int, float) or not 0.5 <= sigma <= 100:
+    if not _noise(sigma):
         raise Refusal("invalid_noise_multiplier", repr(sigma))
+    if type(key) is not str or not key:
+        raise Refusal("malformed_release", "operation_key")
     for prior in ledger["releases"]:
         if prior["operation_key"] == key:
-            if prior["input_digest"] != input_digest:
+            if prior["state"] in CANCELLED_STATES:
+                raise Refusal("operation_key_cancelled", key)
+            if prior["input_digest"] != input_digest or prior["noise_multiplier"] != sigma:
                 raise Refusal("operation_key_conflict", key)
             return {"state": "replayed", "operation_key": key, "charged": False,
                     "epsilon": str(_bound(ledger["releases"], scope["delta"]))}
-    counted = [r for r in ledger["releases"] if r["state"] in ("reserved", "possible", "disclosed")]
-    projected = _bound([*counted, {"noise_multiplier": sigma}], scope["delta"])
+    projected = _bound([*ledger["releases"], {"noise_multiplier": sigma, "state": "reserved"}], scope["delta"])
     if projected > Decimal(repr(scope["max_epsilon"])):
         raise Refusal("privacy_budget_exhausted", f"{projected:.6f}>{scope['max_epsilon']}")
     return {"state": "reserved", "operation_key": key, "charged": True, "epsilon": str(projected)}
 
 
+def _noise(sigma: Any) -> bool:
+    return type(sigma) in (int, float) and MIN_NOISE <= sigma <= MAX_NOISE
+
+
+def _check_ledger(ledger: Any) -> None:
+    if type(ledger) is not dict or type(ledger.get("scope")) is not dict or type(ledger.get("releases")) is not list:
+        raise Refusal("malformed_ledger", "shape")
+    delta, maximum = ledger["scope"].get("delta"), ledger["scope"].get("max_epsilon")
+    if type(delta) is not float or not 0 < delta < 1:
+        raise Refusal("malformed_ledger", "delta")
+    if type(maximum) not in (int, float) or not math.isfinite(maximum) or maximum <= 0:
+        raise Refusal("malformed_ledger", "max_epsilon")
+    keys = set()
+    for index, row in enumerate(ledger["releases"]):
+        if type(row) is not dict or type(row.get("operation_key")) is not str or type(row.get("input_digest")) is not str:
+            raise Refusal("malformed_ledger", f"release[{index}]")
+        if row.get("state") not in COUNTED_STATES + CANCELLED_STATES:
+            raise Refusal("malformed_ledger", f"release[{index}]:state")
+        if not _noise(row.get("noise_multiplier")):
+            raise Refusal("malformed_ledger", f"release[{index}]:noise_multiplier")
+        if row["operation_key"] in keys:
+            raise Refusal("malformed_ledger", f"release[{index}]:operation_key")
+        keys.add(row["operation_key"])
+
+
 def _bound(releases: list[dict], delta: float) -> Decimal:
-    counted = [r for r in releases if r.get("state", "reserved") in ("reserved", "possible", "disclosed")]
-    return rdp_epsilon([r["noise_multiplier"] for r in counted], delta)
+    return rdp_epsilon([r["noise_multiplier"] for r in releases if r["state"] in COUNTED_STATES], delta)
 
 
 # ---------------------------------------------------------------- recipient and coordinator
@@ -253,27 +299,51 @@ def evaluate_round(fixture: dict) -> dict:
     """Run one fixture round. Returns a result envelope; never raises on fixture content."""
     progress: dict = {}
     try:
-        return _evaluate(fixture, progress)
+        try:
+            return _evaluate(fixture, progress)
+        except (KeyError, IndexError, TypeError, AttributeError, ValueError, ArithmeticError, RecursionError) as error:
+            raise Refusal("malformed_fixture", type(error).__name__) from None
     except Refusal as refusal:
         # A reservation made before the failure is cancelled before dispatch: nothing was released.
         state = "cancelled_before_dispatch" if progress.get("reserved") else "not_charged"
-        return {"contract": RESULT_CONTRACT, "fixture_id": fixture.get("fixture_id"), "outcome": "refused",
+        return {"contract": RESULT_CONTRACT, "fixture_id": fixture.get("fixture_id") if type(fixture) is dict else None, "outcome": "refused",
                 "reason": refusal.reason, "detail": refusal.detail, "accepted_cohort": 0,
                 "aggregate": None, "privacy": {"state": state}, "limitations": list(LIMITATIONS)}
+
+
+def _check_roster(raw: Any) -> dict[str, dict]:
+    if type(raw) is not list or len(raw) > 64:
+        raise Refusal("malformed_roster", "roster")
+    roster: dict[str, dict] = {}
+    for index, row in enumerate(raw):
+        if type(row) is not dict or type(row.get("participant")) is not str or not row["participant"]:
+            raise Refusal("malformed_roster", f"roster[{index}]")
+        if type(row.get("weight")) is not int or row["weight"] <= 0:
+            raise Refusal("malformed_roster", f"{row['participant']}:weight")
+        if row["participant"] in roster:
+            raise Refusal("malformed_roster", f"{row['participant']}:duplicate")
+        roster[row["participant"]] = row
+    if len(roster) < MIN_COHORT:
+        raise Refusal("cohort_below_minimum", f"{len(roster)}<{MIN_COHORT}")
+    if UPDATE_BOUND * sum(row["weight"] for row in roster.values()) >= P // 2:
+        raise Refusal("aggregate_may_wrap", "weight_total")
+    return roster
 
 
 def _evaluate(fixture: dict, progress: dict) -> dict:
     if fixture.get("contract") != CONTRACT:
         raise Refusal("unsupported_contract", str(fixture.get("contract")))
     round_id = fixture["round_id"]
-    roster = {p["participant"]: p for p in fixture["roster"]}
+    roster = _check_roster(fixture["roster"])
     submissions = fixture["submissions"]
     if type(submissions) is not list or len(submissions) > 64:
         raise Refusal("malformed_submission", "submissions")
 
     # Phase 1: collect until freeze. Any defect refuses the round; nothing is dropped.
     seen: dict[str, dict] = {}
-    previously_seen = set(fixture.get("previously_seen_nonces", []))
+    if type(fixture["previously_seen_nonces"]) is not list:
+        raise Refusal("malformed_fixture", "previously_seen_nonces")
+    previously_seen, nonces = set(fixture["previously_seen_nonces"]), set()
     for index, s in enumerate(submissions):
         _check_submission_shape(s, index)
         pid = s["participant"]
@@ -287,6 +357,9 @@ def _evaluate(fixture: dict, progress: dict) -> dict:
             raise Refusal("replayed_submission", pid)
         if pid in seen:
             raise Refusal("duplicate_submission", pid)
+        if s["nonce"] in nonces:
+            raise Refusal("duplicate_nonce", pid)
+        nonces.add(s["nonce"])
         for r in RECIPIENTS:
             if not verify_share(s, r):
                 raise Refusal("invalid_share", f"{pid}:{r}")
@@ -336,6 +409,8 @@ def _evaluate(fixture: dict, progress: dict) -> dict:
         raise Refusal("release_threshold_unmet", f"valid={len(valid)} rejected={','.join(rejected) or '-'}")
     total = decode(_lagrange_at_zero(valid[:THRESHOLD]))
     weight = sum(roster[pid]["weight"] for pid in seen)
+    if abs(total) > UPDATE_BOUND * weight:
+        raise Refusal("aggregate_out_of_bound", "weighted_sum")
     released = Fraction(total, weight)
     return {
         "contract": RESULT_CONTRACT, "fixture_id": fixture["fixture_id"], "outcome": "released",
