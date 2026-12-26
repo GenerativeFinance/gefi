@@ -203,7 +203,7 @@ test("every refusal is a plain state with its reason, and none of them reads as 
   // The request is cut off, or this browser cannot make a request key.
   const cut = await saveDraft(choice, null, memoryKeys(), async () => { throw new TypeError("network"); });
   assert.deepEqual([cut.kind, cut.status], ["unconfirmed", null]);
-  assert.match(cut.reason, /A draft may or may not be stored\. Trying again sends the same request key/);
+  assert.match(cut.reason, /A draft may or may not be stored\. Trying again is safe: it cannot be saved twice\./);
   const noKey = await saveDraft(choice, null, { keyFor: async () => { throw new Error("no crypto"); }, forget() {} }, async () => { throw new Error("must not be called"); });
   assert.deepEqual([noKey.kind, noKey.code], ["refused", "request_key_unavailable"]);
   // After the service said the key holds another request, the key is forgotten so the next try uses a new one.

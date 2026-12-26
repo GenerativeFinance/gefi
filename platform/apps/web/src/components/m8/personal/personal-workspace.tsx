@@ -80,11 +80,11 @@ export function PersonalWorkspace({ step, run, version, view }: Props) {
       <div data-testid="personal-about">{ABOUT_TEXT.map((line) => <p key={line}>{line}</p>)}</div>
       {open && <p className={css.row}><span className={css.pill} data-testid="personal-scope">{SCOPE_LINE}</span></p>}
       <p className={css.notice} role="note" data-testid="personal-notice">{NOTICE_TEXT}</p>
-      {/* Before that, each panel holds these links itself. In the save step the form and the saved record link to the calculator. */}
-      {(open || access?.kind === "first_visit") && <WaysOn calculator={!(open && name === "save")} />}
       {name === "save" ? <SaveRun gate={gate} /> : (
         <>
-          <Gate {...gate} view={name} draftKept={false} />
+          {/* Before that, each panel holds these links itself. */}
+          {(open || access?.kind === "first_visit") && <WaysOn calculator />}
+          <Gate {...gate} view={name} draftId={null} />
           {open && name === "report" && <PersonalReport address={address} onRefusal={onRefusal} />}
           {open && name === "run" && <RunVersions runId={address?.runId ?? null} version={address?.version ?? null} onRefusal={onRefusal} />}
           {open && name === "runs" && <SavedRuns workspace={open} onRefusal={onRefusal} />}

@@ -6,13 +6,14 @@
 import Link from "next/link";
 import { useState, type RefObject } from "react";
 import {
-  CALCULATOR_HREF, NOTICE_TEXT, REPORT_SOURCE_TEXT, askingAgainCanHelp, closedReason, closedRefusal, closedTitle, createWorkspace, signInHref,
+  NOTICE_TEXT, REPORT_SOURCE_TEXT, askingAgainCanHelp, calculatorHref, closedReason, closedRefusal, closedTitle, createWorkspace, signInHref,
   type ClosedRefusal, type Outcome, type PersonalView, type Refusal, type WorkspaceView,
 } from "@/lib/m8/personal-workspace";
 import css from "./personal.module.css";
 
 const MODELS_HREF = "/explore/models";
 type HeadingRef = RefObject<HTMLHeadingElement | null>;
+const UNSURE = "Your last save was not confirmed, so the run may already be there.";
 
 /** What the page knows before a workspace is open, and what a person can do about it. */
 export type GateProps = {
@@ -31,49 +32,49 @@ export type GateProps = {
 };
 
 /** Every state before a workspace is open, then the line that announces "Check again". That line never unmounts. */
-export function Gate({ access, offered, busy, said, onCreated, onRefusal, onRetry, panelTitle, view, draftKept }: GateProps & { view: PersonalView; draftKept: boolean }) {
+export function Gate({ access, offered, busy, said, onCreated, onRefusal, onRetry, panelTitle, view, draftId, unsure = false }: GateProps & { view: PersonalView; draftId: string | null; unsure?: boolean }) {
   const refusal = closedRefusal(access);
   return (
     <>
-      {access === null && <Checking />}
-      {access?.kind === "signed_out" && <SignedOut view={view} draftKept={draftKept} title={panelTitle} />}
+      {access === null && <Checking draftId={draftId} />}
+      {access?.kind === "signed_out" && <SignedOut view={view} draftId={draftId} unsure={unsure} title={panelTitle} />}
       {access?.kind === "first_visit" && <FirstVisit view={view} onCreated={onCreated} onRefusal={onRefusal} />}
-      {refusal && <Unavailable refusal={refusal} view={view} draftKept={draftKept} offered={offered} busy={busy} onRetry={onRetry} title={panelTitle} />}
+      {refusal && <Unavailable refusal={refusal} view={view} draftId={draftId} unsure={unsure} offered={offered} busy={busy} onRetry={onRetry} title={panelTitle} />}
       <p className={css.said} role="status" data-testid="personal-checked-again">{said}</p>
     </>
   );
 }
 
 /** The ways on, for a state whose own panel does not already hold them. */
-export function WaysOn({ calculator }: { calculator: boolean }) {
+export function WaysOn({ calculator, draftId = null }: { calculator: boolean; draftId?: string | null }) {
   return (
     <div className={css.row} data-testid="personal-ways-on">
-      {calculator && <Link className={css.link} href={CALCULATOR_HREF}>Back to the calculator</Link>}
+      {calculator && <Link className={css.link} href={calculatorHref(draftId)}>Back to the calculator</Link>}
       <Link className={css.link} href={MODELS_HREF}>Browse models</Link>
     </div>
   );
 }
 
-function Checking() {
+function Checking({ draftId }: { draftId: string | null }) {
   return (
     <>
       <p className={css.message} role="status" data-testid="personal-checking">Checking My workspace. Nothing private is shown until the service answers.</p>
-      <WaysOn calculator />
+      <WaysOn calculator draftId={draftId} />
     </>
   );
 }
 
-function SignedOut({ view, draftKept, title }: { view: PersonalView; draftKept: boolean; title: HeadingRef }) {
+function SignedOut({ view, draftId, unsure, title }: { view: PersonalView; draftId: string | null; unsure: boolean; title: HeadingRef }) {
   return (
     <section className={css.panel} aria-labelledby="personal-signed-out" data-testid="personal-signed-out">
       <h2 id="personal-signed-out" ref={title} tabIndex={-1} className={css.h2}>You are signed out</h2>
-      <p>My workspace belongs to one signed-in person. Sign in to open it. {view === "save" ? "Nothing has been saved." : "Nothing private is shown until you do."}</p>
-      {draftKept && <p>Your calculation is still in this tab. It has not been sent anywhere. After signing in you come back to this step.</p>}
+      <p>My workspace belongs to one signed-in person. Sign in to open it. {unsure ? UNSURE : view === "save" ? "Nothing has been saved." : "Nothing private is shown until you do."}</p>
+      {draftId && <p>Your calculation is still in this tab. After signing in you come back to this step.</p>}
       {view === "report" && <p>{REPORT_SOURCE_TEXT} After signing in you come back to your saved runs. Choose Make a private report there.</p>}
       {view === "run" && <p>After signing in you come back to your saved runs. Open the run from that list.</p>}
       <div className={css.row}>
         <Link className={`${css.button} ${css.primary}`} href={signInHref(view === "save" ? "save" : null)}>Sign in</Link>
-        <Link className={css.link} href={CALCULATOR_HREF}>Back to the calculator</Link>
+        <Link className={css.link} href={calculatorHref(draftId)}>Back to the calculator</Link>
         <Link className={css.link} href={MODELS_HREF}>Browse models</Link>
       </div>
       <p className={css.muted}>
@@ -85,13 +86,13 @@ function SignedOut({ view, draftKept, title }: { view: PersonalView; draftKept: 
 }
 
 /** What a person can still do with a result or for a report. The names are those of the calculator's own controls. */
-function WhatNow({ view, draftKept }: { view: PersonalView; draftKept: boolean }) {
+function WhatNow({ view, draftId }: { view: PersonalView; draftId: string | null }) {
   if (view === "report") return (
     <p data-testid="personal-what-now">To make a report today, calculate the example and choose <b>Open in the demo workspace</b>. The Reports page there can print one from your result.</p>
   );
-  if (draftKept) return (
+  if (draftId) return (
     <p data-testid="personal-what-now">
-      To keep this result today, go back to the calculator and calculate the six inputs below again. Then choose <b>Download result (JSON)</b> or <b>Keep in this browser</b>,
+      To keep this result today, go back to the calculator. It shows this calculation again. Then choose <b>Download result (JSON)</b> or <b>Keep in this browser</b>,
       or <b>Open in the demo workspace</b> to print a report.
     </p>
   );
@@ -103,8 +104,8 @@ function WhatNow({ view, draftKept }: { view: PersonalView; draftKept: boolean }
  * service that did not answer is not called "not available". "Check again" is there only where asking again can help:
  * when the service did not answer, or when My workspace was offered earlier in this visit and the answer has changed.
  */
-function Unavailable({ refusal, view, draftKept, offered, busy, onRetry, title }: {
-  refusal: ClosedRefusal; view: PersonalView; draftKept: boolean; offered: boolean; busy: boolean; onRetry: () => void; title: HeadingRef;
+function Unavailable({ refusal, view, draftId, unsure, offered, busy, onRetry, title }: {
+  refusal: ClosedRefusal; view: PersonalView; draftId: string | null; unsure: boolean; offered: boolean; busy: boolean; onRetry: () => void; title: HeadingRef;
 }) {
   // The limit is no change: a first visit never says whether there is room, and asking again only leads back to Create.
   const full = refusal.kind === "not_offered" && refusal.code === "workspace_limit_reached";
@@ -116,10 +117,10 @@ function Unavailable({ refusal, view, draftKept, offered, busy, onRetry, title }
       {changed && <p>My workspace was offered earlier in this visit, so this has just changed and may change back.</p>}
       {view === "report"
         ? <p>{REPORT_SOURCE_TEXT} None can be shown until My workspace is available.</p>
-        : <p>{draftKept ? "Your calculation is still in this tab, unsaved. Nothing was copied." : "This page copied nothing. No saved run is shown."}</p>}
-      <WhatNow view={view} draftKept={draftKept} />
+        : <p>{unsure ? `Your calculation is still in this tab. ${UNSURE}` : draftId ? "Your calculation is still in this tab, unsaved. Nothing was copied." : "This page copied nothing. No saved run is shown."}</p>}
+      <WhatNow view={view} draftId={draftId} />
       <div className={css.row}>
-        <Link className={`${css.button} ${css.primary}`} href={CALCULATOR_HREF}>Back to the calculator</Link>
+        <Link className={`${css.button} ${css.primary}`} href={calculatorHref(draftId)}>Back to the calculator</Link>
         {(changed || askingAgainCanHelp(refusal)) && <button type="button" className={css.button} onClick={onRetry} aria-disabled={busy}>Check again</button>}
       </div>
       <div className={css.row}>

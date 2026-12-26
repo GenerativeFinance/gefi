@@ -143,6 +143,12 @@ export function removeHandoff(storage: Pick<Storage, "getItem" | "removeItem"> |
   }
 }
 
+/** The draft of the result an address names, or null. The save step's link back and the browser's Back both name it. */
+export function returningDraft(namedRunId: string, storage: Pick<Storage, "getItem"> | null = tabStorage()): HandoffDraft | null {
+  const reading = readHandoff(storage);
+  return reading.kind === "draft" && reading.draft.localRunId === namedRunId ? reading.draft : null;
+}
+
 /** Used by the calculator card: write the draft of the result on screen into this tab. Nothing is sent. */
 export function handOffRun(run: RunLike, storage: Pick<Storage, "getItem" | "setItem" | "removeItem"> | null = tabStorage()): boolean {
   const draft = draftFromRun(run);

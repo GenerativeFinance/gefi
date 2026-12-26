@@ -87,7 +87,10 @@ async function checkFrame(page, view) {
   await page.waitForFunction((expected) => document.title === expected, title);
   assert.deepEqual((await page.getByTestId("personal-about").innerText()).split(/\n+/), ABOUT, at);
   assert.equal(await page.getByTestId("personal-notice").innerText(), NOTICE, at);
-  for (const href of [CALCULATOR, "/explore/models"]) assert.ok(await page.locator(`main a[href="${href}"]:visible`).count() >= 1, `${at}: a link to ${href}`);
+  // While a calculation waits in the tab, the way back names it, so the calculator shows it again.
+  const waiting = page.getByTestId("personal-draft");
+  const back = await waiting.count() ? CALCULATOR.replace("#", `?result=${(await waiting.textContent()).match(/LOCAL-RUN-[0-9a-f-]{36}/)[0]}#`) : CALCULATOR;
+  for (const href of [back, "/explore/models"]) assert.ok(await page.locator(`main a[href="${href}"]:visible`).count() >= 1, `${at}: a link to ${href}`);
 }
 /** The three figures of the 4% calculation, each on one line: "−" left at the end of a line would make a shortfall read as a surplus. */
 async function wholeFigures(page) {
@@ -109,12 +112,13 @@ async function calculateAndChooseSave(page, growth, expected) {
   await page.goto(`${base}/explore/models/cash-flow-runway#try`);
   await page.getByRole("textbox", { name: "Monthly revenue growth (%)", exact: true }).fill(growth);
   await page.getByRole("button", { name: "Calculate", exact: true }).click();
-  await page.locator("#try-status").getByText("Calculated in this tab · not saved").waitFor();
+  await page.locator("#try-status").getByText("In this tab · unsaved").waitFor();
   assert.match(await page.locator(".card.dark").innerText(), expected);
   const card = page.getByTestId("local-run");
   const words = await card.innerText();
-  assert.match(words, /In this tab · unsaved/);
-  assert.match(words, /Run LOCAL-RUN-[0-9a-f-]+ was calculated here/);
+  assert.match(await page.locator(".card.dark").innerText(), /In this tab · unsaved/);
+  assert.match(words, /This run was calculated here from the inputs you typed\. It was not sent anywhere\./);
+  assert.match(await page.getByTestId("try-result-id").textContent(), /^LOCAL-RUN-[0-9a-f-]{36}$/);
   assert.match(words, /would copy the six inputs and the name of this example \(example-runway-1\) to My workspace, which only you can open/);
   assert.ok(words.includes(NOTICE));
   assert.equal(await card.getByRole("link", { name: "I want to keep work like this" }).getAttribute("href"), "/contact?topic=access");
@@ -236,6 +240,10 @@ try {
     assert.equal(await page.evaluate(() => sessionStorage.getItem("gefi.personal.pending-run")), null, "the saved draft no longer waits in the tab");
     await fits(page, "saved");
     await page.screenshot({ path: join(evidence, "saved-1440.png"), fullPage: true });
+    // The browser's Back after a save: the calculator does not show the saved result as an unsaved one.
+    await page.goBack();
+    await page.getByTestId("try-lost").getByText("If you saved it, it is in My workspace.").waitFor();
+    assert.equal(await page.getByTestId("try-returned").count(), 0);
     report.steps.push("2 simulated identity A: workspace created, consent by keyboard, RUN-0001 v1 saved once");
     await context.close();
   }
@@ -549,7 +557,7 @@ try {
     const again = page.getByRole("button", { name: "Check again" });
     assert.equal(await again.count(), 0, `${mode}: asking again cannot help`);
     assert.doesNotMatch(await panel.innerText(), /did not answer|could not be checked/);
-    assert.match(await page.getByTestId("personal-what-now").innerText(), /calculate the six inputs below again[\s\S]*Download result \(JSON\)[\s\S]*Keep in this browser[\s\S]*Open in the demo workspace/);
+    assert.match(await page.getByTestId("personal-what-now").innerText(), /go back to the calculator\. It shows this calculation again\.[\s\S]*Download result \(JSON\)[\s\S]*Keep in this browser[\s\S]*Open in the demo workspace/);
     for (const [name, href] of [["Open the demo workspace", "/home"], ["Browse models", "/explore/models"], ["Request access", "/contact?topic=access"]])
       assert.equal(await panel.getByRole("link", { name, exact: true }).getAttribute("href"), href);
     assert.ok((await panel.boundingBox()).y < (await draft.boundingBox()).y, "the refusal is above the calculation");
@@ -570,12 +578,16 @@ try {
       assert.equal(await panel.getByRole("heading").innerText(), UNAVAILABLE);
       assert.equal(await again.count(), 0, `${mode} ${address}`);
     }
-    // The calculator still works.
+    // This view holds no calculation, so its link names none: the calculator offers the one sent to the save step, shows it
+    // again when asked, names it in the address, and still works.
+    const sent = await page.evaluate(() => JSON.parse(sessionStorage.getItem("gefi.personal.pending-run")).localRunId);
     await page.getByRole("link", { name: "Back to the calculator" }).click();
-    await page.waitForURL(`${base}/explore/models/cash-flow-runway#try`);
+    await page.getByTestId("try-waiting").getByRole("button", { name: "Show it again" }).click();
+    await page.waitForURL(`${base}/explore/models/cash-flow-runway?result=${sent}#try`);
+    await page.getByTestId("try-returned").waitFor();
     await page.getByRole("textbox", { name: "Monthly revenue growth (%)", exact: true }).fill("5");
     await page.getByRole("button", { name: "Calculate", exact: true }).click();
-    await page.locator("#try-status").getByText("Calculated in this tab · not saved").waitFor();
+    await page.locator("#try-status").getByText("In this tab · unsaved").waitFor();
     assert.match(await page.locator(".card.dark").innerText(), /24\+ months/);
     assert.equal(posts(), before, `${mode}: no save was attempted`);
     await context.close();
@@ -625,6 +637,50 @@ try {
     assert.match(await page.getByTestId("personal-draft").innerText(), /2% a month/);
     assert.equal(rowsOf("simulated-subject-a").length, stored, "nothing is saved without a new tick and Save");
     await context.close();
+  }
+
+  // The answer to a save is lost after the service stored it: no part of the page says that nothing was saved, also when
+  // the next answer is a refusal. Sent again, it is the stored record and not a second copy.
+  {
+    const { context, page } = await session("person-b");
+    await calculateAndChooseSave(page, "4", /22 months/);
+    const form = page.getByTestId("personal-consent"), state = page.getByTestId("personal-save-state");
+    const save = async () => { await form.getByRole("checkbox").check(); await form.getByRole("button", { name: "Save to My workspace" }).click(); };
+    const UNSURE = "Your last save was not confirmed, so the run may already be there.";
+    await form.waitFor();
+    assert.equal(rowsOf("simulated-subject-b").length, 0);
+    await page.route(/\/v1\/personal\/runs$/, async (route) => {
+      await route.fetch({ headers: { ...route.request().headers(), authorization: "Bearer person-b" } });
+      await route.abort();
+    }, { times: 1 });
+    await save();
+    await page.getByTestId("personal-save-problem").getByText("Not confirmed.").waitFor();
+    assert.equal(await state.innerText(), "In this tab · save not confirmed");
+    assert.equal(rowsOf("simulated-subject-b").length, 1, "the service had stored it");
+    await page.screenshot({ path: join(evidence, "save-not-confirmed-1440.png"), fullPage: true });
+    for (const [refuse, allow, panel] of [
+      [() => owner.setMode("off"), () => owner.setMode("on"), "personal-unavailable"],
+      [() => context.unroute(PROXIED), null, "personal-signed-out"],
+    ]) {
+      await refuse();
+      await save();
+      await page.getByTestId(panel).getByText(UNSURE).waitFor();
+      assert.doesNotMatch(await text(page), /Nothing was copied|Nothing has been saved|not been sent/);
+      assert.equal(await state.innerText(), "In this tab · save not confirmed");
+      await page.screenshot({ path: join(evidence, `save-not-confirmed-${panel.replace("personal-", "")}-1440.png`), fullPage: true });
+      if (!allow) break;
+      allow();
+      await page.getByRole("button", { name: "Check again" }).click();
+      await form.waitFor();
+    }
+    await context.route(PROXIED, (route) => route.continue({ headers: { ...route.request().headers(), authorization: "Bearer person-b" } }));
+    await page.reload();
+    await form.waitFor();
+    await save();
+    await page.getByTestId("personal-saved").getByText("This request had already been saved. This is the stored record, not a second copy.").waitFor();
+    assert.equal(rowsOf("simulated-subject-b").length, 1, "one record");
+    await context.close();
+    report.steps.push("6b a lost answer to a save: not confirmed in every state, and one record when it is sent again");
   }
 
   // 7. No sideways overflow at 390 and 320 px on each view (1440 was checked above).

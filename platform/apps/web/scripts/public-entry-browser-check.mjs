@@ -38,6 +38,9 @@ try {
     assert.equal(await footer.getByRole("link", { name: "Sign in", exact: true }).getAttribute("href"), "/sign-in");
     assert.equal(await footer.getByRole("link", { name: "My workspace", exact: true }).getAttribute("href"), "/workspace/personal");
     assert.ok(await overflow(page) <= 0, `${width}: horizontal overflow`);
+    // The axis and the note of the sample chart are page text, so a phone does not shrink them.
+    const chartText = await page.locator('[data-testid="hero-result"] .sc').locator("span, p").evaluateAll((all) => all.map((node) => parseFloat(getComputedStyle(node).fontSize)));
+    assert.ok(chartText.length > 0 && Math.min(...chartText) >= 11, `${width}: chart text is ${Math.min(...chartText)}px`);
     if (width === 1440) {
       const org = page.getByTestId("org-entry");
       assert.equal(await org.innerText(), "Sign in");
@@ -234,14 +237,15 @@ try {
     const growth = page.getByRole("textbox", { name: "Monthly revenue growth (%)", exact: true });
     await growth.fill("3");
     await page.getByRole("button", { name: "Calculate", exact: true }).click();
-    await page.locator("#try-status").getByText("Calculated in this tab · not saved").waitFor();
+    await page.locator("#try-status").getByText("In this tab · unsaved").waitFor();
     const result = await page.locator(".card.dark").innerText();
     assert.match(result, /20 months/);
     assert.match(result, /Sep 2028 \(−179,205 USD\)/);
     assert.match(result, /−927,715 USD/);
     assert.match(result, /−2,124,028 USD/);
     const local = page.getByTestId("local-run");
-    assert.match(await local.innerText(), /Run LOCAL-RUN-[0-9a-f-]+ was calculated here/);
+    assert.match(await local.innerText(), /This run was calculated here from the inputs you typed\. It was not sent anywhere\./);
+    assert.match(await page.getByTestId("try-result-id").textContent(), /^LOCAL-RUN-[0-9a-f-]{36}$/);
     await local.getByRole("link", { name: "I want to keep work like this" }).click();
     await page.waitForURL(base + "/contact?topic=access");
     assert.equal(await page.getByRole("radio", { name: /Access to save work/ }).isChecked(), true);

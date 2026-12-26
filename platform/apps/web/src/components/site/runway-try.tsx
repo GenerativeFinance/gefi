@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useWorkspace } from "@/components/m8/workspace-provider";
 import { ASM_0007_V4, periodLabel, type Assumption } from "@/lib/m8/fixtures";
 import {
@@ -21,7 +21,7 @@ import {
 } from "@/lib/m8/model-workspace";
 import { RESULT_KINDS } from "@/lib/m8/result-kind";
 import { calculateRunwayForm } from "@/lib/site/runway-inputs";
-import { handOffRun } from "@/lib/site/runway-handoff";
+import { draftFromRun, handOffRun, readHandoff, returningDraft, tabStorage } from "@/lib/site/runway-handoff";
 import {
   changedFrom,
   CURRENT_MODEL_VERSION,
@@ -31,6 +31,7 @@ import {
   readStorage,
   recordValues,
   removeKept,
+  restoreHandedOver,
   writeKept,
   type KeptReading,
   type KeptRecord,
@@ -57,8 +58,9 @@ import { RunwayCashChart } from "./runway-cash-chart";
  * Public "Change the sample figures" form for the cash-flow & runway model (G02-S03, S04, S05).
  * Reuses the workspace's bounded local calculator (calculateSessionRun): the calculation runs in
  * this tab and nothing is sent. A result survives reload only if the visitor keeps it in this
- * browser; a kept result is recalculated and compared on reload, and an address that names a
- * result that was not kept says so rather than showing another result.
+ * browser or has sent it to the save step from this tab; until a reload the browser's Back finds every
+ * result calculated here. It is then recalculated and compared, and an address that names a result that
+ * is held in none of these places says so rather than showing another result.
  * Percentage-point text reaches the shared parser unchanged (6 → 0.06 once).
  */
 type Field = { id: string; label: string; unit: Assumption["unit"]; hint: string; initial: string };
@@ -72,7 +74,14 @@ const FIELDS: Field[] = [
   { id: "A-06", label: "Opex growth (% per month)", unit: "%/month", hint: "Sample: 1", initial: "1" },
 ];
 
-const LOCAL = RESULT_KINDS.browser_local.label;
+/** The one phrase for a result that only this tab holds; the save step uses the same words. */
+const UNSAVED = "In this tab · unsaved";
+/** Said when a result that this tab still holds comes back on screen; the last sentence only until it is kept. */
+const FROM_SAVE_STEP = "Restored the calculation you sent to the save step.";
+const FROM_THIS_TAB = "Restored the calculation you made in this tab.";
+const STILL_UNSAVED = " It is still unsaved.";
+/** The results calculated since the page was loaded, by ID, for the browser's Back. In memory only: a reload clears it. */
+const calculated = new Map<string, RunSnapshot>();
 const ordered = (v: Record<string, string>) => Object.fromEntries(FIELDS.map((f) => [f.id, v[f.id] ?? ""]));
 const initialValues = () => ordered(Object.fromEntries(FIELDS.map((f) => [f.id, f.initial])));
 const sampleValues = () => ordered(baselineDraft());
@@ -110,11 +119,17 @@ export function RunwayTry() {
   const [removeFailed, setRemoveFailed] = useState(0);
   const [requested, setRequested] = useState<Requested>(null);
   const [restoredFrom, setRestoredFrom] = useState<KeptRecord | null>(null);
-  const [dialog, setDialog] = useState<null | "remove" | "carry">(null);
+  // The result this tab holds for the save step; the same one, ready to show, when the visit did not ask for it; and
+  // what is said when the one on screen came back.
+  const [handedOver, setHandedOver] = useState<string | null>(null);
+  const [waiting, setWaiting] = useState<ReturnType<typeof restoreHandedOver>>(null);
+  const [returned, setReturned] = useState("");
+  const [dialog, setDialog] = useState<null | "remove" | "carry" | "report">(null);
   const seq = useRef(0);
   const form = useRef<HTMLFormElement>(null);
   const offline = useBrowserOffline();
   const returnFocus = useRef<HTMLElement | null>(null);
+  const answer = useRef<HTMLDivElement>(null);
   const focusQueue = useRef<string | null>(null);
   const [focusTick, setFocusTick] = useState(0);
   const focus = (id: string) => {
@@ -122,23 +137,48 @@ export function RunwayTry() {
     setFocusTick((t) => t + 1);
   };
   useEffect(() => {
-    if (focusQueue.current) document.getElementById(focusQueue.current)?.focus();
+    const target = focusQueue.current && document.getElementById(focusQueue.current);
     focusQueue.current = null;
+    if (!target) return;
+    if (!answer.current?.contains(target)) return target.focus();
+    // The answer must be on screen, not only focused: on one column it is below the form. The page stays where it
+    // is when the answer is already whole in view.
+    target.focus({ preventScroll: true });
+    const { top, bottom } = answer.current.getBoundingClientRect();
+    if (top < 0 || bottom > window.innerHeight) answer.current.scrollIntoView({ block: "start" });
   }, [focusTick]);
 
   const signature = JSON.stringify(values);
   const stale = run !== null && ranWith !== signature;
   const keptCurrent = Boolean(run && kept && kept.resultId === run.id);
+  const heldInTab = run !== null && run.id === handedOver;
 
-  // S05: on load, read ?result= and the one kept record. Never substitute another result.
-  useEffect(() => {
+  const showAgain = useCallback((again: NonNullable<ReturnType<typeof restoreHandedOver>>, words: string) => {
+    const restored = ordered(again.values);
+    setValues(restored);
+    setErrors({});
+    setFormError(null);
+    setRun(again.run);
+    setRanWith(JSON.stringify(restored));
+    setReturned(words);
+    setStatus(words + STILL_UNSAVED);
+    // On load the browser itself goes to #try first, in the frame after this render.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      focusQueue.current = "try-result-h";
+      setFocusTick((t) => t + 1);
+    }));
+  }, []);
+
+  // S05: on load, show the result again that ?result= names, from the one record kept in this browser, from the
+  // hand-off to the save step in this tab or from this page's memory. Never substitute another result. Before the
+  // first paint, so that nothing is typed into a form that is then filled again.
+  useLayoutEffect(() => {
     const text = readStorage(storage());
-    const record = parseKept(text);
-    setKept(record);
-    const id = new URLSearchParams(window.location.search).get("result");
-    if (!id) return;
-    const reading = readKept(text, id);
-    setRequested({ id, reading });
+    setKept(parseKept(text));
+    const held = readHandoff(tabStorage());
+    if (held.kind === "draft") setHandedOver(held.draft.localRunId);
+    const id = new URLSearchParams(window.location.search).get("result") || null;
+    const reading: KeptReading = id ? readKept(text, id) : { kind: "missing" };
     if (reading.kind === "restored") {
       const restored = ordered(recordValues(reading.record));
       setValues(restored);
@@ -146,8 +186,31 @@ export function RunwayTry() {
       setRanWith(JSON.stringify(restored));
       setRestoredFrom(reading.record);
       setStatus("Restored the result you kept in this browser");
+      return;
     }
-  }, []);
+    const returning = id && (reading.kind === "missing" || reading.kind === "unreadable") ? id : null;
+    const sent = returning && returningDraft(returning);
+    const made = returning && calculated.get(returning);
+    const draft = sent ?? (made ? draftFromRun(made) : null);
+    const again = draft && restoreHandedOver(draft);
+    if (again) return showAgain(again, sent ? FROM_SAVE_STEP : FROM_THIS_TAB);
+    if (id) setRequested({ id, reading });
+    else if (held.kind === "draft") setWaiting(restoreHandedOver(held.draft));
+  }, [showAgain]);
+
+  // The address names the result on screen, so a reload asks for that one. After the render, because the router
+  // must have its history entry first: Back does nothing on an entry that was replaced before that.
+  useEffect(() => {
+    if (!run) return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("result") === run.id) return;
+      url.searchParams.set("result", run.id);
+      window.history.replaceState(null, "", url.toString());
+    } catch {
+      // The address is a convenience; the result on screen does not depend on it.
+    }
+  }, [run]);
 
   // S03.offline: the calculation needs no connection; say so once, disable nothing.
   useEffect(() => {
@@ -187,19 +250,14 @@ export function RunwayTry() {
     }
     setErrors({});
     setFormError(null);
+    calculated.set(result.run.id, result.run);
     setRun(result.run);
     setRanWith(JSON.stringify(input));
     setRequested(null);
     setRestoredFrom(null);
+    setReturned("");
     setBlocked(false);
-    setStatus("Calculated in this tab · not saved");
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.set("result", result.run.id);
-      window.history.replaceState(null, "", url.toString());
-    } catch {
-      // The address is a convenience; the result on screen does not depend on it.
-    }
+    setStatus(`Calculated: runway ${runwayReading(summarizeRun(result.run).runway)}. ${UNSAVED}`);
     focus("try-result-h");
   }
 
@@ -245,7 +303,7 @@ export function RunwayTry() {
     a.download = `${run.id}-runway-result.json`;
     a.click();
     URL.revokeObjectURL(url);
-    setStatus(`Prepared ${run.id}-runway-result.json on your computer.`);
+    setStatus("Prepared on your computer: a file whose name ends in runway-result.json.");
   }
 
   function keep() {
@@ -266,7 +324,14 @@ export function RunwayTry() {
     setStatus("Kept in this browser. Remove at any time.");
   }
 
-  function openDialog(which: "remove" | "carry", event: React.MouseEvent<HTMLButtonElement>) {
+  function sendToSaveStep(sending: RunSnapshot) {
+    const sent = handOffRun(sending);
+    // A save removes the hand-off, so from here on only the hand-off may say that this result is still unsaved.
+    if (sent) calculated.delete(sending.id);
+    setHandedOver(sent ? sending.id : null);
+  }
+
+  function openDialog(which: "remove" | "carry" | "report", event: React.MouseEvent<HTMLButtonElement>) {
     returnFocus.current = event.currentTarget;
     setDialog(which);
   }
@@ -297,7 +362,8 @@ export function RunwayTry() {
     workspace.setDraft(Object.fromEntries(run.assumptions.map((a) => [a.id, draftText(a)])));
     if (!existing) workspace.addRun(run);
     setDialog(null);
-    router.push(`/models/builder?${journeyQuery(existing?.id ?? run.id, "RUN-2291")}`);
+    const query = journeyQuery(existing?.id ?? run.id, "RUN-2291");
+    router.push(dialog === "report" ? `/reports?${query}#local-report-h` : `/models/builder?${query}`);
   }
 
   const summary = run ? summarizeRun(run) : null;
@@ -310,8 +376,8 @@ export function RunwayTry() {
   const earlier = !run && requested?.reading.kind === "version" ? requested.reading.record : null;
 
   return (
-    <div className="wrap split">
-      <div className="a">
+    <div className="wrap try">
+      <div className="try-main">
         <h2 id="tryh" className="h2">Change the sample figures</h2>
         <p className="mu" style={{ marginTop: 6 }}>
           Change any input and select Calculate. Your result is compared with the sample baseline.
@@ -401,23 +467,13 @@ export function RunwayTry() {
             </p>
           )}
         </form>
-        <div className="card" style={{ marginTop: 16, padding: 18 }}>
-          <h3 className="b sm">How runway is counted</h3>
-          <p className="sm mu" style={{ marginTop: 4 }}>
-            Runway counts full months before the first month-end below zero. The same rule gives 0 months when cash runs out at once and later recovers, and “24+” when cash never goes below zero inside the period.
-          </p>
-          <button type="button" className="btn sm" style={{ marginTop: 10 }}
-            onClick={() => load({ ...sampleValues(), ...EDGE_INPUTS }, "Loaded the edge inputs: opening cash 100000 and growth 20, with the other inputs reset to the sample. Select Calculate to run them.")}>
-            Try the edge inputs
-          </button>
-        </div>
       </div>
-      <div className="b stack" style={{ minWidth: 0 }}>
+      <div className="try-side stack">
         {lostId && (
           <section className="card" role="alert" aria-labelledby="try-lost-h" data-testid="try-lost">
             <h3 id="try-lost-h" className="b idw">Run {lostId} is not available in this session</h3>
             <p className="sm" style={{ marginTop: 6 }}>
-              The address still names the result, but nothing was kept. A result that is not kept or downloaded disappears on refresh. The requested result was not replaced with another one.
+              The address still names the result, but this page no longer holds it. A result that is not kept or downloaded disappears on refresh. The requested result was not replaced with another one.
               {requested?.reading.kind === "unreadable" ? " The record kept in this browser could not be read, so nothing was restored from it." : ""}
             </p>
             <div className="row" style={{ marginTop: 12 }}>
@@ -425,6 +481,7 @@ export function RunwayTry() {
             </div>
             <p className="sm mu" style={{ marginTop: 12 }}>Or, as a separate choice, calculate the sample baseline (6% growth). It is not the result the address names.</p>
             <button type="button" className="btn" style={{ marginTop: 6 }} onClick={calculateSample}>Calculate the sample baseline</button>
+            <p className="sm mu" style={{ marginTop: 12 }}>If you saved it, it is in <Link href="/workspace/personal">My workspace</Link>.</p>
           </section>
         )}
         {mismatch && (
@@ -461,34 +518,40 @@ export function RunwayTry() {
           </section>
         )}
         <div className="card dark" style={{ background: "#0B0E1A" }} data-testid="try-result">
-          <div className="row" style={{ gap: 8, justifyContent: "space-between" }}>
-            <h3 id="try-result-h" tabIndex={-1} className="xs" style={{ color: "#A3AAC2", fontWeight: 500 }}>Your result · calculated in this tab</h3>
-            {run && <span className="st out" data-result-kind="browser_local">{LOCAL}</span>}
-          </div>
-          {run && summary && explanation && rec ? (
-            <>
-              {stale && (
-                <div className="prov wa" style={{ marginTop: 8, background: "#3A2A10", color: "#FDE7C3" }} data-testid="try-stale">
-                  <SiteIcon name="warn" />
-                  <span>
-                    {keptCurrent && kept ? (
-                      <><b>Out of date: the form no longer matches the kept result.</b> {changedFrom(kept, values)} The kept result still shows its own inputs and values. It is replaced only when you calculate and choose to keep the new result.</>
-                    ) : (
-                      <><b>Out of date.</b> You changed an input after calculating. Select Calculate to update.</>
-                    )}
-                    <br />
-                    <button type="button" className="btn sm" style={{ marginTop: 8 }} onClick={() => form.current?.requestSubmit()}>Recalculate</button>
-                  </span>
-                </div>
-              )}
-              {restoredFrom && !stale && (
-                <div className="prov" style={{ marginTop: 8 }} data-testid="try-restored">
-                  <SiteIcon name="check" />
-                  <span>
-                    <b>Restored after reload: the same result.</b> Result <span className="mono idw">{restoredFrom.resultId}</span> was kept in this browser on {dateText(restoredFrom.keptAt)} and recalculated just now. Runway {runwayReading(restoredFrom.summary.runway)}, first below zero {firstText(restoredFrom.summary.firstNegative)}, closing cash {usdText(restoredFrom.summary.closing)}: all three match the kept summary.
-                  </span>
-                </div>
-              )}
+          <div ref={answer} style={{ scrollMarginTop: 40 }}>
+            <div className="row" style={{ gap: 8, justifyContent: "space-between" }}>
+              <h3 id="try-result-h" tabIndex={-1} className="b">Your result</h3>
+              {run && <span className="st out" data-result-kind="browser_local">{keptCurrent ? "Kept on this device" : UNSAVED}</span>}
+            </div>
+            {stale && (
+              <div className="prov wa" style={{ marginTop: 8, background: "#3A2A10", color: "#FDE7C3" }} data-testid="try-stale">
+                <SiteIcon name="warn" />
+                <span>
+                  {keptCurrent && kept ? (
+                    <><b>Out of date: the form no longer matches the kept result.</b> {changedFrom(kept, values)} The kept result still shows its own inputs and values. It is replaced only when you calculate and choose to keep the new result.</>
+                  ) : (
+                    <><b>Out of date.</b> You changed an input after calculating. Select Calculate to update.</>
+                  )}
+                  <br />
+                  <button type="button" className="btn sm" style={{ marginTop: 8 }} onClick={() => form.current?.requestSubmit()}>Recalculate</button>
+                </span>
+              </div>
+            )}
+            {returned && !stale && (
+              <div className="prov" style={{ marginTop: 8 }} data-testid="try-returned">
+                <SiteIcon name="check" />
+                <span><b>{returned}{!keptCurrent && STILL_UNSAVED}</b> Your six inputs are back in the form and were calculated again just now.</span>
+              </div>
+            )}
+            {restoredFrom && !stale && (
+              <div className="prov" style={{ marginTop: 8 }} data-testid="try-restored">
+                <SiteIcon name="check" />
+                <span>
+                  <b>Restored after reload: the same result.</b> It was kept in this browser on {dateText(restoredFrom.keptAt)} and recalculated just now. Runway {runwayReading(restoredFrom.summary.runway)}, first below zero {firstText(restoredFrom.summary.firstNegative)}, closing cash {usdText(restoredFrom.summary.closing)}: all three match the kept summary.
+                </span>
+              </div>
+            )}
+            {run && summary && explanation && rec && (
               <div style={{ opacity: stale ? 0.6 : 1 }}>
                 {recovers && rec.firstNegative && rec.backAboveZero ? (
                   <>
@@ -520,6 +583,12 @@ export function RunwayTry() {
                     <p className="sm" style={{ color: "#A3AAC2" }}>runway at {rateText(explanation.growth)} monthly growth</p>
                   </>
                 )}
+              </div>
+            )}
+          </div>
+          {run && summary ? (
+            <>
+              <div style={{ opacity: stale ? 0.6 : 1 }}>
                 <div className="arow" style={{ borderColor: "#181D33", marginTop: 10 }}>
                   <span className="sm">Cash, Dec 2028</span><span className="num sm">{usdText(summary.closing)}</span>
                 </div>
@@ -535,13 +604,15 @@ export function RunwayTry() {
                 )}
               </div>
               <details className="dis" style={{ marginTop: 10 }}>
-                <summary>Advanced details</summary>
+                <summary><SiteIcon name="chev" />Advanced details</summary>
                 <dl className="xs mono" style={{ display: "grid", gridTemplateColumns: "auto minmax(0,1fr)", gap: "4px 12px", paddingBottom: 10 }}>
                   <dt>Result ID</dt><dd className="idw" style={{ margin: 0 }} data-testid="try-result-id">{run.id}</dd>
+                  <dt>Result kind</dt><dd style={{ margin: 0 }}>{RESULT_KINDS.browser_local.label}</dd>
                   <dt>Model</dt><dd style={{ margin: 0 }}>{run.modelId} v{run.modelVersion}</dd>
                   <dt>Assumptions</dt><dd className="idw" style={{ margin: 0 }}>{run.assumptionVersion}</dd>
+                  <dt>Baseline</dt><dd style={{ margin: 0 }}>RUN-2291 · {RESULT_KINDS.demo_fixture.label}</dd>
                 </dl>
-                <p className="xs" style={{ paddingBottom: 10 }}>An identifier made in this browser for this calculation. It is not a server record and does not identify you.</p>
+                <p className="xs" style={{ paddingBottom: 10 }}>The result ID was made in this browser for this calculation. It is not a server record and does not identify you. Save to My workspace does not copy this result: the workspace service calculates its own.</p>
               </details>
             </>
           ) : (
@@ -549,115 +620,151 @@ export function RunwayTry() {
               No result yet. Select Calculate to run the model on the inputs shown. Until then there is no number, chart or download. Nothing has been calculated; this is not a result of zero.
             </p>
           )}
+          {!run && waiting && (
+            <div style={{ marginTop: 12 }} data-testid="try-waiting">
+              <p className="sm">The calculation you last sent to the save step is still in this tab, unsaved.</p>
+              <button type="button" className="btn" style={{ marginTop: 8 }} onClick={() => showAgain(waiting, FROM_SAVE_STEP)}>Show it again</button>
+            </div>
+          )}
         </div>
         {run && !stale && (
-          <div className="card" style={{ padding: 18 }} data-testid="local-run">
-            <p className="b sm">In this tab · unsaved</p>
-            <p className="xs mu" style={{ marginTop: 6 }}>
-              Run <span className="mono" style={{ overflowWrap: "anywhere" }}>{run.id}</span> was calculated here from the inputs you typed. It was not sent anywhere. Keeping work in an account needs access.
+          <section className="card" aria-labelledby="try-save-h" data-testid="local-run">
+            <h3 id="try-save-h" className="b">Save this calculation</h3>
+            <p className="sm" style={{ marginTop: 6 }} data-testid="save-copy-note">
+              Save to My workspace would copy the six inputs and the name of this example (example-runway-1) to My workspace, which only you can open. Nothing is copied until you confirm on the next page. If this site does not offer saving, that page says so.
             </p>
-            <p className="xs mu" style={{ marginTop: 6 }} data-testid="save-copy-note">
-              Save to My workspace would copy the six inputs and the name of this example (example-runway-1) to My workspace, which only you can open. This result is not copied: the workspace service calculates its own. Nothing is copied until you confirm on the next page. If this deployment does not offer saving, that page says so and nothing is copied. Synthetic data only. Do not enter real company figures.
-            </p>
-            <Link className="sm b" href="/workspace/personal?step=save" onClick={() => { handOffRun(run); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, marginTop: 4, marginRight: 16 }}>
-              Save to My workspace <SiteIcon name="arrow" size={14} />
+            <p className="sm b" style={{ marginTop: 8 }}>Synthetic data only. Do not enter real company figures.</p>
+            <Link className="btn p" href="/workspace/personal?step=save" onClick={() => sendToSaveStep(run)} style={{ marginTop: 12 }}>
+              Save to My workspace <SiteIcon name="arrow" size={16} />
             </Link>
-            <Link className="sm b" href="/contact?topic=access" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, marginTop: 4 }}>
+            <p className="xs mu" style={{ marginTop: 12 }}>
+              This run was calculated here from the inputs you typed. It was not sent anywhere. Keeping work in an account needs access.
+            </p>
+            <Link className="sm b" href="/contact?topic=access" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44 }}>
               I want to keep work like this <SiteIcon name="arrow" size={14} />
             </Link>
-          </div>
-        )}
-        {run && <RunwayCashChart periods={run.periods} title="Month-end cash · your result and the sample baseline" />}
-        {run && rec && recovers && (
-          <section className="card" aria-labelledby="try-count-h" data-testid="try-readings">
-            <h3 id="try-count-h" className="b">Why the two readings differ</h3>
-            <p className="sm mu" style={{ marginTop: 4 }}>
-              Runway counts full months before the first month-end below zero. “24+” is not “24”: it means the horizon ended first.
-            </p>
-            <div className="tw" role="region" tabIndex={0} aria-label="Why the two readings differ, scrolls sideways" style={{ marginTop: 10 }}>
-              <table className="tbl" style={{ minWidth: 420 }}>
-                <thead><tr><th scope="col">Result</th><th scope="col" className="r">Runway (months)</th><th scope="col">First month below zero</th></tr></thead>
-                <tbody>
-                  {runwayReadings(run).map((r) => (
-                    <tr key={r.key}><th scope="row" style={{ fontWeight: 500 }}>{r.label}</th><td className="r num">{r.runway}</td><td>{r.firstNegative}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="row" style={{ marginTop: 12 }}>
-              <button type="button" className="btn" onClick={() => focus("try-A-01")}>Back to the calculator</button>
-              <button type="button" className="btn" onClick={() => load({ ...sampleValues(), ...THREE_PERCENT_INPUTS }, "Loaded the sample inputs with 3% growth. Select Calculate to run them.")}>Open the 3% result</button>
-              <Link className="btn" href={`/scenarios?${journeyQuery("RUN-2292", "RUN-2291")}`}>Compare the demo runs</Link>
-            </div>
           </section>
         )}
-        {run && !stale && !keptCurrent && !blocked && (
-          <div className="prov" data-testid="try-notkept">
-            <SiteIcon name="info" />
-            <span>
-              <b>This result is not kept.</b> Nothing is kept after reload. If you reload or close this tab now, the result is gone and the page will say so rather than show another result.
-              {kept ? ` Keeping it replaces the result kept on ${dateText(kept.keptAt)}.` : ""}
-            </span>
+      </div>
+      {run && (
+        <div className="try-main stack">
+          <div style={{ opacity: stale ? 0.6 : 1 }}>
+            <RunwayCashChart periods={run.periods} title={`${stale ? "Out of date: m" : "M"}onth-end cash in USD, your result and the sample baseline`} />
           </div>
-        )}
-        {blocked && (
-          <div key={blockedTick} className="prov err" role="alert" data-testid="try-blocked">
-            <SiteIcon name="warn" />
-            <span>
-              <b>This browser will not let the page keep a result.</b> Private windows and some settings block storage. The result on screen is unaffected. Nothing was kept. To keep a copy on your device, use Download result (JSON).
-            </span>
-          </div>
-        )}
-        {removeFailed > 0 && kept && (
-          <div key={removeFailed} className="prov err" role="alert" data-testid="try-remove-failed">
-            <SiteIcon name="warn" />
-            <span>
-              <b>This browser did not let the page remove the kept result.</b> It is still kept and will be restored after reload. Private windows and some settings block storage changes.
-            </span>
-          </div>
-        )}
-        <div className="row" style={{ gap: 8 }}>
-          <button className="btn" type="button" onClick={download} disabled={!run || stale}>
-            <SiteIcon name="dl" />Download result (JSON)
-          </button>
-          {run && (
-            <button className="btn" type="button" aria-pressed={keptCurrent} onClick={keep} disabled={stale}>
-              Keep in this browser
-            </button>
-          )}
-          {run && !stale && (
-            <button className="btn" type="button" onClick={(e) => openDialog("carry", e)}>Open in the demo workspace</button>
+          {rec && recovers && (
+            <section className="card" aria-labelledby="try-count-h" data-testid="try-readings">
+              <h3 id="try-count-h" className="b">Why the two readings differ</h3>
+              <p className="sm mu" style={{ marginTop: 4 }}>
+                Runway counts full months before the first month-end below zero. “24+” is not “24”: it means the horizon ended first.
+              </p>
+              <div className="tw" role="region" tabIndex={0} aria-label="Why the two readings differ, scrolls sideways on small screens" style={{ marginTop: 10 }}>
+                <table className="tbl rc-t">
+                  <thead><tr><th scope="col">Result</th><th scope="col" className="r">Runway (months)</th><th scope="col">First month below zero</th></tr></thead>
+                  <tbody>
+                    {runwayReadings(run).map((r) => (
+                      <tr key={r.key}><th scope="row" style={{ fontWeight: 500 }}>{r.label}</th><td className="r num">{r.runway}</td><td>{r.firstNegative}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="row" style={{ marginTop: 12 }}>
+                <button type="button" className="btn" onClick={() => focus("try-A-01")}>Back to the calculator</button>
+                <button type="button" className="btn" onClick={() => load({ ...sampleValues(), ...THREE_PERCENT_INPUTS }, "Loaded the sample inputs with 3% growth. Select Calculate to run them.")}>Open the 3% result</button>
+                <Link className="btn" href={`/scenarios?${journeyQuery("RUN-2292", "RUN-2291")}`}>Compare the demo runs</Link>
+              </div>
+            </section>
           )}
         </div>
-        {(!run || stale) && <p className="xs mu">Download and keep are available after a current calculation.</p>}
-        <div className="card" style={{ padding: 18 }}>
-          <p className="b sm row" style={{ gap: 8 }}><SiteIcon name="lock" size={14} />Your data here</p>
-          <dl className="xs" style={{ display: "grid", gridTemplateColumns: "auto minmax(0,1fr)", gap: "4px 12px", marginTop: 8 }}>
-            <dt className="b">Used</dt><dd style={{ margin: 0 }} className="mu">The six inputs on this page</dd>
-            <dt className="b">Processed</dt><dd style={{ margin: 0 }} className="mu">In this browser tab</dd>
-            <dt className="b">Who sees it</dt><dd style={{ margin: 0 }} className="mu">Only you, unless you share the download</dd>
-            <dt className="b">Training</dt><dd style={{ margin: 0 }} className="mu">Not sent, so not used</dd>
-            <dt className="b">Kept</dt>
-            <dd id="try-kept-row" tabIndex={-1} style={{ margin: 0 }} className="mu" data-testid="try-kept-row">
-              {kept ? (
-                <>
-                  {keptCurrent ? "This result" : <>Result <span className="mono idw">{kept.resultId}</span></>}, in this browser, since {dateText(kept.keptAt)}.{" "}
-                  <button type="button" className="btn sm" style={{ marginTop: 4 }} onClick={(e) => openDialog("remove", e)}>Remove from this browser</button>
-                </>
-              ) : "Nothing after reload"}
-            </dd>
-            <dt className="b">Download holds</dt><dd style={{ margin: 0 }} className="mu">Inputs, 24 monthly rows, summary, explanation</dd>
-          </dl>
-          <Link className="xs" href="/privacy" style={{ display: "inline-flex", alignItems: "center", minHeight: 24, marginTop: 8 }}>Privacy overview</Link>
+      )}
+      <div className="try-main stack">
+        <div className="card stack" role="group" aria-labelledby="try-keep-h" style={{ gap: 10 }}>
+          <h3 id="try-keep-h" className="b">{run ? "Other ways to keep or use it" : "Keep or use a result"}</h3>
+          {run && !stale && !keptCurrent && !blocked && (
+            <p className="sm mu" data-testid="try-notkept">
+              {heldInTab ? "It stays in this tab until you close it." : "If you reload or close this tab now, this result is gone."}
+              {kept ? ` Keeping it replaces the result kept on ${dateText(kept.keptAt)}.` : ""}
+            </p>
+          )}
+          {run && !stale && keptCurrent && kept && (
+            <p className="sm" data-testid="try-kept"><b>Kept on this device</b> since {dateText(kept.keptAt)}. It comes back after a reload of this page.</p>
+          )}
+          {blocked && (
+            <div key={blockedTick} className="prov err" role="alert" data-testid="try-blocked">
+              <SiteIcon name="warn" />
+              <span>
+                <b>This browser will not let the page keep a result.</b> Private windows and some settings block storage. The result on screen is unaffected. Nothing was kept. To keep a copy on your device, use Download result (JSON).
+              </span>
+            </div>
+          )}
+          {removeFailed > 0 && kept && (
+            <div key={removeFailed} className="prov err" role="alert" data-testid="try-remove-failed">
+              <SiteIcon name="warn" />
+              <span>
+                <b>This browser did not let the page remove the kept result.</b> It is still kept and will be restored after reload. Private windows and some settings block storage changes.
+              </span>
+            </div>
+          )}
+          <div className="row" style={{ gap: 8 }}>
+            <button className="btn" type="button" onClick={download} disabled={!run || stale}>
+              <SiteIcon name="dl" />Download result (JSON)
+            </button>
+            {run && (
+              <button className="btn" type="button" aria-pressed={keptCurrent} onClick={keep} disabled={stale}>
+                Keep in this browser
+              </button>
+            )}
+            {run && !stale && (
+              <>
+                <button className="btn" type="button" onClick={(e) => openDialog("carry", e)}>Open in the demo workspace</button>
+                <button className="btn" type="button" onClick={(e) => openDialog("report", e)}>Print or build a report</button>
+              </>
+            )}
+          </div>
+          {(!run || stale) && <p className="xs mu">Download and keep are available after a current calculation.</p>}
+        </div>
+        <div className="g3" style={{ gap: 16 }}>
+          <div className="card">
+            <h3 className="b sm">How runway is counted</h3>
+            <p className="sm mu" style={{ marginTop: 4 }}>
+              Runway counts full months before the first month-end below zero. The same rule gives 0 months when cash runs out at once and later recovers, and “24+” when cash never goes below zero inside the period.
+            </p>
+            <button type="button" className="btn sm" style={{ marginTop: 10 }}
+              onClick={() => load({ ...sampleValues(), ...EDGE_INPUTS }, "Loaded the edge inputs: opening cash 100000 and growth 20, with the other inputs reset to the sample. Select Calculate to run them.")}>
+              Try the edge inputs
+            </button>
+          </div>
+          <div className="card">
+            <p className="b sm row" style={{ gap: 8 }}><SiteIcon name="lock" size={14} />Your data here</p>
+            <dl className="xs" style={{ display: "grid", gridTemplateColumns: "auto minmax(0,1fr)", gap: "4px 12px", marginTop: 8 }}>
+              <dt className="b">Used</dt><dd style={{ margin: 0 }} className="mu">The six inputs on this page</dd>
+              <dt className="b">Processed</dt><dd style={{ margin: 0 }} className="mu">In this browser tab</dd>
+              <dt className="b">Who sees it</dt><dd style={{ margin: 0 }} className="mu">Only you, unless you share the download</dd>
+              <dt className="b">Training</dt><dd style={{ margin: 0 }} className="mu">Not sent, so not used</dd>
+              <dt className="b">Kept</dt>
+              <dd id="try-kept-row" tabIndex={-1} style={{ margin: 0 }} className="mu" data-testid="try-kept-row">
+                {kept && (
+                  <>
+                    {keptCurrent ? "This result" : "An earlier result"}, in this browser, since {dateText(kept.keptAt)}.{" "}
+                    <button type="button" className="btn sm" style={{ marginTop: 4, paddingBlock: 6, whiteSpace: "normal" }} onClick={(e) => openDialog("remove", e)}>Remove from this browser</button>
+                  </>
+                )}
+                {handedOver && <p>The calculation you sent to the save step, in this tab until you save it or close the tab</p>}
+                {!kept && !handedOver && "Nothing after reload"}
+              </dd>
+              <dt className="b">Download holds</dt><dd style={{ margin: 0 }} className="mu">Inputs, 24 monthly rows, summary, explanation</dd>
+            </dl>
+            <Link className="xs" href="/privacy" style={{ display: "inline-flex", alignItems: "center", minHeight: 24, marginTop: 8 }}>Privacy overview</Link>
+          </div>
         </div>
       </div>
       <ConfirmDialog open={dialog === "remove"} title="Remove from this browser?" confirmLabel="Remove from this browser" onConfirm={confirmRemove} onCancel={closeDialog}>
-        <p>This deletes the kept result{kept ? <> <span className="mono idw">{kept.resultId}</span></> : ""} from this browser. A result on screen stays until you reload. Nothing else is affected.</p>
+        <p>This deletes the result kept{kept ? ` on ${dateText(kept.keptAt)}` : ""} from this browser. A result on screen stays until you reload. Nothing else is affected.</p>
       </ConfirmDialog>
-      <ConfirmDialog open={dialog === "carry"} title="Open this result in the demo workspace?" confirmLabel="Confirm and open in the demo workspace" onConfirm={confirmCarry} onCancel={closeDialog}>
+      <ConfirmDialog open={dialog === "carry" || dialog === "report"} title="Open this result in the demo workspace?" confirmLabel="Confirm and open in the demo workspace" onConfirm={confirmCarry} onCancel={closeDialog}>
         {run && (
           <>
-            <p>This carries the six inputs, {run.modelId} v{run.modelVersion} and the result ID <span className="mono idw">{run.id}</span> into the demo workspace in this browser. Nothing is sent to a server and nobody else can see it. It stays a {LOCAL.toLowerCase()} result.</p>
+            {dialog === "report" && <p>It opens on the Reports page, where you can print it or build a report from it.</p>}
+            <p>This carries the six inputs, {run.modelId} v{run.modelVersion} and the result ID into the demo workspace in this browser. Nothing is sent to a server and nobody else can see it. It stays in this tab, unsaved.</p>
             <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>
               {run.assumptions.map((a) => (
                 <li key={a.id}>{ASM_0007_V4.find((b) => b.id === a.id)?.name}: {formatAssumptionValue(a)}</li>

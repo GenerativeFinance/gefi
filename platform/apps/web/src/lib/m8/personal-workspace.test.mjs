@@ -10,8 +10,8 @@ import {
 } from "@gefi/schemas/domain/personal-workspace";
 import { PEOPLE, personalOwner, startPersonalOwner, summarize } from "../../../scripts/fixtures/personal-owner.mjs";
 import {
-  ABOUT_TEXT, NOTICE_IN_STEP, NOTICE_TEXT, PERSONAL_API, REPORT_SOURCE_TEXT, SCOPE_LINE, UNAVAILABLE_TITLE, VIEW_NAMES, addressedRun, askingAgainCanHelp,
-  checkedAgainText, closedReason, closedRefusal, closedTitle, createWorkspace, firstNegativeText, personalView,
+  ABOUT_TEXT, CALCULATOR_HREF, NOTICE_IN_STEP, NOTICE_TEXT, PERSONAL_API, REPORT_SOURCE_TEXT, SCOPE_LINE, UNAVAILABLE_TITLE, VIEW_NAMES, addressedRun, askingAgainCanHelp,
+  calculatorHref, checkedAgainText, closedReason, closedRefusal, closedTitle, createWorkspace, firstNegativeText, personalView,
   inputRows, listRuns, notOfferedReason, personalKeys, personalOutcome, readRun, readRunVersion, readWorkspace, runHref,
   runwayText, sameResult, saveRun, saveRunRequest, savedAtText, savedLabel, signInHref, usdAmount, versionDifference,
 } from "./personal-workspace.ts";
@@ -183,7 +183,7 @@ test("a retry reuses the request key; a different request gets its own; the key 
   };
   const first = await saveRun(at(0.04), true, undefined, keys, cut);
   assert.equal(first.kind, "unconfirmed");
-  assert.match(first.reason, /may or may not be stored/);
+  assert.match(first.reason, /A record may or may not be stored\. Trying again is safe: it cannot be saved twice\./);
   const again = await saveRun(at(0.04), true, undefined, keys, cut);
   assert.equal(again.kind, "unconfirmed");
   assert.equal(sent[0][1], sent[1][1], "same key on retry");
@@ -442,6 +442,10 @@ test("addresses name a run only in the contract's spelling, and carry no figure"
   assert.equal(runHref("RUN-0001", 2), "/workspace/personal?run=RUN-0001&v=2");
   assert.equal(signInHref("save"), "/sign-in?next=%2Fworkspace%2Fpersonal%3Fstep%3Dsave");
   assert.equal(signInHref(null), "/sign-in?next=%2Fworkspace%2Fpersonal");
+  // The way back names the calculation of this tab, so the calculator can show it again. Without one it is the plain form.
+  assert.equal(calculatorHref("LOCAL-RUN-0b1f"), "/explore/models/cash-flow-runway?result=LOCAL-RUN-0b1f#try");
+  assert.equal(calculatorHref(null), CALCULATOR_HREF);
+  assert.equal(CALCULATOR_HREF, "/explore/models/cash-flow-runway#try");
 });
 
 test("figures are rounded only at display, with units", () => {

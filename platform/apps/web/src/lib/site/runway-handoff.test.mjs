@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { baselineDraft } from "../m8/model-workspace.ts";
 import { calculateRunwayForm } from "./runway-inputs.ts";
+import { restoreHandedOver } from "./runway-keep.ts";
 import {
-  HANDOFF_FORMAT, HANDOFF_KEY, draftFromRun, handOffRun, parseHandoff, readHandoff, removeHandoff, writeHandoff,
+  HANDOFF_FORMAT, HANDOFF_KEY, draftFromRun, handOffRun, parseHandoff, readHandoff, removeHandoff, returningDraft, writeHandoff,
 } from "./runway-handoff.ts";
 
 const run = (growth) => {
@@ -127,4 +128,39 @@ test("a result that cannot be handed over does not leave an earlier draft standi
   assert.equal(handOffRun(run("5"), full), false);
   assert.deepEqual(readHandoff(store), { kind: "none" });
   assert.equal(handOffRun(run("5"), null), false);
+});
+
+test("the calculator gets back the result its address names, and no other", () => {
+  const store = storage();
+  const four = run("4");
+  assert.equal(returningDraft(four.id, store), null, "nothing was handed over");
+  handOffRun(four, store);
+  assert.equal(returningDraft("LOCAL-RUN-another", store), null, "another result is not shown under this address");
+  for (let i = 0; i < 2; i++) assert.equal(returningDraft(four.id, store).inputs["A-03"], 0.04, "each time the address names it");
+  removeHandoff(store);
+  assert.equal(returningDraft(four.id, store), null, "a saved or removed draft is gone");
+  assert.equal(store.items.size, 0, "nothing is left in the tab");
+  assert.equal(returningDraft(four.id, refusing), null);
+  assert.equal(returningDraft(four.id, null), null);
+});
+
+test("a handed-over result comes back with its inputs, its figures and its own ID", () => {
+  for (const growth of ["4", "6", "2.75", "-3"]) {
+    const source = run(growth);
+    const again = restoreHandedOver(draftFromRun(source, NOW));
+    assert.deepEqual(again.values, { ...baselineDraft(), "A-03": growth });
+    assert.equal(again.run.id, source.id);
+    assert.deepEqual(again.run.periods, source.periods);
+  }
+  assert.equal(draftFromRun(restoreHandedOver(draftFromRun(run("4"), NOW)).run, NOW).tab.runwayMonths, 22);
+  assert.equal(draftFromRun(restoreHandedOver(draftFromRun(run("6"), NOW)).run, NOW).tab.runwayMonths, null);
+});
+
+test("a draft whose figures do not come out of its inputs is not shown as a result", () => {
+  const good = draftFromRun(run("4"), NOW);
+  assert.ok(restoreHandedOver(good));
+  assert.equal(restoreHandedOver({ ...good, inputs: { ...good.inputs, "A-03": 0.05 } }), null);
+  assert.equal(restoreHandedOver({ ...good, tab: { ...good.tab, runwayMonths: 21 } }), null);
+  assert.equal(restoreHandedOver({ ...good, tab: { ...good.tab, firstNegativeLabel: "Dec 2028" } }), null);
+  assert.equal(restoreHandedOver({ ...good, tab: { ...good.tab, closingCash: good.tab.closingCash + 1 } }), null);
 });

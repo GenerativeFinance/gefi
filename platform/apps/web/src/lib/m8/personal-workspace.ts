@@ -26,6 +26,9 @@ import { PILOT_NOTICE } from "../pilot-notice.ts";
 export const PERSONAL_API = "/api/control/v1/personal";
 export const PERSONAL_ROUTE = "/workspace/personal";
 export const CALCULATOR_HREF = "/explore/models/cash-flow-runway#try";
+/** The way back from the save step. An address that names the calculation shows it again while its draft is in this tab. */
+export const calculatorHref = (localRunId: string | null) =>
+  localRunId ? CALCULATOR_HREF.replace("#", `?result=${encodeURIComponent(localRunId)}#`) : CALCULATOR_HREF;
 export const SCOPE_LINE = "My workspace · Only you · synthetic data only";
 export const UNAVAILABLE_TITLE = "Saving to My workspace is not available on this deployment";
 /** What the space is and who can open it. Printed under the title in every state. */
@@ -65,7 +68,7 @@ export type Outcome<T> =
 export type Refusal = Exclude<Outcome<never>, { kind: "ok" }>;
 
 const SAVE_REFUSALS: Partial<Record<PersonalErrorCode, string>> = {
-  idempotency_conflict: "The service already holds a different request under this request key. Nothing new was saved. Try again to send it under a new key.",
+  idempotency_conflict: "The service could not match this to an earlier try. Nothing new was saved. Try again: it is then sent as a new save.",
   version_conflict: "A newer version of this run exists. Open the latest version and change the input there. Nothing was saved.",
   unchanged_inputs: "These inputs equal the latest saved version, so there is nothing new to save. Nothing was saved.",
   notice_required: "The synthetic-data notice has changed since this page was loaded. Reload the page, read the notice and save again. Nothing was saved.",
@@ -110,7 +113,7 @@ export function personalOutcome(kind: Kind, status: number, code: string): Refus
 
 function unconfirmedReason(kind: Kind) {
   return kind === "write"
-    ? "The save was not confirmed: the request was cut off or the answer could not be read. A record may or may not be stored. Trying again sends the same request key, so it cannot be saved twice."
+    ? "The save was not confirmed: the request was cut off or the answer could not be read. A record may or may not be stored. Trying again is safe: it cannot be saved twice."
     : "My workspace could not be read just now. Nothing is shown rather than something out of date.";
 }
 
@@ -249,7 +252,7 @@ async function post<T>(path: string, payload: unknown, shape: Shape<T>, keys: Pe
   const body = JSON.stringify(payload);
   let held: Awaited<ReturnType<PersonalKeys["keyFor"]>>;
   try { held = await keys.keyFor(path, body); }
-  catch { return { kind: "refused", status: 0, code: "request_key_unavailable", reason: "This browser could not make a request key, so nothing was sent and nothing was saved." }; }
+  catch { return { kind: "refused", status: 0, code: "request_key_unavailable", reason: "This browser could not prepare the save, so nothing was sent and nothing was saved." }; }
   try {
     const response = await fetcher(PERSONAL_API + path, {
       method: "POST", cache: "no-store", signal, body,

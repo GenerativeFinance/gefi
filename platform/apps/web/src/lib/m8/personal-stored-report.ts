@@ -32,7 +32,7 @@ export const savedDraftLabel = (record: Pick<StoredDraft, "displayId" | "version
 
 /** The refusals of a draft save that the service names. After each of them nothing was stored. */
 const DRAFT_REFUSALS: Readonly<Record<string, string>> = {
-  idempotency_conflict: "The service already holds a different request under this request key. Nothing new was saved. Try again to send it under a new key.",
+  idempotency_conflict: "The service could not match this to an earlier try. Nothing new was saved. Try again: it is then sent as a new save.",
   version_conflict: "A newer version of this draft exists. Reopen the draft to read its latest version. Nothing was saved.",
   unchanged_report: "The latest version of this draft already holds exactly these choices, so there is nothing new to save. Nothing was saved.",
   report_limit_reached: `My workspace keeps at most ${REPORT_VERSION_LIMIT} report versions and that limit is reached. Nothing was saved.`,
@@ -42,7 +42,7 @@ const DRAFT_REFUSALS: Readonly<Record<string, string>> = {
 };
 
 const UNCONFIRMED: Record<DraftKind, string> = {
-  write: "The save was not confirmed: the request was cut off or the answer could not be read. A draft may or may not be stored. Trying again sends the same request key, so it cannot be saved twice.",
+  write: "The save was not confirmed: the request was cut off or the answer could not be read. A draft may or may not be stored. Trying again is safe: it cannot be saved twice.",
   read: "The drafts in My workspace could not be read just now. Nothing is shown rather than something out of date.",
 };
 const UNREADABLE: Record<DraftKind, string> = {
@@ -83,7 +83,7 @@ async function post<T>(path: string, payload: unknown, shape: Shape<T>, keys: Pe
   const body = JSON.stringify(payload);
   let held: Awaited<ReturnType<PersonalKeys["keyFor"]>>;
   try { held = await keys.keyFor(path, body); }
-  catch { return { kind: "refused", status: 0, code: "request_key_unavailable", reason: "This browser could not make a request key, so nothing was sent and nothing was saved." }; }
+  catch { return { kind: "refused", status: 0, code: "request_key_unavailable", reason: "This browser could not prepare the save, so nothing was sent and nothing was saved." }; }
   try {
     const response = await fetcher(PERSONAL_API + path, {
       method: "POST", cache: "no-store", signal, body,

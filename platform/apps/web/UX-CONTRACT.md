@@ -49,6 +49,10 @@ The public runway journey starts at `/explore/models?job=forecast-cash` or
 region. The legacy `/explore/models/startup-runway-tracker` URL permanently
 redirects there, preserving the query and fragment. Keyboard activation of a
 `#try` link focuses the region. Tab then reaches the first calculator input.
+Coming back from the save step, by its link or by the browser's Back, shows the
+calculation sent there again and focuses its result heading. Until a reload, Back
+from any other page of the site does the same for the result its address names.
+A result kept in this browser comes back as after a reload: focus does not move to it.
 
 ## State and resilience
 

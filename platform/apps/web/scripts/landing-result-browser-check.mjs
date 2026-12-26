@@ -130,7 +130,7 @@ try {
     await page.keyboard.press("Control+a");
     await page.keyboard.insertText("2");
     await page.keyboard.press("Enter");
-    await status.getByText("Calculated in this tab · not saved").waitFor();
+    await status.getByText("In this tab · unsaved").waitFor();
     const firstShortfall = "cash falls below zero in Aug 2028 (−258,662 USD).";
     await page.locator("#try").getByText(firstShortfall, { exact: false }).waitFor();
     await page.locator("#try").getByText("19 months", { exact: true }).waitFor();

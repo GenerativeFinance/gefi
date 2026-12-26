@@ -12,6 +12,7 @@
 :where(.site) a{color:var(--plink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 :where(.site) a:hover{color:var(--plinkh);text-decoration-thickness:2px}
 :where(.site) :focus-visible{outline:3px solid var(--pfocus);outline-offset:2px;border-radius:4px}
+:where(.site) :is(.dark,.ftr) :focus-visible{outline-color:var(--nprit)}
 :where(.site) :is(button,input,select,textarea){font:inherit;color:inherit}
 :where(.site) .mono,:where(.site) .num{font-family:var(--m);font-variant-numeric:tabular-nums}:where(.site) .num{white-space:nowrap}
 :where(.site) .wrap{max-width:var(--w);margin:0 auto;padding:0 var(--gut)}
@@ -141,3 +142,18 @@
 :where(.site) .cdlg-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 @media (max-width:390px){:where(.site) .rc-mid{display:none}:where(.site) .rtiles{grid-template-columns:minmax(0,1fr)}:where(.site) .rtiles .rtile-mean{order:-1}}
 @media (max-width:340px){:where(.site) .cdlg{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border-radius:0}:where(.site) .cdlg-act{flex-direction:column}:where(.site) .cdlg-act .btn{width:100%}}
+/* Public calculator: the answer beside the form, then the chart in the wide column; one column in reading order at 960px and below. */
+:where(.site) .try{display:grid;grid-template-columns:minmax(0,1fr);gap:20px 40px;align-items:start}
+@media (min-width:961px){:where(.site) .try{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto 1fr}:where(.site) .try-main{grid-column:1}:where(.site) .try-side{grid-column:2;grid-row:1/-1}}
+/* An amount too long for its row goes below its label. */
+:where(.site) .try .arow{display:flex;flex-wrap:wrap}:where(.site) .try .arow>:first-child{flex:1 1 0;min-width:min-content}:where(.site) .try .arow>.num{margin-left:auto}
+/* Calculator tables: labels wrap, so three columns fit a phone; where they do not, the first column stays in view. */
+:where(.site) .rc-t th{white-space:normal}:where(.site) .rc-t th:first-child{position:sticky;left:0;background:#fff}:where(.site) .rc-t tr:last-child th[scope=row]{border-bottom:0}
+@media (max-width:480px){:where(.site) .rc-t th,:where(.site) .rc-t td{padding-inline:10px}:where(.site) .rc-t th:first-child{background:linear-gradient(to left,var(--pln2) 1px,#fff 1px)}}
+/* Sample cash chart (home and worked example): the lines fill the box, the axis is page text of one size at every width. */
+:where(.site) .sc{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:8px;margin:18px 0 12px;font:500 12px/16px var(--m);color:var(--pmu2)}:where(.site) .dark .sc{color:var(--nmu)}
+:where(.site) .sc>svg{grid-area:1/2;display:block;width:100%;height:210px;overflow:visible}
+:where(.site) .sc-y,:where(.site) .sc-x{position:relative}:where(.site) .sc-y span{position:absolute;right:0;transform:translateY(-50%)}
+:where(.site) .sc-note{grid-area:1/2;align-self:end;justify-self:end;margin:0 20% 16px 0}
+:where(.site) .sc-x{grid-area:2/2;display:flex;justify-content:space-between;margin-top:8px}:where(.site) .sc-x .rc-mid{position:absolute;transform:translateX(-50%)}
+@media (max-width:700px){:where(.site) .sc>svg{height:140px}:where(.site) .sc-note{grid-area:3/1/auto/-1;justify-self:start;margin:8px 0 0}}
