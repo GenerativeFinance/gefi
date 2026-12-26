@@ -12,7 +12,7 @@ or compose `image:`. It is collected by the existing `python-ci-tests` suite, so
 | `Dockerfile.calculation` | `python:3.12-slim-bookworm` | `sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2` |
 | `Dockerfile.quant` (build) | `python:3.12-slim-trixie` | `sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76` |
 | `Dockerfile.verifier` (builder) | `rust:1.91.1-bookworm` | `sha256:c1e5f19e773b7878c3f7a805dd00a495e747acbdc76fb2337a4ebf0418896b33` |
-| `Dockerfile.api`, `Dockerfile.web`, `Dockerfile.quant`, `Dockerfile.verifier` (runtime) | `gcr.io/distroless/cc-debian13` | `sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a` |
+| `Dockerfile.api`, `Dockerfile.web`, `Dockerfile.quant`, `Dockerfile.verifier` (runtime files) | `python:3.12-slim-bookworm`, as for the calculation image | `sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2` |
 | `docker-compose.yml` | `postgres:16-alpine` | `sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6` |
 
 **The verifier builder.** It moves from the floating `rust:1-bookworm` to `rust:1.91.1-bookworm`. That is the version
@@ -20,9 +20,17 @@ or compose `image:`. It is collected by the existing `python-ci-tests` suite, so
 
 **The toolchain file.** The builder still does not copy `rust-toolchain.toml`. Moving it there stays with the native track.
 
-**The runtime base.** `gcr.io/distroless/cc-debian13` is Google's image of 14 Debian 13 packages: the C and C++ libraries, OpenSSL,
-certificates and time zones. It has no shell, package manager or Perl. It has no version tag, so the digest alone states which one it is.
-To look inside a running container, use `docker debug` or a second container in its namespaces; `docker exec ... sh` does not work.
+**The runtime.** The four service images start from an empty image and hold 12 Ubuntu 26.04 packages: the C and C++ libraries, OpenSSL,
+certificates, time zones and what they need. quant has one more, `libffi8`. There is no shell, package manager or Perl. To look inside a
+running container, use `docker debug` or a second container in its namespaces; `docker exec ... sh` does not work.
+
+- **What fixes the content.** `infra/docker/runtime-packages.txt` names each package file and its SHA-256, for amd64 and arm64.
+  `infra/docker/runtime_files.py` downloads and unpacks them in a build stage and refuses other bytes. No maintainer script runs.
+- **Where the digests come from.** Ubuntu's `resolute`, `resolute-updates` and `resolute-security` indexes of 26 December 2026. The
+  signature of each release file was checked with Ubuntu's archive key, and each index against its release file.
+- **Where the files come from.** `snapshot.ubuntu.com`, which keeps every version, then Ubuntu's archive.
+- **Refreshing.** Until #970 decides on automation, a reviewed PR takes the current versions from the signed indexes, at least each month
+  and whenever the scan reports a fixed package. `tests/test_runtime_files.py` keeps both architectures at the same versions.
 
 ## How each digest was verified
 
@@ -68,7 +76,7 @@ inventory is `inventory.json` plus `image-binding.json`, from `container_invento
 
 - **Why a converter.** #1286 allows a converter or a generator. A converter reuses the inventory's digest binding of every blob, and needs no second, unpinned generator.
 - **What the SBOM is bound to.** The root component's version is the image manifest digest. Properties carry the config digest, the rootfs digest and the source revision.
-- **Packages.** They get Debian, PyPI and npm purls. No licence is stated, because that is a licence decision (#92).
+- **Packages.** They get Debian or Ubuntu (the distribution the image states), PyPI and npm purls. No licence is stated, because that is a licence decision (#92).
 - **Schema.** It is validated against the CycloneDX 1.6.1 schema, which is vendored under `platform/ci/schemas/cyclonedx/` and pinned by SHA-256 (Apache-2.0, CycloneDX/specification tag `1.6.1`).
 
 ### Scan policy
@@ -145,7 +153,7 @@ What is left has no fix from Debian. In quant, 68 of the high findings are Kerbe
 ### After the change of runtime base, 25 December 2026
 
 Most of those findings were in packages that no service uses: Kerberos, SQLite, Perl, systemd, `dpkg` and the shell tools. All four
-images now run on the distroless base above, so the packages are absent, not ignored. Same scanner, database of 25 December, 19:14 UTC,
+images moved to Google's distroless Debian 13 base, so the packages are absent, not ignored. Same scanner, database of 25 December, 19:14 UTC,
 images built locally:
 
 | Image | Critical | High | Severity not stated | Critical or high, with a fix |
@@ -155,12 +163,28 @@ images built locally:
 | quant | 0 | 1 | 0 | 0 |
 | verifier | 0 | 1 | 0 | 0 |
 
-**The one advisory left is CVE-2026-146838 in `libc6`**, the C library, so changing packages cannot remove it. Debian lists it as affected,
-without a fix. The overflow is in converting text to the CP1255 character set, which only the `yi_US` locale uses. None of the four images
-has a `yi_US` locale, none sets one, and only C.UTF-8 text is converted, so no input to a service reaches the code. The scan still fails on
-it: accepting it for up to 90 days is the owner's decision (#1281), and nothing has been accepted.
+**The one advisory left was CVE-2026-146838 in `libc6`**, the C library, so removing packages could not help. The overflow is in converting
+text to the CP1255 character set, which only the `yi_US` locale uses. No service does that. Debian 13 had no fix.
 
-quant copies one Debian package beyond the base, `libffi8`, with its package record, so that the inventory and the scan both see it. Python
+### After the change to Ubuntu packages, 26 December 2026
+
+Ubuntu has fixed it in [`2.43-2ubuntu2.9`](https://ubuntu.com/security/CVE-2026-146838) for 26.04. No published Ubuntu image had that version yet, so
+the images take the packages themselves. Same scanner, database of 26 December, 19:10 UTC, images built locally:
+
+| Image | Critical | High | Medium | Critical or high, with a fix |
+|---|---|---|---|---|
+| api | 0 | 0 | 23 | 0 |
+| web | 0 | 0 | 23 | 0 |
+| quant | 0 | 0 | 23 | 0 |
+| verifier | 0 | 0 | 23 | 0 |
+
+- **Nothing was accepted or ignored.** The scan policy and `security/dispositions.json` are unchanged, and the owner's exception is no longer needed.
+- **The 23 are 13 advisories** in OpenSSL, the C library and the C++ libraries, counted once for each package. Ubuntu has no fix for them yet.
+- **The rating is Ubuntu's.** The scanner uses the distribution's own severity. AlmaLinux, Rocky and Oracle Linux rate four of the OpenSSL advisories
+  (CVE-2026-35190, CVE-2026-84785, CVE-2026-88822 and CVE-2026-95690) high; Red Hat itself rates them low or medium. Two are in QUIC and one is
+  in DTLS. `node` has its own OpenSSL inside the binary; Python uses the packaged one.
+
+Python
 modules that need the removed libraries (`sqlite3`, `lzma`, `bz2`, `curses`, `readline`, `dbm`) cannot be imported there. The service
 uses none of them, and the build imports the service once to prove that.
 
