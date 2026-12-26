@@ -160,7 +160,7 @@ export function findingText(row: Finding): string {
 
 /** The newest suspension that no reinstatement has closed, with everything recorded under it. */
 export function openCase({ history }: Detail) {
-  const start = history.findLast(event => event.kind === "suspended");
+  const start = history.filter(event => event.kind === "suspended").at(-1);
   if (!start || history.some(event => event.kind === "reinstated" && event.caseId === start.eventId)) return null;
   const events = history.filter(event => event.caseId === start.eventId), faults = events.filter(event => ["suspended", "trigger_added"].includes(event.kind));
   return { start, faults, remediations: events.filter(event => event.kind === "remediated"), lastFault: faults.at(-1)!, relation: String(start.body.relation ?? "origin"), originUseId: String(start.body.originUseId ?? "") };
@@ -177,7 +177,7 @@ export function nextSteps(use: Use, userId: string, roles: string[]): { steps: S
   const { detail } = use;
   if (!detail) return { steps: [], needs: [], evidenceId: null };
   const may = (allowed: string[]) => roles.some(role => allowed.includes(role)), steps: Step[] = [], { record } = detail;
-  const newest = detail.observations.toSorted((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)).at(-1), current = openCase(detail);
+  const newest = [...detail.observations].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)).at(-1), current = openCase(detail);
   const sound = newest?.outcome === "within_thresholds" && !detail.history.some(event => ["validated", "reinstated"].includes(event.kind) && event.observationId === newest.observationId);
   const needs: Need[] = [];
   if (current) {
