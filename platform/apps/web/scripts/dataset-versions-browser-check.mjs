@@ -129,6 +129,7 @@ try {
     await page.goto(base + "/data?dataset=DS-0120%402");
     await page.getByText(/The predecessor DS-0120 v1 belongs to another project/).waitFor();
     const fr117 = page.getByRole("row", { name: /FR-117/ });
+    await fr117.getByText(/Not accessible to SME Credit Pilot/).waitFor(); // the row reads its rights after the page draws
     assert.match(await fr117.innerText(), /DS-0120 v1[\s\S]*Not readable by SME Credit Pilot[\s\S]*Not accessible to SME Credit Pilot/);
     await fr117.getByRole("link", { name: "DS-0120 v1" }).click();
     await page.waitForURL(/dataset=DS-0120%401/);

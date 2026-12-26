@@ -37,12 +37,14 @@ try {
     page.setDefaultTimeout(15_000);
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    // Signed out, the landing page's access read answers 401 by design and the browser logs it; anything else counts.
+    const signedOut = (m) => /status of 401/.test(m.text()) && new URL(m.location().url).pathname === "/api/workspace/access";
+    page.on("console", (m) => m.type() === "error" && !signedOut(m) && errors.push(m.text()));
     const steps = [];
 
     // 1. Public landing → "Open the demo workspace".
     await page.goto(base + "/", { waitUntil: "networkidle" });
-    const open = page.getByRole("link", { name: "Open the demo workspace" });
+    const open = page.getByRole("main").getByRole("link", { name: "Open the demo workspace" }).first();
     const toOpen = await tabTo(page, open, "Open the demo workspace");
     steps.push({ step: "landing", ...(await widths(page)), tabs: toOpen.presses, focusOutline: toOpen.outline });
     await page.keyboard.press("Enter");

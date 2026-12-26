@@ -13,21 +13,16 @@
 // Defects in components another open PR is changing are reported as deferred to that PR, not failed.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { workspaceRoutes } from "./workspace-routes.mjs";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-a11y-structure";
 mkdirSync(output, { recursive: true });
-// A folder is an address only where it holds a page: /community has none, so its pages (/community/groups) stand in.
-// A route group directory such as "(evidence-missing)" and a [parameter] are not addresses.
-const workspace = new URL("../src/app/(workspace)/", import.meta.url);
-const pagesUnder = (path) => {
-  const entries = readdirSync(new URL(`${path}/`, workspace), { withFileTypes: true });
-  if (entries.some((e) => e.name === "page.tsx")) return [`/${path}`];
-  return entries.filter((e) => e.isDirectory() && !/^[([]/.test(e.name)).flatMap((e) => pagesUnder(`${path}/${e.name}`));
-};
 const routes = [
-  ...readdirSync(workspace, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith("(")).flatMap((d) => pagesUnder(d.name)),
+  ...workspaceRoutes(),
+  // An address that matches no route.
+  "/no-such-page",
   "/models/builder",
   "/reports/cash-receipt",
 ].sort();
