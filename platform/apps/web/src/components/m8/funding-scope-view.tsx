@@ -1,6 +1,7 @@
 // The six kinds of funding and what the funding scope reference rule answers for each (#1566). Server-rendered, no
 // controls: the rule is evaluated while the page is built and nothing on a server enforces it.
 import { FUNDING_PLACEHOLDERS, FUNDING_SCOPE_UNAVAILABLE, PARTNER_REFERRAL_NEEDS, readFundingScope } from "@/lib/m8/funding-scope-view";
+import styles from "./funding-programme.module.css";
 
 const caption = { textAlign: "left", padding: "8px 10px" } as const;
 const wrap = { whiteSpace: "normal" } as const;
@@ -30,14 +31,14 @@ export function FundingScopeView() {
       ) : (
         <>
           <div className="tw" tabIndex={0} role="region" aria-label="Reference rule answers by kind of funding" style={{ minWidth: 0 }}>
-            <table className="tbl fit" data-testid="funding-scope-table">
+            <table className={`tbl fit ${styles.stack}`} data-testid="funding-scope-table">
               <caption className="sm b" style={caption}>Answers for {read.kinds} kinds and {read.actions} actions each, with no stored policy</caption>
               <thead><tr><th scope="col">Kind of funding</th>{read.contexts.map((context) => <th scope="col" key={context.id} style={wrap}>{context.label}</th>)}</tr></thead>
               <tbody>{read.contexts[0].rows.map((row, index) => (
                 <tr key={row.kind} data-testid={`funding-scope-${row.kind}`}>
                   <th scope="row" style={wrap}>{row.label}</th>
                   {read.contexts.map((context) => (
-                    <td key={context.id} style={wrap}>
+                    <td key={context.id} data-label={context.label} style={wrap}>
                       <ul style={{ paddingLeft: 18, margin: 0 }}>
                         {context.rows[index].answers.map((answer) => (
                           <li key={answer.reason}><b>{answer.word}: {count(answer.actions.length)}.</b> {answer.text}{answer.actions.length === 1 ? ` (${answer.actions[0]})` : ""}</li>

@@ -178,8 +178,8 @@
 .app{--control-border:#7180AC}
 .app .btn:not(.p):not(:disabled),.app .ctx,.app .ib,.app .srch{border-color:var(--control-border)}
 /* #96 non-text contrast: a form control with no styling of its own still shows a 3:1 boundary and is 24 px high. Zero specificity, so any explicit border wins. */
-:where(.app) :where(select,textarea,input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=hidden],[type=color])){min-height:24px;border:1px solid var(--control-border);border-radius:var(--rc);background-color:var(--bg)}
-:where(.app) .srch input{border:0;background:transparent}
+:where(.app) :where(select,textarea,input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=hidden],[type=color])){min-height:24px;padding-inline:8px;border:1px solid var(--control-border);border-radius:var(--rc);background-color:var(--bg)}
+:where(.app) .srch input{padding:0;border:0;background:transparent}
 /* Typed text starts where it is read, not centred like a button label. */
 .app input.btn:not([type=file]){text-align:start}
 :where(.app) select{max-width:100%}
