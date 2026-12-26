@@ -8,6 +8,7 @@ import postgres from "postgres";
 import { expect, it } from "vitest";
 import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/admission-bundle-runtime.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
+import { createEvidenceReviews } from "../../../apps/api/src/evidence-reviews.js";
 import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
 import { createApp } from "../../../apps/api/src/index.js";
 import { reconcileValuationScenario, type ValuationScenarioPorts } from "../../../apps/api/src/model-results/valuation-scenario-reconciliation.js";
@@ -20,6 +21,7 @@ import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: 
 import { Attempt, OutputReceipt, verifyManifest } from "../../schemas/src/domain/manifests.js";
 import { validateRegistry } from "../../schemas/src/domain/models.js";
 import { postgresRepository } from "../src/repository.js";
+import { readReviews, writeReviews } from "./evidence-review-journey.js";
 
 // GF-M31 (#144): the admitted startup financial model runs only through the
 // authorized valuation-run entry point. Funding comparisons are separate,
@@ -397,6 +399,28 @@ if (!database) {
       await Promise.all([repo.close(), sql.end()]);
     }
   };
+  // #1264: the admitted GF-M31 result itself, reviewed with the protocol file it was registered under.
+  const reviewFixture = async () => {
+    const repo = postgresRepository(database);
+    const sql = postgres(database);
+    try {
+      const [row] = await sql`select result->>'id' as id from domain_experiment_results where organization_id=${org} and project_id=${projectId} and result->>'experimentId'='GF-M31'`;
+      const all = (await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root }))!;
+      const fixture = { url: database, repo, org, project: projectId, subject: { kind: "gfm_experiment" as const, id: row!.id as string }, creator: owner };
+      if (!reader) {
+        // Without the registered protocol, or with another version of it, there is no evidence to review.
+        const reviews = (readProtocol?: () => Promise<Uint8Array | undefined>) => createEvidenceReviews(repo, { organizationId: org, subject: subjects[viewerToken]! }, scope, readProtocol);
+        await expect(reviews().read(fixture.subject)).rejects.toThrow("evidence_protocol_unavailable");
+        await expect(reviews(async () => new TextEncoder().encode("{}")).read(fixture.subject)).rejects.toThrow("evidence_protocol_unavailable");
+      }
+      // After the restart the protocol kept with the review is enough: the checkout is not read.
+      await (reader ? readReviews({ ...fixture, bundles: { ...all, readProtocol: undefined } }) : writeReviews({ ...fixture, bundles: all }));
+    } finally {
+      await Promise.all([repo.close(), sql.end()]);
+    }
+  };
   it.skipIf(reader)("runs admitted GF-M31 funding comparisons only under a current activation and keeps GF-M31 identity", runFixture, 60_000);
   it.skipIf(!reader)("reopens every retained GF-M31 attempt after restart and enforces current grants", runFixture, 60_000);
+  it.skipIf(reader)("reviews the evidence of the admitted GF-M31 result (#1264)", reviewFixture, 60_000);
+  it.skipIf(!reader)("reads the GF-M31 result's reviews after a restart (#1264)", reviewFixture, 60_000);
 }
