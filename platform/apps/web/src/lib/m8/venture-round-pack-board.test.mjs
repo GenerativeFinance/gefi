@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { FIXTURE, at, build, outputs } from "../../../scripts/venture-round-pack-board.mjs";
+import { FIXTURE, at, build, exactMoney, outputs } from "../../../scripts/venture-round-pack-board.mjs";
 import { VC_REFUSALS } from "./vc-valuation-refusals.ts";
 
 const read = (path) => readFileSync(new URL(`../../../../../${path}`, import.meta.url), "utf8");
@@ -30,6 +30,15 @@ test("the headline value agrees with a calculation that does not use the model",
   assert.equal(String(post), fixture.results.valuation.base.output.impliedPostMoneyMinor);
   assert.equal(String(post - BigInt(i.investmentMinor)), fixture.results.valuation.base.output.impliedPreMoneyMinor);
   assert.equal(figure("Implied pre-money").replace(/[^\d.]/g, ""), "5098000.00");
+});
+
+test("an exact amount is divided by its denominator and rounded half to even", () => {
+  // 2,500,000,001 cents × 6.5 = 32,500,000,013 / 2 cents.
+  assert.equal(exactMoney({ numerator: "32500000013", denominator: "2" }), "USD 162,500,000.06");
+  assert.equal(exactMoney({ numerator: "5", denominator: "2" }), "USD 0.02");
+  assert.equal(exactMoney({ numerator: "-7", denominator: "2" }), "USD −0.04");
+  assert.equal(exactMoney({ numerator: "10", denominator: "3" }), "USD 0.03");
+  assert.throws(() => exactMoney({ numerator: "1", denominator: "0" }), /positive denominator/);
 });
 
 test("the grid has every combination once, one base case, and no invented run id", () => {
