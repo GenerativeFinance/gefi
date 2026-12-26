@@ -1,0 +1,300 @@
+{
+ "input": {
+  "entry": {
+   "currency": "USD",
+   "minorDigits": 2,
+   "entryDate": "2026-01-01",
+   "preRoundCommonUnits": "100",
+   "primaryUnits": "20",
+   "secondaryUnits": "0",
+   "priceMinorPerUnit": "10",
+   "issuerOpeningCashMinor": "50",
+   "issuerFeesMinor": "0",
+   "investorFeesMinor": "0",
+   "primaryPreference": {
+    "kind": "non_participating",
+    "preferenceMultiplePpm": 1000000,
+    "participationCapMultiplePpm": null,
+    "conversionRight": "elect_common"
+   },
+   "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+  },
+  "openingRevenueMinor": "1000",
+  "case": {
+   "revenueSteps": [
+    {
+     "asOfDate": "2028-01-01",
+     "growthPerStepPpm": 200000
+    }
+   ],
+   "ebitdaMarginPpm": 200000,
+   "exitMultiple": "5",
+   "availableCashMinor": "100",
+   "grossDebtMinor": "150",
+   "otherDebtLikeClaimsMinor": "0",
+   "exitFeesMinor": "50"
+  },
+  "requestedAssurance": "none",
+  "shifts": {
+   "growthPerStepPpm": [
+    -200000,
+    300000
+   ],
+   "ebitdaMarginPpm": [
+    -250000,
+    100000
+   ],
+   "exitDateDays": [
+    -365,
+    366
+   ]
+  }
+ },
+ "output": {
+  "model": "GF-M29",
+  "modelVersion": "growth-equity-sensitivity-1.0.0",
+  "configurationSha256": "c1eda7b67486354c640361cfa206b9d109d29404b60477f0b49fe0e000c224d7",
+  "experimentStatus": "not_run",
+  "assurance": "unsupported_complete_workload",
+  "sourceIdentityStatus": "caller_declared_not_registry_verified",
+  "currency": "USD",
+  "minorDigits": 2,
+  "computationStatus": "computed_provisional",
+  "base": {
+   "status": "computed",
+   "exitDate": "2028-01-01",
+   "exitRevenueMinor": "1200",
+   "exitEbitdaMinorExact": {
+    "numerator": "240",
+    "denominator": "1"
+   },
+   "signedEquityMinor": "1100",
+   "investorExitProceedsMinor": "200",
+   "investorMoic": {
+    "numerator": "1",
+    "denominator": "1"
+   },
+   "investorIrr": {
+    "status": "unique",
+    "annualRate": -9.094947017725146e-13,
+    "dayCount": "ACT/365F",
+    "lowerAnnualRate": "-9.094947017725146476087626740486283833361230449974694966047E-13",
+    "upperAnnualRate": "0",
+    "npvResidualMinor": "3.637978807095021674110370366876511039051263805769754782440E-10",
+    "iterations": 46,
+    "rateAbsoluteTolerance": "1e-12",
+    "npvAbsoluteToleranceMinor": "1e-8",
+    "logOnePlusRateBounds": [
+     "-32",
+     "32"
+    ],
+    "method": "single_sign_change_ACT_365F"
+   }
+  },
+  "oneFactorChanges": {
+   "growthPerStepPpm": [
+    {
+     "change": -200000,
+     "status": "computed",
+     "exitDate": "2028-01-01",
+     "exitRevenueMinor": "1000",
+     "exitEbitdaMinorExact": {
+      "numerator": "200",
+      "denominator": "1"
+     },
+     "signedEquityMinor": "900",
+     "investorExitProceedsMinor": "200",
+     "investorMoic": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "investorIrr": {
+      "status": "unique",
+      "annualRate": -9.094947017725146e-13,
+      "dayCount": "ACT/365F",
+      "lowerAnnualRate": "-9.094947017725146476087626740486283833361230449974694966047E-13",
+      "upperAnnualRate": "0",
+      "npvResidualMinor": "3.637978807095021674110370366876511039051263805769754782440E-10",
+      "iterations": 46,
+      "rateAbsoluteTolerance": "1e-12",
+      "npvAbsoluteToleranceMinor": "1e-8",
+      "logOnePlusRateBounds": [
+       "-32",
+       "32"
+      ],
+      "method": "single_sign_change_ACT_365F"
+     },
+     "moicChangeFromBase": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "change": 300000,
+     "status": "computed",
+     "exitDate": "2028-01-01",
+     "exitRevenueMinor": "1500",
+     "exitEbitdaMinorExact": {
+      "numerator": "300",
+      "denominator": "1"
+     },
+     "signedEquityMinor": "1400",
+     "investorExitProceedsMinor": "233",
+     "investorMoic": {
+      "numerator": "233",
+      "denominator": "200"
+     },
+     "investorIrr": {
+      "status": "unique",
+      "annualRate": 0.07935165724589396,
+      "dayCount": "ACT/365F",
+      "lowerAnnualRate": "0.079351657245893960343611445606175083265354960097641648983390051313430",
+      "upperAnnualRate": "0.079351657246875624957226862201023748564552811503025870945406461438362",
+      "npvResidualMinor": "9.30890735103530116812197202992463612677631554680195043162E-11",
+      "iterations": 46,
+      "rateAbsoluteTolerance": "1e-12",
+      "npvAbsoluteToleranceMinor": "1e-8",
+      "logOnePlusRateBounds": [
+       "-32",
+       "32"
+      ],
+      "method": "single_sign_change_ACT_365F"
+     },
+     "moicChangeFromBase": {
+      "numerator": "33",
+      "denominator": "200"
+     }
+    }
+   ],
+   "ebitdaMarginPpm": [
+    {
+     "change": -250000,
+     "status": "unavailable_negative_ebitda",
+     "exitDate": "2028-01-01",
+     "exitRevenueMinor": "1200",
+     "exitEbitdaMinorExact": {
+      "numerator": "-60",
+      "denominator": "1"
+     },
+     "signedEquityMinor": null,
+     "investorExitProceedsMinor": null,
+     "investorMoic": null,
+     "investorIrr": null,
+     "moicChangeFromBase": null
+    },
+    {
+     "change": 100000,
+     "status": "computed",
+     "exitDate": "2028-01-01",
+     "exitRevenueMinor": "1200",
+     "exitEbitdaMinorExact": {
+      "numerator": "360",
+      "denominator": "1"
+     },
+     "signedEquityMinor": "1700",
+     "investorExitProceedsMinor": "283",
+     "investorMoic": {
+      "numerator": "283",
+      "denominator": "200"
+     },
+     "investorIrr": {
+      "status": "unique",
+      "annualRate": 0.18953772533670518,
+      "dayCount": "ACT/365F",
+      "lowerAnnualRate": "0.189537725336705195395694699140912454429164278677801982524914154855628",
+      "upperAnnualRate": "0.189537725337246134525071199193225250411756643667198150447954819060015",
+      "npvResidualMinor": "1.098672273186917282100863486995121774080784888386398061264E-10",
+      "iterations": 47,
+      "rateAbsoluteTolerance": "1e-12",
+      "npvAbsoluteToleranceMinor": "1e-8",
+      "logOnePlusRateBounds": [
+       "-32",
+       "32"
+      ],
+      "method": "single_sign_change_ACT_365F"
+     },
+     "moicChangeFromBase": {
+      "numerator": "83",
+      "denominator": "200"
+     }
+    }
+   ],
+   "exitDateDays": [
+    {
+     "change": -365,
+     "status": "computed",
+     "exitDate": "2027-01-01",
+     "exitRevenueMinor": "1200",
+     "exitEbitdaMinorExact": {
+      "numerator": "240",
+      "denominator": "1"
+     },
+     "signedEquityMinor": "1100",
+     "investorExitProceedsMinor": "200",
+     "investorMoic": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "investorIrr": {
+      "status": "unique",
+      "annualRate": -9.094947017725146e-13,
+      "dayCount": "ACT/365F",
+      "lowerAnnualRate": "-9.094947017725146476087626740486283833361230449974694966047E-13",
+      "upperAnnualRate": "0",
+      "npvResidualMinor": "1.818989403546683656442631403446999584170423976666004298334E-10",
+      "iterations": 46,
+      "rateAbsoluteTolerance": "1e-12",
+      "npvAbsoluteToleranceMinor": "1e-8",
+      "logOnePlusRateBounds": [
+       "-32",
+       "32"
+      ],
+      "method": "single_sign_change_ACT_365F"
+     },
+     "moicChangeFromBase": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "change": 366,
+     "status": "computed",
+     "exitDate": "2029-01-01",
+     "exitRevenueMinor": "1200",
+     "exitEbitdaMinorExact": {
+      "numerator": "240",
+      "denominator": "1"
+     },
+     "signedEquityMinor": "1100",
+     "investorExitProceedsMinor": "200",
+     "investorMoic": {
+      "numerator": "1",
+      "denominator": "1"
+     },
+     "investorIrr": {
+      "status": "unique",
+      "annualRate": -9.094947017725146e-13,
+      "dayCount": "ACT/365F",
+      "lowerAnnualRate": "-9.094947017725146476087626740486283833361230449974694966047E-13",
+      "upperAnnualRate": "0",
+      "npvResidualMinor": "5.461951743257482058005283207628209800367725284677251904404E-10",
+      "iterations": 46,
+      "rateAbsoluteTolerance": "1e-12",
+      "npvAbsoluteToleranceMinor": "1e-8",
+      "logOnePlusRateBounds": [
+       "-32",
+       "32"
+      ],
+      "method": "single_sign_change_ACT_365F"
+     },
+     "moicChangeFromBase": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    }
+   ]
+  },
+  "interaction": "not_measured_one_input_changes_at_a_time",
+  "permittedUse": "caller_supplied_conditional_valuation_sensitivity"
+ }
+}
