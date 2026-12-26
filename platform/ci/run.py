@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import datetime
 import hashlib
 import json
@@ -14,6 +15,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import threading
 import socket
 import time
 import urllib.request
@@ -103,6 +105,19 @@ POSTGRES_FIXTURES = {
     "test-model-scenario-idempotency.sh": {
         "postgres-model-scenario-idempotency": "tests/model-scenario-idempotency.test.ts",
     },
+    # #1543: the model-use register through the restricted application role, then a server restart and a new process.
+    "test-model-use.sh": {
+        "postgres-model-use": "tests/model-use.test.ts",
+        "postgres-model-use-restart": "tests/model-use-restart.test.ts",
+    },
+    # #1547: the durable final-holdout register, through the restricted role and across a server crash.
+    "test-holdout-studies.sh": {
+        "postgres-holdout-studies": "tests/holdout-studies.test.ts",
+    },
+    # #1542: saved model definitions, through the restricted role and across a server crash.
+    "test-model-definitions.sh": {
+        "postgres-model-definitions": "tests/model-definitions.test.ts",
+    },
     "test-project-evidence.sh": {
         "postgres-basel-project-policy": "tests/basel-project-policy.test.ts",
         "postgres-credit-project-evidence": "tests/credit-project-evidence.test.ts",
@@ -139,6 +154,27 @@ POSTGRES_EXTRA_PHASES = {
 _DEPOSIT_READBACK = ("GF-M83 deposit readback after a database restart returns the selected retained version, "
                      "cohort and receipt and refuses stale or mismatched reads")
 POSTGRES_LIVE_CASES = {
+    "postgres-model-definitions": tuple(f"saved model definitions on PostgreSQL {title}" for title in (
+        "two editors saving from one version get one new version and a conflict that says what changed",
+        "an approval covers its content, ends with a material change and returns with the approved content",
+        "an approved version hands a pinned calculation exactly the input it names, and nothing once that changes",
+        "an unsound definition, a missing permission, another project and another tenant are refused",
+        "the database itself refuses rewrites, gaps, forks and an author's own approval",
+        "versions, approvals and conflicts survive a crashed server",
+    )),
+    "postgres-holdout-studies": tuple(f"durable holdout register on PostgreSQL {title}" for title in (
+        "two racing jobs get one reservation, and the winner's second delivery and a crashed server change nothing",
+        "a mismatched retry, a missing permission, another project and another tenant get no labels and no hint",
+        "a colleague cannot cancel a reservation and take the holdout",
+        "a report gives no digest to test guesses against until the labels were read",
+        "a revoked grant stops the next read of labels",
+        "every unsuccessful attempt is kept, and cancelling gives the holdout back only before the labels were read",
+        "a reproduction links to its original and adds no independent evaluation",
+        "overlap is found by entity and date across renames and projects, and names only projects the reader can see",
+        "an adaptive follow-up stays exploratory until a separate reviewer approves a fresh cohort; retirement keeps its reason",
+        "the database itself refuses a second reservation, a skipped exposure and any rewrite",
+        "agrees with the SQLite reference on the same sequence of calls",
+    )),
     "postgres-venture-round-pack": tuple(
         f"venture round pack {experiment} runs through the project API and reproduces identically from its stored bundle"
         for experiment in ("GF-M31", "GF-M32", "GF-M38")),
@@ -162,6 +198,21 @@ POSTGRES_LIVE_CASES = {
         "cross-tenant writes are refused, and no tenant setting sees and writes nothing",
         "forced row-level security through the restricted application role after a pg_dump/pg_restore copy made by "
         "the operator role, the application role is still confined",
+    ),
+    "postgres-model-use": tuple("model-use register on PostgreSQL " + case for case in (
+        "runs as an application role that cannot bypass row-level security",
+        "opens a traceable case for delayed labels, distribution shift, a revised feed and a breached loss limit and shows a fallback or nothing",
+        "invalidates every waiting release of a suspended version and its dependents and keeps released history and dissent",
+        "reinstates only after remediation, new evidence and a separate validator",
+        "suspends a claim whose evidence or exception has expired or whose activation was revoked",
+        "suspends one use on its review date, keeps other uses of the version and needs a new reviewer to bring it back",
+        "keeps two institutions that use the same build for different purposes apart",
+        "settles races between suspension, reinstatement and release without losing either side",
+        "refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself",
+    )),
+    "postgres-model-use-restart": (
+        "model-use register after a PostgreSQL restart keeps the case, the invalidated release, the runs and the dissent and still "
+        "withholds the claim",
     ),
     "postgres-basel-project-policy": (
         "binds the computed model, permitted pack snapshot and currency in a scoped result, then enforces "
@@ -228,11 +279,16 @@ def contribution_study_identity(report):
     return {**identity, "snapshot_digest": snapshot_digest}
 
 
+# Suites that run at the same time print their whole output one after the other.
+PRINTING = threading.Lock()
+
+
 def execute(command, cwd=ROOT, timeout=600, env=None):
     try:
         result = subprocess.run(command, cwd=cwd, text=True, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, timeout=timeout, env=env)
-        print(result.stdout, end="", flush=True)
+        with PRINTING:
+            print(result.stdout, end="", flush=True)
         return result.returncode, result.stdout
     except FileNotFoundError:
         return 127, "required executable missing"
@@ -614,32 +670,38 @@ def typescript():
                 for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
                     if gate["status"] == "implemented" and gate["suite"].startswith(f"{'apps' if package == 'api' else 'packages'}/{package}/"):
                         checks.append({"name": name, "status": "passed" if named_gate_passed(raw, gate["suite"]) else "failed", "counts": None})
-    checks.extend(postgres_checks())
-    replay_suite = "financial-replay-consumer.test.mts"
-    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
-                            "../../ci/tests/" + replay_suite])
-    value = node_test_counts(output, replay_suite)
-    checks.append(explain({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
-                   "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"}, failures.from_output(output)))
-    # Contribution review (#67): the public research report reviewed into evidence through the shared schemas.
-    review_suite = "review.test.mts"
-    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
-                            "../../services/fl-coordinator/contribution-evaluation/tests/" + review_suite])
-    value = node_test_counts(output, review_suite)
-    checks.append(explain({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
-                          failures.from_output(output)))
-    # Allocation stability (#90): re-runs the registered public synthetic study and counts each retained check. The runner
-    # checks its registered protocol and kernels against git history, so a shallow checkout fails rather than skipping.
-    stability_suite = "allocation-stability.test.mts"
-    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
-                            "../../services/fl-coordinator/contribution-evaluation/tests/" + stability_suite])
-    value = node_test_counts(output, stability_suite)
-    checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
-                           "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
-                          failures.from_output(output)))
-    checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
-               command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
-               command_check("platform-build", ["pnpm", "build"])]
+    # The database suites mostly wait for servers to start and stop, so the compiler, lint and production build run beside
+    # them. On a slow runner the job was cancelled at its limit during the build, after every suite had passed. These
+    # three stay one after the other: the build writes files the web package's typecheck reads.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        compiled = pool.map(lambda entry: command_check(*entry), (
+            ("typescript-typecheck", ["pnpm", "typecheck"]),
+            ("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
+            ("platform-build", ["pnpm", "build"])))
+        checks += postgres_checks()
+        replay_suite = "financial-replay-consumer.test.mts"
+        code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                                "../../ci/tests/" + replay_suite])
+        value = node_test_counts(output, replay_suite)
+        checks.append(explain({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
+                       "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"}, failures.from_output(output)))
+        # Contribution review (#67): the public research report reviewed into evidence through the shared schemas.
+        review_suite = "review.test.mts"
+        code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                                "../../services/fl-coordinator/contribution-evaluation/tests/" + review_suite])
+        value = node_test_counts(output, review_suite)
+        checks.append(explain({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
+                              failures.from_output(output)))
+        # Allocation stability (#90): re-runs the registered public synthetic study and counts each retained check. The runner
+        # checks its registered protocol and kernels against git history, so a shallow checkout fails rather than skipping.
+        stability_suite = "allocation-stability.test.mts"
+        code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                                "../../services/fl-coordinator/contribution-evaluation/tests/" + stability_suite])
+        value = node_test_counts(output, stability_suite)
+        checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
+                               "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
+                              failures.from_output(output)))
+        checks += compiled
     return write_report("typescript", checks)
 
 
@@ -748,24 +810,31 @@ def python_tests():
         ("python-privacy-mechanism-tests", ROOT / "services/privacy-accountant/mechanism/tests", "CI_MECHANISM_PYTHON",
          (ROOT / "services/privacy-accountant/mechanism",)),
     )
-    checks = []
-    for name, folder, pattern, *extra in groups:
-        if not folder.is_dir():
-            checks.append({"name": name, "status": "blocked", "counts": counts(0, 0)})
-            continue
+    def suite(name, folder, pattern, *extra, python=None):
         log = []
-        code, value = run_python_suite(folder, pattern, *extra, log=log)
-        checks.append(explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
-                              failures.unittest_failure("".join(log))))
-    for name, folder, variable, paths in pinned:
+        code, value = run_python_suite(folder, pattern, *extra, python=python, log=log)
+        return explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
+                       failures.unittest_failure("".join(log)))
+
+    def group(entry):
+        name, folder, *_ = entry
+        if not folder.is_dir():
+            return {"name": name, "status": "blocked", "counts": counts(0, 0)}
+        return suite(*entry)
+
+    def pinned_group(entry):
+        name, folder, variable, paths = entry
         python = os.environ.get(variable)
         if not folder.is_dir() or not python or not Path(python).is_file():
-            checks.append({"name": name, "status": "blocked", "counts": counts(0, 0), "reason": f"{variable} names no interpreter"})
-            continue
-        log = []
-        code, value = run_python_suite(folder, "test_*.py", paths, python=python, log=log)
-        checks.append(explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
-                              failures.unittest_failure("".join(log))))
+            return {"name": name, "status": "blocked", "counts": counts(0, 0), "reason": f"{variable} names no interpreter"}
+        return suite(name, folder, "test_*.py", paths, python=python)
+
+    # Each suite is its own process, so two run at a time. One after the other they took 8 to 14 minutes, and on a slow
+    # runner the job was cancelled at its limit after every suite had passed. The evaluation suite alone is about half
+    # of the total, so more than two at a time saves nothing. The report keeps the order of the tables above.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        ordinary, separate = pool.map(group, groups), pool.map(pinned_group, pinned)
+        checks = [*ordinary, *separate]
     return write_report("python", checks)
 
 

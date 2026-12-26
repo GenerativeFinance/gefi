@@ -1,6 +1,7 @@
 """The TypeScript lane runs its cheapest frequent failure first and still reports every check it reported before."""
 import contextlib
 import io
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -47,6 +48,40 @@ class TypeScriptLaneOrderTests(unittest.TestCase):
         self.assertEqual(written["lane"], "typescript")
         self.assertEqual(len(names), len(set(names)))
         self.assertEqual(sorted((MEASURED["typescript"] | COMMANDS["typescript"]) - set(names)), [])
+
+    def beside_the_database(self, failing=None):
+        """The lane with a database step that ends only once the typecheck has started."""
+        commands, started, seen, written = [], threading.Event(), [], {}
+
+        def command_check(name, command, cwd=run.ROOT):
+            commands.append(name)
+            started.set()
+            return {"name": name, "status": "failed" if name == failing else "passed", "exit_code": int(name == failing), "counts": None}
+
+        def postgres_checks():
+            seen.append(started.wait(10))
+            return [{"name": "postgres", "status": "passed", "exit_code": 0, "counts": run.counts(1, 1)}]
+
+        with patch.object(run, "execute", lambda *_, **__: (0, "")), patch.object(run, "command_check", command_check), \
+                patch.object(run, "web_check", lambda: {"name": "web-tests", "status": "passed", "counts": run.counts(1, 1)}), \
+                patch.object(run, "postgres_checks", postgres_checks), \
+                patch.object(run, "write_report", lambda lane, checks: written.update(checks=checks) or 0):
+            run.typescript()
+        return commands, seen, {check["name"]: check["status"] for check in written["checks"]}
+
+    def test_compiler_lint_and_build_run_in_order_beside_the_database_suites(self):
+        commands, seen, checks = self.beside_the_database()
+        self.assertEqual(seen, [True])
+        self.assertEqual(commands, ["typescript-typecheck", "web-lint", "platform-build"])
+        self.assertEqual(list(checks)[-3:], commands)
+        self.assertLess(list(checks).index("postgres"), list(checks).index("typescript-typecheck"))
+
+    def test_a_failure_beside_the_database_suites_is_reported(self):
+        for name in ("typescript-typecheck", "web-lint", "platform-build"):
+            with self.subTest(check=name):
+                commands, _, checks = self.beside_the_database(failing=name)
+                self.assertEqual(checks[name], "failed")
+                self.assertEqual(len(commands), 3)
 
 
 if __name__ == "__main__":
