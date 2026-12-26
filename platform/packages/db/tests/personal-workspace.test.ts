@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
-import { appendAuditEvent } from "@gefi/audit-events";
+import { appendAuditEvent, auditEventHash } from "@gefi/audit-events";
 import { memoryRepository, postgresRepository, repositoryRules } from "../src/repository";
 import { createMemoryStore } from "../src/index";
 import { verifyAuditChains } from "../src/audit-chain";
@@ -465,7 +465,20 @@ describe.skipIf(!url)("personal workspace storage against PostgreSQL as the appl
       subjectId: run.id, payload: {} }); })).rejects.toThrow("personal_audit_names_person");
     await expect(personal(D, async state => { appendAuditEvent(state, { organizationId: ORG, actorId: workspace.id, kind: "personal_run.saved", subjectType: "personal_run",
       subjectId: run.id, payload: { contact: "person@example.test" } }); })).rejects.toThrow("personal_audit_names_person");
+    // Only what the one writer made is stored: a row added by hand, or changed after it was made, does not continue the chain.
+    const saved = { organizationId: ORG, actorId: workspace.id, kind: "personal_run.saved", subjectType: "personal_run", subjectId: run.id, payload: { version: 1 } };
+    const rehashed = <T extends Parameters<typeof auditEventHash>[0]>(event: T, change: Partial<T>) => { Object.assign(event, change); event.hash = auditEventHash(event); };
+    for (const [name, work] of Object.entries<(state: PersonalState) => void>({
+      "added by hand": state => { state.auditEvents.push({ ...saved, id: randomUUID(), createdAt: new Date() }); },
+      "changed after it was made": state => { appendAuditEvent(state, saved).payload.version = 2; },
+      "a gap in the sequence": state => { const event = appendAuditEvent(state, saved); rehashed(event, { sequence: event.sequence + 1 }); },
+      "another previous hash": state => { rehashed(appendAuditEvent(state, saved), { previousHash: "0".repeat(64) }); },
+      "the second of two": state => { appendAuditEvent(state, saved); appendAuditEvent(state, saved).hash = "f".repeat(64); },
+    })) await expect(personal(D, async state => work(state)), name).rejects.toThrow("personal_audit_unchained");
     expect((await admin`select count(*)::int as n from audit_events`)[0]!.n).toBe(eventsBefore);
+    // Two events of one request are two links.
+    const [one, two] = await personal(D, async state => [appendAuditEvent(state, saved), appendAuditEvent(state, saved)] as const);
+    expect([two.sequence, two.previousHash]).toEqual([one.sequence + 1, one.hash]);
     expect((await verifyAuditChains(url!)).ok).toBe(true);
   });
 

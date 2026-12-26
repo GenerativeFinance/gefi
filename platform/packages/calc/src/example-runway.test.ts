@@ -195,7 +195,7 @@ describe("example-runway-1 (six-input demo engine)", () => {
         const r = exampleRunway(inputs);
         expect(r.periods).toHaveLength(24);
         expect(r.resultDigest).toMatch(/^[a-f0-9]{64}$/);
-        for (const p of r.periods) expect(Math.abs(p.cash)).toBeLessThanOrEqual(Number.MAX_SAFE_INTEGER / 100);
+        expect(Math.max(...r.periods.map(p => Math.abs(p.cash)))).toBeLessThanOrEqual(Number.MAX_SAFE_INTEGER / 100);
       } else {
         refused += 1;
         expect(outcome).toMatch(/^calculation_out_of_range: (revenue|grossProfit|opex|netCashFlow|cash)\/\d+$/);
@@ -203,7 +203,7 @@ describe("example-runway-1 (six-input demo engine)", () => {
     }
     expect(accepted).toBeGreaterThan(100);
     expect(refused).toBeGreaterThan(100);
-  });
+  }, 20_000); // 3,000 inputs: about a second alone, several on a busy machine
 
   it("applies the calculator form's ranges", () => {
     const ok = atlas(0.06);

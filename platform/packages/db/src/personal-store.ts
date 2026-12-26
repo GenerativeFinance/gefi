@@ -114,6 +114,7 @@ export const PERSONAL_STORE_ERRORS = [
   "personal_workspace_immutable", "personal_workspace_exists", "personal_run_append_only", "personal_run_version_exists",
   "personal_run_request_exists", "personal_session_immutable", "personal_session_revocation_conflict", "personal_sign_in_already_used",
   "personal_deletion_not_supported", "personal_audit_append_only", "personal_audit_scope", "personal_audit_names_person",
+  "personal_audit_unchained",
   "personal_run_erasure_conflict", "personal_report_append_only", "personal_report_version_exists", "personal_report_request_exists",
   "personal_report_check_append_only", "personal_report_check_exists",
 ] as const;
