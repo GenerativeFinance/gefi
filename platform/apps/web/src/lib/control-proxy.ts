@@ -102,6 +102,12 @@ export async function forwardControlRequest(request: Request, path: string[], en
           responseHeaders.set("x-gefi-review-binding", binding);
         }
       }
+      // #1267: the digest of an evidence export's contents list. The page and the offline check compare the archive with it.
+      const contentsDigest = upstream.headers.get("x-contents-sha256");
+      if (request.method === "GET" && path.length === 6 && path[0] === "v1" && path[1] === "projects" && path[3] === "evidence-exports"
+          && contentsDigest && /^[a-f0-9]{64}$/.test(contentsDigest)) {
+        responseHeaders.set("x-contents-sha256", contentsDigest);
+      }
     }
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
   } catch {

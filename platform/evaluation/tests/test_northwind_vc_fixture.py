@@ -89,6 +89,19 @@ class NorthwindFixtureTest(unittest.TestCase):
         self.assertEqual(cases["stale-input-blocked"]["output"]["errorCode"], "STALE_INPUT")
         self.assertEqual(cases["stale-input-warned"]["output"]["warnings"], ["stale_source_observation"])
 
+    def test_a_known_zero_cash_date_wins_over_the_end_of_the_projection(self):
+        never, march = {"status": "not_reached"}, {"status": "reached", "date": "2028-03-31"}
+        for next_round, zero, expected in [
+            ("2029-06-01", march, "zero_cash_before_next_round"),
+            ("2028-07-01", march, "zero_cash_before_next_round"),
+            ("2028-03-31", march, "reaches_next_round"),
+            ("2028-01-01", march, "reaches_next_round"),
+            ("2028-12-31", never, "reaches_next_round"),
+            ("2029-01-01", never, "next_round_beyond_horizon"),
+        ]:
+            with self.subTest(next_round=next_round, zero=zero):
+                self.assertEqual(fixture.next_round_outcome(next_round, "2029-01-01", zero), expected)
+
     def test_an_input_change_changes_the_digests(self):
         inputs = json.loads(fixture.INPUTS.read_bytes())
         inputs["valuation"]["base"]["investmentMinor"] = "500000001"

@@ -147,6 +147,7 @@ class Outcomes(Case):
 
     def test_completion_needs_the_labels(self):
         self.register.reserve("t", "s", self.study(), "a1", "r", "job")
+        self.refuses("NO_RESERVATION", self.register.record_outcome, "t", "s", "a1", "cancelled", "someone-else", reason="synthetic")
         self.refuses("COMPLETED_WITHOUT_LABELS", self.register.record_outcome, "t", "s", "a1", "completed", "job")
 
     def test_reproduction_links_to_the_original_and_adds_nothing(self):

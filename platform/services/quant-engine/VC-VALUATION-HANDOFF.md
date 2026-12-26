@@ -37,3 +37,9 @@ and Session 05 UI adapters. Preserve distinct target units, undefined/infeasible
 states and required dilution assumptions. #81/#73/#67 remain integration gates.
 Sensitivity grids can call this same pure function with explicit changed inputs;
 they must not be described as probabilities or trained predictions.
+
+## vc-valuation-1.1.0: the multiple states its basis (#145)
+
+`gefi_quant.vc_multiple_basis.vc_valuation_with_basis`. The exit metric and the exit multiple each name `revenue` or `ebitda`; different bases are refused (`MULTIPLE_BASIS_MISMATCH`). The multiple must be an enterprise-value multiple, because net debt is subtracted afterwards. The result states both bases, the target kind, and that post-money includes the investment.
+
+The arithmetic is the unchanged 1.0.0 producer's: all its reference cases give the same values. Bases are caller-declared labels, not verified definitions. No study was run on this version.
