@@ -18,9 +18,13 @@ concurrency:
 
 jobs:
   docker-hub-unreachable:
-    name: PostgreSQL image without Docker Hub
+    name: PostgreSQL image without ${{ matrix.unavailable }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        unavailable: [docker-hub, docker-hub-and-ecr]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,8 +35,16 @@ jobs:
           docker image rm --force postgres:17 >/dev/null 2>&1 || true
           echo "127.0.0.1 registry-1.docker.io auth.docker.io index.docker.io" | sudo tee -a /etc/hosts
           if docker pull --quiet docker.io/library/hello-world; then echo "::error::Docker Hub still answers, so this proves nothing"; exit 1; fi
+          if [ "${{ matrix.unavailable }}" = docker-hub-and-ecr ]; then
+            echo "127.0.0.1 public.ecr.aws" | sudo tee -a /etc/hosts
+            if curl --connect-timeout 5 --max-time 10 -sS https://public.ecr.aws/v2/; then echo "::error::ECR still answers, so this proves nothing"; exit 1; fi
+          fi
           platform/ci/fetch-postgres-image.sh | tee fetched.txt
-          grep -F ' from public.ecr.aws/docker/library/postgres' fetched.txt
+          if [ "${{ matrix.unavailable }}" = docker-hub-and-ecr ]; then
+            grep -F ' from mirror.gcr.io/library/postgres' fetched.txt
+          else
+            grep -E ' from (public\.ecr\.aws/docker/library/postgres|mirror\.gcr\.io/library/postgres)$' fetched.txt
+          fi
       - name: The image is the pinned one and starts
         run: |
           set -euo pipefail

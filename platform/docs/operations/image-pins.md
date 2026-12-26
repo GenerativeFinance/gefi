@@ -53,7 +53,7 @@ Pinning them changes workflows, which goes through S02 and #970.
 
 ## The PostgreSQL 17 test image
 
-`Platform / TypeScript` fetches `postgres:17` once, by digest, with `platform/ci/fetch-postgres-image.sh`. It tries Docker Hub, then the AWS mirror of Docker's official images, three times each. The digest makes both sources return the same bytes. On 24 December 2026 both served it for the `17` tag. Refresh it with the monthly pins: resolve the tag as above and change the digest in the script. That change starts `postgres-image-fallback.yml`, which blocks Docker Hub on a hosted runner, fetches the image from the mirror, checks its digest and starts it.
+`Platform / TypeScript` fetches `postgres:17` once, by digest, with `platform/ci/fetch-postgres-image.sh`. It tries Docker Hub, then the AWS mirror of Docker's official images, then Google's Artifact Registry public Docker Hub cache (`mirror.gcr.io`), in two rounds. Each pull has a 90-second deadline (with a five-second forced termination grace period), leaving time for the required database tests. The same digest is required from every source; Google's cache is best-effort and may evict images. On 24 December 2026 both served it for the `17` tag. Refresh it with the monthly pins: resolve the tag as above and change the digest in the script. That change starts `postgres-image-fallback.yml`, which tests both Docker Hub unavailable and Docker Hub plus ECR unavailable on separate hosted runners, checks the digest and starts the database. If all three registries are unavailable, CI remains blocked rather than skipping database tests. A repository-controlled, digest-preserving mirror is the longer-term availability solution.
 
 ## SBOM and scan policy (prepared, not wired)
 
