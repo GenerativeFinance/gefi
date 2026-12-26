@@ -34,9 +34,9 @@ A schedule names the audience, reviewers, readers, their figures, the due time a
 - Nothing calls the sweep on a timer, and nothing is emailed. Session 01's queue outbox (#1522) is merged but has no caller in the running platform, and real
   dispatch waits on #1521 and hosting (#1256). Until a timer calls the sweep, #1554 is not complete.
 
-Service: `apps/api/src/report-schedules.ts`. Rules: `packages/schemas/src/domain/report-schedules.ts`. Migration `0056_report_schedules.sql`.
+Service: `apps/api/src/report-schedules.ts`. Rules: `packages/schemas/src/domain/report-schedules.ts`. Migration `0067_report_schedules.sql`.
 
-Page: `/reports/institutional`. Service: `apps/api/src/institutional-reports.ts`. Storage: migration `0055_report_records.sql`.
+Page: `/reports/institutional`. Service: `apps/api/src/institutional-reports.ts`. Storage: migration `0066_report_records.sql`.
 
 ## What is checked on every use
 

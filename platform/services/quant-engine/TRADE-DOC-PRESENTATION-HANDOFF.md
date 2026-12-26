@@ -104,3 +104,26 @@ Gates for integrated acceptance:
 - #67: CI tiers and collected-test enforcement.
 
 No TypeScript/UI integration is included.
+
+## Declaration (#126)
+
+`declarations/trade-doc-presentation-1.0.0.json` declares `check_presentation`. The producer is unchanged. The input schema requires exactly one letter of credit and a shipment on every other document. The output schema ties `presentationStatus` to the discrepancies and the review queue, so a presentation with open items cannot be reported as clean.
+
+Known defects, both rejected by the declared input schema:
+- A shipment date in year 9998 or 9999 can push the presentation-period date past the last date Python supports, which raises an untyped `OverflowError`. The date can come from the text of a document. A calendar that ends in those years has the same problem.
+- A list or object in place of a field name or shipment id raises an untyped `TypeError`.
+
+A fix needs a new version, because `trade-document-review-1.0.0` pins this file.
+
+`evaluate_field_types`, the second entry of this version, is not declared. No study is registered for this version.
+
+## Version 1.1.0 and the evaluator (#126)
+
+`gefi_quant.trade_doc_110` holds `trade-doc-presentation-1.1.0` (`check_presentation`) and `trade-doc-field-type-evaluation-1.0.0` (`evaluate_field_types`). The 1.0.0 producer is unchanged, because retained results and `trade-document-review-1.0.0` pin its bytes.
+
+- A shipment date whose presentation period would end after 9999-12-31 goes to review with the reason `presentation_period_end_out_of_range`. The checks that need the date are `review_required`. The date comes from the text of a document, so one misread year does not refuse the whole presentation.
+- The evaluator refuses such a date in a labelled case (`SHIPMENT_DATE_RANGE`). Sending it to review would change the rates being measured.
+- `CALENDAR_COVERAGE_RANGE`: the calendar ends on 9999-12-31 and no business day is left before that date.
+- A list or object in place of a field name or shipment id is refused with `UNKNOWN_FIELD` or `UNKNOWN_SHIPMENT`. One code changes from 1.0.0: a list or object as the shipment id of the letter of credit was `SHIPMENT_ASSIGNMENT` and is now `UNKNOWN_SHIPMENT`.
+
+Every other result is the 1.0.0 one, plus one rule text, `presentationPeriodRange`.
