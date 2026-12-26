@@ -1,19 +1,23 @@
 // #1574, #57: the assistant panel on the built model pages. Start the built app, then run this file with node.
 // It checks that the panel is this model's own, that it is off, and that opening it asks no service for anything.
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3000", output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-model-assistant";
 mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
-// slug, versions declared, then text that only this model's panel has.
+const REGISTER = JSON.parse(readFileSync(new URL("../../../docs/financial/model-evidence-register.json", import.meta.url), "utf8")).models;
+// slug, versions that must be declared at least, then text that only this model's panel has. The exact number comes from the
+// committed register: other pull requests declare new versions.
 const MODELS = [["vc-method-valuation", 1, "exitMultiplePpm"], ["startup-runway-tracker", 1, "fundingScenarioId"], ["carve-out-model", 3, "carve-out-1.1.0"], ["merger-model", 0, "No version of this model is declared"]];
 try {
   const page = await browser.newPage(), errors = [], calls = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("request", (request) => { if (/\/api\/|generative/.test(new URL(request.url()).pathname)) calls.push(`${request.method()} ${request.url()}`); });
-  for (const [slug, versions, own] of MODELS) {
+  for (const [slug, least, own] of MODELS) {
+    const row = REGISTER.find((model) => model.slug === slug), versions = row ? row.declaredVersions.length : 0;
+    assert.ok(least === 0 ? versions === 0 : versions >= least, `${slug}: ${versions} declared`);
     const answer = await page.goto(`${base}/models/${slug}`), panel = page.locator('[data-state="model-assistant.off"]');
     assert.equal(answer.status(), 200, slug);
     await panel.getByText("The AI assistant is off.").waitFor();
