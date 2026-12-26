@@ -1,0 +1,457 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M89",
+  "slug": "volatility-surface-service",
+  "views": [
+    {
+      "id": "moves-for-one-and-two-years",
+      "title": "How strongly prices are expected to move over one and over two years, by tested case",
+      "shows": "For each made-up case, the yearly ups and downs that the prices of options imply.",
+      "doesNotShow": "It does not show whether prices will go up or down.",
+      "form": "bars",
+      "unit": "yearly ups and downs of the price, where 1 is one hundred percent",
+      "units": [
+        {
+          "label": "yearly ups and downs of the price, where 1 is one hundred percent",
+          "stated": [
+            {
+              "text": "annualized_decimal",
+              "source": "curve",
+              "place": "cases[0].observed.volatilityUnit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "curve",
+          "path": "platform/services/quant-engine/tests/reference_studies/black-variance-curve-2026-12-03-observed.json",
+          "sha256": "aa4b24f17dd54b8f44512b6549102511787db20b80b9a1a122d98b4e50440231"
+        }
+      ],
+      "lists": [
+        {
+          "source": "curve",
+          "place": "cases",
+          "recorded": 19,
+          "kept": 19,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "one",
+          "label": "Over one year",
+          "role": "result",
+          "unit": "yearly ups and downs of the price, where 1 is one hundred percent",
+          "list": 0,
+          "field": "observed.curve.knots[0].annualizedVolatility",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "two",
+          "label": "Over two years",
+          "role": "result",
+          "unit": "yearly ups and downs of the price, where 1 is one hundred percent",
+          "list": 0,
+          "field": "observed.curve.knots[1].annualizedVolatility",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped or refused case has no result, and a case with option prices for one year only has no value for two years.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "curve",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "curve",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"known-constant-volatility","name":"Same moves in both years","at":[0],"values":["0.20000000000133392","0.1999999999998181"],"cells":[]},
+        {"order":"sparse-tenor-with-zero-anchor","name":"Option prices for one year only","at":[1],"values":["0.1999999999998181",null],"cells":[]},
+        {"order":"inconsistent-term-market-rejected","name":"Stopped: prices for one and for two years do not fit together","at":[2],"values":[null,null],"cells":[]},
+        {"order":"unequal-weight-pool","name":"Stopped: prices do not fit together, one counts more","at":[3],"values":[null,null],"cells":[]},
+        {"order":"bounded-merge-failure","name":"Stopped: not enough steps allowed","at":[4],"values":[null,null],"cells":[]},
+        {"order":"binding-upper-variance","name":"Highest value allowed is reached for two years","at":[5],"values":["0.1999999999998181","0.15811388300841897"],"cells":[]},
+        {"order":"zero-variance-bound","name":"Highest value allowed is zero","at":[6],"values":["0.0","0.0"],"cells":[]},
+        {"order":"linear-variance-not-linear-volatility","name":"Stronger moves over two years","at":[7],"values":["0.1999999999998181","0.29999999999972715"],"cells":[]},
+        {"order":"no-extrapolation","name":"Question about a time without option prices","at":[8],"values":["0.1999999999998181","0.1999999999998181"],"cells":[]},
+        {"order":"frozen-heldout-quote","name":"One price kept back for a check","at":[9],"values":["0.1999999999998181","0.1999999999998181"],"cells":[]},
+        {"order":"heldout-beyond-horizon","name":"Stopped: price kept back lies too far ahead","at":[10],"values":[null,null],"cells":[]},
+        {"order":"required-holdout-absent","name":"Stopped: no price kept back for a check","at":[11],"values":[null,null],"cells":[]},
+        {"order":"noisy-within-spreads","name":"Two prices that differ a little","at":[12],"values":["0.20000016024626943",null],"cells":[]},
+        {"order":"inconsistent-strike-market","name":"Stopped: prices for one year do not fit together","at":[13],"values":[null,null],"cells":[]},
+        {"order":"input-exclusion-preserved","name":"Stopped: a price was not usable","at":[14],"values":[null,null],"cells":[]},
+        {"order":"pooled-parameter-sensitivity","name":"Prices do not fit well, but wide limits allow it","at":[15],"values":["0.29999999999972715","0.21213203435577133"],"cells":[]},
+        {"order":"insufficient-data","name":"Stopped: too few prices","at":[16],"values":[null,null],"cells":[]},
+        {"order":"unsupported-proof","name":"Request refused: a proof was asked for","at":[17],"values":[null,null],"cells":[]},
+        {"order":"diagnostic-grid-binary64-collapse","name":"Input refused: two test points too close together","at":[18],"values":[null,null],"cells":[]}
+      ]
+    },
+    {
+      "id": "known-moves-found-again",
+      "title": "Ups and downs read back from the price of a single option",
+      "shows": "For eleven made-up option prices, the yearly ups and downs that the model finds beside the known ones from which the price was made.",
+      "doesNotShow": "It does not show prices from a real market.",
+      "form": "bars",
+      "unit": "yearly ups and downs of the price, where 1 is one hundred percent",
+      "units": [
+        {
+          "label": "yearly ups and downs of the price, where 1 is one hundred percent",
+          "stated": [
+            {
+              "text": "annualized_decimal",
+              "source": "curve",
+              "place": "cases[0].observed.volatilityUnit"
+            }
+          ]
+        },
+        {
+          "label": "US dollars for one unit",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "curve",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "currency_per_one_underlying_unit_unrounded",
+              "source": "curve",
+              "place": "cases[0].observed.priceUnit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Option",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "curve",
+          "path": "platform/services/quant-engine/tests/reference_studies/black-variance-curve-2026-12-03-observed.json",
+          "sha256": "aa4b24f17dd54b8f44512b6549102511787db20b80b9a1a122d98b4e50440231"
+        },
+        {
+          "id": "quotes",
+          "path": "platform/services/quant-engine/tests/reference_studies/quote-iv-2026-12-03-observed.json",
+          "sha256": "15a583fdd9ce7ad6a779e55d844e7cb373756f912b03a923f44edd989d3a54e6"
+        }
+      ],
+      "lists": [
+        {
+          "source": "quotes",
+          "place": "cases",
+          "recorded": 32,
+          "kept": 11,
+          "subset": "only the cases with one option and a known answer."
+        }
+      ],
+      "series": [
+        {
+          "id": "found",
+          "label": "Found by the model",
+          "role": "result",
+          "unit": "yearly ups and downs of the price, where 1 is one hundred percent",
+          "list": 0,
+          "field": "observed.quotes[0].impliedVolatility",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "known",
+          "label": "Known answer",
+          "role": "comparison",
+          "unit": "yearly ups and downs of the price, where 1 is one hundred percent",
+          "list": 0,
+          "field": "checks[1].expected",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "price",
+          "label": "Price of the option",
+          "role": "result",
+          "unit": "US dollars for one unit",
+          "list": 0,
+          "field": "observed.quotes[0].mid",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "quotes",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "quotes",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"independent-atm-call","name":"Right to buy at the price of today","at":[0],"values":["0.1999999999998181","0.2"],"cells":["7.965567455406"]},
+        {"order":"independent-atm-put","name":"Right to sell at the price of today","at":[1],"values":["0.1999999999998181","0.2"],"cells":["7.965567455406"]},
+        {"order":"independent-itm-call","name":"Right to buy below the price of today","at":[2],"values":["0.20000000000436557","0.2"],"cells":["21.18592951321"]},
+        {"order":"independent-otm-put","name":"Right to sell below the price of today","at":[3],"values":["0.20000000000436557","0.2"],"cells":["1.18592951321"]},
+        {"order":"independent-otm-call","name":"Right to buy above the price of today","at":[4],"values":["0.1999999999998181","0.2"],"cells":["2.147298810578"]},
+        {"order":"independent-itm-put","name":"Right to sell above the price of today","at":[5],"values":["0.1999999999998181","0.2"],"cells":["22.147298810578"]},
+        {"order":"independent-discounted","name":"Right to buy, later money is worth less","at":[6],"values":["0.1999999999998181","0.2"],"cells":["7.567289082636"]},
+        {"order":"independent-negative-rate-discount","name":"Right to sell, later money is worth more","at":[7],"values":["0.1999999999998181","0.2"],"cells":["8.124878804514"]},
+        {"order":"independent-two-year","name":"Right to buy in two years","at":[8],"values":["0.3000000000020009","0.3"],"cells":["15.119637428463"]},
+        {"order":"independent-two-year-low-vol","name":"Right to buy in two years, calm price","at":[9],"values":["0.09999999999990905","0.1"],"cells":["5.637197779702"]},
+        {"order":"independent-one-year-high-vol","name":"Right to buy in one year, restless price","at":[10],"values":["0.3999999999996362","0.4"],"cells":["15.851941887821"]}
+      ]
+    },
+    {
+      "id": "prices-that-may-be-used",
+      "title": "Which option prices the model uses and which it leaves out, by tested case",
+      "shows": "For each made-up case, how many option prices are used and how many are left out, with the reason in the name of the case.",
+      "doesNotShow": "It does not show how often such prices appear on a real market.",
+      "form": "bars",
+      "unit": "prices",
+      "units": [
+        {
+          "label": "prices",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "quotes",
+          "path": "platform/services/quant-engine/tests/reference_studies/quote-iv-2026-12-03-observed.json",
+          "sha256": "15a583fdd9ce7ad6a779e55d844e7cb373756f912b03a923f44edd989d3a54e6"
+        }
+      ],
+      "lists": [
+        {
+          "source": "quotes",
+          "place": "cases",
+          "recorded": 32,
+          "kept": 21,
+          "subset": "only the cases that test which prices may be used."
+        }
+      ],
+      "series": [
+        {
+          "id": "used",
+          "label": "Prices used",
+          "role": "result",
+          "unit": "prices",
+          "list": 0,
+          "field": "observed.acceptedCount",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "left-out",
+          "label": "Prices left out",
+          "role": "result",
+          "unit": "prices",
+          "list": 0,
+          "field": "observed.excludedCount",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "The refused request has no result, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "quotes",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "quotes",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"matched-call-put","name":"Two prices that fit together","at":[11],"values":["2","0"],"cells":[]},
+        {"order":"failed-call-put-spread","name":"Two prices that do not fit together","at":[12],"values":["0","2"],"cells":[]},
+        {"order":"spread-parity-not-midpoint-equality","name":"Two rough prices that still fit together","at":[13],"values":["2","0"],"cells":[]},
+        {"order":"crossed","name":"Buyers offer more than sellers ask","at":[14],"values":["0","1"],"cells":[]},
+        {"order":"unsupported-contract","name":"Option of a kind that the model does not know","at":[15],"values":["0","1"],"cells":[]},
+        {"order":"ask-below-intrinsic","name":"Price below the lowest one possible","at":[16],"values":["0","1"],"cells":[]},
+        {"order":"bid-above-upper","name":"Price above the highest one possible","at":[17],"values":["0","1"],"cells":[]},
+        {"order":"expiry","name":"Option ends today","at":[18],"values":["0","1"],"cells":[]},
+        {"order":"expiry-price-mismatch","name":"Option ends today, but its price does not fit","at":[19],"values":["0","1"],"cells":[]},
+        {"order":"zero-vol-atm","name":"Price of zero that means no moves","at":[20],"values":["1","0"],"cells":[]},
+        {"order":"zero-vol-unidentifiable-tail","name":"Price of zero that says nothing about the moves","at":[21],"values":["0","1"],"cells":[]},
+        {"order":"upper-bound-no-finite-iv","name":"Price that would need endless moves","at":[22],"values":["0","1"],"cells":[]},
+        {"order":"near-upper-unidentifiable","name":"Price almost at the highest one possible","at":[23],"values":["0","1"],"cells":[]},
+        {"order":"root-outside-bracket","name":"Moves larger than the range that was searched","at":[24],"values":["0","1"],"cells":[]},
+        {"order":"bounded-nonconvergence","name":"Search stopped too early","at":[25],"values":["0","1"],"cells":[]},
+        {"order":"declared-conditioning-threshold","name":"Price says too little about the moves","at":[26],"values":["0","1"],"cells":[]},
+        {"order":"invalid-calendar","name":"Date that does not exist","at":[27],"values":["0","1"],"cells":[]},
+        {"order":"inconsistent-day-count","name":"Length of time that does not fit the dates","at":[28],"values":["0","1"],"cells":[]},
+        {"order":"negative-year-fraction-at-expiry","name":"Length of time below zero","at":[29],"values":["0","1"],"cells":[]},
+        {"order":"leap-one-day-analytical-inverse","name":"Option for a single day","at":[30],"values":["1","0"],"cells":[]},
+        {"order":"proof-required","name":"Request refused: a proof was asked for","at":[31],"values":[null,null],"cells":[]}
+      ]
+    },
+    {
+      "id": "a-market-that-does-not-fit",
+      "title": "Option prices that do not fit together, beside the prices the model would give",
+      "shows": "For three made-up options, the market price and the price that fits the best single result, which are too far apart, so the model stops.",
+      "doesNotShow": "It does not show an accepted result, because the model stopped this case.",
+      "form": "bars",
+      "unit": "US dollars for one unit",
+      "units": [
+        {
+          "label": "US dollars for one unit",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "curve",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "currency_per_one_underlying_unit_unrounded",
+              "source": "curve",
+              "place": "cases[0].observed.priceUnit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Option",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "curve",
+          "path": "platform/services/quant-engine/tests/reference_studies/black-variance-curve-2026-12-03-observed.json",
+          "sha256": "aa4b24f17dd54b8f44512b6549102511787db20b80b9a1a122d98b4e50440231"
+        }
+      ],
+      "lists": [
+        {
+          "source": "curve",
+          "place": "cases[13].input.quoteArtifact.quotes",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "curve",
+          "place": "cases[13].observed.quoteResiduals",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "market",
+          "label": "Input: price on the market",
+          "role": "input",
+          "unit": "US dollars for one unit",
+          "list": 0,
+          "field": "mid",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "model",
+          "label": "Price from the best single result",
+          "role": "result",
+          "unit": "US dollars for one unit",
+          "list": 1,
+          "field": "fittedPrice",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "curve",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "curve",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"one20-80","name":"Right to buy at 80","at":[0,0],"values":["25.0","23.85079419014071"],"cells":[]},
+        {"order":"one20-100","name":"Right to buy at 100","at":[1,1],"values":["15.0","12.385191574885042"],"cells":[]},
+        {"order":"one20-120","name":"Right to buy at 120","at":[2,2],"values":["1.0","5.8639326909622405"],"cells":[]}
+      ]
+    }
+  ]
+}

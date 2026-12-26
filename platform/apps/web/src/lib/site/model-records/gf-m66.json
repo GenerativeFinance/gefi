@@ -1,0 +1,153 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M66",
+ "slug": "hft-signal-research-engine",
+ "name": "HFT Signal Research Engine",
+ "version": {
+  "state": "described",
+  "version": "l2-replay-exact-clock-1.0.0",
+  "file": "l2-replay-exact-clock-1.0.0.json",
+  "source": 1,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/hft_exact_clock.py","entry":"gefi_quant.hft_exact_clock.hft_exact_clock"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"Do the book replay, causal features, labels and Hawkes likelihood equal an independent recomputation from the supplied messages, with no feature reading a message after its cutoff?","source":0,"place":"researchQuestion.question"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"signalByDelay[].samples[].imbalance","label":"Buyers against sellers in the order book","kind":"ratio","unit":{"text":"Dimensionless depth imbalance","place":"units.features"}},
+   {"path":"signalByDelay[].samples[].microprice","label":"Price weighted by the sizes on both sides","kind":"money","unit":{"text":"Caller currency per unit; exact rational plus binary64 diagnostic.","place":"units.price"}},
+   {"path":"signalByDelay[].meanSquaredError","label":"Average squared error of the forecast","kind":"number","unit":{"text":"Mean squared price-unit errors","place":"units.loss"}}
+  ],
+  "all": {"clockSource":"string","dataCoverageEndNs":"string","hawkes":"null|object","replayDiagnostics":"object","signalByDelay":"array","upstreamConfigurationSha256":"string","venueId":"string","workBound":"object"},
+  "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","artifactType","artifactVersion","causality","clockEncoding","dataCoverageStatus","imbalanceUnit","input","limitations","permittedUse","priceUnit","replayPolicy","timeUnit","upstreamModelVersion"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"messages","label":"Order book messages in time order","kind":"rows","unit":null},
+   {"path":"sampleTimesNs","label":"Times at which the book is read","kind":"rows","unit":null},
+   {"path":"observationDelaysNs","label":"Delays to test","kind":"rows","unit":null},
+   {"path":"labelHorizonNs","label":"Time ahead for the later price","kind":"duration","unit":{"text":"horizon1..10^12 ns","place":"horizon.clocks"}}
+  ],
+  "all": {"clockSource":"string","dataCoverageEndNs":"string","depthLevels":"integer","forecastCoefficient":"string","hawkes":"null|object","instrumentId":"string","labelHorizonNs":"string","messages":"array","observationDelaysNs":"array","sampleTimesNs":"array","venueId":"string"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"All seq and Ns fields canonical unsigned decimal strings; missingMessages also string because gap sums may exceed 2^53-1.","source":1,"place":"units.clocks"},
+   {"text":"Dimensionless depth imbalance; best-price microprice; future mid-change in price units.","source":1,"place":"units.features"},
+   {"text":"Supplied mu/alpha/beta per declared timeUnitNs; likelihood and intensity use binary64, parameters not estimated.","source":1,"place":"units.hawkes"},
+   {"text":"Mean squared price-unit errors, using only available in-coverage labels. Zero coefficient is an explicit zero forecast.","source":1,"place":"units.loss"},
+   {"text":"Caller currency per unit; exact rational plus binary64 diagnostic. No cash PnL or monetary posting.","source":1,"place":"units.price"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give order book messages in time order, the times at which the book is read, one or more delays, and how far ahead to look at the price.",
+  "does": "The calculation rebuilds the order book message by message. After a gap it marks the book as unreliable until a full copy arrives. At each time it uses only messages that were already there after the delay, and it keeps the later price apart.",
+  "get": "You get the balance of buyers and sellers, the weighted price and the later price change for each time and delay, and the error of a simple forecast.",
+  "rules": [
+   {"text":"Features use only messages with timestamp <= sample − delay: depth imbalance, mid, microprice and spread.","source":3,"place":"Producers"},
+   {"text":"Deterministic L2 replay: duplicates are dropped; out-of-order messages are dropped and mark the book unreliable; a gap marks the book unreliable until a snapshot; crossed books are suppressed.","source":3,"place":"Producers"},
+   {"text":"No future message enters the earlier feature.","source":4,"place":"Contract and independent result"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"messages","rows":2},
+   {"field":1,"place":"sampleTimesNs","rows":2},
+   {"field":2,"place":"observationDelaysNs","rows":1},
+   {"field":3,"place":"labelHorizonNs","value":"1"},
+   {"label":"Factor of the simple forecast","kind":"number","place":"forecastCoefficient","value":"0"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"label":"Buyers against sellers at the second time","place":"signalByDelay[0].samples[1].imbalance.exact","value":"1/2"},
+   {"field":1,"label":"Weighted price at the second time","place":"signalByDelay[0].samples[1].microprice.exact","value":"403/4"},
+   {"field":2,"place":"signalByDelay[0].meanSquaredError.exact","value":"1/4"},
+   {"label":"Middle price at the second time","kind":"money","place":"signalByDelay[0].samples[1].mid.exact","value":"201/2"},
+   {"label":"State of the second reading","kind":"status","place":"signalByDelay[0].samples[1].status","value":"emitted"}
+  ],
+  "version": {"state":"recorded","text":"l2-replay-exact-clock-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Authored synthetic high-clock observed output, not an independent oracle, historical feed or authorized API run.","source":2,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"1..20000 messages,1..1000 unique increasing samples,1..16 ordered delays,1..50 depth; <=20000 total snapshot levels.","source":1,"place":"horizon.bounds"},
+   {"text":"Bound counts replay/level visits, conservative book sort comparisons and Hawkes visits; not wall time, transport size, process memory or worker isolation.","source":1,"place":"horizon.caveat"},
+   {"text":"0..2^62 seq/time/coverage; horizon1..10^12 ns, delays0..10^12 ns; timeUnit1..10^12 ns.","source":1,"place":"horizon.clocks"},
+   {"text":"Every message/sample and Hawkes window within caller dataCoverageEndNs; horizon label allowed only sample+horizon<=coverage.","source":1,"place":"horizon.coverage"},
+   {"text":"B=N+snapshotLevels; B*(1+2*S*D)+2*S*D*B*bit_length(B)+T*(2+S) if Hawkes, else no last term; <=2000000 units. Refused before legacy replay.","source":1,"place":"horizon.work"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"No financial postings or trading profit; no currency rounding inferred.","source":1,"place":"rounding.cash"},
+   {"text":"Integer clocks/seq never pass through binary64. Rational features/loss exact; value fields are binary64 diagnostics.","source":1,"place":"rounding.policy"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Declared coverage does not prove no missing updates; legacy last-known-book labels inside it remain conditional on the supplied feed.","source":1,"place":"missingValues.coverage"},
+   {"text":"All fields explicit; hawkes may be null. Numeric/boolean/noncanonical clocks, missing coverage, invalid prices/sizes are errors.","source":1,"place":"missingValues.inputs"},
+   {"text":"Unavailable beyond coverage or on unreliable/crossed/one-sided future book; labelledCount excludes them, both loss outputs null if count0.","source":1,"place":"missingValues.labels"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-authorized numerical/synthetic or permitted historical research only; no orders, queue model or measured latency claim.","source":1,"place":"permittedUse[0]"},
+   {"text":"research_only_no_execution_or_latency_claim","source":2,"place":"output.permittedUse"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Full GF-M66 experiment remains not_run; predictive calibration, latency decay, real throughput and resource measurements are not supplied.","source":1,"place":"limitations[0]"},
+   {"text":"No historical feed, clock synchronisation, dataset rights, trained Hawkes fit, calibrated fills or cross-venue sequencing is verified.","source":1,"place":"limitations[1]"},
+   {"text":"Old l2-replay-imbalance-hawkes-1.0.0 and its owner-reference receipts unchanged; no retroactive historical result rewrite.","source":1,"place":"limitations[2]"},
+   {"text":"No shared registry admission, API activation, tenant authorization, result envelope or UI capability is established. Complete-workload proof unsupported.","source":1,"place":"limitations[3]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"price-level (L2) book only; no order-level queue position or fill model","source":2,"place":"output.limitations[0]"},
+  {"text":"timestamps are caller-declared venue/capture times; clock synchronisation is not verified","source":2,"place":"output.limitations[1]"},
+  {"text":"Hawkes parameters are supplied, not estimated; log-likelihood is for model comparison only","source":2,"place":"output.limitations[2]"},
+  {"text":"predictive loss uses a pre-declared linear coefficient; it is not a trading-strategy result","source":2,"place":"output.limitations[3]"},
+  {"text":"coverage end is caller declared; no feed completeness or historical-data permission is verified","source":2,"place":"output.limitations[4]"},
+  {"text":"labels beyond declared coverage are unavailable, excluded from both predictive losses","source":2,"place":"output.limitations[5]"},
+  {"text":"work bound is a model-local operation estimate, not API byte limits, isolation or a latency SLA","source":2,"place":"output.limitations[6]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Closed shapes plus canonical string ranges, chronology, positive prices/sizes, Hawkes domain and aggregate operation bounds.","source":1,"place":"runtimeValidation[0]"},
+   {"text":"JSON schema describes per-array limits; runtime additionally enforces cross-field coverage, total levels, work and sample order.","source":1,"place":"runtimeValidation[1]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/evaluation/gfm_protocols/v2.GF-M66.json","sha256":"4f637eaafe111492153c482fa9d515f886f3631100324df931646e80e5cb62b7"},
+  {"path":"platform/services/quant-engine/declarations/l2-replay-exact-clock-1.0.0.json","sha256":"aea6b4d8de817a49bfded81655eee00dbe089f08db94dba830edd1999d5c08a1"},
+  {"path":"platform/services/quant-engine/declarations/l2-replay-exact-clock-1.0.0-example.json","sha256":"38bc5f0c43dbea715206ef07b45ef8c67697969d2c9afde5690aad6f8817e489"},
+  {"path":"platform/services/quant-engine/RELATIVE-VALUE-TRADING-HANDOFF.md","sha256":"f722344703feb10b247a357689161c759d7508373ed4f3175b3190b15fbb6edc"},
+  {"path":"platform/services/quant-engine/HFT-EXACT-CLOCK-HANDOFF.md","sha256":"78142013c9a74219768a134c788113f107fabcfa7ac91df3c16307b819efa015"}
+ ]
+}

@@ -1,0 +1,158 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M14",
+ "slug": "cross-border-payment-router",
+ "name": "Cross-Border Payment Router",
+ "version": {
+  "state": "described",
+  "version": "payment-router-1.0.0",
+  "file": "payment-router-1.0.0.json",
+  "source": 1,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/payment_router.py","entry":"gefi_quant.payment_router.recommend_route"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"On a declared synthetic corridor world, does payment_router's min_cost recommendation, with maxHops chosen on training days only, deliver more realised landed amount than the producer's cheapest_direct baseline (best feasible single-hop route) on held-out days, when both routes are executed in a world with cut-off waits, unannounced failures, settlement noise, undisclosed correspondent deductions and requotes of expired quotes? Alongside it: is every recommended route's arithmetic exact and feasible under the declared rules, are expired and after-request quotes never used, and does evaluate_routes agree with the runner?","source":0,"place":"question"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"recommendedRoute.landedAmountMinor","label":"Amount that arrives","kind":"minor_units","unit":{"text":"integer minor units of the stated currency","place":"units.amounts"}},
+   {"path":"recommendedRoute.totalCostDestinationMinor","label":"Cost against the reference rate (below zero means that more arrives than at that rate)","kind":"minor_units","unit":{"text":"destination-currency minor units, exact ratio: referenceLanded - landed","place":"units.cost"}},
+   {"path":"rejectedRoutes","label":"Routes that were ruled out, with the reasons","kind":"rows","unit":null}
+  ],
+  "all": {"paymentId":"string","objective":"string","sourceCurrency":"string","destinationCurrency":"string","amountMinor":"string","requestTime":"string","deadline":"null|string","search":"object","withheldQuotes":"object","result":"string","recommendedRoute":"null|object","feasibleRoutes":"array","rejectedRoutes":"array"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","paymentInitiation","units","rules","limitations","code"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"payment.amountMinor","label":"Amount to send","kind":"minor_units","unit":{"text":"integer minor units of the stated currency","place":"units.amounts"}},
+   {"path":"payment.referenceRate","label":"Exchange rate to compare with","kind":"number","unit":{"text":"destination major units per 1 source major unit (exact decimal; 1 for same currency)","place":"units.referenceRate"}},
+   {"path":"hops","label":"Possible legs with fees, rates and cut-off times","kind":"rows","unit":null},
+   {"path":"payment.requestTime","label":"Time of the request","kind":"timestamp","unit":{"text":"UTC instants YYYY-MM-DDTHH:MM:SSZ","place":"units.times"}},
+   {"path":"objective","label":"What to optimise","kind":"status","unit":null}
+  ],
+  "all": {"payment":"object","currencies":"object","hops":"array","search":"object","objective":"string"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"integer minor units of the stated currency","source":1,"place":"units.amounts"},
+   {"text":"integer minor units of the hop fromCurrency","source":1,"place":"units.fees"},
+   {"text":"quoteCurrency major units per 1 baseCurrency major unit (exact decimal)","source":1,"place":"units.fxRate"},
+   {"text":"destination-currency minor units, exact ratio: referenceLanded - landed","source":1,"place":"units.cost"},
+   {"text":"UTC instants YYYY-MM-DDTHH:MM:SSZ; cut-offs HH:MM UTC","source":1,"place":"units.times"},
+   {"text":"integer minutes","source":1,"place":"units.latency"},
+   {"text":"exact {numerator, denominator} ratios","source":1,"place":"units.rates"},
+   {"text":"decimal fraction of amountIn in [0, 1)","source":1,"place":"units.percentageFee"},
+   {"text":"destination major units per 1 source major unit (exact decimal; 1 for same currency)","source":1,"place":"units.referenceRate"},
+   {"text":"ISO code -> minor digits (0..6)","source":1,"place":"units.currencies"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give one payment, the possible legs with their fees, exchange rates, cut-off times and limits, and what matters most: cost or arrival time.",
+  "does": "The calculation builds every allowed chain of legs up to a set length. For each chain it takes off the fees, converts the money, and checks cut-off times, limits and compliance marks. It then ranks the chains that pass.",
+  "get": "You get the best route with the amount that arrives, its cost and its arrival time, and every rejected route with its reasons. The model never sends money.",
+  "rules": [
+   {"text":"fee = fixedFeeMinor + ceil(percentageFee x amountIn), in fromCurrency minor units (rounds against the payer).","source":1,"place":"rounding.fees"},
+   {"text":"out = floor(net x effectiveRate x 10^(toDigits - fromDigits)); the exact residual in [0,1) is reported per leg.","source":1,"place":"rounding.conversion"},
+   {"text":"referenceLanded = amountMinor * referenceRate * 10^(destDigits - sourceDigits); cost = referenceLanded - landed","source":2,"place":"output.rules.cost"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"payment.amountMinor","value":"100000"},
+   {"field":1,"place":"payment.referenceRate","value":"0.92"},
+   {"field":2,"place":"hops","rows":6},
+   {"field":3,"place":"payment.requestTime","value":"2026-06-30T09:00:00Z"},
+   {"field":4,"place":"objective","value":"min_cost"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"recommendedRoute.landedAmountMinor","value":"92081"},
+   {"field":1,"place":"recommendedRoute.totalCostDestinationMinor","value":"-81"},
+   {"field":2,"place":"rejectedRoutes","rows":3},
+   {"label":"Best route","kind":"text","place":"recommendedRoute.routeId","value":"H2>H3"},
+   {"label":"Arrival time","kind":"timestamp","place":"recommendedRoute.arrivalTime","value":"2026-06-30T10:30:00Z"},
+   {"label":"Routes that passed every check","kind":"rows","place":"feasibleRoutes","rows":2}
+  ],
+  "version": {"state":"recorded","text":"payment-router-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Inputs are the payment-router-1.0.0 declared example (synthetic).","source":3,"place":"description of the file","madeUp":true},
+  "working": [
+   {"text":"Hand-derivable recommendation for 1,000.00 USD from US to DE in EUR at 2026-06-30T09:00:00Z (reference rate 0.92, min_cost). H1 direct: fee 500 + ceil(0.001 x 100000) = 600; 99400 x 10/11 = 90363 7/11 -> 90363 landed, cost 92000 - 90363 = 1637, arrives 11:00. H2>H3 via UK: fee 200, 99800 x 0.79 = 78842 GBP; fee 100 + ceil(0.0005 x 78842) = 140, 78702 x 1.17 = 92081.34 -> 92081 landed, cost -81, arrives 10:30 -> rank 1. H4 quote q4 was quoted after the request (withheld); H5 has no quote and is not sanctions-cleared; H6 starts after its 08:00 cut-off with a quote expiring at the start time.","source":2,"place":"description"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"One UTC requestTime per call. Quotes with quotedAt > requestTime are withheld and counted (quote_withheld_after_request); never used.","source":1,"place":"horizon.requestTime"},
+   {"text":"A quote is usable on a hop iff the hop start time < expiresAt; hop start = previous arrival (requestTime first). expiresAt must be after quotedAt.","source":1,"place":"horizon.quoteValidity"},
+   {"text":"A hop starting after its HH:MM UTC cut-off on that UTC day is rejected (missed_cutoff); no next-day rollover and no holiday calendar.","source":1,"place":"horizon.cutoffs"},
+   {"text":"Optional; final arrival after it rejects the route (misses_deadline). Must not precede requestTime.","source":1,"place":"horizon.deadline"},
+   {"text":"1..50 currencies, 1..500 hops, maxHops 1..6, maxPaths 1..10000 (searchExhaustive=false if more existed), settlement 0..43200 minutes per hop, amounts within signed 64-bit minor units.","source":1,"place":"horizon.limits"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"fee = fixedFeeMinor + ceil(percentageFee x amountIn), in fromCurrency minor units (rounds against the payer).","source":1,"place":"rounding.fees"},
+   {"text":"out = floor(net x effectiveRate x 10^(toDigits - fromDigits)); the exact residual in [0,1) is reported per leg.","source":1,"place":"rounding.conversion"},
+   {"text":"referenceLanded and totalCost are exact ratios in destination minor units; negative cost means more landed than the reference rate.","source":1,"place":"rounding.cost"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"A cross-currency hop with no quote is rejected (no_quote); a withheld or expired quote is rejected with its own reason. No rate is ever imputed, and the reference rate is used only to state cost, never to convert.","source":1,"place":"missingValues.quote"},
+   {"text":"null means no declared liquidity limit for the hop.","source":1,"place":"missingValues.maxAmountMinor"},
+   {"text":"null means no deadline rule.","source":1,"place":"missingValues.deadline"},
+   {"text":"After a hop that cannot convert, later legs carry null amounts; all reasons on every hop are still listed.","source":1,"place":"missingValues.downstream"},
+   {"text":"No feasible candidate -> result no_feasible_route with recommendedRoute null and every rejected route listed with reasons.","source":1,"place":"missingValues.noRoute"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Research and private decision support on caller-declared quotes, fees, cut-offs and eligibility flags: a ranked route recommendation with rejection reasons for a human operator.","source":1,"place":"permittedUse[0]"},
+   {"text":"Recommendation only: not for authorising, initiating, transmitting or settling a payment, not a sanctions or compliance screen, and not a quote or settlement guarantee.","source":1,"place":"permittedUse[1]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Recommendation only: no payment is authorised, initiated or transmitted.","source":1,"place":"limitations[0]"},
+   {"text":"Quotes, fees, liquidity, cut-offs and eligibility flags are caller-declared and not verified.","source":1,"place":"limitations[1]"},
+   {"text":"No sanctions screening is performed; sanctionsCleared is an input flag.","source":1,"place":"limitations[2]"},
+   {"text":"Missed cut-offs are rejected, not rolled to the next business day; no holiday calendars.","source":1,"place":"limitations[3]"},
+   {"text":"Settlement latency is a declared constant per hop; no delay prediction or guarantee.","source":1,"place":"limitations[4]"},
+   {"text":"The registered GF-M14 study passed on a synthetic world only; no real provider quotes or settled outcomes were used and no savings claim beyond that synthetic study is made.","source":1,"place":"limitations[5]"},
+   {"text":"No configured API route or worker runs this producer; payment runtime and rails, authorised runs and permitted dated provider quotes remain owner requirements.","source":1,"place":"limitations[6]"}
+  ]
+ },
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Invalid input raises a typed NumericalError (code, field), e.g. QUOTE_CURRENCY_MISMATCH/hops[i].fxQuote, QUOTE_WINDOW/hops[i].fxQuote, DEADLINE_BEFORE_REQUEST/payment.deadline, REFERENCE_RATE_POLICY/payment.referenceRate, FEE_RANGE/hops[i].percentageFee, FX_QUOTE_NOT_ALLOWED, UNDECLARED_CURRENCY, DUPLICATE_HOP_ID, INVALID_OBJECTIVE.","source":1,"place":"refusals.typed"},
+   {"text":"requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY and no routes.","source":1,"place":"refusals.assurance"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/evaluation/protocols/gfm14-payment-routing-v1.json","sha256":"a5f20690e89d254d9b0a1fd95e9ab7de4e753e2a55054784b8944af473f837e7"},
+  {"path":"platform/services/quant-engine/declarations/payment-router-1.0.0.json","sha256":"83825020dd12c52bbfb6d742a7084280cc0b1bb9add55d1ac8d64836cf14a518"},
+  {"path":"platform/services/quant-engine/declarations/payment-router-1.0.0-example.json","sha256":"656c89c799b8c142980ae81730d0a4c987ecac1f831e59eb099d42c6d596c8f3"},
+  {"path":"platform/services/quant-engine/tests/test_payment_quote_identity.py","sha256":"e593a3d46de0af487f134b7c038ee9859c98def12db8bdb7a9ee52a73efa470f"}
+ ]
+}

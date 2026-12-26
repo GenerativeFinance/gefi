@@ -1,0 +1,394 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M03",
+  "slug": "sentiment-from-filings",
+  "views": [
+    {
+      "id": "tone-by-text",
+      "title": "Tone of each tested text, from fully negative to fully positive",
+      "shows": "For short made-up company texts, the tone that the model works out from a list of good and bad words, where a bar below zero means more bad words than good ones.",
+      "doesNotShow": "It does not show whether the tone is right, because the model only counts words and no person judged these texts.",
+      "form": "bars",
+      "unit": "tone, from -1 to 1",
+      "units": [
+        {
+          "label": "tone, from -1 to 1",
+          "stated": [
+            {
+              "text": "(positive-negative)/(positive+negative) in [-1,+1]; null when no tone hit. Not a probability.",
+              "source": "declaration",
+              "place": "units.netTone"
+            }
+          ]
+        },
+        {
+          "label": "words",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested text",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "example",
+          "path": "platform/services/quant-engine/declarations/filing-sentiment-1.0.0-example.json",
+          "sha256": "c0f1055098dd6c70b47ed3859159e167df325eddb2a1da156dc3e73543a2de3d"
+        },
+        {
+          "id": "declaration",
+          "path": "platform/services/quant-engine/declarations/filing-sentiment-1.0.0.json",
+          "sha256": "d3ca443b3ba2294933fbfcdf7c6bc2d05d49088d6448c8cce4de27afa0b8928c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "example",
+          "place": "cases",
+          "recorded": 16,
+          "kept": 16,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "tone",
+          "label": "Tone",
+          "role": "result",
+          "unit": "tone, from -1 to 1",
+          "list": 0,
+          "field": "output.aggregates.netTone",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "words",
+          "label": "Words read",
+          "role": "result",
+          "unit": "words",
+          "list": 0,
+          "field": "output.aggregates.words",
+          "value": "decimal"
+        },
+        {
+          "id": "state",
+          "label": "What the model did with the text",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "output.measurementStatus",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A tone is missing where the text has no good or bad words, where the model could not read the text and where the request was refused.",
+      "test": {
+        "name": "Worked cases of the declared version",
+        "recorded": null,
+        "outcome": null,
+        "source": null,
+        "place": null,
+        "note": "The record holds the worked cases and names no outcome, and the model was not scored on labelled texts.",
+        "because": [
+          {
+            "text": "not_run",
+            "source": "example",
+            "place": "cases[0].output.experimentStatus"
+          },
+          {
+            "text": "Unscored deterministic lexicon only; no learned classifier, generated explanation or calibrated probability.",
+            "source": "declaration",
+            "place": "limitations[0]"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Worked passages and lexicon are invented public fixtures, not a licensed third-party dictionary or actual filings.",
+          "source": "declaration",
+          "place": "permittedUse[1]"
+        }
+      },
+      "rows": [
+        {"order":"signed_tone_evidence_prior_and_exclusions","name":"Full sample text","at":[0],"values":["-0.333333333333"],"cells":["14","measured"]},
+        {"order":"unicode_codepoint_offsets","name":"Text with special characters","at":[1],"values":["1.000000000000"],"cells":["2","measured"]},
+        {"order":"amendment_identity","name":"Changed version of an earlier filing","at":[2],"values":["-0.333333333333"],"cells":["14","measured"]},
+        {"order":"latest_prior_version","name":"Company with several earlier filings","at":[3],"values":["-0.333333333333"],"cells":["14","measured"]},
+        {"order":"unsupported_language","name":"Not measured: another language","at":[4],"values":[null],"cells":["0","abstained"]},
+        {"order":"empty_text","name":"Not measured: empty text","at":[5],"values":[null],"cells":["0","abstained"]},
+        {"order":"malformed_text","name":"Not measured: damaged text","at":[6],"values":[null],"cells":["0","abstained"]},
+        {"order":"low_quality_ocr","name":"Not measured: poor scan","at":[7],"values":[null],"cells":["0","abstained"]},
+        {"order":"partial_coverage","name":"Second part of the text unreadable","at":[8],"values":["-0.333333333333"],"cells":["14","measured"]},
+        {"order":"neutral_no_tone","name":"Text without good or bad words","at":[9],"values":[null],"cells":["5","measured"]},
+        {"order":"zero_negation_window","name":"Full sample text, the word \"not\" is ignored","at":[10],"values":["0.333333333333"],"cells":["14","measured"]},
+        {"order":"longest_match","name":"Text where a longer phrase counts first","at":[11],"values":["1.000000000000"],"cells":["4","measured"]},
+        {"order":"no_prior","name":"Company without an earlier filing","at":[12],"values":["-0.333333333333"],"cells":["14","measured"]},
+        {"order":"tied_tone_counts","name":"Text with as many good as bad words","at":[13],"values":["0.000000000000"],"cells":["2","measured"]},
+        {"order":"cross_sentence_negation_limit","name":"The word \"not\" stands in the sentence before","at":[14],"values":["-1.000000000000"],"cells":["2","measured"]},
+        {"order":"proof_required","name":"Request refused: a proof was asked for","at":[15],"values":[null],"cells":[null,null]}
+      ]
+    },
+    {
+      "id": "words-by-kind",
+      "title": "Words and phrases found in each tested text, by kind",
+      "shows": "For each text, how many words or phrases of each kind the model found in its word list.",
+      "doesNotShow": "It does not show which words a reader would call good or bad, because the word list is made up for these tests.",
+      "form": "bars",
+      "unit": "words or phrases found",
+      "units": [
+        {
+          "label": "words or phrases found",
+          "stated": [
+            {
+              "text": "Integer non-overlapping longest-token lexicon hits; sentence spans may repeat for different labels, so do not sum duplicate evidence as independent hits.",
+              "source": "declaration",
+              "place": "units.counts"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested text",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "example",
+          "path": "platform/services/quant-engine/declarations/filing-sentiment-1.0.0-example.json",
+          "sha256": "c0f1055098dd6c70b47ed3859159e167df325eddb2a1da156dc3e73543a2de3d"
+        },
+        {
+          "id": "declaration",
+          "path": "platform/services/quant-engine/declarations/filing-sentiment-1.0.0.json",
+          "sha256": "d3ca443b3ba2294933fbfcdf7c6bc2d05d49088d6448c8cce4de27afa0b8928c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "example",
+          "place": "cases",
+          "recorded": 16,
+          "kept": 16,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "positive",
+          "label": "Good words",
+          "role": "result",
+          "unit": "words or phrases found",
+          "list": 0,
+          "field": "output.aggregates.termCounts.positive",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "negative",
+          "label": "Bad words",
+          "role": "result",
+          "unit": "words or phrases found",
+          "list": 0,
+          "field": "output.aggregates.termCounts.negative",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "uncertainty",
+          "label": "Words of doubt",
+          "role": "result",
+          "unit": "words or phrases found",
+          "list": 0,
+          "field": "output.aggregates.termCounts.uncertainty",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "litigious",
+          "label": "Words about lawsuits",
+          "role": "result",
+          "unit": "words or phrases found",
+          "list": 0,
+          "field": "output.aggregates.termCounts.litigious",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "forward-looking",
+          "label": "Words about the future",
+          "role": "result",
+          "unit": "words or phrases found",
+          "list": 0,
+          "field": "output.aggregates.termCounts.forward_looking",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "The refused request has no counts, because the model read no text for it.",
+      "test": {
+        "name": "Worked cases of the declared version",
+        "recorded": null,
+        "outcome": null,
+        "source": null,
+        "place": null,
+        "note": "The record holds the worked cases and names no outcome, and the model was not scored on labelled texts.",
+        "because": [
+          {
+            "text": "not_run",
+            "source": "example",
+            "place": "cases[0].output.experimentStatus"
+          },
+          {
+            "text": "Unscored deterministic lexicon only; no learned classifier, generated explanation or calibrated probability.",
+            "source": "declaration",
+            "place": "limitations[0]"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Worked passages and lexicon are invented public fixtures, not a licensed third-party dictionary or actual filings.",
+          "source": "declaration",
+          "place": "permittedUse[1]"
+        }
+      },
+      "rows": [
+        {"order":"signed_tone_evidence_prior_and_exclusions","name":"Full sample text","at":[0],"values":["1","2","1","1","1"],"cells":[]},
+        {"order":"unicode_codepoint_offsets","name":"Text with special characters","at":[1],"values":["1","0","0","0","0"],"cells":[]},
+        {"order":"amendment_identity","name":"Changed version of an earlier filing","at":[2],"values":["1","2","1","1","1"],"cells":[]},
+        {"order":"latest_prior_version","name":"Company with several earlier filings","at":[3],"values":["1","2","1","1","1"],"cells":[]},
+        {"order":"unsupported_language","name":"Not measured: another language","at":[4],"values":["0","0","0","0","0"],"cells":[]},
+        {"order":"empty_text","name":"Not measured: empty text","at":[5],"values":["0","0","0","0","0"],"cells":[]},
+        {"order":"malformed_text","name":"Not measured: damaged text","at":[6],"values":["0","0","0","0","0"],"cells":[]},
+        {"order":"low_quality_ocr","name":"Not measured: poor scan","at":[7],"values":["0","0","0","0","0"],"cells":[]},
+        {"order":"partial_coverage","name":"Second part of the text unreadable","at":[8],"values":["1","2","1","1","1"],"cells":[]},
+        {"order":"neutral_no_tone","name":"Text without good or bad words","at":[9],"values":["0","0","0","0","0"],"cells":[]},
+        {"order":"zero_negation_window","name":"Full sample text, the word \"not\" is ignored","at":[10],"values":["2","1","1","1","1"],"cells":[]},
+        {"order":"longest_match","name":"Text where a longer phrase counts first","at":[11],"values":["1","0","0","0","1"],"cells":[]},
+        {"order":"no_prior","name":"Company without an earlier filing","at":[12],"values":["1","2","1","1","1"],"cells":[]},
+        {"order":"tied_tone_counts","name":"Text with as many good as bad words","at":[13],"values":["1","1","0","0","0"],"cells":[]},
+        {"order":"cross_sentence_negation_limit","name":"The word \"not\" stands in the sentence before","at":[14],"values":["0","1","0","0","0"],"cells":[]},
+        {"order":"proof_required","name":"Request refused: a proof was asked for","at":[15],"values":[null,null,null,null,null],"cells":[]}
+      ]
+    },
+    {
+      "id": "refused-inputs",
+      "title": "Faulty inputs that the model refuses",
+      "shows": "For each faulty input of the record, the reason of the refusal and the part of the input that is at fault, as recorded.",
+      "doesNotShow": "It is not a chart, because a refused input has no result.",
+      "form": "table",
+      "unit": null,
+      "units": [],
+      "order": {
+        "label": "Faulty input",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "example",
+          "path": "platform/services/quant-engine/declarations/filing-sentiment-1.0.0-example.json",
+          "sha256": "c0f1055098dd6c70b47ed3859159e167df325eddb2a1da156dc3e73543a2de3d"
+        },
+        {
+          "id": "declaration",
+          "path": "platform/services/quant-engine/declarations/filing-sentiment-1.0.0.json",
+          "sha256": "d3ca443b3ba2294933fbfcdf7c6bc2d05d49088d6448c8cce4de27afa0b8928c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "example",
+          "place": "refusalCases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "reason",
+          "label": "Reason, as recorded",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "errorCode",
+          "value": "text"
+        },
+        {
+          "id": "part",
+          "label": "Part at fault, as recorded",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "field",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Worked cases of the declared version",
+        "recorded": null,
+        "outcome": null,
+        "source": null,
+        "place": null,
+        "note": "The record holds the worked cases and names no outcome, and the model was not scored on labelled texts.",
+        "because": [
+          {
+            "text": "not_run",
+            "source": "example",
+            "place": "cases[0].output.experimentStatus"
+          },
+          {
+            "text": "Unscored deterministic lexicon only; no learned classifier, generated explanation or calibrated probability.",
+            "source": "declaration",
+            "place": "limitations[0]"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Worked passages and lexicon are invented public fixtures, not a licensed third-party dictionary or actual filings.",
+          "source": "declaration",
+          "place": "permittedUse[1]"
+        }
+      },
+      "rows": [
+        {"order":"ambiguous_lexicon","name":"Input refused: the same word listed as good and as bad","at":[0],"values":[],"cells":["AMBIGUOUS_TERM","improved"]},
+        {"order":"invalid_calendar","name":"Input refused: a date that does not exist","at":[1],"values":[],"cells":["INVALID_TIMESTAMP","filing.publishedAt"]},
+        {"order":"duplicate_section","name":"Input refused: the same section sent twice","at":[2],"values":[],"cells":["DUPLICATE_SECTION","filing.sections.1.id"]},
+        {"order":"negation_window_bounds","name":"Input refused: the word \"not\" counts for too many words","at":[3],"values":[],"cells":["INVALID_INTEGER","negationWindow"]},
+        {"order":"boolean_version","name":"Input refused: a version that is not a number","at":[4],"values":[],"cells":["INVALID_INTEGER","filing.version"]},
+        {"order":"unknown_authority_field","name":"Input refused: an extra entry that the model does not know","at":[5],"values":[],"cells":["INPUT_FIELDS","filingSentiment"]},
+        {"order":"invalid_timestamp_offset","name":"Input refused: a time written in another form","at":[6],"values":[],"cells":["INVALID_TIMESTAMP","filing.publishedAt"]}
+      ]
+    }
+  ]
+}

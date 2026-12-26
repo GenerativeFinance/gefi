@@ -1,0 +1,118 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M47",
+ "slug": "lease-vs-buy-analyzer",
+ "name": "Lease vs. Buy Analyzer",
+ "version": {
+  "state": "described",
+  "version": "lease-buy-1.0.0",
+  "file": "lease-buy-1.0.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/lease_buy.py","entry":"gefi_quant.lease_buy.lease_vs_buy"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"leasePresentCostMinor","label":"Cost of leasing, valued today","kind":"minor_units","unit":{"text":"One currency, 0–6 minor digits; canonical integer-string amounts.","place":"units"}},
+   {"path":"buyPresentCostMinor","label":"Cost of buying, valued today","kind":"minor_units","unit":{"text":"One currency, 0–6 minor digits; canonical integer-string amounts.","place":"units"}},
+   {"path":"lowerPresentCost","label":"Cheaper choice","kind":"status","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","cashFlows":"array","leasePresentCostExactMinor":"object","buyPresentCostExactMinor":"object","leasePresentCostMinor":"string","buyPresentCostMinor":"string","leaseMinusBuyExactMinor":"object","lowerPresentCost":"string","breakEvenTerminalResidualExactMinor":"object","residualSensitivities":"array"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","rateUnit","accounting","tax","flexibilityValue"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"purchaseCostMinor","label":"Price to buy","kind":"minor_units","unit":{"text":"One currency, 0–6 minor digits; canonical integer-string amounts.","place":"units"}},
+   {"path":"purchaseResidualMinor","label":"Value at the end","kind":"minor_units","unit":{"text":"One currency, 0–6 minor digits; canonical integer-string amounts.","place":"units"}},
+   {"path":"periods[].leasePaymentMinor","label":"Lease payment of each period","kind":"minor_units","unit":{"text":"One currency, 0–6 minor digits; canonical integer-string amounts.","place":"units"}},
+   {"path":"discountRatePpmPerPeriod","label":"Discount rate for one period","kind":"parts_per_million","unit":{"text":"Discount rate is ppm per explicit period, not an inferred annual rate.","place":"horizon"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","valuationDate":"string","periodDays":"integer","discountRatePpmPerPeriod":"integer","purchaseCostMinor":"string","purchaseResidualMinor":"string","leaseUpfrontMinor":"string","leaseDepositMinor":"string","leaseDepositRefundMinor":"string","terminationPeriodIndex":"integer|null","terminationFeeMinor":"string","periods":"array","residualScenariosMinor":"array"},
+  "housekeeping": ["economicPolicy","servicePolicy"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"One currency, 0–6 minor digits; canonical integer-string amounts. Exact rational present costs and residual values use arbitrary-size integer numerator/positive denominator strings.","source":0,"place":"units"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the price to buy, the value at the end, the lease payments, the deposit, the maintenance on both sides, and a discount rate for one period.",
+  "does": "The calculation discounts every cost of both choices to today, for the same service over the same time. It compares the exact costs before any rounding.",
+  "get": "You get the cost of both choices, the cheaper one, the end value at which both cost the same, and the result for other end values. Tax and accounting are left out.",
+  "rules": [
+   {"text":"Exact rational discounting of each cost by (1+ratePpm/1000000)^period. Final displayed present costs round once, half-even, to minor units. Ranking uses the exact difference, not rounded costs.","source":0,"place":"rounding"},
+   {"text":"The break-even terminal residual solves buy present cost = lease present cost, and may be negative (buy already costs less at zero residual).","source":3,"place":"GF-M47 numerical handoff — lease-buy-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"purchaseCostMinor","value":"100"},
+   {"field":1,"place":"purchaseResidualMinor","value":"22"},
+   {"field":2,"label":"Lease payment of the first period","place":"periods[0].leasePaymentMinor","value":"110"},
+   {"field":3,"place":"discountRatePpmPerPeriod","value":"100000"}
+  ],
+  "outputPlace": "expected",
+  "outputs": [
+   {"field":0,"place":"leasePresentCostMinor","value":"100"},
+   {"field":1,"place":"buyPresentCostMinor","value":"80"},
+   {"field":2,"place":"lowerPresentCost","value":"buy"},
+   {"label":"Cost of leasing minus cost of buying","kind":"minor_units","place":"leaseMinusBuyExactMinor","value":"20"},
+   {"label":"End value at which both cost the same","kind":"minor_units","place":"breakEvenTerminalResidualExactMinor","value":"0"}
+  ],
+  "version": {"state":"recorded","text":"lease-buy-1.0.0","source":1,"place":"expected.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_reference_conformance","source":2,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Hand rational costs in minor units: lease110/(11/10)=100; buy100-22/(11/10)=80; lease-minus-buy20; break-even terminal residual0. Zero tolerance.","source":1,"place":"oracle"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"1–120 equally spaced periods of 1–366 actual days from valuationDate, with upfront cash at period0. Discount rate is ppm per explicit period, not an inferred annual rate.","source":0,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Exact rational discounting of each cost by (1+ratePpm/1000000)^period. Final displayed present costs round once, half-even, to minor units. Ranking uses the exact difference, not rounded costs.","source":0,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"All terms are explicit. No tax, accounting or financing defaults. Accounting is unavailable, tax explicitly excluded, and flexibility unpriced. Invalid dates/policies/terms raise NumericalError.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Compare unlevered pre-tax economic costs over an equivalent caller-supplied service horizon.","source":0,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Financing schedules, jurisdiction-specific tax, reviewed dated accounting packs, utilisation forecasts and priced renewal/flexibility options are outside this kernel. They remain original model acceptance gaps.","source":0,"place":"limitations[0]"},
+   {"text":"Producer additionally enforces signed64-bit money, date grid, refund<=deposit, actual-horizon termination index and no lease payments after termination. Explicit replacement costs preserve the service horizon.","source":0,"place":"limitations[1]"},
+   {"text":"Current project grants, activation, external data rights and shared result admission belong to the execution service. These declarations enable no catalogue availability or complete-workload proof.","source":0,"place":"limitations[2]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/lease-buy-1.0.0.json","sha256":"a3a45407448b5b6938d6bee27200213a5b60827944284944633d8e81f556d57b"},
+  {"path":"platform/docs/financial/examples/lease-buy-worked-example.json","sha256":"3cfecffab239c75638989c47dd833d4a2eed54c7578408d6bcf6f5841b44d22a"},
+  {"path":"platform/evaluation/fixtures/lease-buy-receipt-context-v1.json","sha256":"39be9ef7d69c5a04a54267e7380c325135f7cf58c8157d93be9d4a77fec0b27c"},
+  {"path":"platform/services/quant-engine/LEASE-BUY-HANDOFF.md","sha256":"17bf324723706888c8a6234a50839c97fae3a3d45d7394feefe9cf46a6114bdb"}
+ ]
+}

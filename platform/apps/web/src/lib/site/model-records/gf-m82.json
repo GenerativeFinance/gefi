@@ -1,0 +1,124 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M82",
+ "slug": "irrbb-alm-modeler",
+ "name": "IRRBB / ALM Modeler",
+ "version": {
+  "state": "described",
+  "version": "irrbb-1.0.0",
+  "file": "irrbb-1.0.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": ["irrbb-gap-ledger-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/irrbb.py","entry":"gefi_quant.irrbb.irrbb"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"results[].deltaEveMinor","label":"Change in the value of the bank book","kind":"minor_units","unit":{"text":"Canonical signed minor-unit strings in one supplied currency. Minor digits describe display precision and no FX is performed.","place":"units.money"}},
+   {"path":"results[].deltaNiiMinor","label":"Change in the interest income","kind":"minor_units","unit":{"text":"Canonical signed minor-unit strings in one supplied currency. Minor digits describe display precision and no FX is performed.","place":"units.money"}},
+   {"path":"repricingGap[].gapMinor","label":"Assets minus liabilities that get a new rate in each period","kind":"minor_units","unit":{"text":"Canonical signed minor-unit strings in one supplied currency. Minor digits describe display precision and no FX is performed.","place":"units.money"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","measures":"object","balanceSheetTreatment":"object","results":"array","behaviouralSensitivity":"array","repricingGap":"array"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","code","nmdTreatment","supervisoryOutlierTest","behaviouralAssumptions"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"instruments","label":"Loans, deposits and other positions","kind":"rows","unit":null},
+   {"path":"baseCurvePpm","label":"Interest rates for each period","kind":"parts_per_million","unit":{"text":"Annual nominal zero and coupon rates and spreads in ppm; shocks in basis points. The curve uses periodic compounding.","place":"units.rates"}},
+   {"path":"shocks[].bps","label":"Change of the rates to test","kind":"basis_points","unit":{"text":"shocks in basis points","place":"units.rates"}},
+   {"path":"niiHorizonPeriods","label":"Periods for the interest income","kind":"duration","unit":{"text":"A supplied periodic grid of 1–120 tenors at 1, 2, 4 or 12 periods per year.","place":"horizon"}},
+   {"path":"balanceSheetTreatment","label":"What happens to money that is repaid","kind":"status","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","periodsPerYear":"integer","niiHorizonPeriods":"integer","balanceSheetTreatment":"string","baseCurvePpm":"array","floorPpm":"integer|null","shocks":"array","gapBucketsPeriods":"array","instruments":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Canonical signed minor-unit strings in one supplied currency. Minor digits describe display precision and no FX is performed.","source":0,"place":"units.money"},
+   {"text":"Annual nominal zero and coupon rates and spreads in ppm; shocks in basis points. The curve uses periodic compounding.","source":0,"place":"units.rates"},
+   {"text":"EVE, NII and per-instrument components retain exact rational minor units as numerator and denominator strings.","source":0,"place":"units.exact"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the loans, deposits and other positions of a bank, the interest rates for each period, and the changes of the rates that you want to test.",
+  "does": "The calculation works out what the future payments are worth now and how much interest the bank earns. It does this for the rates as they are and again for each change, and subtracts the two.",
+  "get": "You get the change in value and the change in interest income for each test, and a table that shows when positions get a new rate. How long deposits stay is an assumption that you give.",
+  "rules": [
+   {"text":"The supplied zero curve z_t (annual nominal, periodic compounding) gives DF_t = (1 + z_t/m)^-t and one-period forwards f_t = DF_{t-1}/DF_t - 1, all exact rationals.","source":2,"place":"description of the file"},
+   {"text":"EVE is the discounted value of run-off cash flows (assets minus liabilities).","source":2,"place":"description of the file"},
+   {"text":"NII is interest over the horizon under the declared balance-sheet treatment: run_off (no replacement) or constant_balance_sheet (repaid principal is replaced at f_t + replacement spread, or the shocked deposit rate for nmd).","source":2,"place":"description of the file"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "cases[reference-parallel-shocks].input",
+  "inputs": [
+   {"field":0,"place":"instruments","rows":3},
+   {"field":1,"place":"baseCurvePpm","values":["50000","50000","50000"]},
+   {"field":2,"label":"Rise of the rates","place":"shocks[0].bps","value":"200"},
+   {"field":3,"place":"niiHorizonPeriods","value":"1"},
+   {"field":4,"place":"balanceSheetTreatment","value":"run_off"},
+   {"label":"Amount of the first loan","kind":"minor_units","place":"instruments[0].notionalMinor","value":"1000000"}
+  ],
+  "outputPlace": "cases[reference-parallel-shocks].observed",
+  "outputs": [
+   {"field":0,"label":"Change in value when rates rise","place":"results[1].deltaEveMinor","value":"-49501"},
+   {"field":1,"label":"Change in interest income when rates rise","place":"results[1].deltaNiiMinor","value":"-6400"},
+   {"field":2,"label":"Assets minus liabilities that get a new rate in the first period","place":"repricingGap[0].gapMinor","value":"100000"},
+   {"label":"Value of the bank book without a change","kind":"minor_units","place":"results[0].eveMinor","value":"777750"},
+   {"label":"Interest income without a change","kind":"minor_units","place":"results[0].niiMinor","value":"77000"}
+  ],
+  "version": {"state":"recorded","text":"irrbb-1.0.0","source":1,"place":"cases[reference-parallel-shocks].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":1,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Flat 5% annual. Fixed 1000000 6% bullet 3y: 1000000+10000*a(3,5%); FRN 500000 first coupon 5%=f1 -> par; NMD 800000 at 1% running off 400000/240000/160000 -> flows 408000, 244000, 161600 at 5%. EVE = 7202740000/9261 = 777749.70 -> 777750. +200bp (7%): fixed 1000000-10000*a(3,7%); FRN worth par at its t=1 reset: 525000/1.07 = 52500000/107; NMD rate 1%+0.4*2%=1.8% -> 414400, 247200, 162880 at 7%; EVE 728248.67, dEVE -49501.03 -> -49501. NII (1 period, run-off): base 60000+25000-8000=77000; up 85000-14400=70600 (d -6400 = -0.008*800000); down 0.2% deposits -> +6400. Steepener [-100,0,100] -> curve 4/5/6%. Behavioural gap buckets <=1, <=2, >2: 500000-400000=100000, -240000 (cum -140000), 1000000-160000 (cum 700000 = 1500000-800000). Principal residual 0.","source":1,"place":"cases[reference-parallel-shocks].reference"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"A supplied periodic grid of 1–120 tenors at 1, 2, 4 or 12 periods per year. EVE uses full instrument runoff. The separate NII horizon is within the same grid.","source":0,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [{"text":"Half-even on posted money after aggregating exact fractions, including computing shock differences before posting.","source":0,"place":"rounding"}]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Null means no optional discount-rate floor, an inapplicable instrument term, or the final unbounded gap bucket. The supervisory outlier test is explicitly not evaluated.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Compare deterministic interest-rate risk sensitivities for supplied balance sheet, curves, shocks and deposit assumptions.","source":0,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Behavioural deposit profiles and pass-through are supplied and are not estimated.","source":0,"place":"limitations[0]"},
+   {"text":"EVE remains runoff-only. NII uses the declared runoff or constant-balance-sheet scenario. Deposit pass-through uses the first raw shock tenor independently of the discount-curve floor.","source":0,"place":"limitations[1]"},
+   {"text":"The producer enforces curve-relative lengths, sorted gap edges, per-instrument terms, exact amount bounds and profile feasibility. The declaration covers the supported typed domain.","source":0,"place":"limitations[2]"},
+   {"text":"No supervisory evaluation, market validation or regulatory compliance conclusion is supplied. Registry provenance and authorized scope are external to the producer.","source":0,"place":"limitations[3]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/irrbb-1.0.0.json","sha256":"8c30a2799fe67f545da0def004f3e98a81490818414ec18c5f86488e56aa2ce7"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/irrbb-2026-12-04-observed.json","sha256":"73539b833f3dade5dcc254126d154802493b00af5aa3c15dcdaf7c60ee9507b2"},
+  {"path":"platform/services/quant-engine/gefi_quant/irrbb.py","sha256":"89659e006ef6f59aad84cb46194bbd45850537390afd126c07336021c915b099"}
+ ]
+}

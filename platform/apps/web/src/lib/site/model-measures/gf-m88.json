@@ -1,0 +1,335 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M88",
+ "slug": "monte-carlo-simulation-service",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/monte-carlo-observed.json","sha256":"dcfefb9e39fa2549321518e3ff9df275f1dc61f7dbf7623a711ce9b0c179b41d"},
+  {"path":"platform/services/quant-engine/tests/monte-carlo-reference-observed.json","sha256":"9920c30c6533d85d3295c3ff8c0fb5f77ea6ac28ca5e96f21d9b1131ad4fde19"},
+  {"path":"platform/evaluation/GFM-EXPERIMENTS.md","sha256":"484de0a7959016df38d8b04f56bb3b79e12d4a29aec7997fdc10fa2f069fdb3c"},
+  {"path":"platform/evaluation/gfm_protocols/GF-M88.json","sha256":"8cd2d6ef22122f223c9df2f2993c693469615e9034b17417511744adb6c78fc5"},
+  {"path":"platform/services/quant-engine/tests/record_model_evidence.py","sha256":"b808da9edbef14be66e9b6aac5fc0d81fb06b990c813a6344e44c38ea6d2d35d"}
+ ],
+ "measures": [
+  {
+   "kind": "accuracy",
+   "id": "simulated-values",
+   "title": "Simulated values against exact values",
+   "meaning": "The calculated value minus the exact value that is known for this case. Below zero means that it is too low.",
+   "better": {"side":"nearer","because":"Zero would mean that the calculation gives the exact value."},
+   "test": {"id":"monte-carlo-reference","name":"Comparison with exact formulas","protocol":null,"outcome":{"text":"passed","source":1,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"partial_preregistered_synthetic_analytic_reference","source":1,"place":"scope"}},
+   "units": [
+    {"label":"index level","stated":[{"text":"index_level","source":1,"place":"actualChecks[0].unit"}]},
+    {"label":"index level, squared","stated":[{"text":"index_level_squared","source":1,"place":"actualChecks[1].unit"}]}
+   ],
+   "rows": [
+    {
+     "label": "Average at the end of the simulation",
+     "figures": [
+      {"role":"model","label":"Simulated minus exact","value":"-0.01292455166300499","unit":"index level","range":null,"source":1,"place":"actualChecks[0].error","missing":null},
+      {"role":"limit","label":"Largest distance allowed on either side","value":"1.1732138288262086","unit":"index level","range":null,"source":1,"place":"actualChecks[0].tolerance","missing":null},
+      {"role":"detail","label":"Simulated value","value":"105.11418508593941","unit":"index level","range":null,"source":1,"place":"actualChecks[0].observed","missing":null},
+      {"role":"detail","label":"Exact value","value":"105.12710963760242","unit":"index level","range":null,"source":1,"place":"actualChecks[0].expected","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Average of the squared values at the end",
+     "figures": [
+      {"role":"model","label":"Simulated minus exact","value":"-3.8818974154510215","unit":"index level, squared","range":null,"source":1,"place":"actualChecks[1].error","missing":null},
+      {"role":"limit","label":"Largest distance allowed on either side","value":"264.6912622127183","unit":"index level, squared","range":null,"source":1,"place":"actualChecks[1].tolerance","missing":null},
+      {"role":"detail","label":"Simulated value","value":"11498.856091156822","unit":"index level, squared","range":null,"source":1,"place":"actualChecks[1].observed","missing":null},
+      {"role":"detail","label":"Exact value","value":"11502.737988572273","unit":"index level, squared","range":null,"source":1,"place":"actualChecks[1].expected","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The exact values from closed formulas.",
+    "facts": [
+     {"label":"Exact average","text":"105.12710963760242","source":1,"place":"actualChecks[0].expected"},
+     {"label":"Exact average of the squared values","text":"11502.737988572273","source":1,"place":"actualChecks[1].expected"}
+    ]
+   },
+   "sample": {"state":"recorded","text":null,"facts":[{"label":"Simulated paths","text":"8192","source":1,"place":"input.paths"},{"label":"Steps of each path","text":"1","source":1,"place":"input.steps"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": ["The values below zero mean that the simulated averages were a little too low."],
+   "limits": [{"text":"They do not show predictive accuracy, investment utility, or legal, accounting, actuarial or tax correctness.","source":2,"place":"What these results do not show"}],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "simulated-averages",
+   "title": "Largest distance between simulated and exact values",
+   "meaning": "How far a simulated value lies from the exact value, counted in the size of error that chance alone usually gives.",
+   "better": {"side":"lower","because":"Zero would mean no distance at all. Every simulation leaves some, because it draws numbers at random."},
+   "test": {
+    "id": "GF-M88",
+    "name": "Fixed checks on simulated paths",
+    "protocol": "v1",
+    "outcome": {"text":"passed","source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed"},
+    "otherAttempts": [],
+    "note": null
+   },
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"public synthetic hand-constructed cases and simulated synthetic paths (labelled synthetic); no customer, market or personal data","source":3,"place":"dataRights"}
+   },
+   "units": [
+    {
+     "label": "times the usual size of a chance error",
+     "stated": [
+      {"text":"standard errors","source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, moment-error-z-max"},
+      {"text":"standard errors","source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, convergence-error-z-max"},
+      {"text":"standard errors","source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, quantile-error-z-max"}
+     ]
+    }
+   ],
+   "rows": [
+    {
+     "label": "Averages, with different settings",
+     "figures": [
+      {"role":"model","label":"Largest distance of all tests","value":"1.11978","unit":"times the usual size of a chance error","range":null,"source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, moment-error-z-max","missing":null}
+     ],
+     "about": [{"label":"Tests","text":"36","source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, moment-error-z-max"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Averages, with a growing number of paths",
+     "figures": [
+      {"role":"model","label":"Largest distance of all tests","value":"1.03889","unit":"times the usual size of a chance error","range":null,"source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, convergence-error-z-max","missing":null}
+     ],
+     "about": [{"label":"Tests","text":"4","source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, convergence-error-z-max"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Levels below which a given part of the paths ends (quantiles)",
+     "figures": [
+      {"role":"model","label":"Largest distance of all tests","value":"1.74247","unit":"times the usual size of a chance error","range":null,"source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, quantile-error-z-max","missing":null}
+     ],
+     "about": [
+      {"label":"How it was counted","text":"max over the sampled grid and the five reported probabilities of |level - q_p| / (sqrt(p(1-p)/n)/f(q_p)) with closed-form q_p and density","source":3,"place":"descriptiveMetrics[4].method"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Exact values from closed formulas.",
+    "facts": [
+     {"label":"In the test plan","text":"lognormal closed forms E[S^k] = S0^k exp(k*m*T + k^2*sigma^2*T/2) and quantiles S0 exp(m*T + sigma*sqrt(T)*z_p) computed outside the engine with math and statistics.NormalDist; reference checks of monte-carlo-2026-12-04 (5 analytic standard errors, registered when the study was frozen); correlation validity by construction","source":3,"place":"baseline.source"}
+    ]
+   },
+   "sample": {"state":"recorded","text":null,"facts":[{"label":"Simulated paths in all runs","text":"154048","source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, simulated-path-count"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-04","source":3,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [{"text":"unavailable: population is public synthetic only; no market data, and a seed does not establish real-world calibration","source":3,"place":"descriptiveMetrics[11].availability"}],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "stated-chance-error",
+   "title": "How well the model states its own chance error",
+   "meaning": "The size of the chance error that the model states for its own result, compared with the size that a formula gives.",
+   "better": {"side":"nearer","because":"The ratio should be close to 1. Below 1 means that the model states too small an error."},
+   "test": {
+    "id": "GF-M88",
+    "name": "Fixed checks on simulated paths",
+    "protocol": "v1",
+    "outcome": {"text":"passed","source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed"},
+    "otherAttempts": [],
+    "note": null
+   },
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"public synthetic hand-constructed cases and simulated synthetic paths (labelled synthetic); no customer, market or personal data","source":3,"place":"dataRights"}
+   },
+   "units": [
+    {
+     "label": "times the size from the formula",
+     "stated": [
+      {"text":"ratio","source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, mean-standard-error-ratio"},
+      {"text":"ratio","source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, quantile-standard-error-ratio"}
+     ]
+    },
+    {
+     "label": "index level",
+     "stated": [
+      {"text":"index level","source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, mean-standard-error"},
+      {"text":"index level","source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, quantile-standard-error"}
+     ]
+    }
+   ],
+   "rows": [
+    {
+     "label": "Average at the end of the simulation",
+     "figures": [
+      {"role":"ratio","label":"Stated size divided by the size from the formula","value":"0.998769","unit":"times the size from the formula","range":null,"source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, mean-standard-error-ratio","missing":null},
+      {"role":"detail","label":"Size that the model states","value":"0.234354","unit":"index level","range":null,"source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, mean-standard-error","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Middle value at the end: half of the paths end below it (median)",
+     "figures": [
+      {"role":"ratio","label":"Stated size divided by the size from the formula","value":"0.932396","unit":"times the size from the formula","range":null,"source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, quantile-standard-error-ratio","missing":null},
+      {"role":"detail","label":"Size that the model states","value":"0.266087","unit":"index level","range":null,"source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, quantile-standard-error","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The size of the chance error from a formula. For the average the formula is exact. For the middle value it holds for a large number of paths.",
+    "facts": [
+     {"label":"For the average, in the test plan","text":"reported meanStandardError divided by the closed-form standard error sqrt((E[S^2]-E[S]^2)/n), same execution","source":3,"place":"descriptiveMetrics[1].method"},
+     {"label":"For the middle value, in the test plan","text":"that standardError divided by the asymptotic sqrt(p(1-p)/n)/f(q_p) of the lognormal closed form","source":3,"place":"descriptiveMetrics[3].method"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Run","text":"meanStandardError reported for base-arithmetic, seed 42, 8192 paths","source":3,"place":"descriptiveMetrics[0].method"},
+     {"label":"Middle value of the same run","text":"batch standardError reported for the 0.5 quantile, base-arithmetic, seed 42, 8192 paths","source":3,"place":"descriptiveMetrics[2].method"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-04","source":3,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [{"text":"They do not show predictive accuracy, investment utility, or legal, accounting, actuarial or tax correctness.","source":2,"place":"What these results do not show"}],
+   "notMeasured": []
+  },
+  {
+   "kind": "speed",
+   "id": "simulation-time",
+   "title": "Time of one simulation, comparison with exact formulas",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"monte-carlo-reference","name":"Comparison with exact formulas","protocol":null,"outcome":{"text":"passed","source":1,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"partial_preregistered_synthetic_analytic_reference","source":1,"place":"scope"}},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "One simulation",
+     "figures": [{"role":"model","label":"Time","value":"0.014523916994221509","unit":"seconds","range":null,"source":1,"place":"executionWallSeconds","missing":null}],
+     "about": [{"label":"Simulated paths","text":"8192","source":1,"place":"input.paths"},{"label":"Steps of each path","text":"1","source":1,"place":"input.steps"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"One made-up index.","facts":[{"label":"Kind of process","text":"correlated_geometric_index","source":1,"place":"input.process"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "benchmark",
+   "covers": {"text":"One run of the simulation. The record does not say more about what the clock covered.","stated":{"text":"partial_preregistered_synthetic_analytic_reference","source":1,"place":"scope"}},
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"absent","sentence":"The record holds one time and does not state a number of runs."}
+  },
+  {
+   "kind": "speed",
+   "id": "simulation-time-document",
+   "title": "Time of one simulation, in the registered test",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {
+    "id": "GF-M88",
+    "name": "Fixed checks on simulated paths",
+    "protocol": "v1",
+    "outcome": {"text":"passed","source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed"},
+    "otherAttempts": [],
+    "note": null
+   },
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"public synthetic hand-constructed cases and simulated synthetic paths (labelled synthetic); no customer, market or personal data","source":3,"place":"dataRights"}
+   },
+   "units": [{"label":"seconds","stated":[{"text":"seconds","source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, simulation-runtime"}]}],
+   "rows": [
+    {
+     "label": "One simulation",
+     "figures": [{"role":"model","label":"Time","value":"0.0615569","unit":"seconds","range":null,"source":2,"place":"GF-M88 Monte Carlo Simulation Service (#200): passed, simulation-runtime","missing":null}],
+     "about": [{"label":"Simulated paths, as written in the test plan","text":"16384-path","source":3,"place":"descriptiveMetrics[9].method"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"One made-up index.","facts":[{"label":"Kind of process","text":"correlated_geometric_index","source":3,"place":"population.perturbationGrid.commonInput.process"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-04","source":3,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "document",
+   "covers": {
+    "text": "One run of the simulation, timed from outside.",
+    "stated": {"text":"wall-clock perf_counter seconds of the 16384-path convergence execution, measured by the measure around the call","source":3,"place":"descriptiveMetrics[9].method"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The document says only that the runs were local."},
+   "runs": {"state":"absent","sentence":"The record holds one time and does not state a number of runs."}
+  },
+  {
+   "kind": "speed",
+   "id": "examples-monte-carlo",
+   "title": "Time of one calculation: simulation of an index without random movement",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"monte-carlo","name":"Worked examples: simulation of an index without random movement","protocol":null,"outcome":{"text":"passed","source":0,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.0001867079990915954","unit":"seconds","range":null,"source":0,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"zero-volatility-constant-index","source":0,"place":"cases[0].id"},
+      {"label":"Version","text":"monte-carlo-1.0.0","source":0,"place":"cases[0].observed.modelVersion"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":0,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":4,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":4,"place":"line 42"}]}
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"monte-carlo","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"monte-carlo-reference","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

@@ -1,0 +1,102 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M33",
+ "slug": "vc-portfolio-tracker",
+ "name": "VC Portfolio Tracker",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"fundNavMinor","label":"Value of the fund, holdings and cash","kind":"number","unit":null},
+   {"path":"fundMetrics.tvpi","label":"Value and payments back for each unit paid in","kind":"number","unit":null},
+   {"path":"fundMetrics.dpi","label":"Payments back for each unit paid in","kind":"number","unit":null},
+   {"path":"positions","label":"Holdings with their value and return","kind":"rows","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","positions":"array","holdingNavMinor":"string","fundCashMinor":"string","fundNavMinor":"string","fundMetrics":"object","cashPoints":"array","fundingStatus":"string","cashResidualMinor":"string","navResidualMinor":"string","staleHoldingNavShare":"object","sectorNavMinor":"object","fxQuoteIdsUsed":"array","vintageNavMinor":"object","metricBasis":"string","benchmark":"object"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"fundingEvents","label":"Money paid in by investors","kind":"rows","unit":null},
+   {"path":"lpDistributions","label":"Money paid back to investors","kind":"rows","unit":null},
+   {"path":"positions","label":"Holdings with their purchases and sales","kind":"rows","unit":null},
+   {"path":"positions[].mark.valueMinor","label":"Latest value of each holding","kind":"number","unit":null},
+   {"path":"maxMarkAgeDays","label":"Oldest value that is accepted, in days","kind":"number","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","startDate":"string","asOfDate":"string","openingCashMinor":"string","fundingEvents":"array","lpDistributions":"array","maxMarkAgeDays":"integer","stalePolicy":"string","fxQuotes":"array","accountingPolicy":"string","positions":"array"},
+  "housekeeping": [],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"All cash/marks are canonical nonnegative int64 minor-unit strings, with explicit currency/precision.","source":1,"place":"GF-M33 partial numerical slice — vc-portfolio-1.0.0"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the money that investors paid in and got back, every purchase and sale of each holding, the latest value of each holding with its date, and exchange rates where they are needed.",
+  "does": "The calculation adds up units and cash by date. The value of the fund is the value of the holdings plus the cash. It divides payments and value by the money paid in, and solves for the yearly return.",
+  "get": "You get the value and return of each holding and of the fund, the cash over time, the split by sector and start year, and a mark on values that are too old.",
+  "rules": [
+   {"text":"Opening fund cash plus dated funding/LP payments and position cash flows reconcile to cash.","source":1,"place":"GF-M33 partial numerical slice — vc-portfolio-1.0.0"},
+   {"text":"Holdings NAV + cash = fund NAV.","source":1,"place":"GF-M33 partial numerical slice — vc-portfolio-1.0.0"},
+   {"text":"Position metrics use cumulative capital invested and proceeds, while fund metrics use actual supplied LP flows and residual cash plus holdings; they are not silently interchangeable.","source":1,"place":"GF-M33 partial numerical slice — vc-portfolio-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 0,
+  "inputPlace": "cases[capital-call-partial-exit-lp-distribution].input",
+  "inputs": [
+   {"field":0,"place":"fundingEvents","rows":1},
+   {"field":1,"place":"lpDistributions","rows":1},
+   {"field":2,"place":"positions","rows":1},
+   {"field":3,"label":"Latest value of holding A","place":"positions[0].mark.valueMinor","value":"360"},
+   {"field":4,"place":"maxMarkAgeDays","value":"0"}
+  ],
+  "outputPlace": "cases[capital-call-partial-exit-lp-distribution].observed",
+  "outputs": [
+   {"field":0,"place":"fundNavMinor","value":"860"},
+   {"field":1,"place":"fundMetrics.tvpi","value":"29/25"},
+   {"field":2,"place":"fundMetrics.dpi","value":"3/10"},
+   {"field":3,"place":"positions","rows":1},
+   {"label":"Cash of the fund","kind":"number","place":"fundCashMinor","value":"500"},
+   {"label":"Value and payments back of holding A, for each unit invested","kind":"number","place":"positions[0].metrics.tvpi","value":"19/15"}
+  ],
+  "version": {"state":"recorded","text":"vc-portfolio-1.0.0","source":0,"place":"cases[capital-call-partial-exit-lp-distribution].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":0,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"cash 1000-600+400-300=500; NAV 360+500=860; DPI 300/1000, RVPI 860/1000=43/50, TVPI 1160/1000=29/25; position 400/600=2/3, 760/600=19/15; curve 0,1000,400,800,500.","source":0,"place":"cases[capital-call-partial-exit-lp-distribution].reference"}
+  ]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {"state":"recorded","items":[{"text":"Conversion rounds half to even per record.","source":1,"place":"GF-M33 partial numerical slice — vc-portfolio-1.0.0"}]},
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"zero denominators remain unavailable. Marks require explicit max age/block-or-warning policy.","source":1,"place":"GF-M33 partial numerical slice — vc-portfolio-1.0.0"}
+  ]
+ },
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Supported policy: whole as-converted security units, no fund fees/carry. Preferred rights and unknown conversions must be resolved before mapping records.","source":1,"place":"GF-M33 partial numerical slice — vc-portfolio-1.0.0"},
+   {"text":"Net-after-fee performance and approved peer benchmarks remain unavailable.","source":1,"place":"GF-M33 partial numerical slice — vc-portfolio-1.0.0"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":0,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":0,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/vc-portfolio-s04-2026-12-04-observed.json","sha256":"ee9330a5358c4fb8c2d11cd46f6e919d81765218a649822f9fe41a7dbd63b32e"},
+  {"path":"platform/services/quant-engine/VC-PORTFOLIO-HANDOFF.md","sha256":"d5270a5c233157f4b0fa29ee6a39ae4eff40f9ba5801d4e0ae3a7c8cd105fe3c"}
+ ]
+}

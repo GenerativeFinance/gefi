@@ -1,0 +1,154 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M56",
+ "slug": "carry-trade-optimizer",
+ "name": "Carry Trade Optimizer",
+ "version": {
+  "state": "described",
+  "version": "carry-trade-1.1.0",
+  "file": "carry-trade-1.1.0.json",
+  "source": 1,
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built. A recorded decision of 24 December 2026 calls this one the current version. It uses the calculation of the older version and refuses cases in which negative interest would use up the whole amount. The recorded study measured the older version, carry-trade-1.0.0.",
+  "others": ["carry-trade-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/carry_trade_110.py","entry":"gefi_quant.carry_trade_110.carry_trade"}
+ },
+ "decision": {"text":"carry-trade-1.1.0 is the current version","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":"carry-trade-1.1.0"},
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"realised.totalNetPnl","label":"Result after all costs","kind":"money","unit":{"text":"All P&L, carry, funding, cost, drawdown and tail amounts are in quote-currency major units","place":"units.amounts"}},
+   {"path":"realised.accruedCarry","label":"Interest earned","kind":"money","unit":{"text":"All P&L, carry, funding, cost, drawdown and tail amounts are in quote-currency major units","place":"units.amounts"}},
+   {"path":"cip.basisBps","label":"Gap between the quoted and the calculated forward rate (below zero means that the quoted rate is lower)","kind":"basis_points","unit":{"text":"Bps","place":"outputSchema.oneOf[3].properties.cip.required[2]"}},
+   {"path":"scenarios","label":"Results under each stress","kind":"rows","unit":null}
+  ],
+  "all": {"horizon":"object","leverage":"number","pair":"string","quoteAgeDays":"integer","result":"null","roundingPolicy":"string","maxLeverage":"number","cip":"object","expected":"object","hedged":"object","realised":"object","scenarios":"array"},
+  "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","assetFamily","permittedUse","units","limitations"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"quote.spot","label":"Exchange rate today","kind":"number","unit":{"text":"Spot and forward are quote-currency units per one base-currency unit","place":"units.spot"}},
+   {"path":"quote.baseRate","label":"Interest rate of the currency you hold","kind":"rate","unit":{"text":"Rates are annual simple fractions","place":"units.rates"}},
+   {"path":"quote.quoteRate","label":"Interest rate of the currency you borrow","kind":"rate","unit":{"text":"Rates are annual simple fractions","place":"units.rates"}},
+   {"path":"position.baseNotional","label":"Size of the position","kind":"money","unit":{"text":"the position is a base-currency deposit funded by a quote-currency loan","place":"units.spot"}},
+   {"path":"marks","label":"Later exchange rates and interest rates","kind":"rows","unit":null}
+  ],
+  "all": {"dayCounts":"object","marks":"array","minorDigits":"integer","pair":"object","position":"object","quote":"object","risk":"object","scenarios":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"All P&L, carry, funding, cost, drawdown and tail amounts are in quote-currency major units (units.amounts); *Minor strings are posted minor units.","source":1,"place":"units.amounts"},
+   {"text":"Year fractions use ACT/360 or ACT/365F per currency and are reported as exact ratios in horizon.","source":1,"place":"units.dayCounts"},
+   {"text":"Rates are annual simple fractions (units.rates); cost and basis inputs are basis points of quote notional; spotMove is a fraction.","source":1,"place":"units.rates"},
+   {"text":"netReturn and totalNetReturn are fractions of capitalQuote (units.returns).","source":1,"place":"units.returns"},
+   {"text":"Spot and forward are quote-currency units per one base-currency unit (units.spot = <QUOTE>_per_<BASE>); the position is a base-currency deposit funded by a quote-currency loan.","source":1,"place":"units.spot"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the exchange rate, both interest rates, the quoted forward rate, the size of the position, later market values, and stress cases.",
+  "does": "The calculation adds up the interest you earn in one currency and pay in the other, by day. It values the position at each later exchange rate. It also works out the forward rate that the interest rates imply and compares it with the quoted one.",
+  "get": "You get the interest earned, the cost of borrowing and the gain or loss on the exchange rate apart from each other, the result, and the result under each stress.",
+  "rules": [
+   {"text":"Covered-interest-parity outright: S * (1 + r_quote*tau_quote) / (1 + r_base*tau_base).","source":3,"place":"description of cip_forward"},
+   {"text":"Daily marks separate accrued carry (converted at each day's spot), quote funding cost and spot mark-to-market.","source":4,"place":"GF-M56 — FX forward carry (one asset family)"},
+   {"text":"Each mark interval (prev, d] accrues at the rates fixed at the interval start","source":1,"place":"horizon.accrual"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"quote.spot","value":"100"},
+   {"field":1,"place":"quote.baseRate","value":"0.05"},
+   {"field":2,"place":"quote.quoteRate","value":"0.01"},
+   {"field":3,"place":"position.baseNotional","value":"1000000"},
+   {"field":4,"place":"marks","rows":2},
+   {"label":"Exchange rate on the last day","kind":"number","unit":{"text":"Spot and forward are quote-currency units per one base-currency unit","place":"units.spot"},"place":"marks[1].spot","value":"99"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"realised.totalNetPnl","value":"-29452.054794520547"},
+   {"field":1,"place":"realised.accruedCarry","value":"1229041.095890411"},
+   {"field":2,"place":"cip.basisBps","value":"-0.08263929218050764"},
+   {"field":3,"place":"scenarios","rows":2},
+   {"label":"Interest paid","kind":"money","place":"realised.fundingCost","value":"250000.0"},
+   {"label":"Gain or loss on the exchange rate","kind":"money","place":"realised.markToMarket","value":"-1008493.1506849315"}
+  ],
+  "version": {"state":"recorded","text":"carry-trade-1.0.0","source":2,"place":"output.modelVersion","note":"This example was recorded with carry-trade-1.0.0, not with the version described on this page."},
+  "origin": {"state":"recorded","text":"Observed public synthetic interface example from the frozen reference study, not an independent oracle, authorized run or trading signal.","source":2,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Each mark interval (prev, d] accrues at the rates fixed at the interval start (the quote rates for the first interval, then the previous mark's rates).","source":1,"place":"horizon.accrual"},
+   {"text":"1..2000 marks, 1..20 scenarios, rates in [-0.1, 1], maxQuoteAgeDays 0..30, minorDigits 0..6. No network calls.","source":1,"place":"horizon.bounds"},
+   {"text":"realised.maxDrawdown is the largest running peak minus later trough of cumulative unhedged P&L, in quote major units, over the path [0, mark 1, ..., mark N]. The entry debit is netted into mark 1 and the exit debit is excluded. It is NOT the protocol's all-in path (start 0, immediate entry debit, marks, final exit debit). The GF-M56 paper attempt reports that path separately as allInDrawdownQuote with drawdownScopeGapQuote and does not overwrite this field.","source":1,"place":"horizon.drawdown"},
+   {"text":"hedged.netPnl is a static entry illustration: deposit plus interest sold at the quoted outright less the quote loan with interest, the hedge fee and the entry cost. It is not a realised floating-funding comparator.","source":1,"place":"horizon.hedged"},
+   {"text":"Each scenario is an instantaneous shock to the maturity spot and parallel rate shifts over the full horizon. tailLossAtDeclaredZ is quote notional x annualVolatility x sqrt(quote year fraction) x volatilityMultiplier x tailZ, a sensitivity rather than a forecast.","source":1,"place":"horizon.scenarios"},
+   {"text":"From quote.asOf to quote.maturity (maturity > asOf; quotedOn <= asOf). Marks are strictly increasing dates in (asOf, maturity].","source":1,"place":"horizon.window"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every other reported number is the binary64 conversion of its exact value; the volatility tail and volatilityAdjustedCarry are computed in binary64.","source":1,"place":"rounding.binary64"},
+   {"text":"Accrual, funding, mark-to-market, costs, hedged and scenario P&L are exact rationals; decompositionResidual is the exact rational residual of the currency-conversion identity (0 when it holds).","source":1,"place":"rounding.internal"},
+   {"text":"totalNetPnlMinor and netPnlMinor are rounded half-even to minorDigits quote minor units (roundingPolicy).","source":1,"place":"rounding.posted"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Missing or extra fields, same-currency pairs, unknown day counts, non-positive spot, forward or volatility, negative costs, out-of-range rates and out-of-window marks are errors (NumericalError), never filled.","source":1,"place":"missingValues.inputs"},
+   {"text":"If baseNotional x spot / capitalQuote exceeds maxLeverage the status is infeasible_leverage and result is null.","source":1,"place":"missingValues.leverage"},
+   {"text":"If asOf - quotedOn exceeds maxQuoteAgeDays the status is unavailable_stale_quote and result is null; staleness is checked before leverage.","source":1,"place":"missingValues.staleQuote"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Authorized research and scenario analysis with caller-supplied FX quotes and marks.","source":1,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {"state":"recorded","items":[{"text":"Broker routing, order submission, market calibration or lending decisions.","source":1,"place":"prohibitedUses[0]"}]},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"One FX forward carry position; bond, futures and multi-currency basket carry are not covered.","source":1,"place":"limitations[0]"},
+   {"text":"Quotes, marks and rates are caller-supplied; no market-data or point-in-time provenance is verified.","source":1,"place":"limitations[1]"},
+   {"text":"No margin calls, liquidation, idle-capital interest, intraday path, slippage or market impact.","source":1,"place":"limitations[2]"},
+   {"text":"realised.maxDrawdown omits the separate entry-debit step and the exit debit; consumers needing the all-in drawdown must use the paper study's reported value.","source":1,"place":"limitations[3]"},
+   {"text":"The registered GF-M56 carry paper attempt 1 passes six mechanical criteria on synthetic inputs and is not admitted; the full GF-M56 experiment stays not_run. This declaration claims no performance.","source":1,"place":"limitations[4]"},
+   {"text":"No registry version, activation, API producer or UI availability is created.","source":1,"place":"limitations[5]"},
+   {"text":"Observed quote and mark legs retain the original rate limits. Scenario shifts retain their original domain when each leg remains strictly positive.","source":1,"place":"limitations[6]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Single FX carry position; bond and futures carry are different definitions and are not covered","source":2,"place":"output.limitations[0]"},
+  {"text":"Caller-supplied quotes and marks; no market data provenance is verified","source":2,"place":"output.limitations[1]"},
+  {"text":"Normal tail loss is a declared-z sensitivity, not a forecast","source":2,"place":"output.limitations[2]"},
+  {"text":"Full GF-M56 experiment not_run; complete-workload proof unsupported","source":2,"place":"output.limitations[3]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Quote and mark accrued factors and cumulative realised simple accrual balances must be strictly positive.","source":1,"place":"runtimeValidation[0]"},
+   {"text":"The same positive factor rule applies to shifted scenario legs, even on very long terms.","source":1,"place":"runtimeValidation[1]"},
+   {"text":"A refusal identifies the offending field or leg and the interval dates.","source":1,"place":"runtimeValidation[2]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","sha256":"ef547288c4a4baea2754bdf451e460cff2adac754557e40eaaf890f0e5dc64f3"},
+  {"path":"platform/services/quant-engine/declarations/carry-trade-1.1.0.json","sha256":"68f50115b3a9656b55e3d88b5807ccf0bce95f98ec002a32fd3213d6e5bafd0f"},
+  {"path":"platform/services/quant-engine/declarations/carry-trade-1.0.0-example.json","sha256":"4d1798f1ede8f9bdc1f54e5272c6e10e9d63b904804a3ec73f0415de42a42250"},
+  {"path":"platform/services/quant-engine/gefi_quant/carry_trade.py","sha256":"b552617b785df0c4e463f1c85e442607400dbb997e640218fbe94de7d73f0d29"},
+  {"path":"platform/services/quant-engine/SESSION07-DIRECTIONAL-ARBITRAGE-HANDOFF.md","sha256":"b41616f4f59a7d2c186bae8c421750b6da1d1093f67bade1c13413ff628bf1db"}
+ ]
+}

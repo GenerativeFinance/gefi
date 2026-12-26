@@ -1,0 +1,354 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M13",
+  "slug": "trade-finance-doc-ai",
+  "views": [
+    {
+      "id": "fields-read",
+      "title": "Fields read correctly on made-up trade documents, by document and picture quality",
+      "shows": "For each made-up page, how many fields stood on it, how many were read exactly and accepted, and how many the model left to a person.",
+      "doesNotShow": "It does not show how well the model reads real scans, because the pages were drawn by a program and a separate program turned them into text, and it does not show the newer versions of the model that are declared today.",
+      "form": "bars",
+      "unit": "fields on the page",
+      "units": [
+        {
+          "label": "fields on the page",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Page",
+        "kind": "name",
+        "unit": null,
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "pages",
+          "path": "platform/evaluation/results/gfm13-synthetic-full-page-ocr/attempt-1.json",
+          "sha256": "c92306832f09b9d86d906d495570b94a53fe9b5d8fe2273e200763e7ef558a8e"
+        }
+      ],
+      "lists": [
+        {
+          "source": "pages",
+          "place": "byDocumentTypeAndCondition",
+          "recorded": 12,
+          "kept": 12,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "present",
+          "label": "Fields that stood on the page",
+          "role": "actual",
+          "unit": "fields on the page",
+          "list": 0,
+          "field": "present",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "accepted",
+          "label": "Read exactly and accepted",
+          "role": "result",
+          "unit": "fields on the page",
+          "list": 0,
+          "field": "counts.exact_accepted",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "left",
+          "label": "Left to a person",
+          "role": "result",
+          "unit": "fields on the page",
+          "list": 0,
+          "field": "counts.abstained",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "The record leaves out the count of fields left to a person where there was none.",
+      "test": {
+        "name": "Reading test on made-up full pages",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "pages",
+        "place": "status",
+        "note": "A simple way that accepts every field it finds, however unsure the reading, gave the same counts in this test, so the test does not show a gain of the model.",
+        "because": [
+          {
+            "text": "31",
+            "source": "pages",
+            "place": "counts.exact_accepted"
+          },
+          {
+            "text": "31",
+            "source": "pages",
+            "place": "baselineCounts.exact_accepted"
+          },
+          {
+            "text": "5",
+            "source": "pages",
+            "place": "counts.abstained"
+          },
+          {
+            "text": "5",
+            "source": "pages",
+            "place": "baselineCounts.abstained"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_full_page_images",
+          "source": "pages",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"1","name":"Invoice, clean","at":[0],"values":["3","3",null],"cells":[]},
+        {"order":"2","name":"Invoice, faint print","at":[1],"values":["3","2","1"],"cells":[]},
+        {"order":"3","name":"Invoice, one value erased","at":[2],"values":["2","2","1"],"cells":[]},
+        {"order":"4","name":"Shipping document, clean","at":[3],"values":["3","3",null],"cells":[]},
+        {"order":"5","name":"Shipping document, faint print","at":[4],"values":["3","3",null],"cells":[]},
+        {"order":"6","name":"Shipping document, one value erased","at":[5],"values":["2","2","1"],"cells":[]},
+        {"order":"7","name":"Letter of credit, clean","at":[6],"values":["3","3",null],"cells":[]},
+        {"order":"8","name":"Letter of credit, faint print","at":[7],"values":["3","3",null],"cells":[]},
+        {"order":"9","name":"Letter of credit, one value erased","at":[8],"values":["2","2","1"],"cells":[]},
+        {"order":"10","name":"Inspection certificate, clean","at":[9],"values":["3","3",null],"cells":[]},
+        {"order":"11","name":"Inspection certificate, faint print","at":[10],"values":["3","3",null],"cells":[]},
+        {"order":"12","name":"Inspection certificate, one value erased","at":[11],"values":["2","2","1"],"cells":[]}
+      ]
+    },
+    {
+      "id": "review-checks",
+      "title": "Checks passed when the model compares the documents of one shipment",
+      "shows": "For each kind of check on made-up shipments, how many checks passed and how many were required, out of the same total.",
+      "doesNotShow": "It does not show how often real documents disagree, because all cases are small variants of one made-up shipment.",
+      "form": "table",
+      "unit": null,
+      "units": [
+        {
+          "label": "checks",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Kind of check",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "review",
+          "path": "platform/evaluation/results/gfm13-independent-review/attempt-1.json",
+          "sha256": "886a461b1c776c8710c458341d8ea381ec8e96d633eee64a3a4b4f88304acb43"
+        }
+      ],
+      "lists": [
+        {
+          "source": "review",
+          "place": "criteria",
+          "recorded": 10,
+          "kept": 10,
+          "subset": null
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "observed",
+          "label": "Counted in the test",
+          "role": "result",
+          "unit": "checks",
+          "list": 0,
+          "field": "observed[0]",
+          "value": "decimal"
+        },
+        {
+          "id": "required",
+          "label": "Required before the test",
+          "role": "limit",
+          "unit": "checks",
+          "list": 0,
+          "field": "required[0]",
+          "value": "decimal"
+        },
+        {
+          "id": "total",
+          "label": "Checks of this kind",
+          "role": "note",
+          "unit": "checks",
+          "list": 0,
+          "field": "observed[1]",
+          "value": "decimal"
+        },
+        {
+          "id": "passed",
+          "label": "Requirement met",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "passed",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Separate review of made-up shipments",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "review",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Deterministic review of public synthetic OCR observations. The full GF-M13 experiment stays separate.",
+          "source": "review",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"coordinatesExact","name":"Place of a value on the page","at":["coordinatesExact"],"values":[],"cells":["13","13","13","true"]},
+        {"order":"pageHandoffExact","name":"Pages handed on in the right order","at":["pageHandoffExact"],"values":[],"cells":["6","6","6","true"]},
+        {"order":"reconciliationExact","name":"Comparison between documents","at":["reconciliationExact"],"values":[],"cells":["24","24","24","true"]},
+        {"order":"quantityValuesExact","name":"Quantities in different units","at":["quantityValuesExact"],"values":[],"cells":["3","3","3","true"]},
+        {"order":"abstentionExact","name":"Unclear values left to a person","at":["abstentionExact"],"values":[],"cells":["8","8","8","true"]},
+        {"order":"reviewDraftExact","name":"Draft of the review","at":["reviewDraftExact"],"values":[],"cells":["6","6","6","true"]},
+        {"order":"partyHandoffExact","name":"Names of the parties handed on","at":["partyHandoffExact"],"values":[],"cells":["2","2","2","true"]},
+        {"order":"ruleHandoffExact","name":"Rules handed on","at":["ruleHandoffExact"],"values":[],"cells":["4","4","4","true"]},
+        {"order":"trueDiscrepanciesDetected","name":"Real differences found","at":["trueDiscrepanciesDetected"],"values":[],"cells":["2","2","2","true"]},
+        {"order":"falseDiscrepancies","name":"Differences reported by mistake","at":["falseDiscrepancies"],"values":[],"cells":["0","0","22","true"]}
+      ]
+    },
+    {
+      "id": "single-fields",
+      "title": "What the model did with single fields, by picture quality",
+      "shows": "For one field of each document in three picture qualities, the right text and whether the model accepted its reading or left the field to a person.",
+      "doesNotShow": "It is not a chart, because the rows hold words and no amounts.",
+      "form": "table",
+      "unit": null,
+      "units": [],
+      "order": {
+        "label": "Field",
+        "kind": "name",
+        "unit": null,
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "probe",
+          "path": "platform/evaluation/results/gfm13-synthetic-ocr-probe/attempt-1.json",
+          "sha256": "65c42b3582a04825527a3f2f3880d821884208baef577c49b6405d966c3c9f62"
+        }
+      ],
+      "lists": [
+        {
+          "source": "probe",
+          "place": "observations",
+          "recorded": 12,
+          "kept": 12,
+          "subset": null
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "expected",
+          "label": "Right text of the field",
+          "role": "actual",
+          "unit": null,
+          "list": 0,
+          "field": "expected",
+          "value": "text"
+        },
+        {
+          "id": "outcome",
+          "label": "What the model did",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "outcome",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "First look at single made-up fields",
+        "recorded": null,
+        "outcome": null,
+        "source": null,
+        "place": null,
+        "note": "The record counts the readings and names no outcome: one clean field was left to a person although it was read correctly.",
+        "because": [
+          {
+            "text": "5",
+            "source": "probe",
+            "place": "counts.exact_accepted"
+          },
+          {
+            "text": "7",
+            "source": "probe",
+            "place": "counts.abstained"
+          },
+          {
+            "text": "abstained",
+            "source": "probe",
+            "place": "observations[0].outcome"
+          },
+          {
+            "text": "true",
+            "source": "probe",
+            "place": "observations[0].acceptAnyReadableExact"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic_single_field_crops",
+          "source": "probe",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"1","name":"Amount of an invoice, clean","at":[0],"values":[],"cells":["USD 12345.67","abstained"]},
+        {"order":"2","name":"Amount of an invoice, poor print","at":[1],"values":[],"cells":["USD 12345.67","exact_accepted"]},
+        {"order":"3","name":"Amount of an invoice, erased","at":[2],"values":[],"cells":["USD 12345.67","abstained"]},
+        {"order":"4","name":"Sender on a shipping document, clean","at":[3],"values":[],"cells":["IVANOV TRADING","exact_accepted"]},
+        {"order":"5","name":"Sender on a shipping document, poor print","at":[4],"values":[],"cells":["IVANOV TRADING","exact_accepted"]},
+        {"order":"6","name":"Sender on a shipping document, erased","at":[5],"values":[],"cells":["IVANOV TRADING","abstained"]},
+        {"order":"7","name":"Last day of a letter of credit, clean","at":[6],"values":[],"cells":["2026-08-24","exact_accepted"]},
+        {"order":"8","name":"Last day of a letter of credit, poor print","at":[7],"values":[],"cells":["2026-08-24","abstained"]},
+        {"order":"9","name":"Last day of a letter of credit, erased","at":[8],"values":[],"cells":["2026-08-24","abstained"]},
+        {"order":"10","name":"Quantity on an inspection certificate, clean","at":[9],"values":[],"cells":["4000 KG","exact_accepted"]},
+        {"order":"11","name":"Quantity on an inspection certificate, poor print","at":[10],"values":[],"cells":["4000 KG","abstained"]},
+        {"order":"12","name":"Quantity on an inspection certificate, erased","at":[11],"values":[],"cells":["4000 KG","abstained"]}
+      ]
+    }
+  ]
+}

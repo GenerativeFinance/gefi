@@ -1,0 +1,164 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M53",
+ "slug": "breakout-signal-engine",
+ "name": "Breakout Signal Engine",
+ "version": {
+  "state": "described",
+  "version": "breakout-1.0.0",
+  "file": "breakout-1.0.0.json",
+  "source": 1,
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built. The recorded study of this model measured this one. The newer version finds the same events and marks the result when the newest price is too old, as a recorded decision of 24 December 2026 asks. Its file says that no experiment was run on it.",
+  "others": ["breakout-1.1.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/breakout.py","entry":"gefi_quant.breakout.breakout_signals"}
+ },
+ "decision": {"text":"GF-M53 breakout-1.1.0: breakout events that say when the newest bar is old (#1238, owner decision of 24 December 2026).","source":0,"place":"description of the file","version":"breakout-1.1.0"},
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"events[].signalState","label":"Was the breakout confirmed?","kind":"status","unit":null},
+   {"path":"events[].outcome.costAdjustedReturn","label":"Return after the breakout, after costs","kind":"ratio","unit":{"text":"directionalReturn and costAdjustedReturn are dimensionless fractions signed by breakout direction","place":"units.returns"}},
+   {"path":"metrics.all.falseBreakoutRate","label":"Part of breakouts that failed","kind":"ratio","unit":{"text":"precision and falseBreakoutRate are fractions of resolved events","place":"units.rates"}}
+  ],
+  "all": {"asOf":"string","confirmationScore":"object","events":"array","metrics":"object","suppressedDuplicateCrossings":"integer"},
+  "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","duplicatePolicy","levelPolicy","limitations","output"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"bars","label":"Daily high, low, close and volume","kind":"rows","unit":null},
+   {"path":"lookbackBars","label":"Days used for the price level","kind":"duration","unit":{"text":"the high and low of the lookbackBars bars strictly before the event bar","place":"horizon.levels"}},
+   {"path":"confirmationBars","label":"Closes needed to confirm","kind":"duration","unit":{"text":"each of the next confirmationBars closes stays beyond the level","place":"horizon.confirmation"}},
+   {"path":"minimumVolumeRatio","label":"Volume needed, compared with the average","kind":"ratio","unit":{"text":"volumeRatio is event-bar volume over the mean volume of the lookback bars (dimensionless).","place":"units.volume"}},
+   {"path":"costBpsRoundTrip","label":"Cost of buying and selling","kind":"basis_points","unit":{"text":"costBpsRoundTrip is an integer basis-point round-trip cost subtracted once from each observed directional return.","place":"units.costs"}}
+  ],
+  "all": {"asOfIndex":"integer|null","bars":"array","confirmationBars":"integer","costBpsRoundTrip":"integer","lookbackBars":"integer","minimumVolumeRatio":"null|string","outcomeHorizonBars":"integer","volatilityRegimeUpperBounds":"array"},
+  "housekeeping": ["duplicatePolicy","priceAdjustmentPolicy","requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"costBpsRoundTrip is an integer basis-point round-trip cost subtracted once from each observed directional return.","source":1,"place":"units.costs"},
+   {"text":"high, low and close are caller-supplied prices of one instrument (or caller-adjusted series) in its price units; levelPrice and closePrice are reported in the same units.","source":1,"place":"units.prices"},
+   {"text":"precision and falseBreakoutRate are fractions of resolved events; meanConfirmationDelayBars is in bars.","source":1,"place":"units.rates"},
+   {"text":"distance is (close - level) / level, so it is negative for down breakouts. directionalReturn and costAdjustedReturn are dimensionless fractions signed by breakout direction (down events gain when price falls).","source":1,"place":"units.returns"},
+   {"text":"volatilityRegimeUpperBounds are per-bar return standard deviations; an event is assigned to the first bound whose square is at least the sample variance of lookback-plus-event close returns.","source":1,"place":"units.volatility"},
+   {"text":"volume is a caller-supplied nonnegative quantity in consistent units; volumeRatio is event-bar volume over the mean volume of the lookback bars (dimensionless).","source":1,"place":"units.volume"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give daily high, low, close and volume, the number of days for the price level, the number of closes that confirm a breakout, and the trading cost.",
+  "does": "The calculation takes the highest and lowest price of the days before. A close beyond one of them is a breakout, and the level stays fixed. The breakout is confirmed if the next closes stay beyond the level, and failed if one comes back.",
+  "get": "You get every breakout with its level, its state and the day the state was known, the later return after costs, and the part of breakouts that failed.",
+  "rules": [
+   {"text":"At bar t, resistance/support are the max high / min low of the prior lookbackBars bars, excluding t, and are frozen in the event. An up event is a close above resistance; a down event a close below support.","source":4,"place":"GF-M53 numerical handoff — breakout-1.0.0"},
+   {"text":"Confirmation needs confirmationBars consecutive later closes beyond the frozen level; a close back inside first marks failed.","source":4,"place":"GF-M53 numerical handoff — breakout-1.0.0"},
+   {"text":"Precision = confirmed / resolved; false-breakout rate = failed / resolved","source":4,"place":"GF-M53 numerical handoff — breakout-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"bars","rows":9},
+   {"field":1,"place":"lookbackBars","value":"3"},
+   {"field":2,"place":"confirmationBars","value":"2"},
+   {"field":3,"place":"minimumVolumeRatio","value":"1.5"},
+   {"field":4,"place":"costBpsRoundTrip","value":"10"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"label":"State of the first breakout","place":"events[0].signalState","value":"confirmed"},
+   {"field":1,"label":"Return after the first breakout, after costs","place":"events[0].outcome.costAdjustedReturn","value":"-0.038037037037"},
+   {"field":2,"place":"metrics.all.falseBreakoutRate","value":"0.500000000000"},
+   {"label":"Day of the first breakout","kind":"date","place":"events[0].eventDate","value":"2027-02-04"},
+   {"label":"Price level of the first breakout","kind":"money","unit":{"text":"high, low and close are caller-supplied prices of one instrument (or caller-adjusted series) in its price units; levelPrice and closePrice are reported in the same units.","place":"units.prices"},"place":"events[0].levelPrice","value":"10.600000000000"},
+   {"label":"Closing price on the day of the first breakout","kind":"money","unit":{"text":"high, low and close are caller-supplied prices of one instrument (or caller-adjusted series) in its price units; levelPrice and closePrice are reported in the same units.","place":"units.prices"},"place":"events[0].closePrice","value":"10.800000000000"},
+   {"label":"State of the second breakout","kind":"status","place":"events[1].signalState","value":"failed"}
+  ],
+  "version": {"state":"recorded","text":"breakout-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed public synthetic interface example from a hand-checked fixture, not an independent oracle, authorized run or trading signal.","source":2,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"asOfIndex truncates the bars before any detection, replaying exactly what was knowable at that close; null means the last bar.","source":1,"place":"horizon.asOf"},
+   {"text":"3..5000 strictly increasing calendar dates (YYYY-MM-DD); lookbackBars 2..500, confirmationBars 1..100, outcomeHorizonBars 1..500, <=8 volatility bounds. No network calls.","source":1,"place":"horizon.bounds"},
+   {"text":"An event is confirmed when each of the next confirmationBars closes stays beyond the level, failed at the first close that does not, and pending otherwise; stateObservedAt is the bar where that became known.","source":1,"place":"horizon.confirmation"},
+   {"text":"Resistance and support are the high and low of the lookbackBars bars strictly before the event bar, frozen at the event.","source":1,"place":"horizon.levels"},
+   {"text":"The outcome is reported only when outcomeHorizonBars bars have elapsed (availableAt); outcomeHorizonBars must be at least confirmationBars.","source":1,"place":"horizon.outcome"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every reported number is a decimal string rounded half-even to 12 places; regime assignment uses the exact variance.","source":1,"place":"rounding.display"},
+   {"text":"Levels, distances, ratios, returns and rates are exact Fractions until reported.","source":1,"place":"rounding.exact"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every bar needs date, high, low, close and volume with low <= close <= high, positive prices and nonnegative volume. Missing or invalid values are errors (NumericalError), never filled.","source":1,"place":"missingValues.bars"},
+   {"text":"A same-direction crossing while that direction is unresolved is suppressed and only counted (suppressedDuplicateCrossings).","source":1,"place":"missingValues.duplicates"},
+   {"text":"precision, falseBreakoutRate, mean delay and mean return are null when their denominators are zero.","source":1,"place":"missingValues.metrics"},
+   {"text":"Unresolved events stay pending with null stateObservedAt; events without an elapsed horizon have a null outcome. Neither is counted as success or failure.","source":1,"place":"missingValues.pending"},
+   {"text":"volatilityRegimeIndex is null when fewer than two returns exist; the index equal to the number of bounds means above every bound.","source":1,"place":"missingValues.regime"},
+   {"text":"volumeRatio and volumeQualified are null when lookback volume is zero (or no ratio threshold is declared for volumeQualified); metrics.volumeQualified is null without a threshold.","source":1,"place":"missingValues.volume"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-authorized offline event research only. No order, routing, alert delivery, trading recommendation or market-data rights; outputs are labelled research_event_replay_no_orders.","source":1,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "version": "breakout-1.1.0",
+   "items": [
+    {"text":"Orders, order routing or trading recommendations.","source":3,"place":"prohibitedUses[0]"},
+    {"text":"Showing the events without their stale mark.","source":3,"place":"prohibitedUses[1]"},
+    {"text":"Any claim that a breakout predicts a return.","source":3,"place":"prohibitedUses[2]"}
+   ]
+  }
+ ],
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Bars and adjustments are caller-declared; no point-in-time universe, corporate-action, session or venue provenance is verified.","source":1,"place":"limitations[0]"},
+   {"text":"One fixed event definition: precision and false-breakout rates are not calibrated probabilities, and no learned confirmation score exists (confirmationScore unavailable).","source":1,"place":"limitations[1]"},
+   {"text":"A single round-trip cost only: no slippage, gap risk, borrow or capacity.","source":1,"place":"limitations[2]"},
+   {"text":"The registered GF-M53 event-replay attempt 1 passes mechanical criteria on synthetic panels and is not admitted; the full GF-M53 experiment stays not_run. This declaration claims no performance.","source":1,"place":"limitations[3]"},
+   {"text":"breakout_sensitivity (breakout-sensitivity-1.0.0) is a separate entry with its own version and is not covered here.","source":1,"place":"limitations[4]"},
+   {"text":"No registry version, activation, API producer or UI availability is created.","source":1,"place":"limitations[5]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Follow-through is an evaluation outcome reported only when its horizon has elapsed.","source":2,"place":"output.limitations[0]"},
+  {"text":"Precision/false-breakout rates use this fixed definition only; no future-return claim.","source":2,"place":"output.limitations[1]"},
+  {"text":"No orders are placed and no learned confirmation score is provided.","source":2,"place":"output.limitations[2]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Closed schemas define shapes. The unchanged producer enforces the price policy, bar ranges and order, integer ranges, horizon >= confirmation, the duplicate policy, increasing positive volatility bounds and the asOf index.","source":1,"place":"runtimeValidation[0]"},
+   {"text":"Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer.","source":1,"place":"runtimeValidation[1]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/services/quant-engine/gefi_quant/breakout_freshness.py","sha256":"b3b3d6970bb51ff84c6b10bf9acf78f28ee0a8fa29e1c98fe35614ceb2152773"},
+  {"path":"platform/services/quant-engine/declarations/breakout-1.0.0.json","sha256":"d4056c458cbe54b6dc42ca0aafbcf5f9df61f89f669ae26a1599e641e196dde5"},
+  {"path":"platform/services/quant-engine/declarations/breakout-1.0.0-example.json","sha256":"f0b5961fcd1360283fbc79443cdac45a6c2bf999faceb7a3b831184a0e57fd21"},
+  {"path":"platform/services/quant-engine/declarations/breakout-1.1.0.json","sha256":"47879268e1787dcd3d7c7dc8e9aab50f7615d625fe16cad6779ebd61e2b37df3"},
+  {"path":"platform/services/quant-engine/BREAKOUT-HANDOFF.md","sha256":"f373403f5b1b1b953125ea060cf94fb2d45c9f135bc907c3c3e8acd5cf78f6df"}
+ ]
+}

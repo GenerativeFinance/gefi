@@ -1,0 +1,134 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M78",
+ "slug": "board-lp-report-generator",
+ "name": "Board & LP Report Generator",
+ "version": {
+  "state": "described",
+  "version": "lp-report-facts-1.0.0",
+  "file": "lp-report-facts-1.0.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/lp_report_facts.py","entry":"gefi_quant.lp_report_facts.lp_report_facts"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"groundingPayload.facts[].value","label":"Figures that a report may cite","kind":"number","unit":{"text":"Output amounts are major-unit decimal strings; DPI/RVPI/TVPI dimensionless multiples; IRR annual_rate_decimal","place":"units"}},
+   {"path":"markCorrectionMinor","label":"Change after an earlier value was corrected","kind":"minor_units","unit":{"text":"Single currency,0–6 minor digits; exact signed64-bit checked input/aggregate money.","place":"units"}},
+   {"path":"reconciliationStatus","label":"Do the shares of the investors add up?","kind":"status","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","investorScope":"string","markSnapshotId":"string","supersededMarkSnapshotId":"null|string","markCorrectionMinor":"null|string","allocationResidualsMinor":"object","reconciliationStatus":"string","periodAlignment":"object","groundingPayload":"object","groundingPayloadSha256":"string"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","projectionVersion","computationStatus","performanceModelVersion","distribution","standardsCertification","code"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"performance.net.flows","label":"Money paid in and paid out after fees, by date","kind":"rows","unit":null},
+   {"path":"performance.net.residualValueMinor","label":"Value that is left after fees","kind":"minor_units","unit":{"text":"Single currency,0–6 minor digits; exact signed64-bit checked input/aggregate money.","place":"units"}},
+   {"path":"performance.gross.residualValueMinor","label":"Value that is left before fees","kind":"minor_units","unit":{"text":"Single currency,0–6 minor digits; exact signed64-bit checked input/aggregate money.","place":"units"}},
+   {"path":"investors","label":"Share of each investor","kind":"rows","unit":null},
+   {"path":"markSnapshot.supersededNetResidualValueMinor","label":"Earlier value that was corrected","kind":"minor_units","unit":{"text":"Single currency,0–6 minor digits; exact signed64-bit checked input/aggregate money.","place":"units"}},
+   {"path":"reportingPeriod.end","label":"Last day of the period","kind":"date","unit":null}
+  ],
+  "all": {"reportingPeriod":"object","investorScope":"string","markSnapshot":"object","performance":"object","investors":"array","ratioPlaces":"integer"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Single currency,0–6 minor digits; exact signed64-bit checked input/aggregate money. Output amounts are major-unit decimal strings; DPI/RVPI/TVPI dimensionless multiples; IRR annual_rate_decimal; mark age days.","source":0,"place":"units"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the money that a fund received and paid out by date, the value that is left, before and after fees, and the share of each investor.",
+  "does": "The calculation works out the usual fund figures, before and after fees kept apart. It checks that the shares of the investors add up exactly to the totals of the fund. A corrected value is shown as a correction.",
+  "get": "You get a list of figures that a board or investor report may cite, each one marked as before or after fees and as paid or only estimated. The report text is not written.",
+  "rules": [
+   {"text":"Projects fund_performance (GF-M40) gross/net series. Investor allocations must reconcile exactly to the net fund totals.","source":2,"place":"GF-M77–M80 engine-side grounding producers (Session 03)"},
+   {"text":"performance_metric facts carry exactly one gross/net and one realised/unrealised label; TVPI and IRR are realised_plus_unrealised.","source":2,"place":"GF-M77–M80 engine-side grounding producers (Session 03)"},
+   {"text":"A mark correction is a critical fact.","source":2,"place":"GF-M77–M80 engine-side grounding producers (Session 03)"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"performance.net.flows","rows":2},
+   {"field":1,"place":"performance.net.residualValueMinor","value":"80"},
+   {"field":2,"place":"performance.gross.residualValueMinor","value":"90"},
+   {"field":3,"place":"investors","rows":2},
+   {"field":4,"place":"markSnapshot.supersededNetResidualValueMinor","value":"85"},
+   {"field":5,"place":"reportingPeriod.end","value":"2026-12-31"},
+   {"label":"Paid in","kind":"minor_units","place":"performance.net.flows[0].contributionMinor","value":"110"},
+   {"label":"Paid out","kind":"minor_units","place":"performance.net.flows[1].distributionMinor","value":"20"}
+  ],
+  "outputPlace": "expected",
+  "outputs": [
+   {"field":0,"label":"Total value for each unit paid in, after fees","place":"groundingPayload.facts[12].value","value":"0.909091"},
+   {"field":1,"place":"markCorrectionMinor","value":"-5"},
+   {"field":2,"place":"reconciliationStatus","value":"engine_reconciled"},
+   {"label":"Paid out for each unit paid in, after fees","kind":"ratio","unit":{"text":"DPI/RVPI/TVPI dimensionless multiples","place":"units"},"place":"groundingPayload.facts[10].value","value":"0.181818"},
+   {"label":"Yearly return after fees","kind":"rate","unit":{"text":"IRR annual_rate_decimal","place":"units"},"place":"groundingPayload.facts[13].value","value":"-0.091147"}
+  ],
+  "version": {"state":"recorded","text":"lp-report-facts-1.0.0","source":1,"place":"expected.modelVersion"},
+  "origin": {"state":"recorded","text":"Public synthetic worked correction from frozen registered input; not a new GF-M78 receipt or language/financial review.","source":1,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Explicit reporting start/end with performance asOfDate=end. Supplied cash flows are cumulative through asOfDate and are not filtered by report start. Mark is carried to asOfDate with actual age and explicit stale policy. No automatic period-only/cumulative conversion.","source":0,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Money retains minor-unit precision. Exact rational multiples display half-even at ratioPlaces0–12. Unique bounded ACT/365F IRR uses midpoint of Decimal bracket, then half-even display; nonunique/unavailable IRR is null with reason.","source":0,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"All fields required. No defaults, inferred fees, FX or estimated marks. Zero paid-in gives null multiple/zero_paid_in. Nonconventional/no-sign IRR stays unavailable/undefined. Stale marks either reject or remain explicit critical findings; mismatched allocations remain critical failed reconciliation.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Produce citation facts from explicitly supplied gross/net fund records and selected investor allocations.","source":0,"place":"permittedUse[0]"},
+   {"text":"Use with separately authorized source access and independent document review; no automatic distribution.","source":0,"place":"permittedUse[1]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"This producer generates no language, letter or slide deck. A configured/evaluated planner and document-quality evidence remain separate gates.","source":0,"place":"limitations[0]"},
+   {"text":"Investor scope selects investor-specific totals but fund gross/net IRR remains present. It is not an authorization or investor-isolation boundary.","source":0,"place":"limitations[1]"},
+   {"text":"Reported values reflect supplied flow history through asOfDate; reportingPeriod.start does not turn cumulative fund metrics into interval metrics.","source":0,"place":"limitations[2]"},
+   {"text":"Source identities and approved commentary remain caller-declared until authorized service admission. No standards certification, independent audit or financial approval is established.","source":0,"place":"limitations[3]"},
+   {"text":"These schemas describe the existing component. Producer semantic checks and accepted shared result/source validators remain authoritative; no activation or new shared schema is created.","source":0,"place":"limitations[4]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Figures come from fund-performance-1.0.0 records; no performance is estimated by the report layer.","source":1,"place":"expected.groundingPayload.limitations[0]"},
+  {"text":"Realised values are cash distributions; unrealised values are carried marks, not realisations.","source":1,"place":"expected.groundingPayload.limitations[1]"},
+  {"text":"Gross is before fund fees, expenses and carry; net is after all of them, as supplied.","source":1,"place":"expected.groundingPayload.limitations[2]"},
+  {"text":"A standards label or disclaimer does not establish compliance or independent verification.","source":1,"place":"expected.groundingPayload.limitations[3]"},
+  {"text":"The engine performs no report distribution.","source":1,"place":"expected.groundingPayload.limitations[4]"}
+ ],
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/lp-report-facts-1.0.0.json","sha256":"823b7ac93ec48abddf54e80db4ab6d7a4233bf6be18b4d06c6e31b3afe653eee"},
+  {"path":"platform/docs/financial/examples/lp-report-worked-correction.json","sha256":"c188d99d169ba7b4b03310c37fce7a5d95c9bf9f94bd30e101cb29bc7850955e"},
+  {"path":"platform/services/quant-engine/GROUNDING-PRODUCERS-HANDOFF.md","sha256":"cbb17b1da04b706472b995e78744bc8f3c2e1d8494933e7877a3af28f7bab30e"}
+ ]
+}

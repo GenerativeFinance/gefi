@@ -1,0 +1,209 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M62",
+ "slug": "fx-triangular-arbitrage-scanner",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm62-fx-paper-replay-v1.json","sha256":"b4a6d7e6fbbcb90802f5c171397a811c52f17cace949839c7b93c1f65ca63d4b"},
+  {"path":"platform/evaluation/protocols/gfm62-fx-paper-replay-v1.json","sha256":"dd4b01035a68b1a48fb35ce182d5a72e3adf9314a63572ce42d2671568984c64"}
+ ],
+ "measures": [
+  {
+   "kind": "portfolio",
+   "id": "round-trips",
+   "title": "Result of changing money through three currencies, after costs",
+   "meaning": "What was gained or lost after all charged costs. Below zero is a loss.",
+   "better": {"side":null,"because":"The rows are made-up scenarios. A loss shows what the scenario would cost, not how good the model is."},
+   "test": {
+    "id": "gfm62-fx-paper-replay",
+    "name": "Paper scenarios with three made-up exchange rates",
+    "protocol": null,
+    "outcome": {"text":"passed","source":0,"place":"status"},
+    "otherAttempts": [],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the results."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_synthetic_hand_constructed","source":0,"place":"dataClass"}},
+   "units": [{"label":"basis points (hundredths of a percent) of the amount","stated":[]},{"label":"US dollars","stated":[{"text":"USD","source":1,"place":"baseInput.startCurrency"}]}],
+   "rows": [
+    {
+     "label": "All prices fresh, no costs",
+     "figures": [
+      {"role":"model","label":"Result compared with the amount","value":"240.0","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"fresh-control\"].cycles[0].observed.netBps.value","missing":null},
+      {"role":"model","label":"Result in money","value":"24.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"fresh-control\"].cycles[0].observed.netPnLStartCurrency.value","missing":null},
+      {"role":"detail","label":"Amount that could be traded","value":"1000.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"fresh-control\"].cycles[0].observed.executedStartNotional.value","missing":null},
+      {"role":"other","label":"The same trip in the other direction","value":"-234.375","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"fresh-control\"].cycles[1].observed.netBps.value","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"fresh-control","source":1,"place":"cases[0].id"},
+      {"label":"Answer of the model, as recorded","text":"opportunity","source":0,"place":"targetPathStatus[\"fresh-control\"]"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices without any gap between them",
+     "figures": [
+      {"role":"model","label":"Result compared with the amount","value":"0.0","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"consistent-round-trip\"].cycles[0].observed.netBps.value","missing":null},
+      {"role":"model","label":"Result in money","value":"0.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"consistent-round-trip\"].cycles[0].observed.netPnLStartCurrency.value","missing":null},
+      {"role":"detail","label":"Amount that could be traded","value":"1000.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"consistent-round-trip\"].cycles[0].observed.executedStartNotional.value","missing":null},
+      {"role":"other","label":"The same trip in the other direction","value":"0.0","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"consistent-round-trip\"].cycles[1].observed.netBps.value","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"consistent-round-trip","source":1,"place":"cases[1].id"},
+      {"label":"Answer of the model, as recorded","text":"no_opportunity","source":0,"place":"targetPathStatus[\"consistent-round-trip\"]"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Wide gap between buying and selling price",
+     "figures": [
+      {"role":"model","label":"Result compared with the amount","value":"-144.0","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"wide-spread\"].cycles[0].observed.netBps.value","missing":null},
+      {"role":"model","label":"Result in money","value":"-14.4","unit":"US dollars","range":null,"source":0,"place":"cases[\"wide-spread\"].cycles[0].observed.netPnLStartCurrency.value","missing":null},
+      {"role":"detail","label":"Amount that could be traded","value":"1000.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"wide-spread\"].cycles[0].observed.executedStartNotional.value","missing":null},
+      {"role":"other","label":"The same trip in the other direction","value":"-587.3493975903615","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"wide-spread\"].cycles[1].observed.netBps.value","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"wide-spread","source":1,"place":"cases[2].id"},
+      {"label":"Answer of the model, as recorded","text":"no_opportunity","source":0,"place":"targetPathStatus[\"wide-spread\"]"}
+     ],
+     "outcome": null,
+     "note": "The model found no opportunity. The figures show what the trip would have cost."
+    },
+    {
+     "label": "Prices as old as the rules allow",
+     "figures": [
+      {"role":"model","label":"Result compared with the amount","value":"240.0","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"exact-age-limit\"].cycles[0].observed.netBps.value","missing":null},
+      {"role":"model","label":"Result in money","value":"24.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"exact-age-limit\"].cycles[0].observed.netPnLStartCurrency.value","missing":null},
+      {"role":"detail","label":"Amount that could be traded","value":"1000.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"exact-age-limit\"].cycles[0].observed.executedStartNotional.value","missing":null},
+      {"role":"other","label":"The same trip in the other direction","value":"-234.375","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"exact-age-limit\"].cycles[1].observed.netBps.value","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"exact-age-limit","source":1,"place":"cases[3].id"},
+      {"label":"Answer of the model, as recorded","text":"opportunity","source":0,"place":"targetPathStatus[\"exact-age-limit\"]"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "One price too old",
+     "figures": [
+      {"role":"model","label":"Result compared with the amount","value":"240.0","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"stale-one-leg\"].cycles[0].observed.netBps.value","missing":null},
+      {"role":"model","label":"Result in money","value":"24.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"stale-one-leg\"].cycles[0].observed.netPnLStartCurrency.value","missing":null},
+      {"role":"detail","label":"Amount that could be traded","value":"1000.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"stale-one-leg\"].cycles[0].observed.executedStartNotional.value","missing":null},
+      {"role":"other","label":"The same trip in the other direction","value":"-234.375","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"stale-one-leg\"].cycles[1].observed.netBps.value","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"stale-one-leg","source":1,"place":"cases[4].id"},
+      {"label":"Answer of the model, as recorded","text":"rejected_stale_quote","source":0,"place":"targetPathStatus[\"stale-one-leg\"]"}
+     ],
+     "outcome": null,
+     "note": "The model refused this trade, because one price was too old. The figures show what the old prices would have given."
+    },
+    {
+     "label": "With fees",
+     "figures": [
+      {"role":"model","label":"Result compared with the amount","value":"102.143744","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"fee-control\"].cycles[0].observed.netBps.value","missing":null},
+      {"role":"model","label":"Result in money","value":"10.2143744","unit":"US dollars","range":null,"source":0,"place":"cases[\"fee-control\"].cycles[0].observed.netPnLStartCurrency.value","missing":null},
+      {"role":"detail","label":"Amount that could be traded","value":"1000.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"fee-control\"].cycles[0].observed.executedStartNotional.value","missing":null},
+      {"role":"other","label":"The same trip in the other direction","value":"-365.844970703125","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"fee-control\"].cycles[1].observed.netBps.value","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"fee-control","source":1,"place":"cases[5].id"},
+      {"label":"Answer of the model, as recorded","text":"opportunity","source":0,"place":"targetPathStatus[\"fee-control\"]"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "With fees, and little on offer",
+     "figures": [
+      {"role":"model","label":"Result compared with the amount","value":"102.143744","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"ask-size-cap\"].cycles[0].observed.netBps.value","missing":null},
+      {"role":"model","label":"Result in money","value":"3.8303904","unit":"US dollars","range":null,"source":0,"place":"cases[\"ask-size-cap\"].cycles[0].observed.netPnLStartCurrency.value","missing":null},
+      {"role":"detail","label":"Amount that could be traded","value":"375.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"ask-size-cap\"].cycles[0].observed.executedStartNotional.value","missing":null},
+      {"role":"other","label":"The same trip in the other direction","value":"-365.844970703125","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"ask-size-cap\"].cycles[1].observed.netBps.value","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"ask-size-cap","source":1,"place":"cases[6].id"},
+      {"label":"Answer of the model, as recorded","text":"opportunity","source":0,"place":"targetPathStatus[\"ask-size-cap\"]"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "With fees, and orders that are only partly filled",
+     "figures": [
+      {"role":"model","label":"Result compared with the amount","value":"102.143744","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"partial-residuals\"].cycles[0].observed.netBps.value","missing":null},
+      {"role":"model","label":"Result in money","value":"3.8303904","unit":"US dollars","range":null,"source":0,"place":"cases[\"partial-residuals\"].cycles[0].observed.netPnLStartCurrency.value","missing":null},
+      {"role":"detail","label":"Amount that could be traded","value":"375.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"partial-residuals\"].cycles[0].observed.executedStartNotional.value","missing":null},
+      {"role":"other","label":"The same trip in the other direction","value":"-365.844970703125","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"partial-residuals\"].cycles[1].observed.netBps.value","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"partial-residuals","source":1,"place":"cases[7].id"},
+      {"label":"Answer of the model, as recorded","text":"opportunity","source":0,"place":"targetPathStatus[\"partial-residuals\"]"}
+     ],
+     "outcome": null,
+     "note": "The figures are for a trade that is filled as far as the offer allows. The record gives no value to the money that is left in other currencies after partly filled orders."
+    },
+    {
+     "label": "Nothing on offer",
+     "figures": [
+      {"role":"model","label":"Result compared with the amount","value":"240.0","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"zero-ask-size\"].cycles[0].observed.netBps.value","missing":null},
+      {"role":"model","label":"Result in money","value":"0.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"zero-ask-size\"].cycles[0].observed.netPnLStartCurrency.value","missing":null},
+      {"role":"detail","label":"Amount that could be traded","value":"0.0","unit":"US dollars","range":null,"source":0,"place":"cases[\"zero-ask-size\"].cycles[0].observed.executedStartNotional.value","missing":null},
+      {"role":"other","label":"The same trip in the other direction","value":"-234.375","unit":"basis points (hundredths of a percent) of the amount","range":null,"source":0,"place":"cases[\"zero-ask-size\"].cycles[1].observed.netBps.value","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"zero-ask-size","source":1,"place":"cases[8].id"},
+      {"label":"Answer of the model, as recorded","text":"no_opportunity","source":0,"place":"targetPathStatus[\"zero-ask-size\"]"}
+     ],
+     "outcome": null,
+     "note": "Nothing could be traded, so nothing was earned."
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The first scenario, with fresh prices and no costs.",
+    "facts": [{"label":"In the test plan","text":"Fresh tight quotes as the originally feasible control.","source":1,"place":"baseline"}]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": "The scenarios with all three exchange rates. A scenario without one of them was refused.",
+    "facts": [
+     {"label":"All scenarios","text":"10","source":0,"place":"measured.cases"},
+     {"label":"Name of the refused scenario","text":"unsupported-inverse","source":1,"place":"cases[9].id"},
+     {"label":"Starting amount in US dollars","text":"1000","source":1,"place":"baseInput.startAmount"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [],
+   "notMeasured": [{"text":"empirical profitability","source":1,"place":"unmeasured[2]"},{"text":"simultaneous liquidity and calibrated fills","source":1,"place":"unmeasured[1]"}],
+   "costs": {
+    "state": "recorded",
+    "text": "Only the scenarios with fees charge a cost.",
+    "facts": [
+     {"label":"Fee of the first exchange, in hundredths of a percent","text":"100","source":1,"place":"cases[5].quotes.eurusd.feeBps"},
+     {"label":"Fee of the second exchange, in hundredths of a percent","text":"25","source":1,"place":"cases[5].quotes.eurgbp.feeBps"},
+     {"label":"Fee of the third exchange, in hundredths of a percent","text":"10","source":1,"place":"cases[5].quotes.gbpusd.feeBps"}
+    ]
+   },
+   "period": {"state":"absent","sentence":"The made-up exchange rates carry no dates."},
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  }
+ ],
+ "unread": [
+  {
+   "id": "gfm62-fx-paper-replay",
+   "name": "Paper scenarios with three made-up exchange rates",
+   "outcome": "passed",
+   "reason": null,
+   "read": [{"text":"passed","source":0,"place":"status","use":"result"}],
+   "filesRead": 1
+  }
+ ],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

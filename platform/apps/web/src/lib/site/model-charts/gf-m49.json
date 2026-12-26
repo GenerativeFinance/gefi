@@ -1,0 +1,620 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M49",
+  "slug": "working-capital-forecaster",
+  "views": [
+    {
+      "id": "collections-by-week",
+      "title": "Money collected from customers by week: forecast and what really came in",
+      "shows": "For the first recorded forecast of the test and one made-up company, the money that the model expected each week from open customer invoices and the money that came in.",
+      "doesNotShow": "It does not show single customer invoices, because the record adds up each week.",
+      "form": "line",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD minor units (cents)",
+              "source": "protocol",
+              "place": "units"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Week after the forecast date",
+        "kind": "step",
+        "unit": "week",
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm49-forecast-accuracy/final-attempt-1.json",
+          "sha256": "e55d3fa776fadd2732f1f607239a35027c488baaf3e223c0e3a57ce89c15e33a"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm49-forecast-accuracy-v1.json",
+          "sha256": "f649ba823180d0efaa271f41f752d38d92f8db438490b1d7f7171631f39e32b1"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "units[0].actual.collections",
+          "recorded": 13,
+          "kept": 13,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "units[0].model.collections",
+          "recorded": 13,
+          "kept": 13,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "units[0].baseline.collections",
+          "recorded": 13,
+          "kept": 13,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "actual",
+          "label": "Money that came in",
+          "role": "actual",
+          "unit": "US cents",
+          "list": 0,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "model",
+          "label": "Model forecast",
+          "role": "result",
+          "unit": "US cents",
+          "list": 1,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "due",
+          "label": "Every bill is paid on its due date",
+          "role": "comparison",
+          "unit": "US cents",
+          "list": 2,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Forecast test on made-up companies that were held back",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "decision.status",
+        "note": "The test failed: the error of the forecast cash gap was larger on average than the error of assuming that every bill is paid on its due date.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "result",
+            "place": "decision.criteria[\"cash-gap-accuracy\"]"
+          },
+          {
+            "text": "247058.00853889942",
+            "source": "result",
+            "place": "metrics[\"cash-gap-abs-error-difference\"].value"
+          },
+          {
+            "text": "124274.35893788525",
+            "source": "result",
+            "place": "metrics[\"cash-gap-abs-error-difference\"].interval.lower"
+          },
+          {
+            "text": "378084.2259887006",
+            "source": "result",
+            "place": "metrics[\"cash-gap-abs-error-difference\"].interval.upper"
+          },
+          {
+            "text": "Same for the absolute 13-week cash-gap error.",
+            "source": "protocol",
+            "place": "criteria[2].description"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Explicit synthetic generating process only; no customer, supplier, market or personal data.",
+          "source": "protocol",
+          "place": "dataRights"
+        }
+      },
+      "rows": [
+        {"order":"1","at":[0,0,0],"values":["1512972","805864","3655963"],"cells":[]},
+        {"order":"2","at":[1,1,1],"values":["2611435","1409163","1409163"],"cells":[]},
+        {"order":"3","at":[2,2,2],"values":["1540373","2435931","2435931"],"cells":[]},
+        {"order":"4","at":[3,3,3],"values":["1727920","1702869","1702869"],"cells":[]},
+        {"order":"5","at":[4,4,4],"values":["1051874","1235549","1235549"],"cells":[]},
+        {"order":"6","at":[5,5,5],"values":["1571394","1467564","1467564"],"cells":[]},
+        {"order":"7","at":[6,6,6],"values":["1096233","864959","864959"],"cells":[]},
+        {"order":"8","at":[7,7,7],"values":["219675","755461","755461"],"cells":[]},
+        {"order":"9","at":[8,8,8],"values":["378703","0","0"],"cells":[]},
+        {"order":"10","at":[9,9,9],"values":["0","0","0"],"cells":[]},
+        {"order":"11","at":[10,10,10],"values":["0","0","0"],"cells":[]},
+        {"order":"12","at":[11,11,11],"values":["0","0","0"],"cells":[]},
+        {"order":"13","at":[12,12,12],"values":["0","0","0"],"cells":[]}
+      ]
+    },
+    {
+      "id": "payments-by-week",
+      "title": "Money paid to suppliers by week: forecast and what was really paid",
+      "shows": "For the first recorded forecast of the test and one made-up company, the money that the model expected to go out each week for open supplier bills and the money that was paid.",
+      "doesNotShow": "It does not show single supplier bills, because the record adds up each week.",
+      "form": "line",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD minor units (cents)",
+              "source": "protocol",
+              "place": "units"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Week after the forecast date",
+        "kind": "step",
+        "unit": "week",
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm49-forecast-accuracy/final-attempt-1.json",
+          "sha256": "e55d3fa776fadd2732f1f607239a35027c488baaf3e223c0e3a57ce89c15e33a"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm49-forecast-accuracy-v1.json",
+          "sha256": "f649ba823180d0efaa271f41f752d38d92f8db438490b1d7f7171631f39e32b1"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "units[0].actual.payments",
+          "recorded": 13,
+          "kept": 13,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "units[0].model.payments",
+          "recorded": 13,
+          "kept": 13,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "units[0].baseline.payments",
+          "recorded": 13,
+          "kept": 13,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "actual",
+          "label": "Money that was paid",
+          "role": "actual",
+          "unit": "US cents",
+          "list": 0,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "model",
+          "label": "Model forecast",
+          "role": "result",
+          "unit": "US cents",
+          "list": 1,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "due",
+          "label": "Every bill is paid on its due date",
+          "role": "comparison",
+          "unit": "US cents",
+          "list": 2,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Forecast test on made-up companies that were held back",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "decision.status",
+        "note": "The test failed: the error of the forecast cash gap was larger on average than the error of assuming that every bill is paid on its due date.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "result",
+            "place": "decision.criteria[\"cash-gap-accuracy\"]"
+          },
+          {
+            "text": "247058.00853889942",
+            "source": "result",
+            "place": "metrics[\"cash-gap-abs-error-difference\"].value"
+          },
+          {
+            "text": "124274.35893788525",
+            "source": "result",
+            "place": "metrics[\"cash-gap-abs-error-difference\"].interval.lower"
+          },
+          {
+            "text": "378084.2259887006",
+            "source": "result",
+            "place": "metrics[\"cash-gap-abs-error-difference\"].interval.upper"
+          },
+          {
+            "text": "Same for the absolute 13-week cash-gap error.",
+            "source": "protocol",
+            "place": "criteria[2].description"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Explicit synthetic generating process only; no customer, supplier, market or personal data.",
+          "source": "protocol",
+          "place": "dataRights"
+        }
+      },
+      "rows": [
+        {"order":"1","at":[0,0,0],"values":["837912","883882","1755716"],"cells":[]},
+        {"order":"2","at":[1,1,1],"values":["493160","503466","321555"],"cells":[]},
+        {"order":"3","at":[2,2,2],"values":["830433","223457","775783"],"cells":[]},
+        {"order":"4","at":[3,3,3],"values":["266905","775783","319780"],"cells":[]},
+        {"order":"5","at":[4,4,4],"values":["470740","319780","150960"],"cells":[]},
+        {"order":"6","at":[5,5,5],"values":["84725","150960","422870"],"cells":[]},
+        {"order":"7","at":[6,6,6],"values":["485274","422870","265025"],"cells":[]},
+        {"order":"8","at":[7,7,7],"values":["117896","265025","0"],"cells":[]},
+        {"order":"9","at":[8,8,8],"values":["0","0","0"],"cells":[]},
+        {"order":"10","at":[9,9,9],"values":["0","0","0"],"cells":[]},
+        {"order":"11","at":[10,10,10],"values":["0","0","0"],"cells":[]},
+        {"order":"12","at":[11,11,11],"values":["0","0","0"],"cells":[]},
+        {"order":"13","at":[12,12,12],"values":["0","0","0"],"cells":[]}
+      ]
+    },
+    {
+      "id": "worst-forecast-payments",
+      "title": "Money paid to suppliers by week, for the forecast that missed the cash gap by most",
+      "shows": "For the recorded forecast with the largest model error of the cash gap, the money that the model expected to go out each week for open supplier bills and the money that was paid.",
+      "doesNotShow": "It does not show single supplier bills, because the record adds up each week.",
+      "form": "line",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD minor units (cents)",
+              "source": "protocol",
+              "place": "units"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Week after the forecast date",
+        "kind": "step",
+        "unit": "week",
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm49-forecast-accuracy/final-attempt-1.json",
+          "sha256": "e55d3fa776fadd2732f1f607239a35027c488baaf3e223c0e3a57ce89c15e33a"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm49-forecast-accuracy-v1.json",
+          "sha256": "f649ba823180d0efaa271f41f752d38d92f8db438490b1d7f7171631f39e32b1"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "units[643].actual.payments",
+          "recorded": 13,
+          "kept": 13,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "units[643].model.payments",
+          "recorded": 13,
+          "kept": 13,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "units[643].baseline.payments",
+          "recorded": 13,
+          "kept": 13,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "actual",
+          "label": "Money that was paid",
+          "role": "actual",
+          "unit": "US cents",
+          "list": 0,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "model",
+          "label": "Model forecast",
+          "role": "result",
+          "unit": "US cents",
+          "list": 1,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "due",
+          "label": "Every bill is paid on its due date",
+          "role": "comparison",
+          "unit": "US cents",
+          "list": 2,
+          "field": "",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Forecast test on made-up companies that were held back",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "decision.status",
+        "note": "The test failed: the error of the forecast cash gap was larger on average than the error of assuming that every bill is paid on its due date.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "result",
+            "place": "decision.criteria[\"cash-gap-accuracy\"]"
+          },
+          {
+            "text": "247058.00853889942",
+            "source": "result",
+            "place": "metrics[\"cash-gap-abs-error-difference\"].value"
+          },
+          {
+            "text": "124274.35893788525",
+            "source": "result",
+            "place": "metrics[\"cash-gap-abs-error-difference\"].interval.lower"
+          },
+          {
+            "text": "378084.2259887006",
+            "source": "result",
+            "place": "metrics[\"cash-gap-abs-error-difference\"].interval.upper"
+          },
+          {
+            "text": "Same for the absolute 13-week cash-gap error.",
+            "source": "protocol",
+            "place": "criteria[2].description"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Explicit synthetic generating process only; no customer, supplier, market or personal data.",
+          "source": "protocol",
+          "place": "dataRights"
+        }
+      },
+      "rows": [
+        {"order":"1","at":[0,0,0],"values":["44576915","20032512","112566210"],"cells":[]},
+        {"order":"2","at":[1,1,1],"values":["70837109","14806332","16913320"],"cells":[]},
+        {"order":"3","at":[2,2,2],"values":["15484810","20985247","17489642"],"cells":[]},
+        {"order":"4","at":[3,3,3],"values":["15805636","16426456","19007096"],"cells":[]},
+        {"order":"5","at":[4,4,4],"values":["15265035","3362619","9209631"],"cells":[]},
+        {"order":"6","at":[5,5,5],"values":["9153921","13643936","10742176"],"cells":[]},
+        {"order":"7","at":[6,6,6],"values":["7613633","9816453","8023359"],"cells":[]},
+        {"order":"8","at":[7,7,7],"values":["7326541","6616282","3113182"],"cells":[]},
+        {"order":"9","at":[8,8,8],"values":["1524371","229698","0"],"cells":[]},
+        {"order":"10","at":[9,9,9],"values":["0","0","0"],"cells":[]},
+        {"order":"11","at":[10,10,10],"values":["0","0","0"],"cells":[]},
+        {"order":"12","at":[11,11,11],"values":["0","0","0"],"cells":[]},
+        {"order":"13","at":[12,12,12],"values":["0","0","0"],"cells":[]}
+      ]
+    },
+    {
+      "id": "error-by-condition",
+      "title": "Average error of the forecast cash gap, by trading condition",
+      "shows": "The average error of the forecast cash gap in normal weeks and in weeks with trouble, for the model and for assuming that every bill is paid on its due date.",
+      "doesNotShow": "It does not show how often such trouble comes, because the test put it into the made-up data on purpose.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD minor units (cents)",
+              "source": "protocol",
+              "place": "units"
+            }
+          ]
+        },
+        {
+          "label": "forecasts",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Trading condition",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm49-forecast-accuracy/final-attempt-1.json",
+          "sha256": "e55d3fa776fadd2732f1f607239a35027c488baaf3e223c0e3a57ce89c15e33a"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm49-forecast-accuracy-v1.json",
+          "sha256": "f649ba823180d0efaa271f41f752d38d92f8db438490b1d7f7171631f39e32b1"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "descriptive[\"by-regime\"]",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "model",
+          "label": "Model",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "[\"model.cashGapAbsError\"]",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "due",
+          "label": "Every bill is paid on its due date",
+          "role": "comparison",
+          "unit": "US cents",
+          "list": 0,
+          "field": "[\"baseline.cashGapAbsError\"]",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "forecasts",
+          "label": "Forecasts tested",
+          "role": "note",
+          "unit": "forecasts",
+          "list": 0,
+          "field": "units",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Forecast test on made-up companies that were held back",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "decision.status",
+        "note": "The test failed: the error of the forecast cash gap was larger on average than the error of assuming that every bill is paid on its due date.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "result",
+            "place": "decision.criteria[\"cash-gap-accuracy\"]"
+          },
+          {
+            "text": "247058.00853889942",
+            "source": "result",
+            "place": "metrics[\"cash-gap-abs-error-difference\"].value"
+          },
+          {
+            "text": "124274.35893788525",
+            "source": "result",
+            "place": "metrics[\"cash-gap-abs-error-difference\"].interval.lower"
+          },
+          {
+            "text": "378084.2259887006",
+            "source": "result",
+            "place": "metrics[\"cash-gap-abs-error-difference\"].interval.upper"
+          },
+          {
+            "text": "Same for the absolute 13-week cash-gap error.",
+            "source": "protocol",
+            "place": "criteria[2].description"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Explicit synthetic generating process only; no customer, supplier, market or personal data.",
+          "source": "protocol",
+          "place": "dataRights"
+        }
+      },
+      "rows": [
+        {"order":"delayed_collections","name":"Customers pay late","at":["delayed_collections"],"values":["725371.6970873786","707230.0737864077"],"cells":["515"]},
+        {"order":"disrupted_payments","name":"Payments to suppliers are frozen","at":["disrupted_payments"],"values":["3296164.7642857144","1722970.8666666667"],"cells":["420"]},
+        {"order":"normal","name":"Normal trading","at":["normal"],"values":["205080.33870967742","281888.6052631579"],"cells":["1178"]},
+        {"order":"seasonal_peak","name":"Busy season","at":["seasonal_peak"],"values":["855976.2521186441","959557.2775423729"],"cells":["472"]}
+      ]
+    }
+  ]
+}

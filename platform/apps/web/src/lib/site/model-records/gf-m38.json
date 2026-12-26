@@ -1,0 +1,144 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M38",
+ "slug": "startup-runway-tracker",
+ "name": "Startup Runway Tracker",
+ "version": {
+  "state": "described",
+  "version": "runway-1.0.0",
+  "file": "runway-1.0.0.json",
+  "source": 3,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/runway.py","entry":"gefi_quant.runway.plan_runway"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"readers","text":"How many months will our cash last, and which assumption moves that most?","source":0,"place":"QUESTIONS, startup-runway-tracker"},
+  "others": [
+   {"kind":"study","text":"Does runway-1.0.0 return the hand-derived balances, hiring costs and crossing dates for the frozen runway cases and the boundary vectors of #1239?","source":1,"place":"researchQuestion.question"},
+   {"kind":"use_case","text":"How long will our cash last if growth changes?","source":2,"place":"use case forecast-cash-runway"}
+  ]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"projection.thresholdCrossing.date","label":"Day the cash falls below your limit","kind":"date","unit":null},
+   {"path":"projection.zeroCashCrossing.date","label":"Day the cash reaches zero","kind":"date","unit":null},
+   {"path":"projection.periods[].closingMinor","label":"Cash at the end of each month","kind":"minor_units","unit":{"text":"Canonical signed-64-bit minor-unit strings in one declared currency. No currency conversion.","place":"units.money"}},
+   {"path":"hiringCostByPeriodMinor","label":"Cost of new staff in each month","kind":"minor_units","unit":{"text":"Canonical signed-64-bit minor-unit strings in one declared currency. No currency conversion.","place":"units.money"}}
+  ],
+  "all": {"fundingScenarioId":"string","dataFreshness":"object","hiringCostByPeriodMinor":"array","projection":"object","warnings":"array"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","staticRunwayBasis","alertDeliveryStatus","errorCode","field"],
+  "source": 3
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"cash.openingCashMinor","label":"Cash at the start","kind":"minor_units","unit":{"text":"Canonical signed-64-bit minor-unit strings in one declared currency. No currency conversion.","place":"units.money"}},
+   {"path":"cash.monthlyReceiptsMinor","label":"Money in each month","kind":"minor_units","unit":{"text":"Canonical signed-64-bit minor-unit strings in one declared currency. No currency conversion.","place":"units.money"}},
+   {"path":"cash.monthlyPaymentsMinor","label":"Money out each month","kind":"minor_units","unit":{"text":"Canonical signed-64-bit minor-unit strings in one declared currency. No currency conversion.","place":"units.money"}},
+   {"path":"cash.growthPpm","label":"Growth of receipts in a month","kind":"parts_per_million","unit":{"text":"Parts per million of recurring receipts per calendar month.","place":"units.growthPpm"}},
+   {"path":"cash.thresholdMinor","label":"Lowest cash you accept","kind":"minor_units","unit":{"text":"Canonical signed-64-bit minor-unit strings in one declared currency. No currency conversion.","place":"units.money"}},
+   {"path":"hires","label":"Planned hires","kind":"rows","unit":null},
+   {"path":"funding","label":"Planned funding","kind":"rows","unit":null}
+  ],
+  "all": {"cash":"object","hires":"array","funding":"array","fundingScenarioId":"string","sourceObservedOn":"string","maxAgeDays":"integer","stalePolicy":"string"},
+  "housekeeping": [],
+  "source": 3
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Canonical signed-64-bit minor-unit strings in one declared currency. No currency conversion.","source":3,"place":"units.money"},
+   {"text":"Parts per million of recurring receipts per calendar month.","source":3,"place":"units.growthPpm"},
+   {"text":"Whole calendar days from source observation to the valuation start.","source":3,"place":"units.freshness"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the cash you have, the money in and out each month, how receipts grow, when customers pay, the planned hires, the planned funding, and the lowest cash you accept.",
+  "does": "The calculation goes through the calendar month by month and posts every amount on its date. New staff cost only from their first day.",
+  "get": "You get the cash at the end of every month, the day it falls below your limit, and the day it reaches zero.",
+  "rules": [
+   {"text":"Half-even per hire and calendar month before posting on month-end; the exact cash component rounds each recurring growth step half-even.","source":3,"place":"rounding"},
+   {"text":"Projected threshold uses strictly less than the supplied threshold; zero cash uses at most zero.","source":3,"place":"policy"},
+   {"text":"Static runway uses base recurring inputs only.","source":3,"place":"policy"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 4,
+  "inputPlace": "cases[reference-hires-and-seed].input",
+  "inputs": [
+   {"field":0,"place":"cash.openingCashMinor","value":"100000"},
+   {"field":1,"place":"cash.monthlyReceiptsMinor","value":"10000"},
+   {"field":2,"place":"cash.monthlyPaymentsMinor","value":"30000"},
+   {"field":3,"place":"cash.growthPpm","value":"0"},
+   {"field":4,"place":"cash.thresholdMinor","value":"60000"},
+   {"field":5,"place":"hires","rows":2},
+   {"field":6,"place":"funding","rows":1}
+  ],
+  "outputPlace": "cases[reference-hires-and-seed].observed",
+  "outputs": [
+   {"field":0,"place":"projection.thresholdCrossing.date","value":"2026-02-28"},
+   {"field":2,"label":"Cash at the end of the third month","place":"projection.periods[2].closingMinor","value":"3000"},
+   {"field":3,"place":"hiringCostByPeriodMinor","values":["16000","37200","33800"]},
+   {"label":"Does the cash reach zero?","kind":"status","place":"projection.zeroCashCrossing.status","value":"not_reached"},
+   {"label":"Money used in a month, before hires and funding","kind":"minor_units","place":"projection.currentNetBurnMinor","value":"20000"}
+  ],
+  "version": {"state":"recorded","text":"runway-1.0.0","source":4,"place":"cases[reference-hires-and-seed].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":4,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Actual-day proration over the calendar month. eng from Jan 16, open-ended, 31000/month: Jan 16/31*31000=16000, Feb 31000, Mar 31000. ops Feb 1 to Mar 15 exclusive, 6200/month: Feb 28/28 -> 6200, Mar 14/31*6200=2800. Hiring [16000, 37200, 33800]. Delay 0: receipts 10000 and payments 30000 post at each month end. Jan 100000+10000-30000-16000=64000; Feb 64000+50000(seed Feb 10)+10000-30000-37200=56800; Mar 56800+10000-30000-33800=3000. Daily points: Jan 31 64000 (not <60000), Feb 10 114000, Feb 28 56800 -> threshold date 2026-02-28; lowest closing 3000>0 -> zero cash not reached. Base net burn 30000-10000=20000, static runway 100000/20000. Observed Dec 28 -> age 4 <= 7 days.","source":4,"place":"cases[reference-hires-and-seed].reference"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"One to 120 full calendar months from the first of a month, with an exclusive end. Up to 50 hires and 100 funding entries. The cash ledger accepts at most 10,000 total events after expansion.","source":3,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Half-even per hire and calendar month before posting on month-end; the exact cash component rounds each recurring growth step half-even.","source":3,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"An omitted field is an error. Null hire end uses the horizon end. Unbounded static runway and unreached crossings use null output components. Alert delivery is not measured.","source":3,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Bounded deterministic runway scenarios with supplied hiring, funding and dated cash assumptions.","source":3,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Presenting projected cash or runway dates as guaranteed, or as confirmed by a bank, payroll or other external source.","source":5,"place":"prohibitedUses[0]"},
+   {"text":"Relying on this version for alerts: it does not deliver or measure them.","source":5,"place":"prohibitedUses[1]"},
+   {"text":"Financing, hiring or solvency decisions made on these outputs without qualified human review.","source":5,"place":"prohibitedUses[2]"},
+   {"text":"Use on real company, employee or personal data, or in a production or automated workflow, without separate authorization.","source":5,"place":"prohibitedUses[3]"}
+  ]
+ },
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Supplied timestamps and amounts do not establish bank, payroll or external source truth.","source":3,"place":"limitations[0]"},
+   {"text":"No alert delivery measurement or complete-workload proof. An execution adapter must refuse proof-required runs before invoking this producer.","source":3,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/apps/web/src/lib/site/inventory.ts","sha256":"acb9f9bd31eeecebcf06c14ee27b74b9df95e68adad45a67b2e7f96c9ef8c687"},
+  {"path":"platform/ci/benchmarks/runway.json","sha256":"025fe72fbf9c06515d718b34c9fd6006a3b449da705b273a805d9fc7ea950437"},
+  {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
+  {"path":"platform/services/quant-engine/declarations/runway-1.0.0.json","sha256":"2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/runway-2026-12-04-observed.json","sha256":"212c28d01fde8a447ea897455042f9579c542ed255aa1918a6563f556c6aa1be"},
+  {"path":"platform/services/quant-engine/declarations/accountability/runway-1.0.0.json","sha256":"fe10b8e508447ce00d412286b531126bf703e57d47524f854d73fc5f338b76fb"}
+ ]
+}

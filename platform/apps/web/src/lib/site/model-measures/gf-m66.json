@@ -1,0 +1,192 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M66",
+ "slug": "hft-signal-research-engine",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm66-exact-clock-benchmark-v1.json","sha256":"47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a"},
+  {"path":"platform/services/quant-engine/declarations/l2-replay-exact-clock-1.0.0.json","sha256":"aea6b4d8de817a49bfded81655eee00dbe089f08db94dba830edd1999d5c08a1"},
+  {"path":"platform/evaluation/protocols/gfm66-exact-clock-benchmark-v1.json","sha256":"ec83ce34f4b96d808c16a8827cb3fbf78e771ee8b7fa00c6f1b0432fc705c322"},
+  {"path":"platform/evaluation/results/gfm66-benchmark-lane/benchmark.json","sha256":"63c7c8d66fbf6dc0ca2cc0cc489bb3639307a92c58c63f067a9f08260dac1adf"}
+ ],
+ "measures": [
+  {
+   "kind": "accuracy",
+   "id": "price-move",
+   "title": "Error of the forecast price move",
+   "meaning": "The average squared distance between the forecast price move and the move that followed.",
+   "better": {"side":"lower","because":"Zero would mean that every move was forecast exactly."},
+   "test": {
+    "id": "gfm66-exact-clock-benchmark",
+    "name": "Exact clock test on made-up orders",
+    "protocol": null,
+    "outcome": {"text":"passed","source":0,"place":"status"},
+    "otherAttempts": [],
+    "note": "Passed means that the replay agreed exactly with the expected rows. It says nothing about the forecast."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_synthetic_seeded","source":0,"place":"dataClass"}},
+   "units": [{"label":"squared units of the made-up price","stated":[{"text":"Mean squared price-unit errors, using only available in-coverage labels.","source":1,"place":"units.loss"}]}],
+   "rows": [
+    {
+     "label": "Data without a delay",
+     "figures": [
+      {"role":"model","label":"Forecast of the model","value":"0.11198585634412779","unit":"squared units of the made-up price","range":null,"source":0,"place":"deterministic.observed.signalByDelay[0].meanSquaredError.value","missing":null},
+      {"role":"baseline","label":"Always no move","value":"0.07954545454545454","unit":"squared units of the made-up price","range":null,"source":0,"place":"deterministic.observed.signalByDelay[0].zeroForecastMeanSquaredError.value","missing":null}
+     ],
+     "about": [
+      {"label":"Forecasts compared","text":"22","source":0,"place":"deterministic.observed.signalByDelay[0].labelledCount"},
+      {"label":"Delay in billionths of a second","text":"0","source":0,"place":"deterministic.observed.signalByDelay[0].observationDelayNs"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Data with a delay",
+     "figures": [
+      {"role":"model","label":"Forecast of the model","value":"0.32346790990754065","unit":"squared units of the made-up price","range":null,"source":0,"place":"deterministic.observed.signalByDelay[1].meanSquaredError.value","missing":null},
+      {"role":"baseline","label":"Always no move","value":"0.25","unit":"squared units of the made-up price","range":null,"source":0,"place":"deterministic.observed.signalByDelay[1].zeroForecastMeanSquaredError.value","missing":null}
+     ],
+     "about": [
+      {"label":"Forecasts compared","text":"23","source":0,"place":"deterministic.observed.signalByDelay[1].labelledCount"},
+      {"label":"Delay in billionths of a second","text":"1","source":0,"place":"deterministic.observed.signalByDelay[1].observationDelayNs"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The price does not move.",
+    "facts": [{"label":"Error of this rule without a delay","text":"0.07954545454545454","source":0,"place":"deterministic.observed.signalByDelay[0].zeroForecastMeanSquaredError.value"}]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Messages in the made-up market","text":"432","source":0,"place":"measured.messageCount"},
+     {"label":"Role of the data","text":"One fixed diagnostic population. No fitting, historical feed, train/validation split, or statistical holdout.","source":2,"place":"populationRole"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": ["In both rows the error of the model is larger than the error of always expecting no move."],
+   "limits": [],
+   "notMeasured": [{"text":"empirical predictive loss and calibration","source":0,"place":"unmeasured[0]"},{"text":"signal decay on permitted data","source":0,"place":"unmeasured[1]"}]
+  },
+  {
+   "kind": "speed",
+   "id": "replay-time",
+   "title": "Time of one replay",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {
+    "id": "gfm66-exact-clock-benchmark",
+    "name": "Exact clock test on made-up orders",
+    "protocol": null,
+    "outcome": {"text":"passed","source":0,"place":"status"},
+    "otherAttempts": [],
+    "note": "Passed means that the replay agreed exactly with the expected rows. It says nothing about the forecast."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_synthetic_seeded","source":0,"place":"dataClass"}},
+   "units": [{"label":"billionths of a second","stated":[]}],
+   "rows": [
+    {
+     "label": "One replay of the whole message list",
+     "figures": [
+      {"role":"model","label":"Middle time of the three runs","value":"30857759","unit":"billionths of a second","range":null,"source":0,"place":"performance.medianWallNs","missing":null},
+      {"role":"detail","label":"First run","value":"30857759","unit":"billionths of a second","range":null,"source":0,"place":"performance.throughput[0].wallNs","missing":null},
+      {"role":"detail","label":"Second run","value":"31688348","unit":"billionths of a second","range":null,"source":0,"place":"performance.throughput[1].wallNs","missing":null},
+      {"role":"detail","label":"Third run","value":"29602291","unit":"billionths of a second","range":null,"source":0,"place":"performance.throughput[2].wallNs","missing":null}
+     ],
+     "about": [{"label":"Messages read","text":"432","source":0,"place":"measured.messageCount"},{"label":"Points in time with a result, for all delays","text":"128","source":0,"place":"measured.sampleDelayRows"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"One made-up order book.","facts":[{"label":"Kind of data","text":"public_synthetic_seeded","source":0,"place":"dataClass"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [],
+   "notMeasured": [{"text":"network or venue latency","source":0,"place":"unmeasured[2]"}],
+   "basis": "benchmark",
+   "covers": {
+    "text": "Only the calculation in memory, with its checks and the building of the result. Reading and writing files is not included.",
+    "stated": {"text":"Time only the in-memory call using monotonic wall nanoseconds and retain all durations and the median.","source":2,"place":"metrics.performance"}
+   },
+   "machine": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Operating system","text":"Linux","source":0,"place":"performance.environment.system"},
+     {"label":"Processor type","text":"x86_64","source":0,"place":"performance.environment.machine"},
+     {"label":"Python version","text":"3.12.14","source":0,"place":"performance.environment.python"}
+    ]
+   },
+   "runs": {
+    "state": "recorded",
+    "text": "Three runs, each in a new program. All three times are shown.",
+    "facts": [{"label":"In the test plan","text":"Run the full exact-clock adapter in three fresh processes.","source":2,"place":"metrics.performance"}]
+   }
+  },
+  {
+   "kind": "speed",
+   "id": "replay-time-second-computer",
+   "title": "Time of one replay, on another computer",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"gfm66-benchmark-lane","name":"Repeat of the timed replay on another computer","protocol":null,"outcome":{"text":"passed","source":3,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Public synthetic whole-adapter host diagnostics only; no venue latency or predictive claim.","source":3,"place":"limitations[0]"}},
+   "units": [{"label":"billionths of a second","stated":[]}],
+   "rows": [
+    {
+     "label": "One replay of the whole message list",
+     "figures": [
+      {"role":"model","label":"Middle time of the three runs","value":"17341583","unit":"billionths of a second","range":null,"source":3,"place":"performance.medianWallNs","missing":null},
+      {"role":"detail","label":"First run","value":"18316542","unit":"billionths of a second","range":null,"source":3,"place":"performance.throughput[0].wallNs","missing":null},
+      {"role":"detail","label":"Second run","value":"17255625","unit":"billionths of a second","range":null,"source":3,"place":"performance.throughput[1].wallNs","missing":null},
+      {"role":"detail","label":"Third run","value":"17341583","unit":"billionths of a second","range":null,"source":3,"place":"performance.throughput[2].wallNs","missing":null}
+     ],
+     "about": [{"label":"Messages read","text":"432","source":3,"place":"workload.inputEvents"},{"label":"Points in time with a result, for all delays","text":"128","source":3,"place":"workload.sampleDelayRows"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {
+    "state": "recorded",
+    "text": "The same made-up order book.",
+    "facts": [{"label":"In the record","text":"Public synthetic whole-adapter host diagnostics only; no venue latency or predictive claim.","source":3,"place":"limitations[0]"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [{"text":"No throughput/RSS threshold or ordinary PR dependency; different environment classes are not pooled.","source":3,"place":"limitations[1]"}],
+   "notMeasured": [],
+   "basis": "benchmark",
+   "covers": {
+    "text": "Only the calculation in memory, with its checks and the building of the result.",
+    "stated": {"text":"Public synthetic whole-adapter host diagnostics only; no venue latency or predictive claim.","source":3,"place":"limitations[0]"}
+   },
+   "machine": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Operating system","text":"Darwin","source":3,"place":"performance.environment.system"},
+     {"label":"Processor type","text":"arm64","source":3,"place":"performance.environment.machine"},
+     {"label":"Python version","text":"3.12.16","source":3,"place":"performance.environment.python"}
+    ]
+   },
+   "runs": {
+    "state": "recorded",
+    "text": "Three runs, each in a new program. All three times are shown.",
+    "facts": [{"label":"In the test plan","text":"Run the full exact-clock adapter in three fresh processes.","source":2,"place":"metrics.performance"}]
+   }
+  }
+ ],
+ "unread": [{"id":"gfm66-exact-clock-benchmark","name":"Exact clock test on made-up orders","outcome":"passed","reason":null,"read":[{"text":"passed","source":0,"place":"status","use":"result"}],"filesRead":1}],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

@@ -1,0 +1,119 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M71",
+ "slug": "gradient-boosted-alpha-engine",
+ "name": "Gradient-Boosted Alpha Engine",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"folds[].holdout.mse","label":"Average squared error on later data","kind":"number","unit":null},
+   {"path":"folds[].holdout.baseline.mse","label":"Average squared error of a plain average on later data","kind":"number","unit":null},
+   {"path":"folds[].model.stumps","label":"Steps of the fitted model","kind":"rows","unit":null}
+  ],
+  "all": {"target":"object","featureNames":"array","dataQuality":"object","splitPolicy":"object","folds":"array","searchTrialsTotal":"integer","classificationCalibration":"string","positionConstruction":"string","featureContributionInterpretation":"string","featureAblation":"string"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","units","limitations"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"rows","label":"Past observations with their signals and later returns","kind":"rows","unit":null},
+   {"path":"folds","label":"Periods for fitting and for testing","kind":"rows","unit":null},
+   {"path":"target.horizonDays","label":"Days ahead","kind":"number","unit":null},
+   {"path":"hyperparameterGrid.learningRate","label":"Size of each step","kind":"number","unit":null},
+   {"path":"hyperparameterGrid.nRounds","label":"Number of steps","kind":"number","unit":null},
+   {"path":"embargoDays","label":"Days left empty after the test period","kind":"number","unit":null}
+  ],
+  "all": {"featureSchema":"array","target":"object","rows":"array","missingValuePolicy":"string","embargoDays":"integer","baseline":"string","folds":"array","hyperparameterGrid":"object"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"return_fraction","source":0,"place":"cases[half-learning-rate-two-rounds].observed.units.label"},
+   {"text":"return_fraction","source":0,"place":"cases[half-learning-rate-two-rounds].observed.units.score"},
+   {"text":"return_fraction","source":0,"place":"cases[half-learning-rate-two-rounds].observed.units.featureContributions"},
+   {"text":"return_fraction","source":0,"place":"cases[half-learning-rate-two-rounds].observed.units.base"},
+   {"text":"(return_fraction)^2","source":0,"place":"cases[half-learning-rate-two-rounds].observed.units.mse"},
+   {"text":"spearman_rank_correlation_dimensionless","source":0,"place":"cases[half-learning-rate-two-rounds].observed.units.rankIc"},
+   {"text":"dimensionless","source":0,"place":"cases[half-learning-rate-two-rounds].observed.units.learningRate"},
+   {"text":"zscore","source":0,"place":"cases[half-learning-rate-two-rounds].observed.units.features.x"},
+   {"text":"calendar_day_inclusive","source":0,"place":"cases[half-learning-rate-two-rounds].observed.units.dates"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give past observations with signals and the return that followed, the periods for fitting and for testing, and the sizes and numbers of steps to try.",
+  "does": "The calculation starts from the average return and adds small steps, each fitted to the error that is left. Observations that overlap the test period in time are removed first. The settings are chosen before the test period is used.",
+  "get": "You get the error on the later data, the error of a plain average for comparison, the part of each prediction that comes from each signal, and the observations that were left out. This is a test of the arithmetic, not of a trading idea.",
+  "rules": [
+   {"text":"Model: the base is the training mean. Each round fits a least-squares depth-1 stump on residuals.","source":1,"place":"Decision rules"},
+   {"text":"Each round adds learningRate * leaf to the prediction.","source":1,"place":"Decision rules"},
+   {"text":"score = base + sum(contributions)","source":1,"place":"Decision rules"},
+   {"text":"A training row is purged if its closed [labelStart, labelEnd] overlaps that span.","source":1,"place":"Decision rules"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 0,
+  "inputPlace": "cases[half-learning-rate-two-rounds].input",
+  "inputs": [
+   {"field":0,"place":"rows","rows":48},
+   {"field":1,"place":"folds","rows":1},
+   {"field":2,"place":"target.horizonDays","value":"1"},
+   {"field":3,"place":"hyperparameterGrid.learningRate","values":["0.5"]},
+   {"field":4,"place":"hyperparameterGrid.nRounds","values":["2"]},
+   {"field":5,"place":"embargoDays","value":"0"},
+   {"label":"First day of the test period","kind":"date","place":"folds[0].testStart","value":"2026-01-10"},
+   {"label":"Last day of the test period","kind":"date","place":"folds[0].testEnd","value":"2026-01-12"}
+  ],
+  "outputPlace": "cases[half-learning-rate-two-rounds].observed",
+  "outputs": [
+   {"field":0,"place":"folds[0].holdout.mse","value":"0.0625"},
+   {"field":1,"place":"folds[0].holdout.baseline.mse","value":"1.0"},
+   {"field":2,"place":"folds[0].model.stumps","rows":2},
+   {"label":"Observations removed because they overlap the test period","kind":"number","place":"folds[0].outerSplit.labelOverlapPurged","value":"4"},
+   {"label":"Observations in the test period","kind":"number","place":"folds[0].holdout.rows","value":"12"}
+  ],
+  "version": {"state":"recorded","text":"boosted-alpha-1.0.0","source":0,"place":"cases[half-learning-rate-two-rounds].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":0,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"lr .5: preds .5/1.5 (residual .5), round 2 adds .25 -> .25/1.75, residual .25, MSE .0625 on train and test.","source":0,"place":"cases[half-learning-rate-two-rounds].reference"}
+  ]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {"state":"absent","sentence":"No rounding rule is recorded for this model."},
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"a null feature value (its availability may then be null) or a null label excludes the row, with reasons and counts kept under dataQuality. Nothing is imputed.","source":1,"place":"Decision rules"}
+  ]
+ },
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Regression targets only. Classification and probability calibration are out of scope","source":1,"place":"Supported scope"},
+   {"text":"These are synthetic arithmetic tests only. A passing test is not evidence of predictive, ranking or investment utility.","source":1,"place":"Not claimed and gates"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":0,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":0,"place":"limitations[1]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"synthetic_numerical_conformance_only","source":0,"place":"cases[half-learning-rate-two-rounds].observed.limitations[0]"},
+  {"text":"no_predictive_or_investment_utility_claimed","source":0,"place":"cases[half-learning-rate-two-rounds].observed.limitations[1]"},
+  {"text":"float_statistics_not_exact","source":0,"place":"cases[half-learning-rate-two-rounds].observed.limitations[2]"},
+  {"text":"depth_1_stumps_only","source":0,"place":"cases[half-learning-rate-two-rounds].observed.limitations[3]"}
+ ],
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/boosted-alpha-2026-12-04-observed.json","sha256":"3efc29e93ee6360274bc07165ea95c23a036b9c1a6989c1d1ce2e2afda2932f6"},
+  {"path":"platform/services/quant-engine/BOOSTED-ALPHA-HANDOFF.md","sha256":"3f346a1994addf4aa19a654822dd4b2d802543a88c41754f3772caefb352a2c8"}
+ ]
+}

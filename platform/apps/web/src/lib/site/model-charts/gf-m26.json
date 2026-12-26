@@ -1,0 +1,269 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M26",
+  "slug": "carve-out-model",
+  "views": [
+    {
+      "id": "three-ways",
+      "title": "What a part of a company earns, counted in three ways",
+      "shows": "For a made-up part of a company, what it earned in the past without shared costs, what it earned after its share of these costs, and the cash it is expected to earn alone.",
+      "doesNotShow": "It does not show a price for the part of the company.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json",
+          "sha256": "3468f2af36684370b76d051a209c6c69e041457c233ce985baeb2418900de6ea"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/carve-out-1.1.0.json",
+          "sha256": "fdd707c643ccb3c9e026484f86c35f5cb2dab7c25945683667ff3f8f8088877d"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "direct",
+          "label": "Past, without shared costs",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.columns.reportedHistory.directContributionMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "allocated",
+          "label": "Past, after its share of the costs",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.columns.allocatedHistory.allocatedContributionMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "alone",
+          "label": "Expected cash when it stands alone",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.columns.standaloneForecast[0].operatingCashMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A case that stops at an unclear account entry has no result, and a refused input is not calculated.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "carve-out-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "carve-out-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-ledger","name":"Shared costs split by sales","at":[0],"values":["200","160","115"],"cells":[]},
+        {"order":"dependency-resolved","name":"Open question on a shared system answered","at":[1],"values":["200","160","115"],"cells":[]},
+        {"order":"usage-allocation","name":"Shared costs split by use","at":[2],"values":["200","125","115"],"cells":[]},
+        {"order":"separation-funding-blocks","name":"Stopped: too little money to stand alone","at":[3],"values":["200","160","-255"],"cells":[]},
+        {"order":"unmapped-line-blocks","name":"Stopped: an account entry belongs to neither side","at":[4],"values":[null,null,null],"cells":[]},
+        {"order":"missing-spin-cost-line","name":"Input refused: a cost entry is missing","at":[5],"values":[null,null,null],"cells":[]},
+        {"order":"shared-pool-mismatch","name":"Input refused: shared costs do not add up","at":[6],"values":[null,null,null],"cells":[]}
+      ]
+    },
+    {
+      "id": "from-profit-to-cash",
+      "title": "From profit to cash in the first months alone",
+      "shows": "For each month, the profit of the separated part, the money tied up in unpaid bills and goods, and the cash that came in or went out.",
+      "doesNotShow": "It does not show a whole year, because the example covers only a few months.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Month that starts on",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "startDate",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json",
+          "sha256": "3468f2af36684370b76d051a209c6c69e041457c233ce985baeb2418900de6ea"
+        },
+        {
+          "id": "example",
+          "path": "platform/services/quant-engine/declarations/carve-out-1.1.0-example.json",
+          "sha256": "53fa9a8497064eada267f141bf8939fd9daac40f4e427debc9381bc4c9642612"
+        }
+      ],
+      "lists": [
+        {
+          "source": "example",
+          "place": "output.months",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "profit",
+          "label": "Profit",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "pnl.contributionMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "tied-up",
+          "label": "Money tied up in the month",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "workingCapital.changeMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "cash",
+          "label": "Cash that came in or went out",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "cashFlowMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "end",
+          "label": "Cash at the end of the month",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "cashBasisClosingCashMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "gap",
+          "label": "Money missing at the end of the month",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "cashFundingGapMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Worked example of the declared version",
+        "recorded": null,
+        "outcome": null,
+        "source": null,
+        "place": null,
+        "note": "The worked example shows one run of the model and names no outcome.",
+        "because": [
+          {
+            "text": "not_run",
+            "source": "example",
+            "place": "output.experimentStatus"
+          }
+        ]
+      },
+      "data": {
+        "label": "The record does not state the origin of its data",
+        "stated": null
+      },
+      "rows": [
+        {"order":"2026-02-01","at":[0],"values":["27","28","-1"],"cells":["-1","1"]},
+        {"order":"2026-03-01","at":[1],"values":["34","17","17"],"cells":["16","0"]},
+        {"order":"2026-04-01","at":[2],"values":["36","-22","58"],"cells":["74","0"]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M46",
+ "slug": "re-acquisition-underwriter",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/real-estate-observed.json","sha256":"c0d5164540e7458d89e0a68de4f581878d2f1fae987551d9985977e5b0cae8b6"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/real-estate-comparables-2026-12-07-observed.json","sha256":"7599ad380abda054b94fb579ca535e7e18ec254de87421f0b4cd9beb34503728"}
+ ],
+ "measures": [],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"real-estate","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"real-estate-comparables-2026-12-07","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

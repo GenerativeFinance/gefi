@@ -1,0 +1,138 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M32",
+ "slug": "vc-method-valuation",
+ "name": "VC Method Valuation",
+ "version": {
+  "state": "described",
+  "version": "vc-valuation-1.0.0",
+  "file": "vc-valuation-1.0.0.json",
+  "source": 1,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/vc_valuation.py","entry":"gefi_quant.vc_valuation.vc_valuation"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"Does vc-valuation-1.0.0 return the hand-derived prices and ownership for the frozen VC cases?","source":0,"place":"researchQuestion.question"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"impliedPreMoneyMinor","label":"Value of the company before the investment","kind":"minor_units","unit":{"text":"Canonical signed 64-bit minor-unit input and rounded output strings in a single currency. A negative net debt represents net cash.","place":"units.money"}},
+   {"path":"impliedPostMoneyMinor","label":"Value of the company after the investment","kind":"minor_units","unit":{"text":"Canonical signed 64-bit minor-unit input and rounded output strings in a single currency. A negative net debt represents net cash.","place":"units.money"}},
+   {"path":"requiredCurrentOwnership","label":"Share the investor needs today","kind":"ratio","unit":{"text":"Exact rational numerator and positive denominator strings. Ownership fractions are not percentage points.","place":"units.ratios"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","exitEnterpriseValueExactMinor":"object","exitEquityValueExactMinor":"object","targetMoic":"object","retention":"object","dilutionPath":"array","feasibility":"string","impliedPostMoneyExactMinor":"object","impliedPreMoneyExactMinor":"object","impliedPostMoneyMinor":"null|string","impliedPreMoneyMinor":"null|string","requiredCurrentOwnership":"null|object","requiredExitOwnership":"object","targetProceedsResidualExactMinor":"object","reason":"string"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","computationStatus","prePlusInvestmentResidualMinor","errorCode","field"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"investmentMinor","label":"Amount invested","kind":"minor_units","unit":{"text":"Canonical signed 64-bit minor-unit input and rounded output strings in a single currency. A negative net debt represents net cash.","place":"units.money"}},
+   {"path":"exitMetricMinor","label":"Revenue or profit at the exit","kind":"minor_units","unit":{"text":"Canonical signed 64-bit minor-unit input and rounded output strings in a single currency. A negative net debt represents net cash.","place":"units.money"}},
+   {"path":"exitMultiplePpm","label":"Multiple paid at the exit","kind":"parts_per_million","unit":{"text":"PPM. 1000000 means 1x for a multiple or 100% for a rate or share.","place":"units.multipleAndRate"}},
+   {"path":"target.valuePpm","label":"Return the investor wants","kind":"parts_per_million","unit":{"text":"PPM. 1000000 means 1x for a multiple or 100% for a rate or share.","place":"units.multipleAndRate"}},
+   {"path":"dilutionRounds[].dilutionPpm","label":"Share given up in each later round","kind":"parts_per_million","unit":{"text":"PPM. 1000000 means 1x for a multiple or 100% for a rate or share.","place":"units.multipleAndRate"}},
+   {"path":"exitNetDebtMinor","label":"Net debt at the exit","kind":"minor_units","unit":{"text":"Canonical signed 64-bit minor-unit input and rounded output strings in a single currency. A negative net debt represents net cash.","place":"units.money"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","valuationDate":"string","exitDate":"string","investmentMinor":"string","exitMetricMinor":"string","metricBasis":"string","exitMultiplePpm":"integer","exitNetDebtMinor":"string","target":"object","dilutionRounds":"array"},
+  "housekeeping": ["equityPolicy"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Canonical signed 64-bit minor-unit input and rounded output strings in a single currency. A negative net debt represents net cash.","source":1,"place":"units.money"},
+   {"text":"PPM. 1000000 means 1x for a multiple or 100% for a rate or share.","source":1,"place":"units.multipleAndRate"},
+   {"text":"Exact rational numerator and positive denominator strings. Ownership fractions are not percentage points.","source":1,"place":"units.ratios"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the amount invested, the revenue or profit and the multiple at the exit, the net debt, the return the investor wants, and the later rounds with the share given up in each.",
+  "does": "The calculation multiplies the exit figure by the multiple and takes off net debt. It keeps the part that is left after the later rounds and divides it by the wanted return. That is the value after the investment.",
+  "get": "You get the value of the company before and after the investment, and the share the investor needs today and holds at the exit. It is not a prediction of a fair price.",
+  "rules": [
+   {"text":"Exit enterprise value is metric times multiple; equity is max(0, enterprise minus explicit net debt), allowing signed net debt to represent net cash.","source":4,"place":"GF-M32 numerical handoff — vc-valuation-1.0.0"},
+   {"text":"Post-money = exit equity times retention / target MOIC. Current required ownership = investment / post-money; exit ownership is current ownership times retention. Pre-money = post-money minus the investment.","source":4,"place":"GF-M32 numerical handoff — vc-valuation-1.0.0"},
+   {"text":"retention is the product of (1-dilution).","source":4,"place":"GF-M32 numerical handoff — vc-valuation-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "cases[reference-two-round-dilution].input",
+  "inputs": [
+   {"field":0,"place":"investmentMinor","value":"100"},
+   {"field":1,"place":"exitMetricMinor","value":"1000"},
+   {"field":2,"place":"exitMultiplePpm","value":"10000000"},
+   {"field":3,"place":"target.valuePpm","value":"10000000"},
+   {"field":4,"label":"Share given up in the first later round","place":"dilutionRounds[0].dilutionPpm","value":"200000"},
+   {"field":5,"place":"exitNetDebtMinor","value":"0"},
+   {"label":"Share given up in the second later round","kind":"parts_per_million","place":"dilutionRounds[1].dilutionPpm","value":"250000"}
+  ],
+  "outputPlace": "cases[reference-two-round-dilution].observed",
+  "outputs": [
+   {"field":0,"place":"impliedPreMoneyMinor","value":"500"},
+   {"field":1,"place":"impliedPostMoneyMinor","value":"600"},
+   {"field":2,"place":"requiredCurrentOwnership","value":"1/6"},
+   {"label":"Part that is left after the later rounds","kind":"ratio","place":"retention","value":"3/5"},
+   {"label":"Share the investor holds at the exit","kind":"ratio","place":"requiredExitOwnership","value":"1/10"}
+  ],
+  "version": {"state":"recorded","text":"vc-valuation-1.0.0","source":2,"place":"cases[reference-two-round-dilution].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":2,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Exit EV 1000 revenue * 10x = 10000, no net debt. Retention (1-0.2)(1-0.25) = 3/5. Target 10x: post = 10000*3/5/10 = 600, pre 600-100 = 500; current ownership 100/600 = 1/6, at exit 1/6*3/5 = 1/10; investor exit proceeds 10000/10 = 1000 = 100*10, residual 0.","source":2,"place":"cases[reference-two-round-dilution].reference"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Exit after valuation. Annual rate targets use whole 365-day years up to 50 years. Up to 50 strictly ordered future rounds, each before exit.","source":1,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Keep exact rationals, half-even round post-money in minor units, and subtract the exact investment for displayed pre-money.","source":1,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"All input fields required. Zero exit equity or full future dilution returns tagged undefined with null valuation and ownership. A required current share above one remains an explicit infeasible result.","source":1,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Deterministic required-return sensitivity over declared exit, valuation and dilution inputs.","source":1,"place":"permittedUse"}]
+ },
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Presenting an implied valuation as a market price, fair value, appraisal or offer.","source":3,"place":"prohibitedUses[0]"},
+   {"text":"Investment or pricing decisions made on these outputs without qualified human review.","source":3,"place":"prohibitedUses[1]"},
+   {"text":"Treating supplied exit values, multiples, target returns or dilution as forecasts or benchmarks.","source":3,"place":"prohibitedUses[2]"},
+   {"text":"Use on real company, investor or personal data, or in a production or automated workflow, without separate authorization.","source":3,"place":"prohibitedUses[3]"}
+  ]
+ },
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"No forecast, external benchmark or valuation recommendation. No fractional-year annual compounding in this version.","source":1,"place":"limitations[0]"},
+   {"text":"A strategy sensitivity cell is not an observed market price. Complete-workload proof is unsupported.","source":1,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/ci/benchmarks/vc-valuation.json","sha256":"f856213136e1d58015238a4a94ec3cdfa19358be186559727fa5681b10d1f198"},
+  {"path":"platform/services/quant-engine/declarations/vc-valuation-1.0.0.json","sha256":"37d872e340c3799283ce5616777d0f8f0b18487a762ed0d12df73de563ea5268"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/vc-valuation-2026-12-04-observed.json","sha256":"b0d8acee3690f8a9e69aa6059cb5de265f035dbd78396a17779c1c2f760671dc"},
+  {"path":"platform/services/quant-engine/declarations/accountability/vc-valuation-1.0.0.json","sha256":"755b89ea523983dc0ed5270416edcf98dc767633011db0719265914c9ac6f552"},
+  {"path":"platform/services/quant-engine/VC-VALUATION-HANDOFF.md","sha256":"92593ec68bef349acbdc9c91433b90d07fe7b19f04747b69fba560d2994f7ccf"}
+ ]
+}

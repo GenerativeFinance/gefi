@@ -1,0 +1,89 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M04",
+ "slug": "yield-curve-forecaster",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm04-joint-scenarios/development-attempt-1.json","sha256":"4c497cb19117589b9e1395c1140b5a42f80f7aa45345a7aa5467e874eb3ca20e"},
+  {"path":"platform/evaluation/results/gfm04-joint-scenarios/final-attempt-1.json","sha256":"211affd618ff9f7e98d2990ed65993c54d21dda599909680c0ca3fb638b90d19"},
+  {"path":"platform/evaluation/protocols/gfm04-joint-scenarios-v1.json","sha256":"0b16194e6641bb53c4611f38acb48a443b860384527aaae51bfbe48bdce40b64"}
+ ],
+ "measures": [
+  {
+   "kind": "accuracy",
+   "id": "curve-forecast",
+   "title": "Error of the forecast for next month's interest rate curve",
+   "meaning": "How far the forecast for several points of the curve, taken together, lies from the curve that occurred, averaged over all cases.",
+   "better": {"side":"lower","because":"Zero would mean that every forecast put all its weight on the curve that occurred."},
+   "test": {
+    "id": "gfm04-joint-scenarios",
+    "name": "Forecast test on made-up interest rate curves that were held back",
+    "protocol": null,
+    "outcome": {"text":"passed","source":1,"place":"status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"passed","source":0,"place":"status"}],
+    "note": null
+   },
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"This evaluates a synthetic joint target, where scenario class is known ahead of time. Forecasting market regimes and authentic point-in-time yield calibration remain unmeasured.","source":2,"place":"limitations[0]"}
+   },
+   "units": [{"label":"basis points (hundredths of a percentage point)","stated":[{"text":"basis points","source":1,"place":"contract.metrics[1].unit"}]}],
+   "rows": [
+    {
+     "label": "All held-back months",
+     "figures": [
+      {"role":"model","label":"Forecast that uses the known market state","value":"28.750678077103647","unit":"basis points (hundredths of a percentage point)","range":null,"source":1,"place":"summary.conditionalJoint.energyBp","missing":null},
+      {"role":"baseline","label":"Curve stays as it is","value":"37.86014700335908","unit":"basis points (hundredths of a percentage point)","range":null,"source":1,"place":"summary.unchanged.energyBp","missing":null},
+      {
+       "role": "difference",
+       "label": "Model minus comparison (below zero: the model did better)",
+       "value": "-9.109468926255431",
+       "unit": "basis points (hundredths of a percentage point)",
+       "range": {"low":"-13.304024155074046","high":"-5.716612986275984","place":"contract.metrics[1].interval"},
+       "source": 1,
+       "place": "contract.metrics[1].value",
+       "missing": null
+      },
+      {"role":"other","label":"Forecast that ignores the market state","value":"29.476584793078874","unit":"basis points (hundredths of a percentage point)","range":null,"source":1,"place":"summary.pooledJoint.energyBp","missing":null},
+      {"role":"other","label":"Known market state, each point drawn on its own","value":"29.783197954725708","unit":"basis points (hundredths of a percentage point)","range":null,"source":1,"place":"summary.conditionalIndependent.energyBp","missing":null}
+     ],
+     "about": [],
+     "outcome": {"text":"passed","source":1,"place":"contract.criterionOutcomes[\"joint-energy-difference\"]"},
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The curve does not change within the month.",
+    "facts": [
+     {"label":"Rule in the record (lt: the whole range has to lie below the limit)","text":"lt","source":1,"place":"contract.criteria[1].operator"},
+     {"label":"Limit for the difference","text":"0","source":1,"place":"contract.criteria[1].threshold"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Months compared","text":"60","source":1,"place":"contract.metrics[1].denominator"},
+     {"label":"First point scored, in months","text":"12","source":2,"place":"scoredTenors[0]"},
+     {"label":"Last point scored, in months","text":"120","source":2,"place":"scoredTenors[2]"}
+    ]
+   },
+   "range": {
+    "state": "recorded",
+    "text": "The range comes from drawing the compared months again many times.",
+    "facts": [{"label":"Level of the range","text":"0.95","source":1,"place":"pairedEnergyInterval.level"},{"label":"Times drawn","text":"1000","source":1,"place":"pairedEnergyInterval.replications"}]
+   },
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07","source":2,"place":"registeredAt"}]},
+   "notes": ["The market state is given to the model in this test. In real use nobody knows it in advance."],
+   "limits": [
+    {"text":"The tenor grid includes 240 months as an origin anchor. The 240-month curve point has no forward baseline with a one-month horizon and is not scored. Negative yields are permitted.","source":2,"place":"limitations[1]"}
+   ],
+   "notMeasured": []
+  }
+ ],
+ "unread": [],
+ "attempts": [{"study":"gfm04-joint-scenarios","trial":true,"text":"passed","source":0,"place":"status"}],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": ["The records also check on which dates the interest rate curves of the European Central Bank (ECB) were available. That check holds no error of the model. The use of those curves has not been cleared, so nothing from it is shown."]
+}

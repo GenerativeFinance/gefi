@@ -1,0 +1,273 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M25",
+  "slug": "spin-off-model",
+  "views": [
+    {
+      "id": "cash-after-split",
+      "title": "Cash of both companies one year after a split, by tested case",
+      "shows": "For each made-up split of a company, the cash that the old and the new company hold at the end of the year, where a bar below zero is money that is missing.",
+      "doesNotShow": "It does not show what the two companies are worth, only whether each one can pay its bills.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "appendix",
+              "place": "units.currency"
+            },
+            {
+              "text": "2",
+              "source": "appendix",
+              "place": "units.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested split",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "appendix",
+          "path": "platform/evaluation/results/gfm25-transition-stranded-sensitivity/appendix-v1.json",
+          "sha256": "775196753ee255955ed3326b54ecc21b12aa5c0036f6cb9301b2418797d8af78"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/spin-off-1.1.0.json",
+          "sha256": "860a889551f19b0096ffc053821e3a865b167f4ce7db82331ec64a3bf799d083"
+        }
+      ],
+      "lists": [
+        {
+          "source": "appendix",
+          "place": "cases",
+          "recorded": 12,
+          "kept": 12,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "old",
+          "label": "Old company",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.parentClosingCashMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "new",
+          "label": "New company",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.spinClosingCashMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Repeat test on a made-up split of a company",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "appendix",
+        "place": "status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "spin-off-1.0.0",
+            "source": "appendix",
+            "place": "producer.version"
+          },
+          {
+            "text": "spin-off-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Public synthetic, deterministic sensitivity appendix. No holdout, fitting, or forecast-accuracy measurement.",
+          "source": "appendix",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-separation","name":"Shared services for the whole year","at":[0],"values":["245","115"],"cells":[]},
+        {"order":"shortened-transition","name":"Shared services for half a year","at":[1],"values":["235","125"],"cells":[]},
+        {"order":"spin-funding-deficit","name":"Stopped: new company has too little money","at":[2],"values":["245","-155"],"cells":[]},
+        {"order":"liquidity-stress-baseline","name":"Stopped: old company starts below zero, new one has too little money","at":[3],"values":["15","-155"],"cells":[]},
+        {"order":"transition-ends-march","name":"Shared services for two months","at":[4],"values":["228","132"],"cells":[]},
+        {"order":"transition-tail-outside-horizon","name":"Shared services that go on after the year","at":[5],"values":["245","115"],"cells":[]},
+        {"order":"transition-starts-at-horizon-end","name":"Shared services that start after the year","at":[6],"values":["225","135"],"cells":[]},
+        {"order":"transition-ends-at-horizon-start","name":"Shared services that ended before the year","at":[7],"values":["225","135"],"cells":[]},
+        {"order":"stranded-reclassification","name":"More of the same costs counted as left behind","at":[8],"values":["245","115"],"cells":[]},
+        {"order":"stranded-cost-retained","name":"More costs left behind","at":[9],"values":["235","115"],"cells":[]},
+        {"order":"stranded-cost-released","name":"No costs left behind","at":[10],"values":["255","115"],"cells":[]},
+        {"order":"liquidity-stress-short-and-retained","name":"Stopped: old company starts below zero, short services, more costs left behind","at":[11],"values":["-12","-138"],"cells":[]}
+      ]
+    },
+    {
+      "id": "costs-of-split",
+      "title": "Fee for shared services and costs left behind, by tested case",
+      "shows": "For each made-up split, the fee that the new company pays for services it still gets from the old one, and the shared costs that stay with the old company.",
+      "doesNotShow": "It does not show the one-time costs of the split.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "appendix",
+              "place": "units.currency"
+            },
+            {
+              "text": "2",
+              "source": "appendix",
+              "place": "units.minorDigits"
+            }
+          ]
+        },
+        {
+          "label": "days",
+          "stated": [
+            {
+              "text": "ISO [start,end)",
+              "source": "appendix",
+              "place": "units.dates"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested split",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "appendix",
+          "path": "platform/evaluation/results/gfm25-transition-stranded-sensitivity/appendix-v1.json",
+          "sha256": "775196753ee255955ed3326b54ecc21b12aa5c0036f6cb9301b2418797d8af78"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/spin-off-1.1.0.json",
+          "sha256": "860a889551f19b0096ffc053821e3a865b167f4ce7db82331ec64a3bf799d083"
+        }
+      ],
+      "lists": [
+        {
+          "source": "appendix",
+          "place": "cases",
+          "recorded": 12,
+          "kept": 12,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "fee",
+          "label": "Fee for shared services",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.transitionFeeMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "left",
+          "label": "Costs left with the old company",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.parentStrandedCostMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "days",
+          "label": "Days of shared services inside the year",
+          "role": "result",
+          "unit": "days",
+          "list": 0,
+          "field": "observed.inHorizonDays",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Repeat test on a made-up split of a company",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "appendix",
+        "place": "status",
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "spin-off-1.0.0",
+            "source": "appendix",
+            "place": "producer.version"
+          },
+          {
+            "text": "spin-off-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Public synthetic, deterministic sensitivity appendix. No holdout, fitting, or forecast-accuracy measurement.",
+          "source": "appendix",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-separation","name":"Shared services for the whole year","at":[0],"values":["20","10"],"cells":["365"]},
+        {"order":"shortened-transition","name":"Shared services for half a year","at":[1],"values":["10","10"],"cells":["181"]},
+        {"order":"spin-funding-deficit","name":"Stopped: new company has too little money","at":[2],"values":["20","10"],"cells":["365"]},
+        {"order":"liquidity-stress-baseline","name":"Stopped: old company starts below zero, new one has too little money","at":[3],"values":["20","10"],"cells":["365"]},
+        {"order":"transition-ends-march","name":"Shared services for two months","at":[4],"values":["3","10"],"cells":["59"]},
+        {"order":"transition-tail-outside-horizon","name":"Shared services that go on after the year","at":[5],"values":["20","10"],"cells":["365"]},
+        {"order":"transition-starts-at-horizon-end","name":"Shared services that start after the year","at":[6],"values":["0","10"],"cells":["0"]},
+        {"order":"transition-ends-at-horizon-start","name":"Shared services that ended before the year","at":[7],"values":["0","10"],"cells":["0"]},
+        {"order":"stranded-reclassification","name":"More of the same costs counted as left behind","at":[8],"values":["20","25"],"cells":["365"]},
+        {"order":"stranded-cost-retained","name":"More costs left behind","at":[9],"values":["20","20"],"cells":["365"]},
+        {"order":"stranded-cost-released","name":"No costs left behind","at":[10],"values":["20","0"],"cells":["365"]},
+        {"order":"liquidity-stress-short-and-retained","name":"Stopped: old company starts below zero, short services, more costs left behind","at":[11],"values":["3","20"],"cells":["59"]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M13",
+ "slug": "trade-finance-doc-ai",
+ "name": "Trade Finance Doc AI",
+ "version": {
+  "state": "described",
+  "version": "trade-document-review-1.0.0",
+  "file": "trade-document-review-1.0.0.json",
+  "source": 1,
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built. The recorded reviewer study measured this one. The other version recovers missing text and passes its result on to this one.",
+  "others": ["trade-doc-ocr-recovery-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/trade_document_review.py","entry":"gefi_quant.trade_document_review.review_documents"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"use_case","text":"Which inconsistencies could delay or block a trade?","source":0,"place":"use case review-trade-documents"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"documentStatus","label":"Result of the review","kind":"status","unit":null},
+   {"path":"findings","label":"Differences found","kind":"rows","unit":null},
+   {"path":"fieldEvidence","label":"Fields read, each with its page and confidence","kind":"rows","unit":null}
+  ],
+  "all": {"documentStatus":"string","withheldAfterCutoff":"array","fieldEvidence":"array","unresolvedFields":"array","findings":"array","pageIntegrity":"object","reconciliation":"object","presentation":"object","componentVersions":"array"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","reviewState","exportApproval","ocrExecution","sourceIdentity","limitations"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"documents","label":"Documents, as text read from the pages","kind":"rows","unit":null},
+   {"path":"normalization.ruleSet","label":"Checks between the documents","kind":"rows","unit":null},
+   {"path":"minConfidence","label":"Lowest reading confidence that is accepted","kind":"number","unit":{"text":"Exact source score versus declared threshold; compatibility floor for legacy consumer.","place":"units.confidence"}},
+   {"path":"presentation.requiredPerShipment","label":"Documents that each shipment must have","kind":"status","unit":null},
+   {"path":"informationCutoff","label":"Information cut-off","kind":"date","unit":{"text":"ISO dates; contract and explicit calendar policy.","place":"units.dates"}}
+  ],
+  "all": {"bundleId":"string","informationCutoff":"string","minConfidence":"string","normalization":"object","integrity":"object","presentation":"object","documents":"array"},
+  "housekeeping": [],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Exact integer minor units of declared ISO currency; no FX or rounding of excess precision.","source":1,"place":"units.money"},
+   {"text":"Exact declared unit conversion.","source":1,"place":"units.quantity"},
+   {"text":"ISO dates; contract and explicit calendar policy.","source":1,"place":"units.dates"},
+   {"text":"Exact source score versus declared threshold; compatibility floor for legacy consumer.","source":1,"place":"units.confidence"},
+   {"text":"Normalized page bbox; existing mapper eight-place rounding.","source":1,"place":"units.coordinates"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the text that was read from one letter of credit and its shipping documents, the reading confidence, and the rules that link the documents.",
+  "does": "The calculation finds the named fields, holds back every value with low confidence or a page problem, and compares the rest across the documents with exact amounts and quantities. It also checks the dates for presentation, expiry and shipment.",
+  "get": "You get a draft report with the result, every difference, and the page and place of each field. A person must approve it.",
+  "rules": [
+   {"text":"Exact currency/minor-unit and quantity reconciliation plus the existing presentation calendar, expiry and shipment-period rules.","source":3,"place":"Concrete finishing change"},
+   {"text":"A document with an integrity finding withholds all its fields from arithmetic pending review; missing/low confidence withholds that field.","source":3,"place":"Concrete finishing change"},
+   {"text":"Cross-currency comparison does not perform FX conversion.","source":3,"place":"Concrete finishing change"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"documents","rows":4},
+   {"field":1,"place":"normalization.ruleSet.checks","rows":4},
+   {"field":2,"place":"minConfidence","value":"0.9"},
+   {"field":3,"place":"presentation.requiredPerShipment","values":["commercial_invoice","bill_of_lading","inspection_certificate"]},
+   {"field":4,"place":"informationCutoff","value":"2026-03-20"},
+   {"label":"Days allowed to present the documents","kind":"number","place":"presentation.credit.presentationPeriod.days","value":"21"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"documentStatus","value":"no_discrepancy_detected"},
+   {"field":1,"place":"findings","rows":0},
+   {"field":2,"place":"fieldEvidence","rows":13},
+   {"label":"First field, as written on the invoice","kind":"text","place":"fieldEvidence[0].rawValue","value":"USD 100.00"},
+   {"label":"Amount of the first field, as used for the comparison","kind":"minor_units","unit":{"text":"Exact integer minor units of declared ISO currency; no FX or rounding of excess precision.","place":"units.money"},"place":"fieldEvidence[0].normalised.amountMinor","value":"10000"},
+   {"label":"State of the report","kind":"status","place":"reviewState","value":"draft"}
+  ],
+  "version": {"state":"recorded","text":"trade-document-review-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"synthetic-bundle","source":2,"place":"input.bundleId","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [{"text":"One LC and one shipment, up to one of each four supported types,32 pages per document;2MiB input.","source":1,"place":"horizon.scope"}]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"No rounding of input excess precision; exact inherited arithmetic.","source":1,"place":"rounding.money"},
+   {"text":"Source confidence gates before display;12-place conservative projection.","source":1,"place":"rounding.confidence"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Missing/ambiguous/conflicted-page/low-confidence inputs withheld from arithmetic and retained for review.","source":1,"place":"missingValues.fields"},
+   {"text":"Unsupported formats/calendar coverage require review.","source":1,"place":"missingValues.dates"}
+  ]
+ },
+ "allowedUse": {"state":"recorded","items":[{"text":"Research and private human review of permitted OCR observations.","source":1,"place":"permittedUse[0]"}]},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Consumes OCR observations; no OCR engine or new OCR accuracy is measured.","source":1,"place":"limitations[0]"},
+   {"text":"One shipment; at most one document per supported type. No prior drawings are tracked.","source":1,"place":"limitations[1]"},
+   {"text":"Page/image identities are declared metadata; source permission and byte verification belong to the service boundary.","source":1,"place":"limitations[2]"},
+   {"text":"Rule citations are configured rules, not legal findings, sanctions screening or goods classification.","source":1,"place":"limitations[3]"},
+   {"text":"Draft discrepancies require human resolution; no operational export approval is recorded.","source":1,"place":"limitations[4]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
+  {"path":"platform/services/quant-engine/declarations/trade-document-review-1.0.0.json","sha256":"ffc226714e045cd335a5d7cf2565849aada436516c0f5edafa1859656c23ce0d"},
+  {"path":"platform/services/quant-engine/declarations/trade-document-review-1.0.0-example.json","sha256":"e2dd95247bf7c7a58e75f295e34e22152849c6d047fac178b3e6754015af0392"},
+  {"path":"platform/docs/financial/trade-document-review.md","sha256":"1015ed83dc9be427c14141a0894299cae424ea80df7cd6bad642d66caa903a59"}
+ ]
+}

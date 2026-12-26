@@ -1,0 +1,79 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M44",
+ "slug": "renewable-project-modeler",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/renewable-ppa-project-2026-12-07-observed.json","sha256":"f3bd35367d460440bed688dcefa65e6f429d904d3ffab5a941ecf67dd9d2f1f2"},
+  {"path":"platform/services/quant-engine/tests/renewable-observed.json","sha256":"12b3001395fc0acc78a0bef26d79c863061e20f50203694630747344416e0870"},
+  {"path":"platform/services/quant-engine/tests/record_model_evidence.py","sha256":"b808da9edbef14be66e9b6aac5fc0d81fb06b990c813a6344e44c38ea6d2d35d"}
+ ],
+ "measures": [
+  {
+   "kind": "speed",
+   "id": "examples-renewable",
+   "title": "Time of one calculation: energy project",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"renewable","name":"Worked examples: energy project","protocol":null,"outcome":{"text":"passed","source":1,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.00028491699777077883","unit":"seconds","range":null,"source":1,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"leap-outage-curtailment-mixed-price","source":1,"place":"cases[0].id"},
+      {"label":"Version","text":"renewable-1.0.0","source":1,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":1,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"0.0001348750010947697","unit":"seconds","range":null,"source":1,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"negative-merchant-price","source":1,"place":"cases[1].id"},
+      {"label":"Version","text":"renewable-1.0.0","source":1,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":1,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 3",
+     "figures": [{"role":"model","label":"Time","value":"0.00010845799988601357","unit":"seconds","range":null,"source":1,"place":"cases[2].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"one-year-degradation","source":1,"place":"cases[2].id"},
+      {"label":"Version","text":"renewable-1.0.0","source":1,"place":"cases[2].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":1,"place":"cases[2].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":1,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":2,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":2,"place":"line 42"}]}
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"renewable-ppa-project-2026-12-07","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"renewable","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

@@ -1,0 +1,117 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M82",
+ "slug": "irrbb-alm-modeler",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm82-irrbb-fixed-floating-replay/attempt-1.json","sha256":"c351cea7c93c36946bf3a137b7b1b803c464f0c5d99e77bc41495ff91372fe91"},
+  {"path":"platform/services/quant-engine/tests/irrbb-gap-rounding-observed.json","sha256":"0023edb2cfdfc5e8dd220e34a45ee6627bba2807df2ee47daa3bf66d9683efd9"},
+  {"path":"platform/services/quant-engine/tests/irrbb-observed.json","sha256":"0c57ac834a972ff2dfe3cfe6ab515c99f097547482828512b6c966774ceaa679"},
+  {"path":"platform/evaluation/results/irrbb-gap-ledger-2026-12-07/maximum-book.json","sha256":"77c362f1832bd9dfbee386636473466744855f06c525afdef89e3c81fa14eff1"},
+  {"path":"platform/evaluation/results/irrbb-gap-ledger-2026-12-07/execution.json","sha256":"04d8ee515fc780c51bb5e7f5671dd1bcbb94c4ac33a667b6480966321b9ea9ee"},
+  {"path":"platform/services/quant-engine/tests/record_irrbb_gap_ledger_reference.py","sha256":"2750885e86d0c3be01f4d9366aa8e077917d645750505146aac5eb0618a0f9a6"},
+  {"path":"platform/services/quant-engine/tests/record_model_evidence.py","sha256":"b808da9edbef14be66e9b6aac5fc0d81fb06b990c813a6344e44c38ea6d2d35d"}
+ ],
+ "measures": [
+  {
+   "kind": "speed",
+   "id": "largest-balance-sheet",
+   "title": "Time for the largest balance sheet",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"irrbb-gap-ledger-2026-12-07","name":"Largest balance sheet that the model accepts","protocol":null,"outcome":null,"otherAttempts":[],"note":"The file records one run and no outcome."},
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"synthetic-i0","source":3,"place":"input.instruments[0].sourceId"}},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Largest balance sheet",
+     "figures": [{"role":"model","label":"Time","value":"0.10122824995778501","unit":"seconds","range":null,"source":3,"place":"elapsedSeconds","missing":null}],
+     "about": [
+      {"label":"Last loan or deposit, counted from zero","text":"i499","source":3,"place":"input.instruments[499].id"},
+      {"label":"Periods calculated","text":"120","source":3,"place":"input.maximumPeriod"},
+      {"label":"Size of the result in bytes","text":"1559475","source":3,"place":"serializedOutputBytes"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {
+    "state": "recorded",
+    "text": "One made-up balance sheet, as large as the model allows.",
+    "facts": [{"label":"Name of its first entry","text":"synthetic-i0","source":3,"place":"input.instruments[0].sourceId"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Recorded on","text":"2026-12-07T18:04:50.512510+00:00","source":4,"place":"recordedAtUtc"}]},
+   "notes": [],
+   "limits": [{"text":"Actual whole-process observation, not OS isolation","source":3,"place":"scope"}],
+   "notMeasured": [],
+   "basis": "benchmark",
+   "covers": {
+    "text": "One run of the calculation, and writing its result as text.",
+    "stated": {"text":"started=time.perf_counter();maximum=irrbb_gap_ledger(c);payload=(json.dumps(maximum,indent=2,sort_keys=True)+'\\n').encode();elapsed=time.perf_counter()-started","source":5,"place":"line 75"}
+   },
+   "machine": {
+    "state": "recorded",
+    "text": "The time file names no computer. The record of the same study names this one.",
+    "facts": [
+     {"label":"Operating system and processor type","text":"macOS-26.5.2-arm64-arm-64bit","source":4,"place":"os"},
+     {"label":"Python version","text":"3.11.16 (main, Sep  1 2026, 14:08:22) [Clang 22.1.3 ]","source":4,"place":"python"}
+    ]
+   },
+   "runs": {"state":"absent","sentence":"The record holds one time and does not state a number of runs."}
+  },
+  {
+   "kind": "speed",
+   "id": "examples-irrbb",
+   "title": "Time of one calculation: interest rate risk of a small balance sheet",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"irrbb","name":"Worked examples: interest rate risk of a small balance sheet","protocol":null,"outcome":{"text":"passed","source":2,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.00117994999993698","unit":"seconds","range":null,"source":2,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"run-off-parallel-and-tenor-shocks","source":2,"place":"cases[0].id"},
+      {"label":"Version","text":"irrbb-1.0.0","source":2,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":2,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"0.0003780880000476827","unit":"seconds","range":null,"source":2,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"constant-balance-sheet-two-period-nii","source":2,"place":"cases[1].id"},
+      {"label":"Version","text":"irrbb-1.0.0","source":2,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":2,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":2,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":6,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":6,"place":"line 42"}]}
+  }
+ ],
+ "unread": [],
+ "attempts": [{"study":"gfm82-irrbb-fixed-floating-replay","trial":false,"text":"passed","source":0,"place":"status"}],
+ "testFiles": [{"id":"irrbb-gap-rounding","name":null,"text":null,"source":1,"place":null,"note":null,"stated":null},{"id":"irrbb","name":null,"text":"passed","source":2,"place":"status","note":null,"stated":null}],
+ "explained": [],
+ "leftOut": []
+}

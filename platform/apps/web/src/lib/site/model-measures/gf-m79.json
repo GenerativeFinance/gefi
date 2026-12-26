@@ -1,0 +1,75 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M79",
+ "slug": "scenario-narrative-engine",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/scenario-comparison-observed.json","sha256":"95284cceeba4b49f694233120684744343a7c1a8d68217f3f9a8158be6ea9bc2"},
+  {"path":"platform/services/quant-engine/tests/record_model_evidence.py","sha256":"b808da9edbef14be66e9b6aac5fc0d81fb06b990c813a6344e44c38ea6d2d35d"}
+ ],
+ "measures": [
+  {
+   "kind": "speed",
+   "id": "examples-scenario-comparison",
+   "title": "Time of one calculation: comparison of scenarios",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"scenario-comparison","name":"Worked examples: comparison of scenarios","protocol":null,"outcome":{"text":"passed","source":0,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.0007000900000093679","unit":"seconds","range":null,"source":0,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"sign-reversal-zero-baseline-threshold","source":0,"place":"cases[0].id"},
+      {"label":"Version","text":"scenario-comparison-1.0.0","source":0,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":0,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"0.00030527599994911725","unit":"seconds","range":null,"source":0,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"contradictory-attribution-totals","source":0,"place":"cases[1].id"},
+      {"label":"Version","text":"scenario-comparison-1.0.0","source":0,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":0,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 3",
+     "figures": [{"role":"model","label":"Time","value":"0.00014949299998079368","unit":"seconds","range":null,"source":0,"place":"cases[2].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"incomplete-run-blocked","source":0,"place":"cases[2].id"},
+      {"label":"Version","text":"scenario-comparison-1.0.0","source":0,"place":"cases[2].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"blocked","source":0,"place":"cases[2].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":0,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":1,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":1,"place":"line 42"}]}
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [{"id":"scenario-comparison","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null}],
+ "explained": [],
+ "leftOut": []
+}

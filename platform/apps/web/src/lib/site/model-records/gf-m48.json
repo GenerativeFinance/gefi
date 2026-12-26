@@ -1,0 +1,137 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M48",
+ "slug": "debt-schedule-engine",
+ "name": "Debt Schedule Engine",
+ "version": {
+  "state": "described",
+  "version": "debt-1.0.0",
+  "file": "debt-1.0.0.json",
+  "source": 2,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/debt.py","entry":"gefi_quant.debt.debt_schedule"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"readers","text":"What will interest and principal payments be, period by period?","source":0,"place":"QUESTIONS, debt-schedule-engine"},
+  "others": [{"kind":"use_case","text":"When will debt service and refinancing pressure peak?","source":1,"place":"use case plan-debt-service"}]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"periods[].closingCashMinor","label":"Cash at the end of each period","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"periods[].cashPaidMinor","label":"Paid to the lenders in each period","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"fundingStatus","label":"Is every payment covered?","kind":"status","unit":null},
+   {"path":"periods[].fundingShortfallMinor","label":"Money that is missing in each period","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}}
+  ],
+  "all": {"fundingStatus":"string","currency":"string","minorDigits":"integer","periods":"array","blockedPeriodIndex":"integer"},
+  "housekeeping": ["model","modelVersion","experimentStatus","covenantStatus","computationStatus","reason"],
+  "source": 2
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"facilities","label":"Loans with their terms","kind":"rows","unit":null},
+   {"path":"periods[].operatingCashFlowMinor","label":"Operating cash flow of each period","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"openingCashMinor","label":"Cash at the start","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"reserveCashMinor","label":"Cash that must stay","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"sweepPpm","label":"Part of spare cash used to repay early","kind":"parts_per_million","unit":{"text":"The sweep budget is round_half_even((cash - reserve)+ x sweepPpm / 1,000,000).","place":"rounding"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","openingCashMinor":"string","reserveCashMinor":"string","sweepPpm":"integer","facilities":"array","periods":"array"},
+  "housekeeping": ["waterfall"],
+  "source": 2
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Canonical integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits. Opening cash, operating cash flow, closing cash and cash events may be negative; every other amount is nonnegative. No FX conversion.","source":2,"place":"units.money"},
+   {"text":"Integer parts per million per year. Reference rates and floors are -1,000,000 to 1,000,000; spread, undrawn fee and sweep are 0 to 1,000,000. The effective rate is max(reference, floor) + spread and must not be negative.","source":2,"place":"units.rates"},
+   {"text":"ACT/365F, ACT/360 or ACT/ACT_ISDA, with exact rational year fractions reported per rate segment.","source":2,"place":"units.dayCount"},
+   {"text":"Exact rational (interest + fees) / (principal before payment x period year fraction) as numerator/denominator strings; undefined with reason no_borrowed_principal when that principal is zero.","source":2,"place":"units.annualizedAccrualCost"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the cash, the reserve, the loans with their rates, order and dates, and the operating cash flow and repayments of each period.",
+  "does": "The calculation works out the interest of each loan by day. It pays the loans in their order: fees first, then interest, then repayments. A set part of the cash above the reserve repays loans early.",
+  "get": "You get the balance of every loan, what is paid, what is missing, and the cash at the end of each period.",
+  "rules": [
+   {"text":"The effective rate is max(reference, floor) + spread and must not be negative.","source":2,"place":"units.rates"},
+   {"text":"Interest is accrued exactly over every rate segment of a facility-period and rounded once, half-even, to minor units.","source":2,"place":"rounding"},
+   {"text":"The sweep budget is round_half_even((cash - reserve)+ x sweepPpm / 1,000,000).","source":2,"place":"rounding"},
+   {"text":"All mandatory payments are processed in facility priority, with fees, interest, then principal inside each facility.","source":5,"place":"Supported contract"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 3,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"facilities","rows":2},
+   {"field":1,"label":"Operating cash flow of the first period","place":"periods[0].operatingCashFlowMinor","value":"10000"},
+   {"field":2,"place":"openingCashMinor","value":"50000"},
+   {"field":3,"place":"reserveCashMinor","value":"10000"},
+   {"field":4,"place":"sweepPpm","value":"250000"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"label":"Cash at the end of the second period","place":"periods[1].closingCashMinor","value":"7917"},
+   {"field":1,"label":"Paid to the lenders in the second period","place":"periods[1].cashPaidMinor","value":"202663"},
+   {"field":2,"place":"fundingStatus","value":"shortfall"},
+   {"field":3,"label":"Money that is missing in the second period","place":"periods[1].fundingShortfallMinor","value":"2083"},
+   {"label":"Interest of the first loan in the first period","kind":"minor_units","place":"periods[0].facilities[0].interestDueMinor","value":"1699"},
+   {"label":"Balance of the first loan at the end","kind":"minor_units","place":"periods[1].facilities[0].closingPrincipalMinor","value":"983140"}
+  ],
+  "version": {"state":"recorded","text":"debt-1.0.0","source":3,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Arithmetic on public synthetic fixtures only","source":4,"place":"description of the file","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"1-120 contiguous periods of 1-366 calendar days, start-inclusive and end-exclusive, with 1-20 facilities and 1-1,200 strictly increasing rate-path quotes per facility. A maturity date must fall on a period boundary.","source":2,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Interest is accrued exactly over every rate segment of a facility-period and rounded once, half-even, to minor units. The undrawn fee is rounded half-even before adding the fixed fee. The sweep budget is round_half_even((cash - reserve)+ x sweepPpm / 1,000,000). Balances, payments and shortfalls are exact integers. No floating point.","source":2,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every input key is required and none defaults. Every period lists exactly one action per facility. A facility needs a rate quote effective on or before each period start, otherwise MISSING_OPENING_RATE. When mandatory fees, interest or principal stay unpaid before the last period, the result is computationStatus blocked with reason DEFAULT_OR_ARREARS_TERMS_REQUIRED and keeps the periods computed so far; later periods are not invented. Covenant status is always not_evaluated_definitions_required.","source":2,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Roll forward caller-supplied facility terms, rate paths, draws, scheduled amortization and operating cash under the fixed priority waterfall, and report balance, cash and funding-shortfall reconciliations on synthetic or permitted research data.","source":2,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Arithmetic on supplied terms only. Lender-specific covenant definitions, default or arrears remedies, prepayment fees, interest capitalization and cross-default are not modelled: unsupported clauses are refused and missed mandatory payments block later periods.","source":2,"place":"limitations[0]"},
+   {"text":"Payments follow facility priority, and within each facility fees, then interest, then mandatory principal; optional sweep prepayment follows only for facilities with prepayAllowed. Draws are capped at remaining commitment and the denied part is reported.","source":2,"place":"limitations[1]"},
+   {"text":"undrawnCapacityMinor is commitment minus closing principal before maturity, whatever the draw policy; it does not imply a right to redraw.","source":2,"place":"limitations[2]"},
+   {"text":"A funding shortfall combines unpaid mandatory amounts and any reserve-cash deficit. A reserve deficit alone leaves computationStatus computed with fundingStatus shortfall.","source":2,"place":"limitations[3]"},
+   {"text":"JSON Schema validates structure. The producer also enforces signed 64-bit sums, calendar validity, unique facility ids and priorities, opening principal within commitment, rate-path order, period contiguity, maturity on a boundary and one action per facility.","source":2,"place":"limitations[4]"},
+   {"text":"The registered GF-M48 v1 result covers 7 frozen synthetic cases plus a declared perturbation grid. It is not evidence on real loans and carries no predictive, financing-cost or investment meaning.","source":2,"place":"limitations[5]"},
+   {"text":"This declaration activates no registry version, catalogue availability, API allowlist entry, project grant, dataset binding or authorized execution.","source":2,"place":"limitations[6]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/apps/web/src/lib/site/inventory.ts","sha256":"acb9f9bd31eeecebcf06c14ee27b74b9df95e68adad45a67b2e7f96c9ef8c687"},
+  {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
+  {"path":"platform/services/quant-engine/declarations/debt-1.0.0.json","sha256":"faf50ffcd564ab5130707b3aba532ca498077b41a2a51b0382115180e4ecece2"},
+  {"path":"platform/services/quant-engine/declarations/debt-1.0.0-example.json","sha256":"fe126ff6cda776b0d1f8523b02763d36d18aa6265d3ccd9e4aab74bd3e421992"},
+  {"path":"platform/evaluation/tests/test_debt_declaration.py","sha256":"45914611fa7f15965ed7f7a6bf08f796d8b3ed891cf59727ae29f0a69936a6c4"},
+  {"path":"platform/services/quant-engine/DEBT-HANDOFF.md","sha256":"d312fcf6927603ac3fc0b9d93dc8272d01fdd3f13c8ab9ca03f141d3d9071998"}
+ ]
+}

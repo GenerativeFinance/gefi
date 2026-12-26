@@ -1,0 +1,132 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M27",
+ "slug": "recapitalization-model",
+ "name": "Recapitalization",
+ "version": {
+  "state": "described",
+  "version": "recapitalization-1.0.0",
+  "file": "recapitalization-1.0.0.json",
+  "source": 1,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": ["recapitalization-1.1.0.json","recapitalization-equity-rounds-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/recapitalization.py","entry":"gefi_quant.recapitalization.recapitalization"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"Can the company safely service the additional debt after the distribution?","source":0,"place":"1. What “recapitalisation” means"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"distributionMinor","label":"Amount paid to the owners","kind":"minor_units","unit":{"text":"minor-unit range in the one supplied currency","place":"units.money"}},
+   {"path":"netLeverage","label":"Net debt divided by profit before interest, tax and depreciation","kind":"ratio","unit":{"text":"Leverage, covenant headroom and annualized accrual cost use exact ratios.","place":"units.rates"}},
+   {"path":"fundingGapMinor","label":"Money that is missing","kind":"minor_units","unit":{"text":"minor-unit range in the one supplied currency","place":"units.money"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","sourcesMinor":"string","payoffMinor":"string","transactionFeesMinor":"string","distributionMinor":"string","unfulfilledDistributionMinor":"string","retainedCashMinor":"string","fundingGapMinor":"string","oldPrincipalMinor":"string","newPrincipalMinor":"string","netLeverage":"null|object","netLeverageStatus":"string","suppliedCovenantHeadroom":"null|object","debtSchedule":"null|object"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","computationStatus","closingResidualMinor","covenantDefinition"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"oldFacilities[].principalMinor","label":"Old loans to repay","kind":"minor_units","unit":{"text":"minor-unit range in the one supplied currency","place":"units.money"}},
+   {"path":"proposedDebt.facilities[].openingPrincipalMinor","label":"New loans","kind":"minor_units","unit":{"text":"minor-unit range in the one supplied currency","place":"units.money"}},
+   {"path":"equityInjectionMinor","label":"New money from the owners","kind":"minor_units","unit":{"text":"minor-unit range in the one supplied currency","place":"units.money"}},
+   {"path":"requestedDistributionMinor","label":"Amount the owners ask for","kind":"minor_units","unit":{"text":"minor-unit range in the one supplied currency","place":"units.money"}},
+   {"path":"covenantEbitdaMinor","label":"Profit before interest, tax and depreciation","kind":"minor_units","unit":{"text":"minor-unit range in the one supplied currency","place":"units.money"}},
+   {"path":"maxNetLeveragePpm","label":"Highest net debt the terms allow, compared with profit before interest, tax and depreciation","kind":"parts_per_million","unit":{"text":"Maximum net leverage is a canonical nonnegative integer string in ppm.","place":"units.rates"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","closingDate":"string","openingCashMinor":"string","equityInjectionMinor":"string","requestedDistributionMinor":"string","transactionFeesMinor":"string","oldFacilities":"array","proposedDebt":"object","covenantEbitdaMinor":"string","maxNetLeveragePpm":"string"},
+  "housekeeping": [],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Canonical signed or nonnegative strings within signed 64-bit minor-unit range in the one supplied currency. The exponent describes display and no FX is performed.","source":1,"place":"units.money"},
+   {"text":"Nonnegative or signed integer parts per million as declared. Maximum net leverage is a canonical nonnegative integer string in ppm. Leverage, covenant headroom and annualized accrual cost use exact ratios.","source":1,"place":"units.rates"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the cash, the old loans with interest and fees, the new loans with their terms, the amount the owners ask for, and the profit measure and limit from the loan terms.",
+  "does": "The calculation repays every old loan first, together with interest and fees. Only what is left above the reserve can go to the owners. It then runs the new loans forward, period by period.",
+  "get": "You get the money raised and used, the amount the owners can receive, net debt against profit, the room up to the limit, and the schedule of the new loans.",
+  "rules": [
+   {"text":"Sources = existing cash + equity injection + opening new principal. Mandatory uses = old principal + interest + prepayment fees + transaction fees.","source":3,"place":"GF-M27 refinancing slice"},
+   {"text":"A shortfall blocks repayment/distribution and the forward schedule; a requested dividend is capped at residual cash after the explicit debt reserve.","source":3,"place":"GF-M27 refinancing slice"},
+   {"text":"Round total interest per facility-period and fees half-even after exact rational accrual; posted balances and shortfalls are exact minor-unit strings.","source":1,"place":"rounding"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "cases[reference-full-refinance].input",
+  "inputs": [
+   {"field":0,"label":"Old loan to repay","place":"oldFacilities[0].principalMinor","value":"100"},
+   {"field":1,"label":"New loan","place":"proposedDebt.facilities[0].openingPrincipalMinor","value":"200"},
+   {"field":2,"place":"equityInjectionMinor","value":"0"},
+   {"field":3,"place":"requestedDistributionMinor","value":"100"},
+   {"field":4,"place":"covenantEbitdaMinor","value":"50"},
+   {"field":5,"place":"maxNetLeveragePpm","value":"4000000"},
+   {"label":"Cash at the start","kind":"minor_units","place":"openingCashMinor","value":"20"},
+   {"label":"Fees","kind":"minor_units","place":"transactionFeesMinor","value":"5"}
+  ],
+  "outputPlace": "cases[reference-full-refinance].observed",
+  "outputs": [
+   {"field":0,"place":"distributionMinor","value":"100"},
+   {"field":1,"place":"netLeverage","value":"39/10"},
+   {"field":2,"place":"fundingGapMinor","value":"0"},
+   {"label":"Paid to the old lenders","kind":"minor_units","place":"payoffMinor","value":"110"},
+   {"label":"Room up to the limit","kind":"ratio","place":"suppliedCovenantHeadroom","value":"1/10"},
+   {"label":"Cash that stays","kind":"minor_units","place":"retainedCashMinor","value":"5"}
+  ],
+  "version": {"state":"recorded","text":"recapitalization-1.0.0","source":2,"place":"cases[reference-full-refinance].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":2,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Sources 20 cash + 0 equity + 200 new = 220; payoff 100+5+5=110; mandatory 110+5 fees=115; no gap; distribution min(100, 220-115-0)=100; retained 5; residual 220-115-100-5=0. Net leverage (200-5)/50=39/10; headroom 4-39/10=1/10. Debt year 2026 (365 days, ACT/365F, 10%): interest 200*0.1=20; cash 5+50-20=35.","source":2,"place":"cases[reference-full-refinance].reference"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Refinancing at the opening date linked to 1–120 contiguous calendar debt periods of 1–366 days, with explicit rate, day-count and maturity terms.","source":1,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Round total interest per facility-period and fees half-even after exact rational accrual; posted balances and shortfalls are exact minor-unit strings.","source":1,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Net leverage and headroom are null when EBITDA is nonpositive. A refinancing gap leaves the debt schedule null and the distribution zero; an unfunded debt schedule is reported as blocked_debt_funding with the computed diagnostic schedule.","source":1,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Reconcile a supplied closing bridge and dated old-versus-new debt terms, and report whether the resulting debt schedule is funded under the supplied terms.","source":1,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"The producer validates linked dates, currencies, exact amount bounds and scheduled obligations. Legal covenant terms, contractual default treatment, capitalization and live transfers are outside scope.","source":1,"place":"limitations[0]"},
+   {"text":"Version 1.0.0 pays the requested distribution before testing the debt schedule. A blocked_debt_funding result can therefore carry a nonzero distribution; recapitalization-1.1.0 withholds it. The execution service establishes registry authorization and activation and rejects proof-required runs before invoking this entry.","source":1,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/docs/financial/recapitalization-model-research.md","sha256":"1fa9857f079d1c986b6ef1c96da4057f9a2c5c0570acc1d902106323d5d48073"},
+  {"path":"platform/services/quant-engine/declarations/recapitalization-1.0.0.json","sha256":"89ebe4b7c47ddbfca5d9c8d940134fe79850358634224356017b640ee34445e8"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/recapitalization-2026-12-04-observed.json","sha256":"0c391d858286e108ae61c50a7ae292280825fb9285d7ebc1a8bfbc7810e6b411"},
+  {"path":"platform/services/quant-engine/RECAPITALIZATION-HANDOFF.md","sha256":"a63f8828cca2ce2ad24993c197d19ab683c4cc87f43649e9289f359dc6b27096"}
+ ]
+}

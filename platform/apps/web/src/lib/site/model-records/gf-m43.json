@@ -1,0 +1,132 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M43",
+ "slug": "infrastructure-investment-modeler",
+ "name": "Infrastructure Investment Modeler",
+ "version": {
+  "state": "described",
+  "version": "infrastructure-1.0.0",
+  "file": "infrastructure-1.0.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": ["infrastructure-indexed-tariffs-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/infrastructure.py","entry":"gefi_quant.infrastructure.infrastructure"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"operatingTimeline","label":"Each period with quantity, tariff and revenue","kind":"rows","unit":null},
+   {"path":"operatingTimeline[].operatingRevenueMinor","label":"Revenue of each period","kind":"minor_units","unit":{"text":"The project's single currency with 0-6 minor digits; money as canonical signed 64-bit integer minor-unit strings.","place":"units.money"}},
+   {"path":"projectNpvMinor","label":"Value today","kind":"minor_units","unit":{"text":"The project's single currency with 0-6 minor digits; money as canonical signed 64-bit integer minor-unit strings.","place":"units.money"}},
+   {"path":"projectFinance.minimumOperationDscr","label":"Lowest cover: cash flow divided by debt service","kind":"number","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","quantityUnit":"string","operatingTimeline":"array","projectFinance":"object","projectNpvMinor":"null|object"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","computationStatus","discountingBasis","forecastStatus"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"operatingDrivers[].fullPeriodUnits","label":"Full use in one period","kind":"quantity","unit":{"text":"Units of quantityUnit per full period; utilisation in ppm (1000000 = 100%).","place":"units.quantity"}},
+   {"path":"operatingDrivers[].utilizationPpm","label":"Part of full use that is reached","kind":"parts_per_million","unit":{"text":"Units of quantityUnit per full period; utilisation in ppm (1000000 = 100%).","place":"units.quantity"}},
+   {"path":"operatingDrivers[].tariffMinorPerUnit","label":"Price for one unit","kind":"minor_units","unit":{"text":"The project's single currency with 0-6 minor digits; money as canonical signed 64-bit integer minor-unit strings.","place":"units.money"}},
+   {"path":"concessionEndExclusive","label":"End of the concession","kind":"date","unit":null},
+   {"path":"terminationDate","label":"Early end, if there is one","kind":"date","unit":null},
+   {"path":"discountRatePpmPerPeriod","label":"Discount rate for one period","kind":"parts_per_million","unit":{"text":"discountRatePpmPerPeriod is a per-period rate on the equal project period grid, not an annual rate","place":"units.rates"}}
+  ],
+  "all": {"project":"object","completionDate":"string","concessionEndExclusive":"string","terminationDate":"null|string","terminationCompensationMinor":"string","handbackCostMinor":"string","quantityUnit":"string","operatingDrivers":"array","discountRatePpmPerPeriod":"integer"},
+  "housekeeping": ["pricingBasis"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"The project's single currency with 0-6 minor digits; money as canonical signed 64-bit integer minor-unit strings. Nominal supplied tariffs; no inflation or FX.","source":0,"place":"units.money"},
+   {"text":"Units of quantityUnit per full period; utilisation in ppm (1000000 = 100%). quantityExact is the exact rational quantity actually served in the period.","source":0,"place":"units.quantity"},
+   {"text":"discountRatePpmPerPeriod is a per-period rate on the equal project period grid, not an annual rate (discountingBasis). Project debt rates follow the debt producer.","source":0,"place":"units.rates"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the building phase and its loans, the day the asset opens, the end of the concession, the expected use, the price with its cap, and what is paid at an early end.",
+  "does": "The calculation multiplies full use by the expected use, the open days and the price. The price is never above its cap. No revenue counts before the opening or after the end. The result goes into the project finance model.",
+  "get": "You get the revenue of each period, the cash and debt of the project, the cover, the yearly returns and the value today.",
+  "rules": [
+   {"text":"Revenue = full-period quantity × utilisation × actual operating-day fraction × min(supplied tariff, supplied cap), posted half-even once per period.","source":3,"place":"GF-M43 concession timeline slice"},
+   {"text":"No revenue precedes completion or survives fixed concession/termination; later periods are removed.","source":3,"place":"GF-M43 concession timeline slice"},
+   {"text":"Compensation is an end-period inflow; hand-back is an end-period maintenance obligation.","source":3,"place":"GF-M43 concession timeline slice"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"label":"Full use in the first period","place":"operatingDrivers[0].fullPeriodUnits","value":"73"},
+   {"field":1,"label":"Part of full use in the first period","place":"operatingDrivers[0].utilizationPpm","value":"500000"},
+   {"field":2,"label":"Price for one unit in the first period","place":"operatingDrivers[0].tariffMinorPerUnit","value":"15"},
+   {"field":3,"place":"concessionEndExclusive","value":"2030-12-31"},
+   {"field":4,"place":"terminationDate","value":"2028-12-31"},
+   {"field":5,"place":"discountRatePpmPerPeriod","value":"100000"},
+   {"label":"Day the asset opens","kind":"date","place":"completionDate","value":"2026-07-02"},
+   {"label":"What is counted","kind":"status","place":"quantityUnit","value":"vehicle_trip"},
+   {"label":"Paid at the early end","kind":"minor_units","place":"terminationCompensationMinor","value":"40"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"operatingTimeline","rows":3},
+   {"field":1,"label":"Revenue of the first period","place":"operatingTimeline[0].operatingRevenueMinor","value":"274"},
+   {"field":2,"place":"projectNpvMinor","value":"338540/1331"},
+   {"field":3,"place":"projectFinance.minimumOperationDscr","value":"5/4"},
+   {"label":"Open days in the first period","kind":"duration","unit":{"text":"Days","place":"outputSchema.$defs.timeline.required[2]"},"place":"operatingTimeline[0].activeDays","value":"183"},
+   {"label":"Units served in the first period","kind":"quantity","unit":{"text":"quantityExact is the exact rational quantity actually served in the period.","place":"units.quantity"},"place":"operatingTimeline[0].quantityExact","value":"183/10"}
+  ],
+  "version": {"state":"recorded","text":"infrastructure-1.0.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Arithmetic on public synthetic fixtures only","source":2,"place":"description of the file","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"The project's period grid (1-120 equal periods), one operating driver per project period. Periods starting on or after the end (termination date if given, else concession end) are dropped; the last kept period must end exactly at that end. Completion may fall inside a period.","source":0,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Served quantity = fullPeriodUnits x utilizationPpm/1000000 x activeDays/periodDays, exact. Operating revenue = quantity x min(tariff, cap) rounded once per period half-even to minor units. Termination compensation and handback cost are added unrounded to the final kept period. Project-finance rounding as in project-finance-1.0.0. The project NPV is an exact rational.","source":0,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every key is required; none defaults. terminationDate null means no termination, and then compensation must be 0. tariffCapMinorPerUnit null means uncapped. Project period revenueMinor and phase are placeholders: kept periods must supply revenue \"0\" and phase is overwritten from active days (operation once any day follows completion). Debt outstanding after the last kept period gives blocked_terminal_debt; a default stop inside project finance gives blocked_default_terms_required with projectNpvMinor null.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Build a nominal concession timeline from supplied completion, termination, utilisation and tariff scenarios and run it through project-finance-1.0.0 for synthetic or permitted research data; no traffic forecast, concession, legal, lender or investment approval.","source":0,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Traffic, utilisation and tariff paths are uncalibrated scenarios (forecastStatus); no escalation or indexation is inferred (see the separate indexed-tariff adapter).","source":0,"place":"limitations[0]"},
+   {"text":"Termination must fall on a period end; a mid-period termination is refused rather than prorated. Compensation and handback amounts are supplied, not derived from contract formulas.","source":0,"place":"limitations[1]"},
+   {"text":"Covenants, reserves, distributions and IRRs are those of project-finance-1.0.0, including the LLCR-only result for zero-debt-service operating periods.","source":0,"place":"limitations[2]"},
+   {"text":"JSON Schema validates structure; the producer additionally enforces the timeline order, the driver count, the concession boundary, revenue placeholders on kept periods and every project-finance check. The schema requires revenue \"0\" on every project period, including dropped ones.","source":0,"place":"limitations[3]"},
+   {"text":"No authorised project execution, dataset permission, catalogue activation, API allowlist entry or complete-workload proof is provided by this declaration.","source":0,"place":"limitations[4]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/infrastructure-1.0.0.json","sha256":"d23edaf1024a842c6ad87bb82160b9a93e684f1205ec8bbdaca110cd09868c16"},
+  {"path":"platform/services/quant-engine/declarations/infrastructure-1.0.0-example.json","sha256":"ff2f868ba9e5c2e1abcdfb01c747516d808d5eb432c8046015902355ffeaefd3"},
+  {"path":"platform/evaluation/tests/test_infrastructure_declaration.py","sha256":"5ac1cf7774d1b0f1bc4394543f986fc7f572daed1f91cea952ddf49e71ee81f2"},
+  {"path":"platform/services/quant-engine/INFRASTRUCTURE-HANDOFF.md","sha256":"e9837d047b66109f51759be63724276d47a72f2ad0cf17f70578245e7ecbab71"}
+ ]
+}

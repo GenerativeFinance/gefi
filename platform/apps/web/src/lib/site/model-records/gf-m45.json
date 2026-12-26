@@ -1,0 +1,130 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M45",
+ "slug": "re-development-modeler",
+ "name": "RE Development Modeler",
+ "version": {
+  "state": "described",
+  "version": "re-development-1.0.0",
+  "file": "re-development-1.0.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": ["re-development-appraisal-1.0.0.json","re-development-phase-stress-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/re_development.py","entry":"gefi_quant.re_development.re_development"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"developerProfitMinor","label":"Profit of the developer","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"peakEquityNeedAtScheduledServiceMinor","label":"Largest amount of the developer's own money needed at one time","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"developerMoic","label":"Money back for each unit invested","kind":"ratio","unit":{"text":"developerMoic is an exact rational (final distribution / total equity).","place":"units.returns"}},
+   {"path":"unsoldUnits","label":"Homes that are not sold","kind":"count","unit":{"text":"Dwelling or lot counts as canonical nonnegative integer strings.","place":"units.units"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","months":"array","phaseBudgets":"array","debtSchedule":"object","unsoldUnits":"string","uncollectedContractMinor":"string","debtTailMinor":"string","peakEquityNeedAtScheduledServiceMinor":"string","equityNeedCoverage":"string","realizationStatus":"string","developerProfitMinor":"null|string","finalDistributionMinor":"null|string","developerMoic":"null|object","developerIrr":"null|object"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","computationStatus","collectionResidualMinor"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"phases","label":"Building phases with homes, budget and end date","kind":"rows","unit":null},
+   {"path":"months","label":"Months with costs, sales and payments received","kind":"rows","unit":null},
+   {"path":"months[].landCostMinor","label":"Cost of the land","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"months[].equityContributionMinor","label":"Money from the developer","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"debt.facilities[].commitmentMinor","label":"Size of the loan","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}}
+  ],
+  "all": {"debt":"object","phases":"array","months":"array"},
+  "housekeeping": ["salesPolicy"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Canonical integer minor-unit strings within signed 64-bit range in the debt input's single currency with 0-6 minor digits. Budget variance and developer profit may be negative. No FX conversion.","source":0,"place":"units.money"},
+   {"text":"Dwelling or lot counts as canonical nonnegative integer strings.","source":0,"place":"units.units"},
+   {"text":"developerMoic is an exact rational (final distribution / total equity). developerIrr is an ACT/365F dated IRR from sparse_dated_irrs with its stated tolerances, bounds and status.","source":0,"place":"units.returns"},
+   {"text":"Debt rates as in debt-1.0.0: integer ppm per year with explicit day counts.","source":0,"place":"units.rates"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the building phases with their homes, budget and end date, the costs, sales and payments of each month, the money from the developer, and the loan.",
+  "does": "The calculation goes month by month. A home can be sold only after it is finished, and cash counts only when it is received. Costs, money from the developer and payments received go into the loan schedule.",
+  "get": "You get the profit, the largest amount the developer must put in at one time, the multiple, the cost against the budget of each phase, and homes or payments that are still open.",
+  "rules": [
+   {"text":"Contracts are at period start, only for already completed unsold units; no presales/deposits. Receipts are separate identified end-period collections against known contracts","source":3,"place":"GF-M45 monthly development slice"},
+   {"text":"Equity-need metric is the maximum cumulative explicit equity minus closing cash plus unpaid mandatory service and reserve over observed financing periods; coverage is marked partial if the debt default path truncates. It is a scheduled-service scenario calculation, not automatic financing availability.","source":3,"place":"GF-M45 monthly development slice"},
+   {"text":"Full developer profit, final distribution, MOIC and ACT/365F all-root IRR require complete realization, covered debt funding and no debt tail. Otherwise these metrics remain null.","source":3,"place":"GF-M45 monthly development slice"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"phases","rows":1},
+   {"field":1,"place":"months","rows":2},
+   {"field":2,"place":"months[0].landCostMinor","value":"200000"},
+   {"field":3,"label":"Money from the developer in the first month","place":"months[0].equityContributionMinor","value":"400000"},
+   {"field":4,"place":"debt.facilities[0].commitmentMinor","value":"400000"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"developerProfitMinor","value":"610989"},
+   {"field":1,"place":"peakEquityNeedAtScheduledServiceMinor","value":"331973"},
+   {"field":2,"place":"developerMoic","value":"1010989/400000"},
+   {"field":3,"place":"unsoldUnits","value":"0"},
+   {"label":"Cost above the budget of the first phase","kind":"minor_units","place":"phaseBudgets[0].varianceMinor","value":"20000"},
+   {"label":"Paid to the developer at the end","kind":"minor_units","place":"finalDistributionMinor","value":"1010989"}
+  ],
+  "version": {"state":"recorded","text":"re-development-1.0.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Arithmetic on public synthetic fixtures only","source":2,"place":"description of the file","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"1-120 contiguous calendar months, each starting on the first of a month; one month record per debt period. 1-100 phases; up to 1,000 contracts and 1,000 receipts per month.","source":0,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Ledger amounts are exact integer sums. Debt accrual follows debt-1.0.0 (half-even once per facility-period). MOIC is exact; the IRR is a bracketed numerical root with declared tolerance.","source":0,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every key is required and none defaults. Each month lists one cost line per phase. Unsold units and uncollected contract value are never marked to a price: the result stays realizationStatus incomplete_no_inventory_or_receivable_mark_assumed and profit, distribution, MOIC and IRR are null. A debt funding shortfall gives computationStatus blocked_funding; arrears that stop the debt schedule leave equityNeedCoverage partial_path_before_default.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Reconcile caller-supplied development budgets, phase completions, completed-unit sale contracts, receipts, equity and construction debt into a monthly ledger, peak equity need and, on a fully realised path, developer profit, MOIC and IRR, on synthetic or permitted research data.","source":0,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Arithmetic on supplied plans only. Sales, absorption, prices, costs and completion dates are inputs, not forecasts. Presales, leasing and terminal inventory value are excluded by the declared sales policy.","source":0,"place":"limitations[0]"},
+   {"text":"A contract may be signed only in a month that starts on or after its phase's completion date, and may not oversell the phase; receipts may not exceed a contract's value. completedUnits in a month row counts phases complete by that month's exclusive end date, so a phase completing on the first of the next month already shows as complete.","source":0,"place":"limitations[1]"},
+   {"text":"Debt must start undrawn with zero opening cash; month operating cash is derived from the ledger, never supplied. Lender covenants and default remedies are not modelled (see debt-1.0.0).","source":0,"place":"limitations[2]"},
+   {"text":"peakEquityNeedAtScheduledServiceMinor is measured at scheduled debt service within the modelled path; it is not a funding commitment.","source":0,"place":"limitations[3]"},
+   {"text":"JSON Schema validates structure. The producer also enforces id uniqueness, phase references, month alignment with debt periods, oversell and over-collection limits, and signed 64-bit sums.","source":0,"place":"limitations[4]"},
+   {"text":"The registered GF-M45 v1 result covers 7 frozen synthetic cases plus a declared perturbation grid. It is not evidence on real projects and carries no predictive or investment meaning.","source":0,"place":"limitations[5]"},
+   {"text":"This declaration activates no registry version, catalogue availability, API allowlist entry, project grant, dataset binding or authorized execution.","source":0,"place":"limitations[6]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/re-development-1.0.0.json","sha256":"becda54657aad6cd5a19f3131e0c4b7290db02c8d85019fec78cd5083f6b808e"},
+  {"path":"platform/services/quant-engine/declarations/re-development-1.0.0-example.json","sha256":"75758638bae8b6ad316d31bc468d98d7666da5a65a114d3333d1821fa21b0c54"},
+  {"path":"platform/evaluation/tests/test_re_development_declaration.py","sha256":"65197f2c5a4559ccab21caf2809efbe083ff963edc66ac6e624f0f4d9d858eac"},
+  {"path":"platform/services/quant-engine/RE-DEVELOPMENT-HANDOFF.md","sha256":"c679603215cc7d33233758a2d02acf4bc5b3f9fc147853bbe044671846a3acf2"}
+ ]
+}

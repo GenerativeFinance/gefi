@@ -1,0 +1,114 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M41",
+ "slug": "capital-budgeting-engine",
+ "name": "Capital Budgeting Engine",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"use_case","text":"Does a capital project still justify its cost under stress?","source":0,"place":"use case evaluate-capital-projects"},
+  "others": []
+ },
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"selectedProjectIds","label":"Projects that are chosen","kind":"text","unit":null},
+   {"path":"projects[].npvMinor","label":"Value today of each project","kind":"number","unit":null},
+   {"path":"projects[].payback.periodIndex","label":"Period in which the money is back","kind":"number","unit":null},
+   {"path":"projects[].profitabilityIndex","label":"Value of the money in for each unit of money out","kind":"number","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","rateUnit":"string","projects":"array","selectedProjectIds":"array","selectedNpvExactMinor":"object","committedCapitalMinor":"string","unusedCapitalMinor":"string","capitalResidualMinor":"string","selectionMethod":"string","feasibleSubsetsEvaluated":"integer"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"capitalBudgetMinor","label":"Budget","kind":"number","unit":null},
+   {"path":"discountRatePpmPerPeriod","label":"Discount rate for one period, in millionths","kind":"number","unit":null},
+   {"path":"projects","label":"Projects with their cash flows","kind":"rows","unit":null},
+   {"path":"projects[].capitalCommitmentMinor","label":"Budget each project needs","kind":"number","unit":null},
+   {"path":"periodDays","label":"Days in one period","kind":"number","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","valuationDate":"string","periodDays":"integer","discountRatePpmPerPeriod":"integer","cashFlowBasis":"string","paybackConvention":"string","capitalBudgetMinor":"string","projects":"array"},
+  "housekeeping": [],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Money is canonical int64 minor-unit strings in an explicit currency/precision.","source":2,"place":"GF-M41 numerical handoff — capital-budgeting-1.0.0"},
+   {"text":"The explicit rate is PPM per period, greater than -100% and at most 1000%; it is not implicitly annualized.","source":2,"place":"GF-M41 numerical handoff — capital-budgeting-1.0.0"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give a budget, a discount rate for one period, and projects with their cash flows, the budget they need, and which projects need or exclude each other.",
+  "does": "The calculation discounts the cash flows of every project to today. It then tries every set of projects that fits the budget and the rules, and keeps the set with the highest value.",
+  "get": "You get the value, payback and return of every project, and the best set for the budget.",
+  "rules": [
+   {"text":"discounting.npv uses exact Fraction sums sum(C[t]/(1+r)**t), including the undiscounted initial flow. Reported money rounds half to even only at output; selection uses unrounded exact values.","source":2,"place":"GF-M41 numerical handoff — capital-budgeting-1.0.0"},
+   {"text":"gefi_quant.capital_budgeting.capital_budget appraises up to 16 indivisible projects and exhaustively chooses an exact-NPV maximum under an explicit commitment budget, required-project dependencies and exclusion groups.","source":2,"place":"GF-M41 numerical handoff — capital-budgeting-1.0.0"},
+   {"text":"Payback is the first nonnegative cumulative observation after a negative balance; there is no invented interpolation.","source":2,"place":"GF-M41 numerical handoff — capital-budgeting-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "cases[two-period-exact-npv].input",
+  "inputs": [
+   {"field":0,"place":"capitalBudgetMinor","value":"100"},
+   {"field":1,"place":"discountRatePpmPerPeriod","value":"100000"},
+   {"field":2,"place":"projects","rows":1},
+   {"field":3,"label":"Budget project A needs","place":"projects[0].capitalCommitmentMinor","value":"100"},
+   {"field":4,"place":"periodDays","value":"365"},
+   {"label":"Cash flow today","kind":"number","place":"projects[0].cashFlows[0].amountMinor","value":"-100"},
+   {"label":"Cash flow after two periods","kind":"number","place":"projects[0].cashFlows[2].amountMinor","value":"150"}
+  ],
+  "outputPlace": "cases[two-period-exact-npv].observed",
+  "outputs": [
+   {"field":0,"place":"selectedProjectIds","values":["A"]},
+   {"field":1,"label":"Value today of project A","place":"projects[0].npvMinor","value":"24"},
+   {"field":2,"place":"projects[0].payback.periodIndex","value":"2"},
+   {"field":3,"place":"projects[0].profitabilityIndex","value":"150/121"},
+   {"label":"Value today before rounding","kind":"number","place":"projects[0].npvExactMinor","value":"2900/121"}
+  ],
+  "version": {"state":"recorded","text":"capital-budgeting-1.0.1","source":1,"place":"cases[two-period-exact-npv].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":1,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"-100+150/1.21 = (15000-12100)/121 = 2900/121 = 23.967 -> 24; PI 15000/121/100 = 150/121; cumulative -100,-100,50 -> payback index 2","source":1,"place":"cases[two-period-exact-npv].reference"}
+  ]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Reported money rounds half to even only at output; selection uses unrounded exact values.","source":2,"place":"GF-M41 numerical handoff — capital-budgeting-1.0.0"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Never recovered capital returns not_reached; no investment returns undefined.","source":2,"place":"GF-M41 numerical handoff — capital-budgeting-1.0.0"}
+  ]
+ },
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"This is a regular fixed-day slice, not arbitrary-date XIRR or calendar-month discounting.","source":2,"place":"GF-M41 numerical handoff — capital-budgeting-1.0.0"},
+   {"text":"taxes, inflation and currency conversion are not inferred.","source":2,"place":"GF-M41 numerical handoff — capital-budgeting-1.0.0"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":1,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":1,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/capital-budgeting-101-2026-12-15-observed.json","sha256":"5e0c4438c69e85b77ac2de96b7f515f8b2158284aee0a4c82778a3e251823165"},
+  {"path":"platform/services/quant-engine/CAPITAL-BUDGETING-HANDOFF.md","sha256":"d9ced89711d8198efad7f62fac5c3d547c732d433eed9827ae083d6b9143b601"}
+ ]
+}

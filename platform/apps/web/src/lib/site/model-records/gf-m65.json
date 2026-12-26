@@ -1,0 +1,148 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M65",
+ "slug": "market-making-engine",
+ "name": "Market Making Engine",
+ "version": {
+  "state": "described",
+  "version": "avellaneda-stoikov-replay-1.0.0",
+  "file": "avellaneda-stoikov-replay-1.0.0.json",
+  "source": 1,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/market_making.py","entry":"gefi_quant.market_making.market_making"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"Do the quotes, fills, cancellations, inventory and P&L of the market-making replay equal an independent recomputation from the supplied event tape?","source":0,"place":"researchQuestion.question"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"variants[].pnl.total","label":"Result","kind":"money","unit":{"text":"Exact rational currency cash and marked equity","place":"units.cash"}},
+   {"path":"variants[].fillRate","label":"Part of the quoted units that were filled","kind":"number","unit":null},
+   {"path":"variants[].finalInventory","label":"Units held at the end (below zero means sold short)","kind":"quantity","unit":{"text":"inventory integer instrument units","place":"units.price"}}
+  ],
+  "all": {"variants":"array"},
+  "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","artifactType","artifactVersion","executionStatus","input","limitations","permittedUse","positionUnit","priceUnit","roundingPolicy","selfCrossPolicy","timeUnit"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"events","label":"Market prices and trades in time order","kind":"rows","unit":null},
+   {"path":"riskAversion","label":"How much you want to avoid holding units","kind":"number","unit":{"text":"Supplied risk aversion","place":"units.parameters"}},
+   {"path":"volatility","label":"How much the price moves","kind":"rate","unit":{"text":"model volatility per sqrt(second)","place":"units.parameters"}},
+   {"path":"liquidityK","label":"How fast trades become rare away from the price","kind":"number","unit":{"text":"liquidityK","place":"units.parameters"}},
+   {"path":"inventoryLimit","label":"Most units you may hold","kind":"quantity","unit":{"text":"inventory integer instrument units","place":"units.price"}},
+   {"path":"tickSize","label":"Smallest price step","kind":"money","unit":{"text":"Implicit currency/instrument unit; tick is same unit","place":"units.price"}}
+  ],
+  "all": {"events":"array","horizonSeconds":"string","initialCash":"string","initialInventory":"integer","instrumentId":"string","inventoryLimit":"integer","liquidityK":"string","markoutSeconds":"string","quoteSize":"integer","riskAversion":"string","tickSize":"string","variants":"array","volatility":"string"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Exact rational currency cash and marked equity with float diagnostics; no currency code or posted minor digits.","source":1,"place":"units.cash"},
+   {"text":"Supplied risk aversion, annualisation-free model volatility per sqrt(second), liquidityK; no historical estimation.","source":1,"place":"units.parameters"},
+   {"text":"Implicit currency/instrument unit; tick is same unit, inventory integer instrument units, time seconds from caller origin.","source":1,"place":"units.price"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give market prices and trades in time order, how much risk you accept, how much the price moves, and the most units you may hold.",
+  "does": "After each price the calculation sets one price to buy and one to sell. The more units it holds, the lower it sets both, so that it sells sooner. A later trade that reaches a price fills it. No order is sent.",
+  "get": "You get every quote and fill, the cash and units at the end, and the result, divided into what the gap between the prices earned and what the held units gained or lost.",
+  "rules": [
+   {"text":"Avellaneda-Stoikov reservation price and spread. Bids are floored and asks ceiled to the tick, with at least one tick of spread.","source":3,"place":"Producers"},
+   {"text":"Replays supplied mid and trade events with delayed cancellation and a touch/through fill variant. Cash and inventory are exact","source":3,"place":"Producers"},
+   {"text":"Quotes are suppressed if worst-case fills would breach the inventory limit.","source":3,"place":"Producers"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"events","rows":3},
+   {"field":1,"place":"riskAversion","value":"0.1"},
+   {"field":2,"place":"volatility","value":"1"},
+   {"field":3,"place":"liquidityK","value":"1.5"},
+   {"field":4,"place":"inventoryLimit","value":"2"},
+   {"field":5,"place":"tickSize","value":"0.01"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"variants[0].pnl.total.exact","value":"13/20"},
+   {"field":1,"place":"variants[0].fillRate.exact","value":"1/6"},
+   {"field":2,"place":"variants[0].finalInventory","value":"-1"},
+   {"label":"Cash at the end","kind":"money","place":"variants[0].finalCash.exact","value":"2023/20"},
+   {"label":"Price of the first fill","kind":"money","place":"variants[0].fills[0].price.exact","value":"2023/20"}
+  ],
+  "version": {"state":"recorded","text":"avellaneda-stoikov-replay-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Authored public synthetic observed integration example, not an oracle, historical data, activated API or empirical experiment.","source":2,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"1..20000 ordered events,1..8 unique variants; strictly increasing seq<=2^53, nondecreasing decimal time; quote size1..10^6, inventory limit0..10^7.","source":1,"place":"horizon.bounds"},
+   {"text":"Legacy permits negative event times and initial cash; this declaration preserves that relative-clock/margin-unconstrained domain. No physical-clock or cash solvency assertion.","source":1,"place":"horizon.compatibility"},
+   {"text":"Horizon stops NEW quoting, not existing fills. Caller events may continue after horizon; pending cancellation/quotes remain until simulated expiry/fill/end.","source":1,"place":"horizon.policy"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Reservation/spread binary64 AS formula, bid floor/ask ceiling exact tick, at least one tick spread; cash/inventory exact Fraction accounting.","source":1,"place":"rounding.policy"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"AdverseSelectionCost is a separate covered-markout diagnostic; totalPnL already equals spreadCapture+inventory. Do not subtract adverse diagnostic again.","source":1,"place":"missingValues.diagnostic"},
+   {"text":"Null fillRate if no accepted posted quantity; unavailable future markouts are counted, not imputed zero measurements.","source":1,"place":"missingValues.policy"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-authorized research/simulation only; no real order or guarantee of convergence/profit.","source":1,"place":"permittedUse[0]"},
+   {"text":"research_simulation_only","source":2,"place":"output.permittedUse"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Deterministic touch/through fills and price/time priority among own quotes; event quantity permits partial fills, but no exchange queue, hidden liquidity or routing response delay.","source":1,"place":"limitations[0]"},
+   {"text":"Only cancellation delay is modelled; no transmission latency, fees, borrow, funding, capital/margin limits, terminal liquidation or calibrated fill probability.","source":1,"place":"limitations[1]"},
+   {"text":"Marked final inventory is retained, not liquidated. Resource complexity depends on live quotes; per-array limits are not a measured throughput/job SLA.","source":1,"place":"limitations[2]"},
+   {"text":"Application adapters must handle the seq integer domain explicitly; this is not an exact string clock adapter or a live broker.","source":1,"place":"limitations[3]"},
+   {"text":"Full GF-M65 experiment not_run; workload proof unsupported. Existing source/version and historical outcomes are unchanged.","source":1,"place":"limitations[4]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Avellaneda-Stoikov assumes Brownian mid prices and exponential arrival intensities; replayed events need not satisfy either","source":2,"place":"output.limitations[0]"},
+  {"text":"deterministic fill rule; no queue priority, hidden liquidity, partial queue fills or exchange fees","source":2,"place":"output.limitations[1]"},
+  {"text":"simulation only: no order is transmitted and no latency guarantee is implied","source":2,"place":"output.limitations[2]"},
+  {"text":"volatility and liquidity parameters are supplied assumptions, not estimates","source":2,"place":"output.limitations[3]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Closed JSON shape plus source domain/range/date/ordering/identity checks. Schemas do not replace runtime cross-field checks.","source":1,"place":"runtimeValidation[0]"},
+   {"text":"Decimal inputs use the existing parser (abs<=10^6 except explicit positive notional<=10^15); no missing-value defaults.","source":1,"place":"runtimeValidation[1]"},
+   {"text":"No shared API/schema/CI/UI change, model activation, tenant grant or durable result admission is created.","source":1,"place":"runtimeValidation[2]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/evaluation/gfm_protocols/v2.GF-M65.json","sha256":"9a4ffaf3b8d7f6468b82e55a1c7e08d7d6f6640727da7e906b17100c8d080c1e"},
+  {"path":"platform/services/quant-engine/declarations/avellaneda-stoikov-replay-1.0.0.json","sha256":"35b2c4304fd38d133432766e61f14fae5be5ab8c9c1a28a71eb6243a2cab37a0"},
+  {"path":"platform/services/quant-engine/declarations/avellaneda-stoikov-replay-1.0.0-example.json","sha256":"3cc95c4d098a9fc3c2b25f8044c7acdc348a0f372c13a6be5b9a0165f6c92f61"},
+  {"path":"platform/services/quant-engine/RELATIVE-VALUE-TRADING-HANDOFF.md","sha256":"f722344703feb10b247a357689161c759d7508373ed4f3175b3190b15fbb6edc"}
+ ]
+}

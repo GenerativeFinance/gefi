@@ -1,0 +1,228 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M20",
+  "slug": "real-options-valuation",
+  "views": [
+    {
+      "id": "worth-of-a-choice",
+      "title": "Worth of a project with and without a later choice, by tested case",
+      "shows": "For each made-up project, its worth when the owner may still wait, grow or sell later, next to its worth when that choice is not there.",
+      "doesNotShow": "It does not show the worth of a real project, because the spread of possible values is an assumption and was not measured.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        },
+        {
+          "label": "time steps",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/real-options-2026-12-04-observed.json",
+          "sha256": "f74daa824bab1119e55f8c598d61a5f328d2f5dbdd8f021ab36a768a13480883"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 10,
+          "kept": 10,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "with",
+          "label": "With the choice",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.flexiblePolicyValueMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "without",
+          "label": "Without the choice",
+          "role": "comparison",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.restrictedPolicyValueMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "action",
+          "label": "What the model does on the first day",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.rootAction",
+          "value": "text"
+        },
+        {
+          "id": "steps",
+          "label": "Input: time steps in the calculation",
+          "role": "input",
+          "unit": "time steps",
+          "list": 0,
+          "field": "input.steps",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has no worth, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"zero-vol-delay","name":"Wait with the investment, value certain","at":[0],"values":["20.0","20"],"cells":["delay","8"]},
+        {"order":"zero-vol-expand","name":"Grow the project, value certain","at":[1],"values":["120.0","100.0"],"cells":["expand","8"]},
+        {"order":"zero-vol-abandon","name":"Sell the project, value certain","at":[2],"values":["50.0","40.0"],"cells":["abandon","8"]},
+        {"order":"zero-vol-delay-positive-rate","name":"Wait with the investment while money earns interest","at":[3],"values":["4.877057549928611","0.0"],"cells":["continue","8"]},
+        {"order":"one-step-european-call","name":"Invest on one later day or not at all","at":[4],"values":["12.162284964623943","0.0"],"cells":["continue","1"]},
+        {"order":"american-abandonment-64","name":"Sell the project on any day, value uncertain","at":[5],"values":["106.0775260668832","100.0"],"cells":["continue","64"]},
+        {"order":"expansion-32","name":"Grow the project on any day, value uncertain","at":[6],"values":["113.21895895729475","100.0"],"cells":["continue","32"]},
+        {"order":"no-arbitrage-grid","name":"Input refused: too few time steps","at":[7],"values":[null,null],"cells":[null,"1"]},
+        {"order":"ambiguous-delay-salvage","name":"Input refused: a sale price where nothing is sold","at":[8],"values":[null,null],"cells":[null,"8"]},
+        {"order":"physical-measure-rejected","name":"Input refused: real-world chances instead of chances taken from prices","at":[9],"values":[null,null],"cells":[null,"8"]}
+      ]
+    },
+    {
+      "id": "error-by-steps",
+      "title": "Difference from the exact formula as the calculation gets finer",
+      "shows": "How far the worth of one simple choice is from the exact formula when the model cuts time into more and more steps, next to the largest difference allowed, which was set before the test.",
+      "doesNotShow": "It does not show the error for projects that have no exact formula.",
+      "form": "bars",
+      "unit": "smallest money units, currency not recorded",
+      "units": [
+        {
+          "label": "smallest money units, currency not recorded",
+          "stated": [
+            {
+              "text": "partial_synthetic_numerical_reference_not_GF-M20_completion",
+              "source": "convergence",
+              "place": "protocol.scope"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Time steps in the calculation",
+        "kind": "size",
+        "unit": "time steps",
+        "from": "field",
+        "field": "steps",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "convergence",
+          "path": "platform/services/quant-engine/tests/real-options-reference-observed.json",
+          "sha256": "481ca7d13a9472eb88ec0e1622fdc629b9b677239a8884939aaebc0c6c7b05ca"
+        }
+      ],
+      "lists": [
+        {
+          "source": "convergence",
+          "place": "analyticConvergence",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "difference",
+          "label": "Difference from the exact formula",
+          "role": "result",
+          "unit": "smallest money units, currency not recorded",
+          "list": 0,
+          "field": "absoluteErrorMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "limit",
+          "label": "Largest difference allowed",
+          "role": "limit",
+          "unit": "smallest money units, currency not recorded",
+          "list": 0,
+          "field": "frozenErrorLimitMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Comparison with an exact formula",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "convergence",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "partial_synthetic_numerical_reference",
+          "source": "convergence",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"128","at":[0],"values":["0.01560741543833899","0.03"],"cells":[]},
+        {"order":"256","at":[1],"values":["0.007807572361521409","0.015"],"cells":[]},
+        {"order":"512","at":[2],"values":["0.0039047453682243827","0.008"],"cells":[]}
+      ]
+    }
+  ]
+}

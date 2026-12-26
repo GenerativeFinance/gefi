@@ -1,0 +1,131 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M49",
+ "slug": "working-capital-forecaster",
+ "name": "Working Capital Forecaster",
+ "version": {
+  "state": "described",
+  "version": "working-capital-1.0.0",
+  "file": "working-capital-accounting-1.0.0.json",
+  "source": 4,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": ["working-capital-schedule-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/working_capital.py","entry":"gefi_quant.working_capital.forecast_working_capital"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"readers","text":"How much cash will receivables, payables and inventory tie up next quarter?","source":0,"place":"QUESTIONS, working-capital-forecaster"},
+  "others": [
+   {"kind":"research","text":"How much operating cash will receivables, inventory and payables absorb over the planning period? On what date could accessible cash fall below the operating minimum?","source":1,"place":"GF-M49 Working Capital Forecaster research specification"},
+   {"kind":"study","text":"How accurately does the GF-M49 producer's scheduling function forecast weekly collections from receivables and weekly payments on supplier bills that are open at a forecast origin, and the resulting 13-week cash gap, compared with a contractual due-date baseline?","source":2,"place":"question"},
+   {"kind":"use_case","text":"How much cash will receivables, inventory and payables absorb?","source":3,"place":"use case manage-working-capital"}
+  ]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"periods[].workingCapitalCashEffectMinor","label":"Cash that working capital frees (above zero) or ties up (below zero)","kind":"minor_units","unit":{"text":"Canonical nonnegative integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits. Working-capital change, cash effect, cash generated and operating income may be negative.","place":"units.money"}},
+   {"path":"periods[].ratios.cashConversionCycle","label":"Days from paying suppliers to being paid","kind":"duration","unit":{"text":"DSO, DIO, DPO and the cash conversion cycle are exact rational day counts (numerator/denominator strings)","place":"units.ratios"}},
+   {"path":"closing.receivablesMinor","label":"Customer bills still open at the end","kind":"minor_units","unit":{"text":"Canonical nonnegative integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits.","place":"units.money"}}
+  ],
+  "all": {"periods":"array","closing":"object"},
+  "housekeeping": ["model","modelVersion","experimentStatus","method"],
+  "source": 4
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"opening.receivablesMinor","label":"Customer bills open at the start","kind":"minor_units","unit":{"text":"Canonical nonnegative integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits.","place":"units.money"}},
+   {"path":"periods[].creditSalesMinor","label":"Sales on credit in each period","kind":"minor_units","unit":{"text":"Canonical nonnegative integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits.","place":"units.money"}},
+   {"path":"periods[].collectionsMinor","label":"Customer payments received in each period","kind":"minor_units","unit":{"text":"Canonical nonnegative integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits.","place":"units.money"}},
+   {"path":"periods[].supplierPaymentsMinor","label":"Payments to suppliers in each period","kind":"minor_units","unit":{"text":"Canonical nonnegative integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits.","place":"units.money"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","opening":"object","periods":"array"},
+  "housekeeping": [],
+  "source": 4
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Canonical nonnegative integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits. Working-capital change, cash effect, cash generated and operating income may be negative. No FX conversion.","source":4,"place":"units.money"},
+   {"text":"DSO, DIO, DPO and the cash conversion cycle are exact rational day counts (numerator/denominator strings): average of opening and closing balance x period days / period flow. Denominators are credit sales, cost of sales and credit purchases.","source":4,"place":"units.ratios"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the open customer bills, stock and supplier bills at the start, and the sales, payments, purchases and cost of sales of each period.",
+  "does": "The calculation adds and subtracts these amounts for each period. It divides the average balance by the sales or purchases of the period to get days.",
+  "get": "You get the open bills and stock at the end of each period, the cash that is freed or tied up, and the number of days from paying suppliers to being paid.",
+  "rules": [
+   {"text":"DSO, DIO, DPO and the cash conversion cycle are exact rational day counts (numerator/denominator strings): average of opening and closing balance x period days / period flow. Denominators are credit sales, cost of sales and credit purchases.","source":4,"place":"units.ratios"},
+   {"text":"Each period's closing balances become the next period's opening balances.","source":4,"place":"horizon"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 5,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"opening.receivablesMinor","value":"6000"},
+   {"field":1,"label":"Sales on credit in the first period","place":"periods[0].creditSalesMinor","value":"9000"},
+   {"field":2,"label":"Customer payments received in the first period","place":"periods[0].collectionsMinor","value":"8400"},
+   {"field":3,"label":"Payments to suppliers in the first period","place":"periods[0].supplierPaymentsMinor","value":"3600"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"label":"Cash that working capital frees (above zero) or ties up (below zero) in the first period","place":"periods[0].workingCapitalCashEffectMinor","value":"100"},
+   {"field":1,"label":"Days from paying suppliers to being paid, first period","place":"periods[0].ratios.cashConversionCycle","value":"43/2"},
+   {"field":2,"place":"closing.receivablesMinor","value":"4300"},
+   {"label":"Stock at the end","kind":"minor_units","place":"closing.inventoryMinor","value":"3500"},
+   {"label":"Supplier bills still open at the end","kind":"minor_units","place":"closing.payablesMinor","value":"2000"}
+  ],
+  "version": {"state":"recorded","text":"working-capital-1.0.0","source":5,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Explicit-driver accounting on public synthetic fixtures only","source":6,"place":"description of the file","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"1-120 contiguous periods of 1-366 calendar days, start-inclusive and end-exclusive. Each period's closing balances become the next period's opening balances.","source":4,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [{"text":"None. Balances, cash and income are exact integer sums; day ratios are exact fractions with no rounding.","source":4,"place":"rounding"}]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every key is required and none defaults; a null flow or balance is refused with MISSING_OBSERVATION. A zero ratio denominator gives status undefined with reason zero_denominator, and the cash conversion cycle is then undefined (component_undefined), never zero.","source":4,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Roll caller-supplied receivables, inventory and payables drivers forward and reconcile cash generated, operating income and the working-capital change on synthetic or permitted research data.","source":4,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Explicit-driver accounting only. Nothing is fitted or forecast: every period's sales, collections, purchases, payments, write-offs and write-downs are supplied by the caller.","source":4,"place":"limitations[0]"},
+   {"text":"The separate GF-M49-FA cash-gap forecast study failed; this declaration gives no predictive-accuracy or cash-management approval.","source":4,"place":"limitations[1]"},
+   {"text":"Credit purchases may not exceed inventory purchases; the remainder is treated as cash purchases. Negative closing balances are refused, not clipped.","source":4,"place":"limitations[2]"},
+   {"text":"fundingGapLevelMinor is max(0, closing working capital) and incrementalFundingNeedMinor is max(0, change); they are accounting quantities, not financing advice.","source":4,"place":"limitations[3]"},
+   {"text":"The registered GF-M49 v1 result covers 6 frozen synthetic chains plus a declared perturbation grid. It is not evidence on real ledgers.","source":4,"place":"limitations[4]"},
+   {"text":"This declaration activates no registry version, catalogue availability, API allowlist entry, project grant, dataset binding or authorized execution.","source":4,"place":"limitations[5]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/apps/web/src/lib/site/inventory.ts","sha256":"acb9f9bd31eeecebcf06c14ee27b74b9df95e68adad45a67b2e7f96c9ef8c687"},
+  {"path":"platform/docs/financial/working-capital-forecast-research.md","sha256":"3ed9c42cdddd85dd9ef85c76b2d7f0628dc9d8ef498422fc86d54bab9125d7b9"},
+  {"path":"platform/evaluation/protocols/gfm49-forecast-accuracy-v1.json","sha256":"f649ba823180d0efaa271f41f752d38d92f8db438490b1d7f7171631f39e32b1"},
+  {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
+  {"path":"platform/services/quant-engine/declarations/working-capital-accounting-1.0.0.json","sha256":"73c4afc7375e14f3d0a634a4a0de84f4a904532e12515854c64285752034af12"},
+  {"path":"platform/services/quant-engine/declarations/working-capital-accounting-1.0.0-example.json","sha256":"635a08184258a91f69d206e75b7008fdc7048889f82371a9e80bd668e9d7a729"},
+  {"path":"platform/evaluation/tests/test_working_capital_accounting_declaration.py","sha256":"27be54a279eb6d6bb349145c4b15557a031380ef3cf6cad4daafff6116afb1ca"}
+ ]
+}

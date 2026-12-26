@@ -1,0 +1,145 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M31",
+ "slug": "startup-financial-model",
+ "name": "Startup Financial Model",
+ "version": {
+  "state": "described",
+  "version": "startup-1.0.0",
+  "file": "startup-1.0.0.json",
+  "source": 2,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": ["financed-startup-1.0.0.json","startup-unit-economics-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/startup.py","entry":"gefi_quant.startup.startup_model"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"Can the current plan reach the next value-creating milestone before the cash floor is breached?","source":0,"place":"2. Purpose, users and decision outputs"},
+  "others": [{"kind":"study","text":"Does startup-1.0.0 return the hand-derived statements for the frozen startup cases?","source":1,"place":"researchQuestion.question"}]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"periods[].closingCashMinor","label":"Cash at the end of each month","kind":"minor_units","unit":{"text":"Canonical signed 64-bit minor-unit strings in one declared currency. Negative projected cash is retained. No currency conversion.","place":"units.money"}},
+   {"path":"projection.zeroCashCrossing.date","label":"Day the cash reaches zero","kind":"date","unit":null},
+   {"path":"additionalFundingToThresholdMinor","label":"Money needed to stay above the cash floor","kind":"minor_units","unit":{"text":"Canonical signed 64-bit minor-unit strings in one declared currency. Negative projected cash is retained. No currency conversion.","place":"units.money"}},
+   {"path":"periods[].activeCustomers","label":"Paying customers in each month","kind":"count","unit":{"text":"Whole customers.","place":"units.population"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","scenarioId":"string","periods":"array","projection":"object","additionalFundingToThresholdMinor":"string","openingInvoiceStates":"object","generatedInvoiceStates":"object","dataFreshness":"object","warnings":"array","forecastError":"object"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","staticRunwayBasis","errorCode","field"],
+  "source": 2
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"openingCashMinor","label":"Cash at the start","kind":"minor_units","unit":{"text":"Canonical signed 64-bit minor-unit strings in one declared currency. Negative projected cash is retained. No currency conversion.","place":"units.money"}},
+   {"path":"openingCustomers","label":"Customers at the start","kind":"count","unit":{"text":"Whole customers.","place":"units.population"}},
+   {"path":"monthlyPriceMinor","label":"Price for a month","kind":"minor_units","unit":{"text":"Canonical signed 64-bit minor-unit strings in one declared currency. Negative projected cash is retained. No currency conversion.","place":"units.money"}},
+   {"path":"churnPpm","label":"Customers who leave in a month","kind":"parts_per_million","unit":{"text":"Parts per million of the named base per month where applicable.","place":"units.rates"}},
+   {"path":"grossMarginPpm","label":"Part of the revenue left after direct costs","kind":"parts_per_million","unit":{"text":"Parts per million of the named base per month where applicable.","place":"units.rates"}},
+   {"path":"hires","label":"Planned hires","kind":"rows","unit":null},
+   {"path":"funding","label":"Planned funding","kind":"rows","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","startDate":"string","openingCashMinor":"string","thresholdMinor":"string","openingInvoices":"array","openingCustomers":"integer","monthlyPriceMinor":"string","churnPpm":"integer","grossMarginPpm":"integer","collectionDelayDays":"integer","periods":"array","hires":"array","funding":"array","scenarioId":"string","sourceObservedOn":"string","maxAgeDays":"integer","stalePolicy":"string"},
+  "housekeeping": ["contractPolicy","financingPolicy"],
+  "source": 2
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Canonical signed 64-bit minor-unit strings in one declared currency. Negative projected cash is retained. No currency conversion.","source":2,"place":"units.money"},
+   {"text":"Parts per million of the named base per month where applicable.","source":2,"place":"units.rates"},
+   {"text":"Whole customers. Opening customers are billed in month one without applying opening churn.","source":2,"place":"units.population"},
+   {"text":"Calendar dates in YYYY-MM-DD. Collection delay and source freshness use calendar days.","source":2,"place":"units.dates"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the cash and customers at the start, the monthly price, the leads and how many of them buy, the customers who leave, the costs, the planned hires, and the planned funding.",
+  "does": "The calculation follows each group of customers month by month. It works out revenue, costs, the pay of new staff from their first day, and when customers pay their bills. Profit, cash and balance sheet must agree every month.",
+  "get": "You get the three statements for each month, the day the cash falls below the floor or reaches zero, and the money needed to stay above the floor.",
+  "rules": [
+   {"text":"Each later month retains each existing cohort separately using the explicit monthly churn PPM; half-even rounding produces whole customers. Leads times conversion PPM creates that month's new cohort, billed immediately for the full month.","source":5,"place":"Numerical contract"},
+   {"text":"Hiring uses actual active days divided by actual month length, including leap years.","source":5,"place":"Numerical contract"},
+   {"text":"Static runway uses the first projected month's net operating cash burn, excluding equity, and is explicitly distinct from a dated crossing.","source":5,"place":"Numerical contract"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 3,
+  "inputPlace": "cases[reference-cohorts-hire-equity].input",
+  "inputs": [
+   {"field":0,"place":"openingCashMinor","value":"1000"},
+   {"field":1,"place":"openingCustomers","value":"10"},
+   {"field":2,"place":"monthlyPriceMinor","value":"100"},
+   {"field":3,"place":"churnPpm","value":"100000"},
+   {"field":4,"place":"grossMarginPpm","value":"750000"},
+   {"field":5,"place":"hires","rows":1},
+   {"field":6,"place":"funding","rows":1}
+  ],
+  "outputPlace": "cases[reference-cohorts-hire-equity].observed",
+  "outputs": [
+   {"field":0,"label":"Cash at the end of the second month","place":"periods[1].closingCashMinor","value":"1405"},
+   {"field":1,"place":"projection.zeroCashCrossing.date","value":null},
+   {"field":2,"place":"additionalFundingToThresholdMinor","value":"0"},
+   {"field":3,"label":"Paying customers in the second month","place":"periods[1].activeCustomers","value":"13"},
+   {"label":"Net income in the second month","kind":"minor_units","place":"periods[1].netIncomeMinor","value":"565"},
+   {"label":"Bills not yet paid at the end","kind":"minor_units","place":"periods[1].closingReceivablesMinor","value":"1300"},
+   {"label":"Does the cash reach zero?","kind":"status","place":"projection.zeroCashCrossing.status","value":"not_reached"}
+  ],
+  "version": {"state":"recorded","text":"startup-1.0.0","source":3,"place":"cases[reference-cohorts-hire-equity].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":3,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Jan: 10 opening + round(4*50%)=2 new = 12 active, revenue 1200, COGS 25% = 300, opex 100, engineer from Jan 16: 310*16/31 = 160; NI 1200-300-100-160 = 640. Revenue collected Jan31+15 = Feb 15, so Jan receipts 0; cash 1000+500 equity-300-100-160 = 940. Feb: opening cohort 10*0.9 = 9, Jan cohort 1.8 -> 2, new 2 -> 13; NI 1300-325-100-310 = 565; receipts 1200; equity 1000+640+500+565 = 2705 = cash 1405 + AR 1300.","source":3,"place":"cases[reference-cohorts-hire-equity].reference"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"One to 120 adjacent calendar months from the first of a month, end exclusive. The expanded cash ledger enforces its own event limit.","source":2,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Revenue and balances use exact minor units. Fractional customer counts, cost of revenue and dated hiring proration use half even.","source":2,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every input field is required. Missing invoice due dates remain unresolved receivables. A null hire end uses the horizon end. Unreached crossings and unbounded static runway retain null components. Forecast error is explicitly unavailable.","source":2,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Deterministic subscription business planning and explicit funding scenario comparison.","source":2,"place":"permittedUse"}]
+ },
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Presenting projected cash, runway or funding scenarios as forecasts of actual results, or giving scenario labels probabilities.","source":4,"place":"prohibitedUses[0]"},
+   {"text":"Investment, lending or hiring decisions made on these outputs without qualified human review.","source":4,"place":"prohibitedUses[1]"},
+   {"text":"Companies with debt, taxes, deferred revenue or capital expenditure: this version models none of them.","source":4,"place":"prohibitedUses[2]"},
+   {"text":"Use on real company, customer or personal data, or in a production or automated workflow, without separate authorization.","source":4,"place":"prohibitedUses[3]"}
+  ]
+ },
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Monthly postpaid subscriptions, equity only. Financed-startup has a different version and interface.","source":2,"place":"limitations[0]"},
+   {"text":"No taxes, deferred revenue, capex or debt. Static runway is the first-month operating cash measure excluding equity.","source":2,"place":"limitations[1]"},
+   {"text":"Scenario labels carry no probabilities. No historical fit, live data, investment recommendation or complete-workload proof.","source":2,"place":"limitations[2]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/docs/financial/startup-financial-model-research.md","sha256":"b5fee6a0478eda6fee78699e39a02541a6fbdb2512312de2f9e06a69d2d3d115"},
+  {"path":"platform/ci/benchmarks/startup.json","sha256":"2b7a18ef5d0e4d544a4bbe60d7cdc9152a41335543bdd27b7c22a586a7fe8705"},
+  {"path":"platform/services/quant-engine/declarations/startup-1.0.0.json","sha256":"639029ea95adcfdc901e502ac88d9d4c7833c2fe0b9b2a60abd6c49dfe728b1c"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/startup-2026-12-04-observed.json","sha256":"96d884bcbc8970e899e269f359f5726bc604033615253dd39224d5c51585e478"},
+  {"path":"platform/services/quant-engine/declarations/accountability/startup-1.0.0.json","sha256":"3a864aff8fcbf4453668bf46ea02e504bcffc61a2e615bf12f0655da99d1fbe8"},
+  {"path":"platform/services/quant-engine/STARTUP-HANDOFF.md","sha256":"fb9da38cb4a5a76bc5e6bf06e7c60bd9f3871c41703d8607152ef66849824de7"}
+ ]
+}

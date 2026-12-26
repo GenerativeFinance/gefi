@@ -1,0 +1,111 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M24",
+ "slug": "mbo-model",
+ "name": "MBO Model",
+ "version": {
+  "state": "described",
+  "version": "mbo-1.1.0",
+  "file": "mbo-1.1.0.json",
+  "source": 0,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/mbo.py","entry":"gefi_quant.mbo.mbo_dated_vesting"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"exactPayoutsMinor.sponsor","label":"Paid to the investor","kind":"minor_units","unit":{"text":"Economic investment, rollover and payouts are exact strings in the declared currency minor units.","place":"units"}},
+   {"path":"exactPayoutsMinor.managementCommon","label":"Paid to managers for their shares","kind":"minor_units","unit":{"text":"Economic investment, rollover and payouts are exact strings in the declared currency minor units.","place":"units"}},
+   {"path":"exactPayoutsMinor.managementIncentive","label":"Paid to managers as a bonus","kind":"minor_units","unit":{"text":"Economic investment, rollover and payouts are exact strings in the declared currency minor units.","place":"units"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","lbo":"object","newCashEquityMinor":"string","noncashRolloverMinor":"string","cashSellerConsiderationMinor":"string","incentiveHurdleMinor":"string","vestedPpm":"integer","incentivePoolPpm":"integer","commonOwnership":"object","headlineMaximumIncentiveShare":"object","vestingAsOfDate":"string","vestingSchedule":"array","stakeholderPayouts":"null|object","exactPayoutsMinor":"object","effectiveManagementProceedsShare":"null|object","returnMetrics":"object"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","computationStatus","payoutResidualMinor","returnBasis"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"sponsorCashMinor","label":"Cash from the investor","kind":"minor_units","unit":{"text":"Economic investment, rollover and payouts are exact strings in the declared currency minor units.","place":"units"}},
+   {"path":"managementRolloverMinor","label":"Shares the managers keep in, as an amount","kind":"minor_units","unit":{"text":"Economic investment, rollover and payouts are exact strings in the declared currency minor units.","place":"units"}},
+   {"path":"incentivePoolPpm","label":"Size of the bonus pool","kind":"parts_per_million","unit":{"text":"Award shares are integer ppm.","place":"units"}},
+   {"path":"incentiveHurdleMinor","label":"Amount above which the bonus starts","kind":"minor_units","unit":{"text":"Economic investment, rollover and payouts are exact strings in the declared currency minor units.","place":"units"}},
+   {"path":"vestingSchedule","label":"Dates on which parts of the bonus are earned","kind":"rows","unit":null}
+  ],
+  "all": {"transaction":"object","sponsorCashMinor":"string","managementCashMinor":"string","managementRolloverMinor":"string","incentiveHurdleMinor":"string","incentivePoolPpm":"integer","vestingSchedule":"array"},
+  "housekeeping": ["allocationPolicy"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Economic investment, rollover and payouts are exact strings in the declared currency minor units. Award shares are integer ppm. Ratios are exact except the bounded ACT/365F IRR estimate.","source":0,"place":"units"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the buyout with its loans and exit, the cash from the investor, the cash and shares the managers put in, the bonus pool, and the dates on which the bonus is earned.",
+  "does": "The calculation runs the buyout first. The earned part of the bonus pool takes its share of what the owners get above the hurdle. The rest is split by ownership.",
+  "get": "You get what the investor, the managers as owners and the managers as bonus holders receive. The parts add up to the whole.",
+  "rules": [
+   {"text":"Incentive is poolPpm × vestedPpm × max(0,equityValue−hurdle)/10^12. Common residual divides by invested common economic ownership.","source":2,"place":"GF-M24 common rollover and incentive slice"},
+   {"text":"Sponsor cash + management cash + rollover must equal economic equity investment","source":2,"place":"GF-M24 common rollover and incentive slice"},
+   {"text":"Allocate exact payoff fractions through largest-remainder posting.","source":0,"place":"rounding"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "cases[half-vested-incentive].input",
+  "inputs": [
+   {"field":0,"place":"sponsorCashMinor","value":"80"},
+   {"field":1,"place":"managementRolloverMinor","value":"20"},
+   {"field":2,"place":"incentivePoolPpm","value":"100000"},
+   {"field":3,"place":"incentiveHurdleMinor","value":"100"},
+   {"label":"Part of the bonus that is earned","kind":"parts_per_million","place":"vestedPpm","value":"500000"}
+  ],
+  "outputPlace": "cases[half-vested-incentive].observed",
+  "outputs": [
+   {"field":0,"place":"exactPayoutsMinor.sponsor","value":"894/5"},
+   {"field":1,"place":"exactPayoutsMinor.managementCommon","value":"447/10"},
+   {"field":2,"place":"exactPayoutsMinor.managementIncentive","value":"13/2"},
+   {"label":"Paid to the investor, rounded","kind":"minor_units","place":"stakeholderPayouts.sponsor","value":"179"},
+   {"label":"Paid to managers for their shares, rounded","kind":"minor_units","place":"stakeholderPayouts.managementCommon","value":"45"},
+   {"label":"Paid to managers as a bonus, rounded","kind":"minor_units","place":"stakeholderPayouts.managementIncentive","value":"6"}
+  ],
+  "version": {"state":"recorded","text":"mbo-1.0.0","source":1,"place":"cases[half-vested-incentive].observed.modelVersion","note":"This example was recorded with mbo-1.0.0, not with the version described on this page."},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":1,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Incentive (230-100) x 10% x 50% = 6.5; common 223.5 -> 178.8 / 44.7. Largest remainder of 230: floors 178+44+6 = 228, two units to fractions .8 and .7 -> 179 / 45 / 6.","source":1,"place":"cases[half-vested-incentive].reference"}
+  ]
+ },
+ "period": {"state":"recorded","items":[{"text":"Entry through exit after one to 120 contiguous debt periods, with up to 120 dated awards.","source":0,"place":"horizon"}]},
+ "rounding": {
+  "state": "recorded",
+  "items": [{"text":"Allocate exact payoff fractions through largest-remainder posting. Debt cash accrual uses half-even.","source":0,"place":"rounding"}]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [{"text":"Blocked transactions return no stakeholder payout. Undefined IRR and multiples retain null values.","source":0,"place":"missingValues"}]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Evaluate supplied independent vesting cliffs at the modelled exit and reconcile scenario payouts.","source":0,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"The producer checks supported debt terms, award dates and exact award weights. Employment, performance and acceleration conditions require a separately reviewed model.","source":0,"place":"limitations[0]"},
+   {"text":"The execution service owns project authorization, approved data bindings and proof refusal at admission.","source":0,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/mbo-1.1.0.json","sha256":"ff7739a33a3e83b1e30c5856a25d3ece45b09c9e8d944b6b7b675ad35c4a14d8"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/mbo-2026-12-04-observed.json","sha256":"e8ec8fa9ffaec0c944cf53ea9f76c6c4fa24e7197bb1835817787da64c98ff49"},
+  {"path":"platform/services/quant-engine/MBO-HANDOFF.md","sha256":"a576838c7fa117507e926aac4a902eebb42749a97d80bce119c11d7ab1b725e4"}
+ ]
+}

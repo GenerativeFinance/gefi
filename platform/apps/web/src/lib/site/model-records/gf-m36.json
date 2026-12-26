@@ -1,0 +1,103 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M36",
+ "slug": "safe-note-conversion",
+ "name": "SAFE & Note Conversion",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"instruments[].conversionShares","label":"Shares each contract turns into","kind":"number","unit":null},
+   {"path":"instruments[].conversionPriceExactMinorPerShare","label":"Price for each share","kind":"number","unit":null},
+   {"path":"instruments[].bindingRule","label":"Rule that set the price","kind":"status","unit":null},
+   {"path":"newMoneyOwnership","label":"Share the new investors own","kind":"number","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","instruments":"array","unresolvedClauseCount":"integer","totalConversionShares":"object","newMoneyShares":"object","postFinancingShares":"object","baseOwnership":"object","newMoneyOwnership":"object","shareResidual":"object","circularityMethod":"string"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"instruments","label":"Contracts to convert","kind":"rows","unit":null},
+   {"path":"instruments[].principalMinor","label":"Amount of each contract","kind":"number","unit":null},
+   {"path":"instruments[].capMinor","label":"Cap on the company value","kind":"number","unit":null},
+   {"path":"instruments[].discountPpm","label":"Discount on the price of the round, in millionths","kind":"number","unit":null},
+   {"path":"roundPriceExactMinorPerShare","label":"Price of the new round","kind":"number","unit":null},
+   {"path":"baseCapitalizationShares","label":"Shares before the round","kind":"number","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","conversionDate":"string","baseCapitalizationShares":"string","roundPriceExactMinorPerShare":"object","newInvestmentMinor":"string","sharePolicy":"string","instruments":"array"},
+  "housekeeping": [],
+  "source": 0
+ },
+ "units": {"state":"recorded","items":[{"text":"exact round price in minor units per share","source":1,"place":"GF-M36 numerical handoff — conversion-1.0.0"}]},
+ "method": {
+  "state": "recorded",
+  "give": "You give the shares before the round, the price and size of the round, and every contract with its amount, cap, discount and interest.",
+  "does": "The calculation works out two prices for each contract, one from the cap and one from the discount, and takes the lower. Contracts that depend on each other are solved together with exact fractions.",
+  "get": "You get the shares and price for each contract, the rule that set the price, and the ownership of old holders, contracts and new investors.",
+  "rules": [
+   {"text":"Prices are the lower of cap price and explicitly discounted round price, with ties reported.","source":1,"place":"GF-M36 numerical handoff — conversion-1.0.0"},
+   {"text":"For post-money cap-binding instruments, conversion shares equal amount/cap times (base + total conversion shares).","source":1,"place":"GF-M36 numerical handoff — conversion-1.0.0"},
+   {"text":"Notes accrue simple interest from issue inclusive to conversion exclusive using the debt engine's ACT/360, ACT/365F or ACT/ACT_ISDA conventions.","source":1,"place":"GF-M36 numerical handoff — conversion-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 0,
+  "inputPlace": "cases[cap_binds].input",
+  "inputs": [
+   {"field":0,"place":"instruments","rows":1},
+   {"field":1,"label":"Amount of the contract","place":"instruments[0].principalMinor","value":"101"},
+   {"field":2,"place":"instruments[0].capMinor","value":"1500"},
+   {"field":3,"place":"instruments[0].discountPpm","value":"200000"},
+   {"field":4,"place":"roundPriceExactMinorPerShare","value":"2"},
+   {"field":5,"place":"baseCapitalizationShares","value":"1000"},
+   {"label":"New money in the round","kind":"number","place":"newInvestmentMinor","value":"400"}
+  ],
+  "outputPlace": "cases[cap_binds].observed",
+  "outputs": [
+   {"field":0,"label":"Shares the contract turns into","place":"instruments[0].conversionShares","value":"202/3"},
+   {"field":1,"label":"Price for one share","place":"instruments[0].conversionPriceExactMinorPerShare","value":"3/2"},
+   {"field":2,"place":"instruments[0].bindingRule","value":"cap"},
+   {"field":3,"place":"newMoneyOwnership","value":"300/1901"},
+   {"label":"Share the contract holder owns after the round","kind":"number","place":"instruments[0].postFinancingOwnership","value":"101/1901"}
+  ],
+  "version": {"state":"recorded","text":"conversion-1.0.0","source":0,"place":"cases[cap_binds].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":0,"place":"scope","madeUp":true},
+  "working": [{"text":"cap 1500/1000=3/2 < 2*0.8=8/5; 101/(3/2)=202/3; new money 400/2=200; 1000+202/3+200=3802/3","source":0,"place":"cases[cap_binds].reference"}]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Accrued interest rounds half to even to a minor unit and converts at the same price as principal.","source":1,"place":"GF-M36 numerical handoff — conversion-1.0.0"},
+   {"text":"Share counts and prices remain exact Fraction ratios","source":1,"place":"GF-M36 numerical handoff — conversion-1.0.0"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"All clauses in the fixtures are required; unknown/null policies, custom capitalization cycles and missing note maturity/interest rules block. capMinor: null explicitly selects no cap.","source":1,"place":"GF-M36 numerical handoff — conversion-1.0.0"}
+  ]
+ },
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"It implements arithmetic policies, not automatic recognition/certification of a YC, NVCA or jurisdiction-specific signed form.","source":1,"place":"GF-M36 numerical handoff — conversion-1.0.0"},
+   {"text":"No round-related pool increase, side letter, MFN, seniority, liquidity/dissolution event or alternate share class is inferred.","source":1,"place":"GF-M36 numerical handoff — conversion-1.0.0"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":0,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":0,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/conversion-s04-2026-12-04-observed.json","sha256":"748c4de0cb41e0c37a4009d80c65fa9db42a4b432d52faaff7f73f132e30a58b"},
+  {"path":"platform/services/quant-engine/CONVERSION-HANDOFF.md","sha256":"fcb3884b71e7ab1fe9c03b9f7a73366776a647107084044fe6fce6aec24f8142"}
+ ]
+}

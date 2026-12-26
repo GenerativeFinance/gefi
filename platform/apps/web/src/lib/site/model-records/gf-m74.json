@@ -1,0 +1,115 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M74",
+ "slug": "alt-data-alpha-scanner",
+ "name": "Alternative Data Alpha Scanner",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"The useful question is not \"can we collect more data?\" but \"does a lawful, historically available, economically relevant data source improve a pre-registered forecast beyond a strong conventional baseline, on a held-out population, and does any resulting strategy survive costs?\"","source":0,"place":"1. Decision summary"},
+  "others": []
+ },
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"sources[].coverage","label":"Part of your companies that the source covers","kind":"number","unit":null},
+   {"path":"sources[].missingness","label":"Part of the values that is missing","kind":"number","unit":null},
+   {"path":"snapshots[].status","label":"Was the data set accepted?","kind":"status","unit":null},
+   {"path":"panel","label":"Values that may be used","kind":"rows","unit":null}
+  ],
+  "all": {"federatedPooling":"string","privacyFindings":"string","decisionDate":"string","outcomeDate":"string","postOutcomeCheck":"string","vintageRule":"string","admissionRule":"string","snapshots":"array","panel":"array","excludedRevisions":"array","revisionCounts":"object","sources":"array"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","units"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"licences","label":"Licences with their permitted uses and dates","kind":"rows","unit":null},
+   {"path":"snapshots","label":"Data sets with their dates","kind":"rows","unit":null},
+   {"path":"entityMap","label":"Which name in the data stands for which company","kind":"rows","unit":null},
+   {"path":"universe","label":"Companies you look at","kind":"text","unit":null},
+   {"path":"decisionDate","label":"Date of the decision","kind":"date","unit":null},
+   {"path":"outcomeDate","label":"Date of the result","kind":"date","unit":null}
+  ],
+  "all": {"licences":"array","snapshots":"array","entityMap":"array","universe":"array","decisionDate":"string","outcomeDate":"string"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"exact_rational_vendor_units","source":1,"place":"cases[single_admitted_cell].observed.units.value"},
+   {"text":"fraction_of_universe_assets_with_value","source":1,"place":"cases[single_admitted_cell].observed.units.coverage"},
+   {"text":"fraction_of_universe_by_period_cells_without_value","source":1,"place":"cases[single_admitted_cell].observed.units.missingness"},
+   {"text":"calendar_date","source":1,"place":"cases[single_admitted_cell].observed.units.dates"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give outside data sets with their licences, the date on which each value was published, a list that links names in the data to companies, and the date of the decision.",
+  "does": "The calculation accepts a data set only when its licence covers the source, the use and the dates. For each company it takes the newest value that was published by the decision date. Later corrections are set aside.",
+  "get": "You get the values that may be used, the part of your companies that each source covers, and the reason for each data set and value that was refused. A second calculation compares a simple forecast with and without the source.",
+  "rules": [
+   {"text":"Point-in-time panel per (source, asset, period): the latest revision with revisionPublishedOn <= decisionDate.","source":2,"place":"admit_snapshots"},
+   {"text":"Per source: coverage = universe assets with at least one value / universe size; missingness = universe-by-period cells without a value / (universe size x periods seen for that source).","source":2,"place":"admit_snapshots"},
+   {"text":"incrementalLoss = MSE(baseline) - MSE(baseline+source).","source":2,"place":"incremental_evaluation"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "cases[single_admitted_cell].input",
+  "inputs": [
+   {"field":0,"place":"licences","rows":1},
+   {"field":1,"place":"snapshots","rows":1},
+   {"field":2,"place":"entityMap","rows":3},
+   {"field":3,"place":"universe","values":["A1","A2","A3"]},
+   {"field":4,"place":"decisionDate","value":"2026-07-15"},
+   {"field":5,"place":"outcomeDate","value":"2026-07-31"},
+   {"label":"Value in the data set","kind":"number","place":"snapshots[0].observations[0].value","value":"1.5"},
+   {"label":"Day the value was published","kind":"date","place":"snapshots[0].observations[0].revisionPublishedOn","value":"2026-02-01"}
+  ],
+  "outputPlace": "cases[single_admitted_cell].observed",
+  "outputs": [
+   {"field":0,"place":"sources[0].coverage","value":"1/3"},
+   {"field":1,"place":"sources[0].missingness","value":"2/3"},
+   {"field":2,"place":"snapshots[0].status","value":"admitted"},
+   {"field":3,"place":"panel","rows":1},
+   {"label":"Value that may be used","kind":"number","place":"panel[0].value","value":"3/2"}
+  ],
+  "version": {"state":"recorded","text":"alt-data-1.0.0","source":1,"place":"cases[single_admitted_cell].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":1,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"1.5 = 3/2; one of 3 universe assets has a value in the single period: coverage 1/3, missing cells 2 of 3 = 2/3","source":1,"place":"cases[single_admitted_cell].reference"}
+  ]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {"state":"absent","sentence":"No rounding rule is recorded for this model."},
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"With no admitted snapshots the result is unavailable_no_admitted_snapshots.","source":2,"place":"admit_snapshots"},
+   {"text":"Excluded rows and per-source missing counts are reported, along with rows whose source was published after the row date (notAvailableAtRowDate).","source":2,"place":"incremental_evaluation"}
+  ]
+ },
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"No predictive, alpha or investment utility. Passing arithmetic tests are not evidence of incremental information.","source":2,"place":"Not claimed"},
+   {"text":"Licences, publication dates, availability dates and entity mappings are as declared by the caller. They are not checked against a registry (sourceIdentityStatus: caller_declared_not_registry_verified).","source":2,"place":"Not claimed"},
+   {"text":"Not implemented: vendor-processing leakage detection, panel-composition drift, vendor holdouts beyond leave-one-source-out ablation, and earlier-vintage lag substitution.","source":2,"place":"Not claimed"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":1,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":1,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/docs/financial/alt-data-alpha-scanner-research.md","sha256":"8e907df6665584162a76e822d365cc6e1aca2a1734438255d0f7967ee581eca6"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/alt-data-2026-12-04-observed.json","sha256":"4390e51a612bf9b8a0d114ff6c131c2a29e789324d3f2dbaa0519d7918d2af78"},
+  {"path":"platform/services/quant-engine/ALT-DATA-HANDOFF.md","sha256":"0c9087fa45272336a840fa8300dfe5639f7ef225aab07c1eb676baf2a72d535f"}
+ ]
+}

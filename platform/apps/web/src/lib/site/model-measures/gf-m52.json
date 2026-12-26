@@ -1,0 +1,406 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M52",
+ "slug": "cross-sectional-mean-reversion",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/cross-sectional-reversion-observed.json","sha256":"9b0e5fca1b011952f75b9b87827e33072040603d2a89f7865731dffb9a136477"},
+  {"path":"platform/services/quant-engine/tests/reversion-cost-sensitivity-observed.json","sha256":"b068e63b0e3029c54fc9da88eeb1217f88582e51165ed68cbba087c299ae2259"},
+  {"path":"platform/evaluation/results/gfm52-nested-replay/attempt-1.json","sha256":"6f8529f2a7ee15ed2d4e5bdf8fd97a70569e5efd12128e793fa47fefa55a0714"},
+  {"path":"platform/evaluation/protocols/gfm52-nested-replay-v1.json","sha256":"92c64d2ccc6ef6ae77f35c5e485ea771c7e888a263b9ab94b2b3e7962ad5e690"},
+  {"path":"platform/services/quant-engine/tests/record_model_evidence.py","sha256":"b808da9edbef14be66e9b6aac5fc0d81fb06b990c813a6344e44c38ea6d2d35d"}
+ ],
+ "measures": [
+  {
+   "kind": "portfolio",
+   "id": "return-after-costs",
+   "title": "Return after costs",
+   "meaning": "What was gained or lost after all charged costs, compared with the starting amount. Below zero is a loss.",
+   "better": {"side":"higher","because":"A higher number means that more was left after costs."},
+   "test": {
+    "id": "gfm52-nested-replay",
+    "name": "Paper trading test on made-up markets",
+    "protocol": null,
+    "outcome": {"text":"passed","source":2,"place":"status"},
+    "otherAttempts": [],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the returns."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_authored_synthetic_nested_numerical_evaluation_not_empirical_performance","source":2,"place":"scope"}},
+   "units": [{"label":"share of the starting amount","stated":[]}],
+   "rows": [
+    {
+     "label": "Prices that swing back, first period",
+     "figures": [
+      {"role":"model","label":"Rule of the model","value":"0.001489972405","unit":"share of the starting amount","range":null,"source":2,"place":"windows[0].output.strategy.netReturn","missing":null},
+      {"role":"baseline","label":"Same rule with fixed settings","value":"-0.001630990814","unit":"share of the starting amount","range":null,"source":2,"place":"windows[0].fixedBaseline.output.strategy.netReturn","missing":null}
+     ],
+     "about": [
+      {"label":"First day","text":"2028-02-15","source":2,"place":"windows[0].output.dated[0].date"},
+      {"label":"Last day","text":"2028-03-12","source":2,"place":"windows[0].output.dated[26].date"},
+      {"label":"Days that the rule looked back","text":"4","source":2,"place":"windows[0].selected.lookbackDates"},
+      {"label":"Days that a position was held","text":"4","source":2,"place":"windows[0].selected.holdingDates"},
+      {"label":"Check of the borrowed shares, as recorded","text":"passed_supplied_boolean_checks","source":2,"place":"windows[0].borrowAvailability.status"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices that swing back, second period",
+     "figures": [
+      {"role":"model","label":"Rule of the model","value":"-0.061690187969","unit":"share of the starting amount","range":null,"source":2,"place":"windows[1].output.strategy.netReturn","missing":null},
+      {"role":"baseline","label":"Same rule with fixed settings","value":"0.010277520751","unit":"share of the starting amount","range":null,"source":2,"place":"windows[1].fixedBaseline.output.strategy.netReturn","missing":null}
+     ],
+     "about": [
+      {"label":"First day","text":"2028-03-10","source":2,"place":"windows[1].output.dated[0].date"},
+      {"label":"Last day","text":"2028-04-05","source":2,"place":"windows[1].output.dated[26].date"},
+      {"label":"Days that the rule looked back","text":"4","source":2,"place":"windows[1].selected.lookbackDates"},
+      {"label":"Days that a position was held","text":"4","source":2,"place":"windows[1].selected.holdingDates"},
+      {"label":"Check of the borrowed shares, as recorded","text":"passed_supplied_boolean_checks","source":2,"place":"windows[1].borrowAvailability.status"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices that keep their direction, first period",
+     "figures": [
+      {"role":"model","label":"Rule of the model","value":"-0.022690129523","unit":"share of the starting amount","range":null,"source":2,"place":"windows[2].output.strategy.netReturn","missing":null},
+      {"role":"baseline","label":"Same rule with fixed settings","value":"-0.022706030326","unit":"share of the starting amount","range":null,"source":2,"place":"windows[2].fixedBaseline.output.strategy.netReturn","missing":null}
+     ],
+     "about": [
+      {"label":"First day","text":"2028-02-15","source":2,"place":"windows[2].output.dated[0].date"},
+      {"label":"Last day","text":"2028-03-12","source":2,"place":"windows[2].output.dated[26].date"},
+      {"label":"Days that the rule looked back","text":"4","source":2,"place":"windows[2].selected.lookbackDates"},
+      {"label":"Days that a position was held","text":"4","source":2,"place":"windows[2].selected.holdingDates"},
+      {"label":"Check of the borrowed shares, as recorded","text":"passed_supplied_boolean_checks","source":2,"place":"windows[2].borrowAvailability.status"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices that keep their direction, second period",
+     "figures": [
+      {"role":"model","label":"Rule of the model","value":"0.076491558015","unit":"share of the starting amount","range":null,"source":2,"place":"windows[3].output.strategy.netReturn","missing":null},
+      {"role":"baseline","label":"Same rule with fixed settings","value":"0.078418418603","unit":"share of the starting amount","range":null,"source":2,"place":"windows[3].fixedBaseline.output.strategy.netReturn","missing":null}
+     ],
+     "about": [
+      {"label":"First day","text":"2028-03-10","source":2,"place":"windows[3].output.dated[0].date"},
+      {"label":"Last day","text":"2028-04-05","source":2,"place":"windows[3].output.dated[26].date"},
+      {"label":"Days that the rule looked back","text":"4","source":2,"place":"windows[3].selected.lookbackDates"},
+      {"label":"Days that a position was held","text":"4","source":2,"place":"windows[3].selected.holdingDates"},
+      {"label":"Check of the borrowed shares, as recorded","text":"passed_supplied_boolean_checks","source":2,"place":"windows[3].borrowAvailability.status"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices that change their behaviour, first period",
+     "figures": [
+      {"role":"model","label":"Rule of the model","value":"-0.025276686669","unit":"share of the starting amount","range":null,"source":2,"place":"windows[4].output.strategy.netReturn","missing":null},
+      {"role":"baseline","label":"Same rule with fixed settings","value":"-0.025276686669","unit":"share of the starting amount","range":null,"source":2,"place":"windows[4].fixedBaseline.output.strategy.netReturn","missing":null}
+     ],
+     "about": [
+      {"label":"First day","text":"2028-02-17","source":2,"place":"windows[4].output.dated[0].date"},
+      {"label":"Last day","text":"2028-03-12","source":2,"place":"windows[4].output.dated[24].date"},
+      {"label":"Days that the rule looked back","text":"2","source":2,"place":"windows[4].selected.lookbackDates"},
+      {"label":"Days that a position was held","text":"4","source":2,"place":"windows[4].selected.holdingDates"},
+      {"label":"Check of the borrowed shares, as recorded","text":"passed_supplied_boolean_checks","source":2,"place":"windows[4].borrowAvailability.status"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices that change their behaviour, second period",
+     "figures": [
+      {"role":"model","label":"Rule of the model","value":"0.054785098349","unit":"share of the starting amount","range":null,"source":2,"place":"windows[5].output.strategy.netReturn","missing":null},
+      {"role":"baseline","label":"Same rule with fixed settings","value":"0.054785098349","unit":"share of the starting amount","range":null,"source":2,"place":"windows[5].fixedBaseline.output.strategy.netReturn","missing":null}
+     ],
+     "about": [
+      {"label":"First day","text":"2028-03-12","source":2,"place":"windows[5].output.dated[0].date"},
+      {"label":"Last day","text":"2028-04-05","source":2,"place":"windows[5].output.dated[24].date"},
+      {"label":"Days that the rule looked back","text":"2","source":2,"place":"windows[5].selected.lookbackDates"},
+      {"label":"Days that a position was held","text":"4","source":2,"place":"windows[5].selected.holdingDates"},
+      {"label":"Check of the borrowed shares, as recorded","text":"passed_supplied_boolean_checks","source":2,"place":"windows[5].borrowAvailability.status"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Shares that are hard to borrow, first period",
+     "figures": [
+      {"role":"model","label":"Rule of the model","value":"0.003816958053","unit":"share of the starting amount","range":null,"source":2,"place":"windows[6].output.strategy.netReturn","missing":null},
+      {"role":"baseline","label":"Same rule with fixed settings","value":"-0.008097061115","unit":"share of the starting amount","range":null,"source":2,"place":"windows[6].fixedBaseline.output.strategy.netReturn","missing":null}
+     ],
+     "about": [
+      {"label":"First day","text":"2028-02-15","source":2,"place":"windows[6].output.dated[0].date"},
+      {"label":"Last day","text":"2028-03-12","source":2,"place":"windows[6].output.dated[26].date"},
+      {"label":"Days that the rule looked back","text":"4","source":2,"place":"windows[6].selected.lookbackDates"},
+      {"label":"Days that a position was held","text":"4","source":2,"place":"windows[6].selected.holdingDates"},
+      {"label":"Check of the borrowed shares, as recorded","text":"unavailable","source":2,"place":"windows[6].borrowAvailability.status"}
+     ],
+     "outcome": null,
+     "note": "Some shares could not be borrowed when the rule needed them. This result could not have been carried out."
+    },
+    {
+     "label": "Shares that are hard to borrow, second period",
+     "figures": [
+      {"role":"model","label":"Rule of the model","value":"0.030231607010","unit":"share of the starting amount","range":null,"source":2,"place":"windows[7].output.strategy.netReturn","missing":null},
+      {"role":"baseline","label":"Same rule with fixed settings","value":"0.042838080043","unit":"share of the starting amount","range":null,"source":2,"place":"windows[7].fixedBaseline.output.strategy.netReturn","missing":null}
+     ],
+     "about": [
+      {"label":"First day","text":"2028-03-10","source":2,"place":"windows[7].output.dated[0].date"},
+      {"label":"Last day","text":"2028-04-05","source":2,"place":"windows[7].output.dated[26].date"},
+      {"label":"Days that the rule looked back","text":"4","source":2,"place":"windows[7].selected.lookbackDates"},
+      {"label":"Days that a position was held","text":"4","source":2,"place":"windows[7].selected.holdingDates"},
+      {"label":"Check of the borrowed shares, as recorded","text":"unavailable","source":2,"place":"windows[7].borrowAvailability.status"}
+     ],
+     "outcome": null,
+     "note": "Some shares could not be borrowed when the rule needed them. This result could not have been carried out."
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The same rule with fixed settings that were not chosen from earlier prices.",
+    "facts": [
+     {"label":"In the test plan","text":"fixed candidate lookback2/holding4, same lag/cost/borrow/source windows and fresh cash","source":3,"place":"baselines[0]"},
+     {"label":"Result without any position","text":"0","source":2,"place":"summary.cashBaseline.netReturn"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [{"label":"Made-up markets","text":"4","source":3,"place":"population.panels"},{"label":"Most shares in one market","text":"12","source":3,"place":"population.maximumAssets"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":3,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [],
+   "notMeasured": [
+    {"text":"empirical rank IC/net performance or stationarity inference/generalization","source":3,"place":"unmeasured[1]"},
+    {"text":"actual borrow capacity/recalls/fills, fees, liquidity, portfolio financing and capital feasibility","source":3,"place":"unmeasured[2]"}
+   ],
+   "costs": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Cost in hundredths of a percent of the traded amount","text":"5","source":2,"place":"windows[0].input.costBpsPerUnitTurnover"},
+     {"label":"Cost of borrowing shares for one day, in hundredths of a percent","text":"1","source":2,"place":"windows[0].input.borrowFeeBpsPerDate"}
+    ]
+   },
+   "period": {
+    "state": "recorded",
+    "text": "The days are made up. Every period starts without a position.",
+    "facts": [
+     {"label":"First day of the first period","text":"2028-02-15","source":2,"place":"windows[0].output.dated[0].date"},
+     {"label":"Last day of the last period","text":"2028-04-05","source":2,"place":"windows[7].output.dated[26].date"}
+    ]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  },
+  {
+   "kind": "accuracy",
+   "id": "order-match",
+   "title": "Match between the ranking and the later returns",
+   "meaning": "How well the order in which the method ranked the assets matched the order of their later returns. 1 is the same order, 0 is no link and -1 is the reverse order.",
+   "better": {"side":"higher","because":"1 would mean that the order was exactly right."},
+   "test": {
+    "id": "gfm52-nested-replay",
+    "name": "Paper trading test on made-up markets",
+    "protocol": null,
+    "outcome": {"text":"passed","source":2,"place":"status"},
+    "otherAttempts": [],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the returns."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_authored_synthetic_nested_numerical_evaluation_not_empirical_performance","source":2,"place":"scope"}},
+   "units": [{"label":"from -1 to 1","stated":[]}],
+   "rows": [
+    {
+     "label": "Prices that swing back, first period",
+     "figures": [
+      {"role":"model","label":"Rule of the model","value":"0.229603729604","unit":"from -1 to 1","range":null,"source":2,"place":"windows[0].output.strategy.meanRankIc","missing":null},
+      {"role":"baseline","label":"Same rule with fixed settings","value":"0.024475524476","unit":"from -1 to 1","range":null,"source":2,"place":"windows[0].fixedBaseline.output.strategy.meanRankIc","missing":null}
+     ],
+     "about": [{"label":"Rankings compared","text":"6","source":2,"place":"windows[0].output.strategy.rankIcObservations"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices that swing back, second period",
+     "figures": [
+      {"role":"model","label":"Rule of the model","value":"-0.139160839161","unit":"from -1 to 1","range":null,"source":2,"place":"windows[1].output.strategy.meanRankIc","missing":null},
+      {"role":"baseline","label":"Same rule with fixed settings","value":"-0.188228438228","unit":"from -1 to 1","range":null,"source":2,"place":"windows[1].fixedBaseline.output.strategy.meanRankIc","missing":null}
+     ],
+     "about": [{"label":"Rankings compared","text":"6","source":2,"place":"windows[1].output.strategy.rankIcObservations"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices that keep their direction, first period",
+     "figures": [
+      {"role":"model","label":"Rule of the model","value":"-0.937062937063","unit":"from -1 to 1","range":null,"source":2,"place":"windows[2].output.strategy.meanRankIc","missing":null},
+      {"role":"baseline","label":"Same rule with fixed settings","value":"-0.946386946387","unit":"from -1 to 1","range":null,"source":2,"place":"windows[2].fixedBaseline.output.strategy.meanRankIc","missing":null}
+     ],
+     "about": [{"label":"Rankings compared","text":"6","source":2,"place":"windows[2].output.strategy.rankIcObservations"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices that keep their direction, second period",
+     "figures": [
+      {"role":"model","label":"Rule of the model","value":"-0.900466200466","unit":"from -1 to 1","range":null,"source":2,"place":"windows[3].output.strategy.meanRankIc","missing":null},
+      {"role":"baseline","label":"Same rule with fixed settings","value":"-0.902797202797","unit":"from -1 to 1","range":null,"source":2,"place":"windows[3].fixedBaseline.output.strategy.meanRankIc","missing":null}
+     ],
+     "about": [{"label":"Rankings compared","text":"6","source":2,"place":"windows[3].output.strategy.rankIcObservations"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices that change their behaviour, first period",
+     "figures": [
+      {"role":"model","label":"Rule of the model","value":"-0.559440559441","unit":"from -1 to 1","range":null,"source":2,"place":"windows[4].output.strategy.meanRankIc","missing":null},
+      {"role":"baseline","label":"Same rule with fixed settings","value":"-0.559440559441","unit":"from -1 to 1","range":null,"source":2,"place":"windows[4].fixedBaseline.output.strategy.meanRankIc","missing":null}
+     ],
+     "about": [{"label":"Rankings compared","text":"6","source":2,"place":"windows[4].output.strategy.rankIcObservations"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices that change their behaviour, second period",
+     "figures": [
+      {"role":"model","label":"Rule of the model","value":"-0.914568764569","unit":"from -1 to 1","range":null,"source":2,"place":"windows[5].output.strategy.meanRankIc","missing":null},
+      {"role":"baseline","label":"Same rule with fixed settings","value":"-0.914568764569","unit":"from -1 to 1","range":null,"source":2,"place":"windows[5].fixedBaseline.output.strategy.meanRankIc","missing":null}
+     ],
+     "about": [{"label":"Rankings compared","text":"6","source":2,"place":"windows[5].output.strategy.rankIcObservations"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Shares that are hard to borrow, first period",
+     "figures": [
+      {"role":"model","label":"Rule of the model","value":"0.203962703963","unit":"from -1 to 1","range":null,"source":2,"place":"windows[6].output.strategy.meanRankIc","missing":null},
+      {"role":"baseline","label":"Same rule with fixed settings","value":"-0.004662004662","unit":"from -1 to 1","range":null,"source":2,"place":"windows[6].fixedBaseline.output.strategy.meanRankIc","missing":null}
+     ],
+     "about": [{"label":"Rankings compared","text":"6","source":2,"place":"windows[6].output.strategy.rankIcObservations"}],
+     "outcome": null,
+     "note": "Some shares could not be borrowed when the rule needed them. This result could not have been carried out."
+    },
+    {
+     "label": "Shares that are hard to borrow, second period",
+     "figures": [
+      {"role":"model","label":"Rule of the model","value":"0.248951048951","unit":"from -1 to 1","range":null,"source":2,"place":"windows[7].output.strategy.meanRankIc","missing":null},
+      {"role":"baseline","label":"Same rule with fixed settings","value":"0.239627039627","unit":"from -1 to 1","range":null,"source":2,"place":"windows[7].fixedBaseline.output.strategy.meanRankIc","missing":null}
+     ],
+     "about": [{"label":"Rankings compared","text":"6","source":2,"place":"windows[7].output.strategy.rankIcObservations"}],
+     "outcome": null,
+     "note": "Some shares could not be borrowed when the rule needed them. This result could not have been carried out."
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The same rule with fixed settings that were not chosen from earlier prices.",
+    "facts": [{"label":"In the test plan","text":"fixed candidate lookback2/holding4, same lag/cost/borrow/source windows and fresh cash","source":3,"place":"baselines[0]"}]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [{"label":"Made-up markets","text":"4","source":3,"place":"population.panels"},{"label":"Most shares in one market","text":"12","source":3,"place":"population.maximumAssets"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":3,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [],
+   "notMeasured": [{"text":"empirical rank IC/net performance or stationarity inference/generalization","source":3,"place":"unmeasured[1]"}]
+  },
+  {
+   "kind": "speed",
+   "id": "examples-cross-sectional-reversion",
+   "title": "Time of one calculation: reversal rule on a group of shares",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"cross-sectional-reversion","name":"Worked examples: reversal rule on a group of shares","protocol":null,"outcome":{"text":"passed","source":0,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.0019018079999568727","unit":"seconds","range":null,"source":0,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"two_group_neutral_reversal_hand","source":0,"place":"cases[0].id"},
+      {"label":"Version","text":"cross-sectional-reversion-1.0.0","source":0,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":0,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"0.00042462700002943166","unit":"seconds","range":null,"source":0,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"unborrowable_short_drops_unneutral_group_with_costs","source":0,"place":"cases[1].id"},
+      {"label":"Version","text":"cross-sectional-reversion-1.0.0","source":0,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":0,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":0,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":4,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":4,"place":"line 42"}]}
+  },
+  {
+   "kind": "speed",
+   "id": "examples-reversion-cost-sensitivity",
+   "title": "Time of one calculation: reversal rule with different costs",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"reversion-cost-sensitivity","name":"Worked examples: reversal rule with different costs","protocol":null,"outcome":{"text":"passed","source":1,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.0030800499999941167","unit":"seconds","range":null,"source":1,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"borrow_constrained_case_break_even_cost","source":1,"place":"cases[0].id"},
+      {"label":"Version","text":"cross-sectional-reversion-sensitivity-1.0.0","source":1,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":1,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":1,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":4,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":4,"place":"line 42"}]}
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"cross-sectional-reversion","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"reversion-cost-sensitivity","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

@@ -1,0 +1,154 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M54",
+ "slug": "reversal-detector",
+ "name": "Reversal Detector",
+ "version": {
+  "state": "described",
+  "version": "reversal-detector-1.0.0",
+  "file": "reversal-detector-1.0.0.json",
+  "source": 1,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/reversal_detector.py","entry":"gefi_quant.reversal_detector.reversal_detector"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"A reversal detector tries to identify when an established price move is likely to stop and turn.","source":0,"place":"Executive assessment"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"labels[].bar","label":"Place of each turning point in the list of prices","kind":"number","unit":{"text":"All positions, windows, partitions, delays and lead/lag values are bar indexes (0-based)","place":"units.bars"}},
+   {"path":"evaluation.overall.missedReversals","label":"Turning points with no signal","kind":"number","unit":null},
+   {"path":"evaluation.brierScore","label":"Average squared error of the probabilities","kind":"score","unit":{"text":"brierScore and trainingBaseRateBrier are mean squared probability errors","place":"units.scores"}}
+  ],
+  "all": {"evaluation":"null|object","eventDefinition":"object","separation":"object","abstainedBars":"integer","trainingBaseRate":"null|number","labels":"array","partitions":"array","scoredBars":"integer"},
+  "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","missingValuePolicy","permittedUse","units","limitations"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"prices","label":"Prices in time order","kind":"rows","unit":null},
+   {"path":"signals","label":"Your probabilities for a top or a bottom","kind":"rows","unit":null},
+   {"path":"event.minimumMove","label":"Move that makes a turning point","kind":"number","unit":null},
+   {"path":"event.priorBars","label":"Bars before a high or low","kind":"duration","unit":{"text":"All positions, windows, partitions, delays and lead/lag values are bar indexes (0-based)","place":"units.bars"}},
+   {"path":"event.horizonBars","label":"Bars in which the move must happen","kind":"duration","unit":{"text":"All positions, windows, partitions, delays and lead/lag values are bar indexes (0-based)","place":"units.bars"}},
+   {"path":"evaluation.costPerTrade","label":"Cost of one trade","kind":"ratio","unit":{"text":"costPerTrade is a fraction charged on entry and exit (2x).","place":"units.returns"}}
+  ],
+  "all": {"embargoBars":"integer","evaluation":"object","event":"object","features":"object","partitions":"array","prices":"array","regimes":"array","signals":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"All positions, windows, partitions, delays and lead/lag values are bar indexes (0-based); partitions are half-open [start, end).","source":1,"place":"units.bars"},
+   {"text":"prices are caller-declared positive price levels in one unit (units.prices = caller_declared_price_units).","source":1,"place":"units.prices"},
+   {"text":"signals carry a caller-supplied probability in [0, 1] for a top or bottom at that bar; the module produces no probabilities of its own.","source":1,"place":"units.probability"},
+   {"text":"Trade gross and net returns are dimensionless fractions; tops are evaluated short, bottoms long; costPerTrade is a fraction charged on entry and exit (2x).","source":1,"place":"units.returns"},
+   {"text":"brierScore and trainingBaseRateBrier are mean squared probability errors; precision, recall and calibration frequencies are fractions.","source":1,"place":"units.scores"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give prices, your own probabilities that a top or a bottom is reached, and what counts as a turning point.",
+  "does": "The calculation marks tops and bottoms once a later move confirms them. It keeps training and test periods apart, and compares your probabilities with the marked points. It makes no prediction of its own.",
+  "get": "You get the turning points with the bar on which each one was known, how many were missed, how early or late the signals were, and the result of the trades after costs.",
+  "rules": [
+   {"text":"A top is a strict new high over priorBars. A later close at or below (1-minimumMove) within horizonBars confirms it, provided no higher close comes first. Bottoms are the mirror case.","source":3,"place":"GF-M54 — reversal labels, separation and supplied-signal evaluation"},
+   {"text":"A training bar is purged when its target window meets any test bar's window, and a post-test embargo applies.","source":3,"place":"GF-M54 — reversal labels, separation and supplied-signal evaluation"},
+   {"text":"This module does not predict.","source":3,"place":"GF-M54 — reversal labels, separation and supplied-signal evaluation"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"prices","rows":18},
+   {"field":1,"place":"signals","rows":18},
+   {"field":2,"place":"event.minimumMove","value":"0.03"},
+   {"field":3,"place":"event.priorBars","value":"3"},
+   {"field":4,"place":"event.horizonBars","value":"6"},
+   {"field":5,"place":"evaluation.costPerTrade","value":"0.001"},
+   {"label":"Probability from which a signal counts","kind":"number","place":"evaluation.threshold","value":"0.5"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"label":"Place of the first turning point, counted from 0","place":"labels[0].bar","value":"5"},
+   {"field":1,"place":"evaluation.overall.missedReversals","value":"0"},
+   {"field":2,"place":"evaluation.brierScore","value":"0.03999999999999998"},
+   {"label":"Place at which the first turning point was confirmed, counted from 0","kind":"number","unit":{"text":"All positions, windows, partitions, delays and lead/lag values are bar indexes (0-based)","place":"units.bars"},"place":"labels[0].confirmationBar","value":"9"},
+   {"label":"Average return of a trade after costs","kind":"ratio","place":"evaluation.overall.netReturn.mean","value":"0.05800000000000005"}
+  ],
+  "version": {"state":"recorded","text":"reversal-detector-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed public synthetic interface example from the frozen reference study, not an independent oracle, authorized run or trading signal.","source":2,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"8..20000 bars, 2..50 partitions, priorBars and horizonBars 1..500, lookbackBars 2..500, <=100 bars of tolerance and delay, 2..50 calibration bins. No network calls.","source":1,"place":"horizon.bounds"},
+   {"text":"Features read prices[t-lookbackBars..t] only; a leakage trap recomputes every feature on the series truncated at its decision bar.","source":1,"place":"horizon.features"},
+   {"text":"A top (bottom) at bar i is a strict new high (low) over the priorBars bars before i, confirmed by a close at or beyond minimumMove within horizonBars with no higher (lower) close first. A label is knowable only from its confirmationBar.","source":1,"place":"horizon.labels"},
+   {"text":"Training bars whose target window [t-priorBars, t+horizonBars] intersects a test target window are purged, and embargoBars after each test partition are embargoed; the base rate counts only labels confirmed inside their own training partition.","source":1,"place":"horizon.partitions"},
+   {"text":"A signal at or above threshold enters signalDelayBars later and exits horizonBars after entry; trades past the series end are kept as incomplete.","source":1,"place":"horizon.trades"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Inputs are parsed exactly and then evaluated in IEEE binary64; every reported number is an unrounded binary64 value.","source":1,"place":"rounding.binary64"},
+   {"text":"No decimal rounding is applied; consumers must not treat trade returns as posted money.","source":1,"place":"rounding.display"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"With no scored bar the status is abstained_insufficient_data and evaluation is null; with separation failures the status is failed_separation and evaluation is null.","source":1,"place":"missingValues.evaluation"},
+   {"text":"Lengths of regimes and signals must equal prices; missing fields, non-positive prices, overlapping or role-incomplete partitions are errors (NumericalError), never filled.","source":1,"place":"missingValues.inputs"},
+   {"text":"A null signal is an abstention; bars before lookbackBars abstain. Abstained test bars are counted (abstainedBars) and never scored.","source":1,"place":"missingValues.signals"},
+   {"text":"precision, recall, calibration means and frequencies, base rate, mean and standard error are null when their denominators are zero.","source":1,"place":"missingValues.statistics"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-authorized offline research evaluation of supplied signals only (permittedUse research_evaluation_of_supplied_signals_only_not_a_trading_instruction). No order, alert delivery or market-data rights.","source":1,"place":"permittedUse[0]"},
+   {"text":"research_evaluation_of_supplied_signals_only_not_a_trading_instruction","source":2,"place":"output.permittedUse"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"The module evaluates supplied probabilities against a declared event definition; it does not predict reversals and claims no market utility.","source":1,"place":"limitations[0]"},
+   {"text":"Regime labels, prices and signals are caller-declared; no point-in-time provenance is verified.","source":1,"place":"limitations[1]"},
+   {"text":"Trade returns use a fixed holding period and a flat cost; no slippage, gap risk, borrow or capacity.","source":1,"place":"limitations[2]"},
+   {"text":"The registered GF-M54 purged-replay attempt 1 passes mechanical criteria on synthetic inputs and is not admitted; the full GF-M54 experiment stays not_run. This declaration claims no performance.","source":1,"place":"limitations[3]"},
+   {"text":"No registry version, activation, API producer or UI availability is created.","source":1,"place":"limitations[4]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Evaluates supplied probabilities; no predictive model or market utility is claimed","source":2,"place":"output.limitations[0]"},
+  {"text":"Synthetic/caller data only; regime labels are caller-declared","source":2,"place":"output.limitations[1]"},
+  {"text":"Full GF-M54 experiment not_run; complete-workload proof unsupported","source":2,"place":"output.limitations[2]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Closed schemas define shapes. The unchanged producer enforces positive prices, matching lengths, value ranges (minimumMove in (0, 0.9], threshold in (0, 1], cost in [0, 0.1]), partition ids, overlap and roles, and signal directions.","source":1,"place":"runtimeValidation[0]"},
+   {"text":"Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer.","source":1,"place":"runtimeValidation[1]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/docs/financial/reversal-detector-research.md","sha256":"491b4d58377064d09c7ce6f33c34153bfd0fd09394bba9f8eb4b36bcf2166c3c"},
+  {"path":"platform/services/quant-engine/declarations/reversal-detector-1.0.0.json","sha256":"5bdbf4fd7825bfb49226b70889e9a23ca0cb08a668a266d04f9850ab8695e80c"},
+  {"path":"platform/services/quant-engine/declarations/reversal-detector-1.0.0-example.json","sha256":"907552967d55a92e6edaa7a208f0eaa3b9c8b0d67b7c4b85fd17ace021fd233b"},
+  {"path":"platform/services/quant-engine/SESSION07-DIRECTIONAL-ARBITRAGE-HANDOFF.md","sha256":"b41616f4f59a7d2c186bae8c421750b6da1d1093f67bade1c13413ff628bf1db"}
+ ]
+}

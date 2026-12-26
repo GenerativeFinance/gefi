@@ -1,0 +1,110 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M85",
+ "slug": "wallet-risk-scorer",
+ "name": "Wallet Risk Scorer",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"dimensions[].exposureState","label":"Contact with each risk group: direct, indirect or none","kind":"status","unit":null},
+   {"path":"dimensions[].inbound.directObservedBaseUnitsByAttributionBasis.observed_attribution","label":"Amount received directly from a risk group","kind":"number","unit":null},
+   {"path":"dimensions[].inbound.indirectLargestSinglePathUpperBoundBaseUnits","label":"Most that one path can have brought from a risk group","kind":"number","unit":null},
+   {"path":"manualReviewRequired","label":"Must a person look at the wallet?","kind":"yes_no","unit":null}
+  ],
+  "all": {"chain":"string","subjectAddress":"string","addressValidation":"string","asset":"object","amountUnit":"string","graphCutoff":"object","exposurePolicy":"string","dimensions":"array","reasonCodes":"array","reviewQueue":"array","manualReviewRequired":"boolean","inboundReconciliation":"object","excludedTransfers":"array","unresolvedBridgeBoundaries":"array","labelDecisions":"array","uncertainClusterLinks":"array","attributionFreshness":"object","graphWork":"object","compositeScore":"null","compositeScorePolicy":"string","intentDetermination":"string","travelRuleReadiness":"string","labelPrecisionRecall":"string"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"subjectAddress","label":"Address of the wallet","kind":"text","unit":null},
+   {"path":"transfers","label":"Transfers with their amounts and blocks","kind":"rows","unit":null},
+   {"path":"labels","label":"What is known about other addresses","kind":"rows","unit":null},
+   {"path":"clusters","label":"Addresses that seem to belong together","kind":"rows","unit":null},
+   {"path":"policy.maxHops","label":"Transfers to follow back","kind":"number","unit":null},
+   {"path":"finality.confirmations","label":"Blocks before a transfer counts as final","kind":"number","unit":null},
+   {"path":"asOfDate","label":"Date of the check","kind":"date","unit":null}
+  ],
+  "all": {"chain":"string","subjectAddress":"string","asset":"object","asOfDate":"string","blockRange":"object","finality":"object","canonicalBlocks":"object","transfers":"array","labels":"array","clusters":"array","retractions":"array","policy":"object"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Direct (one-hop) amounts are exact uint256 base-unit strings, split by attribution basis.","source":1,"place":"GF-M85 wallet risk: gefi_quant.wallet_risk.wallet_risk, wallet-risk-1.0.0"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give one wallet address, a list of transfers on one chain, what is known about other addresses with its source and date, and how many transfers to follow back.",
+  "does": "The calculation follows the transfers in time order. It adds up what came directly from marked addresses. For longer paths it gives only the most that one path can have carried, and it never adds such paths together.",
+  "get": "You get the contact with each risk group, the amounts, the path that shows it, and the reasons why a person must look at it. There is no overall score. Contact with an address does not prove who owns it or what they meant.",
+  "rules": [
+   {"text":"Direct (one-hop) amounts are exact uint256 base-unit strings, split by attribution basis.","source":1,"place":"GF-M85 wallet risk: gefi_quant.wallet_risk.wallet_risk, wallet-risk-1.0.0"},
+   {"text":"Indirect exposure is only the largest single-path bottleneck upper bound. It is not a traced amount, and overlapping paths are never summed.","source":1,"place":"GF-M85 wallet risk: gefi_quant.wallet_risk.wallet_risk, wallet-risk-1.0.0"},
+   {"text":"Graph walks are simple, time-ordered paths with non-decreasing block numbers, of at most maxHops (1–4) hops.","source":1,"place":"GF-M85 wallet risk: gefi_quant.wallet_risk.wallet_risk, wallet-risk-1.0.0"},
+   {"text":"The inbound reconciliation is finalized inbound = attributed + unattributed, with dust reported separately.","source":1,"place":"GF-M85 wallet risk: gefi_quant.wallet_risk.wallet_risk, wallet-risk-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 0,
+  "inputPlace": "cases[reference-graph].input",
+  "inputs": [
+   {"field":1,"place":"transfers","rows":13},
+   {"field":2,"place":"labels","rows":8},
+   {"field":3,"place":"clusters","rows":2},
+   {"field":4,"place":"policy.maxHops","value":"3"},
+   {"field":5,"place":"finality.confirmations","value":"12"},
+   {"field":6,"place":"asOfDate","value":"2026-12-01"}
+  ],
+  "outputPlace": "cases[reference-graph].observed",
+  "outputs": [
+   {"field":0,"label":"Contact with mixing services","place":"dimensions[1].exposureState","value":"direct"},
+   {"field":1,"label":"Amount received directly from a mixing service","place":"dimensions[1].inbound.directObservedBaseUnitsByAttributionBasis.observed_attribution","value":"500"},
+   {"field":2,"label":"Most that one path can have brought from a sanctioned address","place":"dimensions[0].inbound.indirectLargestSinglePathUpperBoundBaseUnits","value":"700"},
+   {"field":3,"place":"manualReviewRequired","value":"yes"},
+   {"label":"All amounts received","kind":"number","place":"inboundReconciliation.finalizedInboundBaseUnits","value":"2200"},
+   {"label":"Part from known addresses","kind":"number","place":"inboundReconciliation.attributedCounterpartyBaseUnits","value":"900"},
+   {"label":"Part from unknown addresses","kind":"number","place":"inboundReconciliation.unattributedCounterpartyBaseUnits","value":"1300"}
+  ],
+  "version": {"state":"recorded","text":"wallet-risk-1.0.0","source":0,"place":"cases[reference-graph].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":0,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"X->I 1000@101, X->I 200@104, I->S 300@103, I->S 700@110: time-ordered single-path bottlenecks 300/700/200; largest 700 via t2,t5. Direct mixer 500 in, 100 out; C1 inferred scam 400. Inbound finalized 2200 = 900 attributed + 1300 unattributed; dust 1, unfinalized t10, reorg t11 and out-of-range t13 excluded.","source":0,"place":"cases[reference-graph].reference"}
+  ]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {"state":"absent","sentence":"No rounding rule is recorded for this model."},
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"A missing canonical hash for an in-range block is an error.","source":1,"place":"GF-M85 wallet risk: gefi_quant.wallet_risk.wallet_risk, wallet-risk-1.0.0"}
+  ]
+ },
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"compositeScore is null, because no reviewed aggregation policy exists.","source":1,"place":"GF-M85 wallet risk: gefi_quant.wallet_risk.wallet_risk, wallet-risk-1.0.0"},
+   {"text":"Intent, identity and travel-rule readiness are not assessed.","source":1,"place":"GF-M85 wallet risk: gefi_quant.wallet_risk.wallet_risk, wallet-risk-1.0.0"},
+   {"text":"Label precision/recall and review volume are not_run, pending permitted ground truth.","source":1,"place":"GF-M85 wallet risk: gefi_quant.wallet_risk.wallet_risk, wallet-risk-1.0.0"},
+   {"text":"Each transfer is a caller-supplied address-level edge. UTXO input attribution remains the caller's responsibility.","source":1,"place":"GF-M85 wallet risk: gefi_quant.wallet_risk.wallet_risk, wallet-risk-1.0.0"},
+   {"text":"Bridge edges stop at unresolved_cross_chain_boundary_not_traced.","source":1,"place":"GF-M85 wallet risk: gefi_quant.wallet_risk.wallet_risk, wallet-risk-1.0.0"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":0,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":0,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/wallet-risk-2026-12-04-observed.json","sha256":"05239cd245bd042d6bd9ff1604917933147689c6f1c7923e0382b8a081b1fc78"},
+  {"path":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","sha256":"97224ba6caeafc4d7a54dd1080bb3a13a49341078758834e6e0f5d86d50075aa"}
+ ]
+}

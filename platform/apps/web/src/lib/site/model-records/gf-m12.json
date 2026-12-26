@@ -1,0 +1,158 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M12",
+ "slug": "claim-fraud-vision",
+ "name": "Claim Fraud Vision",
+ "version": {
+  "state": "described",
+  "version": "claim-anomaly-1.0.0",
+  "file": "claim-anomaly-1.0.0.json",
+  "source": 2,
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built. The recorded photo reuse study measured this one. The other version only adds a field that names who decides.",
+  "others": ["claim-anomaly-1.1.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/claim_anomaly.py","entry":"gefi_quant.claim_anomaly.screen_claims"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"On a declared synthetic population of insurance claims with rendered photos, does the claim-anomaly screen find more reused photos across claims with a perceptual-hash near-duplicate threshold than with the exact-hash baseline?","source":0,"place":"GF-M12 claim-photo reuse experiment (#125)"},
+  "others": [
+   {"kind":"study","text":"On held-out claimants and capture devices of a declared synthetic claim population with rendered photos, does the GF-M12 near-duplicate reuse check (threshold chosen on training claimants) find reused claim photos across claims better than the producer's exact-hash baseline, counting both missed reuses and false matches?","source":1,"place":"question"}
+  ]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"referralQueue","label":"Claims sent to a person, with the reasons","kind":"rows","unit":null},
+   {"path":"referralQueue[].reasonKinds","label":"Reasons for each claim","kind":"status","unit":null},
+   {"path":"reusePairs[].hammingDistance","label":"How far apart the fingerprints of two photos are","kind":"number","unit":{"text":"differing bits between equal-length hex perceptual hashes","place":"units.hammingDistance"}}
+  ],
+  "all": {"asOf":"string","currency":"string","minorDigits":"integer","hashBits":"integer","nearDuplicateThreshold":"integer","maxImageBytes":"integer","admission":"object","reusePairs":"array","withinClaimDuplicates":"array","referralQueue":"array","reasonCounts":"object","abstentionCounts":"object","notReferred":"array"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","units","rules","visionModel","decisionAuthority","automatedDenial","sharedViewPolicy","limitations","notClaimed","code"],
+  "source": 2
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"claims","label":"Claims with date and amount","kind":"rows","unit":null},
+   {"path":"images","label":"Photo records with fingerprint and times","kind":"rows","unit":null},
+   {"path":"nearDuplicateThreshold","label":"Largest distance that counts as the same photo","kind":"count","unit":{"text":"differing bits, integer in [0, hashBits/4]","place":"units.nearDuplicateThreshold"}},
+   {"path":"peerGroups[].outlierMultiple","label":"How far above similar claims an amount may be","kind":"ratio","unit":{"text":"decimal string > 1, multiple of the peer median","place":"units.outlierMultiple"}},
+   {"path":"asOf","label":"Information cut-off","kind":"timestamp","unit":{"text":"UTC ISO-8601 YYYY-MM-DDTHH:MM:SSZ","place":"units.timestamps"}}
+  ],
+  "all": {"asOf":"string","currency":"string","minorDigits":"integer","hashBits":"integer","nearDuplicateThreshold":"integer","maxImageBytes":"integer","peerGroups":"array","claims":"array","images":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 2
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"minor currency units (integer strings; medians and multiples exact ratios)","source":2,"place":"units.money"},
+   {"text":"UTC ISO-8601 YYYY-MM-DDTHH:MM:SSZ","source":2,"place":"units.timestamps"},
+   {"text":"ISO calendar dates (lossDate)","source":2,"place":"units.dates"},
+   {"text":"differing bits between equal-length hex perceptual hashes","source":2,"place":"units.hammingDistance"},
+   {"text":"bytes (integer)","source":2,"place":"units.imageBytes"},
+   {"text":"exact {numerator, denominator}","source":2,"place":"units.rates"},
+   {"text":"differing bits, integer in [0, hashBits/4]","source":2,"place":"units.nearDuplicateThreshold"},
+   {"text":"decimal string > 1, multiple of the peer median","source":2,"place":"units.outlierMultiple"},
+   {"text":"display string \"<CCY> <major>.<minor>\" from amountMinor and minorDigits","source":2,"place":"units.amount"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give claims with dates and amounts, and photo records with a fingerprint, the time taken, the time changed and the time uploaded. The photos themselves are not read.",
+  "does": "The calculation compares photo fingerprints across claims, checks whether the photo times fit the date of the loss and the report, and compares each amount with the middle amount of similar claims.",
+  "get": "You get a list of claims for a person to review, with every reason and every check that could not be made. The model never denies a claim.",
+  "rules": [
+   {"text":"admitted in-limit images with hashes on different claims: d = popcount(a xor b); d == 0 -> image_reuse_exact; 1 <= d <= nearDuplicateThreshold -> image_reuse_near_duplicate; threshold declared by caller in [0, hashBits/4]","source":3,"place":"output.rules.reuse"},
+   {"text":"peers = other admitted claims in the same declared peer group; fewer than minPeers -> abstain; amount > outlierMultiple * median(peer amounts) -> amount_outlier (median of even count = mean of middle two)","source":3,"place":"output.rules.amountOutlier"},
+   {"text":"claim with >= 1 reason -> refer_for_human_review; ordered by distinct reason kinds desc, amount desc, claim id","source":3,"place":"output.rules.referral"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 3,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"claims","rows":6},
+   {"field":1,"place":"images","rows":7},
+   {"field":2,"place":"nearDuplicateThreshold","value":"2"},
+   {"field":3,"label":"Limit for car claims, as a multiple of similar claims","place":"peerGroups[0].outlierMultiple","value":"2"},
+   {"field":4,"place":"asOf","value":"2026-06-30T12:00:00Z"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"referralQueue","rows":3},
+   {"field":1,"label":"Reasons for the first claim","place":"referralQueue[0].reasonKinds","values":["photo_before_loss_date","edited_after_report","amount_outlier"]},
+   {"field":2,"label":"Distance between photos I1 and I2","place":"reusePairs[0].hammingDistance","value":"2"},
+   {"label":"First claim in the list","kind":"text","place":"referralQueue[0].claimId","value":"K3"},
+   {"label":"Amount of the first claim","kind":"text","place":"referralQueue[0].amount","value":"USD 5000.00"},
+   {"label":"Claims left out because they came too late","kind":"text","place":"admission.withheldClaimIds","values":["K4"]}
+  ],
+  "version": {"state":"recorded","text":"claim-anomaly-1.0.0","source":3,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"authored synthetic claim-anomaly-1.0.0 example input","source":4,"place":"description","madeUp":true},
+  "working": [
+   {"text":"Hand-derivable screening at asOf 2026-06-30T12:00:00Z (64-bit hashes, near-duplicate threshold 2, image limit 5,000,000 bytes). K1/K2: images I1 and I2 differ in 2 bits -> near-duplicate reuse on both claims. K3: I3 captured the day before the loss and modified after the report; amount 500000 > 2 x median(100000, 110000, 120000) = 220000 -> amount outlier (ratio 50/11); I4 is a 1-bit within-claim duplicate (information only) with no capture, modification or EXIF metadata. K2: I5 exceeds the byte limit and is not screened. K4 is reported after asOf and I7 uploaded after asOf: both withheld, so their exact hash matches with I1 and I3 are not compared. K5 triggers no rule (not cleared); K6 has no peer in group home (insufficient_peers).","source":3,"place":"description"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"One UTC asOf timestamp per call. A claim is admitted iff reportedAt <= asOf; an image iff its claim is admitted and uploadedAt <= asOf. Withheld claims and images are listed and excluded from every comparison, including reuse and peer medians.","source":2,"place":"horizon.asOf"},
+   {"text":"Timeline rules compare only supplied timestamps: capture date before lossDate, capture after upload, modification after the claim reportedAt.","source":2,"place":"horizon.timeline"},
+   {"text":"1..5000 claims, at most 2000 images, at most 500 peer groups; images over maxImageBytes are not screened. Hash bits 64, 128 or 256; nearDuplicateThreshold in [0, hashBits/4]. evaluate_screening at most 200 cases.","source":2,"place":"horizon.limits"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"amountMinor is an integer string in minor units; peer medians and ratios to the median are exact {numerator, denominator}; no floating point.","source":2,"place":"rounding.money"},
+   {"text":"Evaluator rates are exact ratios, or null when the denominator is 0.","source":2,"place":"rounding.rates"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"A missing hash, capture time, modification time or EXIF never creates a reason: the dependent check is skipped and an abstention (hash_missing, capture_time_missing, modified_time_missing, exif_absent) is recorded on the claim.","source":2,"place":"missingValues.metadata"},
+   {"text":"An image over maxImageBytes is not screened at all (image_size_limit); none of its metadata is used.","source":2,"place":"missingValues.oversizeImage"},
+   {"text":"Fewer than minPeers admitted peers in the declared group -> insufficient_peers abstention, no amount rule.","source":2,"place":"missingValues.peers"},
+   {"text":"Claims with no reason are listed as no_rule_triggered_not_cleared with their abstentions; absence of a referral is never a clearance.","source":2,"place":"missingValues.notReferred"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Research and private triage of permitted, caller-supplied claim records and image metadata: a referral queue for a human investigator, with reasons and abstentions.","source":2,"place":"permittedUse[0]"},
+   {"text":"Not for claim denial, fraud determination, pricing, claimant scoring or any automated decision; the shared view omits claimant and device identifiers and raw hashes.","source":2,"place":"permittedUse[1]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Perceptual hashes are caller-supplied; their robustness to compression, crops or legitimate edits is a property of the caller hash, not verified here.","source":2,"place":"limitations[0]"},
+   {"text":"Metadata timestamps can be absent or rewritten; timeline rules only test the supplied values.","source":2,"place":"limitations[1]"},
+   {"text":"Peer groups and multiples are caller-declared; no calibration or probability is produced.","source":2,"place":"limitations[2]"},
+   {"text":"No image is decoded and no perceptual hash is computed; there is no vision, manipulation or localisation model.","source":2,"place":"limitations[3]"},
+   {"text":"The registered GF-M12 study failed (final attempt 1): training chose threshold 0, so the near-duplicate rule equalled the exact-hash baseline on synthetic data. No detection-quality claim is made.","source":2,"place":"limitations[4]"},
+   {"text":"No configured API route or worker runs this producer; authorised runs, permitted adjudicated images and a stronger hash or vision model remain owner requirements.","source":2,"place":"limitations[5]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"no fraud determination, no claim denial, no manipulation detection, no localisation, no trained vision model, no calibrated probability, no predictive utility; experiment GF-M12 is not_run","source":3,"place":"output.notClaimed"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Invalid input raises a typed NumericalError (code, field), e.g. LOSS_AFTER_REPORT/claims.lossDate, UPLOAD_BEFORE_REPORT/images.uploadedAt, INVALID_HASH/images.perceptualHash, INVALID_INTEGER/nearDuplicateThreshold, UNKNOWN_PEER_GROUP/claims.peerGroup, OUTLIER_MULTIPLE_RANGE/peerGroups.outlierMultiple, CURRENCY_MISMATCH, CLAIM_COUNT, IMAGE_COUNT, ASSURANCE_POLICY/requestedAssurance.","source":2,"place":"refusals.typed"},
+   {"text":"requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY and no screening.","source":2,"place":"refusals.assurance"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/evaluation/GFM12-CLAIM-IMAGE-REUSE.md","sha256":"70434485d641dc9ce8db7737424c17635ec71ec1f229dad35830fd4742d99f47"},
+  {"path":"platform/evaluation/protocols/gfm12-claim-image-reuse-v1.json","sha256":"c220f48df659e25774a07aaaa1efda8e83e34e81713a74b3128a09051ee032b9"},
+  {"path":"platform/services/quant-engine/declarations/claim-anomaly-1.0.0.json","sha256":"e9adf101ae62bca951e7de652c60778d665ee2a2b98f08bdad5bc1a3a6b6e003"},
+  {"path":"platform/services/quant-engine/declarations/claim-anomaly-1.0.0-example.json","sha256":"14eb6a11b45d3ae82dd5bcd1719c3521e69c67fd0717a6355f07fb0ac7692f96"},
+  {"path":"platform/services/quant-engine/declarations/claim-anomaly-1.1.0-example.json","sha256":"75b77af7f881a1bd97f2a6fa4feed3106b38ebf447b8ebdbb45c158e5643d946"}
+ ]
+}

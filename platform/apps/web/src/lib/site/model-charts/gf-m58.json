@@ -1,0 +1,280 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M58",
+  "slug": "pairs-trading-engine",
+  "views": [
+    {
+      "id": "result-by-pair",
+      "title": "Profit or loss after all costs, by made-up pair of shares",
+      "shows": "What the paper trading rule gained or lost on each made-up pair of shares after trading costs, borrowing fees and interest.",
+      "doesNotShow": "It does not show that the rule makes money, because the test with these few made-up pairs is inconclusive.",
+      "form": "bars",
+      "unit": "US dollars",
+      "units": [
+        {
+          "label": "US dollars",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "result",
+              "place": "currency"
+            }
+          ]
+        },
+        {
+          "label": "days",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Pair of shares",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm58-frozen-pairs/attempt-1.json",
+          "sha256": "af0be139aa8e997c4c80ba432342dbd3ea12c02aeaf749dab9e7423615e8f3c9"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm58-frozen-pairs-v1.json",
+          "sha256": "0ed08cb29c8df2627c1d8826366fb6c3c5010a16bbfd5323a3a5f9878a03880e"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "cases",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Before costs",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "metrics.grossPnl",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "After all costs",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "metrics.netPnl",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "held",
+          "label": "Days with an open position",
+          "role": "note",
+          "unit": "days",
+          "list": 0,
+          "field": "metrics.intervalsHeld",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Paper trading test on made-up pairs of shares",
+        "recorded": "inconclusive",
+        "outcome": "inconclusive",
+        "source": "result",
+        "place": "syntheticOutcome",
+        "note": "The test is inconclusive: the recorded range for the average result of the pairs runs from below zero to above zero.",
+        "because": [
+          {
+            "text": "-0.007397341299790356",
+            "source": "result",
+            "place": "bootstrap95PercentileInterval[0]"
+          },
+          {
+            "text": "0.008725283333333334",
+            "source": "result",
+            "place": "bootstrap95PercentileInterval[1]"
+          },
+          {
+            "text": "Pass only when the whole-case interval lower bound is strictly above zero; fail when upper bound is strictly below zero; otherwise inconclusive. The synthetic result leaves the registered empirical experiment unchanged.",
+            "source": "protocol",
+            "place": "thresholds.inference"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic_paper_only",
+          "source": "result",
+          "place": "classification"
+        }
+      },
+      "rows": [
+        {"order":"reversion-a","name":"Related pair, first example","at":["reversion-a"],"values":["8.0","5.9218"],"cells":["7"]},
+        {"order":"reversion-b","name":"Related pair, second example","at":["reversion-b"],"values":["8.0","5.7245"],"cells":["6"]},
+        {"order":"reversion-c","name":"Related pair, third example","at":["reversion-c"],"values":["4.0","2.8832500000000003"],"cells":["4"]},
+        {"order":"structural-break","name":"Pair whose relation breaks","at":["structural-break"],"values":["-8.0","-8.8776"],"cells":["2"]},
+        {"order":"unrelated-a","name":"Unrelated pair, first example","at":["unrelated-a"],"values":["-0.7861635220125787","-1.4810238993710692"],"cells":["4"]},
+        {"order":"unrelated-b","name":"Unrelated pair, second example","at":["unrelated-b"],"values":["0.0","0.0"],"cells":["0"]},
+        {"order":"delayed-fill","name":"First example, trades made late","at":["delayed-fill"],"values":["5.0","3.2784999999999997"],"cells":["4"]},
+        {"order":"borrow-recall","name":"First example, borrowed shares called back","at":["borrow-recall"],"values":["7.0","5.3017"],"cells":["5"]}
+      ]
+    },
+    {
+      "id": "result-by-day",
+      "title": "Profit or loss of each day, for a pair that stays related and a pair whose relation breaks",
+      "shows": "What the paper trading rule gained or lost on each day of the test after costs.",
+      "doesNotShow": "It does not add the days up, so the length of one bar is the result of one day only.",
+      "form": "bars",
+      "unit": "US dollars",
+      "units": [
+        {
+          "label": "US dollars",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "result",
+              "place": "currency"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Day of the test",
+        "kind": "step",
+        "unit": "day",
+        "from": "field",
+        "field": "bar",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm58-frozen-pairs/attempt-1.json",
+          "sha256": "af0be139aa8e997c4c80ba432342dbd3ea12c02aeaf749dab9e7423615e8f3c9"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm58-frozen-pairs-v1.json",
+          "sha256": "0ed08cb29c8df2627c1d8826366fb6c3c5010a16bbfd5323a3a5f9878a03880e"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "cases[\"reversion-a\"].ledger",
+          "recorded": 12,
+          "kept": 12,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "cases[\"structural-break\"].ledger",
+          "recorded": 12,
+          "kept": 12,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "related",
+          "label": "Related pair, first example",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "netPnl",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "break",
+          "label": "Pair whose relation breaks",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 1,
+          "field": "netPnl",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "close",
+          "label": "Closing time",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "closeUtc",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Paper trading test on made-up pairs of shares",
+        "recorded": "inconclusive",
+        "outcome": "inconclusive",
+        "source": "result",
+        "place": "syntheticOutcome",
+        "note": "The test is inconclusive: the recorded range for the average result of the pairs runs from below zero to above zero.",
+        "because": [
+          {
+            "text": "-0.007397341299790356",
+            "source": "result",
+            "place": "bootstrap95PercentileInterval[0]"
+          },
+          {
+            "text": "0.008725283333333334",
+            "source": "result",
+            "place": "bootstrap95PercentileInterval[1]"
+          },
+          {
+            "text": "Pass only when the whole-case interval lower bound is strictly above zero; fail when upper bound is strictly below zero; otherwise inconclusive. The synthetic result leaves the registered empirical experiment unchanged.",
+            "source": "protocol",
+            "place": "thresholds.inference"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic_paper_only",
+          "source": "result",
+          "place": "classification"
+        }
+      },
+      "rows": [
+        {"order":"8","at":[0,0],"values":["0.0","0.0"],"cells":["2026-01-09T21:00:00+00:00"]},
+        {"order":"9","at":[1,1],"values":["0.0","0.0"],"cells":["2026-01-10T21:00:00+00:00"]},
+        {"order":"10","at":[2,2],"values":["-0.237","-0.237"],"cells":["2026-01-11T21:00:00+00:00"]},
+        {"order":"11","at":[3,3],"values":["0.8056","-4.1944"],"cells":["2026-01-12T21:00:00+00:00"]},
+        {"order":"12","at":[4,4],"values":["1.8048","-4.4462"],"cells":["2026-01-13T21:00:00+00:00"]},
+        {"order":"13","at":[5,5],"values":["0.8092","0.0"],"cells":["2026-01-14T21:00:00+00:00"]},
+        {"order":"14","at":[6,6],"values":["-0.4230999999999999","0.0"],"cells":["2026-01-15T21:00:00+00:00"]},
+        {"order":"15","at":[7,7],"values":["0.0","0.0"],"cells":["2026-01-16T21:00:00+00:00"]},
+        {"order":"16","at":[8,8],"values":["-0.2365","0.0"],"cells":["2026-01-17T21:00:00+00:00"]},
+        {"order":"17","at":[9,9],"values":["2.88255","0.0"],"cells":["2026-01-18T21:00:00+00:00"]},
+        {"order":"18","at":[10,10],"values":["0.8804","0.0"],"cells":["2026-01-19T21:00:00+00:00"]},
+        {"order":"19","at":[11,11],"values":["-0.36415000000000003","0.0"],"cells":["2026-01-20T21:00:00+00:00"]}
+      ]
+    }
+  ]
+}

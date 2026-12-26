@@ -1,0 +1,133 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M16",
+ "slug": "tax-residency-classifier",
+ "name": "Tax Residency Classifier",
+ "version": {
+  "state": "described",
+  "version": "tax-residency-1.0.0",
+  "file": "tax-residency-1.0.0.json",
+  "source": 0,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/tax_residency.py","entry":"gefi_quant.tax_residency.classify_tax_residency"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"outcome","label":"Result","kind":"status","unit":null},
+   {"path":"residentJurisdiction","label":"Country of residence under the supplied rules","kind":"text","unit":null},
+   {"path":"decisiveRule","label":"Rule that decided","kind":"status","unit":null}
+  ],
+  "all": {"asOfDate":"string","period":"object","ruleSet":"object","outcome":"string","residentJurisdiction":"null|string","domesticResidence":"array|null","decisiveRule":"null|string","trace":"array","factsUsed":"array","staysInPeriod":"array","missingFacts":"array","withheldFactIds":"array","withheldFactCount":"integer","periodDays":"integer","unaccountedDays":"integer"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","units","rules","limitation","notTaxAdvice","reportability","code"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"facts.presence","label":"Stays with arrival and departure","kind":"rows","unit":null},
+   {"path":"ruleSets[].dayCountTests[].thresholdDays","label":"Days from which a stay counts as residence","kind":"duration","unit":{"text":"whole calendar days in [1, 366] per declared jurisdiction; a test is met when counted >= threshold","place":"units.thresholdDays"}},
+   {"path":"ruleSets[].tieBreakerOrder","label":"Order of the tie-break steps","kind":"status","unit":null},
+   {"path":"period.start","label":"First day of the period","kind":"date","unit":{"text":"ISO calendar dates (proleptic Gregorian, leap days counted)","place":"units.dates"}},
+   {"path":"period.end","label":"Last day of the period","kind":"date","unit":{"text":"ISO calendar dates (proleptic Gregorian, leap days counted)","place":"units.dates"}}
+  ],
+  "all": {"asOfDate":"string","period":"object","ruleSets":"array","ruleSetRef":"object","facts":"object"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"calendar days (integer), counted inside the inclusive assessment period","source":0,"place":"units.days"},
+   {"text":"ISO calendar dates (proleptic Gregorian, leap days counted)","source":0,"place":"units.dates"},
+   {"text":"fraction of evaluated cases (exact ratio)","source":0,"place":"units.rates"},
+   {"text":"whole calendar days in [1, 366] per declared jurisdiction; a test is met when counted >= threshold","source":0,"place":"units.thresholdDays"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the stays of one person, other dated facts such as a permanent home, and a set of rules with day limits and tie-break steps.",
+  "does": "The calculation counts the days in each country inside the period and compares them with the limit. If two countries pass, it goes through the tie-break steps in order until one decides. A missing fact that could change the result stops it.",
+  "get": "You get the result under the supplied rules, the rule that decided, each step taken and any fact that is missing. It is not tax advice.",
+  "rules": [
+   {"text":"counted >= threshold -> met; counted + unaccounted >= threshold -> indeterminate; else not_met","source":1,"place":"output.rules.dayCountTest"},
+   {"text":"partialDaysCount true: arrival..departure inclusive; false: only days strictly between arrival and departure; days in one jurisdiction counted once; only days inside the period","source":1,"place":"output.rules.dayCount"},
+   {"text":"missing fact -> insufficient_information; permanent_home / nationality decide when exactly one jurisdiction is listed; centre_of_vital_interests / habitual_abode decide when one jurisdiction is named; otherwise not_decisive and the next step applies; reaching mutual_agreement -> unresolved_mutual_agreement_required","source":1,"place":"output.rules.tieBreakerSteps"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"facts.presence","rows":2},
+   {"field":1,"place":"ruleSets[0].dayCountTests[0].thresholdDays","value":"183"},
+   {"field":2,"place":"ruleSets[0].tieBreakerOrder","values":["permanent_home","centre_of_vital_interests","habitual_abode","nationality","mutual_agreement"]},
+   {"field":3,"place":"period.start","value":"2028-01-01"},
+   {"field":4,"place":"period.end","value":"2028-12-31"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"outcome","value":"resident"},
+   {"field":1,"place":"residentJurisdiction","value":"BB"},
+   {"field":2,"place":"decisiveRule","value":"tie_breaker:centre_of_vital_interests"},
+   {"label":"Days counted in AA","kind":"duration","unit":{"text":"calendar days (integer), counted inside the inclusive assessment period","place":"units.days"},"place":"trace[0].countedDays","value":"183"},
+   {"label":"Days counted in BB","kind":"duration","unit":{"text":"calendar days (integer), counted inside the inclusive assessment period","place":"units.days"},"place":"trace[1].countedDays","value":"184"}
+  ],
+  "version": {"state":"recorded","text":"tax-residency-1.0.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Fictional case under the hypothetical rule set SYN-AB","source":1,"place":"description","madeUp":true},
+  "working": [
+   {"text":"Period 2028-01-01..2028-12-31 is a leap year: 366 days; every day is covered by a stay, so 0 unaccounted.","source":1,"place":"handDerivation[0]"},
+   {"text":"AA: January 31 + February 29 + March 31 + April 30 + May 31 + June 30 = 182, plus 1 July = 183 >= 183: met (exactly at threshold).","source":1,"place":"handDerivation[1]"},
+   {"text":"BB: 1 July..31 December = 31 + 31 + 30 + 31 + 30 + 31 = 184 >= 183: met. 1 July counts for both because partial days count.","source":1,"place":"handDerivation[2]"},
+   {"text":"Both met and the treaty tie-breaker is on: permanent_home lists AA and BB, so it is not decisive.","source":1,"place":"handDerivation[3]"},
+   {"text":"centre_of_vital_interests names BB: decided, outcome resident in BB via tie_breaker:centre_of_vital_interests.","source":1,"place":"handDerivation[4]"},
+   {"text":"Nationality, recorded 2029-02-10 after the 2029-01-31 as-of date, is withheld (1 fact); habitual_abode and nationality are never reached.","source":1,"place":"handDerivation[5]"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"One assessment period of at most 366 calendar days (period.start..period.end inclusive), evaluated as of asOfDate. The selected rule set must be effective on asOfDate (effectiveFrom <= asOfDate <= effectiveTo, null = open-ended); facts recorded after asOfDate are withheld. No forecast or multi-year residence history.","source":0,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"None. Day counts are whole calendar days in the proleptic Gregorian calendar (leap days counted); rates in the evaluation entry are exact rationals emitted as reduced {numerator, denominator} strings.","source":0,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every input key is required and none defaults. A tie-breaker fact is null when not supplied. Missing facts are never guessed: period days covered by no stay are unaccounted, and if they could change a day-count test the outcome is insufficient_information with the unaccounted ranges listed; a tie-breaker step reached with a null or withheld fact stops at insufficient_information naming that fact. Facts recorded after asOfDate are withheld, counted and treated as missing. A fact that is supplied but never reached is not used.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Apply one caller-declared, versioned and dated hypothetical rule set to fictional or permitted research facts and return a residency indication with its trace, missing facts and withheld evidence for review by a qualified professional; not tax advice, not a legal conclusion and no reportability determination.","source":0,"place":"permittedUse[0]"},
+   {"text":"Measure agreement, abstention and decisive-rule counts against caller-supplied labels (evaluate_residency_cases); no pass/fail is inferred from one call.","source":0,"place":"permittedUse[1]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Not tax advice. This is an indication computed from caller-declared rule sets and caller-supplied facts; it is not a legal conclusion, does not state any real jurisdiction's law or treaty, and requires review by a qualified professional. Residency is assessed separately from reportability, which is not assessed.","source":0,"place":"limitations[0]"},
+   {"text":"Rule sets are caller-declared configuration. This version ships no jurisdiction or treaty rule pack, and the registered matrix uses fictional jurisdictions AA/BB under hypothetical rule set SYN-AB; any real ruling must come from an approved, effective-dated pack reviewed by a qualified professional.","source":0,"place":"limitations[1]"},
+   {"text":"Exactly two jurisdictions per rule set, day-count tests only for the domestic stage, and one fixed tie-breaker order; domestic tests other than day counts belong to tax-residency-tests-1.0.0, a separate producer.","source":0,"place":"limitations[2]"},
+   {"text":"The registered passed outcome is author-labelled conformance on 36 fictional cases, not expert-reviewed case agreement, rule coverage on a real pack or professional assessment.","source":0,"place":"limitations[3]"},
+   {"text":"JSON Schema validates structure; the producer additionally requires a period of at most 366 days, a known and effective rule set reference, unique rule set identities, effectiveTo not before effectiveFrom, day-count tests naming each declared jurisdiction once, fact values drawn from the rule set jurisdictions, unique fact ids, arrival not after departure, stays overlapping only on a shared boundary travel day, and JSON integer (not float) thresholds.","source":0,"place":"limitations[4]"},
+   {"text":"No authorised project execution, dataset permission, catalogue activation, API allowlist entry or complete-workload proof is provided by this declaration.","source":0,"place":"limitations[5]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/tax-residency-1.0.0.json","sha256":"071ccf95b7fd8140ef90fbe26208050fdddc1f5356274dd148dd17939b105744"},
+  {"path":"platform/services/quant-engine/declarations/tax-residency-1.0.0-example.json","sha256":"561f00bc0734af3a8cb4e27c4c49a50c2c6b803362e4c628efb0114e550a749b"}
+ ]
+}

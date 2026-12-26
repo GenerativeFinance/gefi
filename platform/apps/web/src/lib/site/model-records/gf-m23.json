@@ -1,0 +1,108 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M23",
+ "slug": "lbo-model",
+ "name": "LBO Model",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"equityProceedsMinor","label":"Money left for the owners at the exit","kind":"number","unit":null},
+   {"path":"moic","label":"Money back for each unit invested","kind":"number","unit":null},
+   {"path":"irr.annualRate","label":"Return for a year","kind":"number","unit":null},
+   {"path":"debtServiceCoverage","label":"Cash flow divided by debt service, for each period","kind":"number","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","sourcesMinor":"string","usesMinor":"string","entryFundingResidualMinor":"string","debtSchedule":"object","exitDate":"string","exitAvailableMinor":"string","exitCostsPaidMinor":"string","creditorPayoutMinor":"string","unpaidCreditorMinor":"string","unpaidExitCostsMinor":"string","equityProceedsMinor":"string","exitResidualMinor":"string","solvencyStatus":"string","sponsorCashFlows":"array","moic":"object","irr":"object","debtServiceCoverage":"array","returnInterpretation":"string"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","computationStatus"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"entryEnterpriseValueMinor","label":"Price of the company at the start","kind":"number","unit":null},
+   {"path":"equityInvestmentMinor","label":"Money invested by the owners","kind":"number","unit":null},
+   {"path":"debt.facilities","label":"Loans","kind":"rows","unit":null},
+   {"path":"debt.periods","label":"Periods with their operating cash flow","kind":"rows","unit":null},
+   {"path":"exitEnterpriseValueMinor","label":"Value of the company at the exit","kind":"number","unit":null},
+   {"path":"exitFeesMinor","label":"Costs of the exit","kind":"number","unit":null}
+  ],
+  "all": {"debt":"object","entryEnterpriseValueMinor":"string","entryFeesMinor":"string","equityInvestmentMinor":"string","exitPeriodCount":"integer","exitEnterpriseValueMinor":"string","exitFeesMinor":"string","exitPrepaymentFeesMinor":"string","transactionPolicy":"string"},
+  "housekeeping": [],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"one declared currency/minor digits, int64 canonical minor strings, up to120 contiguous actual-day periods, explicit rate/reset/day-count/draw/sweep clauses and half-even postings.","source":1,"place":"GF-M23 linked buyout slice"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the price of the company, the money from the owners and the loans that pay for it, the operating cash flow of each period, and the value at the exit.",
+  "does": "The calculation checks that the money raised equals the price and the fees. It runs the debt schedule period by period, then pays the exit costs, the lenders and at last the owners.",
+  "get": "You get the money left for the owners, the multiple and the yearly return, the debt over time, and how well cash flow covers debt service.",
+  "rules": [
+   {"text":"Entry is explicitly cash-free/debt-free: new opening principal + equity must equal entry enterprise value + fees + opening company cash.","source":1,"place":"GF-M23 linked buyout slice"},
+   {"text":"The reported coverage denominator is paid mandatory principal + paid interest + paid fees, excluding optional sweeps; zero service yields null.","source":1,"place":"GF-M23 linked buyout slice"},
+   {"text":"At exit supplied fees/penalties have explicit first priority, then aggregate creditors including unpaid interest/fees, then equity.","source":1,"place":"GF-M23 linked buyout slice"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 0,
+  "inputPlace": "cases[sweep-and-exit].input",
+  "inputs": [
+   {"field":0,"place":"entryEnterpriseValueMinor","value":"300"},
+   {"field":1,"place":"equityInvestmentMinor","value":"100"},
+   {"field":2,"place":"debt.facilities","rows":1},
+   {"field":3,"place":"debt.periods","rows":1},
+   {"field":4,"place":"exitEnterpriseValueMinor","value":"400"},
+   {"field":5,"place":"exitFeesMinor","value":"10"}
+  ],
+  "outputPlace": "cases[sweep-and-exit].observed",
+  "outputs": [
+   {"field":0,"place":"equityProceedsMinor","value":"230"},
+   {"field":1,"place":"moic","value":"23/10"},
+   {"field":2,"place":"irr.annualRate","value":"1.299999999999777"},
+   {"field":3,"place":"debtServiceCoverage","values":["3"]},
+   {"label":"Paid to the lenders at the exit","kind":"number","place":"creditorPayoutMinor","value":"160"},
+   {"label":"Day of the exit","kind":"date","place":"exitDate","value":"2027-01-01"}
+  ],
+  "version": {"state":"recorded","text":"lbo-1.0.0","source":0,"place":"cases[sweep-and-exit].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":0,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Sources 200 + 100 = uses 300. Interest 200 x 10% x 365/365 = 20 paid from OCF 60; 40 swept -> principal 160. Exit 400 - fees 10 - creditors 160 = 230 equity; MOIC 2.3; one-year IRR 1.3; DSCR 60/20 = 3.","source":0,"place":"cases[sweep-and-exit].reference"}
+  ]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {
+  "state": "recorded",
+  "items": [{"text":"explicit rate/reset/day-count/draw/sweep clauses and half-even postings.","source":1,"place":"GF-M23 linked buyout slice"}]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Unsupported contracts fail instead of falling back.","source":1,"place":"GF-M23 linked buyout slice"},
+   {"text":"MOIC is undefined at zero investment.","source":1,"place":"GF-M23 linked buyout slice"}
+  ]
+ },
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Interim sponsor contributions/dividends remain unsupported.","source":1,"place":"GF-M23 linked buyout slice"},
+   {"text":"No contractual claim-by-claim insolvency opinion is implied.","source":1,"place":"GF-M23 linked buyout slice"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":0,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":0,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/lbo-2026-12-04-observed.json","sha256":"0d5c85cb152260c52206f561d9051eed5fa64dccb184b963f24e2e3a235bbc60"},
+  {"path":"platform/services/quant-engine/LBO-HANDOFF.md","sha256":"6eb0d2e092a6d64495decbf7a341dccfe3937247ccf1651a07f5c6c108790fe7"}
+ ]
+}

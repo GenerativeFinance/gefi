@@ -1,0 +1,147 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M04",
+ "slug": "yield-curve-forecaster",
+ "name": "Yield-Curve Forecaster",
+ "version": {
+  "state": "described",
+  "version": "yield-curve-1.0.0",
+  "file": "yield-curve-1.0.0.json",
+  "source": 1,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/yield_curve.py","entry":"gefi_quant.yield_curve.curve_snapshot"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"The target for GF-M04 is the future zero-coupon spot yield at a fixed residual maturity, with a timestamped geography and curve-construction methodology.","source":0,"place":"Which interest rate are we actually predicting?"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"forwardImplied.ratesPercent{}","label":"Rate the curve implies for a later start","kind":"percent","unit":{"text":"outputs report ratePercent, Nelson-Siegel level/slope/curvature and forward-implied rates in percent.","place":"units.rates"}},
+   {"path":"points[].discountFactor","label":"Discount factor for each term","kind":"ratio","unit":{"text":"discountFactor is the dimensionless discount factor under curve.compounding (annual, semiannual, continuous or simple).","place":"units.discountFactors"}},
+   {"path":"nelsonSiegel.fitRmseBp","label":"Typical miss of the fitted curve","kind":"basis_points","unit":{"text":"fitRmseBp is the root mean square Nelson-Siegel fit residual across the input knots in basis points","place":"units.fit"}}
+  ],
+  "all": {"compounding":"string","constructionVersion":"string","curveId":"string","forwardImplied":"object","nelsonSiegel":"object","points":"array"},
+  "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","dayCount","limitations"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"curve.points[].rate","label":"Zero rate for each term","kind":"rate","unit":{"text":"Input zero rates are decimal strings in percent or basis points (curve.unit)","place":"units.rates"}},
+   {"path":"curve.points[].tenorMonths","label":"Term of the rate","kind":"duration","unit":{"text":"tenorMonths are integer months; the year fraction is months/12 (dayCount months/12).","place":"units.tenors"}},
+   {"path":"curve.compounding","label":"How interest is compounded","kind":"status","unit":null},
+   {"path":"horizonMonths","label":"Months until the later start","kind":"duration","unit":{"text":"Months","place":"inputSchema.required[1]"}}
+  ],
+  "all": {"curve":"object","horizonMonths":"integer","lambdaPerMonth":"string"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"discountFactor is the dimensionless discount factor under curve.compounding (annual, semiannual, continuous or simple).","source":1,"place":"units.discountFactors"},
+   {"text":"fitRmseBp is the root mean square Nelson-Siegel fit residual across the input knots in basis points; lambdaPerMonth is per month.","source":1,"place":"units.fit"},
+   {"text":"Input zero rates are decimal strings in percent or basis points (curve.unit); outputs report ratePercent, Nelson-Siegel level/slope/curvature and forward-implied rates in percent.","source":1,"place":"units.rates"},
+   {"text":"tenorMonths are integer months; the year fraction is months/12 (dayCount months/12).","source":1,"place":"units.tenors"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give one curve of zero rates by term, how interest is compounded, and a number of months to look ahead.",
+  "does": "The calculation turns each rate into a discount factor, joins the terms without going beyond the last one, and reads off the rates that the curve implies for a later start. It also fits a smooth curve with a level, a slope and a curvature.",
+  "get": "You get discount factors, implied rates and the fitted curve. An implied rate is a comparison, not a forecast.",
+  "rules": [
+   {"text":"Log-discount-factor interpolation between knots; before the first knot its zero rate is held flat; no extrapolation beyond the last knot.","source":1,"place":"horizon.interpolation"},
+   {"text":"forwardImplied gives, for each input tenor m, the zero rate from horizonMonths to horizonMonths + m implied by today's curve (horizonMonths 0..120). It is labelled forward_implied_comparison_not_a_forecast; a tenor needing a maturity beyond the last knot is null.","source":1,"place":"horizon.forwardImplied"},
+   {"text":"Factor model: Nelson–Siegel with a fixed lambda, fitted by exact OLS on at least 4 tenors.","source":3,"place":"GF-M04 yield curve"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"label":"Zero rate for the first term","place":"curve.points[0].rate","value":"4"},
+   {"field":1,"label":"First term","place":"curve.points[0].tenorMonths","value":"12"},
+   {"field":2,"place":"curve.compounding","value":"annual"},
+   {"field":3,"place":"horizonMonths","value":"12"},
+   {"label":"Zero rate for the second term","kind":"rate","place":"curve.points[1].rate","value":"5"},
+   {"label":"Second term","kind":"duration","place":"curve.points[1].tenorMonths","value":"24"},
+   {"label":"Unit of the rates you give","kind":"status","place":"curve.unit","value":"percent"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"label":"Implied rate for the first term, starting later","place":"forwardImplied.ratesPercent{12}","value":"6.009615384615"},
+   {"field":1,"label":"Discount factor for the first term","place":"points[0].discountFactor","value":"0.961538461538461538"},
+   {"field":2,"place":"nelsonSiegel.fitRmseBp","value":"12.314547672727"},
+   {"label":"Discount factor for the second term","kind":"ratio","place":"points[1].discountFactor","value":"0.907029478458049887"},
+   {"label":"Level of the fitted curve","kind":"percent","place":"nelsonSiegel.level","value":"6.127834378092"},
+   {"label":"Slope of the fitted curve (below zero means that long terms have higher rates than short ones)","kind":"percent","place":"nelsonSiegel.slope","value":"-3.566772360174"}
+  ],
+  "version": {"state":"recorded","text":"yield-curve-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed synthetic interface example (the owner test snapshot_config), not an independent oracle, authorized run or forecast.","source":2,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"One curve as of curve.asOf (UTC) for curve.period (YYYY-MM); no information after asOf is used or available.","source":1,"place":"horizon.asOf"},
+   {"text":"No forecast is produced. The rolling-origin evaluation (rolling_forecast, yield-curve-evaluation-1.1.0) is a separate entry and is not declared here.","source":1,"place":"horizon.forecast"},
+   {"text":"forwardImplied gives, for each input tenor m, the zero rate from horizonMonths to horizonMonths + m implied by today's curve (horizonMonths 0..120). It is labelled forward_implied_comparison_not_a_forecast; a tenor needing a maturity beyond the last knot is null.","source":1,"place":"horizon.forwardImplied"},
+   {"text":"Log-discount-factor interpolation between knots; before the first knot its zero rate is held flat; no extrapolation beyond the last knot.","source":1,"place":"horizon.interpolation"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Rates are exact rationals; discount factors, logarithms and exponentials use a 40-digit Decimal context. Each knot must round-trip rate -> discount factor -> rate within 1e-25.","source":1,"place":"rounding.internal"},
+   {"text":"ratePercent, Nelson-Siegel factors, lambda and forward-implied rates are rounded half-even to 12 decimals; discountFactor to 18; fitRmseBp is a 50-digit square root quantized half-even to 12 decimals.","source":1,"place":"rounding.posted"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"A forward-implied rate that would need extrapolation is null, never filled.","source":1,"place":"missingValues.forward"},
+   {"text":"Missing or extra fields, fewer than 4 knots (INSUFFICIENT_TENORS), non-increasing tenors, rates outside [-20%, 100%], unsupported units or compounding, a non-positive discount base and an invalid timestamp or period are errors (NumericalError), never filled.","source":1,"place":"missingValues.inputs"},
+   {"text":"Negative zero rates are accepted when the discount base stays positive.","source":1,"place":"missingValues.negativeRates"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-authorized offline research on supplied zero curves only. No market-data, bootstrap, pricing, trading or advice rights; forward-implied rates are a comparison, not a forecast.","source":1,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Zero-rate inputs only: no bootstrap from coupon instruments, no extrapolation beyond the last knot.","source":1,"place":"limitations[0]"},
+   {"text":"The Nelson-Siegel fit uses a fixed, caller-supplied lambda; it is a descriptive fit, not an arbitrage-free model.","source":1,"place":"limitations[1]"},
+   {"text":"Curve provenance (curveId, constructionVersion, asOf) is caller-declared and not verified; the ECB input mapping in evaluation is not a data-rights decision.","source":1,"place":"limitations[2]"},
+   {"text":"The registered GF-M04 joint-scenario study (GF-M04-JS) passed both its development and final attempts on synthetic curves only. It used this producer's curve parsing and forward-implied baseline; its forecaster is the study's own conditional joint scenario generator, not a yield-curve-1.0.0 forecast. It is not admitted and the full GF-M04 experiment stays not_run.","source":1,"place":"limitations[3]"},
+   {"text":"No registry version, activation, API producer or UI availability is created.","source":1,"place":"limitations[4]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"zero-rate inputs only; no bootstrap from coupon instruments","source":2,"place":"output.limitations[0]"},
+  {"text":"no extrapolation beyond the last knot","source":2,"place":"output.limitations[1]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Closed schemas define shapes. The unchanged producer enforces the identifier and timestamp formats, tenor order and range, rate bounds, the discount round-trip, horizon 0..120 and lambda in [0.001, 1].","source":1,"place":"runtimeValidation[0]"}
+  ]
+ },
+ "sources": [
+  {"path":"_research/yield-curve-forecasting-evidence.md","sha256":"c28799b34b5b19a77b239e875bf3697a975793c1548166ee36c8be3ccaccb282"},
+  {"path":"platform/services/quant-engine/declarations/yield-curve-1.0.0.json","sha256":"7bbbf40bda96045178dec14b25114ef61d72b75edadd7af3263c60871ad1ce00"},
+  {"path":"platform/services/quant-engine/declarations/yield-curve-1.0.0-example.json","sha256":"efd821bc866d32fe53b9ef63f3b86654b50d63e9a9d0020c9d55c5a7cda32dbb"},
+  {"path":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","sha256":"e4f5dc9160434a22b4034c081843712e02bdf6c94bdc70246d688ac513ba2e1a"}
+ ]
+}

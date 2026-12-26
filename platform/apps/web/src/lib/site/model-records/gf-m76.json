@@ -1,0 +1,41 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M76",
+ "slug": "gefi-copilot",
+ "name": "GeFi Copilot",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {"state":"absent","sentence":"No output is recorded for this model."},
+ "inputs": {"state":"absent","sentence":"No input is recorded for this model."},
+ "units": {"state":"recorded","items":[{"text":"Units are USD_minor|USD|percent|decimal_ratio|bps|shares|years.","source":0,"place":"Scope and inputs"}]},
+ "method": {
+  "state": "recorded",
+  "give": "You give one written answer of an assistant, the stored results it cites, and the list of tools it called.",
+  "does": "The assistant itself is not recorded. What is recorded is a checker for its answers. It compares each number in the text with the cited result, and it looks for calls that were not allowed.",
+  "get": "You get passed or failed for the answer, and a list of every fault. No assistant and no language model is run.",
+  "rules": [
+   {"text":"platform/evaluation/copilot_grounding.py, version copilot-grounding-1.0.0. Standard-library Python next to the time-aware harness; no gefi_quant import. It checks a structured copilot answer against an immutable result store and a recorded tool-call trace. No language model is invoked or evaluated","source":0,"place":"GF-M76 copilot grounding checker (#188)"},
+   {"text":"A number is grounded if, converted into a cited value's unit, it is within half a unit of that value's declared last decimal place (inclusive).","source":0,"place":"Decision rules"}
+  ]
+ },
+ "example": {"state":"absent","sentence":"No worked example is recorded for this model."},
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {
+  "state": "recorded",
+  "items": [{"text":"Matching is literal to declared precision, so text rounded more coarsely than the declared rounding fails.","source":0,"place":"Not claimed"}]
+ },
+ "missingValues": {"state":"absent","sentence":"How missing values are treated is not recorded for this model."},
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"The checker does not evaluate any copilot, language model or tool-selection quality. It produces no latency, cost or human assessment, and it has no predictive or investment utility.","source":0,"place":"Not claimed"},
+   {"text":"It does not detect an answer that silently reports one side of contradictory records; a test pins this limitation.","source":0,"place":"Not claimed"},
+   {"text":"The synthetic fixtures are arithmetic and policy checks, not experiment results.","source":0,"place":"Not claimed"},
+   {"text":"Thresholds, data split, baseline and holdout for GF-M76 are not registered here.","source":0,"place":"Not claimed"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [{"path":"platform/evaluation/COPILOT-GROUNDING-HANDOFF.md","sha256":"0f9a44f565a50ca69754e321867281e2f8fc96ed84eea15e28f62ce3d942b71f"}]
+}

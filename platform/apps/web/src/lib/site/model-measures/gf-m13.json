@@ -1,0 +1,516 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M13",
+ "slug": "trade-finance-doc-ai",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm13-synthetic-full-page-ocr/attempt-1.json","sha256":"c92306832f09b9d86d906d495570b94a53fe9b5d8fe2273e200763e7ef558a8e"},
+  {"path":"platform/evaluation/protocols/gfm13-synthetic-full-page-ocr-v1.json","sha256":"028f41ea5614c2842f662485299bec728c3772213fcc6d700303f9e47a1298d2"},
+  {"path":"platform/evaluation/protocols/gfm13-synthetic-ocr-probe-v1.json","sha256":"5d2af92cbd5c13151d24a5910373b6ffbd9be51eb3aeece8ca12e4181519f191"},
+  {"path":"platform/evaluation/results/gfm13-synthetic-ocr-probe/attempt-1.json","sha256":"65c42b3582a04825527a3f2f3880d821884208baef577c49b6405d966c3c9f62"},
+  {"path":"platform/evaluation/results/gfm13-independent-review/attempt-1.json","sha256":"886a461b1c776c8710c458341d8ea381ec8e96d633eee64a3a4b4f88304acb43"},
+  {"path":"platform/evaluation/protocols/gfm13-independent-review-v1.json","sha256":"a74b4cae57920e50a1c11f5b06301b762f07031bac56eacb9fa21e390efbf8bd"},
+  {"path":"platform/docs/financial/evidence/gfm13-review-2026-12-07/composed-known-reference.json","sha256":"665de191c2ffbb6abcaa1d434d7ac86a807be41007f70c9f4f81410f9f2dc177"},
+  {"path":"platform/evaluation/gfm13_independent_review.py","sha256":"99aa079a6031fc938393f381871c80a6cdfd71780c308cf26c1f7e1fff45960a"}
+ ],
+ "measures": [
+  {
+   "kind": "accuracy",
+   "id": "page-values",
+   "title": "Printed values read from whole pages",
+   "meaning": "Two shares: how many of the accepted values were right, and how many of all values in the documents were accepted and right.",
+   "better": {"side":"higher","because":"1 would mean that every accepted value was right, or that every value in the documents was accepted and right."},
+   "test": {"id":"gfm13-synthetic-full-page-ocr","name":"Reading test on made-up trade documents","protocol":null,"outcome":{"text":"passed","source":0,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Hand-authored public synthetic documents. No customer, trade, identity, or proprietary document data.","source":1,"place":"dataRights"}},
+   "units": [{"label":"share, as a fraction","stated":[]}],
+   "rows": [
+    {
+     "label": "All pages",
+     "figures": [
+      {"role":"model","label":"Right values among the accepted ones","value":"31/31","unit":"share, as a fraction","range":null,"source":0,"place":"exactAcceptancePrecision","missing":null},
+      {"role":"detail","label":"Accepted and right among all printed values","value":"31/32","unit":"share, as a fraction","range":null,"source":0,"place":"exactFieldRecall","missing":null}
+     ],
+     "about": [
+      {"label":"Values accepted and right","text":"31","source":0,"place":"counts.exact_accepted"},
+      {"label":"Values left open for a person","text":"5","source":0,"place":"counts.abstained"},
+      {"label":"Values accepted and right when every located value is accepted","text":"31","source":0,"place":"baselineCounts.exact_accepted"},
+      {"label":"Values left open when every located value is accepted","text":"5","source":0,"place":"baselineCounts.abstained"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The same reader, accepting every value that it located. It gave the same counts.",
+    "facts": [{"label":"In the test plan","text":"Identical OCR and unique-label location, accepting every located value regardless of confidence.","source":1,"place":"comparisons.confidenceBaseline"}]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Printed values that should be read","text":"32","source":0,"place":"expectedPresentFields"},
+     {"label":"Erased values that should be left open","text":"4","source":0,"place":"expectedAbsentFields"},
+     {"label":"Program that read the text","text":"Apple Vision VNRecognizeTextRequest","source":0,"place":"provider.name"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-06","source":1,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [
+    {"text":"This is a synthetic labeled-form study, not a representative scan population or a legal or screening decision.","source":1,"place":"limitations[0]"},
+    {"text":"Full-page OCR and printed-label field capture are measured; arbitrary layouts, end-to-end trade discrepancy performance and operational reviewer time are outside this population.","source":1,"place":"limitations[1]"}
+   ],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "crop-values",
+   "title": "Printed values read from small pictures",
+   "meaning": "How many small pictures of one printed value were read exactly and accepted.",
+   "better": {"side":"higher","because":"Every picture shows one printed value, so the best result is that all of them are read exactly."},
+   "test": {
+    "id": "gfm13-synthetic-ocr-probe",
+    "name": "Reading test on small pictures of single values",
+    "protocol": null,
+    "outcome": null,
+    "otherAttempts": [],
+    "note": "The result file records counts and no outcome. The test plan sets no pass mark."
+   },
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"Twelve synthetic English single-field image crops created from four fixed strings and three scan conditions. No real trade document data.","source":2,"place":"population"}
+   },
+   "units": [{"label":"pictures","stated":[]}],
+   "rows": [
+    {
+     "label": "All small pictures",
+     "figures": [
+      {"role":"model","label":"Read exactly and accepted","value":"5","unit":"pictures","range":null,"source":3,"place":"counts.exact_accepted","missing":null},
+      {"role":"detail","label":"Accepted but wrong","value":"0","unit":"pictures","range":null,"source":3,"place":"counts.wrong_accepted","missing":null},
+      {"role":"detail","label":"Left open for a person","value":"7","unit":"pictures","range":null,"source":3,"place":"counts.abstained","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"The result file gives no count for another method."},
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"In the test plan","text":"Twelve synthetic English single-field image crops created from four fixed strings and three scan conditions. No real trade document data.","source":2,"place":"population"},
+     {"label":"Program that read the text","text":"Tesseract English LSTM","source":2,"place":"engine"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [{"text":"No efficacy threshold or production decision is defined for this n=12 crop probe.","source":2,"place":"report"}],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "differences-separate-cases",
+   "title": "Differences between documents, on separately written cases",
+   "meaning": "How many real differences between the documents of a trade were found, and how many were reported by mistake.",
+   "better": {"side":"higher","because":"Finding every real difference is best. Reports by mistake should be none."},
+   "test": {"id":"gfm13-independent-review","name":"Document comparison test with separately written cases","protocol":null,"outcome":{"text":"passed","source":4,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"Public synthetic metadata authored independently from the composed engine. No images or previously measured corpus.","source":5,"place":"population.rights"}
+   },
+   "units": [{"label":"differences","stated":[]}],
+   "rows": [
+    {
+     "label": "All comparisons between two documents",
+     "figures": [
+      {"role":"model","label":"Real differences found by the model","value":"2","unit":"differences","range":null,"source":4,"place":"criteria.trueDiscrepanciesDetected.observed[0]","missing":null},
+      {"role":"detail","label":"Reported by mistake by the model","value":"0","unit":"differences","range":null,"source":4,"place":"criteria.falseDiscrepancies.observed[0]","missing":null}
+     ],
+     "about": [
+      {"label":"Real differences in the documents","text":"2","source":4,"place":"criteria.trueDiscrepanciesDetected.required[1]"},
+      {"label":"Comparisons that should report nothing","text":"22","source":4,"place":"criteria.falseDiscrepancies.required[1]"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Weight of the goods, in the two sets of documents on which the simple check was scored",
+     "figures": [
+      {"role":"baseline","label":"Real differences found by only comparing the text","value":"1","unit":"differences","range":null,"source":4,"place":"baselines.literalQuantity.tp","missing":null},
+      {"role":"detail","label":"Reported by mistake by only comparing the text","value":"1","unit":"differences","range":null,"source":4,"place":"baselines.literalQuantity.fp","missing":null}
+     ],
+     "about": [
+      {"label":"Answer of the model where the same weight is written in two units","text":"consistent","source":4,"place":"observations[0].comparisons.reconciliationExact[1].observed"},
+      {"label":"Answer of the model where the weights differ","text":"discrepancy","source":4,"place":"observations[3].comparisons.reconciliationExact[1].observed"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Only comparing the text of the weight on the invoice and on the bill of lading, without converting the units. This check was scored on two of the sets of documents.",
+    "facts": [
+     {"label":"In the test plan","text":"Compare invoice 'CARGO MASS' and bill 'MANIFEST MASS' as text for equivalent-units and quantity-conflict only, ignoring unit normalization.","source":5,"place":"baselines.literalQuantity"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Real differences","text":"2","source":4,"place":"criteria.trueDiscrepanciesDetected.required[1]"},
+     {"label":"Comparisons without a difference","text":"22","source":4,"place":"criteria.falseDiscrepancies.required[1]"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":5,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [
+    {"text":"Case, input and expected label authorship is separate from #773. Variants share one synthetic shipment, so no statistical independence or generalization is assessed.","source":5,"place":"population.independence"}
+   ],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "wrong-pages",
+   "title": "Swapped and missing pages, on separately written cases",
+   "meaning": "In how many sets of documents the reported list of wrong pages was exactly right. A wrong page is swapped, missing or belongs to another document.",
+   "better": {"side":"higher","because":"The best result is an exact list for every set."},
+   "test": {"id":"gfm13-independent-review","name":"Document comparison test with separately written cases","protocol":null,"outcome":{"text":"passed","source":4,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"Public synthetic metadata authored independently from the composed engine. No images or previously measured corpus.","source":5,"place":"population.rights"}
+   },
+   "units": [{"label":"sets of documents","stated":[]}],
+   "rows": [
+    {
+     "label": "All sets of documents",
+     "figures": [
+      {"role":"model","label":"Sets for which the list of the model was exactly right","value":"6","unit":"sets of documents","range":null,"source":4,"place":"criteria.pageHandoffExact.observed[0]","missing":null}
+     ],
+     "about": [{"label":"Sets of documents","text":"6","source":4,"place":"criteria.pageHandoffExact.required[1]"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "The same sets, when only the pages are counted",
+     "figures": [
+      {"role":"baseline","label":"Sets with a wrong page that were reported","value":"0","unit":"sets of documents","range":null,"source":4,"place":"baselines.pageCountOnly.tp","missing":null},
+      {"role":"detail","label":"Sets with a wrong page that were missed","value":"2","unit":"sets of documents","range":null,"source":4,"place":"baselines.pageCountOnly.fn","missing":null},
+      {"role":"detail","label":"Sets without a wrong page that were reported by mistake","value":"0","unit":"sets of documents","range":null,"source":4,"place":"baselines.pageCountOnly.fp","missing":null},
+      {"role":"detail","label":"Sets without a wrong page that were not reported","value":"4","unit":"sets of documents","range":null,"source":4,"place":"baselines.pageCountOnly.tn","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": "Counting the pages only says whether a set has a wrong page. It gives no list, so these figures cannot be set against the figure of the model."
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Only counting the pages: a set is reported when a document has more or fewer pages than it should have.",
+    "facts": [
+     {"label":"In the test plan","text":"Flag a bundle only when a document's received count differs from its manifest count. Score two positive bundles and four negative bundles.","source":5,"place":"baselines.pageCountOnly"}
+    ]
+   },
+   "sample": {"state":"recorded","text":"Small made-up sets of trade documents.","facts":[{"label":"Sets of documents","text":"6","source":4,"place":"criteria.pageHandoffExact.required[1]"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":5,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [
+    {"text":"Case, input and expected label authorship is separate from #773. Variants share one synthetic shipment, so no statistical independence or generalization is assessed.","source":5,"place":"population.independence"}
+   ],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "differences-known-cases",
+   "title": "Differences between documents, on known cases",
+   "meaning": "How many real differences between the documents of a trade were found, and how many were reported by mistake.",
+   "better": {"side":"higher","because":"Finding every real difference is best. Reports by mistake should be none."},
+   "test": {
+    "id": "gfm13-review-2026-12-07",
+    "name": "Document comparison on known made-up cases",
+    "protocol": null,
+    "outcome": null,
+    "otherAttempts": [],
+    "note": "The file calls itself a diagnosis. It records counts, no pass mark and no outcome."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Known synthetic caller-supplied extraction and injected labels; no pixels or independent holdout.","source":6,"place":"scope"}},
+   "units": [{"label":"differences","stated":[]}],
+   "rows": [
+    {
+     "label": "All cases",
+     "figures": [
+      {"role":"model","label":"Real differences found","value":"8","unit":"differences","range":null,"source":6,"place":"discrepancies.caught","missing":null},
+      {"role":"detail","label":"Real differences missed","value":"2","unit":"differences","range":null,"source":6,"place":"discrepancies.missed","missing":null},
+      {"role":"detail","label":"Reported by mistake","value":"5","unit":"differences","range":null,"source":6,"place":"discrepancies.false_discrepancy","missing":null},
+      {"role":"detail","label":"Left open for a person","value":"6","unit":"differences","range":null,"source":6,"place":"discrepancies.abstained","missing":null}
+     ],
+     "about": [
+      {"label":"Comparisons sent to a person, without a right answer on file","text":"94","source":6,"place":"discrepancies.unlabelled_review"},
+      {"label":"Comparisons called consistent, without a right answer on file","text":"221","source":6,"place":"discrepancies.unlabelled_consistent"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"The file gives no count for another method on these differences."},
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [{"label":"In the record","text":"Known synthetic caller-supplied extraction and injected labels; no pixels or independent holdout.","source":6,"place":"scope"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [{"text":"Unlabelled reviews are review-load counts, not adjudicated false positives.","source":6,"place":"limitations[2]"}],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "values-known-cases",
+   "title": "Values accepted before the comparison, on known cases",
+   "meaning": "Two shares: how many of the accepted values were right, and how many of all values in the documents were accepted and right.",
+   "better": {"side":"higher","because":"1 would mean that every accepted value was right, or that every value in the documents was accepted and right."},
+   "test": {
+    "id": "gfm13-review-2026-12-07",
+    "name": "Document comparison on known made-up cases",
+    "protocol": null,
+    "outcome": null,
+    "otherAttempts": [],
+    "note": "The file calls itself a diagnosis. It records counts, no pass mark and no outcome."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Known synthetic caller-supplied extraction and injected labels; no pixels or independent holdout.","source":6,"place":"scope"}},
+   "units": [{"label":"share, as a fraction","stated":[]}],
+   "rows": [
+    {
+     "label": "Codes",
+     "figures": [
+      {"role":"model","label":"Right values among the accepted ones","value":"179/179","unit":"share, as a fraction","range":null,"source":6,"place":"byFieldKind.code.precision","missing":null},
+      {"role":"detail","label":"Accepted and right among all values","value":"179/210","unit":"share, as a fraction","range":null,"source":6,"place":"byFieldKind.code.recall","missing":null}
+     ],
+     "about": [{"label":"Accepted but wrong","text":"0","source":6,"place":"byFieldKind.code.wrongAccepted"},{"label":"Left open for a person","text":"31","source":6,"place":"byFieldKind.code.abstained"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Dates",
+     "figures": [
+      {"role":"model","label":"Right values among the accepted ones","value":"181/183","unit":"share, as a fraction","range":null,"source":6,"place":"byFieldKind.date.precision","missing":null},
+      {"role":"detail","label":"Accepted and right among all values","value":"181/210","unit":"share, as a fraction","range":null,"source":6,"place":"byFieldKind.date.recall","missing":null}
+     ],
+     "about": [{"label":"Accepted but wrong","text":"2","source":6,"place":"byFieldKind.date.wrongAccepted"},{"label":"Left open for a person","text":"27","source":6,"place":"byFieldKind.date.abstained"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Amounts of money",
+     "figures": [
+      {"role":"model","label":"Right values among the accepted ones","value":"69/70","unit":"share, as a fraction","range":null,"source":6,"place":"byFieldKind.money.precision","missing":null},
+      {"role":"detail","label":"Accepted and right among all values","value":"69/84","unit":"share, as a fraction","range":null,"source":6,"place":"byFieldKind.money.recall","missing":null}
+     ],
+     "about": [{"label":"Accepted but wrong","text":"1","source":6,"place":"byFieldKind.money.wrongAccepted"},{"label":"Left open for a person","text":"14","source":6,"place":"byFieldKind.money.abstained"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Names of the parties",
+     "figures": [
+      {"role":"model","label":"Right values among the accepted ones","value":"171/172","unit":"share, as a fraction","range":null,"source":6,"place":"byFieldKind.party.precision","missing":null},
+      {"role":"detail","label":"Accepted and right among all values","value":"171/210","unit":"share, as a fraction","range":null,"source":6,"place":"byFieldKind.party.recall","missing":null}
+     ],
+     "about": [{"label":"Accepted but wrong","text":"1","source":6,"place":"byFieldKind.party.wrongAccepted"},{"label":"Left open for a person","text":"38","source":6,"place":"byFieldKind.party.abstained"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Quantities",
+     "figures": [
+      {"role":"model","label":"Right values among the accepted ones","value":"143/145","unit":"share, as a fraction","range":null,"source":6,"place":"byFieldKind.quantity.precision","missing":null},
+      {"role":"detail","label":"Accepted and right among all values","value":"143/168","unit":"share, as a fraction","range":null,"source":6,"place":"byFieldKind.quantity.recall","missing":null}
+     ],
+     "about": [{"label":"Accepted but wrong","text":"2","source":6,"place":"byFieldKind.quantity.wrongAccepted"},{"label":"Left open for a person","text":"23","source":6,"place":"byFieldKind.quantity.abstained"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"The file gives no count for another method on these values."},
+   "sample": {
+    "state": "recorded",
+    "text": "Values supplied with errors added on purpose. No picture was read.",
+    "facts": [{"label":"In the record","text":"Known synthetic caller-supplied extraction and injected labels; no pixels or independent holdout.","source":6,"place":"scope"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [{"text":"Fingerprint conversion preserves stand-in page IDs; not image byte verification.","source":6,"place":"limitations[0]"}],
+   "notMeasured": []
+  },
+  {
+   "kind": "speed",
+   "id": "comparison-time",
+   "title": "Time to compare the documents of one trade, separately written cases",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"gfm13-independent-review","name":"Document comparison test with separately written cases","protocol":null,"outcome":{"text":"passed","source":4,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"Public synthetic metadata authored independently from the composed engine. No images or previously measured corpus.","source":5,"place":"population.rights"}
+   },
+   "units": [{"label":"billionths of a second","stated":[]}],
+   "rows": [
+    {
+     "label": "One set of documents",
+     "figures": [{"role":"model","label":"Middle time of all runs","value":"1372854","unit":"billionths of a second","range":null,"source":4,"place":"runtime.medianCompositionWallNanoseconds","missing":null}],
+     "about": [{"label":"Sets compared","text":"6","source":4,"place":"criteria.pageHandoffExact.observed[1]"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {
+    "state": "recorded",
+    "text": "Small made-up sets of trade documents.",
+    "facts": [{"label":"In the record","text":"Public synthetic metadata authored independently from the composed engine. No images or previously measured corpus.","source":5,"place":"population.rights"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":5,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "benchmark",
+   "covers": {
+    "text": "Only the comparison of the documents. Reading pages from pictures is not part of this time.",
+    "stated": {"text":"before = time.perf_counter_ns() result = review_documents(config) wall_ns.append(time.perf_counter_ns() - before)","source":7,"place":"line 229"}
+   },
+   "machine": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Operating system","text":"Darwin","source":4,"place":"runtime.os"},
+     {"label":"Processor type","text":"arm64","source":4,"place":"runtime.arch"},
+     {"label":"Python version","text":"3.12.14","source":4,"place":"runtime.python"}
+    ]
+   },
+   "runs": {
+    "state": "recorded",
+    "text": "One run for each set of documents. The time shown lies in the middle: half of the runs were shorter and half were longer.",
+    "facts": [
+     {"label":"Shortest time in the record, in billionths of a second","text":"1146375","source":4,"place":"runtime.compositionWallNanoseconds[5]"},
+     {"label":"Longest time in the record, in billionths of a second","text":"3048791","source":4,"place":"runtime.compositionWallNanoseconds[0]"}
+    ]
+   }
+  },
+  {
+   "kind": "speed",
+   "id": "comparison-time-known",
+   "title": "Time to compare the documents of one trade, known cases",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {
+    "id": "gfm13-review-2026-12-07",
+    "name": "Document comparison on known made-up cases",
+    "protocol": null,
+    "outcome": null,
+    "otherAttempts": [],
+    "note": "The file calls itself a diagnosis. It records counts, no pass mark and no outcome."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Known synthetic caller-supplied extraction and injected labels; no pixels or independent holdout.","source":6,"place":"scope"}},
+   "units": [{"label":"billionths of a second","stated":[]}],
+   "rows": [
+    {
+     "label": "One set of documents",
+     "figures": [{"role":"model","label":"Middle time of all runs","value":"2179541","unit":"billionths of a second","range":null,"source":6,"place":"latency.medianWallNanoseconds","missing":null}],
+     "about": [{"label":"Sets compared","text":"42","source":6,"place":"latency.samples"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {
+    "state": "recorded",
+    "text": "Known made-up sets of trade documents.",
+    "facts": [{"label":"In the record","text":"Known synthetic caller-supplied extraction and injected labels; no pixels or independent holdout.","source":6,"place":"scope"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "benchmark",
+   "covers": {"text":"Only the comparison of the documents. Reading pages from pictures is not part of this time.","stated":{"text":"Python composition only, not OCR","source":6,"place":"latency.stage"}},
+   "machine": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Operating system and processor type","text":"macOS-26.5.2-arm64-arm-64bit","source":6,"place":"latency.platform"},
+     {"label":"Python version","text":"3.12.14","source":6,"place":"latency.python"}
+    ]
+   },
+   "runs": {"state":"recorded","text":null,"facts":[{"label":"Timed runs","text":"42","source":6,"place":"latency.samples"}]}
+  },
+  {
+   "kind": "speed",
+   "id": "page-reading-time",
+   "title": "Time to read one page",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"gfm13-synthetic-full-page-ocr","name":"Reading test on made-up trade documents","protocol":null,"outcome":{"text":"passed","source":0,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Hand-authored public synthetic documents. No customer, trade, identity, or proprietary document data.","source":1,"place":"dataRights"}},
+   "units": [{"label":"billionths of a second","stated":[]}],
+   "rows": [
+    {
+     "label": "Clean pages",
+     "figures": [{"role":"model","label":"Middle time of all pages","value":"258620458","unit":"billionths of a second","range":null,"source":0,"place":"medianOcrWallNanoseconds.clean","missing":null}],
+     "about": [{"label":"Kind of page in the record","text":"clean","source":1,"place":"conditions[0]"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Pages with low contrast",
+     "figures": [{"role":"model","label":"Middle time of all pages","value":"248160958","unit":"billionths of a second","range":null,"source":0,"place":"medianOcrWallNanoseconds.low_contrast","missing":null}],
+     "about": [{"label":"Kind of page in the record","text":"low_contrast","source":1,"place":"conditions[1]"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Pages with the first value erased",
+     "figures": [{"role":"model","label":"Middle time of all pages","value":"252646604","unit":"billionths of a second","range":null,"source":0,"place":"medianOcrWallNanoseconds.erased_first_value","missing":null}],
+     "about": [{"label":"Kind of page in the record","text":"erased_first_value","source":1,"place":"conditions[2]"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {
+    "state": "recorded",
+    "text": "Whole pages of made-up trade documents.",
+    "facts": [{"label":"In the test plan","text":"Hand-authored public synthetic documents. No customer, trade, identity, or proprietary document data.","source":1,"place":"dataRights"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-06","source":1,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "benchmark",
+   "covers": {"text":"Reading the text of one page. Comparing the documents is not part of this time.","stated":{"text":"median OCR latency by condition","source":1,"place":"comparisons.descriptive[6]"}},
+   "machine": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Operating system and processor type","text":"macOS-26.5.2-arm64-arm-64bit","source":0,"place":"environment.osBuild"},
+     {"label":"Python version","text":"3.12.16","source":0,"place":"environment.python"},
+     {"label":"Program that read the text","text":"Apple Vision VNRecognizeTextRequest","source":0,"place":"provider.name"}
+    ]
+   },
+   "runs": {"state":"absent","sentence":"The record gives the middle time and does not state the number of runs beside it."}
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

@@ -1,0 +1,652 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M38",
+  "slug": "startup-runway-tracker",
+  "views": [
+    {
+      "id": "cash-by-date",
+      "title": "Cash in the bank by date, with the level that gives a warning",
+      "shows": "How the cash of one company falls month by month when more money goes out than comes in, and the level below which the model warns.",
+      "doesNotShow": "It does not show the days between two payments, so the line between two dates is only a drawing aid.",
+      "form": "line",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "fixture",
+              "place": "cases[0].observedTypeScript.projection.currency"
+            },
+            {
+              "text": "2",
+              "source": "fixture",
+              "place": "cases[0].observedTypeScript.projection.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "fixture",
+          "path": "platform/packages/calc/fixtures/runway-observed.json",
+          "sha256": "20361f2c8fec0eab978549130c72b98cc4a9af91510ae098a19cbf0f12ff8392"
+        }
+      ],
+      "lists": [
+        {
+          "source": "fixture",
+          "place": "cases[0].observedTypeScript.projection.points",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "cash",
+          "label": "Cash in the bank",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "closingMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "kind",
+          "label": "Kind of row",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "kind",
+          "value": "text"
+        }
+      ],
+      "levels": [
+        {
+          "id": "warning",
+          "label": "Input: warning level",
+          "unit": "US cents",
+          "value": "5000",
+          "source": "fixture",
+          "place": "cases[0].input.cash.thresholdMinor"
+        }
+      ],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Fixed cases for the cash calculator",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "fixture",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "The record does not state the origin of its data",
+        "stated": null
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0],"values":["10000"],"cells":["opening"]},
+        {"order":"2026-01-31","at":[1],"values":["8000"],"cells":["posting"]},
+        {"order":"2026-02-28","at":[2],"values":["6000"],"cells":["posting"]},
+        {"order":"2026-03-31","at":[3],"values":["4000"],"cells":["posting"]}
+      ]
+    },
+    {
+      "id": "cash-runs-out",
+      "title": "Cash in the bank by date, when no new money arrives",
+      "shows": "How the cash of one company runs out and falls below zero when nothing comes in and the costs go on.",
+      "doesNotShow": "It does not show the days between two payments, so the line between two dates is only a drawing aid.",
+      "form": "line",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "fixture",
+              "place": "cases[0].observedTypeScript.projection.currency"
+            },
+            {
+              "text": "2",
+              "source": "fixture",
+              "place": "cases[0].observedTypeScript.projection.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "fixture",
+          "path": "platform/packages/calc/fixtures/runway-observed.json",
+          "sha256": "20361f2c8fec0eab978549130c72b98cc4a9af91510ae098a19cbf0f12ff8392"
+        }
+      ],
+      "lists": [
+        {
+          "source": "fixture",
+          "place": "cases[2].observedTypeScript.projection.points",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "cash",
+          "label": "Cash in the bank",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "closingMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "kind",
+          "label": "Kind of row",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "kind",
+          "value": "text"
+        }
+      ],
+      "levels": [
+        {
+          "id": "warning",
+          "label": "Input: warning level",
+          "unit": "US cents",
+          "value": "0",
+          "source": "fixture",
+          "place": "cases[2].input.cash.thresholdMinor"
+        }
+      ],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Fixed cases for the cash calculator",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "fixture",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "The record does not state the origin of its data",
+        "stated": null
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0],"values":["1000"],"cells":["opening"]},
+        {"order":"2026-01-31","at":[1],"values":["0"],"cells":["posting"]},
+        {"order":"2026-02-28","at":[2],"values":["-1000"],"cells":["posting"]}
+      ]
+    },
+    {
+      "id": "cash-with-funding",
+      "title": "Cash in the bank by date, when new money arrives",
+      "shows": "The same company as in the view without new money, but with one new investment in the first month.",
+      "doesNotShow": "It does not show the days between two payments, so the line between two dates is only a drawing aid.",
+      "form": "line",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "fixture",
+              "place": "cases[0].observedTypeScript.projection.currency"
+            },
+            {
+              "text": "2",
+              "source": "fixture",
+              "place": "cases[0].observedTypeScript.projection.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "fixture",
+          "path": "platform/packages/calc/fixtures/runway-observed.json",
+          "sha256": "20361f2c8fec0eab978549130c72b98cc4a9af91510ae098a19cbf0f12ff8392"
+        }
+      ],
+      "lists": [
+        {
+          "source": "fixture",
+          "place": "cases[3].observedTypeScript.projection.points",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "cash",
+          "label": "Cash in the bank",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "closingMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "kind",
+          "label": "Kind of row",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "kind",
+          "value": "text"
+        }
+      ],
+      "levels": [
+        {
+          "id": "warning",
+          "label": "Input: warning level",
+          "unit": "US cents",
+          "value": "0",
+          "source": "fixture",
+          "place": "cases[3].input.cash.thresholdMinor"
+        }
+      ],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Fixed cases for the cash calculator",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "fixture",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "The record does not state the origin of its data",
+        "stated": null
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0],"values":["1000"],"cells":["opening"]},
+        {"order":"2026-01-15","at":[1],"values":["3000"],"cells":["posting"]},
+        {"order":"2026-01-31","at":[2],"values":["2000"],"cells":["posting"]},
+        {"order":"2026-02-28","at":[3],"values":["1000"],"cells":["posting"]}
+      ]
+    },
+    {
+      "id": "cash-late-customers",
+      "title": "Cash in the bank by date, when customers pay late",
+      "shows": "How the cash of one company moves up and down when its customers pay some time after the sale, and the level below which the model warns.",
+      "doesNotShow": "It does not show the days between two payments, so the line between two dates is only a drawing aid.",
+      "form": "line",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "fixture",
+              "place": "cases[0].observedTypeScript.projection.currency"
+            },
+            {
+              "text": "2",
+              "source": "fixture",
+              "place": "cases[0].observedTypeScript.projection.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "fixture",
+          "path": "platform/packages/calc/fixtures/runway-observed.json",
+          "sha256": "20361f2c8fec0eab978549130c72b98cc4a9af91510ae098a19cbf0f12ff8392"
+        }
+      ],
+      "lists": [
+        {
+          "source": "fixture",
+          "place": "cases[6].observedTypeScript.projection.points",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "cash",
+          "label": "Cash in the bank",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "closingMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "kind",
+          "label": "Kind of row",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "kind",
+          "value": "text"
+        }
+      ],
+      "levels": [
+        {
+          "id": "warning",
+          "label": "Input: warning level",
+          "unit": "US cents",
+          "value": "2500",
+          "source": "fixture",
+          "place": "cases[6].input.cash.thresholdMinor"
+        }
+      ],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Fixed cases for the cash calculator",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "fixture",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "The record does not state the origin of its data",
+        "stated": null
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0],"values":["6000"],"cells":["opening"]},
+        {"order":"2026-01-31","at":[1],"values":["2000"],"cells":["posting"]},
+        {"order":"2026-02-15","at":[2],"values":["7000"],"cells":["posting"]},
+        {"order":"2026-02-28","at":[3],"values":["3000"],"cells":["posting"]},
+        {"order":"2026-03-15","at":[4],"values":["8000"],"cells":["posting"]},
+        {"order":"2026-03-31","at":[5],"values":["4000"],"cells":["posting"]}
+      ]
+    },
+    {
+      "id": "first-month-by-case",
+      "title": "Cash at the start and after the first month, by tested case",
+      "shows": "For each small case, the cash at the start and after the first month, the first day below the warning level and the number of months that the cash would last.",
+      "doesNotShow": "It does not show the later months, because the cases run for different lengths of time.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "fixture",
+              "place": "cases[0].observedTypeScript.projection.currency"
+            },
+            {
+              "text": "2",
+              "source": "fixture",
+              "place": "cases[0].observedTypeScript.projection.minorDigits"
+            }
+          ]
+        },
+        {
+          "label": "months",
+          "stated": [
+            {
+              "text": "months",
+              "source": "fixture",
+              "place": "cases[0].observedTypeScript.projection.staticRunway.unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "fixture",
+          "path": "platform/packages/calc/fixtures/runway-observed.json",
+          "sha256": "20361f2c8fec0eab978549130c72b98cc4a9af91510ae098a19cbf0f12ff8392"
+        }
+      ],
+      "lists": [
+        {
+          "source": "fixture",
+          "place": "cases",
+          "recorded": 10,
+          "kept": 10,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "start",
+          "label": "Cash at the start",
+          "role": "comparison",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observedTypeScript.projection.periods[0].openingMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "first",
+          "label": "Cash after the first month",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observedTypeScript.projection.periods[0].closingMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "day",
+          "label": "First day below the warning level",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observedTypeScript.projection.thresholdCrossing.date",
+          "value": "text"
+        },
+        {
+          "id": "months",
+          "label": "Months that the cash lasts, without new employees and investments",
+          "role": "result",
+          "unit": "months",
+          "list": 0,
+          "field": "observedTypeScript.projection.staticRunway",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A day is recorded only where the cash falls below the warning level, and a number of months only where the regular costs are larger than the regular income.",
+      "test": {
+        "name": "Fixed cases for the cash calculator",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "fixture",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "The record does not state the origin of its data",
+        "stated": null
+      },
+      "rows": [
+        {"order":"base-recurring","name":"More money out than in","at":[0],"values":["10000","8000"],"cells":["2026-03-31","10000/2000"]},
+        {"order":"prorated-hire-start-and-end","name":"New employee for one month","at":[1],"values":["10000","8400"],"cells":["2026-02-28",null]},
+        {"order":"unfunded","name":"No money in, no new investment","at":[2],"values":["1000","0"],"cells":["2026-02-28","1000/1000"]},
+        {"order":"funding-scenario","name":"No money in, one new investment","at":[3],"values":["1000","2000"],"cells":[null,"1000/1000"]},
+        {"order":"stale-explicitly-allowed","name":"More money out than in, old figures allowed","at":[4],"values":["10000","8000"],"cells":["2026-03-31","10000/2000"]},
+        {"order":"leap-month-hire","name":"New employee in the February of a leap year","at":[5],"values":["10000","8500"],"cells":[null,null]},
+        {"order":"delayed-collections","name":"Customers pay late","at":[6],"values":["6000","2000"],"cells":["2026-01-31",null]},
+        {"order":"threshold-equality","name":"Cash stands exactly at the warning level before it falls below","at":[7],"values":["10000","8000"],"cells":["2026-03-31","10000/2000"]},
+        {"order":"cash-generating-no-crossing","name":"More money in than out","at":[8],"values":["10000","12000"],"cells":[null,null]},
+        {"order":"zero-burn-no-crossing","name":"No money in and no money out","at":[9],"values":["10000","10000"],"cells":[null,null]}
+      ]
+    },
+    {
+      "id": "error-by-method",
+      "title": "Error of the forecast cash balance when customers pay late, by method",
+      "shows": "Error scores for each method on made-up companies that were held back, where a lower score is better.",
+      "doesNotShow": "It does not show how late real customers pay, because every invoice and every delay is made up.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD minor units",
+              "source": "result",
+              "place": "contract.criteria[2].unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Method",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm38-receipt-timing/final-attempt-1.json",
+          "sha256": "8e50d9e73ec14a69edb7e6c3c105fc056818845c780b4872c5a9aa9a7179cb95"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm38-receipt-timing-v1.json",
+          "sha256": "5170a24d27792f2840540e9ca814cde98dbe363f79160688c5d0709c3963c6e3"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "aggregates",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "range-score",
+          "label": "CRPS error score of the whole forecast range",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "crpsMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "middle-error",
+          "label": "Average error of the middle forecast",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "medianAbsoluteErrorMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Forecast test on made-up companies that were held back",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Synthetic method discrimination only. The conditional structure is built into the data generator and is not validated on any business.",
+          "source": "protocol",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"dueDate","name":"Everyone pays on the due date","at":["dueDate"],"values":["11207.552083333334","11207.552083333334"],"cells":[]},
+        {"order":"pooled","name":"Delays drawn from all past companies","at":["pooled"],"values":["6665.268541971843","11814.927083333334"],"cells":[]},
+        {"order":"conditional","name":"Model: delays drawn from companies in the same condition","at":["conditional"],"values":["3545.7319526672363","3966.1770833333335"],"cells":[]}
+      ]
+    }
+  ]
+}

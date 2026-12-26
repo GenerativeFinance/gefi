@@ -1,0 +1,262 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M02",
+ "slug": "portfolio-optimiser",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm02-min-variance/development-attempt-1.json","sha256":"d7dec39116d5dcaba1eefc88454e772c6a4b2efd1809fd3ae71cb54e188c4bfb"},
+  {"path":"platform/evaluation/results/gfm02-regime-distribution/development-attempt-1.json","sha256":"c6bcaaea2b98d0ce09184251c4bb8a6c5906effa4185614931be5ba16fd618fb"},
+  {"path":"platform/evaluation/results/gfm02-regime-distribution/final-attempt-1.json","sha256":"76a49484adbdbc641a04d3a8e82f9acbceeca58ca6cbca8c2b329f416a6ea820"},
+  {"path":"platform/evaluation/protocols/gfm02-regime-distribution-v1.json","sha256":"fc5690056127314732281a1107e8d44e7af21266368ac47bca3fbd78e9a08049"},
+  {"path":"platform/evaluation/results/gfm02-min-variance/final-attempt-1.json","sha256":"ad9d5bed23ae15146e6d496f834b9d98b4d05ce56dc37b8d93b0ac239202f9e0"},
+  {"path":"platform/evaluation/protocols/gfm02-min-variance-v1.json","sha256":"87da55dc5e33f811ccc4c29d3f7459e3d7c81ad276127b54879a061aefd61e7a"}
+ ],
+ "measures": [
+  {
+   "kind": "accuracy",
+   "id": "return-forecast",
+   "title": "Error of the forecast for next month's return",
+   "meaning": "How far a whole spread of possible results lies from the result that occurred, averaged over all cases.",
+   "better": {"side":"lower","because":"Zero would mean that every forecast put all its weight on the result that occurred."},
+   "test": {
+    "id": "gfm02-regime-distribution",
+    "name": "Forecast test on made-up months that were held back",
+    "protocol": null,
+    "outcome": {"text":"inconclusive","source":2,"place":"status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"passed","source":1,"place":"status"}],
+    "note": "The test is inconclusive: in the forecast of the return, the recorded range for the difference between the two main methods includes zero, so the data cannot tell them apart."
+   },
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"Synthetic method discrimination with supplied covariance, a known scenario label and fixed positions. The study measures distributions at fixed weights and does not make an allocation-performance claim.","source":3,"place":"limitations[0]"}
+   },
+   "units": [{"label":"basis points (hundredths of a percentage point)","stated":[{"text":"basis points","source":2,"place":"contract.metrics[1].unit"}]}],
+   "rows": [
+    {
+     "label": "All held-back months",
+     "figures": [
+      {"role":"model","label":"Forecast that uses the known market state","value":"122.62908013237848","unit":"basis points (hundredths of a percentage point)","range":null,"source":2,"place":"summary.conditionalJoint.crpsBp","missing":null},
+      {"role":"baseline","label":"Forecast that ignores the market state","value":"133.0397154405382","unit":"basis points (hundredths of a percentage point)","range":null,"source":2,"place":"summary.pooledJoint.crpsBp","missing":null},
+      {
+       "role": "difference",
+       "label": "Model minus comparison (below zero: the model did better)",
+       "value": "-10.41063530815972",
+       "unit": "basis points (hundredths of a percentage point)",
+       "range": {"low":"-26.091114908854166","high":"4.237501085069451","place":"contract.metrics[1].interval"},
+       "source": 2,
+       "place": "contract.metrics[1].value",
+       "missing": null
+      },
+      {"role":"other","label":"Known market state, each asset drawn on its own","value":"122.57853271484375","unit":"basis points (hundredths of a percentage point)","range":null,"source":2,"place":"summary.conditionalIndependent.crpsBp","missing":null},
+      {"role":"other","label":"Always a return of zero","value":"173.675","unit":"basis points (hundredths of a percentage point)","range":null,"source":2,"place":"summary.zeroReturn.crpsBp","missing":null}
+     ],
+     "about": [],
+     "outcome": {"text":"inconclusive","source":2,"place":"contract.criterionOutcomes[\"crps-conditional-minus-pooled\"]"},
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The same forecast without the known market state.",
+    "facts": [
+     {"label":"Rule in the record (lt: the whole range has to lie below the limit)","text":"lt","source":2,"place":"contract.criteria[1].operator"},
+     {"label":"Limit for the difference","text":"0","source":2,"place":"contract.criteria[1].threshold"}
+    ]
+   },
+   "sample": {"state":"recorded","text":null,"facts":[{"label":"Months compared","text":"80","source":2,"place":"contract.metrics[1].denominator"}]},
+   "range": {
+    "state": "recorded",
+    "text": "The range comes from drawing the compared months again many times.",
+    "facts": [{"label":"Level of the range","text":"0.95","source":2,"place":"pairedCrps.level"},{"label":"Times drawn","text":"1000","source":2,"place":"pairedCrps.replications"}]
+   },
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07","source":3,"place":"registeredAt"}]},
+   "notes": ["The market state is given to the model in this test. In real use nobody knows it in advance."],
+   "limits": [{"text":"No taxes, fees, trading or real returns.","source":3,"place":"limitations[1]"}],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "large-loss-probability",
+   "title": "Error of the probability of a large loss",
+   "meaning": "The average squared distance between the stated probability and what happened, which counts as 1 when the event occurred and as 0 when it did not. It runs from 0 to 1.",
+   "better": {"side":"lower","because":"Zero would mean that every probability was certain and right."},
+   "test": {
+    "id": "gfm02-regime-distribution",
+    "name": "Forecast test on made-up months that were held back",
+    "protocol": null,
+    "outcome": {"text":"inconclusive","source":2,"place":"status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"passed","source":1,"place":"status"}],
+    "note": "The test is inconclusive: in the forecast of the return, the recorded range for the difference between the two main methods includes zero, so the data cannot tell them apart."
+   },
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"Synthetic method discrimination with supplied covariance, a known scenario label and fixed positions. The study measures distributions at fixed weights and does not make an allocation-performance claim.","source":3,"place":"limitations[0]"}
+   },
+   "units": [{"label":"squared probability","stated":[{"text":"score","source":2,"place":"contract.metrics[2].unit"}]}],
+   "rows": [
+    {
+     "label": "All held-back months",
+     "figures": [
+      {"role":"model","label":"Forecast that uses the known market state","value":"0.12515190972222223","unit":"squared probability","range":null,"source":2,"place":"summary.conditionalJoint.tailBrier","missing":null},
+      {"role":"baseline","label":"Forecast that ignores the market state","value":"0.14519449869791667","unit":"squared probability","range":null,"source":2,"place":"summary.pooledJoint.tailBrier","missing":null},
+      {"role":"difference","label":"Model minus comparison (below zero: the model did better)","value":"-0.020042588975694442","unit":"squared probability","range":null,"source":2,"place":"contract.metrics[2].value","missing":null},
+      {"role":"other","label":"Known market state, each asset drawn on its own","value":"0.11471489800347223","unit":"squared probability","range":null,"source":2,"place":"summary.conditionalIndependent.tailBrier","missing":null},
+      {"role":"other","label":"Always a return of zero","value":"0.175","unit":"squared probability","range":null,"source":2,"place":"summary.zeroReturn.tailBrier","missing":null}
+     ],
+     "about": [{"label":"Loss that counts as large, in basis points","text":"-400","source":3,"place":"scenario.lossThresholdBp"}],
+     "outcome": {"text":"passed","source":2,"place":"contract.criterionOutcomes[\"breach-brier-conditional-minus-pooled\"]"},
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The same forecast without the known market state.",
+    "facts": [
+     {"label":"Rule in the record (lte: the difference has to be at or below the limit)","text":"lte","source":2,"place":"contract.criteria[2].operator"},
+     {"label":"Limit for the difference","text":"0","source":2,"place":"contract.criteria[2].threshold"}
+    ]
+   },
+   "sample": {"state":"recorded","text":null,"facts":[{"label":"Months compared","text":"80","source":2,"place":"contract.metrics[2].denominator"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07","source":3,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [{"text":"No taxes, fees, trading or real returns.","source":3,"place":"limitations[1]"}],
+   "notMeasured": []
+  },
+  {
+   "kind": "portfolio",
+   "id": "steadier-than-equal-shares",
+   "title": "How much steadier the lowest-risk mix was than the same amount in every asset",
+   "meaning": "How much smaller the ups and downs of the model's mix were than those of the comparison mix, as a fraction of the comparison's variance.",
+   "better": {"side":"higher","because":"A higher share means a steadier result. Zero would mean no difference."},
+   "test": {
+    "id": "gfm02-min-variance",
+    "name": "Test of the lowest-risk mix on made-up assets",
+    "protocol": null,
+    "outcome": {"text":"passed","source":4,"place":"contract.states.computation"},
+    "otherAttempts": [{"label":"Trial run during development","text":"passed","source":0,"place":"contract.states.computation"}],
+    "note": null
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"synthetic data generated by synthetic_asset_returns_dgp.py; no asset, price or return is real","source":5,"place":"dataRights"}},
+   "units": [{"label":"fraction of the variance of the other mix","stated":[{"text":"fraction","source":4,"place":"metrics[\"variance-reduction\"].unit"}]}],
+   "rows": [
+    {
+     "label": "All sets of assets",
+     "figures": [
+      {
+       "role": "difference",
+       "label": "Reduction against the same amount in every asset (above zero: the model's mix was steadier)",
+       "value": "0.16015599017607246",
+       "unit": "fraction of the variance of the other mix",
+       "range": {"low":"0.08662085318919513","high":"0.23763576231328595","place":"metrics[\"variance-reduction\"].interval"},
+       "source": 4,
+       "place": "metrics[\"variance-reduction\"].value",
+       "missing": null
+      }
+     ],
+     "about": [{"label":"Sets of assets in which the model's mix was steadier","text":"26","source":4,"place":"holdout.universesModelBetter"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The same amount in every asset, kept constant.",
+    "facts": [{"label":"In the test plan","text":"equal weight (1/4 each), held as a constant mix","source":5,"place":"engine.baseline"}]
+   },
+   "sample": {"state":"recorded","text":null,"facts":[{"label":"Made-up sets of assets","text":"40","source":4,"place":"metrics[\"variance-reduction\"].denominator"}]},
+   "range": {
+    "state": "recorded",
+    "text": "The range comes from drawing the sets of assets again many times.",
+    "facts": [
+     {"label":"Level of the range","text":"0.95","source":4,"place":"bootstrap.level"},
+     {"label":"How it was made","text":"Resample universes with replacement and take the mean per-universe reduction. Percentile interval, nearest rank.","source":4,"place":"bootstrap.method"}
+    ]
+   },
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [
+    {"text":"Variance reduction is a risk outcome, not a return or utility claim.","source":4,"place":"contract.limitations[4]"},
+    {"text":"Only the minimum-variance objective is tested; mean-variance needs expected-return forecasts, which are not evaluated.","source":4,"place":"contract.limitations[1]"}
+   ],
+   "notMeasured": [],
+   "costs": {"state":"recorded","text":"No trading cost was charged.","facts":[{"label":"In the record","text":"turnover is reported; no cost is charged","source":4,"place":"notComputed.transactionCosts"}]},
+   "period": {
+    "state": "recorded",
+    "text": "The months are made up. The mix was scored on the later months only.",
+    "facts": [
+     {"label":"First month of the made-up data","text":"2001-01-01","source":5,"place":"calendar.firstMonth"},
+     {"label":"First month scored, counted from that month","text":"180","source":5,"place":"partitions.holdout.holdMonths[0]"},
+     {"label":"Month after the last one scored","text":"300","source":5,"place":"partitions.holdout.holdMonths[1]"}
+    ]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  },
+  {
+   "kind": "portfolio",
+   "id": "yearly-ups-and-downs",
+   "title": "Yearly ups and downs of each mix",
+   "meaning": "The size of the ups and downs of a mix over a year (volatility), averaged over all sets of assets.",
+   "better": {"side":"lower","because":"A lower number means a steadier result. It says nothing about the gain."},
+   "test": {
+    "id": "gfm02-min-variance",
+    "name": "Test of the lowest-risk mix on made-up assets",
+    "protocol": null,
+    "outcome": {"text":"passed","source":4,"place":"contract.states.computation"},
+    "otherAttempts": [{"label":"Trial run during development","text":"passed","source":0,"place":"contract.states.computation"}],
+    "note": null
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"synthetic data generated by synthetic_asset_returns_dgp.py; no asset, price or return is real","source":5,"place":"dataRights"}},
+   "units": [{"label":"yearly volatility, as a fraction of the value","stated":[]}],
+   "rows": [
+    {
+     "label": "Average over all sets of assets",
+     "figures": [
+      {"role":"model","label":"Lowest-risk mix of the model","value":"0.18156932870565842","unit":"yearly volatility, as a fraction of the value","range":null,"source":4,"place":"holdout.meanRealisedAnnualisedVol.model","missing":null},
+      {"role":"baseline","label":"The same amount in every asset","value":"0.20147333534744202","unit":"yearly volatility, as a fraction of the value","range":null,"source":4,"place":"holdout.meanRealisedAnnualisedVol.equal","missing":null},
+      {"role":"other","label":"Smaller amounts in assets with larger ups and downs","value":"0.187018309612073","unit":"yearly volatility, as a fraction of the value","range":null,"source":4,"place":"holdout.meanRealisedAnnualisedVol.inverseVariance","missing":null},
+      {"role":"other","label":"Model with an upper limit for each asset","value":"0.18993556988486007","unit":"yearly volatility, as a fraction of the value","range":null,"source":4,"place":"holdout.meanRealisedAnnualisedVol.capped","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The same amount in every asset, kept constant.",
+    "facts": [
+     {"label":"In the test plan","text":"equal weight (1/4 each), held as a constant mix","source":5,"place":"engine.baseline"},
+     {"label":"Other mixes","text":"inverse-variance weights from the same trailing window; the same minimum-variance call with upper 0.4 per asset (capped)","source":5,"place":"engine.descriptiveComparators"}
+    ]
+   },
+   "sample": {"state":"recorded","text":null,"facts":[{"label":"Made-up sets of assets","text":"40","source":4,"place":"holdout.universes"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [
+    {"text":"Variance reduction is a risk outcome, not a return or utility claim.","source":4,"place":"contract.limitations[4]"},
+    {"text":"Only the minimum-variance objective is tested; mean-variance needs expected-return forecasts, which are not evaluated.","source":4,"place":"contract.limitations[1]"}
+   ],
+   "notMeasured": [],
+   "costs": {"state":"recorded","text":"No trading cost was charged.","facts":[{"label":"In the record","text":"turnover is reported; no cost is charged","source":4,"place":"notComputed.transactionCosts"}]},
+   "period": {
+    "state": "recorded",
+    "text": "The months are made up. The mix was scored on the later months only.",
+    "facts": [
+     {"label":"First month of the made-up data","text":"2001-01-01","source":5,"place":"calendar.firstMonth"},
+     {"label":"First month scored, counted from that month","text":"180","source":5,"place":"partitions.holdout.holdMonths[0]"},
+     {"label":"Month after the last one scored","text":"300","source":5,"place":"partitions.holdout.holdMonths[1]"}
+    ]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  }
+ ],
+ "unread": [],
+ "attempts": [
+  {"study":"gfm02-min-variance","trial":true,"text":"passed","source":0,"place":"contract.states.computation"},
+  {"study":"gfm02-regime-distribution","trial":true,"text":"passed","source":1,"place":"status"}
+ ],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

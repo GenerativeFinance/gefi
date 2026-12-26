@@ -1,0 +1,635 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M28",
+  "slug": "purchase-price-allocation",
+  "views": [
+    {
+      "id": "price-and-value",
+      "title": "Price of a bought company, the value of what is bought and the goodwill",
+      "shows": "For each made-up purchase, the price paid, the value of everything the bought company owns minus its debts, and the goodwill, which is how much the price of the whole company lies above that value.",
+      "doesNotShow": "It does not show that the price was fair, because goodwill is only the rest that the values do not explain.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested purchase",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/purchase-allocation-2026-12-04-observed.json",
+          "sha256": "780e9af1c659ee77c94f5243a76b9af6d956e92c1495bcc1cdeffa70e9643ed6"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "price",
+          "label": "Price paid",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.considerationMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "value",
+          "label": "Value of what is bought",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.netIdentifiableAssetsMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "goodwill",
+          "label": "Goodwill",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.goodwillMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "bargain",
+          "label": "Amount below the value, sent to a person",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.bargainAmountRequiringReviewMinor",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [
+        {
+          "id": "whole",
+          "label": "Price of the whole company",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.measurementTotalMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "Without the worth of the technology the model gives no goodwill, and a refused input is not calculated.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-allocation","name":"Price above the value of what is bought","at":[0],"values":["170","70","100","0"],"cells":["170"]},
+        {"order":"noncontrolling-and-previous-interest","name":"Part already owned, part left with others","at":[1],"values":["170","70","140","0"],"cells":["210"]},
+        {"order":"half-even-eight-month-life","name":"Technology that is used for more months","at":[2],"values":["170","70","100","0"],"cells":["170"]},
+        {"order":"bargain-review","name":"Price below the value of what is bought","at":[3],"values":["0","70","0","70"],"cells":["0"]},
+        {"order":"unresolved-fair-value","name":"Stopped: worth of the technology not known","at":[4],"values":["170",null,null,null],"cells":["170"]},
+        {"order":"mid-month-amortization-start","name":"Input refused: write-off starts in the middle of a month","at":[5],"values":[null,null,null,null],"cells":[null]},
+        {"order":"life-without-policy","name":"Input refused: months of use given without a rule","at":[6],"values":[null,null,null,null],"cells":[null]}
+      ]
+    },
+    {
+      "id": "extra-cost-by-month",
+      "title": "Extra cost after a purchase, month by month",
+      "shows": "For the reference purchase, how much of the technology is written off each month at its new value, how much would have been written off at its old value, and the difference.",
+      "doesNotShow": "It does not show the effect on taxes, because no tax rate is given to the model.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Month that ends on",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/purchase-allocation-2026-12-04-observed.json",
+          "sha256": "780e9af1c659ee77c94f5243a76b9af6d956e92c1495bcc1cdeffa70e9643ed6"
+        },
+        {
+          "id": "stepup",
+          "path": "platform/services/quant-engine/tests/reference_studies/purchase-allocation-stepup-2026-12-04-observed.json",
+          "sha256": "913838460e35eaff21cd6ecbc784286d31198b253f7975f40cff63294abdc34f"
+        }
+      ],
+      "lists": [
+        {
+          "source": "stepup",
+          "place": "cases[0].observed.months",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "new",
+          "label": "Write-off at the new value",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "fairValueChargeMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "old",
+          "label": "Write-off at the old value",
+          "role": "comparison",
+          "unit": "US cents",
+          "list": 0,
+          "field": "standaloneBookChargeMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "extra",
+          "label": "Extra cost",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "incrementalChargeMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "stepup",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "stepup",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-31","at":[0],"values":["33","20","13"],"cells":[]},
+        {"order":"2026-02-28","at":[1],"values":["34","20","14"],"cells":[]},
+        {"order":"2026-03-31","at":[2],"values":["33","20","13"],"cells":[]}
+      ]
+    },
+    {
+      "id": "opening-entry",
+      "title": "First bookkeeping entry after a purchase, line by line",
+      "shows": "For the reference purchase, the amounts on the two sides of the entry, which add up to the same total.",
+      "doesNotShow": "It does not show a finished entry, because an accountant has to review it before use.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Line of the entry",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "account",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/purchase-allocation-2026-12-04-observed.json",
+          "sha256": "780e9af1c659ee77c94f5243a76b9af6d956e92c1495bcc1cdeffa70e9643ed6"
+        },
+        {
+          "id": "journals",
+          "path": "platform/services/quant-engine/tests/reference_studies/purchase-journals-2026-12-04-observed.json",
+          "sha256": "fde0a6559c06847e709dc123f2929f006cb4273d888ec3b2b947fc6287874a29"
+        }
+      ],
+      "lists": [
+        {
+          "source": "journals",
+          "place": "cases[0].observed.openingAdjustmentJournal.lines",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "left",
+          "label": "Left side, debit",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "debitMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "right",
+          "label": "Right side, credit",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "creditMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "journals",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "journals",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"asset:technology","name":"Technology, extra value","at":[0],"values":["40","0"],"cells":[]},
+        {"order":"goodwill","name":"Goodwill","at":[1],"values":["100","0"],"cells":[]},
+        {"order":"eliminate_target_book_equity","name":"Old equity of the bought company removed","at":[2],"values":["40","0"],"cells":[]},
+        {"order":"liability:debt","name":"Debt, extra value","at":[3],"values":["0","5"],"cells":[]},
+        {"order":"deferred_tax_liability","name":"Tax to pay later","at":[4],"values":["0","5"],"cells":[]},
+        {"order":"cash_consideration","name":"Cash paid","at":[5],"values":["0","100"],"cells":[]},
+        {"order":"issued_equity","name":"New shares given to the sellers","at":[6],"values":["0","50"],"cells":[]},
+        {"order":"contingent_consideration","name":"Part of the price that may follow later","at":[7],"values":["0","20"],"cells":[]}
+      ]
+    },
+    {
+      "id": "extra-cost-by-case",
+      "title": "Extra cost in the first months after a purchase, by tested case",
+      "shows": "For each made-up purchase, how much more the technology costs each month at its new value than at its old value, where a bar below zero means that it costs less.",
+      "doesNotShow": "It does not show the effect on taxes, because no tax rate is given to the model.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested purchase",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/purchase-allocation-2026-12-04-observed.json",
+          "sha256": "780e9af1c659ee77c94f5243a76b9af6d956e92c1495bcc1cdeffa70e9643ed6"
+        },
+        {
+          "id": "stepup",
+          "path": "platform/services/quant-engine/tests/reference_studies/purchase-allocation-stepup-2026-12-04-observed.json",
+          "sha256": "913838460e35eaff21cd6ecbc784286d31198b253f7975f40cff63294abdc34f"
+        }
+      ],
+      "lists": [
+        {
+          "source": "stepup",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "first",
+          "label": "First month",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.months[0].incrementalChargeMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "second",
+          "label": "Second month",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.months[1].incrementalChargeMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "third",
+          "label": "Third month",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.months[2].incrementalChargeMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "all",
+          "label": "All three months together",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.months[2].cumulativeIncrementalChargeMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped purchase or a refused input has no extra cost, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "stepup",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "stepup",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-stepup","name":"Old value written off over the same time","at":[0],"values":["13","14","13"],"cells":["40"]},
+        {"order":"shorter-book-life","name":"Old value written off in a shorter time","at":[1],"values":["3","4","33"],"cells":["40"]},
+        {"order":"book-above-fair-value","name":"Old value higher than the new one","at":[2],"values":["-7","-6","-7"],"cells":["-20"]},
+        {"order":"missing-book-value","name":"Stopped: old value of the technology missing","at":[3],"values":[null,null,null],"cells":[null]},
+        {"order":"bargain-allocation-blocks","name":"Stopped: a price of zero needs a review","at":[4],"values":[null,null,null],"cells":[null]},
+        {"order":"book-equity-mismatch","name":"Input refused: old accounts do not add up","at":[5],"values":[null,null,null],"cells":[null]},
+        {"order":"missing-book-perimeter","name":"Input refused: list of old values is empty","at":[6],"values":[null,null,null],"cells":[null]}
+      ]
+    },
+    {
+      "id": "entries-by-case",
+      "title": "Fees and extra costs that are proposed for the books, by tested case",
+      "shows": "For each made-up purchase, the entries for the fees of the purchase and of its loan, and the extra cost of the first three months, where a bar below zero means a lower cost.",
+      "doesNotShow": "It does not show approved entries, because an accountant has to review them before use.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested purchase",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/purchase-allocation-2026-12-04-observed.json",
+          "sha256": "780e9af1c659ee77c94f5243a76b9af6d956e92c1495bcc1cdeffa70e9643ed6"
+        },
+        {
+          "id": "journals",
+          "path": "platform/services/quant-engine/tests/reference_studies/purchase-journals-2026-12-04-observed.json",
+          "sha256": "fde0a6559c06847e709dc123f2929f006cb4273d888ec3b2b947fc6287874a29"
+        }
+      ],
+      "lists": [
+        {
+          "source": "journals",
+          "place": "cases",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "purchase-fee",
+          "label": "Fee for the purchase",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.closingExpenseJournals[0].debitTotalMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "loan-fee",
+          "label": "Fee for the loan",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.closingExpenseJournals[1].debitTotalMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "first",
+          "label": "Extra cost, first month",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.incrementalAmortizationJournals[0].incrementalChargeMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "second",
+          "label": "Extra cost, second month",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.incrementalAmortizationJournals[1].incrementalChargeMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "third",
+          "label": "Extra cost, third month",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.incrementalAmortizationJournals[2].incrementalChargeMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "opening",
+          "label": "First entry, each side",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.openingAdjustmentJournal.debitTotalMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped purchase or a refused input has no entries, because the model does not propose any.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "journals",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "journals",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-opening-fees-and-amortization","name":"Purchase with fees and a loan","at":[0],"values":["5","5","13","14","13"],"cells":["180"]},
+        {"order":"higher-book-carrying-value","name":"Higher old value of the technology","at":[1],"values":["5","5","3","4","3"],"cells":["180"]},
+        {"order":"longer-fair-life","name":"Technology used for a longer time","at":[2],"values":["5","5","-3","-4","-3"],"cells":["180"]},
+        {"order":"zero-financing-fee","name":"No fee for the loan","at":[3],"values":["5","0","13","14","13"],"cells":["180"]},
+        {"order":"missing-policy","name":"Stopped: no accounting rule chosen","at":[4],"values":[null,null,null,null,null],"cells":[null]},
+        {"order":"stale-fair-value-context","name":"Stopped: value changed after the proof was recorded","at":[5],"values":[null,null,null,null,null],"cells":[null]},
+        {"order":"undefined-journal-basis","name":"Input refused: unknown way to enter the purchase","at":[6],"values":[null,null,null,null,null],"cells":[null]},
+        {"order":"tampered-evidence-content","name":"Input refused: proof changed after it was recorded","at":[7],"values":[null,null,null,null,null],"cells":[null]}
+      ]
+    }
+  ]
+}

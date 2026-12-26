@@ -1,0 +1,119 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M89",
+ "slug": "volatility-surface-service",
+ "name": "Volatility Surface Service",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"quotes[].impliedVolatility","label":"Yearly volatility that fits the option price","kind":"number","unit":null},
+   {"path":"quotes[].reconstructedPrice","label":"Price worked out again from the volatility","kind":"number","unit":null},
+   {"path":"quotes[].priceResidual","label":"Difference to the market price","kind":"number","unit":null},
+   {"path":"quotes[].status","label":"State of the result","kind":"status","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","underlyingId":"string","valuationDate":"string","pricingConvention":"string","dayCount":"string","volatilityUnit":"string","priceUnit":"string","minorDigitsPolicy":"string","numericBackend":"string","roundoffPolicy":"string","acceptedCount":"integer","excludedCount":"integer","quotes":"array","parityChecks":"array","linearizedUncertaintyStatus":"string"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","artifactType","artifactVersion","computationStatus","input","artifactSha256"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"quotes","label":"Option prices with their terms","kind":"rows","unit":null},
+   {"path":"quotes[].bid","label":"Price to sell","kind":"number","unit":null},
+   {"path":"quotes[].ask","label":"Price to buy","kind":"number","unit":null},
+   {"path":"quotes[].forward","label":"Forward price","kind":"number","unit":null},
+   {"path":"quotes[].strike","label":"Strike price","kind":"number","unit":null},
+   {"path":"quotes[].yearFraction","label":"Years to the end of the option","kind":"number","unit":null},
+   {"path":"quotes[].discountFactor","label":"Discount factor","kind":"number","unit":null},
+   {"path":"valuationDate","label":"Date of the prices","kind":"date","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","underlyingId":"string","valuationDate":"string","pricingConvention":"string","volatilityUnit":"string","dayCount":"string","solver":"object","quotes":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Prices are currency per one underlying unit, unrounded binary64 values.","source":1,"place":"Input and output contract for owners"},
+   {"text":"Annualized decimal sigma, sigma*sqrt(T), total variance sigma²*T and price units are distinct.","source":1,"place":"Input and output contract for owners"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give prices to buy and to sell options that can be used only on their last day, with the forward price, the strike price, the time that is left and a discount factor.",
+  "does": "The calculation checks that each price is possible at all. Then it tries volatilities until a standard option formula gives the middle price. It also checks that prices for the right to buy and the right to sell fit together.",
+  "get": "You get the volatility for each option, how close the formula comes to the price, and the reason for each price that was refused. It does not draw a whole surface and does not forecast how much prices will move.",
+  "rules": [
+   {"text":"d1=log(F/K)/(sigma*sqrt(T))+sigma*sqrt(T)/2; d2=d1-sigma*sqrt(T)","source":1,"place":"Convention and primary references"},
+   {"text":"C=D*(F*Phi(d1)-K*Phi(d2)); P=C-D*(F-K).","source":1,"place":"Convention and primary references"},
+   {"text":"Finite-root convergence requires both price residual and bracket-width tolerances.","source":1,"place":"Validation, inversion and failure semantics"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 0,
+  "inputPlace": "cases[independent-atm-call].input",
+  "inputs": [
+   {"field":0,"place":"quotes","rows":1},
+   {"field":1,"place":"quotes[0].bid","value":"7.965567455406"},
+   {"field":2,"place":"quotes[0].ask","value":"7.965567455406"},
+   {"field":3,"place":"quotes[0].forward","value":"100"},
+   {"field":4,"place":"quotes[0].strike","value":"100"},
+   {"field":5,"place":"quotes[0].yearFraction","value":"1"},
+   {"field":6,"place":"quotes[0].discountFactor","value":"1"},
+   {"field":7,"place":"valuationDate","value":"2025-01-01"}
+  ],
+  "outputPlace": "cases[independent-atm-call].observed",
+  "outputs": [
+   {"field":0,"place":"quotes[0].impliedVolatility","value":"0.1999999999998181"},
+   {"field":1,"place":"quotes[0].reconstructedPrice","value":"7.965567455398578"},
+   {"field":2,"place":"quotes[0].priceResidual","value":"-7.422507053433947e-12"},
+   {"field":3,"place":"quotes[0].status","value":"converged"},
+   {"label":"Prices that were accepted","kind":"number","place":"acceptedCount","value":"1"},
+   {"label":"Tries","kind":"number","place":"quotes[0].solver.iterations","value":"40"}
+  ],
+  "version": {"state":"recorded","text":"quote-iv-black76-1.0.0","source":0,"place":"cases[independent-atm-call].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":0,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"mpmath1.3.0/80digits: analytical lognormal expectation; first6also direct payoff quadrature. Inputs are known volatility, never model-produced expected prices.","source":0,"place":"cases[independent-atm-call].reference"}
+  ]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Prices are currency per one underlying unit, unrounded binary64 values.","source":1,"place":"Input and output contract for owners"},
+   {"text":"minorDigits is display context only.","source":1,"place":"Input and output contract for owners"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Malformed individual quotes retain controlled exclusions while other valid quotes can proceed.","source":1,"place":"Input and output contract for owners"},
+   {"text":"At expiry there is no identifiable volatility.","source":1,"place":"Validation, inversion and failure semantics"},
+   {"text":"An ill-conditioned numerical root remains a candidate with null accepted IV.","source":1,"place":"Validation, inversion and failure semantics"}
+  ]
+ },
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Supported: European call/put options on one supplied positive forward, with a supplied positive discount factor and positive strike, no displacement, no early exercise, dividends/carry inference, futures margin convention or smile model.","source":1,"place":"Convention and primary references"},
+   {"text":"This is the first bounded numerical slice, not completion of the catalogue volatility-surface service or its full registered experiment.","source":1,"place":"European forward quote validation and implied volatility"},
+   {"text":"It does not claim SABR/Heston smile calibration or future realized-volatility forecasting.","source":1,"place":"Adoption and remaining gates"},
+   {"text":"There must be1..64quotes. Identity/source references are caller declared, not independently authenticated or registry approved.","source":1,"place":"Input and output contract for owners"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":0,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":0,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/quote-iv-2026-12-03-observed.json","sha256":"15a583fdd9ce7ad6a779e55d844e7cb373756f912b03a923f44edd989d3a54e6"},
+  {"path":"platform/services/quant-engine/QUOTE-IV-HANDOFF.md","sha256":"2946ecbce6d047c799dce54f351f87d10dad3764cd3c091b00e10baf798f7131"}
+ ]
+}

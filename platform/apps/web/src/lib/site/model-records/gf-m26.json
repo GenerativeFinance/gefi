@@ -1,0 +1,125 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M26",
+ "slug": "carve-out-model",
+ "name": "Carve-Out Model",
+ "version": {
+  "state": "described",
+  "version": "carve-out-1.0.0",
+  "file": "carve-out-1.0.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": ["carve-out-1.1.0.json","carve-out-intercompany-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/carve_out.py","entry":"gefi_quant.carve_out.carve_out"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"columns.reportedHistory.directContributionMinor","label":"Past result before shared costs","kind":"minor_units","unit":{"text":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion.","place":"units"}},
+   {"path":"columns.allocatedHistory.allocatedContributionMinor","label":"Past result after shared costs","kind":"minor_units","unit":{"text":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion.","place":"units"}},
+   {"path":"columns.standaloneForecast[].operatingCashMinor","label":"Operating cash as a company of its own","kind":"minor_units","unit":{"text":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion.","place":"units"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","unmappedLedgerIds":"array","unresolvedDependencyIds":"array","unresolvedDiligenceCount":"integer","columns":"null|object","separation":"null|object"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","computationStatus","ledgerResidualMinor"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"ledgerLines","label":"Lines of the accounts, each given to one part","kind":"rows","unit":null},
+   {"path":"dependencies","label":"Systems, staff and contracts that are shared","kind":"rows","unit":null},
+   {"path":"separation.pools[].costMinor","label":"Shared costs of the past","kind":"minor_units","unit":{"text":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion.","place":"units"}},
+   {"path":"separation.periods[].spinNewCostMinor","label":"New costs as a company of its own","kind":"minor_units","unit":{"text":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion.","place":"units"}},
+   {"path":"separation.periods[].fullPeriodTransitionFeeMinor","label":"Fee for services during the change","kind":"minor_units","unit":{"text":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion.","place":"units"}}
+  ],
+  "all": {"separation":"object","ledgerLines":"array","dependencies":"array"},
+  "housekeeping": ["unmappedPolicy"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion.","source":0,"place":"units"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the lines of the accounts, each marked as parent, new company, shared or not known. You also give the shared systems, staff and contracts, and the same split and forecast as in the spin-off model.",
+  "does": "The calculation adds the lines up and checks them against the reported history. A line that is not marked stops the result. It then shows the past before shared costs, the past after shared costs, and the forecast side by side.",
+  "get": "You get the three views of the business, the lines that are not marked, and the number of open questions about shared systems, staff and contracts.",
+  "rules": [
+   {"text":"After validating supplied separation assumptions, unmapped lines block reconstruction and return their IDs with null financial columns.","source":3,"place":"GF-M26 ledger perimeter and reconstruction slice"},
+   {"text":"Fully mapped direct revenue/cost totals and each shared pool must independently reconcile to reported history.","source":3,"place":"GF-M26 ledger perimeter and reconstruction slice"},
+   {"text":"Historical pools use exact rational driver shares and largest remainder; equal remainders use ascending entity key.","source":0,"place":"rounding"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"ledgerLines","rows":5},
+   {"field":1,"place":"dependencies","rows":1},
+   {"field":2,"label":"Shared IT cost of the past","place":"separation.pools[0].costMinor","value":"100"},
+   {"field":3,"place":"separation.periods[0].spinNewCostMinor","value":"30"},
+   {"field":4,"place":"separation.periods[0].fullPeriodTransitionFeeMinor","value":"20"}
+  ],
+  "outputPlace": "expected",
+  "outputs": [
+   {"field":0,"place":"columns.reportedHistory.directContributionMinor","value":"200"},
+   {"field":1,"place":"columns.allocatedHistory.allocatedContributionMinor","value":"160"},
+   {"field":2,"place":"columns.standaloneForecast[0].operatingCashMinor","value":"115"},
+   {"label":"Open questions","kind":"count","unit":{"text":"Count","place":"outputSchema.required[8]"},"place":"unresolvedDiligenceCount","value":"1"},
+   {"label":"Difference to the accounts","kind":"minor_units","place":"ledgerResidualMinor","value":"0"}
+  ],
+  "version": {"state":"recorded","text":"carve-out-1.0.0","source":1,"place":"expected.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":2,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Hand reconciliation: historical shared100 split60/40; parent600-300-70-5+20=245; spin400-200-20-30-15-20=115; combined360=400-40. Carve historical direct200 minus allocation40=160. Exact minor-unit tolerance0.","source":1,"place":"oracle"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Historical period is 1–366 days. Forecast has 1–120 periods of 1–366 days, starts no earlier than historical end, and is contiguous after its first period. All dates are start-inclusive/end-exclusive.","source":0,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Historical pools use exact rational driver shares and largest remainder; equal remainders use ascending entity key. Transition fee uses actual overlap days / forecast days and half-even rounding. No intermediate floating-point money.","source":0,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Required inputs never default. Missing or inconsistent history/pools are controlled errors. Negative closing cash is retained as blocked_funding, with its funding gap. Unmapped carve-out lines block reconstruction and leave columns/separation null, never zero.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Compare supplied historical allocations and explicit standalone cash scenarios for research; no legal, accounting, tax or transaction approval.","source":0,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"JSON Schema validates structure; producer additionally validates signed 64-bit inputs/posted cash, dates, record uniqueness, period ordering, pool conservation and ledger perimeters. Derived funding-gap magnitude can be 2^63 for minimum signed closing cash.","source":0,"place":"limitations[0]"},
+   {"text":"Historical allocation does not determine forecast costs. Every forecast pool requires explicit parent, spin and eliminated amounts; stranded cost is a subset, not an additional charge.","source":0,"place":"limitations[1]"},
+   {"text":"Equal-value line swaps cannot be detected by aggregate reconciliation. An approved source-to-perimeter mapping is required outside this producer.","source":0,"place":"limitations[2]"},
+   {"text":"No authorized project execution, dataset permission, catalogue activation or complete-workload proof is established by these declarations.","source":0,"place":"limitations[3]"},
+   {"text":"The accepted kernel reconstructs historical contribution and operating cash only. Full accrual statements, working-capital bridges and debt allocation require separately specified inputs and versioned accounting relationships; they are not inferred by this declaration.","source":0,"place":"limitations[4]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/carve-out-1.0.0.json","sha256":"5cf8985cbc607e31d54088040c40a7422e8b779cf51f5c81ff72a666c9077b73"},
+  {"path":"platform/docs/financial/examples/carve-out-worked-example.json","sha256":"e9baf4ff6ca84aba868f5ce8199c8f884dc87ae17fd2d771d57f44c6a6ad11c5"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json","sha256":"3468f2af36684370b76d051a209c6c69e041457c233ce985baeb2418900de6ea"},
+  {"path":"platform/services/quant-engine/CARVE-OUT-HANDOFF.md","sha256":"4a7fb4ba2778a2d5c3661fef7adb34a8cec0b2ae069f50861e1566b418e8257c"}
+ ]
+}

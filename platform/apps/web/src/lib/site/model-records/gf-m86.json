@@ -1,0 +1,119 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M86",
+ "slug": "stablecoin-depeg-monitor",
+ "name": "Stablecoin Depeg Monitor",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"Is the token trading away from its reference value, and on which venues, pairs and chains?","source":0,"place":"Executive findings"},
+  "others": []
+ },
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"deviationBpsPosted","label":"Distance from the reference value, in basis points (below zero means below that value)","kind":"number","unit":null},
+   {"path":"aggregateMidPegDecimal","label":"Middle price","kind":"number","unit":null},
+   {"path":"alert.state","label":"State of the alert","kind":"status","unit":null}
+  ],
+  "all": {"stablecoin":"string","asOf":"string","peg":"object","aggregationPolicy":"string","venueDecisions":"array","eligibleVenueCount":"integer","retainedVenueCount":"integer","reserve":"object","redemption":"object","stressForecast":"null","stressForecastStatus":"string","detectionMetrics":"string","aggregateMidPeg":"object","aggregateMidPegDecimal":"string","deviationBps":"object","deviationBpsPosted":"string","crossVenueDispersionBps":"object","crossVenueDispersionBpsPosted":"string","retainedDepthPeg":"object","retainedDepthPegPosted":"string","freshness":"object","alert":"object"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"quotes","label":"Prices from several trading venues","kind":"rows","unit":null},
+   {"path":"pegHistory[].referenceValue","label":"Reference value","kind":"number","unit":null},
+   {"path":"policy.warnBps","label":"Distance for a warning, in basis points","kind":"number","unit":null},
+   {"path":"policy.alertBps","label":"Distance for an alert, in basis points","kind":"number","unit":null},
+   {"path":"policy.minVenues","label":"Fewest venues that are needed","kind":"number","unit":null},
+   {"path":"policy.maxQuoteAgeSeconds","label":"Oldest price that is accepted, in seconds","kind":"number","unit":null},
+   {"path":"asOf","label":"Moment of the check","kind":"timestamp","unit":null}
+  ],
+  "all": {"stablecoin":"string","asOf":"string","pegHistory":"array","fxRates":"array","quotes":"array","reserveDocuments":"array","redemption":"object","policy":"object","previousAlert":"null"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Deviation and dispersion are exact rationals in basis points of the reference value, plus a half-even 2-dp string.","source":2,"place":"GF-M86 stablecoin depeg monitor: gefi_quant.depeg_monitor.depeg_monitor, depeg-monitor-1.0.0"},
+   {"text":"Depth is a rational in peg currency, posted at reportingMinorDigits.","source":2,"place":"GF-M86 stablecoin depeg monitor: gefi_quant.depeg_monitor.depeg_monitor, depeg-monitor-1.0.0"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give prices of a coin from several trading venues with their size and time, its reference value, exchange rates, documents about its reserve, and your limits.",
+  "does": "The calculation leaves out prices that are old, wide or too small. It takes the middle of the rest, leaves out prices far from that middle, and takes the middle again. Then it compares the result with the reference value.",
+  "get": "You get the distance from the reference value, the state of the alert, each venue with the reason it was used or left out, and the age of the reserve document. With too few venues the state says that data are missing, never that all is well.",
+  "rules": [
+   {"text":"1. Take the median of the eligible mids. 2. Exclude mids more than outlierBandBps of the reference value from that preliminary median. 3. Take the median of the remainder.","source":2,"place":"GF-M86 stablecoin depeg monitor: gefi_quant.depeg_monitor.depeg_monitor, depeg-monitor-1.0.0"},
+   {"text":"The thresholds satisfy clear < warn <= alert.","source":2,"place":"GF-M86 stablecoin depeg monitor: gefi_quant.depeg_monitor.depeg_monitor, depeg-monitor-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "cases[reference-venues].input",
+  "inputs": [
+   {"field":0,"place":"quotes","rows":6},
+   {"field":1,"place":"pegHistory[0].referenceValue","value":"1"},
+   {"field":2,"place":"policy.warnBps","value":"25"},
+   {"field":3,"place":"policy.alertBps","value":"100"},
+   {"field":4,"place":"policy.minVenues","value":"3"},
+   {"field":5,"place":"policy.maxQuoteAgeSeconds","value":"300"},
+   {"field":6,"place":"asOf","value":"2026-12-01T12:00:00Z"},
+   {"label":"Price to sell at the first venue","kind":"number","place":"quotes[0].bid","value":"0.999"},
+   {"label":"Price to buy at the first venue","kind":"number","place":"quotes[0].ask","value":"0.9994"}
+  ],
+  "outputPlace": "cases[reference-venues].observed",
+  "outputs": [
+   {"field":0,"place":"deviationBpsPosted","value":"-15.83"},
+   {"field":1,"place":"aggregateMidPegDecimal","value":"0.99841700"},
+   {"field":2,"place":"alert.state","value":"normal"},
+   {"label":"Venues with a usable price","kind":"number","place":"eligibleVenueCount","value":"4"},
+   {"label":"Venues in the middle price","kind":"number","place":"retainedVenueCount","value":"3"},
+   {"label":"Largest gap between the venues used, in basis points","kind":"number","place":"crossVenueDispersionBpsPosted","value":"9.00"},
+   {"label":"State of the reserve document","kind":"status","place":"reserve.status","value":"fresh"}
+  ],
+  "version": {"state":"recorded","text":"depeg-monitor-1.0.0","source":1,"place":"cases[reference-venues].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":1,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Retained mids 0.9992, 0.9983 and EUR 0.9202*1.085=0.998417; median 0.998417 -> -15.83 bp; dispersion 9 bp; depth 1500000+1000000+868000. V6 0.9701 is 282.585 bp from preliminary median 0.9983585.","source":1,"place":"cases[reference-venues].reference"}
+  ]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Deviation and dispersion are exact rationals in basis points of the reference value, plus a half-even 2-dp string.","source":2,"place":"GF-M86 stablecoin depeg monitor: gefi_quant.depeg_monitor.depeg_monitor, depeg-monitor-1.0.0"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"If fewer than minVenues remain, the result is insufficient_coverage. deviationBps is then null and the alert state is data_unavailable. A missing-data result never reports \"no alert\" and never resolves an active alert.","source":2,"place":"GF-M86 stablecoin depeg monitor: gefi_quant.depeg_monitor.depeg_monitor, depeg-monitor-1.0.0"}
+  ]
+ },
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Redemption terms are a separate signal.","source":2,"place":"GF-M86 stablecoin depeg monitor: gefi_quant.depeg_monitor.depeg_monitor, depeg-monitor-1.0.0"},
+   {"text":"No stress forecast is produced. Detection delay, false alerts and calibration are not_run.","source":2,"place":"GF-M86 stablecoin depeg monitor: gefi_quant.depeg_monitor.depeg_monitor, depeg-monitor-1.0.0"},
+   {"text":"The document is labelled point-in-time, not continuous proof.","source":2,"place":"GF-M86 stablecoin depeg monitor: gefi_quant.depeg_monitor.depeg_monitor, depeg-monitor-1.0.0"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":1,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":1,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"research/stablecoin-depeg-monitor/RESEARCH.md","sha256":"be2317547fd3ac79d1d04e4a8139a6a68eef97706c122bcfffa34f42ccafb239"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/depeg-monitor-2026-12-04-observed.json","sha256":"13f105809ee1d129e5468339a2b24c90fd7308bb663b154c25ebf3b40782df02"},
+  {"path":"platform/services/quant-engine/SESSION02-MODEL-SLICES-HANDOFF.md","sha256":"97224ba6caeafc4d7a54dd1080bb3a13a49341078758834e6e0f5d86d50075aa"}
+ ]
+}

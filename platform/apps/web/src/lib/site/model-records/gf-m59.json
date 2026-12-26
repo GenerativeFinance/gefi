@@ -1,0 +1,145 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M59",
+ "slug": "convertible-arbitrage-modeler",
+ "name": "Convertible Arbitrage Modeler",
+ "version": {
+  "state": "described",
+  "version": "convertible-arb-1.0.0",
+  "file": "convertible-arb-1.0.0.json",
+  "source": 0,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/convertible_arb.py","entry":"gefi_quant.convertible_arb.convertible_arb"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"value","label":"Value of the bond","kind":"money","unit":{"text":"Currency per one bond, unrounded binary64","place":"units.value"}},
+   {"path":"pricingResidual","label":"Market price minus value","kind":"money","unit":{"text":"Currency per one bond, unrounded binary64","place":"units.value"}},
+   {"path":"scenarios","label":"Result under each scenario","kind":"rows","unit":null}
+  ],
+  "all": {"checks":"object","debtComponent":"number","equityComponent":"number","finiteDifference":"object","hedgeRatioShares":"null|number","pricingResidual":"null|number","scenarios":"array","steps":"array","value":"number"},
+  "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","limitations","method","missingValuePolicy","permittedUse","roundingPolicy","units"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"market.spot","label":"Share price","kind":"money","unit":{"text":"Currency/share; conversionRatio shares/bond.","place":"units.spot"}},
+   {"path":"bond.conversionRatio","label":"Shares for one bond","kind":"shares","unit":{"text":"Currency/share; conversionRatio shares/bond.","place":"units.spot"}},
+   {"path":"market.volatility","label":"How much the share moves in a year","kind":"rate","unit":{"text":"volatility annual standard deviation","place":"units.timeRates"}},
+   {"path":"market.creditSpread","label":"Extra yearly yield for credit risk","kind":"rate","unit":{"text":"Years, continuous annual rates/spread/dividend","place":"units.timeRates"}},
+   {"path":"bond.maturityYears","label":"Years to the end","kind":"duration","unit":{"text":"Years, continuous annual rates/spread/dividend","place":"units.timeRates"}}
+  ],
+  "all": {"bond":"object","hedge":"object","market":"object","scenarios":"array","tolerances":"object"},
+  "housekeeping": ["model","requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Despite the legacy name, hedgeRatioShares=treeDelta/conversionRatio is a normalised fraction, NOT actual hedge shares/bond; null at ratio0.","source":0,"place":"units.legacyHedgeRatioShares"},
+   {"text":"Currency/share; conversionRatio shares/bond. checks.treeDelta is actual shares/bond used in scenario stock hedge.","source":0,"place":"units.spot"},
+   {"text":"Years, continuous annual rates/spread/dividend; volatility annual standard deviation; spreadShiftBps in basis points.","source":0,"place":"units.timeRates"},
+   {"text":"Currency per one bond, unrounded binary64; no currency code or minor digit is supplied.","source":0,"place":"units.value"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the terms of a convertible bond, the share price and how much it moves, interest rates, the extra yield for credit risk, and scenarios.",
+  "does": "The calculation builds a tree of possible share prices and works back from the end. At each point the bond is worth the better of converting and holding, limited by the rights to call and to sell back. The share part and the debt part are discounted at different rates.",
+  "get": "You get the value of the bond, its share part and its debt part, the gap to the market price, and the result of a hedged position in each scenario.",
+  "rules": [
+   {"text":"Exercise is max(conversion, min(continuation, call), put).","source":2,"place":"GF-M59 — Tsiveriotis-Fernandes convertible"},
+   {"text":"Equity is discounted at r and debt at r + spread.","source":2,"place":"GF-M59 — Tsiveriotis-Fernandes convertible"},
+   {"text":"The CRR lattice is averaged over N and N+1 steps.","source":2,"place":"GF-M59 — Tsiveriotis-Fernandes convertible"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "cases[zero_coupon_zero_spread_black_scholes_limit].input",
+  "inputs": [
+   {"field":0,"place":"market.spot","value":"80"},
+   {"field":1,"place":"bond.conversionRatio","value":"1"},
+   {"field":2,"place":"market.volatility","value":"0.3"},
+   {"field":3,"place":"market.creditSpread","value":"0"},
+   {"field":4,"place":"bond.maturityYears","value":"5"},
+   {"label":"Market price of the bond","kind":"money","place":"market.marketPrice","value":"110"},
+   {"label":"Face value","kind":"money","place":"bond.face","value":"100"},
+   {"label":"Interest rate without risk","kind":"rate","unit":{"text":"Years, continuous annual rates/spread/dividend","place":"units.timeRates"},"place":"market.riskFreeRate","value":"0.03"}
+  ],
+  "outputPlace": "cases[zero_coupon_zero_spread_black_scholes_limit].observed",
+  "outputs": [
+   {"field":0,"place":"value","value":"104.975679073234"},
+   {"field":1,"place":"pricingResidual","value":"5.024320926765995"},
+   {"field":2,"place":"scenarios","rows":4},
+   {"label":"Debt part","kind":"money","place":"debtComponent","value":"57.55955679383194"},
+   {"label":"Share part","kind":"money","place":"equityComponent","value":"47.416122279402074"},
+   {"label":"Result of the first scenario after costs","kind":"money","place":"scenarios[0].hedgedPnlAfterCosts","value":"0.8791084178007452"}
+  ],
+  "version": {"state":"recorded","text":"convertible-arb-1.0.0","source":1,"place":"cases[zero_coupon_zero_spread_black_scholes_limit].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":1,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"No coupons, no spread, no dividends: early conversion is never optimal, so value = 100*exp(-.15) + BS call(S=80, K=100, T=5, r=3%, vol=30%) = 104.972174; BS delta N(d1) = 0.589545. Lattice tolerance .01 value, .002 delta.","source":1,"place":"cases[zero_coupon_zero_spread_black_scholes_limit].reference"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Maturity(0,50] years; steps3..1000 (paired N+1<=1001); coupons<=400, scenarios1..20; runtime rejects invalid CRR probability.","source":0,"place":"horizon.bounds"},
+   {"text":"Elapsed must remain strictly below maturity; stockMove[-.99,10], credit shift[-5000,5000]bps with nonnegative resulting spread.","source":0,"place":"horizon.scenarios"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Tree delta/gamma; value delta uses central finite difference, gamma uses central difference of tree delta. User tolerances are diagnostics, not experiment thresholds.","source":0,"place":"rounding.greeks"},
+   {"text":"Binary64 CRR tree and odd/even price average. Coupons discounted from exact date at r+spread to preceding tree step. No financial posting.","source":0,"place":"rounding.policy"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Null marketPrice gives null pricingResidual; null call/put absent; zero conversionRatio gives null normalised hedge diagnostic; other fields required.","source":0,"place":"missingValues.policy"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-authorized research/simulation only; no real order or guarantee of convergence/profit.","source":0,"place":"permittedUse[0]"},
+   {"text":"research_valuation_and_hedge_analysis_not_execution","source":1,"place":"cases[zero_coupon_zero_spread_black_scholes_limit].observed.permittedUse"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"No soft-call triggers, notices, resets, dilution, stochastic default/recovery, calibrated credit curve, financing/borrow availability or realised hedging.","source":0,"place":"limitations[0]"},
+   {"text":"Reported bondFloor is straight-bond comparator, not a universal lower bound with issuer calls. Constant parameter scenarios and deterministic transaction costs are conditional research.","source":0,"place":"limitations[1]"},
+   {"text":"No implied-volatility inversion/gap or rate sensitivity output exists; no empirically calibrated hedge, feed, dataset or return is admitted.","source":0,"place":"limitations[2]"},
+   {"text":"Full GF-M59 experiment not_run; workload proof unsupported. Existing source/version and historical outcomes are unchanged.","source":0,"place":"limitations[3]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Constant volatility, rate and spread; no stochastic credit, default jump to recovery or dilution","source":1,"place":"cases[zero_coupon_zero_spread_black_scholes_limit].observed.limitations[0]"},
+  {"text":"No accrued-interest, soft-call trigger or call-notice modelling","source":1,"place":"cases[zero_coupon_zero_spread_black_scholes_limit].observed.limitations[1]"},
+  {"text":"Full GF-M59 experiment not_run; complete-workload proof unsupported","source":1,"place":"cases[zero_coupon_zero_spread_black_scholes_limit].observed.limitations[2]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Closed JSON shape plus source domain/range/date/ordering/identity checks. Schemas do not replace runtime cross-field checks.","source":0,"place":"runtimeValidation[0]"},
+   {"text":"Decimal inputs use the existing parser (abs<=10^6 except explicit positive notional<=10^15); no missing-value defaults.","source":0,"place":"runtimeValidation[1]"},
+   {"text":"No shared API/schema/CI/UI change, model activation, tenant grant or durable result admission is created.","source":0,"place":"runtimeValidation[2]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/convertible-arb-1.0.0.json","sha256":"0190d1cf61aed6946771fb290a41e6578ac7f3142c3c0e6f8a84f0f1e15cedd3"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/convertible-arb-2026-12-04-observed.json","sha256":"597a6174a640956fee522031904844deaed486f614a4920afe89eb0fe11897ba"},
+  {"path":"platform/services/quant-engine/SESSION07-DIRECTIONAL-ARBITRAGE-HANDOFF.md","sha256":"b41616f4f59a7d2c186bae8c421750b6da1d1093f67bade1c13413ff628bf1db"}
+ ]
+}

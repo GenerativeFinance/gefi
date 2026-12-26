@@ -1,0 +1,127 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M07",
+ "slug": "liquidity-stress-engine",
+ "name": "Liquidity Stress Engine",
+ "version": {
+  "state": "described",
+  "version": "liquidity-stress-1.0.0",
+  "file": "liquidity-stress-1.0.0.json",
+  "source": 2,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/liquidity_stress.py","entry":"gefi_quant.liquidity_stress.liquidity_stress"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"On a declared synthetic population of corporate treasuries hit by a stress event of hidden severity, does liquidity_stress's dated ladder under a registered stress scenario (chosen on training firms) flag the firms that actually run out of cash within 30 days better than a survival-ratio baseline (cash plus stressed usable collateral over stressed average daily net outflow, its own scenario also chosen on training), measured by balanced accuracy on held-out firms? Alongside it: does every ladder reconcile, agree with an independent replay of its declared rules, use each collateral source at most once, keep its scenario lineage, respond monotonically to more severe scenarios and refuse the declared invalid inputs?","source":0,"place":"question"},
+  "others": [{"kind":"use_case","text":"Could the balance sheet withstand a funding shock?","source":1,"place":"use case stress-test-liquidity"}]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"firstUnmetObligation.gapMinor","label":"Cash missing at the first payment that cannot be met","kind":"minor_units","unit":{"text":"Nonnegative signed-64-bit integer minor units in the single input currency, encoded as strings.","place":"units.money"}},
+   {"path":"firstUnmetObligation.date","label":"Date of the first payment that cannot be met","kind":"date","unit":null},
+   {"path":"closingFreeMinor","label":"Free cash at the end","kind":"minor_units","unit":{"text":"Nonnegative signed-64-bit integer minor units in the single input currency, encoded as strings.","place":"units.money"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","scenario":"object","settlementOrder":"string","daysCovered":"integer","periods":"array","unprocessedEvents":"array","collateral":"array","closingFreeMinor":"string","closingRestrictedMinor":"string","regulatory":"object","firstUnmetObligation":"null|object"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","tiePolicy","defaultPolicy","roundingPolicy","computationStatus","code","errorCode","field"],
+  "source": 2
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"openingCashMinor","label":"Free cash at the start","kind":"minor_units","unit":{"text":"Nonnegative signed-64-bit integer minor units in the single input currency, encoded as strings.","place":"units.money"}},
+   {"path":"flows","label":"Dated payments and receipts","kind":"rows","unit":null},
+   {"path":"scenario.outflowMultiplier","label":"Stress on payments","kind":"ratio","unit":{"text":"Dimensionless exact decimal multipliers and haircut.","place":"units.stress"}},
+   {"path":"scenario.inflowMultiplier","label":"Stress on receipts","kind":"ratio","unit":{"text":"Dimensionless exact decimal multipliers and haircut.","place":"units.stress"}},
+   {"path":"scenario.inflowDelayDays","label":"Days that receipts arrive late","kind":"duration","unit":{"text":"Days","place":"inputSchema.$defs.scenario.required[6]"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","asOfDate":"string","horizonEndExclusive":"string","openingCashMinor":"string","openingRestrictedMinor":"string","flows":"array","collateral":"array","scenario":"object","settlementOrder":"string"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 2
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Nonnegative signed-64-bit integer minor units in the single input currency, encoded as strings.","source":2,"place":"units.money"},
+   {"text":"Dimensionless exact decimal multipliers and haircut. The contractual coverage ratio uses exact rational strings.","source":2,"place":"units.stress"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give opening free and restricted cash, dated payments and receipts, any assets that can be turned into cash, and a stress scenario.",
+  "does": "The calculation plays the days in order. It scales and delays the flows as the scenario says, keeps free and restricted cash apart, and stops before the first payment that cannot be met in full.",
+  "get": "You get the cash position for each day, the first payment that cannot be met, and every event that was not played.",
+  "rules": [
+   {"text":"Free and restricted pools reconcile separately on every processed date: opening + available inflows − paid outflows = closing.","source":4,"place":"GF-M07 dated liquidity stress — bounded numerical slice"},
+   {"text":"Stop before the first indivisible unfunded payment/release: no partial settlement, negative real cash or fabricated borrowing.","source":4,"place":"GF-M07 dated liquidity stress — bounded numerical slice"},
+   {"text":"Stressed contractual flows use half-even minor-unit posting; collateral proceeds floor after haircut and inflow shock.","source":4,"place":"GF-M07 dated liquidity stress — bounded numerical slice"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 3,
+  "inputPlace": "cases[clustered].input",
+  "inputs": [
+   {"field":0,"place":"openingCashMinor","value":"100"},
+   {"field":1,"place":"flows","rows":2},
+   {"field":2,"place":"scenario.outflowMultiplier","value":"1"},
+   {"field":3,"place":"scenario.inflowMultiplier","value":"1"},
+   {"field":4,"place":"scenario.inflowDelayDays","value":"0"},
+   {"label":"First payment","kind":"minor_units","place":"flows[0].amountMinor","value":"80"},
+   {"label":"Second payment","kind":"minor_units","place":"flows[1].amountMinor","value":"40"}
+  ],
+  "outputPlace": "cases[clustered].observed",
+  "outputs": [
+   {"field":0,"place":"firstUnmetObligation.gapMinor","value":"20"},
+   {"field":1,"place":"firstUnmetObligation.date","value":"2024-02-29"},
+   {"field":2,"place":"closingFreeMinor","value":"20"},
+   {"label":"Amount of the first payment that cannot be met","kind":"minor_units","place":"firstUnmetObligation.requiredMinor","value":"40"},
+   {"label":"Free cash before the first payment that cannot be met","kind":"minor_units","place":"firstUnmetObligation.availableMinor","value":"20"}
+  ],
+  "version": {"state":"recorded","text":"liquidity-stress-1.0.0","source":3,"place":"cases[clustered].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":3,"place":"scope","madeUp":true},
+  "working": [{"text":"Pay80 from100; remaining20 cannot settle indivisible40, so stop before payment.","source":3,"place":"cases[clustered].reference"}]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [{"text":"Calendar [asOfDate, horizonEndExclusive), 1–3,660 days. At most 1,000 contractual flows and 100 collateral assets.","source":2,"place":"horizon"}]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [{"text":"Contractual stressed amounts are rounded half to even; effective collateral proceeds are floored to minor units.","source":2,"place":"rounding"}]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Null monetization date supplies no collateral instruction. Null first obligation means none was observed in the horizon. Coverage is null with zero scheduled free outflows. LCR and NSFR are unavailable.","source":2,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Research liquidity ladders and deterministic stress comparison using supplied assumptions.","source":2,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"No implicit borrowing or reuse of collateral. An unfunded indivisible event stops playback.","source":2,"place":"limitations[0]"},
+   {"text":"No regulator-approved ratio pack, observed stress backtest or authority to transfer cash.","source":2,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"The producer checks currency and unique event/funding identities, date ordering, scenario effective date, stress domains and once-only settlement. Truncation retains pending events and exact paid-flow reconciliation.","source":2,"place":"validation"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/evaluation/protocols/gfm07-liquidity-early-warning-v1.json","sha256":"8a0a38e080c02e4fecc61314e57ad7815ca652acd7613acd2120ac7937aae882"},
+  {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
+  {"path":"platform/services/quant-engine/declarations/liquidity-stress-1.0.0.json","sha256":"bc79063873347c0a5d406cf90c921c6b88e624c1c36dbd9cf811c7c54a52982f"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/liquidity-2026-12-03-observed.json","sha256":"86f9d947b23ba12e96813f2257fc8e985929193a7ff4339d597173f1d43e6b92"},
+  {"path":"platform/services/quant-engine/LIQUIDITY-STRESS-HANDOFF.md","sha256":"535d64c58f4db0f99594d0b7028e1e6a33582b623b128526bfa4470a772f5779"}
+ ]
+}

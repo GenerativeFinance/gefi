@@ -1,0 +1,134 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M10",
+ "slug": "fraud-graph",
+ "name": "Fraud Graph",
+ "version": {
+  "state": "described",
+  "version": "fraud-graph-1.0.0",
+  "file": "fraud-graph-1.0.0.json",
+  "source": 2,
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built. The recorded fraud study measured this one, which scores accounts. The other version scores one payment with the same rule.",
+  "others": ["fraud-graph-transaction-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/fraud_graph.py","entry":"gefi_quant.fraud_graph.build_graph_features"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"On a declared synthetic payment population with delayed labels, about 2% fraud, legitimate shared devices and an entity-disjoint holdout, does the GF-M10 graph rule score rank fraudulent payments above legitimate ones better than ranking by payment amount?","source":0,"place":"question"},
+  "others": [{"kind":"use_case","text":"Which transaction alerts warrant immediate investigation?","source":1,"place":"use case triage-fraud-alerts"}]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"entities[].ruleScore","label":"Risk points of each account","kind":"score","unit":{"text":"Integer points: the sum of caller weights (0-1000) for each feature at or above its caller threshold (1-1000000).","place":"units.ruleScore"}},
+   {"path":"entities[].reasonCodes","label":"Rules that gave the points","kind":"status","unit":null},
+   {"path":"components","label":"Groups of linked accounts, devices and merchants","kind":"rows","unit":null}
+  ],
+  "all": {"tenantId":"string","currency":"string","minorDigits":"integer","ruleBaseline":"object","decisionCutoff":"string","admittedEdgeIds":"array","withheld":"object","entities":"array","components":"array","admittedLabels":"object","admittedLabelCounts":"object"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","units","rules","riskEstimate","escalation","code"],
+  "source": 2
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"edges","label":"Payments and links between accounts, devices and merchants","kind":"rows","unit":null},
+   {"path":"labels","label":"Payments already known as fraud or legitimate","kind":"rows","unit":null},
+   {"path":"ruleBaseline.weights.sharedDevice","label":"Points for each rule","kind":"score","unit":{"text":"Integer points: the sum of caller weights (0-1000) for each feature at or above its caller threshold (1-1000000).","place":"units.ruleScore"}},
+   {"path":"ruleBaseline.thresholds.fanOut","label":"Count from which a rule fires","kind":"count","unit":{"text":"Integer counts of distinct entities","place":"units.features"}},
+   {"path":"decisionCutoff","label":"Information cut-off","kind":"timestamp","unit":{"text":"UTC instants YYYY-MM-DDTHH:MM:SSZ, second precision","place":"units.timestamps"}}
+  ],
+  "all": {"tenantId":"string","currency":"string","minorDigits":"integer","edges":"array","labels":"array","ruleBaseline":"object","decisionCutoff":"string"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 2
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"UTC instants YYYY-MM-DDTHH:MM:SSZ, second precision; ordering is by instant then id.","source":2,"place":"units.timestamps"},
+   {"text":"Positive payment amounts as canonical integer strings of minor units in one declared currency (0-6 minor digits); other edge kinds carry null. No FX.","source":2,"place":"units.amounts"},
+   {"text":"Integer counts of distinct entities: degree (all kinds, undirected), sharedDeviceLinks, sharedAccountLinks, fanOut, fanIn; componentSize is entities in the undirected connected component.","source":2,"place":"units.features"},
+   {"text":"Integer points: the sum of caller weights (0-1000) for each feature at or above its caller threshold (1-1000000). Not a probability.","source":2,"place":"units.ruleScore"},
+   {"text":"Exact rationals in [0, 1] (numerator/denominator strings), or null when the denominator is zero.","source":2,"place":"units.metrics"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give payments, links between accounts and devices, payments already known as fraud or legitimate, a cut-off time, and points and thresholds for each rule.",
+  "does": "The calculation keeps only payments and links from before the cut-off. For each account it counts the other accounts that use the same device, the linked accounts, the accounts and merchants it paid, the accounts that paid it, and the size of the linked group. Every count that reaches its threshold adds its points.",
+  "get": "You get a point total for each account, the rules that gave the points, the linked groups, and what was left out because it came too late.",
+  "rules": [
+   {"text":"Integer points: the sum of caller weights (0-1000) for each feature at or above its caller threshold (1-1000000). Not a probability.","source":2,"place":"units.ruleScore"},
+   {"text":"Integer counts of distinct entities: degree (all kinds, undirected), sharedDeviceLinks, sharedAccountLinks, fanOut, fanIn; componentSize is entities in the undirected connected component.","source":2,"place":"units.features"},
+   {"text":"build_graph_features admits an edge iff at < decisionCutoff and a label iff labelledAt < decisionCutoff","source":2,"place":"horizon"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 3,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"edges","rows":7},
+   {"field":1,"place":"labels","rows":3},
+   {"field":2,"label":"Points for a shared device","place":"ruleBaseline.weights.sharedDevice","value":"3"},
+   {"field":3,"label":"Number of accounts or merchants paid from which the rule fires","place":"ruleBaseline.thresholds.fanOut","value":"2"},
+   {"field":4,"place":"decisionCutoff","value":"2027-01-05T00:00:00Z"}
+  ],
+  "outputPlace": "expected",
+  "outputs": [
+   {"field":0,"label":"Risk points of account a1","place":"accounts[0].ruleScore","value":"7"},
+   {"field":1,"label":"Rules that gave account a1 its points","place":"accounts[0].reasonCodes","values":["rule:sharedDevice","rule:sharedAccount","rule:fanOut","rule:componentSize"]},
+   {"field":2,"place":"components","rows":1},
+   {"label":"Risk points of account a2","kind":"score","place":"accounts[1].ruleScore","value":"6"},
+   {"label":"Payments and links left out because they came too late","kind":"count","place":"withheld.edgesAtOrAfterCutoff","value":"2"}
+  ],
+  "version": {"state":"recorded","text":"fraud-graph-1.0.0","source":3,"place":"model"},
+  "origin": {"state":"recorded","text":"Fictional seven-edge graph in one tenant: two accounts share a device, a1 is linked to a3, a1 pays a merchant and a2, and two payments arrive at and after the cutoff (one from a never-seen account a9). Identifiers, amounts and labels are invented.","source":3,"place":"description","madeUp":true},
+  "working": [
+   {"text":"Cutoff 2027-01-05T00:00:00Z is strict: e1-e5 are admitted; e6 (exactly at the cutoff) and e7 are withheld (2 edges). Label e4 (written 01-04T12) is admitted; e5 (01-06) and e6 (01-05T12) are withheld (2 labels).","source":3,"place":"handDerivation[0]"},
+   {"text":"account:a1: neighbours d1, a3, m1, a2 -> degree 4. Shares d1 with a2 -> sharedDeviceLinks 1 (>= 1: +3). Linked to a3 -> sharedAccountLinks 1 (>= 1: +2). Pays m1 and a2 -> fanOut 2 (>= 2: +1). fanIn 0. Component {a1, a2, a3, d1, m1} -> 5 (>= 5: +1). Score 3 + 2 + 1 + 1 = 7; 2 payments, outflow 1500 + 700 = 2200.","source":3,"place":"handDerivation[1]"},
+   {"text":"account:a2: neighbours d1, a1 -> degree 2. sharedDeviceLinks 1 (+3), no account links, fanOut 0, fanIn 1 from a1 (+2), component 5 (+1). Score 6.","source":3,"place":"handDerivation[2]"},
+   {"text":"account:a3: neighbour a1 -> degree 1; sharedAccountLinks 1 (+2), component 5 (+1). Score 3.","source":3,"place":"handDerivation[3]"},
+   {"text":"account:a9 is unknown at the cutoff: it has no row (absent, not zero-filled).","source":3,"place":"handDerivation[4]"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Point in time, strict. build_graph_features admits an edge iff at < decisionCutoff and a label iff labelledAt < decisionCutoff; an edge or label at the cutoff instant is withheld and counted. evaluate_time_split scores each payment with at >= splitAt and at < evaluationEnd from the edges strictly before that payment; edges sharing a timestamp never see each other. A test label counts only if labelledAt < evaluationEnd (delayed labels stay unlabelled). Edges at or after evaluationEnd are withheld. Up to 50000 edges and 50000 labels per call.","source":2,"place":"horizon"}
+  ]
+ },
+ "rounding": {"state":"recorded","items":[{"text":"None: features, scores and counts are integers and every metric is an exact rational.","source":2,"place":"rounding"}]},
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every input key is required and none defaults; amountMinor is null for non-payment edges. An entity with no admitted edge is unknown: build_graph_features gives it no row (absent, not zero-filled), and evaluate_time_split scores an unseen payer from all-zero features with componentSize 1 and payerHistory new. Because thresholds are at least 1, a componentSize threshold of 1 fires for every payer, seen or unseen. Labels for unknown transactions, labels earlier than their payment, other tenants' edges or labels, and entity types other than account, device and merchant are refused, never dropped. Unlabelled test payments stay in the ranking with label null and are excluded from precision and recall.","source":2,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Research and investigator-support arithmetic on synthetic or permitted payment graphs: point-in-time entity features with reason codes, and a time-split replay of a caller-declared rule baseline with budget metrics and component-leakage reporting. Not a fraud decision, risk score, block, escalation or screening result.","source":2,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"The registered GF-M10 final attempt FAILED: on its synthetic population the graph rule ranks fraud below payment amount. Nothing here shows the rule is useful.","source":2,"place":"limitations[0]"},
+   {"text":"Rule points are uncalibrated; riskEstimate and escalation are always not supported. Weights, thresholds and the alert budget are caller-declared; nothing is learned and no label enters scoring.","source":2,"place":"limitations[1]"},
+   {"text":"Static graph semantics: edges never expire, devices and links carry no confidence (see fraud-graph-eval-1.0.0 for confidence and device-cap admission), and payment direction is used only for fanOut, fanIn and outflow.","source":2,"place":"limitations[2]"},
+   {"text":"evaluate_time_split recomputes features per test payment by replaying the graph; the registered study timed whole replay calls, so no per-transaction serving latency is declared.","source":2,"place":"limitations[3]"},
+   {"text":"Component leakage is reported, not prevented: a training and a test entity in one admitted component make the split component_leakage_detected.","source":2,"place":"limitations[4]"},
+   {"text":"JSON Schema validates structure; the producer additionally refuses invalid calendar timestamps, duplicate edge ids, self loops, other tenants, duplicate or unknown or early labels, splitAt not before evaluationEnd, and amounts outside signed 64 bits.","source":2,"place":"limitations[5]"},
+   {"text":"No authorised project execution, dataset permission, catalogue activation, API route, admitted GF-M10 result or complete-workload proof is provided by this declaration.","source":2,"place":"limitations[6]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/evaluation/protocols/gfm10-fraud-graph-v1.json","sha256":"b7fe55f994f90330dcc82bc0a932c2b07e7a6e513c5a9600153a09c4d51b0757"},
+  {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
+  {"path":"platform/services/quant-engine/declarations/fraud-graph-1.0.0.json","sha256":"de9daf9845a19e0dc894f7a8ea26a55a1f81e92cad7e33984a15e404784c2b81"},
+  {"path":"platform/services/quant-engine/declarations/fraud-graph-1.0.0-example.json","sha256":"65b542e38badf316df7fe9bc44d104b9707ae560f290cdd27bcb835a6aa72092"}
+ ]
+}

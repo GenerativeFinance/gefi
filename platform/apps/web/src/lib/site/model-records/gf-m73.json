@@ -1,0 +1,137 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M73",
+ "slug": "rl-execution-agent",
+ "name": "RL Execution Agent",
+ "version": {
+  "state": "described",
+  "version": "execution-completion-policy-1.0.0",
+  "file": "execution-completion-policy-1.0.0.json",
+  "source": 2,
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built. This one looks for a plan to split an order, which is the question of this page, and a recorded study measured it. The other one only replays finished plans.",
+  "others": ["paper-book-execution-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/execution_completion_policy.py","entry":"gefi_quant.execution_completion_policy.train_completion_policy"}
+ },
+ "decision": {"text":"Compare fixed schedules, route (a). No training is authorized","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":null},
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"Does the unchanged tabular policy meet feasible completion and cost criteria against simple schedules across declared held-out impact and liquidity conditions?","source":1,"place":"question"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"test.records[].schedules.learned.totalShortfallMinor","label":"Cost of the plan against the price at the start (below zero means better than that price)","kind":"minor_units","unit":{"text":"Exact reduced ratios in one currency minor unit.","place":"units.money"}},
+   {"path":"test.records[].schedules.learned.filledShares","label":"Shares that were traded","kind":"shares","unit":{"text":"Integer shares.","place":"units.shares"}},
+   {"path":"test.records[].schedules.learned.unfilledShares","label":"Shares that were not traded","kind":"shares","unit":{"text":"Integer shares.","place":"units.shares"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","horizonBuckets":"integer","orderQuantity":"integer","completionPenaltyRateBps":"object","training":"object","baselineSchedules":"object","validation":"object","test":"object"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","routing","code"],
+  "source": 2
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"order.quantity","label":"Shares to trade","kind":"shares","unit":{"text":"Integer shares.","place":"units.shares"}},
+   {"path":"order.arrivalPriceMinor","label":"Price at the start","kind":"minor_units","unit":{"text":"Exact reduced ratios in one currency minor unit.","place":"units.money"}},
+   {"path":"participationCap","label":"Largest part of the market volume","kind":"number","unit":null},
+   {"path":"forecastVolumes","label":"Expected market volume in each step","kind":"shares","unit":{"text":"Integer shares.","place":"units.shares"}},
+   {"path":"completionPenaltyBps","label":"Extra charge for shares that are left","kind":"basis_points","unit":{"text":"Bps","place":"inputSchema.required[3]"}},
+   {"path":"trainScenarios","label":"Price paths for learning","kind":"rows","unit":null},
+   {"path":"testScenarios","label":"Other price paths for testing","kind":"rows","unit":null}
+  ],
+  "all": {"order":"object","participationCap":"string","forecastVolumes":"array","completionPenaltyBps":"string","learning":"object","trainScenarios":"array","validationScenarios":"array","testScenarios":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 2
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Integer shares.","source":2,"place":"units.shares"},
+   {"text":"Exact reduced ratios in one currency minor unit.","source":2,"place":"units.money"},
+   {"text":"Negative exact penalized shortfall in basis points of full parent arrival notional.","source":2,"place":"units.reward"},
+   {"text":"IEEE-754 finite tabular value estimates; same-runtime numeric reproducibility.","source":2,"place":"units.qValues"},
+   {"text":"Unsigned 64-bit canonical decimal string.","source":2,"place":"units.seed"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give an order, the price at the start, the volume you expect in each step, the largest part of that volume you may take, price paths for learning and for testing, and a charge for shares that are left.",
+  "does": "The calculation tries many ways to split the order over the steps of the learning paths and keeps a table of what each choice cost. Then it uses that table on the test paths, beside simple fixed plans.",
+  "get": "You get the plan, the shares traded and left, the cost against the price at the start, and the difference to the fixed plans. Every path is made up or supplied by you. No order is sent.",
+  "rules": [
+   {"text":"The learner adds residual shares times arrival price times the declared penalty rate to terminal cost.","source":4,"place":"GF-M73 completion-aware training objective"},
+   {"text":"Reward is negative penalized shortfall in basis points of full parent arrival notional.","source":4,"place":"GF-M73 completion-aware training objective"},
+   {"text":"Training only sees training scenarios, uses an explicit fixed seed and round-robin population","source":4,"place":"GF-M73 completion-aware training objective"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 3,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"order.quantity","value":"10"},
+   {"field":1,"place":"order.arrivalPriceMinor","value":"100"},
+   {"field":2,"place":"participationCap","value":"0.5"},
+   {"field":3,"place":"forecastVolumes","values":["20","10"]},
+   {"field":4,"place":"completionPenaltyBps","value":"5000"},
+   {"field":5,"place":"trainScenarios","rows":1},
+   {"field":6,"place":"testScenarios","rows":1},
+   {"label":"Buy or sell","kind":"status","place":"order.side","value":"buy"}
+  ],
+  "outputPlace": "observedOutput",
+  "outputs": [
+   {"field":0,"place":"test.records[0].schedules.learned.totalShortfallMinor","value":"-140"},
+   {"field":1,"place":"test.records[0].schedules.learned.filledShares","value":"7"},
+   {"field":2,"place":"test.records[0].schedules.learned.unfilledShares","value":"3"},
+   {"label":"Charge for the shares that are left","kind":"minor_units","place":"test.records[0].schedules.learned.completionPenaltyMinor","value":"150"},
+   {"label":"Result of the plan","kind":"basis_points","unit":{"text":"Negative exact penalized shortfall in basis points of full parent arrival notional.","place":"units.reward"},"place":"test.records[0].schedules.learned.rewardBps","value":"-100"}
+  ],
+  "version": {"state":"recorded","text":"execution-completion-policy-1.0.0","source":3,"place":"observedOutput.modelVersion"},
+  "origin": {"state":"recorded","text":"Three invented two-bucket paths for arithmetic conformance; one in each named partition.","source":3,"place":"population","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [{"text":"Two to 50 fixed simulator buckets; early completion ends the fit episode, otherwise terminal bucket closes it.","source":2,"place":"horizon"}]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Legacy simulator allocation uses floored share caps and fixed integer baseline allocations; basis-point metrics are exact.","source":2,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Missing liquidity contributes no fill, with residual and opportunity separate. Execution-only basis points are null at zero fills.","source":2,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {"state":"recorded","items":[{"text":"Deterministic simulated policy research on permitted scenario snapshots.","source":2,"place":"permittedUse[0]"}]},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Small tabular simulator and caller-specified penalty. Full execution, learning convergence and empirical performance are unavailable.","source":2,"place":"limitations[0]"},
+   {"text":"This uses the earlier impact stepper. The separate displayed-liquidity paper book is outside this training environment.","source":2,"place":"limitations[1]"},
+   {"text":"Exact path checks cannot establish market-cluster independence or data rights. Registry activation, shared admission and an authorized worker remain required.","source":2,"place":"limitations[2]"}
+  ]
+ },
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"1..20 scenarios per declared partition, unique IDs, and exact numeric market-volume and midpoint paths disjoint across partitions.","source":2,"place":"runtimeValidation[0]"},
+   {"text":"1..5000 episodes; at most 49 decisions each, 20 remaining-inventory bins and 11 actions.","source":2,"place":"runtimeValidation[1]"},
+   {"text":"The state uses time and own remaining inventory. The final action uses remaining quantity up to forecast cap.","source":2,"place":"runtimeValidation[2]"},
+   {"text":"Validation and test receive immutable Q and visit tables; both use the identical declared completion penalty.","source":2,"place":"runtimeValidation[3]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","sha256":"ef547288c4a4baea2754bdf451e460cff2adac754557e40eaaf890f0e5dc64f3"},
+  {"path":"platform/evaluation/protocols/gfm73-synthetic-execution-v1.json","sha256":"e9268aa891f722b9e5dffd650e5877a5c73333e0893d2a567c53baa44f344e5e"},
+  {"path":"platform/services/quant-engine/declarations/execution-completion-policy-1.0.0.json","sha256":"81c2404e3554485ce9c7786f8bc39b2081726c4c089560dda9aec2c578a37a61"},
+  {"path":"platform/services/quant-engine/declarations/execution-completion-policy-1.0.0-example.json","sha256":"8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"},
+  {"path":"platform/services/quant-engine/EXECUTION-COMPLETION-POLICY-HANDOFF.md","sha256":"889bc1a169465eb6ef304c2cc75dccb8dcf29769e79161682ce5239d30588547"}
+ ]
+}

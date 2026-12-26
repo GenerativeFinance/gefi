@@ -1,0 +1,101 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M35",
+ "slug": "waterfall-distribution",
+ "name": "Waterfall Distribution Engine",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {"state":"recorded","main":{"kind":"readers","text":"How much does each holder receive when a company is sold?","source":0,"place":"page text"},"others":[]},
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"classes","label":"Each share class with its payout","kind":"rows","unit":null},
+   {"path":"classes[].payoutMinor","label":"Payout of each class","kind":"number","unit":null},
+   {"path":"classes[].election","label":"Choice of each class","kind":"status","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","proceedsMinor":"string","classes":"array","conservationResidualMinor":"string","exactConservationResidualMinor":"object","electionProfilesEvaluated":"integer","unresolvedClauseCount":"integer"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"proceedsMinor","label":"Money to share out","kind":"number","unit":null},
+   {"path":"classes","label":"Share classes with their rights","kind":"rows","unit":null},
+   {"path":"classes[].investedMinor","label":"Amount each class invested","kind":"number","unit":null},
+   {"path":"classes[].preferenceMultiplePpm","label":"Preference of each class, in millionths of the amount invested","kind":"number","unit":null},
+   {"path":"classes[].seniority","label":"Order in which classes are paid","kind":"number","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","proceedsMinor":"string","electionPolicy":"string","roundingPolicy":"string","classes":"array"},
+  "housekeeping": [],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"canonical int64 minor-unit strings with explicit currency and precision. Shares are positive whole-share strings. Preference and cap multiples use integer PPM","source":2,"place":"GF-M35 numerical handoff — waterfall-1.0.0"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the money to share out and the share classes with their amount invested, preference, order, cap and right to convert.",
+  "does": "The calculation pays the preferences first, lowest order number first. What is left goes to the common shares and to classes that take part. A class that may convert does so only when that pays it more.",
+  "get": "You get the payout of every class, the choice each class made, and a check that all the money was shared out.",
+  "rules": [
+   {"text":"Lower seniority numbers pay first. An insufficient equal-rank tier splits its available proceeds by monetary preference claim. After all preferences, residual flows pro rata by as-converted shares to common, converted classes and remaining participating classes.","source":2,"place":"GF-M35 numerical handoff — waterfall-1.0.0"},
+   {"text":"Capped participants leave that pool at their total cap; the rest is redistributed. A converted class relinquishes preference and cap.","source":2,"place":"GF-M35 numerical handoff — waterfall-1.0.0"},
+   {"text":"A tie keeps the preference. If no stable profile or different stable payouts exist, the engine blocks rather than choosing an undocumented collective election rule.","source":2,"place":"GF-M35 numerical handoff — waterfall-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "cases[nonparticipating-below-conversion].input",
+  "inputs": [
+   {"field":0,"place":"proceedsMinor","value":"150"},
+   {"field":1,"place":"classes","rows":2},
+   {"field":2,"label":"Amount the preferred class invested","place":"classes[1].investedMinor","value":"100"},
+   {"field":3,"label":"Preference of the preferred class, in millionths of the amount invested","place":"classes[1].preferenceMultiplePpm","value":"1000000"},
+   {"field":4,"label":"Order of the preferred class","place":"classes[1].seniority","value":"0"}
+  ],
+  "outputPlace": "cases[nonparticipating-below-conversion].observed",
+  "outputs": [
+   {"field":0,"place":"classes","rows":2},
+   {"field":1,"label":"Payout of the preferred class","place":"classes[1].payoutMinor","value":"100"},
+   {"field":2,"label":"Choice of the preferred class","place":"classes[1].election","value":"preference"},
+   {"label":"Payout of the common class","kind":"number","place":"classes[0].payoutMinor","value":"50"},
+   {"label":"Money that was not shared out","kind":"number","place":"conservationResidualMinor","value":"0"}
+  ],
+  "version": {"state":"recorded","text":"waterfall-1.0.0","source":1,"place":"cases[nonparticipating-below-conversion].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":1,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Pref 1x of 100 paid first; common takes 150-100=50; as-converted 150/2=75 < 100 so keep preference.","source":1,"place":"cases[nonparticipating-below-conversion].reference"}
+  ]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Final minor units use largest remainder with lexicographic class-ID ties; no proceeds vanish into rounding.","source":2,"place":"GF-M35 numerical handoff — waterfall-1.0.0"}
+  ]
+ },
+ "missingValues": {"state":"recorded","items":[{"text":"Unknown terms block.","source":2,"place":"GF-M35 numerical handoff — waterfall-1.0.0"}]},
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"These are reviewed-policy arithmetic assumptions, not interpretation of a term sheet or a claim of complete instrument coverage.","source":2,"place":"GF-M35 numerical handoff — waterfall-1.0.0"},
+   {"text":"Debt/tax/transaction costs must already be reflected in the explicit distributable proceeds.","source":2,"place":"GF-M35 numerical handoff — waterfall-1.0.0"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":1,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":1,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/apps/web/src/app/(public)/explore/models/[slug]/page.tsx","sha256":"ecad00cd302b53f9c892cb20f7ac9d62d44d2fe0f17615ba4f7aca1bea1726dd"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/waterfall-s04-2026-12-04-observed.json","sha256":"389f812d73e6a2d028acddd7fbf51f43b07ebf0dd7c63573bd8aaf8c20bbdbca"},
+  {"path":"platform/services/quant-engine/WATERFALL-HANDOFF.md","sha256":"61aa9883a414c54d7ef94dfb3704936ea05928ee7297d5fd6c59a5ceff71a9c9"}
+ ]
+}

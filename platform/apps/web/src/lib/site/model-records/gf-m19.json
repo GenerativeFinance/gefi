@@ -1,0 +1,144 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M19",
+ "slug": "liquidation-valuation",
+ "name": "Liquidation Valuation",
+ "version": {
+  "state": "described",
+  "version": "liquidation-1.0.0",
+  "file": "liquidation-1.0.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/liquidation.py","entry":"gefi_quant.liquidation.liquidation"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"claims[].paidMinor","label":"Amount paid to each creditor","kind":"minor_units","unit":{"text":"Integer minor units of the single input currency, encoded as decimal strings (for USD with minorDigits 2, \"100\" is USD 1.00). No FX conversion: every amount in one run is in config.currency.","place":"units.money"}},
+   {"path":"claims[].cashRecoveryRatio","label":"Share of each claim that is paid","kind":"ratio","unit":{"text":"Exact rational paidMinor / allowedClaimMinor as {numerator, denominator} strings; null when allowedClaimMinor is 0.","place":"units.cashRecoveryRatio"}},
+   {"path":"netEstateCashMinor","label":"Cash there is to share out","kind":"minor_units","unit":{"text":"Integer minor units of the single input currency, encoded as decimal strings (for USD with minorDigits 2, \"100\" is USD 1.00). No FX conversion: every amount in one run is in config.currency.","place":"units.money"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","assets":"array","claims":"array","netEstateCashMinor":"string","paidMinor":"string","contestedReserveMinor":"string","retainedResidualMinor":"string","terminalFundingGapMinor":"string","maximumInterimFundingGapMinor":"string","cashPointsBeforeDistribution":"array","unresolvedPriorityCount":"integer"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","computationStatus","conservationResidualMinor","legalPriorityStatus"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"assets[].bookMinor","label":"Book value of each asset","kind":"minor_units","unit":{"text":"Integer minor units of the single input currency, encoded as decimal strings (for USD with minorDigits 2, \"100\" is USD 1.00). No FX conversion: every amount in one run is in config.currency.","place":"units.money"}},
+   {"path":"assets[].recoveryPpm","label":"Share of book value each asset brings in","kind":"parts_per_million","unit":{"text":"Parts per million of bookMinor (800000 = 80%); range 0..2000000.","place":"units.recoveryPpm"}},
+   {"path":"claims[].allowedClaimMinor","label":"Amount each creditor is owed","kind":"minor_units","unit":{"text":"Integer minor units of the single input currency, encoded as decimal strings (for USD with minorDigits 2, \"100\" is USD 1.00). No FX conversion: every amount in one run is in config.currency.","place":"units.money"}},
+   {"path":"claims[].priority","label":"Rank of each claim","kind":"number","unit":{"text":"Integer rank 0..1000; a lower number is paid first.","place":"units.priority"}},
+   {"path":"estateCostsMinor","label":"Costs of the estate","kind":"minor_units","unit":{"text":"Integer minor units of the single input currency, encoded as decimal strings (for USD with minorDigits 2, \"100\" is USD 1.00). No FX conversion: every amount in one run is in config.currency.","place":"units.money"}},
+   {"path":"openingCashMinor","label":"Cash at the start","kind":"minor_units","unit":{"text":"Integer minor units of the single input currency, encoded as decimal strings (for USD with minorDigits 2, \"100\" is USD 1.00). No FX conversion: every amount in one run is in config.currency.","place":"units.money"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","valuationDate":"string","distributionDate":"string","openingCashMinor":"string","estateCostsMinor":"string","assets":"array","claims":"array"},
+  "housekeeping": ["priorityPolicy"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Integer minor units of the single input currency, encoded as decimal strings (for USD with minorDigits 2, \"100\" is USD 1.00). No FX conversion: every amount in one run is in config.currency.","source":0,"place":"units.money"},
+   {"text":"Parts per million of bookMinor (800000 = 80%); range 0..2000000.","source":0,"place":"units.recoveryPpm"},
+   {"text":"Integer rank 0..1000; a lower number is paid first. Claims of equal rank share pro rata to allowedClaimMinor.","source":0,"place":"units.priority"},
+   {"text":"Exact rational paidMinor / allowedClaimMinor as {numerator, denominator} strings; null when allowedClaimMinor is 0.","source":0,"place":"units.cashRecoveryRatio"},
+   {"text":"ISO calendar dates (YYYY-MM-DD) with no time zone.","source":0,"place":"units.dates"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the assets with their book value, the share each one is expected to bring in and the costs of the sale. You also give the creditors with what they are owed and their rank.",
+  "does": "The calculation adds up what the assets bring in, takes off the costs, and pays the ranks in order. Creditors of the same rank share in proportion to what they are owed. Money for a disputed claim is set aside, not paid.",
+  "get": "You get the amount and share each creditor receives, the money set aside, what is left over, and any day on which cash is short.",
+  "rules": [
+   {"text":"bookMinor x recoveryPpm / 1000000, rounded half to even to a whole minor unit.","source":0,"place":"rounding.grossRecovery"},
+   {"text":"Each rank receives min(remaining, rank total). Within a rank, shares are exact fractions of allowedClaimMinor, floored, and the leftover minor units go to the largest fractional remainders (largest-remainder method).","source":0,"place":"rounding.allocation"},
+   {"text":"A contested entitlement is reserved, not paid, at its supplied rank.","source":2,"place":"GF-M19 partial numerical slice — liquidation-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"label":"Book value of the inventory","place":"assets[0].bookMinor","value":"100000"},
+   {"field":1,"label":"Share the inventory brings in","place":"assets[0].recoveryPpm","value":"600000"},
+   {"field":2,"label":"Owed to trade creditors","place":"claims[trade-creditors].allowedClaimMinor","value":"90000"},
+   {"field":3,"label":"Rank of the trade creditors","place":"claims[trade-creditors].priority","value":"2"},
+   {"field":4,"place":"estateCostsMinor","value":"15000"},
+   {"field":5,"place":"openingCashMinor","value":"50000"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"label":"Paid to trade creditors","place":"claims[trade-creditors].paidMinor","value":"46667"},
+   {"field":1,"label":"Share of the trade creditors' claim that is paid","place":"claims[trade-creditors].cashRecoveryRatio","value":"46667/90000"},
+   {"field":2,"place":"netEstateCashMinor","value":"120000"},
+   {"label":"Set aside for the disputed claim","kind":"minor_units","place":"contestedReserveMinor","value":"8000"}
+  ],
+  "version": {"state":"recorded","text":"liquidation-1.0.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Public synthetic estate written for this example; no customer, market or personal data.","source":1,"place":"synthetic","madeUp":true},
+  "working": [
+   {"text":"Estate cash before realisations: opening USD 500.00 - estate costs USD 150.00 = USD 350.00 on 2026-01-01.","source":1,"place":"handDerivation[0]"},
+   {"text":"Receivables: USD 400.00 x 75% = USD 300.00 gross, no sale costs, USD 300.00 net on 2026-02-15 (cash USD 650.00).","source":1,"place":"handDerivation[1]"},
+   {"text":"Inventory: USD 1,000.00 x 60% = USD 600.00 gross - USD 50.00 sale costs = USD 550.00 net on 2026-03-31 (cash USD 1,200.00).","source":1,"place":"handDerivation[2]"},
+   {"text":"Distributable proceeds: USD 1,200.00. No interim or terminal funding gap.","source":1,"place":"handDerivation[3]"},
+   {"text":"Rank 0: secured lender allowed USD 300.00, paid in full; USD 900.00 remains.","source":1,"place":"handDerivation[4]"},
+   {"text":"Rank 1: employee wages USD 120.00 paid in full; tax authority USD 80.00 is contested, so it is reserved at its rank, not paid; USD 700.00 remains.","source":1,"place":"handDerivation[5]"},
+   {"text":"Rank 2: trade creditors USD 900.00 and landlord USD 450.00 share USD 700.00 pro rata 2 : 1 = USD 466.666... and USD 233.333...; floors 46,666 and 23,333 cents leave one cent, which goes to the larger remainder (trade creditors): USD 466.67 and USD 233.33.","source":1,"place":"handDerivation[6]"},
+   {"text":"Retained cash: USD 0.00, because rank 2 is not paid in full.","source":1,"place":"handDerivation[7]"},
+   {"text":"Reconciliation: paid 300.00 + 120.00 + 466.67 + 233.33 = USD 1,120.00; reserved USD 80.00; retained USD 0.00; total USD 1,200.00 = distributable proceeds.","source":1,"place":"handDerivation[8]"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"valuationDate","source":0,"place":"horizon.start"},
+   {"text":"distributionDate (on or after valuationDate)","source":0,"place":"horizon.end"},
+   {"text":"Every asset realisationDate lies in [valuationDate, distributionDate]. Estate costs are paid on valuationDate. One distribution is made on distributionDate; no discounting or interest accrues within the horizon.","source":0,"place":"horizon.realisation"},
+   {"text":"At most 500 assets and 500 claims; every amount and intermediate sum must fit in a signed 64-bit integer.","source":0,"place":"horizon.limits"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"bookMinor x recoveryPpm / 1000000, rounded half to even to a whole minor unit.","source":0,"place":"rounding.grossRecovery"},
+   {"text":"Each rank receives min(remaining, rank total). Within a rank, shares are exact fractions of allowedClaimMinor, floored, and the leftover minor units go to the largest fractional remainders (largest-remainder method). No minor unit is created or lost.","source":0,"place":"rounding.allocation"},
+   {"text":"Exact rationals; never rounded.","source":0,"place":"rounding.ratios"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every listed field is required and no other field is accepted; a missing or extra field is rejected with INPUT_FIELDS.","source":0,"place":"missingValues.fields"},
+   {"text":"A claim whose priority is null is an unresolved priority input. The run returns computationStatus blocked_unresolved_priorities with unresolvedPriorityCount, and pays and reserves nothing. It does not guess a rank.","source":0,"place":"missingValues.priority"},
+   {"text":"No other field may be null.","source":0,"place":"missingValues.nulls"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Deterministic recovery and claims-allocation arithmetic for a user-supplied estate under user-supplied recovery rates and priority ranks, for this project's analysis.","source":0,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Recovery rates, sale costs, realisation dates and priority ranks are supplied inputs; the model does not estimate them from market data.","source":0,"place":"limitations[0]"},
+   {"text":"Priority ranks are not an insolvency ruling or legal advice (legalPriorityStatus supplied_rules_not_adjudicated).","source":0,"place":"limitations[1]"},
+   {"text":"No discounting, interest, set-off, security valuation or tax is modelled.","source":0,"place":"limitations[2]"},
+   {"text":"GF-M19 passed on a public synthetic hand-derived reference population; that is arithmetic agreement, not evidence of predictive accuracy or recovery forecasting skill.","source":0,"place":"limitations[3]"},
+   {"text":"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.","source":0,"place":"limitations[4]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/liquidation-1.0.0.json","sha256":"6b61235d67b4f279b4f0b37cc564170394209a1fbf2ea6d69bf0434202a0f31a"},
+  {"path":"platform/docs/financial/examples/gfm19-worked-example.json","sha256":"ad4e6061715d479cabcb1433f35abfd1cfca01e84ab4039ae25935a54c74b901"},
+  {"path":"platform/services/quant-engine/LIQUIDATION-HANDOFF.md","sha256":"8011196dd058f1ea34c6abf09c8faeecb06ade32f6f53b8cf9807365e2a1a35d"}
+ ]
+}

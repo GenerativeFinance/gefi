@@ -1,0 +1,146 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M39",
+ "slug": "fund-cash-flow-modeler",
+ "name": "Fund Cash-Flow Modeler",
+ "version": {
+  "state": "described",
+  "version": "fund-cash-model-1.0.0",
+  "file": "fund-cash-model-1.0.0.json",
+  "source": 2,
+  "chosenBy": "routed",
+  "reason": "When this record was built, no version had an admitted experiment result, and this was the version connected to an API in the code.",
+  "others": ["fund-cash-dispersion-1.0.0.json","fund-cash-dispersion-1.1.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/fund_cash_model.py","entry":"gefi_quant.fund_cash_model.fund_cash_model"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"readers","text":"When will capital calls and distributions hit an LP's cash?","source":0,"place":"QUESTIONS, fund-cash-flow-modeler"},
+  "others": [{"kind":"use_case","text":"Can the fund or LP cover its upcoming cash commitments?","source":1,"place":"use case fund-liquidity-planning"}]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"cashFlowTable","label":"Cash flow of each period","kind":"rows","unit":null},
+   {"path":"liquidity.maxFundingGapMinor","label":"Largest amount that is missing","kind":"minor_units","unit":{"text":"Canonical signed64 monetary strings; exact rational minor-unit fees/multiples.","place":"units"}},
+   {"path":"returns.net.tvpi","label":"Value and payments back for each unit paid in, after fees","kind":"ratio","unit":{"text":"Canonical signed64 monetary strings; exact rational minor-unit fees/multiples.","place":"units"}},
+   {"path":"cashFlowTable[].closingCashMinor","label":"Cash of the fund at the end of each period","kind":"minor_units","unit":{"text":"Canonical signed64 monetary strings; exact rational minor-unit fees/multiples.","place":"units"}}
+  ],
+  "all": {"cashFlowTable":"array","currency":"string","feeTerms":"object","fees":"array","forecastError":"object","investmentDetails":"array","liquidity":"object","lpPlan":"object","minorDigits":"integer","mode":"string","navBridge":"object","returns":"object","scenarios":"array","timing":"null|object"},
+  "housekeeping": ["assumptionStatus","cashTimingConvention","computationStatus","configurationSha256","experimentStatus","limitations","model","modelVersion","noticeStatus","reservePolicy","sourceIdentityStatus"],
+  "source": 2
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"plan.periods","label":"Planned calls, payments and expenses of each period","kind":"rows","unit":null},
+   {"path":"plan.lps[].commitmentMinor","label":"Amount each investor has promised","kind":"minor_units","unit":{"text":"Canonical signed64 monetary strings; exact rational minor-unit fees/multiples.","place":"units"}},
+   {"path":"investmentDetails","label":"Planned investments","kind":"rows","unit":null},
+   {"path":"feeTerms.amountsMinor","label":"Fees of each period","kind":"minor_units","unit":{"text":"Canonical signed64 monetary strings; exact rational minor-unit fees/multiples.","place":"units"}},
+   {"path":"minimumLiquidityMinor","label":"Lowest cash the fund must keep","kind":"minor_units","unit":{"text":"Canonical signed64 monetary strings; exact rational minor-unit fees/multiples.","place":"units"}}
+  ],
+  "all": {"feeTerms":"object","investmentDetails":"array","minimumLiquidityMinor":"array","mode":"string","plan":"object","postingDates":"array","timing":"null|object","valuation":"object"},
+  "housekeeping": [],
+  "source": 2
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"One currency, explicit minorDigits. Canonical signed64 monetary strings; exact rational minor-unit fees/multiples. Rates in annual PPM. Seed canonical string0..9223372036854775807.","source":2,"place":"units"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the investors with the amounts they promised, the planned calls, investments, fees, expenses and payments of each period, and the lowest cash the fund must keep.",
+  "does": "The calculation calls money from each investor by the amount still open and pays out by the original promise. Every period it adds what comes in and subtracts what goes out. It works out the return before and after fees.",
+  "get": "You get the cash of every period, any amount that is missing, what each investor still owes, and the return before and after fees.",
+  "rules": [
+   {"text":"Calls use the preserved remaining-uncalled-commitment allocation policy; distributions use original commitment proportions. Defaults are not silently reassigned to other LPs.","source":5,"place":"Financial contract"},
+   {"text":"Explicit period fees OR original-commitment × annual PPM × actual days / 365.","source":5,"place":"Financial contract"},
+   {"text":"Accepted LP largest-remainder allocation/ID ties and half-even fulfillment.","source":2,"place":"rounding"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 3,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"plan.periods","rows":2},
+   {"field":1,"label":"Amount investor LP-A has promised","place":"plan.lps[0].commitmentMinor","value":"100000"},
+   {"field":2,"place":"investmentDetails","rows":1},
+   {"field":3,"place":"feeTerms.amountsMinor","values":["500","500"]},
+   {"field":4,"place":"minimumLiquidityMinor","values":["0","0"]}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"cashFlowTable","rows":2},
+   {"field":1,"place":"liquidity.maxFundingGapMinor","value":"0"},
+   {"field":2,"place":"returns.net.tvpi","value":"23/21"},
+   {"field":3,"label":"Cash of the fund at the end of the last period","place":"cashFlowTable[1].closingCashMinor","value":"0"},
+   {"label":"Yearly return after fees","kind":"number","place":"returns.net.irr.annualRate","value":"0.0952380952384381"},
+   {"label":"Yearly return before fees","kind":"number","place":"returns.gross.irr.annualRate","value":"0.20000000000035417"}
+  ],
+  "version": {"state":"recorded","text":"fund-cash-model-1.0.0","source":3,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Authored synthetic baseline; observed output not an independent oracle.","source":3,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"1..120 contiguous periods, each1..366days. Caller posting dates within each half-open period; liquidity measured at period close, terminal marks at final endExclusive. ACT/365F dated returns.","source":2,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Accepted LP largest-remainder allocation/ID ties and half-even fulfillment. Fee half-even per period; reserve/NAV bridges exact integer. IRR uses existing70digit Decimal bounded unique-root method, rate1e-12/NPV1e-8minor; multiple-sign roots unavailable.","source":2,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"No inferred fee/carry/LPA policy or financing. Zero paid-in multiples undefined. Negative fund NAV is visible with net residual multiple/IRR unavailable pending liability allocation. Missing exits retain shortfalls; unbound scenario terminal marks cannot create returns.","source":2,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Caller-assumption private-fund planning/research forecasts only, not issued notices or executed investments.","source":2,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Issuing LP capital-call notices, executing investments, or treating a forecast as a realized cash outcome.","source":4,"place":"prohibitedUses[0]"},
+   {"text":"Presenting gross portfolio cash as LP-net cash, or hiding infeasible paths and missing exit marks.","source":4,"place":"prohibitedUses[1]"},
+   {"text":"Use on real fund, LP or personal data, or in a production or automated workflow, without the activation, rights and review this version still requires.","source":4,"place":"prohibitedUses[2]"}
+  ]
+ },
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"No live LP notice, payment, calibrated exit probabilities, realized forecast accuracy or LPA/regulatory certification. No FZKML/proof/federation work.","source":2,"place":"limitations[0]"},
+   {"text":"Gross is portfolio cash before fund costs; net is actual-fulfillment LP cash in the supplied forecast with explicit cost/NAV adjustments. Same-day netting is not intraperiod solvency.","source":2,"place":"limitations[1]"},
+   {"text":"Scenario cash feasibility also requires initial/follow-on sequence. Calls beyond term remain counted; infeasible paths stay visible and excluded from feasible liquidity dispersion.","source":2,"place":"limitations[2]"},
+   {"text":"Original model versions and retained study remain unchanged. This version requires its own reviewed conformance, current project activation, environment, source and receipts.","source":2,"place":"limitations[3]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"A fund forecast, never an issued notice or executed investment. Unfunded paths remain visible, not financeable instructions.","source":3,"place":"output.limitations[0]"},
+  {"text":"Gross is portfolio cash; net is LP cash after supplied costs. No inferred LPA waterfall, paid carry or financing model.","source":3,"place":"output.limitations[1]"},
+  {"text":"Residual marks and liabilities are caller-supplied baseline assumptions, not prices generated for shifted exits. Negative net NAV is not assigned as an LP liability.","source":3,"place":"output.limitations[2]"},
+  {"text":"Timing frequencies are sampled assumption scenarios, not calibrated probabilities or predictive intervals. Period-close liquidity does not establish intraperiod solvency.","source":3,"place":"output.limitations[3]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"LP*period<=2000; scenarioCount1..32 and count*period<=1500; investment details<=1000,quantiles<=10. Model output<=3500000UTF8bytes, API artifact4MiB. Existing worker has10s wall and bounded stdout; CPU/RSS not OS-isolated.","source":2,"place":"bounds"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/apps/web/src/lib/site/inventory.ts","sha256":"acb9f9bd31eeecebcf06c14ee27b74b9df95e68adad45a67b2e7f96c9ef8c687"},
+  {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
+  {"path":"platform/services/quant-engine/declarations/fund-cash-model-1.0.0.json","sha256":"167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8"},
+  {"path":"platform/services/quant-engine/declarations/fund-cash-model-1.0.0-example.json","sha256":"78479b767aeaa0eb1c0e85ebc4bad62c2666fcfab53bc9a74d75854f503f5361"},
+  {"path":"platform/services/quant-engine/declarations/accountability/fund-cash-model-1.0.0.json","sha256":"b656ab8e3dadfe03bfb8008981a4f80bb969944cfbe0352fa3012cf83638daa6"},
+  {"path":"platform/services/quant-engine/FUND-CASH-MODEL-HANDOFF.md","sha256":"5feb5b80d726659b3677d360efc84311b90c55c2b1212e9abd489698c46b4a69"}
+ ]
+}

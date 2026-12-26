@@ -1,0 +1,160 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M63",
+ "slug": "calendar-spread-optimizer",
+ "name": "Calendar Spread Optimizer",
+ "version": {
+  "state": "described",
+  "version": "futures-calendar-marks-1.0.0",
+  "file": "futures-calendar-marks-1.0.0.json",
+  "source": 2,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/futures_calendar_marks.py","entry":"gefi_quant.futures_calendar_marks.futures_calendar_marks"}
+ },
+ "decision": {"text":"Refuse total variance that falls with expiry","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":"calendar-spread-1.1.0"},
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"Can a strictly time-valid, execution-aware model predict changes in the far-minus-near price of a specified pair of listed commodity futures, net of transaction costs, better than simple calendar/seasonality and carry-based baselines while respecting real contractual and margin constraints?","source":1,"place":"1. Question, instruments and falsifiable hypotheses"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"summary.roundedNetMinor","label":"Result after costs","kind":"minor_units","unit":{"text":"Half-even each leg gross PnL and each explicit cost into minor units","place":"rounding.policy"}},
+   {"path":"spreadChangePerUnit","label":"Change in the price gap for one unit, far minus near","kind":"money","unit":{"text":"Signed common-currency major units per underlying unit","place":"units.prices"}},
+   {"path":"entryCurve.spreadPerUnit","label":"Price gap at the start, far minus near","kind":"money","unit":{"text":"Signed common-currency major units per underlying unit","place":"units.prices"}}
+  ],
+  "all": {"costs":"object","currency":"string","direction":"string","entryCurve":"object","entryDate":"string","exitCurve":"object","exitDate":"string","expiryGapDays":"integer","holdingDays":"integer","legs":"object","minorDigits":"integer","spreadChangePerUnit":"object","summary":"object","underlyingId":"string","underlyingUnit":"string"},
+  "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","dayCount","executionAvailability","executionStatus","limitations","marginAvailability","method","permittedUse","roundingPolicy"],
+  "source": 2
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"near.entryPrice","label":"Price of the near contract at the start","kind":"money","unit":{"text":"Signed common-currency major units per underlying unit, same actual contract at entry and exit.","place":"units.prices"}},
+   {"path":"near.exitPrice","label":"Price of the near contract at the end","kind":"money","unit":{"text":"Signed common-currency major units per underlying unit, same actual contract at entry and exit.","place":"units.prices"}},
+   {"path":"far.entryPrice","label":"Price of the far contract at the start","kind":"money","unit":{"text":"Signed common-currency major units per underlying unit, same actual contract at entry and exit.","place":"units.prices"}},
+   {"path":"far.exitPrice","label":"Price of the far contract at the end","kind":"money","unit":{"text":"Signed common-currency major units per underlying unit, same actual contract at entry and exit.","place":"units.prices"}},
+   {"path":"near.quantity","label":"Contracts of the near month (below zero means sold)","kind":"quantity","unit":{"text":"Signed integer contracts times positive multiplier","place":"units.positions"}},
+   {"path":"costs.entryCrossingMajor","label":"Cost of opening the position","kind":"money","unit":{"text":"Explicit total-position major-unit amounts","place":"units.costs"}}
+  ],
+  "all": {"costs":"object","currency":"string","entryDate":"string","exitDate":"string","far":"object","maxAbsUnderlyingUnits":"string","minorDigits":"integer","near":"object","underlyingId":"string","underlyingUnit":"string"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 2
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Explicit total-position major-unit amounts for each of6 lines; no per-contract fee inference.","source":2,"place":"units.costs"},
+   {"text":"Far-minus-near price; signed slope per calendar year uses ACT/365F; log(Ffar/Fnear)/expiryGapYears only when both positive.","source":2,"place":"units.curve"},
+   {"text":"Exact currency major Fractions; financial outputs are rational/decimal strings, not JS floating cash.","source":2,"place":"units.pnl"},
+   {"text":"Signed integer contracts times positive multiplier; exact opposing underlying units, explicit absolute-unit cap.","source":2,"place":"units.positions"},
+   {"text":"Signed common-currency major units per underlying unit, same actual contract at entry and exit.","source":2,"place":"units.prices"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give two futures contracts on the same goods with different end dates, their prices at the start and at the end, the number of contracts, and six kinds of cost.",
+  "does": "The calculation checks that both sides cover the same amount of goods. It works out the gain or loss of each contract, adds them and takes off the costs. Prices at zero or below zero are kept as they are.",
+  "get": "You get the price gap at the start and at the end, the gain or loss of each contract, and the result after costs. It does not say which position to take.",
+  "rules": [
+   {"text":"Per-leg exact major-currency PnL is q*M*(exitPrice-entryPrice). Gross is the sum of both legs and equals far signed underlying units times the change in far-minus-near spread.","source":4,"place":"Supported contract"},
+   {"text":"Exact unit neutrality is q_near*M_near+q_far*M_far=0","source":4,"place":"Supported contract"},
+   {"text":"Exact net is gross minus all explicit costs.","source":4,"place":"Supported contract"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 3,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"label":"Price of the near contract at the start (below zero means that the seller pays)","place":"near.entryPrice","value":"-37.63"},
+   {"field":1,"label":"Price of the near contract at the end (below zero means that the seller pays)","place":"near.exitPrice","value":"-30"},
+   {"field":2,"place":"far.entryPrice","value":"20"},
+   {"field":3,"place":"far.exitPrice","value":"21"},
+   {"field":4,"place":"near.quantity","value":"-1"},
+   {"field":5,"place":"costs.entryCrossingMajor","value":"40"},
+   {"label":"Start","kind":"date","place":"entryDate","value":"2026-12-07"},
+   {"label":"End","kind":"date","place":"exitDate","value":"2026-12-09"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"summary.roundedNetMinor","value":"-671800"},
+   {"field":1,"place":"spreadChangePerUnit","value":"-663/100"},
+   {"field":2,"place":"entryCurve.spreadPerUnit","value":"5763/100"},
+   {"label":"Result before costs","kind":"minor_units","place":"summary.roundedGrossMinor","value":"-663000"},
+   {"label":"Costs","kind":"minor_units","place":"summary.roundedCostsMinor","value":"8800"}
+  ],
+  "version": {"state":"recorded","text":"futures-calendar-marks-1.0.0","source":3,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Observed authored synthetic signed-mark example, not an independent oracle, historical dataset, authorized execution or final experiment.","source":3,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"2 contracts; prices/multiplier/cap/costs bounded by existing decimal parser, quantity-100000..100000 excluding0, minorDigits0..6.","source":2,"place":"horizon.bounds"},
+   {"text":"Near expiry<far expiry and near deliveryEnd<far deliveryStart; distinct same-underlying/unit/currency contracts.","source":2,"place":"horizon.contracts"},
+   {"text":"Date-only entry<exit. Exit strictly before BOTH caller-provided exclusive exitBeforeDate; cutoff<=expiry<=deliveryStart<=deliveryEnd.","source":2,"place":"horizon.holding"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Binary64 log diagnostic only; no shifted-price substitute or percentage/margin-return claim.","source":2,"place":"rounding.logCarry"},
+   {"text":"Half-even each leg gross PnL and each explicit cost into minor units; sum rounded legs/costs then subtract. Signed64-bit minor checks.","source":2,"place":"rounding.policy"},
+   {"text":"Exact gross=sum leg PnL=far signed underlying units*change in far-minus-near spread. Rounded net=sum rounded legs-sum rounded costs exactly.","source":2,"place":"rounding.reconciliation"},
+   {"text":"roundedNetMinor-exactNetMajor*10^minorDigits is a visible rational rounding diagnostic, never an economic balancing plug.","source":2,"place":"rounding.residual"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Contract marks alone never establish executable quotes or margin/funding feasibility; availability remains explicitly unavailable.","source":2,"place":"missingValues.execution"},
+   {"text":"Every price, cost, unit, date and cutoff explicit; missing/null is refused, zero/negative marks preserved.","source":2,"place":"missingValues.inputs"},
+   {"text":"Unavailable/null NONPOSITIVE_FUTURES_PRICE when either mark<=0, even if their ratio is positive.","source":2,"place":"missingValues.logCarry"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-authorized retrospective numerical/synthetic research only; no order, trade approval or registered empirical result.","source":2,"place":"permittedUse[0]"},
+   {"text":"descriptive_signed_futures_research_only","source":3,"place":"output.permittedUse"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Not a carry pricer, strategy forecast, optimizer, return-on-margin or decision-time signal.","source":2,"place":"limitations[0]"},
+   {"text":"No licensed market data or verified contract master/rights/source/time/cutoff; sourceIdentityStatus remains caller-declared.","source":2,"place":"limitations[1]"},
+   {"text":"Cost amounts are declared scenarios; zero means an excluded input, not measured absence of real costs.","source":2,"place":"limitations[2]"},
+   {"text":"No calibrated bid/ask/latency/fill/impact, settlement, variation-margin or capital feasibility; physical unit neutrality is not risk neutrality.","source":2,"place":"limitations[3]"},
+   {"text":"Legacy calendar_spread1.0.1/roll-attribution/reference evidence are unchanged. Full GF-M63 experiment not_run; workload proof unsupported.","source":2,"place":"limitations[4]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Actual-contract basis, source identity, common currency/unit, marks and exclusive exit cutoffs are caller declarations, not verified market/rights evidence.","source":3,"place":"output.limitations[0]"},
+  {"text":"Costs are explicit total-position scenario amounts; zeros are exclusions, not measured market costs.","source":3,"place":"output.limitations[1]"},
+  {"text":"Exact signed spreads/PnL are descriptive, not a fair-price, carry forecast, investment return, roll yield or optimizer.","source":3,"place":"output.limitations[2]"},
+  {"text":"Log carry exists only for two strictly positive marks; nonpositive marks remain in spread/PnL with unavailable log carry.","source":3,"place":"output.limitations[3]"},
+  {"text":"Date-only cutoff checks do not verify first-notice, exchange/broker rules, intraday clocks or successful liquidation.","source":3,"place":"output.limitations[4]"},
+  {"text":"No margin, funding feasibility, variation-margin path, queue, fill, liquidity or settlement model; no order may be inferred.","source":3,"place":"output.limitations[5]"},
+  {"text":"GF-M63 empirical experiment not_run; complete-workload proof unsupported.","source":3,"place":"output.limitations[6]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Closed shape plus exact context/quantity/exposure/chronology/delivery/positive multiplier/nonnegative cost checks.","source":2,"place":"runtimeValidation[0]"},
+   {"text":"No shared schema, API, tenant grant, durable result admission or UI capability is added.","source":2,"place":"runtimeValidation[1]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","sha256":"ef547288c4a4baea2754bdf451e460cff2adac754557e40eaaf890f0e5dc64f3"},
+  {"path":"platform/docs/financial/calendar-spread-optimizer-evaluation.md","sha256":"f9c596f775e5033d21095caa0b3e32780cde2345728de472694e17c409d1c3df"},
+  {"path":"platform/services/quant-engine/declarations/futures-calendar-marks-1.0.0.json","sha256":"4afef997e6d0e2aeb6b695407a1452aa022ef6c57083df66740fe0b6c1968a08"},
+  {"path":"platform/services/quant-engine/declarations/futures-calendar-marks-1.0.0-example.json","sha256":"03cefbe596aa6e99ae1fde56a3f638446e4ed727e373ef2e710939848a3a68a4"},
+  {"path":"platform/services/quant-engine/FUTURES-CALENDAR-MARKS-HANDOFF.md","sha256":"c9b3bde5ac1f39a90198d105b9e6ed564e2512195f73ee367822dda3f39a5ab0"}
+ ]
+}

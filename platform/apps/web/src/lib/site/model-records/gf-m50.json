@@ -1,0 +1,147 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M50",
+ "slug": "securitization-modeler",
+ "name": "Securitization Modeler",
+ "version": {
+  "state": "described",
+  "version": "securitization-waterfall-1.1.0",
+  "file": "securitization-waterfall-1.1.0.json",
+  "source": 3,
+  "chosenBy": "hand",
+  "reason": "Two versions were declared for the same code when this record was built. This one takes a dated plan of payments from the loans and pays each note class, which is what the question on this page asks. Two recorded studies measured its calculation. The other version only repeats the calculation under stress.",
+  "others": ["securitization-stress-1.1.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/securitization.py","entry":"gefi_quant.securitization.model_securitization"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"readers","text":"How do collateral collections, credit losses and transaction triggers change the cash paid to each note class — and when does the waterfall switch priorities?","source":0,"place":"page text"},
+  "others": [
+   {"kind":"research","text":"The Securitization Modeler is a transaction-level analytical workbench for structuring, sizing, reviewing, and stress-testing securitizations.","source":1,"place":"Purpose"},
+   {"kind":"study","text":"Under a documented severe joint stress, does GF-M50 securitization-1.1.0 conserve cash on every payment date and pay strictly in its documented priority, and does every allocated amount equal an independent exact reference?","source":2,"place":"question"}
+  ]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"tranches[].principalPaidMinor","label":"Principal paid to each note class","kind":"minor_units","unit":{"text":"Canonical nonnegative integer strings in the single declared currency's minor units.","place":"units.money"}},
+   {"path":"tranches[].writedownMinor","label":"Loss taken by each note class","kind":"minor_units","unit":{"text":"Canonical nonnegative integer strings in the single declared currency's minor units.","place":"units.money"}},
+   {"path":"firstDiversion.date","label":"First day a failed test moves cash to senior notes","kind":"date","unit":null},
+   {"path":"residualTotalMinor","label":"Left for the owner of the deal","kind":"minor_units","unit":{"text":"Canonical nonnegative integer strings in the single declared currency's minor units.","place":"units.money"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","waterfallVersion":"string","poolSummary":"object","periods":"array","tranches":"array","residualTotalMinor":"string","firstDiversion":"null|object","feeArrearsMinor":"string"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","dayCountConvention","poolModel","poolAssumptionStatus","limitations","code"],
+  "source": 3
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"pool.periods","label":"Dated payments, defaults and recoveries of the loans","kind":"rows","unit":null},
+   {"path":"tranches","label":"Note classes with order, size and interest","kind":"rows","unit":null},
+   {"path":"triggers","label":"Tests that can move cash to senior notes","kind":"rows","unit":null},
+   {"path":"fees.servicingFeePpmAnnual","label":"Yearly servicing fee","kind":"parts_per_million","unit":{"text":"Annual coupons and trigger or fee parameters use parts per million.","place":"units.rates"}},
+   {"path":"reserve.targetMinor","label":"Size of the reserve","kind":"minor_units","unit":{"text":"Canonical nonnegative integer strings in the single declared currency's minor units.","place":"units.money"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","closingDate":"string","waterfallVersion":"string","fees":"object","reserve":"object","tranches":"array","triggers":"array","pool":"object","investorPricing":"null|object?"},
+  "housekeeping": ["dayCountConvention","requestedAssurance"],
+  "source": 3
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Canonical nonnegative integer strings in the single declared currency's minor units. Input amounts use the signed-64-bit range.","source":3,"place":"units.money"},
+   {"text":"Annual coupons and trigger or fee parameters use parts per million. Realised annual IRR is a decimal rate.","source":3,"place":"units.rates"},
+   {"text":"Exact rational ACT/365F years over principal paid and write-downs reimbursed.","source":3,"place":"units.weightedAverageLife"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the dated payments, defaults and recoveries of the loans, the note classes with their order and interest, the fees, the reserve and the tests of the deal.",
+  "does": "On each date the calculation pays the fees, then the interest of the notes in their order, then the principal. If a test fails, cash meant for junior notes repays the senior notes instead. Losses reduce the junior notes first.",
+  "get": "You get the interest, principal and loss of each note class, the date and the test that first moved the cash, and what is left for the owner of the deal.",
+  "rules": [
+   {"text":"OC = pool ending balance / opening balance of the tested tranche and all seniors; IC = interest after fees / interest due on the same set. A ratio equal to the threshold passes; a zero denominator is not_applicable.","source":6,"place":"GF-M50 numerical handoff — securitization-1.0.0"},
+   {"text":"If any test fails, the most senior failed test's tranche is the cut: junior interest is not paid (it accrues as arrears, no interest-on-interest) and all remaining interest funds turbo-pay principal","source":6,"place":"GF-M50 numerical handoff — securitization-1.0.0"},
+   {"text":"Notes exceeding the pool ending balance are written down junior-first.","source":6,"place":"GF-M50 numerical handoff — securitization-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 4,
+  "inputPlace": "observations[oc_breach_turbo_writedown_delayed_recovery].input",
+  "inputs": [
+   {"field":0,"place":"pool.periods","rows":3},
+   {"field":1,"place":"tranches","rows":2},
+   {"field":2,"place":"triggers","rows":1},
+   {"field":3,"place":"fees.servicingFeePpmAnnual","value":"10000"},
+   {"field":4,"place":"reserve.targetMinor","value":"20"},
+   {"label":"Loans at the start","kind":"minor_units","place":"pool.openingBalanceMinor","value":"1000"},
+   {"label":"Size of the first note class","kind":"minor_units","place":"tranches[0].openingBalanceMinor","value":"700"},
+   {"label":"Size of the second note class","kind":"minor_units","place":"tranches[1].openingBalanceMinor","value":"200"},
+   {"label":"Cover that the test asks for","kind":"parts_per_million","place":"triggers[0].thresholdPpm","value":"1200000"}
+  ],
+  "outputPlace": "observations[oc_breach_turbo_writedown_delayed_recovery].observed",
+  "outputs": [
+   {"field":0,"label":"Principal paid to the second note class","place":"tranches[1].principalPaidMinor","value":"146"},
+   {"field":1,"label":"Loss taken by the second note class","place":"tranches[1].writedownMinor","value":"54"},
+   {"field":2,"place":"firstDiversion.date","value":"2028-12-31"},
+   {"field":3,"place":"residualTotalMinor","value":"17"},
+   {"label":"Test that moved the cash","kind":"text","place":"firstDiversion.cause","value":"A_OC"},
+   {"label":"Principal paid to the first note class","kind":"minor_units","place":"tranches[0].principalPaidMinor","value":"700"},
+   {"label":"Loss paid back to the second note class later","kind":"minor_units","place":"tranches[1].writedownReimbursedMinor","value":"54"}
+  ],
+  "version": {"state":"recorded","text":"securitization-1.1.0","source":4,"place":"observations[oc_breach_turbo_writedown_delayed_recovery].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"GF-M50-WF evaluates the existing gefi_quant.securitization.model_securitization entry under securitization-1.1.0 on eight public synthetic schedules","source":5,"place":"Explicit-schedule securitization waterfall evaluation","madeUp":true},
+  "working": [
+   {"text":"Original hand-reconciled OC deal. Closing pool 900 and reserve 20 against 600 senior / 800 total imply credit enhancement 16/45 and 2/15. The later default causes the junior-first write-down and an interest diversion.","source":4,"place":"observations[oc_breach_turbo_writedown_delayed_recovery].reference"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"actual_365_fixed","source":3,"place":"horizon.dayCount"},
+   {"text":"Explicit dates after closing, strictly increasing with 1 to 366 calendar days per period.","source":3,"place":"horizon.range"},
+   {"text":"At most 480 periods, 12 tranches, 24 triggers and 480 recovery rows per period. Each recovery references an earlier default period.","source":3,"place":"horizon.limits"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [{"text":"Half-even for accruals and rate-applied postings. Largest remainders allocate eligible pro-rata principal.","source":3,"place":"rounding"}]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Supply every scheduled pool amount explicitly, with zero for known absence and an empty list for no scheduled recovery. Missing or null required schedule inputs are invalid. Null ratios, WAL and cash multiples indicate undefined denominators. Null diversion indicates no failed test causing diversion. Missing or null price assumptions and outstanding claims report their realised-yield reason.","source":3,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Inspect the deterministic cash waterfall for caller-supplied pool cash, deal terms and optional investor prices using a permitted input snapshot.","source":3,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"This standalone declaration is distinct from the supplemental constant-rate stress declaration. The raw calculation retains the pinned implementation version; the declaration ID is the proposed selectable version.","source":3,"place":"limitations[0]"},
+   {"text":"The reviewed synthetic reference population does not establish empirical default, prepayment, recovery or correlation accuracy, and does not supply regulatory, valuation or investment clearance.","source":3,"place":"limitations[1]"},
+   {"text":"Project authorization, result admission and activation require separate integration. This declaration does not enable execution.","source":3,"place":"limitations[2]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"Loss and timing are conditional on the supplied pool path and this waterfall version.","source":4,"place":"observations[oc_breach_turbo_writedown_delayed_recovery].observed.limitations[0]"},
+  {"text":"Promised coupon is not realised yield; no price or default model is fitted.","source":4,"place":"observations[oc_breach_turbo_writedown_delayed_recovery].observed.limitations[1]"},
+  {"text":"Stress scenarios are caller-declared joint shocks, not an estimated correlation model.","source":4,"place":"observations[oc_breach_turbo_writedown_delayed_recovery].observed.limitations[2]"}
+ ],
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/apps/web/src/app/(public)/explore/models/securitization-modeler/page.tsx","sha256":"c00ff588f060ec6b22961faca3cdb11c4703d0f98022b0c33a1b75086d9be925"},
+  {"path":"_research/securitization-modeler-product-specification.md","sha256":"2371867e8a960c6ad09d5dfe46d97783213bed6a78239eaedd6b077fd33b8192"},
+  {"path":"platform/evaluation/protocols/gfm50-stress-conservation-v1.json","sha256":"869c0f97b490a35c752a0930db425328c672216a1be3ca8fc10fe6bff51a6230"},
+  {"path":"platform/services/quant-engine/declarations/securitization-waterfall-1.1.0.json","sha256":"1e2d209e5993d061b204cee30d27906180bae7ff201fc35aeae59713a722020f"},
+  {"path":"platform/evaluation/results/gfm50-waterfall/final-attempt-1.json","sha256":"c816ca2196be26040d928886bccf40c82c7b4c89dc78699edfb0ddbadc6f4b40"},
+  {"path":"platform/docs/financial/securitization-waterfall-evaluation.md","sha256":"fab06da84d595df736921c6110240c3bfadfd8322e99db09d0a6ce07b00244b2"},
+  {"path":"platform/services/quant-engine/SECURITIZATION-HANDOFF.md","sha256":"6ba966bcc47d19665754c0e6f4863d9c946d4cdcb25d3fd5706e3d99024cc66b"}
+ ]
+}

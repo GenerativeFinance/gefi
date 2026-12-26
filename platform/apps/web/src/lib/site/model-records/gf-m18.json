@@ -1,0 +1,102 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M18",
+ "slug": "esg-materiality-scorer",
+ "name": "ESG Materiality Scorer",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"topics","label":"Topics, each with its result","kind":"rows","unit":null},
+   {"path":"topics[].determination","label":"Does the topic matter?","kind":"status","unit":null},
+   {"path":"sourceCoverage.financial","label":"Share of topics with evidence on the financial side","kind":"number","unit":null}
+  ],
+  "all": {"taxonomy":"object","framework":"object","boundary":"object","applicableTopics":"array","topics":"array","sourceCoverage":"object","interReviewerAgreement":"array","flags":"array","unitErrors":"array","excludedEvidence":"array","compositeScore":"object","certification":"string"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"evidence","label":"Pieces of evidence","kind":"rows","unit":null},
+   {"path":"assessments","label":"Scores given by reviewers","kind":"rows","unit":null},
+   {"path":"framework.materialityThreshold","label":"Score from which a topic counts as material","kind":"number","unit":null},
+   {"path":"framework.combination","label":"How the two sides are combined","kind":"status","unit":null},
+   {"path":"boundary.industry","label":"Industry of the company","kind":"text","unit":null}
+  ],
+  "all": {"taxonomy":"object","framework":"object","boundary":"object","unitConversions":"array","evidence":"array","assessments":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Measurements are checked against the taxonomy's canonical unit, using supplied conversion factors only. A unit mismatch is a recorded error, and the measurement is excluded.","source":2,"place":"#131 GF-M18 — esg_materiality (esg-materiality-1.0.0)"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give a list of topics and measures, the rules of a framework, the company and period, pieces of evidence, and scores from reviewers.",
+  "does": "The calculation keeps the topics that apply to the industry and the evidence that lies inside the period. It takes the middle score of the reviewers on the financial side and on the impact side, and combines the two sides by the rule of the framework.",
+  "get": "You get a result for each topic, how much of the scope has evidence, how far the reviewers agree, and flags where sources conflict.",
+  "rules": [
+   {"text":"Financial and impact materiality stay separate. They are combined by the framework rule (either_axis, both_axes, financial_only, impact_only) with three-valued logic.","source":2,"place":"#131 GF-M18 — esg_materiality (esg-materiality-1.0.0)"},
+   {"text":"A score must cite in-scope evidence of the same topic and axis. The consensus is the median.","source":2,"place":"#131 GF-M18 — esg_materiality (esg-materiality-1.0.0)"},
+   {"text":"Inter-reviewer agreement is reported as the exact share and Cohen's kappa per reviewer pair, alongside source coverage per axis.","source":2,"place":"#131 GF-M18 — esg_materiality (esg-materiality-1.0.0)"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 0,
+  "inputPlace": "cases[reference-double-materiality].input",
+  "inputs": [
+   {"field":0,"place":"evidence","rows":11},
+   {"field":1,"place":"assessments","rows":8},
+   {"field":2,"place":"framework.materialityThreshold","value":"3"},
+   {"field":3,"place":"framework.combination","value":"either_axis"},
+   {"field":4,"place":"boundary.industry","value":"utilities"}
+  ],
+  "outputPlace": "cases[reference-double-materiality].observed",
+  "outputs": [
+   {"field":0,"place":"topics","rows":4},
+   {"field":1,"label":"Does climate matter?","place":"topics[0].determination","value":"material"},
+   {"field":2,"place":"sourceCoverage.financial","value":"3/4"},
+   {"label":"Climate, middle score on the financial side","kind":"number","place":"topics[0].financial.score","value":"4"},
+   {"label":"Climate, middle score on the impact side","kind":"number","place":"topics[0].impact.score","value":"4"},
+   {"label":"Flags raised","kind":"rows","place":"flags","rows":2}
+  ],
+  "version": {"state":"recorded","text":"esg-materiality-1.0.0","source":0,"place":"cases[reference-double-materiality].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":0,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Industry utilities -> applicable climate, governance, labour, water (biodiversity is mining-only, e8 excluded). e9 (2025-12-01) outside boundary -> labour has no evidence on either axis -> insufficient_evidence. e6 m3 has no factor to megalitre -> unit error, excluded. Medians: climate fin (4,4)=4, impact (5,3)=4; water fin (2,1)=3/2<3; governance fin 2 (not material), impact 5 (material) -> either_axis material. Shared ana/ben items: (4,4),(5,3),(2,1): po=1/3; marginals overlap only at 4: pe=(1/3)(1/3)=1/9; kappa=(1/3-1/9)/(8/9)=1/4. e3 1.5 kt and e5 1.25 kt on 2026-12-31 from two sources -> 1500 vs 1250 tCO2e conflict. Claim e4 decrease vs e2 1200 -> {1500,1250}: both increase -> inconsistency, measured increase. Composite 0.5/0.5: governance (2+5)/2=7/2. Impact coverage: climate, governance of 4 topics = 1/2.","source":0,"place":"cases[reference-double-materiality].reference"}
+  ]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {"state":"absent","sentence":"No rounding rule is recorded for this model."},
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"A topic with no evidence is insufficient_evidence and undetermined, never immaterial.","source":2,"place":"#131 GF-M18 — esg_materiality (esg-materiality-1.0.0)"}
+  ]
+ },
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"No score is objective truth independent of the selected framework, and no certification follows.","source":1,"place":"description of the file"},
+   {"text":"Every flag is labelled not conclusive.","source":2,"place":"#131 GF-M18 — esg_materiality (esg-materiality-1.0.0)"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":0,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":0,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/esg-materiality-2026-12-04-observed.json","sha256":"35db8622e68a8dedfb722412800594be29d88e2de36d9370f2c76a0d2d9051fc"},
+  {"path":"platform/services/quant-engine/gefi_quant/esg_materiality.py","sha256":"8f374d39c59344cd94f9bd1cef94ed68653e3aee3fe4d36397c3a6ed770067e4"},
+  {"path":"platform/services/quant-engine/REGULATORY-ESG-HANDOFF.md","sha256":"2bf92f9de6d42888e99c4df05118709ebc44d304129a520ddd2924a643d17c60"}
+ ]
+}

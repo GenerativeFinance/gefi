@@ -1,0 +1,135 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M90",
+ "slug": "lp-treasury-cash-management",
+ "name": "LP Treasury & Cash Management",
+ "version": {
+  "state": "described",
+  "version": "lp-treasury-1.0.0",
+  "file": "lp-treasury-1.0.0.json",
+  "source": 3,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/lp_treasury.py","entry":"gefi_quant.lp_treasury.lp_treasury"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"readers","text":"How much liquidity buffer covers upcoming fund obligations?","source":0,"place":"QUESTIONS, lp-treasury-cash-management"},
+  "others": [
+   {"kind":"use_case","text":"Can the fund or LP cover its upcoming cash commitments?","source":1,"place":"use case fund-liquidity-planning"},
+   {"kind":"study","text":"Do balances, commitments, maturities and limits of the treasury schedule reconcile exactly with an independent recomputation over the reference cases and the stress grid?","source":2,"place":"researchQuestion.question"}
+  ]
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"scenarios[].feasible","label":"Does the plan hold in each case?","kind":"yes_no","unit":null},
+   {"path":"scenarios[].peakUnpaidCallsMinor","label":"Largest amount that could not be paid","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings of the one declared currency. Currency and display precision are supplied and no FX is performed.","place":"units.money"}},
+   {"path":"weightedScenarioShortfallShare","label":"Part of the cases in which money is missing","kind":"ratio","unit":{"text":"Decimal-string inputs and exact rational reported weighted shares. Supplied scenario weights sum to one.","place":"units.shares"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","settlementOrder":"string","acceptedProposalIds":"array","proposalDecisions":"array","baseline":"array","scenarios":"array","weightedScenarioShortfallShare":"object","weightedScenarioConstraintViolationShare":"object","search":"object"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","code","outagePolicy","commitmentReservePolicy","proposalPolicy","phasePolicy","roundingPolicy","transferExecution","allSuppliedScenariosRequired","probabilityStatus","opportunityCostMinor","opportunityCostReason","callCorrelationSensitivity","callCorrelationReason"],
+  "source": 3
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"accounts[].openingFreeMinor","label":"Cash at the start","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings of the one declared currency. Currency and display precision are supplied and no FX is performed.","place":"units.money"}},
+   {"path":"calls","label":"Payments that funds will ask for","kind":"rows","unit":null},
+   {"path":"distributions","label":"Money that funds will pay out","kind":"rows","unit":null},
+   {"path":"cashFloors[].minimumAvailableMinor","label":"Smallest amount of cash to keep","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings of the one declared currency. Currency and display precision are supplied and no FX is performed.","place":"units.money"}},
+   {"path":"proposals[].amountMinor","label":"Amount that you plan to invest","kind":"minor_units","unit":{"text":"Canonical integer minor-unit strings of the one declared currency. Currency and display precision are supplied and no FX is performed.","place":"units.money"}},
+   {"path":"scenarios","label":"Cases to test","kind":"rows","unit":null},
+   {"path":"asOfDate","label":"First day","kind":"date","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","asOfDate":"string","horizonEndExclusive":"string","settlementOrder":"string","counterparties":"array","accounts":"array","commitments":"array","calls":"array","distributions":"array","instruments":"array","positions":"array","cashFloors":"array","proposals":"array","scenarios":"array"},
+  "housekeeping": ["outagePolicy","commitmentReservePolicy","proposalPolicy","requestedAssurance"],
+  "source": 3
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Canonical integer minor-unit strings of the one declared currency. Currency and display precision are supplied and no FX is performed.","source":3,"place":"units.money"},
+   {"text":"Decimal-string inputs and exact rational reported weighted shares. Supplied scenario weights sum to one.","source":3,"place":"units.shares"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give your cash, the payments that funds will ask for, the money they will pay out, the smallest amount of cash to keep, your plans to invest spare cash, and the cases to test.",
+  "does": "The calculation goes through every day in every case. It takes out the payments, adds what comes in, and keeps back money for promised payments that have no date yet. A plan is accepted only if it breaks no limit in any case.",
+  "get": "You get yes or no for each plan with the reason, the cash on every day, and the first payment that could not be made. It checks your plans. It does not look for the best one, and it moves no money.",
+  "rules": [
+   {"text":"opening assets + received distributions + posted maturity yield - paid calls = closing assets.","source":5,"place":"Accounting and decision semantics"},
+   {"text":"Only a prefix with no floor, deadline, settlement or counterparty violation is accepted.","source":5,"place":"Accounting and decision semantics"},
+   {"text":"Unscheduled uncalled commitments and calls outside the represented horizon stay fully reserved against available free cash.","source":5,"place":"Accounting and decision semantics"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 4,
+  "inputPlace": "cases[feasible-leap-sweep].input",
+  "inputs": [
+   {"field":0,"place":"accounts[0].openingFreeMinor","value":"100"},
+   {"field":1,"place":"calls","rows":1},
+   {"field":2,"place":"distributions","rows":0},
+   {"field":3,"place":"cashFloors[0].minimumAvailableMinor","value":"20"},
+   {"field":4,"place":"proposals[0].amountMinor","value":"20"},
+   {"field":5,"place":"scenarios","rows":1},
+   {"field":6,"place":"asOfDate","value":"2028-02-28"},
+   {"label":"Payment that a fund asks for","kind":"minor_units","place":"calls[0].amountMinor","value":"60"},
+   {"label":"Day on which the payment to the fund is due","kind":"date","place":"calls[0].dueDate","value":"2028-02-29"},
+   {"label":"What one unit invested pays back","kind":"ratio","unit":{"text":"Multiplier","place":"inputSchema.properties.instruments.items.required[5]"},"place":"instruments[0].maturityMultiplier","value":"1.1"}
+  ],
+  "outputPlace": "cases[feasible-leap-sweep].observed",
+  "outputs": [
+   {"field":0,"label":"Does the plan hold?","place":"scenarios[0].feasible","value":"yes"},
+   {"field":1,"place":"scenarios[0].peakUnpaidCallsMinor","value":"0"},
+   {"field":2,"place":"weightedScenarioShortfallShare","value":"0"},
+   {"label":"Is the plan accepted?","kind":"yes_no","place":"proposalDecisions[0].accepted","value":"yes"},
+   {"label":"Assets on the last day","kind":"minor_units","place":"scenarios[0].closingAssetsMinor","value":"42"}
+  ],
+  "version": {"state":"recorded","text":"lp-treasury-1.0.0","source":4,"place":"cases[feasible-leap-sweep].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":4,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"100-20 subscription-60 call+22 maturity=42; wealth100-60+2=42. Call60 leavesuncalled0; cashfloor20 binds onleapdate.","source":4,"place":"cases[feasible-leap-sweep].reference"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"[asOfDate, horizonEndExclusive), 1–366 calendar days.","source":3,"place":"horizon.range"},
+   {"text":"At most 8 supplied scenarios, 16 proposals and an estimated work limit of 5,000,000. The opening floor is mandatory.","source":3,"place":"horizon.bounds"}
+  ]
+ },
+ "rounding": {"state":"recorded","items":[{"text":"Half-even when posting maturity payoffs and weighted distribution amounts.","source":3,"place":"rounding"}]},
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Null first unmet obligation means no missed call was seen in that scenario. Opportunity cost and call correlation are unavailable without the missing evidence named on the output.","source":3,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Assess supplied proposals under the declared deterministic research cases. Preserve the distinction between unsettled cash, reserves, receivables and cash available to meet obligations.","source":3,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"This is scenario feasibility for caller-supplied sizes and input ordering. No global optimum, calibrated probability, transfer or investment instruction is produced.","source":3,"place":"limitations[0]"},
+   {"text":"Cross-row dates, references, bounds and reconciliation identities are validated by the producer.","source":3,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/apps/web/src/lib/site/inventory.ts","sha256":"acb9f9bd31eeecebcf06c14ee27b74b9df95e68adad45a67b2e7f96c9ef8c687"},
+  {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
+  {"path":"platform/evaluation/gfm_protocols/v2.GF-M90.json","sha256":"a81a32b4631b6305032e0209110f73c5ef51c0492514868e63f3d4c3b2b27212"},
+  {"path":"platform/services/quant-engine/declarations/lp-treasury-1.0.0.json","sha256":"f635e7b420dfefa462d5a4eae06a8051284d786c7cc486b520e43056588d9da0"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/treasury-2026-12-03-observed.json","sha256":"5aef585ffb6237441683696c2e710cda01db4397e5b310c2f680c5efb586f9e0"},
+  {"path":"platform/services/quant-engine/LP-TREASURY-HANDOFF.md","sha256":"dc9b0972b9ab72b58152e323b0523546916691376b5fd3bd07c828a327adbc2f"}
+ ]
+}

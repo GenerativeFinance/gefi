@@ -1,0 +1,415 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M64",
+  "slug": "options-vol-arb-engine",
+  "views": [
+    {
+      "id": "result-price-jump",
+      "title": "Profit or loss of a sold option by date, when the price jumps over a weekend",
+      "shows": "What a trader who sold an option has gained or lost up to each made-up trading day, with a daily hedge and without one.",
+      "doesNotShow": "It does not show the days without trading, so the straight line between two dates is only a drawing aid.",
+      "form": "line",
+      "unit": "US dollars",
+      "units": [
+        {
+          "label": "US dollars",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "result",
+              "place": "book.currency"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm64-dated-paper-hedge/final-attempt-1.json",
+          "sha256": "d850aad15bb8f242d9e19aff823aa0505c01bcfc6fd9bc3450ad18a3f5fba026"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "paths.gap.hedged.rows",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "paths.gap.unhedged.rows",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "hedged",
+          "label": "With a daily hedge",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "equityUsd",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "unhedged",
+          "label": "Without a hedge",
+          "role": "comparison",
+          "unit": "US dollars",
+          "list": 1,
+          "field": "equityUsd",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Paper trading test on made-up daily prices",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Independently authored synthetic spot and implied-volatility paths, with invented spreads. No market feed, licensed data or actual orders.",
+          "source": "result",
+          "place": "population.rights"
+        }
+      },
+      "rows": [
+        {"order":"2026-09-16","at":[0,0],"values":["-5.239996372563512432613026300863603836","-4.5000000000000000"],"cells":[]},
+        {"order":"2026-09-17","at":[1,1],"values":["-2.130189376189220309598933861759161633","-19.1516082201734778098630136986301369863"],"cells":[]},
+        {"order":"2026-09-18","at":[2,2],"values":["0.699801576722193408001496137627979157","9.3323142953337436105309664102082942391"],"cells":[]},
+        {"order":"2026-09-21","at":[3,3],"values":["-412.53271537991708581294361435438375216","-1056.944977570652980119286480554217424945"],"cells":[]},
+        {"order":"2026-09-22","at":[4,4],"values":["-407.2193487185260158908405667535604268725","-978.3751203743575653072382222791792998728"],"cells":[]}
+      ]
+    },
+    {
+      "id": "result-quiet-price",
+      "title": "Profit or loss of a sold option by date, when the price stays quiet",
+      "shows": "What a trader who sold an option has gained or lost up to each made-up trading day, with a daily hedge and without one, on quiet days.",
+      "doesNotShow": "It does not show the days without trading, so the straight line between two dates is only a drawing aid.",
+      "form": "line",
+      "unit": "US dollars",
+      "units": [
+        {
+          "label": "US dollars",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "result",
+              "place": "book.currency"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm64-dated-paper-hedge/final-attempt-1.json",
+          "sha256": "d850aad15bb8f242d9e19aff823aa0505c01bcfc6fd9bc3450ad18a3f5fba026"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "paths.quiet.hedged.rows",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "paths.quiet.unhedged.rows",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "hedged",
+          "label": "With a daily hedge",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "equityUsd",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "unhedged",
+          "label": "Without a hedge",
+          "role": "comparison",
+          "unit": "US dollars",
+          "list": 1,
+          "field": "equityUsd",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Paper trading test on made-up daily prices",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Independently authored synthetic spot and implied-volatility paths, with invented spreads. No market feed, licensed data or actual orders.",
+          "source": "result",
+          "place": "population.rights"
+        }
+      },
+      "rows": [
+        {"order":"2026-09-16","at":[0,0],"values":["-5.239996372563512432613026300863603836","-4.5000000000000000"],"cells":[]},
+        {"order":"2026-09-17","at":[1,1],"values":["-2.130189376189220309598933861759161633","-19.1516082201734778098630136986301369863"],"cells":[]},
+        {"order":"2026-09-18","at":[2,2],"values":["0.699801576722193408001496137627979157","9.3323142953337436105309664102082942391"],"cells":[]},
+        {"order":"2026-09-21","at":[3,3],"values":["11.716324096260467309834467351477690755","6.8475092386346898807135194457825750546"],"cells":[]},
+        {"order":"2026-09-22","at":[4,4],"values":["10.36983458806539453822106221632778197944","9.6878844225167046927617777208207001272"],"cells":[]}
+      ]
+    },
+    {
+      "id": "result-jump-and-dear-trading",
+      "title": "Profit or loss of a sold option by date, when the price jumps and trading becomes dear",
+      "shows": "The same price jump as in the first view, but with a larger gap between buying and selling prices after the jump.",
+      "doesNotShow": "It does not show the days without trading, so the straight line between two dates is only a drawing aid.",
+      "form": "line",
+      "unit": "US dollars",
+      "units": [
+        {
+          "label": "US dollars",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "result",
+              "place": "book.currency"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm64-dated-paper-hedge/final-attempt-1.json",
+          "sha256": "d850aad15bb8f242d9e19aff823aa0505c01bcfc6fd9bc3450ad18a3f5fba026"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "paths[\"gap-wide\"].hedged.rows",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "paths[\"gap-wide\"].unhedged.rows",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "hedged",
+          "label": "With a daily hedge",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "equityUsd",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "unhedged",
+          "label": "Without a hedge",
+          "role": "comparison",
+          "unit": "US dollars",
+          "list": 1,
+          "field": "equityUsd",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Paper trading test on made-up daily prices",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Independently authored synthetic spot and implied-volatility paths, with invented spreads. No market feed, licensed data or actual orders.",
+          "source": "result",
+          "place": "population.rights"
+        }
+      },
+      "rows": [
+        {"order":"2026-09-16","at":[0,0],"values":["-5.239996372563512432613026300863603836","-4.5000000000000000"],"cells":[]},
+        {"order":"2026-09-17","at":[1,1],"values":["-2.130189376189220309598933861759161633","-19.1516082201734778098630136986301369863"],"cells":[]},
+        {"order":"2026-09-18","at":[2,2],"values":["0.699801576722193408001496137627979157","9.3323142953337436105309664102082942391"],"cells":[]},
+        {"order":"2026-09-21","at":[3,3],"values":["-420.52921219022088974539848278074149363","-1056.944977570652980119286480554217424945"],"cells":[]},
+        {"order":"2026-09-22","at":[4,4],"values":["-478.5139908732157126943714261115105715747","-1014.375120374357565307238222279179299873"],"cells":[]}
+      ]
+    },
+    {
+      "id": "input-price",
+      "title": "Input price of the asset under the option, by date",
+      "shows": "The made-up closing prices that the model was given on the quiet path and on the path with the jump.",
+      "doesNotShow": "It does not show prices of a real market or prices during the day.",
+      "form": "line",
+      "unit": "US dollars for one unit",
+      "units": [
+        {
+          "label": "US dollars for one unit",
+          "stated": [
+            {
+              "text": "USD per underlying unit",
+              "source": "result",
+              "place": "criteria[0].unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm64-dated-paper-hedge/final-attempt-1.json",
+          "sha256": "d850aad15bb8f242d9e19aff823aa0505c01bcfc6fd9bc3450ad18a3f5fba026"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "paths.quiet.hedged.rows",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "paths.gap.hedged.rows",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "quiet",
+          "label": "Input: price on the quiet path",
+          "role": "input",
+          "unit": "US dollars for one unit",
+          "list": 0,
+          "field": "spot",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "jump",
+          "label": "Input: price on the path with the jump",
+          "role": "input",
+          "unit": "US dollars for one unit",
+          "list": 1,
+          "field": "spot",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Paper trading test on made-up daily prices",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Independently authored synthetic spot and implied-volatility paths, with invented spreads. No market feed, licensed data or actual orders.",
+          "source": "result",
+          "place": "population.rights"
+        }
+      },
+      "rows": [
+        {"order":"2026-09-16","at":[0,0],"values":["100.00","100.00"],"cells":[]},
+        {"order":"2026-09-17","at":[1,1],"values":["100.35","100.35"],"cells":[]},
+        {"order":"2026-09-18","at":[2,2],"values":["99.90","99.90"],"cells":[]},
+        {"order":"2026-09-21","at":[3,3],"values":["100.20","112.50"],"cells":[]},
+        {"order":"2026-09-22","at":[4,4],"values":["100.15","111.75"],"cells":[]}
+      ]
+    }
+  ]
+}

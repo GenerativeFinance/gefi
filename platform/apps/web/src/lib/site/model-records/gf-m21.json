@@ -1,0 +1,106 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M21",
+ "slug": "merger-model",
+ "name": "Merger Model",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"purchaseAllocation.goodwillMinor","label":"Goodwill","kind":"number","unit":null},
+   {"path":"closingBalanceSheet.cashMinor","label":"Cash of the combined company after the deal","kind":"number","unit":null},
+   {"path":"proFormaNetIncomeMinor","label":"Net income of the combined company","kind":"number","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","ownedPeriodFraction":"object","purchaseAllocation":"object","fundingGapMinor":"string","sourcesMinor":"string","cashUsesMinor":"string","retainedFinancingCashMinor":"string","sourcesUsesResidualMinor":"string","closingBalanceSheet":"object","newUnitsExact":"object","closingUnitsExact":"object","weightedAverageUnitsExact":"object","proFormaNetIncomeExactMinor":"object","proFormaNetIncomeMinor":"string","proFormaOperatingCashFlowExactMinor":"object","netIncomeToOperatingCashBridgeMinor":"object","periodFinancingExpenseExactMinor":"object","assumptionsStatus":"string"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","computationStatus"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"allocation.cashConsiderationMinor","label":"Price paid in cash","kind":"number","unit":null},
+   {"path":"newDebtMinor","label":"New debt","kind":"number","unit":null},
+   {"path":"existingCashUseMinor","label":"Cash the buyer uses","kind":"number","unit":null},
+   {"path":"buyer.fullPeriodNetIncomeMinor","label":"Net income of the buyer","kind":"number","unit":null},
+   {"path":"target.fullPeriodNetIncomeMinor","label":"Net income of the company that is bought","kind":"number","unit":null},
+   {"path":"closingDate","label":"Day of the deal","kind":"date","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","periodStart":"string","periodEndExclusive":"string","closingDate":"string","transactionPolicy":"string","buyer":"object","target":"object","allocation":"object","cashAssetIds":"array","debtLiabilityIds":"array","newDebtMinor":"string","existingCashUseMinor":"string","financingFeesMinor":"string","afterTaxInterestRatePpmPerPeriod":"integer","afterTaxCashYieldPpmPerPeriod":"integer","fullPeriodAfterTaxSynergyMinor":"string","fullPeriodAfterTaxStepupAmortizationMinor":"string"},
+  "housekeeping": [],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Currency and minor digits must match; money uses canonical signed int64 decimal strings, share quantities and prices use exact rational minor units per share.","source":1,"place":"GF-M21 merger numerical slice"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the balance sheet and earnings of the buyer and of the company it buys, the price, the fair values, the new debt, the fees and the expected savings.",
+  "does": "The calculation checks that the money raised covers the price and the fees. It replaces the book equity of the bought company with fair values and goodwill, and adds its earnings from the day of the deal.",
+  "get": "You get goodwill, the balance sheet after the deal, the earnings and operating cash flow of the combined company, and any money that is missing.",
+  "rules": [
+   {"text":"The bridge replaces target book equity with identified fair values and goodwill, includes assumed debt, contingent liabilities and supplied deferred tax, and expenses all transaction/financing fees under this explicitly narrow policy.","source":1,"place":"GF-M21 merger numerical slice"},
+   {"text":"Cash financing sources equal cash consideration plus fees plus retained cash.","source":1,"place":"GF-M21 merger numerical slice"},
+   {"text":"Acquisition ownership includes closing day; new shares and supplied full-period earnings, synergies, amortization and financing rates use that same stub fraction.","source":1,"place":"GF-M21 merger numerical slice"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 0,
+  "inputPlace": "cases[cash-deal].input",
+  "inputs": [
+   {"field":0,"place":"allocation.cashConsiderationMinor","value":"300"},
+   {"field":1,"place":"newDebtMinor","value":"100"},
+   {"field":2,"place":"existingCashUseMinor","value":"215"},
+   {"field":3,"place":"buyer.fullPeriodNetIncomeMinor","value":"100"},
+   {"field":4,"place":"target.fullPeriodNetIncomeMinor","value":"40"},
+   {"field":5,"place":"closingDate","value":"2026-01-01"},
+   {"label":"Savings after tax","kind":"number","place":"fullPeriodAfterTaxSynergyMinor","value":"20"}
+  ],
+  "outputPlace": "cases[cash-deal].observed",
+  "outputs": [
+   {"field":0,"place":"purchaseAllocation.goodwillMinor","value":"150"},
+   {"field":1,"place":"closingBalanceSheet.cashMinor","value":"325"},
+   {"field":2,"place":"proFormaNetIncomeMinor","value":"121"},
+   {"label":"Net income before rounding","kind":"number","place":"proFormaNetIncomeExactMinor","value":"1207/10"},
+   {"label":"Money that is missing","kind":"number","place":"fundingGapMinor","value":"0"}
+  ],
+  "version": {"state":"recorded","text":"merger-1.0.0","source":0,"place":"cases[cash-deal].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":0,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"PPA: consideration 300 - (assets 40+160 - debt 50) = goodwill 150. Uses 300 + fees 10+5 = 315 = new debt 100 + cash 215. Cash 500-215+40 = 325; other assets 500+200-40+150 = 810; debt 200+100+50 = 350; other liabilities 100; equity 700-15 = 685. Full period: NI 100+40+20-10-10 (10% of 100) -4.3 (2% of 215) -15 = 120.7; OCF-NI = (120-100) + (60-40) + amortization 10 = 50; financing 14.3.","source":0,"place":"cases[cash-deal].reference"}
+  ]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Rational earnings and weighted average shares remain exact. The displayed earnings posting uses half-even minor-unit rounding","source":1,"place":"GF-M21 merger numerical slice"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [{"text":"Insufficient funding, missing fair values and bargain-purchase review block closing statements.","source":1,"place":"GF-M21 merger numerical slice"}]
+ },
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"It supports a new 100% acquisition; previous interests and NCI are rejected.","source":1,"place":"GF-M21 merger numerical slice"},
+   {"text":"Inputs are assumptions, not observed synergies.","source":1,"place":"GF-M21 merger numerical slice"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":0,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":0,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/merger-2026-12-04-observed.json","sha256":"5c7958c121fda4cd23c681c4cb3a15d5429a87d8fc1ef5219f65461550ee3708"},
+  {"path":"platform/services/quant-engine/MERGER-HANDOFF.md","sha256":"9249a4ac7d0b3ff019b0d28d3624837b21c7f02bfccd47e9e20b1489929af13e"}
+ ]
+}

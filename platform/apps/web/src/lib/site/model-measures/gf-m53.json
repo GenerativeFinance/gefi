@@ -1,0 +1,511 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M53",
+ "slug": "breakout-signal-engine",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/breakout-observed.json","sha256":"a645606017d487d0f41dc20526b7ac25cd53b0706aa32f4c26018f733362c9b8"},
+  {"path":"platform/services/quant-engine/tests/breakout-sensitivity-observed.json","sha256":"1136a11106389bed73f6a3da964c933444428e715f029407c8272f683c5b4cbc"},
+  {"path":"platform/evaluation/results/gfm53-event-replay/attempt-1.json","sha256":"b6ee1acea3ad0644f056b5edc84564f04703b2e11c51da7efd0faa78d8af399e"},
+  {"path":"platform/evaluation/protocols/gfm53-event-replay-v1.json","sha256":"943ab8414447d43d833a5013b854444e9c26ce04de42d69a31d6f6fe5c699eda"},
+  {"path":"platform/evaluation/results/gfm53-event-replay/paper-by-regime.json","sha256":"cda50e5062ab6378c8ad760d1fda2eb9233a0b3052348d8d9991985fe83fafec"},
+  {"path":"platform/services/quant-engine/BREAKOUT-EVENT-REPLAY-HANDOFF.md","sha256":"88c6ef965d9cdc3b3ebc2bf063099f60073a3654b5eb79b58aec1f96799c9200"},
+  {"path":"platform/services/quant-engine/tests/record_model_evidence.py","sha256":"b808da9edbef14be66e9b6aac5fc0d81fb06b990c813a6344e44c38ea6d2d35d"}
+ ],
+ "measures": [
+  {
+   "kind": "accuracy",
+   "id": "signals-confirmed",
+   "title": "Signals that later prices confirmed",
+   "meaning": "The share of the signals that later prices confirmed.",
+   "better": {"side":"higher","because":"1 would mean that every signal was confirmed."},
+   "test": {
+    "id": "gfm53-event-replay",
+    "name": "Paper trading test on made-up prices",
+    "protocol": null,
+    "outcome": {"text":"passed","source":2,"place":"status"},
+    "otherAttempts": [],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the signals or the returns."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_authored_synthetic_event_timing_and_paper_accounting_not_empirical_performance","source":2,"place":"scope"}},
+   "units": [{"label":"share of the signals, from 0 to 1","stated":[]}],
+   "rows": [
+    {
+     "label": "All signals",
+     "figures": [
+      {"role":"model","label":"Confirmed","value":"0.555555555556","unit":"share of the signals, from 0 to 1","range":null,"source":2,"place":"summary.eventMetrics.all.precision","missing":null},
+      {"role":"detail","label":"Failed","value":"0.444444444444","unit":"share of the signals, from 0 to 1","range":null,"source":2,"place":"summary.eventMetrics.all.falseBreakoutRate","missing":null}
+     ],
+     "about": [
+      {"label":"Signals","text":"36","source":2,"place":"summary.eventMetrics.all.events"},
+      {"label":"Confirmed","text":"20","source":2,"place":"summary.eventMetrics.all.confirmed"},
+      {"label":"Failed","text":"16","source":2,"place":"summary.eventMetrics.all.failed"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Signals in calm prices",
+     "figures": [
+      {"role":"model","label":"Confirmed","value":"1.000000000000","unit":"share of the signals, from 0 to 1","range":null,"source":2,"place":"summary.eventMetrics[\"0\"].precision","missing":null},
+      {"role":"detail","label":"Failed","value":"0.000000000000","unit":"share of the signals, from 0 to 1","range":null,"source":2,"place":"summary.eventMetrics[\"0\"].falseBreakoutRate","missing":null}
+     ],
+     "about": [
+      {"label":"Signals","text":"20","source":2,"place":"summary.eventMetrics[\"0\"].events"},
+      {"label":"Confirmed","text":"20","source":2,"place":"summary.eventMetrics[\"0\"].confirmed"},
+      {"label":"Failed","text":"0","source":2,"place":"summary.eventMetrics[\"0\"].failed"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Signals in restless prices",
+     "figures": [
+      {"role":"model","label":"Confirmed","value":"0.000000000000","unit":"share of the signals, from 0 to 1","range":null,"source":2,"place":"summary.eventMetrics[\"1\"].precision","missing":null},
+      {"role":"detail","label":"Failed","value":"1.000000000000","unit":"share of the signals, from 0 to 1","range":null,"source":2,"place":"summary.eventMetrics[\"1\"].falseBreakoutRate","missing":null}
+     ],
+     "about": [
+      {"label":"Signals","text":"16","source":2,"place":"summary.eventMetrics[\"1\"].events"},
+      {"label":"Confirmed","text":"0","source":2,"place":"summary.eventMetrics[\"1\"].confirmed"},
+      {"label":"Failed","text":"16","source":2,"place":"summary.eventMetrics[\"1\"].failed"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method is recorded for this share."},
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [{"label":"Made-up price histories","text":"4","source":3,"place":"population.panels"},{"label":"Signals","text":"36","source":2,"place":"summary.heldoutEvents"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":3,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [],
+   "notMeasured": [{"text":"predictive performance, learned calibrated confirmation and empirical uncertainty","source":3,"place":"unmeasured[1]"}]
+  },
+  {
+   "kind": "portfolio",
+   "id": "result-of-a-signal",
+   "title": "Average result of one signal after costs, at the price of the signal itself",
+   "meaning": "What was gained or lost after all charged costs, compared with the starting amount. Below zero is a loss.",
+   "better": {"side":"higher","because":"A higher number means that more was left after costs."},
+   "test": {
+    "id": "gfm53-event-replay",
+    "name": "Paper trading test on made-up prices",
+    "protocol": null,
+    "outcome": {"text":"passed","source":2,"place":"status"},
+    "otherAttempts": [],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the signals or the returns."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_authored_synthetic_event_timing_and_paper_accounting_not_empirical_performance","source":2,"place":"scope"}},
+   "units": [{"label":"share of the amount put into the signal","stated":[]}],
+   "rows": [
+    {
+     "label": "All signals",
+     "figures": [
+      {"role":"model","label":"Following every signal","value":"-0.002622967495","unit":"share of the amount put into the signal","range":null,"source":2,"place":"summary.eventMetrics.all.meanCostAdjustedReturn","missing":null},
+      {"role":"baseline","label":"No trade","value":"0","unit":"share of the amount put into the signal","range":null,"source":2,"place":"summary.noTradeBaseline.net","missing":null}
+     ],
+     "about": [{"label":"Signals with a complete result","text":"30","source":2,"place":"summary.eventMetrics.all.outcomesObserved"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Signals in calm prices",
+     "figures": [
+      {"role":"model","label":"Following every signal","value":"0.030612409302","unit":"share of the amount put into the signal","range":null,"source":2,"place":"summary.eventMetrics[\"0\"].meanCostAdjustedReturn","missing":null},
+      {"role":"baseline","label":"No trade","value":"0","unit":"share of the amount put into the signal","range":null,"source":2,"place":"summary.noTradeBaseline.net","missing":null}
+     ],
+     "about": [{"label":"Signals with a complete result","text":"16","source":2,"place":"summary.eventMetrics[\"0\"].outcomesObserved"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Signals in restless prices",
+     "figures": [
+      {"role":"model","label":"Following every signal","value":"-0.040606255262","unit":"share of the amount put into the signal","range":null,"source":2,"place":"summary.eventMetrics[\"1\"].meanCostAdjustedReturn","missing":null},
+      {"role":"baseline","label":"No trade","value":"0","unit":"share of the amount put into the signal","range":null,"source":2,"place":"summary.noTradeBaseline.net","missing":null}
+     ],
+     "about": [{"label":"Signals with a complete result","text":"14","source":2,"place":"summary.eventMetrics[\"1\"].outcomesObserved"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"recorded","text":"Not trading at all, which gives zero.","facts":[{"label":"In the test plan","text":"no trade zero outcome","source":3,"place":"paper.baselines[0]"}]},
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [{"label":"Made-up price histories","text":"4","source":3,"place":"population.panels"},{"label":"Signals","text":"36","source":2,"place":"summary.heldoutEvents"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":3,"place":"registeredAt"}]},
+   "notes": ["The result assumes a trade at the very price that gave the signal. Nobody can trade at that price after seeing it."],
+   "limits": [{"text":"This is existing event-close arithmetic, not an executable entry selected using future confirmation.","source":3,"place":"outcome"}],
+   "notMeasured": [{"text":"execution/fills, liquidity, capital-constrained portfolio, margin, borrow/funding and market-calibrated costs","source":3,"place":"unmeasured[2]"}],
+   "costs": {"state":"recorded","text":null,"facts":[{"label":"Cost of buying and selling together, in hundredths of a percent","text":"20","source":2,"place":"panels[0].config.costBpsRoundTrip"}]},
+   "period": {
+    "state": "recorded",
+    "text": "The days are made up. Only the second half of each history was scored.",
+    "facts": [
+     {"label":"First day of the histories","text":"2028-01-01","source":2,"place":"panels[0].config.bars[0].date"},
+     {"label":"Last day of the histories","text":"2028-03-04","source":2,"place":"panels[0].config.bars[63].date"}
+    ]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  },
+  {
+   "kind": "portfolio",
+   "id": "result-of-a-later-trade",
+   "title": "Average result of one signal after costs, when the trade comes later",
+   "meaning": "What was gained or lost after all charged costs, compared with the starting amount. Below zero is a loss.",
+   "better": {"side":"higher","because":"A higher number means that more was left after costs."},
+   "test": {
+    "id": "gfm53-event-replay",
+    "name": "Paper trading test on made-up prices",
+    "protocol": null,
+    "outcome": {"text":"passed","source":2,"place":"status"},
+    "otherAttempts": [],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the signals or the returns."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_authored_synthetic_event_timing_and_paper_accounting_not_empirical_performance","source":2,"place":"scope"}},
+   "units": [{"label":"share of the amount put into the signal","stated":[{"text":"independent unit-notional per-alert outcomes, not a capital-constrained portfolio return","source":4,"place":"units"}]}],
+   "rows": [
+    {
+     "label": "All signals, usual cost",
+     "figures": [
+      {"role":"model","label":"Trade on the day after every signal","value":"0.005391432137","unit":"share of the amount put into the signal","range":null,"source":4,"place":"rows[0].meanNetPerCompleteAlert","missing":null},
+      {"role":"model","label":"Trade only after the signal was confirmed","value":"0.012546761437","unit":"share of the amount put into the signal","range":null,"source":4,"place":"rows[6].meanNetPerCompleteAlert","missing":null},
+      {"role":"baseline","label":"No trade","value":"0","unit":"share of the amount put into the signal","range":null,"source":2,"place":"summary.noTradeBaseline.net","missing":null}
+     ],
+     "about": [
+      {"label":"Cost of buying and selling together, in hundredths of a percent","text":"20","source":4,"place":"rows[0].costBpsRoundTrip"},
+      {"label":"Completed trades after every signal","text":"30","source":4,"place":"rows[0].complete"},
+      {"label":"Completed trades after confirmed signals","text":"16","source":4,"place":"rows[6].complete"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Signals in calm prices, usual cost",
+     "figures": [
+      {"role":"model","label":"Trade on the day after every signal","value":"0.024185225708","unit":"share of the amount put into the signal","range":null,"source":4,"place":"rows[1].meanNetPerCompleteAlert","missing":null},
+      {"role":"model","label":"Trade only after the signal was confirmed","value":"0.012546761437","unit":"share of the amount put into the signal","range":null,"source":4,"place":"rows[7].meanNetPerCompleteAlert","missing":null},
+      {"role":"baseline","label":"No trade","value":"0","unit":"share of the amount put into the signal","range":null,"source":2,"place":"summary.noTradeBaseline.net","missing":null}
+     ],
+     "about": [
+      {"label":"Cost of buying and selling together, in hundredths of a percent","text":"20","source":4,"place":"rows[1].costBpsRoundTrip"},
+      {"label":"Completed trades after every signal","text":"16","source":4,"place":"rows[1].complete"},
+      {"label":"Completed trades after confirmed signals","text":"16","source":4,"place":"rows[7].complete"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Signals in restless prices, usual cost",
+     "figures": [
+      {"role":"model","label":"Trade on the day after every signal","value":"-0.016087189087","unit":"share of the amount put into the signal","range":null,"source":4,"place":"rows[2].meanNetPerCompleteAlert","missing":null},
+      {"role":"model","label":"Trade only after the signal was confirmed","value":null,"unit":"share of the amount put into the signal","range":null,"source":4,"place":"rows[8].meanNetPerCompleteAlert","missing":"No signal in restless prices was confirmed, so this rule made no trade."},
+      {"role":"baseline","label":"No trade","value":"0","unit":"share of the amount put into the signal","range":null,"source":2,"place":"summary.noTradeBaseline.net","missing":null}
+     ],
+     "about": [
+      {"label":"Cost of buying and selling together, in hundredths of a percent","text":"20","source":4,"place":"rows[2].costBpsRoundTrip"},
+      {"label":"Completed trades after every signal","text":"14","source":4,"place":"rows[2].complete"},
+      {"label":"Completed trades after confirmed signals","text":"0","source":4,"place":"rows[8].complete"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "All signals, higher cost",
+     "figures": [
+      {"role":"model","label":"Trade on the day after every signal","value":"0.001391432137","unit":"share of the amount put into the signal","range":null,"source":4,"place":"rows[3].meanNetPerCompleteAlert","missing":null},
+      {"role":"model","label":"Trade only after the signal was confirmed","value":"0.008546761437","unit":"share of the amount put into the signal","range":null,"source":4,"place":"rows[9].meanNetPerCompleteAlert","missing":null},
+      {"role":"baseline","label":"No trade","value":"0","unit":"share of the amount put into the signal","range":null,"source":2,"place":"summary.noTradeBaseline.net","missing":null}
+     ],
+     "about": [
+      {"label":"Cost of buying and selling together, in hundredths of a percent","text":"60","source":4,"place":"rows[3].costBpsRoundTrip"},
+      {"label":"Completed trades after every signal","text":"30","source":4,"place":"rows[3].complete"},
+      {"label":"Completed trades after confirmed signals","text":"16","source":4,"place":"rows[9].complete"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Signals in calm prices, higher cost",
+     "figures": [
+      {"role":"model","label":"Trade on the day after every signal","value":"0.020185225708","unit":"share of the amount put into the signal","range":null,"source":4,"place":"rows[4].meanNetPerCompleteAlert","missing":null},
+      {"role":"model","label":"Trade only after the signal was confirmed","value":"0.008546761437","unit":"share of the amount put into the signal","range":null,"source":4,"place":"rows[10].meanNetPerCompleteAlert","missing":null},
+      {"role":"baseline","label":"No trade","value":"0","unit":"share of the amount put into the signal","range":null,"source":2,"place":"summary.noTradeBaseline.net","missing":null}
+     ],
+     "about": [
+      {"label":"Cost of buying and selling together, in hundredths of a percent","text":"60","source":4,"place":"rows[4].costBpsRoundTrip"},
+      {"label":"Completed trades after every signal","text":"16","source":4,"place":"rows[4].complete"},
+      {"label":"Completed trades after confirmed signals","text":"16","source":4,"place":"rows[10].complete"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Signals in restless prices, higher cost",
+     "figures": [
+      {"role":"model","label":"Trade on the day after every signal","value":"-0.020087189087","unit":"share of the amount put into the signal","range":null,"source":4,"place":"rows[5].meanNetPerCompleteAlert","missing":null},
+      {"role":"model","label":"Trade only after the signal was confirmed","value":null,"unit":"share of the amount put into the signal","range":null,"source":4,"place":"rows[11].meanNetPerCompleteAlert","missing":"No signal in restless prices was confirmed, so this rule made no trade."},
+      {"role":"baseline","label":"No trade","value":"0","unit":"share of the amount put into the signal","range":null,"source":2,"place":"summary.noTradeBaseline.net","missing":null}
+     ],
+     "about": [
+      {"label":"Cost of buying and selling together, in hundredths of a percent","text":"60","source":4,"place":"rows[5].costBpsRoundTrip"},
+      {"label":"Completed trades after every signal","text":"14","source":4,"place":"rows[5].complete"},
+      {"label":"Completed trades after confirmed signals","text":"0","source":4,"place":"rows[11].complete"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Not trading at all, which gives zero.",
+    "facts": [
+     {"label":"In the test plan","text":"no trade zero outcome","source":3,"place":"paper.baselines[0]"},
+     {"label":"The two rules in the test plan","text":"raw-event next-bar policy versus confirmed-only delayed policy","source":3,"place":"paper.baselines[1]"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [{"label":"Made-up price histories","text":"4","source":3,"place":"population.panels"},{"label":"Signals","text":"36","source":2,"place":"summary.heldoutEvents"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":3,"place":"registeredAt"}]},
+   "notes": ["These averages were worked out after the test, from the trades that the test had saved.","Trades that were still open when the prices ended are not counted in the averages."],
+   "limits": [
+    {"text":"Independent unit-notional per-alert returns, overlapping alerts allowed, no capital/portfolio/fill claim.","source":3,"place":"paper.accounting"},
+    {"text":"The two policies have different entry clocks and exposure counts; their totals are not an equal-risk causal comparison.","source":5,"place":"Paper rules and exact reconciliation"}
+   ],
+   "notMeasured": [{"text":"execution/fills, liquidity, capital-constrained portfolio, margin, borrow/funding and market-calibrated costs","source":3,"place":"unmeasured[2]"}],
+   "costs": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Usual cost of buying and selling together, in hundredths of a percent","text":"20","source":4,"place":"rows[0].costBpsRoundTrip"},
+     {"label":"Higher cost of buying and selling together, in hundredths of a percent","text":"60","source":4,"place":"rows[3].costBpsRoundTrip"}
+    ]
+   },
+   "period": {
+    "state": "recorded",
+    "text": "The days are made up. Only the second half of each history was scored.",
+    "facts": [
+     {"label":"First day of the histories","text":"2028-01-01","source":2,"place":"panels[0].config.bars[0].date"},
+     {"label":"Last day of the histories","text":"2028-03-04","source":2,"place":"panels[0].config.bars[63].date"}
+    ]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  },
+  {
+   "kind": "portfolio",
+   "id": "signal-against-the-market",
+   "title": "Signals compared with the average move of the same prices, before costs",
+   "meaning": "How far the price moved in the direction of the signal over the next days, compared with the average move of the same prices over the same number of days. No cost is taken off.",
+   "better": {"side":"higher","because":"Above zero in the difference means that the signals chose better days than the average day."},
+   "test": {
+    "id": "gfm53-event-replay",
+    "name": "Paper trading test on made-up prices",
+    "protocol": null,
+    "outcome": {"text":"passed","source":2,"place":"status"},
+    "otherAttempts": [],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the signals or the returns."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_authored_synthetic_event_timing_and_paper_accounting_not_empirical_performance","source":2,"place":"scope"}},
+   "units": [{"label":"share of the amount put into the signal","stated":[]}],
+   "rows": [
+    {
+     "label": "Prices that keep rising",
+     "figures": [
+      {"role":"model","label":"Average result of one signal, before costs","value":"0.030764032907","unit":"share of the amount put into the signal","range":null,"source":2,"place":"panels[0].sensitivity.breakEven[0].meanDirectionalReturn","missing":null},
+      {"role":"difference","label":"Signal minus the average move in the same direction (above zero: the signal did better)","value":"0.000151017297","unit":"share of the amount put into the signal","range":null,"source":2,"place":"panels[0].sensitivity.breakEven[0].meanExcessOverDirectionMatchedBaseline","missing":null},
+      {"role":"detail","label":"Average move of the prices","value":"0.030613015610","unit":"share of the amount put into the signal","range":null,"source":2,"place":"panels[0].sensitivity.breakEven[0].baseline.meanLongReturn","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the price history in the file","text":"rising-overlap","source":2,"place":"panels[0].id"},
+      {"label":"Signals with a complete result","text":"18","source":2,"place":"panels[0].sensitivity.breakEven[0].outcomesObserved"},
+      {"label":"Days in the average move","text":"54","source":2,"place":"panels[0].sensitivity.breakEven[0].baseline.observations"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Restless prices with false signals",
+     "figures": [
+      {"role":"model","label":"Average result of one signal, before costs","value":"-0.040191401417","unit":"share of the amount put into the signal","range":null,"source":2,"place":"panels[1].sensitivity.breakEven[0].meanDirectionalReturn","missing":null},
+      {"role":"difference","label":"Signal minus the average move in the same direction (above zero: the signal did better)","value":"-0.040130291138","unit":"share of the amount put into the signal","range":null,"source":2,"place":"panels[1].sensitivity.breakEven[0].meanExcessOverDirectionMatchedBaseline","missing":null},
+      {"role":"detail","label":"Average move of the prices","value":"0.000916654181","unit":"share of the amount put into the signal","range":null,"source":2,"place":"panels[1].sensitivity.breakEven[0].baseline.meanLongReturn","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the price history in the file","text":"high-vol-false-breaks","source":2,"place":"panels[1].id"},
+      {"label":"Signals with a complete result","text":"15","source":2,"place":"panels[1].sensitivity.breakEven[0].outcomesObserved"},
+      {"label":"Days in the average move","text":"54","source":2,"place":"panels[1].sensitivity.breakEven[0].baseline.observations"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Calm prices that turn restless",
+     "figures": [
+      {"role":"model","label":"Average result of one signal, before costs","value":"-0.006180147337","unit":"share of the amount put into the signal","range":null,"source":2,"place":"panels[2].sensitivity.breakEven[0].meanDirectionalReturn","missing":null},
+      {"role":"difference","label":"Signal minus the average move in the same direction (above zero: the signal did better)","value":"-0.011237582302","unit":"share of the amount put into the signal","range":null,"source":2,"place":"panels[2].sensitivity.breakEven[0].meanExcessOverDirectionMatchedBaseline","missing":null},
+      {"role":"detail","label":"Average move of the prices","value":"0.009552932712","unit":"share of the amount put into the signal","range":null,"source":2,"place":"panels[2].sensitivity.breakEven[0].baseline.meanLongReturn","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the price history in the file","text":"calm-to-stress","source":2,"place":"panels[2].id"},
+      {"label":"Signals with a complete result","text":"17","source":2,"place":"panels[2].sensitivity.breakEven[0].outcomesObserved"},
+      {"label":"Days in the average move","text":"54","source":2,"place":"panels[2].sensitivity.breakEven[0].baseline.observations"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Prices that change their direction twice",
+     "figures": [
+      {"role":"model","label":"Average result of one signal, before costs","value":"0.028060222751","unit":"share of the amount put into the signal","range":null,"source":2,"place":"panels[3].sensitivity.breakEven[0].meanDirectionalReturn","missing":null},
+      {"role":"difference","label":"Signal minus the average move in the same direction (above zero: the signal did better)","value":"0.028227062314","unit":"share of the amount put into the signal","range":null,"source":2,"place":"panels[3].sensitivity.breakEven[0].meanExcessOverDirectionMatchedBaseline","missing":null},
+      {"role":"detail","label":"Average move of the prices","value":"-0.000405181798","unit":"share of the amount put into the signal","range":null,"source":2,"place":"panels[3].sensitivity.breakEven[0].baseline.meanLongReturn","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the price history in the file","text":"range-reversal","source":2,"place":"panels[3].id"},
+      {"label":"Signals with a complete result","text":"17","source":2,"place":"panels[3].sensitivity.breakEven[0].outcomesObserved"},
+      {"label":"Days in the average move","text":"54","source":2,"place":"panels[3].sensitivity.breakEven[0].baseline.observations"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The average move of the same prices over the same number of days, taken in the direction of the signal.",
+    "facts": [{"label":"In the test plan","text":"accepted #409 unconditional same-horizon long/short baseline and direction-matched excess","source":3,"place":"paper.baselines[2]"}]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [{"label":"Made-up price histories","text":"4","source":3,"place":"population.panels"},{"label":"Days in each history","text":"64","source":3,"place":"population.barsPerPanel"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":3,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [
+    {"text":"Baseline is the unconditional same-horizon return from every comparable bar, not a trading rule.","source":2,"place":"panels[0].sensitivity.limitations[0]"},
+    {"text":"These are descriptive synthetic calculations, not selected or optimized policy settings.","source":5,"place":"Reused sensitivity arithmetic"}
+   ],
+   "notMeasured": [],
+   "costs": {
+    "state": "recorded",
+    "text": "No cost is taken off in these figures.",
+    "facts": [
+     {"label":"Cost at which the signals in rising prices would earn nothing, in hundredths of a percent","text":"307.640329","source":2,"place":"panels[0].sensitivity.breakEven[0].breakEvenCost.bpsRoundTrip"}
+    ]
+   },
+   "period": {
+    "state": "recorded",
+    "text": "The days are made up. These figures cover every day of each history, also the first half that the other results leave out.",
+    "facts": [
+     {"label":"First day of the histories","text":"2028-01-01","source":2,"place":"panels[0].config.bars[0].date"},
+     {"label":"Last day of the histories","text":"2028-03-04","source":2,"place":"panels[0].config.bars[63].date"}
+    ]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  },
+  {
+   "kind": "speed",
+   "id": "examples-breakout",
+   "title": "Time of one calculation: breakout signals",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"breakout","name":"Worked examples: breakout signals","protocol":null,"outcome":{"text":"passed","source":0,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.0007342640000160827","unit":"seconds","range":null,"source":0,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"confirmed_up_failed_down_with_duplicate_suppression","source":0,"place":"cases[0].id"},
+      {"label":"Version","text":"breakout-1.0.0","source":0,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":0,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"0.000306815999920218","unit":"seconds","range":null,"source":0,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"as_of_replay_keeps_confirmation_and_outcome_pending","source":0,"place":"cases[1].id"},
+      {"label":"Version","text":"breakout-1.0.0","source":0,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":0,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":0,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":6,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":6,"place":"line 42"}]}
+  },
+  {
+   "kind": "speed",
+   "id": "examples-breakout-sensitivity",
+   "title": "Time of one calculation: breakout rule with different settings",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"breakout-sensitivity","name":"Worked examples: breakout rule with different settings","protocol":null,"outcome":{"text":"passed","source":1,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.0013763070000436528","unit":"seconds","range":null,"source":1,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"confirmation_horizon_cost_grid_with_baseline","source":1,"place":"cases[0].id"},
+      {"label":"Version","text":"breakout-sensitivity-1.0.0","source":1,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed","source":1,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":1,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":6,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":6,"place":"line 42"}]}
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"breakout","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"breakout-sensitivity","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

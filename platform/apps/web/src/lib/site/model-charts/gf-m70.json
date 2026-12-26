@@ -1,0 +1,423 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M70",
+  "slug": "risk-parity-allocator",
+  "views": [
+    {
+      "id": "money-by-case",
+      "title": "How the money is split so that each investment carries its planned share of the risk",
+      "shows": "For each made-up case, the share of all the money that goes to each of two investments, where the one that moves more gets less and any rest stays in cash.",
+      "doesNotShow": "It does not show which investment earns more.",
+      "form": "bars",
+      "unit": "share of all the money, from 0 to 1",
+      "units": [
+        {
+          "label": "share of all the money, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "weights",
+          "path": "platform/services/quant-engine/tests/reference_studies/risk-parity-scaled-2026-12-03-observed.json",
+          "sha256": "d0f28343bc48acb10c2127c645111154081502586bcab0ecdccc2d283a7eba0f"
+        }
+      ],
+      "lists": [
+        {
+          "source": "weights",
+          "place": "cases",
+          "recorded": 10,
+          "kept": 10,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "first",
+          "label": "First investment",
+          "role": "result",
+          "unit": "share of all the money, from 0 to 1",
+          "list": 0,
+          "field": "observed.weights[0].weight",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "second",
+          "label": "Second investment",
+          "role": "result",
+          "unit": "share of all the money, from 0 to 1",
+          "list": 0,
+          "field": "observed.weights[1].weight",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped case has no split, because the model does not give one that breaks the rules.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "weights",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "weights",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"diagonal_equal","name":"Equal shares of the risk","at":[0],"values":["35355339059327378/58925565098878963","23570226039551585/58925565098878963"],"cells":[]},
+        {"order":"diagonal_unequal","name":"Most of the risk planned for the first","at":[1],"values":["22360679774997900/29814239699997199","7453559924999299/29814239699997199"],"cells":[]},
+        {"order":"symmetric_high_correlation","name":"Both move almost alike","at":[2],"values":["25062735355766907/50125470711650107","25062735355883200/50125470711650107"],"cells":[]},
+        {"order":"binding_upper","name":"Upper limit just reached","at":[3],"values":["35355339059327378/58925565098878963","23570226039551585/58925565098878963"],"cells":[]},
+        {"order":"infeasible_composition","name":"Stopped: a limit makes the plan impossible","at":[4],"values":[null,null],"cells":[]},
+        {"order":"leverage_conflict","name":"Stopped: more borrowing needed than allowed","at":[5],"values":[null,null],"cells":[]},
+        {"order":"singular","name":"Stopped: both move exactly alike","at":[6],"values":[null,null],"cells":[]},
+        {"order":"zero_risk","name":"Stopped: nothing moves at all","at":[7],"values":[null,null],"cells":[]},
+        {"order":"solver_failure","name":"Stopped: too few steps allowed to finish","at":[8],"values":[null,null],"cells":[]},
+        {"order":"cash_scaling","name":"Less risk wanted, a part stays in cash","at":[9],"values":["13020833333333333907826496476043/36828478186799351875000000000000","3472222222222222326315761477879/14731391274719740750000000000000"],"cells":[]}
+      ]
+    },
+    {
+      "id": "risk-with-equal-money",
+      "title": "Who carries the risk when the money is simply split in half",
+      "shows": "For the same cases, the share of the risk that each investment carries when both get the same amount of money.",
+      "doesNotShow": "It does not show the split that the model proposes.",
+      "form": "bars",
+      "unit": "share of the risk, from 0 to 1",
+      "units": [
+        {
+          "label": "share of the risk, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "weights",
+          "path": "platform/services/quant-engine/tests/reference_studies/risk-parity-scaled-2026-12-03-observed.json",
+          "sha256": "d0f28343bc48acb10c2127c645111154081502586bcab0ecdccc2d283a7eba0f"
+        }
+      ],
+      "lists": [
+        {
+          "source": "weights",
+          "place": "cases",
+          "recorded": 10,
+          "kept": 10,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "first",
+          "label": "First investment",
+          "role": "comparison",
+          "unit": "share of the risk, from 0 to 1",
+          "list": 0,
+          "field": "observed.comparisons.equalWeight.risk.riskShares[0]",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "second",
+          "label": "Second investment",
+          "role": "comparison",
+          "unit": "share of the risk, from 0 to 1",
+          "list": 0,
+          "field": "observed.comparisons.equalWeight.risk.riskShares[1]",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "Where nothing moves there is no risk to share out.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "weights",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "weights",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"diagonal_equal","name":"Equal shares of the risk","at":[0],"values":["0.3076923076923077","0.6923076923076923"],"cells":[]},
+        {"order":"diagonal_unequal","name":"Most of the risk planned for the first","at":[1],"values":["0.3076923076923077","0.6923076923076923"],"cells":[]},
+        {"order":"symmetric_high_correlation","name":"Both move almost alike","at":[2],"values":["0.5","0.5"],"cells":[]},
+        {"order":"binding_upper","name":"Upper limit just reached","at":[3],"values":["0.3076923076923077","0.6923076923076923"],"cells":[]},
+        {"order":"infeasible_composition","name":"Stopped: a limit makes the plan impossible","at":[4],"values":["0.3076923076923077","0.6923076923076923"],"cells":[]},
+        {"order":"leverage_conflict","name":"Stopped: more borrowing needed than allowed","at":[5],"values":["0.3076923076923077","0.6923076923076923"],"cells":[]},
+        {"order":"singular","name":"Stopped: both move exactly alike","at":[6],"values":["0.5","0.5"],"cells":[]},
+        {"order":"zero_risk","name":"Stopped: nothing moves at all","at":[7],"values":[null,null],"cells":[]},
+        {"order":"solver_failure","name":"Stopped: too few steps allowed to finish","at":[8],"values":["0.39951768488745976","0.6004823151125401"],"cells":[]},
+        {"order":"cash_scaling","name":"Less risk wanted, a part stays in cash","at":[9],"values":["0.3076923076923077","0.6923076923076923"],"cells":[]}
+      ]
+    },
+    {
+      "id": "return-by-month",
+      "title": "What three ways of splitting the money earned, month by month",
+      "shows": "For three made-up months after the decision, the gain or loss of the split by risk, of the split in half and of the split with the smallest planned ups and downs.",
+      "doesNotShow": "It does not show the costs of trading, because the model leaves them out here.",
+      "form": "bars",
+      "unit": "return as a share of the money",
+      "units": [
+        {
+          "label": "return as a share of the money",
+          "stated": [
+            {
+              "text": "decimal simple return per covariance period",
+              "source": "later",
+              "place": "cases[0].observed.units.returns"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Month that ends on",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "later",
+          "path": "platform/services/quant-engine/tests/reference_studies/risk-parity-realised-2026-12-04-observed.json",
+          "sha256": "9115fe683c2736c2f4e1a6536f1c9861c80c1b59b6fc509eb578d7fe091a3489"
+        }
+      ],
+      "lists": [
+        {
+          "source": "later",
+          "place": "cases[0].observed.evaluationDates",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "later",
+          "place": "cases[0].observed.proposal.portfolioReturns",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "later",
+          "place": "cases[0].observed.baselines.equalWeight.portfolioReturns",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "later",
+          "place": "cases[0].observed.baselines.constrainedMinimumVariance.evaluation.portfolioReturns",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "risk",
+          "label": "Split by risk",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 1,
+          "field": "",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "half",
+          "label": "Split in half",
+          "role": "comparison",
+          "unit": "return as a share of the money",
+          "list": 2,
+          "field": "",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "calm",
+          "label": "Smallest planned ups and downs",
+          "role": "comparison",
+          "unit": "return as a share of the money",
+          "list": 3,
+          "field": "",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Later months of small cases",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "later",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic-returns-v1",
+          "source": "later",
+          "place": "cases[0].observed.returnsSourceId"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-31","at":[0,0,0,0],"values":["1/10","1/10","1/10"],"cells":[]},
+        {"order":"2026-02-28","at":[1,1,1,1],"values":["-129636243217533719/589255650988789630","-1/5","-31/130"],"cells":[]},
+        {"order":"2026-03-31","at":[2,2,2,2],"values":["1/10","1/10","1/10"],"cells":[]}
+      ]
+    },
+    {
+      "id": "return-by-case",
+      "title": "What three ways of splitting the money earned in all later months together, by tested case",
+      "shows": "For each made-up case, the gain or loss over all months after the decision for the split by risk, the split in half and the split with the smallest planned ups and downs.",
+      "doesNotShow": "It does not show which way is better in general, because one to three made-up months are far too few.",
+      "form": "bars",
+      "unit": "return as a share of the money",
+      "units": [
+        {
+          "label": "return as a share of the money",
+          "stated": [
+            {
+              "text": "decimal simple return per covariance period",
+              "source": "later",
+              "place": "cases[0].observed.units.returns"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "later",
+          "path": "platform/services/quant-engine/tests/reference_studies/risk-parity-realised-2026-12-04-observed.json",
+          "sha256": "9115fe683c2736c2f4e1a6536f1c9861c80c1b59b6fc509eb578d7fe091a3489"
+        }
+      ],
+      "lists": [
+        {
+          "source": "later",
+          "place": "cases",
+          "recorded": 6,
+          "kept": 4,
+          "subset": "only one of the three cases with the same numbers, and all other cases."
+        }
+      ],
+      "series": [
+        {
+          "id": "risk",
+          "label": "Split by risk",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "observed.proposal.cumulativeReturn",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "half",
+          "label": "Split in half",
+          "role": "comparison",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "observed.baselines.equalWeight.cumulativeReturn",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "calm",
+          "label": "Smallest planned ups and downs",
+          "role": "comparison",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "observed.baselines.constrainedMinimumVariance.evaluation.cumulativeReturn",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "Without a split by risk only the two simple splits have a result, and a refused input is not calculated.",
+      "test": {
+        "name": "Later months of small cases",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "later",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "later",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"equal-weight-variance-drawdown","name":"Three months","at":[0],"values":["-3311616758556997769/58925565098878963000","-4/125","-1021/13000"],"cells":[]},
+        {"order":"single-period-no-dispersion","name":"Only one month","at":[3],"values":["17677669529663689/294627825494394815","1/20","9/130"],"cells":[]},
+        {"order":"infeasible-proposal-baselines-only","name":"Not possible: limits rule out the split by risk","at":[4],"values":[null,"-4/125","-4/125"],"cells":[]},
+        {"order":"reject-returns-at-covariance-cutoff","name":"Input refused: a month from before the decision","at":[5],"values":[null,null,null],"cells":[]}
+      ]
+    }
+  ]
+}

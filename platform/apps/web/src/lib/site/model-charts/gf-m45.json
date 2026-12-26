@@ -1,0 +1,362 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M45",
+  "slug": "re-development-modeler",
+  "views": [
+    {
+      "id": "money-by-month",
+      "title": "Money in, money out and cash of a small building project, month by month",
+      "shows": "For three made-up homes that are built and sold, the money from buyers, the costs and the cash left at the end of each month.",
+      "doesNotShow": "It does not show the loan and the own money that pay for the first month.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Month that ends before",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "endExclusive",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/re-development-2026-12-04-observed.json",
+          "sha256": "2a3b5454308a276f8045fa85e44e0e4f6b783df8d44a617293bc515404b96dd8"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.months",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[0].observed.debtSchedule.periods",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "in",
+          "label": "Money from buyers",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "collectedCashMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "out",
+          "label": "Costs",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "cashCostMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "cash",
+          "label": "Cash at the end of the month",
+          "role": "result",
+          "unit": "US cents",
+          "list": 1,
+          "field": "closingCashMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-02-01","at":[0,0],"values":["0","1120000","76280"],"cells":[]},
+        {"order":"2026-03-01","at":[1,1],"values":["900000","400000","572920"],"cells":[]},
+        {"order":"2026-04-01","at":[2,2],"values":["1900000","50000","1819200"],"cells":[]}
+      ]
+    },
+    {
+      "id": "profit-by-case",
+      "title": "Profit of the building project, by tested case",
+      "shows": "For each made-up version of the project, the profit of the builder and the money paid out at the end.",
+      "doesNotShow": "It does not show the chance that each version comes true.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        },
+        {
+          "label": "homes",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/re-development-2026-12-04-observed.json",
+          "sha256": "2a3b5454308a276f8045fa85e44e0e4f6b783df8d44a617293bc515404b96dd8"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "profit",
+          "label": "Profit",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.developerProfitMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "paid-out",
+          "label": "Paid out at the end",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.finalDistributionMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "unsold",
+          "label": "Homes not sold",
+          "role": "result",
+          "unit": "homes",
+          "list": 0,
+          "field": "observed.unsoldUnits",
+          "value": "decimal"
+        },
+        {
+          "id": "unpaid",
+          "label": "Money that buyers still owe",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.uncollectedContractMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "While a home is unsold or a buyer still owes money the model gives no profit, and a refused input is not calculated.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-three-home-scheme","name":"All homes sold and paid","at":[0],"values":["1219200","1819200"],"cells":["0","0"]},
+        {"order":"phase-b-cost-overrun","name":"Building costs more than planned","at":[1],"values":["1119200","1719200"],"cells":["0","0"]},
+        {"order":"slow-absorption-unsold-home","name":"One home not sold","at":[2],"values":[null,null],"cells":["1","0"]},
+        {"order":"partial-collection","name":"One buyer has not paid in full","at":[3],"values":[null,null],"cells":["0","400000"]},
+        {"order":"doubled-loan-rate","name":"Interest on the loan twice as high","at":[4],"values":["1208400","1808400"],"cells":["0","0"]},
+        {"order":"sale-before-completion","name":"Input refused: home sold before it is finished","at":[5],"values":[null,null],"cells":[null,null]},
+        {"order":"over-collection","name":"Input refused: buyer pays more than the price","at":[6],"values":[null,null],"cells":[null,null]}
+      ]
+    },
+    {
+      "id": "value-with-unsold-homes",
+      "title": "Value of a project when a home is not sold yet, by tested case",
+      "shows": "For a smaller made-up project, the cash at the end, the cash together with an estimate for the unsold home, and the profit that follows from this estimate.",
+      "doesNotShow": "It does not show money that can be paid out, because a profit from an estimate is not a real profit.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/re-development-2026-12-04-observed.json",
+          "sha256": "2a3b5454308a276f8045fa85e44e0e4f6b783df8d44a617293bc515404b96dd8"
+        },
+        {
+          "id": "appraisal",
+          "path": "platform/services/quant-engine/tests/reference_studies/re-development-appraisal-2026-12-04-observed.json",
+          "sha256": "ebc623ac2bd551058d5dbbee04ea39a2891bdeb0d96225aa2b6d702cfcbdb30f"
+        }
+      ],
+      "lists": [
+        {
+          "source": "appraisal",
+          "place": "cases",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "cash",
+          "label": "Cash at the end",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.appraised.closingCashMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "value",
+          "label": "Cash and estimate together",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.appraised.terminalValueMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "profit",
+          "label": "Profit with the estimate",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.appraised.appraisedProfitMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has no value, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "appraisal",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "appraisal",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"unsold-unit-mark","name":"One home not sold, value estimated","at":[0],"values":["200","286","86"],"cells":[]},
+        {"order":"zero-value-stress","name":"One home not sold, counted as worth nothing","at":[1],"values":["200","200","0"],"cells":[]},
+        {"order":"complete-path-agrees","name":"All homes sold","at":[2],"values":["300","300","100"],"cells":[]},
+        {"order":"unsold-phase-must-be-appraised","name":"Input refused: no estimate for the unsold home","at":[3],"values":[null,null,null],"cells":[]},
+        {"order":"appraisal-at-horizon-only","name":"Input refused: estimate not from the last day","at":[4],"values":[null,null,null],"cells":[]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M40",
+ "slug": "fund-performance-engine",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/fund-performance-observed.json","sha256":"039dfd2fd22536200db3a021c93a7c8a9e531058103b9e33a4df4295114d257c"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/fund-fx-2026-12-04-observed.json","sha256":"faff141cd818af4e63a52e020ac23ba634ecba29c102306c8c4fcd78257204a8"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/fund-performance-s04-2026-12-04-observed.json","sha256":"df4e335bc8ff65aac6b2f602aa297cc0f0418669b8f2a307720f59ff198c9f6c"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/fund-pme-2026-12-04-observed.json","sha256":"bfbcf1956356540bc2863edcbab947f22df5b29e02ff443ded190ed77112cf4c"},
+  {"path":"platform/services/quant-engine/tests/sparse-fund-performance-observed.json","sha256":"6f5db9e179e1f0f7cbb23d5b6b557e0042432efbc4e85d33a82a5b566d8e6015"}
+ ],
+ "measures": [],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"fund-performance","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"fund-fx-2026-12-04","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null},
+  {"id":"fund-performance-s04-2026-12-04","name":null,"text":"passed","source":2,"place":"status","note":null,"stated":null},
+  {"id":"fund-pme-2026-12-04","name":null,"text":"passed","source":3,"place":"status","note":null,"stated":null},
+  {"id":"sparse-fund-performance","name":null,"text":"passed","source":4,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

@@ -1,0 +1,126 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M02",
+ "slug": "portfolio-optimiser",
+ "name": "Portfolio Optimiser",
+ "version": {
+  "state": "described",
+  "version": "portfolio-optimiser-1.0.0",
+  "file": "portfolio-optimiser-1.0.0.json",
+  "source": 1,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/portfolio_optimiser.py","entry":"gefi_quant.portfolio_optimiser.portfolio_optimiser"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"On declared synthetic four-asset universes with regime-switching correlation, drifting volatility and fat tails, do portfolio_optimiser's long-only minimum-variance weights, estimated from a trailing sample covariance with window and ridge chosen on training months only, realise lower out-of-sample variance than the equal-weight portfolio on held-out months? Alongside it: are the returned weights exactly feasible and optimal for the supplied covariance, and are malformed, non-PSD, look-ahead and infeasible inputs refused as declared?","source":0,"place":"question"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"weights[].weight","label":"Share of the capital in each asset","kind":"ratio","unit":{"text":"Dimensionless fractions.","place":"units.weightsAndReturns"}},
+   {"path":"expectedReturn","label":"Expected return of the portfolio","kind":"ratio","unit":{"text":"Dimensionless fractions.","place":"units.weightsAndReturns"}},
+   {"path":"volatility","label":"Volatility of the portfolio","kind":"ratio","unit":{"text":"Dimensionless fractions.","place":"units.weightsAndReturns"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","period":"object","regularization":"string","objectiveKind":"string","feasibleCandidatesEvaluated":"integer","objective":"null|object","weights":"array|null","expectedReturn":"object","variance":"object","effectiveVariance":"object","volatility":"number","budgetResidual":"object","constraintReport":"array|null","oneWayTurnover":"null|object"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","solver","psdTolerance","symmetryTolerance","weightTiePolicy","exposurePolicy","computationStatus","reason","code","errorCode","field"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"market.expectedReturns","label":"Expected return of each asset","kind":"ratio","unit":{"text":"Dimensionless fractions. Inputs are exact decimal strings.","place":"units.weightsAndReturns"}},
+   {"path":"market.covariance[]","label":"How asset returns move together","kind":"ratio","unit":{"text":"Dimensionless fractions. Inputs are exact decimal strings. Covariance is squared simple return for the same period.","place":"units.weightsAndReturns"}},
+   {"path":"capitalMinor","label":"Capital to spread","kind":"minor_units","unit":{"text":"Nonnegative signed-64-bit integer minor units in market.currency.","place":"units.capital"}},
+   {"path":"objective","label":"What to optimise","kind":"status","unit":null},
+   {"path":"limits.upper","label":"Largest share allowed for each asset","kind":"ratio","unit":{"text":"Dimensionless fractions.","place":"units.weightsAndReturns"}}
+  ],
+  "all": {"market":"object","capitalMinor":"string","objective":"string","riskAversion":"string","limits":"object"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Nonnegative signed-64-bit integer minor units in market.currency.","source":1,"place":"units.capital"},
+   {"text":"Dimensionless fractions. Inputs are exact decimal strings. Covariance is squared simple return for the same period. Exposures are exact rational minor units.","source":1,"place":"units.weightsAndReturns"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the expected return of each asset, how the returns move together, the capital, and lower and upper limits for each asset.",
+  "does": "The calculation tries every combination of limits that can hold the answer, solves each one with exact fractions, and keeps the best portfolio that obeys all limits. The objective is the lowest variance, or variance weighed against expected return.",
+  "get": "You get the share and the amount for each asset, the expected return, the variance and a report on every limit. If no portfolio obeys the limits, the shares stay empty.",
+  "rules": [
+   {"text":"Supported:1–4 uniquely aligned assets, one currency, fully invested long-only continuous weights; minimum variance or riskAversion/2 * effectiveVariance - expectedReturn.","source":3,"place":"GF-M02 bounded portfolio optimiser — Session03"},
+   {"text":"Every independent active face up to n−1 inequalities is solved using exact rational Gaussian elimination plus the budget equality.","source":3,"place":"GF-M02 bounded portfolio optimiser — Session03"},
+   {"text":"An infeasible budget or conflicting valid bounds produces infeasible and null weights.","source":3,"place":"GF-M02 bounded portfolio optimiser — Session03"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "cases[two_asset].input",
+  "inputs": [
+   {"field":0,"place":"market.expectedReturns","values":["0.1","0.2"]},
+   {"field":1,"label":"How asset returns move together, first asset","place":"market.covariance[0]","values":["0.04","0"]},
+   {"field":2,"place":"capitalMinor","value":"1300"},
+   {"field":3,"place":"objective","value":"minimum_variance"},
+   {"field":4,"place":"limits.upper","values":["1","1"]},
+   {"label":"How asset returns move together, second asset","kind":"ratio","place":"market.covariance[1]","values":["0","0.09"]}
+  ],
+  "outputPlace": "cases[two_asset].observed",
+  "outputs": [
+   {"field":0,"label":"Share of the capital in the first asset","place":"weights[0].weight","value":"9/13"},
+   {"field":1,"place":"expectedReturn","value":"17/130"},
+   {"field":2,"place":"volatility","value":"0.16641005886756874"},
+   {"label":"Share of the capital in the second asset","kind":"ratio","place":"weights[1].weight","value":"4/13"},
+   {"label":"Amount in the first asset","kind":"minor_units","place":"weights[0].exposureMinor","value":"900"},
+   {"label":"Amount in the second asset","kind":"minor_units","place":"weights[1].exposureMinor","value":"400"},
+   {"label":"Variance of the portfolio","kind":"ratio","place":"variance","value":"9/325"}
+  ],
+  "version": {"state":"recorded","text":"portfolio-optimiser-1.0.0","source":2,"place":"cases[two_asset].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":2,"place":"scope","madeUp":true},
+  "working": [{"text":"Differentiate .04w^2+.09(1-w)^2: .26w=.18; w=9/13, variance9/325.","source":2,"place":"cases[two_asset].reference"}]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [{"text":"One supplied calendar interval [start, endExclusive) with 1–4 aligned assets. No annualisation.","source":1,"place":"horizon"}]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Exact rational weights, objective, variance and residuals; volatility alone is approximate binary64 sqrt of original variance.","source":1,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Current weights and turnover cap may be null. No solution returns null weights, objective and constraint report. Missing required inputs are rejected.","source":1,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {"state":"recorded","items":[{"text":"Research comparison of numerical portfolios under supplied assumptions.","source":1,"place":"permittedUse[0]"}]},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"Long-only, fully invested continuous portfolios with up to two group caps.","source":1,"place":"limitations[0]"},
+   {"text":"No executable lots, estimation, market-data attestation or held-out performance.","source":1,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"The producer checks matrix dimensions, equal currency and asset order, as-of dates, exact symmetry and positive semidefiniteness, budget and turnover. A shape match does not establish those relationships.","source":1,"place":"validation"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/evaluation/protocols/gfm02-min-variance-v1.json","sha256":"87da55dc5e33f811ccc4c29d3f7459e3d7c81ad276127b54879a061aefd61e7a"},
+  {"path":"platform/services/quant-engine/declarations/portfolio-optimiser-1.0.0.json","sha256":"a2a8ce4a69d68be76dff768f99252f3e0e04e382a226d99f5a7a00d0c9b33466"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/portfolio-2026-12-03-observed.json","sha256":"d8e790cf061c73cd5742235358548a5a1706eb8179adc922cc696f3722dd0574"},
+  {"path":"platform/services/quant-engine/PORTFOLIO-OPTIMISER-HANDOFF.md","sha256":"7978f3c28bc3a9ab89c85a5d3160b803e79fdb88036a315bba99210d1983003c"}
+ ]
+}

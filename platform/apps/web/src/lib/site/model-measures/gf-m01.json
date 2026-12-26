@@ -1,0 +1,476 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M01",
+ "slug": "macro-nowcast",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm01-named-vintage-replay/development-attempt-1.json","sha256":"369c1bf9bdf5c2378407e237ad162c3a451bde3bb4e92117ce7c4140e581b421"},
+  {"path":"platform/evaluation/results/gfm01-vintage-replay/development-attempt-1.json","sha256":"450b179e78f2cc78d39c00b140a1c3aa3151667d360d8d569039a697bbc23262"},
+  {"path":"platform/evaluation/results/gfm01-factor-walk-forward/final.json","sha256":"c34cafbd3a502807e90fed174e897741ed87d4bfc55411adc7d53d0b4cf4dc04"},
+  {"path":"platform/evaluation/protocols/gfm01-factor-walk-forward-v1.json","sha256":"26e864654d4e1c691a766250046c2ea5c7b3292d594415c1307106f3417d0292"},
+  {"path":"platform/evaluation/results/gfm01-vintage-replay/final-attempt-1.json","sha256":"32f1ccc1e23a26431c39ec4c00b4bada57a2d40fc2e65102be65caf93e59dfb8"},
+  {"path":"platform/evaluation/protocols/gfm01-vintage-replay-v1.json","sha256":"354db135a2a62e1d998416e6cfa5e778079593372fb1301064d5c7e83ad45291"},
+  {"path":"platform/evaluation/results/gfm01-named-vintage-replay/final-attempt-1.json","sha256":"bacf429d6e5776315be5b5d40db845438a3a76a4db88da28c4fe9ca5bf6c2206"},
+  {"path":"platform/evaluation/protocols/gfm01-named-vintage-replay-v1.json","sha256":"2871b3978a49a6ca5bbf1088a143cc3b4b8da600750ed029ef405f8028c03b91"},
+  {"path":"platform/evaluation/results/gfm01-factor-walk-forward/development.json","sha256":"62baafb92c76c9a93c1761a40ff6c2f60c0cd489e8183ace32097188b2f21aea"},
+  {"path":"platform/evaluation/results/gfm01-factor-walk-forward/qualification.json","sha256":"e62da1c9b4f0acccb52303bdc0ea3598cc033e5675c5dde27653c2a8d069fef4"}
+ ],
+ "measures": [
+  {
+   "kind": "accuracy",
+   "id": "factor-error",
+   "title": "Average error of the early estimates",
+   "meaning": "The average distance between the estimate and the number that came later. Too high and too low count the same.",
+   "better": {"side":"lower","because":"Zero would mean that every estimate was exact."},
+   "test": {
+    "id": "gfm01-factor-walk-forward",
+    "name": "Quarter-by-quarter test on made-up countries",
+    "protocol": null,
+    "outcome": {"text":"failed","source":2,"place":"status"},
+    "otherAttempts": [],
+    "note": "The test failed: for growth and for inflation the average error was larger than the error of repeating the last known number."
+   },
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"New public synthetic records only; no real country, official economic data, institutional inputs or customer observations.","source":3,"place":"dataRights"}
+   },
+   "units": [
+    {"label":"percent","stated":[{"text":"percent","source":2,"place":"metricsByTarget.gdp_growth.unit"},{"text":"percent","source":2,"place":"metricsByTarget.inflation.unit"}]},
+    {"label":"percent of the labour force","stated":[{"text":"percent_of_labour_force","source":2,"place":"metricsByTarget.unemployment.unit"}]},
+    {"label":"times the error of repeating the last known number","stated":[]}
+   ],
+   "rows": [
+    {
+     "label": "Growth",
+     "figures": [
+      {"role":"model","label":"Average error of the model","value":"0.419555623432","unit":"percent","range":null,"source":2,"place":"metricsByTarget.gdp_growth.all.overall.model.mae","missing":null},
+      {"role":"baseline","label":"Average error of repeating the last known number","value":"0.307500000000","unit":"percent","range":null,"source":2,"place":"metricsByTarget.gdp_growth.all.overall.baseline.mae","missing":null},
+      {"role":"ratio","label":"Model error divided by the error of repeating (above 1: the model did worse)","value":"1.364408531488","unit":"times the error of repeating the last known number","range":null,"source":2,"place":"metricsByTarget.gdp_growth.all.overall.relativeMae","missing":null},
+      {"role":"limit","label":"Highest value allowed for that ratio","value":"1","unit":"times the error of repeating the last known number","range":null,"source":3,"place":"criteria.maxRelativeMaePerTarget","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":2,"place":"metricsByTarget.gdp_growth.all.overall.model.count"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Inflation",
+     "figures": [
+      {"role":"model","label":"Average error of the model","value":"0.173743035769","unit":"percent","range":null,"source":2,"place":"metricsByTarget.inflation.all.overall.model.mae","missing":null},
+      {"role":"baseline","label":"Average error of repeating the last known number","value":"0.150625000000","unit":"percent","range":null,"source":2,"place":"metricsByTarget.inflation.all.overall.baseline.mae","missing":null},
+      {"role":"ratio","label":"Model error divided by the error of repeating (above 1: the model did worse)","value":"1.153480735398","unit":"times the error of repeating the last known number","range":null,"source":2,"place":"metricsByTarget.inflation.all.overall.relativeMae","missing":null},
+      {"role":"limit","label":"Highest value allowed for that ratio","value":"1","unit":"times the error of repeating the last known number","range":null,"source":3,"place":"criteria.maxRelativeMaePerTarget","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":2,"place":"metricsByTarget.inflation.all.overall.model.count"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Unemployment",
+     "figures": [
+      {"role":"model","label":"Average error of the model","value":"0.179857434072","unit":"percent of the labour force","range":null,"source":2,"place":"metricsByTarget.unemployment.all.overall.model.mae","missing":null},
+      {"role":"baseline","label":"Average error of repeating the last known number","value":"0.193125000000","unit":"percent of the labour force","range":null,"source":2,"place":"metricsByTarget.unemployment.all.overall.baseline.mae","missing":null},
+      {"role":"ratio","label":"Model error divided by the error of repeating (above 1: the model did worse)","value":"0.931300629502","unit":"times the error of repeating the last known number","range":null,"source":2,"place":"metricsByTarget.unemployment.all.overall.relativeMae","missing":null},
+      {"role":"limit","label":"Highest value allowed for that ratio","value":"1","unit":"times the error of repeating the last known number","range":null,"source":3,"place":"criteria.maxRelativeMaePerTarget","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":2,"place":"metricsByTarget.unemployment.all.overall.model.count"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Repeating the last number published before the estimate was made.",
+    "facts": [
+     {"label":"In the test plan","text":"last_release of the SAME target/geography/units/vintage information set; additionally report old macro-nowcast-1.0.0 OLS bridge on explicitly counted available/common origins, never replace unavailable output with zero","source":3,"place":"baseline"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": "The same number of estimates was scored for growth, inflation and unemployment.",
+    "facts": [
+     {"label":"Estimates of growth","text":"32","source":2,"place":"metricsByTarget.gdp_growth.all.overall.model.count"},
+     {"label":"Estimates of inflation","text":"32","source":2,"place":"metricsByTarget.inflation.all.overall.model.count"},
+     {"label":"Estimates of unemployment","text":"32","source":2,"place":"metricsByTarget.unemployment.all.overall.model.count"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test finished on","text":"2026-12-07T16:16:23.120656+00:00","source":2,"place":"completedAt"}]},
+   "notes": [],
+   "limits": [{"text":"Only this small, declared synthetic process, two geographies and96 final origins; no official or empirical economic performance.","source":2,"place":"limitations[0]"}],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "factor-range",
+   "title": "How often the later number fell inside the model's range",
+   "meaning": "The share of cases in which the later number fell inside the range that the model gave.",
+   "better": {"side":"nearer","because":"The share should be close to the level that the range is built for. A much lower share means that the range is too narrow, and a much higher one that it is too wide."},
+   "test": {
+    "id": "gfm01-factor-walk-forward",
+    "name": "Quarter-by-quarter test on made-up countries",
+    "protocol": null,
+    "outcome": {"text":"failed","source":2,"place":"status"},
+    "otherAttempts": [],
+    "note": "The test failed: for growth and for inflation the average error was larger than the error of repeating the last known number."
+   },
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"New public synthetic records only; no real country, official economic data, institutional inputs or customer observations.","source":3,"place":"dataRights"}
+   },
+   "units": [{"label":"share of the later numbers, from 0 to 1","stated":[]}],
+   "rows": [
+    {
+     "label": "Growth",
+     "figures": [
+      {"role":"model","label":"Share inside the model's range","value":"0.406250000000","unit":"share of the later numbers, from 0 to 1","range":null,"source":2,"place":"metricsByTarget.gdp_growth.all.overall.intervalCoverage","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":2,"place":"metricsByTarget.gdp_growth.all.overall.model.count"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Inflation",
+     "figures": [
+      {"role":"model","label":"Share inside the model's range","value":"0.531250000000","unit":"share of the later numbers, from 0 to 1","range":null,"source":2,"place":"metricsByTarget.inflation.all.overall.intervalCoverage","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":2,"place":"metricsByTarget.inflation.all.overall.model.count"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Unemployment",
+     "figures": [
+      {"role":"model","label":"Share inside the model's range","value":"0.687500000000","unit":"share of the later numbers, from 0 to 1","range":null,"source":2,"place":"metricsByTarget.unemployment.all.overall.intervalCoverage","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":2,"place":"metricsByTarget.unemployment.all.overall.model.count"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"Nothing to compare with. The share is read against the level that the range is built for."},
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Estimates of growth","text":"32","source":2,"place":"metricsByTarget.gdp_growth.all.overall.model.count"},
+     {"label":"Estimates of inflation","text":"32","source":2,"place":"metricsByTarget.inflation.all.overall.model.count"},
+     {"label":"Estimates of unemployment","text":"32","source":2,"place":"metricsByTarget.unemployment.all.overall.model.count"},
+     {"label":"Level that the range is built for, as a fraction","text":"0.8","source":3,"place":"intervalLevel"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test finished on","text":"2026-12-07T16:16:23.120656+00:00","source":2,"place":"completedAt"}]},
+   "notes": [],
+   "limits": [
+    {"text":"Only this small, declared synthetic process, two geographies and96 final origins; no official or empirical economic performance.","source":2,"place":"limitations[0]"},
+    {"text":"No statistically guaranteed interval calibration; repeated horizons and rolling training induce dependence.","source":2,"place":"limitations[3]"}
+   ],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "first-error",
+   "title": "Average error of the early estimates",
+   "meaning": "The average distance between the estimate and the number that came later. Too high and too low count the same.",
+   "better": {"side":"lower","because":"Zero would mean that every estimate was exact."},
+   "test": {
+    "id": "gfm01-vintage-replay",
+    "name": "First test on made-up data releases",
+    "protocol": null,
+    "outcome": {"text":"failed","source":4,"place":"status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"passed","source":1,"place":"status"}],
+    "note": "The test failed: for unemployment the average error was larger than the error of repeating the last known number."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Only a synthetic study.","source":5,"place":"limits"}},
+   "units": [
+    {"label":"percent","stated":[{"text":"percent","source":4,"place":"targets.gdp_growth.unit"},{"text":"percent","source":4,"place":"targets.inflation.unit"}]},
+    {"label":"percent of the labour force","stated":[{"text":"percent_of_labour_force","source":4,"place":"targets.unemployment.unit"}]},
+    {"label":"times the error of repeating the last known number","stated":[]}
+   ],
+   "rows": [
+    {
+     "label": "Growth",
+     "figures": [
+      {"role":"model","label":"Average error of the model","value":"0.342392061577","unit":"percent","range":null,"source":4,"place":"targets.gdp_growth.metrics.overall.model.mae","missing":null},
+      {"role":"baseline","label":"Average error of repeating the last known number","value":"0.638125000000","unit":"percent","range":null,"source":4,"place":"targets.gdp_growth.metrics.overall.baseline.mae","missing":null},
+      {"role":"ratio","label":"Model error divided by the error of repeating (above 1: the model did worse)","value":"0.536559548014","unit":"times the error of repeating the last known number","range":null,"source":4,"place":"targets.gdp_growth.metrics.overall.relativeMae","missing":null},
+      {"role":"limit","label":"Highest value allowed for that ratio","value":"1","unit":"times the error of repeating the last known number","range":null,"source":5,"place":"criteria.maxRelativeMaePerTarget","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":4,"place":"targets.gdp_growth.metrics.overall.model.count"}],
+     "outcome": {"text":"passed","source":4,"place":"targets.gdp_growth.status"},
+     "note": null
+    },
+    {
+     "label": "Inflation",
+     "figures": [
+      {"role":"model","label":"Average error of the model","value":"0.426275116852","unit":"percent","range":null,"source":4,"place":"targets.inflation.metrics.overall.model.mae","missing":null},
+      {"role":"baseline","label":"Average error of repeating the last known number","value":"0.466250000000","unit":"percent","range":null,"source":4,"place":"targets.inflation.metrics.overall.baseline.mae","missing":null},
+      {"role":"ratio","label":"Model error divided by the error of repeating (above 1: the model did worse)","value":"0.914262985205","unit":"times the error of repeating the last known number","range":null,"source":4,"place":"targets.inflation.metrics.overall.relativeMae","missing":null},
+      {"role":"limit","label":"Highest value allowed for that ratio","value":"1","unit":"times the error of repeating the last known number","range":null,"source":5,"place":"criteria.maxRelativeMaePerTarget","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":4,"place":"targets.inflation.metrics.overall.model.count"}],
+     "outcome": {"text":"passed","source":4,"place":"targets.inflation.status"},
+     "note": null
+    },
+    {
+     "label": "Unemployment",
+     "figures": [
+      {"role":"model","label":"Average error of the model","value":"0.396529814763","unit":"percent of the labour force","range":null,"source":4,"place":"targets.unemployment.metrics.overall.model.mae","missing":null},
+      {"role":"baseline","label":"Average error of repeating the last known number","value":"0.361875000000","unit":"percent of the labour force","range":null,"source":4,"place":"targets.unemployment.metrics.overall.baseline.mae","missing":null},
+      {"role":"ratio","label":"Model error divided by the error of repeating (above 1: the model did worse)","value":"1.095764600380","unit":"times the error of repeating the last known number","range":null,"source":4,"place":"targets.unemployment.metrics.overall.relativeMae","missing":null},
+      {"role":"limit","label":"Highest value allowed for that ratio","value":"1","unit":"times the error of repeating the last known number","range":null,"source":5,"place":"criteria.maxRelativeMaePerTarget","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":4,"place":"targets.unemployment.metrics.overall.model.count"}],
+     "outcome": {"text":"failed","source":4,"place":"targets.unemployment.status"},
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Repeating the last number published before the estimate was made.",
+    "facts": [{"label":"In the test plan","text":"last_release, with the exact same per-origin available information and target units","source":5,"place":"baseline"}]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": "The same number of estimates was scored for growth, inflation and unemployment.",
+    "facts": [
+     {"label":"Estimates of growth","text":"32","source":4,"place":"targets.gdp_growth.metrics.overall.model.count"},
+     {"label":"Estimates of inflation","text":"32","source":4,"place":"targets.inflation.metrics.overall.model.count"},
+     {"label":"Estimates of unemployment","text":"32","source":4,"place":"targets.unemployment.metrics.overall.model.count"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-05T23:46:57Z","source":5,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [
+    {"text":"Only a synthetic study. Real GDP/inflation/labour first vintages and licensed timestamped indicators, suitable maturity, scope approval and reviewer evidence remain prerequisites for empirical product acceptance.","source":5,"place":"limits"}
+   ],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "first-range",
+   "title": "How often the later number fell inside the model's range",
+   "meaning": "The share of cases in which the later number fell inside the range that the model gave.",
+   "better": {"side":"nearer","because":"The share should be close to the level that the range is built for. A much lower share means that the range is too narrow, and a much higher one that it is too wide."},
+   "test": {
+    "id": "gfm01-vintage-replay",
+    "name": "First test on made-up data releases",
+    "protocol": null,
+    "outcome": {"text":"failed","source":4,"place":"status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"passed","source":1,"place":"status"}],
+    "note": "The test failed: for unemployment the average error was larger than the error of repeating the last known number."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Only a synthetic study.","source":5,"place":"limits"}},
+   "units": [{"label":"share of the later numbers, from 0 to 1","stated":[]}],
+   "rows": [
+    {
+     "label": "Growth",
+     "figures": [
+      {"role":"model","label":"Share inside the model's range","value":"0.906250000000","unit":"share of the later numbers, from 0 to 1","range":null,"source":4,"place":"targets.gdp_growth.metrics.overall.intervalCoverage","missing":null},
+      {"role":"limit","label":"Lowest share allowed","value":"0.70","unit":"share of the later numbers, from 0 to 1","range":null,"source":5,"place":"criteria.minimumIntervalCoveragePerTarget","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":4,"place":"targets.gdp_growth.metrics.overall.model.count"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Inflation",
+     "figures": [
+      {"role":"model","label":"Share inside the model's range","value":"0.843750000000","unit":"share of the later numbers, from 0 to 1","range":null,"source":4,"place":"targets.inflation.metrics.overall.intervalCoverage","missing":null},
+      {"role":"limit","label":"Lowest share allowed","value":"0.70","unit":"share of the later numbers, from 0 to 1","range":null,"source":5,"place":"criteria.minimumIntervalCoveragePerTarget","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":4,"place":"targets.inflation.metrics.overall.model.count"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Unemployment",
+     "figures": [
+      {"role":"model","label":"Share inside the model's range","value":"0.937500000000","unit":"share of the later numbers, from 0 to 1","range":null,"source":4,"place":"targets.unemployment.metrics.overall.intervalCoverage","missing":null},
+      {"role":"limit","label":"Lowest share allowed","value":"0.70","unit":"share of the later numbers, from 0 to 1","range":null,"source":5,"place":"criteria.minimumIntervalCoveragePerTarget","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":4,"place":"targets.unemployment.metrics.overall.model.count"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"Nothing to compare with. The share is read against the level that the range is built for."},
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Estimates of growth","text":"32","source":4,"place":"targets.gdp_growth.metrics.overall.model.count"},
+     {"label":"Estimates of inflation","text":"32","source":4,"place":"targets.inflation.metrics.overall.model.count"},
+     {"label":"Estimates of unemployment","text":"32","source":4,"place":"targets.unemployment.metrics.overall.model.count"},
+     {"label":"Level that the range is built for, in percent","text":"80","source":5,"place":"metrics"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-05T23:46:57Z","source":5,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [
+    {"text":"Only a synthetic study. Real GDP/inflation/labour first vintages and licensed timestamped indicators, suitable maturity, scope approval and reviewer evidence remain prerequisites for empirical product acceptance.","source":5,"place":"limits"}
+   ],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "second-error",
+   "title": "Average error of the early estimates",
+   "meaning": "The average distance between the estimate and the number that came later. Too high and too low count the same.",
+   "better": {"side":"lower","because":"Zero would mean that every estimate was exact."},
+   "test": {
+    "id": "gfm01-named-vintage-replay",
+    "name": "Second test on made-up data releases",
+    "protocol": null,
+    "outcome": {"text":"passed","source":6,"place":"status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"failed","source":0,"place":"status"}],
+    "note": null
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Synthetic qualification only.","source":7,"place":"limits"}},
+   "units": [
+    {"label":"percent","stated":[{"text":"percent","source":6,"place":"targets.gdp_growth.unit"},{"text":"percent","source":6,"place":"targets.inflation.unit"}]},
+    {"label":"percent of the labour force","stated":[{"text":"percent_of_labour_force","source":6,"place":"targets.unemployment.unit"}]},
+    {"label":"times the error of repeating the last known number","stated":[]}
+   ],
+   "rows": [
+    {
+     "label": "Growth",
+     "figures": [
+      {"role":"model","label":"Average error of the model","value":"0.371019015169","unit":"percent","range":null,"source":6,"place":"targets.gdp_growth.metrics.overall.model.mae","missing":null},
+      {"role":"baseline","label":"Average error of repeating the last known number","value":"0.811875000000","unit":"percent","range":null,"source":6,"place":"targets.gdp_growth.metrics.overall.baseline.mae","missing":null},
+      {"role":"ratio","label":"Model error divided by the error of repeating (above 1: the model did worse)","value":"0.456990318915","unit":"times the error of repeating the last known number","range":null,"source":6,"place":"targets.gdp_growth.metrics.overall.relativeMae","missing":null},
+      {"role":"limit","label":"Highest value allowed for that ratio","value":"1","unit":"times the error of repeating the last known number","range":null,"source":7,"place":"criteria.maxRelativeMaePerTarget","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":6,"place":"targets.gdp_growth.metrics.overall.model.count"}],
+     "outcome": {"text":"passed","source":6,"place":"targets.gdp_growth.status"},
+     "note": null
+    },
+    {
+     "label": "Inflation",
+     "figures": [
+      {"role":"model","label":"Average error of the model","value":"0.236616139195","unit":"percent","range":null,"source":6,"place":"targets.inflation.metrics.overall.model.mae","missing":null},
+      {"role":"baseline","label":"Average error of repeating the last known number","value":"0.491875000000","unit":"percent","range":null,"source":6,"place":"targets.inflation.metrics.overall.baseline.mae","missing":null},
+      {"role":"ratio","label":"Model error divided by the error of repeating (above 1: the model did worse)","value":"0.481049330003","unit":"times the error of repeating the last known number","range":null,"source":6,"place":"targets.inflation.metrics.overall.relativeMae","missing":null},
+      {"role":"limit","label":"Highest value allowed for that ratio","value":"1","unit":"times the error of repeating the last known number","range":null,"source":7,"place":"criteria.maxRelativeMaePerTarget","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":6,"place":"targets.inflation.metrics.overall.model.count"}],
+     "outcome": {"text":"passed","source":6,"place":"targets.inflation.status"},
+     "note": null
+    },
+    {
+     "label": "Unemployment",
+     "figures": [
+      {"role":"model","label":"Average error of the model","value":"0.219376376214","unit":"percent of the labour force","range":null,"source":6,"place":"targets.unemployment.metrics.overall.model.mae","missing":null},
+      {"role":"baseline","label":"Average error of repeating the last known number","value":"0.338750000000","unit":"percent of the labour force","range":null,"source":6,"place":"targets.unemployment.metrics.overall.baseline.mae","missing":null},
+      {"role":"ratio","label":"Model error divided by the error of repeating (above 1: the model did worse)","value":"0.647605538639","unit":"times the error of repeating the last known number","range":null,"source":6,"place":"targets.unemployment.metrics.overall.relativeMae","missing":null},
+      {"role":"limit","label":"Highest value allowed for that ratio","value":"1","unit":"times the error of repeating the last known number","range":null,"source":7,"place":"criteria.maxRelativeMaePerTarget","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":6,"place":"targets.unemployment.metrics.overall.model.count"}],
+     "outcome": {"text":"passed","source":6,"place":"targets.unemployment.status"},
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Repeating the last number published before the estimate was made.",
+    "facts": [{"label":"In the test plan","text":"last_release, with the exact same per-origin available information and target units","source":7,"place":"baseline"}]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": "The same number of estimates was scored for growth, inflation and unemployment.",
+    "facts": [
+     {"label":"Estimates of growth","text":"32","source":6,"place":"targets.gdp_growth.metrics.overall.model.count"},
+     {"label":"Estimates of inflation","text":"32","source":6,"place":"targets.inflation.metrics.overall.model.count"},
+     {"label":"Estimates of unemployment","text":"32","source":6,"place":"targets.unemployment.metrics.overall.model.count"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-21T00:16:54Z","source":7,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [{"text":"Coverage is an observation on this population, not a calibrated guarantee.","source":7,"place":"limits"}],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "second-range",
+   "title": "How often the later number fell inside the model's range",
+   "meaning": "The share of cases in which the later number fell inside the range that the model gave.",
+   "better": {"side":"nearer","because":"The share should be close to the level that the range is built for. A much lower share means that the range is too narrow, and a much higher one that it is too wide."},
+   "test": {
+    "id": "gfm01-named-vintage-replay",
+    "name": "Second test on made-up data releases",
+    "protocol": null,
+    "outcome": {"text":"passed","source":6,"place":"status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"failed","source":0,"place":"status"}],
+    "note": null
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Synthetic qualification only.","source":7,"place":"limits"}},
+   "units": [{"label":"share of the later numbers, from 0 to 1","stated":[]}],
+   "rows": [
+    {
+     "label": "Growth",
+     "figures": [
+      {"role":"model","label":"Share inside the model's range","value":"0.906250000000","unit":"share of the later numbers, from 0 to 1","range":null,"source":6,"place":"targets.gdp_growth.metrics.overall.intervalCoverage","missing":null},
+      {"role":"limit","label":"Lowest share allowed","value":"0.70","unit":"share of the later numbers, from 0 to 1","range":null,"source":7,"place":"criteria.minimumIntervalCoveragePerTarget","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":6,"place":"targets.gdp_growth.metrics.overall.model.count"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Inflation",
+     "figures": [
+      {"role":"model","label":"Share inside the model's range","value":"0.937500000000","unit":"share of the later numbers, from 0 to 1","range":null,"source":6,"place":"targets.inflation.metrics.overall.intervalCoverage","missing":null},
+      {"role":"limit","label":"Lowest share allowed","value":"0.70","unit":"share of the later numbers, from 0 to 1","range":null,"source":7,"place":"criteria.minimumIntervalCoveragePerTarget","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":6,"place":"targets.inflation.metrics.overall.model.count"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Unemployment",
+     "figures": [
+      {"role":"model","label":"Share inside the model's range","value":"1.000000000000","unit":"share of the later numbers, from 0 to 1","range":null,"source":6,"place":"targets.unemployment.metrics.overall.intervalCoverage","missing":null},
+      {"role":"limit","label":"Lowest share allowed","value":"0.70","unit":"share of the later numbers, from 0 to 1","range":null,"source":7,"place":"criteria.minimumIntervalCoveragePerTarget","missing":null}
+     ],
+     "about": [{"label":"Estimates compared","text":"32","source":6,"place":"targets.unemployment.metrics.overall.model.count"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"Nothing to compare with. The share is read against the level that the range is built for."},
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Estimates of growth","text":"32","source":6,"place":"targets.gdp_growth.metrics.overall.model.count"},
+     {"label":"Estimates of inflation","text":"32","source":6,"place":"targets.inflation.metrics.overall.model.count"},
+     {"label":"Estimates of unemployment","text":"32","source":6,"place":"targets.unemployment.metrics.overall.model.count"},
+     {"label":"Level that the range is built for, in percent","text":"80","source":7,"place":"metrics"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-21T00:16:54Z","source":7,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [
+    {"text":"Synthetic qualification only. Coverage is an observation on this population, not a calibrated guarantee. Requires permitted first-release and revision vintages, independently checked publication timestamps, representative geography-specific indicators and separately registered empirical evaluation for any real-use claim.","source":7,"place":"limits"}
+   ],
+   "notMeasured": []
+  }
+ ],
+ "unread": [
+  {
+   "id": "gfm01-factor-walk-forward",
+   "name": "Quarter-by-quarter test on made-up countries",
+   "outcome": "failed",
+   "reason": null,
+   "read": [{"text":"passed","source":8,"place":"status","use":"development"},{"text":"failed","source":2,"place":"status","use":"result"},{"text":"failed","source":9,"place":"status","use":"result"}],
+   "filesRead": 6
+  }
+ ],
+ "attempts": [{"study":"gfm01-named-vintage-replay","trial":true,"text":"failed","source":0,"place":"status"},{"study":"gfm01-vintage-replay","trial":true,"text":"passed","source":1,"place":"status"}],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

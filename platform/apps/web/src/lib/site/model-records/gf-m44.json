@@ -1,0 +1,124 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M44",
+ "slug": "renewable-project-modeler",
+ "name": "Renewable Project Modeler",
+ "version": {
+  "state": "described",
+  "version": "renewable-1.1.0",
+  "file": "renewable-1.1.0.json",
+  "source": 0,
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built. The recorded study of a wind farm measured this one. The other version is a separate calculation for a power purchase contract.",
+  "others": ["renewable-ppa-project-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/renewable.py","entry":"gefi_quant.renewable.renewable_v1_1"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"generation[].generationMwh","label":"Energy made in each period","kind":"quantity","unit":{"text":"energy is exact rational MWh","place":"units"}},
+   {"path":"generation[].electricitySettlementMinor","label":"Money for the energy in each period","kind":"minor_units","unit":{"text":"currency settlements are canonical signed minor-unit strings.","place":"units"}},
+   {"path":"projectFinance.minimumOperationDscr","label":"Lowest cover: cash flow divided by debt service","kind":"number","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","generation":"array","projectFinance":"object"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","computationStatus","probabilisticYieldStatus","taxCreditStatus","cashMapping"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"capacityMilliMw","label":"Size of the plant","kind":"quantity","unit":{"text":"Capacity is integer milli-MW, energy is exact rational MWh","place":"units"}},
+   {"path":"intervals[].capacityFactorPpm","label":"Average output as a part of full output","kind":"parts_per_million","unit":{"text":"generation factors are integer ppm.","place":"units"}},
+   {"path":"intervals[].curtailmentPpm","label":"Output that the grid turns away","kind":"parts_per_million","unit":{"text":"generation factors are integer ppm.","place":"units"}},
+   {"path":"intervals[].contractSharePpm","label":"Part sold at a fixed price","kind":"parts_per_million","unit":{"text":"generation factors are integer ppm.","place":"units"}},
+   {"path":"intervals[].contractPriceMinorPerMwh","label":"Fixed price","kind":"minor_units","unit":{"text":"Prices are minor units per MWh","place":"units"}},
+   {"path":"annualDegradationPpm","label":"Output lost each year","kind":"parts_per_million","unit":{"text":"generation factors are integer ppm.","place":"units"}}
+  ],
+  "all": {"project":"object","capacityMilliMw":"integer","commercialOperationDate":"string","annualDegradationPpm":"integer","intervals":"array"},
+  "housekeeping": ["resourcePolicy"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Capacity is integer milli-MW, energy is exact rational MWh, and currency settlements are canonical signed minor-unit strings. Prices are minor units per MWh and generation factors are integer ppm.","source":0,"place":"units"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the size of the plant, the average output, hours out of service, output the grid turns away, the part sold at a fixed price, both prices, and the loans of the project.",
+  "does": "The calculation turns hours and plant size into energy, takes off the losses, and lowers the size of the plant a little every year. It multiplies the energy by the mixed price and passes the money to the project finance model.",
+  "get": "You get the energy and money of each period, also when a price is negative, and the cash, debt and cover of the project.",
+  "rules": [
+   {"text":"Generation = MW × (active hours−outage hours) × CF × (1−curtailment) × retained capacity. Retained capacity is (1−annual degradation)^completed calendar anniversaries at interval start","source":2,"place":"GF-M44 physical generation and project finance"},
+   {"text":"Negative electricity settlement is a payment, mapped to additional cash operating cost in the nonnegative-revenue project kernel, and separately exposed; it is never clipped away.","source":2,"place":"GF-M44 physical generation and project finance"},
+   {"text":"Half-even for signed electricity settlement at the period level; apply the existing finance engine to the resulting cash.","source":0,"place":"rounding"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "cases[reference-two-year-wind-farm].input",
+  "inputs": [
+   {"field":0,"place":"capacityMilliMw","value":"2000"},
+   {"field":1,"place":"intervals[0].capacityFactorPpm","value":"250000"},
+   {"field":2,"place":"intervals[0].curtailmentPpm","value":"20000"},
+   {"field":3,"place":"intervals[0].contractSharePpm","value":"800000"},
+   {"field":4,"place":"intervals[0].contractPriceMinorPerMwh","value":"5000"},
+   {"field":5,"place":"annualDegradationPpm","value":"10000"},
+   {"label":"Market price","kind":"minor_units","place":"intervals[0].merchantPriceMinorPerMwh","value":"3000"},
+   {"label":"Hours out of service in the first year","kind":"duration","unit":{"text":"Hours","place":"inputSchema.$defs.interval.required[3]"},"place":"intervals[0].outageHours","value":"60"}
+  ],
+  "outputPlace": "cases[reference-two-year-wind-farm].observed",
+  "outputs": [
+   {"field":0,"label":"Energy made in the first year","place":"generation[0].generationMwh","value":"4263"},
+   {"field":1,"label":"Money for the energy in the first year","place":"generation[0].electricitySettlementMinor","value":"19609800"},
+   {"field":2,"place":"projectFinance.minimumOperationDscr","value":"16/11"},
+   {"label":"Energy made in the second year","kind":"quantity","place":"generation[1].generationMwh","value":"422037/100"}
+  ],
+  "version": {"state":"recorded","text":"renewable-1.1.0","source":1,"place":"cases[reference-two-year-wind-farm].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":1,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Frozen GF-M44 v1 case, input unchanged. The v1 observations show no realized credit cash in a zero-hour period and a zero debt tail on every computed case (the two blocked cases are blocked_default_terms_required), so neither 1.1.0 rule applies: every v1 check is expected unchanged, with modelVersion renewable-1.1.0 on non-refused outputs. v1 reference: 2 MW x 8760 h envelope = 17520 MWh. Year 1: 2*(8760-60)*0.25*(1-0.02)=4263 MWh; blended price 0.8*5000+0.2*3000=4600 minor/MWh -> 19609800. Year 2 starts one completed anniversary after COD: retain 0.99 -> 4220.37 MWh=422037/100 -> 19413702. CFADS 19609800-3609800=16000000 and 19413702-3413702=16000000. Service 1000000+10000000 then 500000+10000000: DSCR 16/11 and 32/21; LLCR at 0% 32000000/20000000=8/5. Distributions 5000000 then 16000000-10500000=5500000.","source":1,"place":"cases[reference-two-year-wind-farm].reference"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Start-inclusive, end-exclusive contiguous calendar periods. Commercial operation starts on the declared day, with zero generation before it. The supported grid is up to 120 periods of 1–366 days each.","source":0,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Half-even for signed electricity settlement at the period level; apply the existing finance engine to the resulting cash.","source":0,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Resource probabilities are unavailable without calibration. Unfunded mandatory financing blocks continuation and unavailable returns remain explicit. Terminal debt blocks the outer result.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Compare supplied physical generation and financing scenarios. Show negative electricity payments and construction cash interest separately.","source":0,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"The producer checks aligned grid, timing, price units, lead dates, and finance terms. It does not infer credit eligibility, dispatch policy or expected resource probabilities.","source":0,"place":"limitations[0]"},
+   {"text":"The execution service owns project and dataset authority, current activation, and proof refusal at admission.","source":0,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/renewable-1.1.0.json","sha256":"a5b20d5671fc95d0d67fd13ab2b4b9630aa44bb8f3668b5993e10a52e32fb405"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/renewable-v1-1-2026-12-09-observed.json","sha256":"a3a10b8ff821021655cb226dac1cf1859882b0cc5eaa400bdc899072e2c14f6c"},
+  {"path":"platform/services/quant-engine/RENEWABLE-HANDOFF.md","sha256":"a88ec91efcc7bd81b2b9566f1c13e0e19c6589df666cc01b8c2243167421cd6e"}
+ ]
+}

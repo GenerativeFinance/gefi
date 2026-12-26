@@ -1,0 +1,169 @@
+{
+ "schema": "gefi.web.model-run-facts.v1",
+ "sources": [
+  {"path":"platform/docs/limitations.md","sha256":"bfa9fdec3d05eecdbe9c394792baf136b2bf9d79598fd30a61e88b6b4ade2dbc"},
+  {"path":"platform/apps/api/src/runtime-config.ts","sha256":"6d982aaa2793857b34c8ee3c5041020f4149b111a852ae4e4595c51e275cbb4c"},
+  {"path":"platform/docs/architecture/ADR-0002-deployment-and-identity.md","sha256":"68c2aedb772c58ba605c8fc21bbf1aa46d63d3830ee929776d8fe90903aee290"},
+  {"path":"platform/infra/docker/docker-compose.yml","sha256":"1dd22af146553768a038e527ec1713c0ed60756763b6c49b5aed46802f9b8f50"},
+  {"path":"platform/docs/operations/isolated-calculation.md","sha256":"55d1acb3b8545fa6601ffcf8a435ad8ffa6479482cdbb0ca787ddaa5456a660e"},
+  {"path":"platform/services/calculation-supervisor/entries.json","sha256":"8f2722daea5ef4d248505950532ab60a7edc81fa48ecc366ed98021756c1956f"},
+  {"path":"platform/services/quant-engine/declarations/runway-1.0.0.json","sha256":"2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/stat-arb-deterministic-2026-12-04-observed.json","sha256":"87f9027c27d4c77dc665a5942da63b7665f46cedbb838a537a6ec3bcad246473"},
+  {"path":"platform/services/quant-engine/STAT-ARB-CAUSAL-HANDOFF.md","sha256":"fe4440ea63d5b62e109424a7a63da1f0412fbf6e42056093bbd37c036f841b1c"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/monte-carlo-2026-12-04-observed.json","sha256":"f255fe2186123c01b36be3bac80deab85c39ec635d6464f33f061f691707eb27"},
+  {"path":"platform/apps/api/src/valuation-producer.ts","sha256":"3d4a77afec74b8dec7f9c651abb42feb49635b2cf42c6d785dc124fc19f0ea40"},
+  {"path":"platform/docs/security/gate-reviews/README.md","sha256":"03fd87a27e8c10ea0b1f54ffc94313a1fb38955b7a6fa317b0056ab238a9228a"},
+  {"path":"platform/evaluation/gfm_protocols/GF-M38.json","sha256":"cb5bed4661843a3e166e74e7eaff12f29a9a488bcd932a0b73752f1da72882f1"},
+  {"path":"platform/apps/web/src/lib/site/runway-keep.ts","sha256":"732ba300c87fd99cac5708bb1f1fe8d3091e6a1e5772423ad662dbbe09b7b331"},
+  {"path":"platform/evaluation/protocols/gfm38-receipt-timing-v1.json","sha256":"5170a24d27792f2840540e9ca814cde98dbe363f79160688c5d0709c3963c6e3"}
+ ],
+ "environments": {
+  "demo": {"text":"`demo` is an explicit simulation.","source":0,"place":"line 11"},
+  "staging": {"text":"Staging has not been deployed anywhere (#1284).","source":0,"place":"line 12"},
+  "realUse": {"text":"`production` is refused.","source":0,"place":"line 13"},
+  "review": {"text":"The reference is `null` and no such record exists.","source":0,"place":"line 13"},
+  "record": {"text":"null","source":1,"place":"line 20"},
+  "after": {"text":"stays until the P0 gate review (#1287) records \"go\" and a separate change, reviewed under that gate, lifts it.","source":2,"place":"line 13"},
+  "checked": {"text":"15 December 2026","source":0,"place":"line 3"}
+ },
+ "demo": {
+  "name": {"text":"gefi-demo","source":3,"place":"line 1"},
+  "kind": {"text":"Explicit local simulation.","source":3,"place":"line 3"},
+  "services": [
+   {
+    "name": {"text":"postgres","source":3,"place":"line 6"},
+    "mode": null,
+    "opens": null,
+    "today": {"text":"none","source":2,"place":"line 55"}
+   },
+   {
+    "name": {"text":"quant","source":3,"place":"line 20"},
+    "mode": {"text":"demo","source":3,"place":"line 25"},
+    "opens": null,
+    "today": {"text":"demo only","source":2,"place":"line 53"}
+   },
+   {
+    "name": {"text":"verifier","source":3,"place":"line 32"},
+    "mode": {"text":"demo","source":3,"place":"line 37"},
+    "opens": null,
+    "today": {"text":"container image only","source":2,"place":"line 54"}
+   },
+   {
+    "name": {"text":"api","source":3,"place":"line 45"},
+    "mode": {"text":"demo","source":3,"place":"line 51"},
+    "opens": {"text":"127.0.0.1","source":3,"place":"line 57"},
+    "today": {"text":"local and container builds","source":2,"place":"line 49"}
+   },
+   {
+    "name": {"text":"web","source":3,"place":"line 68"},
+    "mode": {"text":"demo","source":3,"place":"line 74"},
+    "opens": {"text":"127.0.0.1","source":3,"place":"line 78"},
+    "today": {"text":"Cloudflare Pages project","source":2,"place":"line 48"}
+   }
+  ],
+  "checked": {"text":"14 December 2026","source":2,"place":"line 9"}
+ },
+ "runner": {
+  "what": {"text":"runs one approved calculation in one container that shares nothing with the host.","source":4,"place":"line 3"},
+  "closed": {"text":"There is no network, credential, job or tenant name, or mounted file.","source":4,"place":"line 7"},
+  "data": {"text":"It uses synthetic data only.","source":4,"place":"line 3"},
+  "uncalled": {"text":"Nothing in the platform calls it yet","source":4,"place":"line 3"},
+  "missing": {"text":"A client must claim the attempt, read the input, renew the lease and pass the output to the output store of #1525. That code is not on `main` yet.","source":4,"place":"line 54"},
+  "entries": [
+   {
+    "name": "runway",
+    "version": {"text":"runway-1.0.0","source":5,"place":"entries.runway.version"},
+    "model": {"text":"GF-M38","source":6,"place":"experimentId"},
+    "tested": null,
+    "fault": null
+   },
+   {
+    "name": "stat-arb-backtest",
+    "version": {"text":"stat-arb-1.0.0","source":5,"place":"entries[\"stat-arb-backtest\"].version"},
+    "model": null,
+    "tested": {"text":"GF-M57","source":7,"place":"cases[0].observed.model"},
+    "fault": {"text":"`stat-arb-1.0.0` selects its fitted universe using availability through the first held-out close.","source":8,"place":"line 10"}
+   },
+   {
+    "name": "monte-carlo",
+    "version": {"text":"monte-carlo-1.0.0","source":5,"place":"entries[\"monte-carlo\"].version"},
+    "model": null,
+    "tested": {"text":"GF-M88","source":9,"place":"cases[0].observed.model"},
+    "fault": null
+   }
+  ]
+ },
+ "api": [
+  {
+   "model": "GF-M19",
+   "id": {"text":"liquidation-1_0_0","source":10,"place":"line 25"},
+   "version": {"text":"liquidation-1.0.0","source":10,"place":"line 27"}
+  },
+  {
+   "model": "GF-M20",
+   "id": {"text":"real-options-1_0_0","source":10,"place":"line 38"},
+   "version": {"text":"real-options-1.0.0","source":10,"place":"line 40"}
+  },
+  {
+   "model": "GF-M25",
+   "id": {"text":"spin-off-1_0_0","source":10,"place":"line 62"},
+   "version": {"text":"spin-off-1.0.0","source":10,"place":"line 63"}
+  },
+  {
+   "model": "GF-M26",
+   "id": {"text":"carve-out-1_0_0","source":10,"place":"line 68"},
+   "version": {"text":"carve-out-1.0.0","source":10,"place":"line 69"}
+  },
+  {
+   "model": "GF-M27",
+   "id": {"text":"recapitalization-1_0_0","source":10,"place":"line 44"},
+   "version": {"text":"recapitalization-1.0.0","source":10,"place":"line 47"}
+  },
+  {
+   "model": "GF-M31",
+   "id": {"text":"startup-1_0_0","source":10,"place":"line 74"},
+   "version": {"text":"startup-1.0.0","source":10,"place":"line 77"}
+  },
+  {
+   "model": "GF-M32",
+   "id": {"text":"vc-valuation-1_0_0","source":10,"place":"line 81"},
+   "version": {"text":"vc-valuation-1.0.0","source":10,"place":"line 83"}
+  },
+  {
+   "model": "GF-M38",
+   "id": {"text":"runway-1_0_0","source":10,"place":"line 51"},
+   "version": {"text":"runway-1.0.0","source":10,"place":"line 53"}
+  },
+  {
+   "model": "GF-M39",
+   "id": {"text":"fund-cash-model-1_0_0","source":10,"place":"line 57"},
+   "version": {"text":"fund-cash-model-1.0.0","source":10,"place":"line 58"}
+  },
+  {
+   "model": "GF-M82",
+   "id": {"text":"irrbb-1_0_0","source":10,"place":"line 31"},
+   "version": {"text":"irrbb-1.0.0","source":10,"place":"line 34"}
+  }
+ ],
+ "first": [
+  {
+   "id": "hosting",
+   "issue": {"text":"1256","source":2,"place":"line 8"},
+   "state": {"text":"Hosting (section 2) and the day-45 rows (sections 6 to 10) are proposals and are not decided.","source":2,"place":"line 5"}
+  },
+  {
+   "id": "real_use",
+   "issue": {"text":"1287","source":11,"place":"line 3"},
+   "state": {"text":"No real customer financial data enters GeFi before a dated \"go\" record here, with evidence for each P0 row and an external test.","source":11,"place":"line 5"}
+  }
+ ],
+ "calculator": {
+  "model": {"text":"GF-M38","source":12,"place":"experimentId"},
+  "id": {"text":"MDL-0007","source":13,"place":"line 22"},
+  "version": {"text":"1.3","source":13,"place":"line 15"},
+  "tested": [
+   {"text":"gefi_quant.runway","source":12,"place":"engine"},
+   {"text":"gefi_quant.runway.plan_runway@runway-1.0.0","source":14,"place":"producer"}
+  ]
+ }
+}

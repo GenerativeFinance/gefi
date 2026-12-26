@@ -1,0 +1,296 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M67",
+  "slug": "multifactor-ranking-engine",
+  "views": [
+    {
+      "id": "difference-by-month",
+      "title": "Return of the best ranked shares minus the worst ranked shares after costs, by month",
+      "shows": "For each made-up test month, how much more the best ranked shares returned than the worst ranked shares, for the model and for simpler rankings.",
+      "doesNotShow": "It does not show how real shares would do, because the made-up returns were built to reward these signals.",
+      "form": "bars",
+      "unit": "return as a share of the money",
+      "units": [
+        {
+          "label": "return as a share of the money",
+          "stated": [
+            {
+              "text": "return_ratio",
+              "source": "result",
+              "place": "contract.criteria[2].unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Ranking date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "asOfDate",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json",
+          "sha256": "68b17292d67744e253ac95bdf869a3ee26c4c27625c062a9c42dfa018a55a0a5"
+        },
+        {
+          "id": "practice",
+          "path": "platform/evaluation/results/gfm67-ranking-walk-forward/development-attempt-1.json",
+          "sha256": "c99bfb1a6b9a235656e8a5b6570f465f96d1298a7a700bd7620db79d9b6d4c21"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "methods.globalWinsor.periods",
+          "recorded": 12,
+          "kept": 12,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "methods.momentumOnly.periods",
+          "recorded": 12,
+          "kept": 12,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "methods.globalRaw.periods",
+          "recorded": 12,
+          "kept": 12,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "methods.sectorWinsor.periods",
+          "recorded": 12,
+          "kept": 12,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "globalWinsor",
+          "label": "Model: several signals, extreme values limited",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "topMinusBottomNet",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "momentumOnly",
+          "label": "Past price rise only",
+          "role": "comparison",
+          "unit": "return as a share of the money",
+          "list": 1,
+          "field": "topMinusBottomNet",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "globalRaw",
+          "label": "Several signals, extreme values kept",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 2,
+          "field": "topMinusBottomNet",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "sectorWinsor",
+          "label": "Several signals, compared inside each sector",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 3,
+          "field": "topMinusBottomNet",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Month-by-month test on made-up shares",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "A practice run on earlier made-up months was inconclusive, because the lead of the model over the simpler ranking was not clearly larger than zero.",
+        "because": [
+          {
+            "text": "inconclusive",
+            "source": "practice",
+            "place": "status"
+          },
+          {
+            "text": "inconclusive",
+            "source": "practice",
+            "place": "contract.criterionOutcomes[\"net-spread-advantage\"]"
+          },
+          {
+            "text": "-0.004970833333333336",
+            "source": "practice",
+            "place": "contract.metrics[2].interval[0]"
+          },
+          {
+            "text": "0.032690277777777776",
+            "source": "practice",
+            "place": "contract.metrics[2].interval[1]"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Synthetic data only. The invented return mechanism rewards its own latent factors.",
+          "source": "result",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"2028-01-04","at":[0,0,0,0],"values":["0.015616666666666668","0.02199166666666667","0.017858333333333334","0.0034916666666666664"],"cells":[]},
+        {"order":"2028-02-04","at":[1,1,1,1],"values":["0.015316666666666666","0.02824166666666667","0.008508333333333335","0.015608333333333332"],"cells":[]},
+        {"order":"2028-03-04","at":[2,2,2,2],"values":["0.038525","0.02825","0.028925","0.021383333333333334"],"cells":[]},
+        {"order":"2028-04-04","at":[3,3,3,3],"values":["0.023275","0.03233333333333333","0.0131","0.017558333333333332"],"cells":[]},
+        {"order":"2028-05-04","at":[4,4,4,4],"values":["-0.004808333333333333","-0.015175000000000001","-0.008658333333333334","0.020816666666666664"],"cells":[]},
+        {"order":"2028-06-04","at":[5,5,5,5],"values":["0.05653333333333333","0.0031166666666666673","0.048225","0.06025833333333333"],"cells":[]},
+        {"order":"2028-07-04","at":[6,6,6,6],"values":["0.05544166666666667","0.017266666666666666","0.03130833333333333","0.05594166666666667"],"cells":[]},
+        {"order":"2028-08-04","at":[7,7,7,7],"values":["0.0498","0.01655","0.05014166666666667","0.04535"],"cells":[]},
+        {"order":"2028-09-04","at":[8,8,8,8],"values":["0.023283333333333336","0.020175000000000002","0.0021333333333333334","0.023041666666666665"],"cells":[]},
+        {"order":"2028-10-04","at":[9,9,9,9],"values":["0.014466666666666666","0.006549999999999999","0.026616666666666663","0.00505"],"cells":[]},
+        {"order":"2028-11-04","at":[10,10,10,10],"values":["-0.0028500000000000005","-0.0008750000000000012","-0.0041666666666666675","-0.022391666666666667"],"cells":[]},
+        {"order":"2028-12-04","at":[11,11,11,11],"values":["0.024658333333333334","0.010516666666666667","0.004358333333333334","0.023658333333333333"],"cells":[]}
+      ]
+    },
+    {
+      "id": "average-by-method",
+      "title": "Average return of the best ranked shares minus the worst ranked shares, by method",
+      "shows": "The average over all test months before and after trading costs, for the model and for simpler rankings.",
+      "doesNotShow": "It does not show how real shares would do, because the made-up returns were built to reward these signals.",
+      "form": "bars",
+      "unit": "return as a share of the money",
+      "units": [
+        {
+          "label": "return as a share of the money",
+          "stated": [
+            {
+              "text": "return_ratio",
+              "source": "result",
+              "place": "contract.criteria[2].unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Method",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json",
+          "sha256": "68b17292d67744e253ac95bdf869a3ee26c4c27625c062a9c42dfa018a55a0a5"
+        },
+        {
+          "id": "practice",
+          "path": "platform/evaluation/results/gfm67-ranking-walk-forward/development-attempt-1.json",
+          "sha256": "c99bfb1a6b9a235656e8a5b6570f465f96d1298a7a700bd7620db79d9b6d4c21"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "methods",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Before costs",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "summary.meanTopMinusBottom",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "After costs",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "summary.meanTopMinusBottomNet",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Month-by-month test on made-up shares",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": "A practice run on earlier made-up months was inconclusive, because the lead of the model over the simpler ranking was not clearly larger than zero.",
+        "because": [
+          {
+            "text": "inconclusive",
+            "source": "practice",
+            "place": "status"
+          },
+          {
+            "text": "inconclusive",
+            "source": "practice",
+            "place": "contract.criterionOutcomes[\"net-spread-advantage\"]"
+          },
+          {
+            "text": "-0.004970833333333336",
+            "source": "practice",
+            "place": "contract.metrics[2].interval[0]"
+          },
+          {
+            "text": "0.032690277777777776",
+            "source": "practice",
+            "place": "contract.metrics[2].interval[1]"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Synthetic data only. The invented return mechanism rewards its own latent factors.",
+          "source": "result",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"globalWinsor","name":"Model: several signals, extreme values limited","at":["globalWinsor"],"values":["0.02863263888888889","0.025771527777777775"],"cells":[]},
+        {"order":"momentumOnly","name":"Past price rise only","at":["momentumOnly"],"values":["0.01657847222222222","0.014078472222222221"],"cells":[]},
+        {"order":"globalRaw","name":"Several signals, extreme values kept","at":["globalRaw"],"values":["0.020987500000000003","0.01819583333333333"],"cells":[]},
+        {"order":"sectorWinsor","name":"Several signals, compared inside each sector","at":["sectorWinsor"],"values":["0.0253","0.022480555555555556"],"cells":[]}
+      ]
+    }
+  ]
+}

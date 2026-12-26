@@ -1,0 +1,145 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M88",
+ "slug": "monte-carlo-simulation-service",
+ "name": "Monte Carlo Simulation Service",
+ "version": {
+  "state": "described",
+  "version": "monte-carlo-run-1.0.0",
+  "file": "monte-carlo-run-1.0.0.json",
+  "source": 1,
+  "chosenBy": "only",
+  "reason": "When this record was built, this was the only declared version of this model.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/monte_carlo_run.py","entry":"gefi_quant.monte_carlo_run.run_monte_carlo"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"Do the simulated paths, moments and refusals of the Monte Carlo service agree with the closed forms of the declared lognormal process, at the declared seeds?","source":0,"place":"researchQuestion.question"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"modelResult.terminal","label":"Levels at the end, with their average and spread","kind":"rows","unit":{"text":"dimensionless index level, no currency","place":"units.state"}},
+   {"path":"modelResult.meanPath","label":"Average path","kind":"rows","unit":{"text":"dimensionless index level, no currency","place":"units.state"}},
+   {"path":"modelResult.calibrationStatus","label":"Are the indices fitted to a real market?","kind":"status","unit":null}
+  ],
+  "all": {"runtimeObservation":"object","modelResult":"object"},
+  "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","computationStatus","code","scope"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"configuration.states","label":"Indices to simulate","kind":"rows","unit":null},
+   {"path":"configuration.states[].initialLevel","label":"Level at the start","kind":"number","unit":{"text":"dimensionless index level, no currency","place":"units.state"}},
+   {"path":"configuration.states[].annualVolatilityPpm","label":"How much the index moves in a year","kind":"parts_per_million","unit":{"text":"integer parts per million","place":"units.annualInput"}},
+   {"path":"configuration.paths","label":"Number of random paths","kind":"number","unit":null},
+   {"path":"configuration.stepDays","label":"Days in one step","kind":"duration","unit":{"text":"ACT/365F and calendar day steps","place":"units.time"}},
+   {"path":"configuration.steps","label":"Number of steps","kind":"number","unit":null},
+   {"path":"configuration.seed","label":"Start number of the random generator","kind":"number","unit":{"text":"unsigned decimal string, seed 64 bits","place":"units.rng"}}
+  ],
+  "all": {"configuration":"object"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"dimensionless index level, no currency","source":1,"place":"units.state"},
+   {"text":"integer parts per million","source":1,"place":"units.annualInput"},
+   {"text":"ACT/365F and calendar day steps","source":1,"place":"units.time"},
+   {"text":"unsigned decimal string, seed 64 bits and stream 63 bits","source":1,"place":"units.rng"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give one or more made-up indices with their level at the start, how fast they grow and how much they move, how they move together, the number of paths, and a start number for the random generator.",
+  "does": "The calculation draws random steps and builds many possible paths. The same start number gives the same paths again. It also works out the average from a formula, so that you can compare.",
+  "get": "You get the average level at the end, the levels that given parts of the paths stay below, and the uncertainty that comes from the number of paths. The indices are not market prices.",
+  "rules": [
+   {"text":"Arithmetic SDE drift uses log increment (mu - sigma²/2)*dt + sigma*sqrt(dt)*Z; log-return-mean mode uses mu*dt instead. Volatility is annualized.","source":3,"place":"GF-M88 numerical handoff — monte-carlo-1.0.0"},
+   {"text":"Mean SE is sample standard deviation / sqrt(n), unavailable for n=1.","source":3,"place":"GF-M88 numerical handoff — monte-carlo-1.0.0"},
+   {"text":"Summaries include sample mean/variance/second moment, analytic GBM moments, mean-path, selected sample paths and type-7 interpolated terminal quantiles.","source":3,"place":"GF-M88 numerical handoff — monte-carlo-1.0.0"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"configuration.states","rows":3},
+   {"field":1,"label":"Level of the first index at the start","place":"configuration.states[0].initialLevel","value":"100"},
+   {"field":2,"label":"How much the first index moves in a year","place":"configuration.states[0].annualVolatilityPpm","value":"150000"},
+   {"field":3,"place":"configuration.paths","value":"256"},
+   {"field":4,"place":"configuration.stepDays","value":"365"},
+   {"field":5,"place":"configuration.steps","value":"1"},
+   {"field":6,"place":"configuration.seed","value":"42"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"modelResult.terminal","rows":3},
+   {"field":1,"place":"modelResult.meanPath","rows":1},
+   {"field":2,"place":"modelResult.calibrationStatus","value":"not_calibrated"},
+   {"label":"Average level of the first index at the end","kind":"number","unit":{"text":"dimensionless index level, no currency","place":"units.state"},"place":"modelResult.terminal[0].terminalMean","value":"100.68013592874861"},
+   {"label":"Average level of the first index at the end, from the formula","kind":"number","unit":{"text":"dimensionless index level, no currency","place":"units.state"},"place":"modelResult.terminal[0].analyticMean","value":"101.13135192236113"},
+   {"label":"Uncertainty of the average","kind":"number","place":"modelResult.terminal[0].meanStandardError","value":"0.8424035192450089"},
+   {"label":"A given part of the paths","kind":"number","place":"modelResult.terminal[0].quantiles[0].probability","value":"0.05"},
+   {"label":"Level that the given part of the paths stays below","kind":"number","unit":{"text":"dimensionless index level, no currency","place":"units.state"},"place":"modelResult.terminal[0].quantiles[0].level","value":"78.67211911155715"},
+   {"label":"Paths that failed","kind":"number","place":"modelResult.failedSampleCount","value":"0"}
+  ],
+  "version": {"state":"recorded","text":"monte-carlo-run-1.0.0","source":2,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"synthetic_index_simulation","source":2,"place":"output.scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"120","source":1,"place":"horizon.maxSteps"},
+   {"text":"366","source":1,"place":"horizon.maxStepDays"},
+   {"text":"20000","source":1,"place":"horizon.maxPaths"},
+   {"text":"8","source":1,"place":"horizon.maxStates"},
+   {"text":"250000","source":1,"place":"horizon.maxPathStepStateProduct"},
+   {"text":"5","source":1,"place":"horizon.maxSamplePaths"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"binary64 with no currency or minor-unit rounding","source":1,"place":"rounding.diagnostics"},
+   {"text":"pin Python executable, operating system, architecture and math environment; retain exact bytes within that context","source":1,"place":"rounding.replay"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"no implicit inputs","source":1,"place":"missingValues.inputs"},
+   {"text":"sample variance and mean standard error are null with one path; batch quantile error is null below 256 paths","source":1,"place":"missingValues.uncertainty"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [{"text":"Bounded synthetic Monte Carlo stress and research scenarios under declared assumptions.","source":1,"place":"permittedUse[0]"}]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"No market calibration or realistic investment claim. The existing synthetic numerical study applies to the underlying producer, not an activated project runtime.","source":1,"place":"limitations[0]"},
+   {"text":"Complete-workload proof unavailable.","source":1,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"The Python producer enforces the workload product, square symmetric PSD matrix, unique state IDs, exact RNG ranges and finite analytic moment domain.","source":1,"place":"crossFieldValidation[0]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/evaluation/gfm_protocols/v2.GF-M88.json","sha256":"6a42f1e8ad59d742b4853e6b46e850af0c67e4fff62e2069922d915ed736d677"},
+  {"path":"platform/services/quant-engine/declarations/monte-carlo-run-1.0.0.json","sha256":"568a7944c48dd8b6d7fa3a4ccefb2ca0f3401b21be5f67b26851a04a08d0fa4e"},
+  {"path":"platform/services/quant-engine/declarations/monte-carlo-run-1.0.0-example.json","sha256":"18b8ae2f872423f847ae42190e23ccfdfc61a34cf3f4ceb53cccd58fe0e17c32"},
+  {"path":"platform/services/quant-engine/MONTE-CARLO-HANDOFF.md","sha256":"bcba48b2893d05388e919e27a75c8bafaf5c79e0ff3d47dcf89664249b982f33"}
+ ]
+}

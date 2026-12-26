@@ -1,0 +1,109 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M22",
+ "slug": "accretion-dilution",
+ "name": "Accretion / Dilution",
+ "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"Under a defined acquisition, accounting basis, financing policy, and realization path, how do the acquirer's EPS and credit/liquidity constraints change over the next three to five years?","source":0,"place":"1. Definition, audience and outputs"},
+  "others": []
+ },
+ "outputs": {
+  "state": "names_only",
+  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"eps.proForma","label":"Earnings per share after the deal","kind":"number","unit":null},
+   {"path":"eps.relativeChange","label":"Change against the buyer alone, as a fraction","kind":"number","unit":null},
+   {"path":"breakEvenFullPeriodAfterTaxSynergyMinor","label":"Savings needed for no change in earnings per share (below zero means that none are needed)","kind":"number","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","merger":"object","eps":"object","breakEvenFullPeriodAfterTaxSynergyMinor":"object","breakEvenEpsResidual":"object","interpretation":"string"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","computationStatus"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "names_only",
+  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "main": [
+   {"path":"transaction.buyer.fullPeriodNetIncomeMinor","label":"Net income of the buyer","kind":"number","unit":null},
+   {"path":"transaction.buyer.units","label":"Shares of the buyer","kind":"number","unit":null},
+   {"path":"transaction.target.fullPeriodNetIncomeMinor","label":"Net income of the company that is bought","kind":"number","unit":null},
+   {"path":"transaction.allocation.cashConsiderationMinor","label":"Price paid in cash","kind":"number","unit":null},
+   {"path":"transaction.allocation.stockFairValueMinor","label":"Price paid in shares","kind":"number","unit":null},
+   {"path":"transaction.fullPeriodAfterTaxSynergyMinor","label":"Savings after tax","kind":"number","unit":null}
+  ],
+  "all": {"transaction":"object"},
+  "housekeeping": [],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"It inherits currency, integer minor money, 1–366 actual-day period, closing-day ownership, rational weighted shares, supplied after-tax rates and provisional purchase accounting.","source":2,"place":"GF-M22 exact EPS comparison"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the same facts as for the merger model: both companies, the price in cash and shares, the debt, the fees and the savings after tax.",
+  "does": "The calculation runs the merger model first. It divides the earnings of the combined company by the average number of shares and compares the result with the buyer alone. It also solves for the savings that would leave earnings per share unchanged.",
+  "get": "You get earnings per share before and after the deal, the change, and the savings needed to break even.",
+  "rules": [
+   {"text":"EPS is exact currency minor units per weighted share, with no display rounding.","source":2,"place":"GF-M22 exact EPS comparison"},
+   {"text":"Positive baseline EPS permits an exact fractional relative change (multiply by 100 only for percentage display). Zero and negative baselines return explicit undefined reasons and retain absolute EPS change.","source":2,"place":"GF-M22 exact EPS comparison"},
+   {"text":"Break-even full-period after-tax synergy solves equality of pro forma EPS and standalone EPS using the same owned-period fraction; negative requirements are retained. It is arithmetic, not economic value or a forecast of delivered synergies.","source":2,"place":"GF-M22 exact EPS comparison"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "cases[cash-deal].input",
+  "inputs": [
+   {"field":0,"place":"transaction.buyer.fullPeriodNetIncomeMinor","value":"100"},
+   {"field":1,"place":"transaction.buyer.units","value":"100"},
+   {"field":2,"place":"transaction.target.fullPeriodNetIncomeMinor","value":"40"},
+   {"field":3,"place":"transaction.allocation.cashConsiderationMinor","value":"300"},
+   {"field":4,"place":"transaction.allocation.stockFairValueMinor","value":"0"},
+   {"field":5,"place":"transaction.fullPeriodAfterTaxSynergyMinor","value":"20"}
+  ],
+  "outputPlace": "cases[cash-deal].observed",
+  "outputs": [
+   {"field":0,"place":"eps.proForma","value":"1207/1000"},
+   {"field":1,"place":"eps.relativeChange","value":"207/1000"},
+   {"field":2,"place":"breakEvenFullPeriodAfterTaxSynergyMinor","value":"-7/10"},
+   {"label":"Earnings per share of the buyer alone","kind":"number","place":"eps.standalone","value":"1"},
+   {"label":"Unit written in the test","kind":"status","place":"eps.unit","value":"currency_minor_per_weighted_share"}
+  ],
+  "version": {"state":"recorded","text":"accretion-dilution-1.0.0","source":1,"place":"cases[cash-deal].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":1,"place":"scope","madeUp":true},
+  "working": [
+   {"text":"Standalone 100/100 = 1; pro forma 120.7/100 = 1207/1000 (+20.7%). Break-even synergy s: 100 = 120.7 + (s-20) -> s = -0.7.","source":1,"place":"cases[cash-deal].reference"}
+  ]
+ },
+ "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "rounding": {
+  "state": "recorded",
+  "items": [{"text":"EPS is exact currency minor units per weighted share, with no display rounding.","source":2,"place":"GF-M22 exact EPS comparison"}]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"The sole wrapper field is required; missing or invalid inputs fail. Funding/accounting blocks propagate with EPS null.","source":2,"place":"GF-M22 exact EPS comparison"}
+  ]
+ },
+ "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this model. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"It is arithmetic, not economic value or a forecast of delivered synergies.","source":2,"place":"GF-M22 exact EPS comparison"},
+   {"text":"Numerical reference only; full GF-M experiment not_run","source":1,"place":"limitations[0]"},
+   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":1,"place":"limitations[1]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/docs/financial/accretion-dilution-research.md","sha256":"a9adba1b7561849ae7a2fcf0879183e9b12e2f252ce4b39f2f57256e697f6a91"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/accretion-dilution-2026-12-04-observed.json","sha256":"9f43dd57f1bc1e1c7fd1b110b74c629507dd3a36229486e27fa3b4c8639d4200"},
+  {"path":"platform/services/quant-engine/ACCRETION-DILUTION-HANDOFF.md","sha256":"8acf52950dc8f138fe7d698012454b034b7b3d3c719182379d62cd17fe15f9c9"}
+ ]
+}

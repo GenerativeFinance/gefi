@@ -1,0 +1,136 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M25",
+ "slug": "spin-off-model",
+ "name": "Spin-Off Model",
+ "version": {
+  "state": "described",
+  "version": "spin-off-1.0.0",
+  "file": "spin-off-1.0.0.json",
+  "source": 1,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": ["spin-off-1.1.0.json","spin-off-statements-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/spin_off.py","entry":"gefi_quant.spin_off.spin_off"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"research","text":"The economic question: two independent companies versus one combined company","source":0,"place":"The economic question: two independent companies versus one combined company"},
+  "others": []
+ },
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"periods[].parentOperatingCashMinor","label":"Operating cash of the parent in each period","kind":"minor_units","unit":{"text":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion.","place":"units"}},
+   {"path":"periods[].spinOperatingCashMinor","label":"Operating cash of the new company in each period","kind":"minor_units","unit":{"text":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion.","place":"units"}},
+   {"path":"historicalAllocations[].spinAllocatedMinor","label":"Past shared cost given to the new company","kind":"minor_units","unit":{"text":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion.","place":"units"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","historicalAllocations":"array","periods":"array"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","historicalResidualMinor","forecastStatus","computationStatus"],
+  "source": 1
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"history.spinRevenueMinor","label":"Past revenue of the new company","kind":"minor_units","unit":{"text":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion.","place":"units"}},
+   {"path":"pools[].costMinor","label":"Shared costs of the past","kind":"minor_units","unit":{"text":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion.","place":"units"}},
+   {"path":"periods[].poolOutcomes","label":"What becomes of each shared cost","kind":"rows","unit":null},
+   {"path":"periods[].spinNewCostMinor","label":"New costs of the new company","kind":"minor_units","unit":{"text":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion.","place":"units"}},
+   {"path":"periods[].fullPeriodTransitionFeeMinor","label":"Fee for services during the change","kind":"minor_units","unit":{"text":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion.","place":"units"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","historicalPeriodStart":"string","historicalPeriodEndExclusive":"string","history":"object","pools":"array","parentOpeningCashMinor":"string","spinOpeningCashMinor":"string","transitionStartDate":"string","transitionEndExclusive":"string","periods":"array"},
+  "housekeeping": [],
+  "source": 1
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion.","source":1,"place":"units"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the past revenue and costs of both parts, the shared costs with a key to split them, and for each future period what every shared cost becomes, plus new and one-time costs.",
+  "does": "The calculation splits each past shared cost once by its key. For the future it uses only the costs you supply. The fee for services during the change is paid by the new company and received by the parent, so it cancels out in total.",
+  "get": "You get the operating cash and closing cash of both companies, any cash that is missing, and a bridge from one company to two.",
+  "rules": [
+   {"text":"Historical pools use exact rational driver shares and largest remainder; equal remainders use ascending entity key.","source":1,"place":"rounding"},
+   {"text":"Transition fee uses actual overlap days / forecast days and half-even rounding.","source":1,"place":"rounding"},
+   {"text":"Forecasts require exactly one outcome for every pool: parent cost + spin cost + eliminated cost = supplied unseparated period pool cost.","source":4,"place":"GF-M25 historical allocation and standalone cash slice"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 2,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"history.spinRevenueMinor","value":"400"},
+   {"field":1,"label":"Shared IT cost of the past","place":"pools[0].costMinor","value":"100"},
+   {"field":2,"place":"periods[0].poolOutcomes","rows":1},
+   {"field":3,"place":"periods[0].spinNewCostMinor","value":"30"},
+   {"field":4,"place":"periods[0].fullPeriodTransitionFeeMinor","value":"20"}
+  ],
+  "outputPlace": "expected",
+  "outputs": [
+   {"field":0,"label":"Operating cash of the parent","place":"periods[0].parentOperatingCashMinor","value":"245"},
+   {"field":1,"label":"Operating cash of the new company","place":"periods[0].spinOperatingCashMinor","value":"115"},
+   {"field":2,"place":"historicalAllocations[0].spinAllocatedMinor","value":"40"},
+   {"label":"Operating cash without the split","kind":"minor_units","place":"periods[0].unseparatedOperatingCashMinor","value":"400"},
+   {"label":"Difference that is not explained","kind":"minor_units","place":"periods[0].combinedResidualMinor","value":"0"}
+  ],
+  "version": {"state":"recorded","text":"spin-off-1.0.0","source":2,"place":"expected.modelVersion"},
+  "origin": {"state":"recorded","text":"The independent worked example uses synthetic minor-unit values","source":0,"place":"GeFi model scope and evidence: what exists today","madeUp":true},
+  "working": [
+   {"text":"Hand reconciliation: historical shared100 split60/40; parent600-300-70-5+20=245; spin400-200-20-30-15-20=115; combined360=400-40. Carve historical direct200 minus allocation40=160. Exact minor-unit tolerance0.","source":2,"place":"oracle"}
+  ]
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"Historical period is 1–366 days. Forecast has 1–120 periods of 1–366 days, starts no earlier than historical end, and is contiguous after its first period. All dates are start-inclusive/end-exclusive.","source":1,"place":"horizon"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Historical pools use exact rational driver shares and largest remainder; equal remainders use ascending entity key. Transition fee uses actual overlap days / forecast days and half-even rounding. No intermediate floating-point money.","source":1,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Required inputs never default. Missing or inconsistent history/pools are controlled errors. Negative closing cash is retained as blocked_funding, with its funding gap. Unmapped carve-out lines block reconstruction and leave columns/separation null, never zero.","source":1,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Compare supplied historical allocations and explicit standalone cash scenarios for research; no legal, accounting, tax or transaction approval.","source":1,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "version": "spin-off-statements-1.0.0",
+   "items": [{"text":"Accounting, tax, legal, lender, rating or transaction approval of a separation.","source":3,"place":"prohibitedUses[0]"}]
+  }
+ ],
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"JSON Schema validates structure; producer additionally validates signed 64-bit inputs/posted cash, dates, record uniqueness, period ordering, pool conservation and ledger perimeters. Derived funding-gap magnitude can be 2^63 for minimum signed closing cash.","source":1,"place":"limitations[0]"},
+   {"text":"Historical allocation does not determine forecast costs. Every forecast pool requires explicit parent, spin and eliminated amounts; stranded cost is a subset, not an additional charge.","source":1,"place":"limitations[1]"},
+   {"text":"Equal-value line swaps cannot be detected by aggregate reconciliation. An approved source-to-perimeter mapping is required outside this producer.","source":1,"place":"limitations[2]"},
+   {"text":"No authorized project execution, dataset permission, catalogue activation or complete-workload proof is established by these declarations.","source":1,"place":"limitations[3]"},
+   {"text":"The accepted kernel reconstructs historical contribution and operating cash only. Full accrual statements, working-capital bridges and debt allocation require separately specified inputs and versioned accounting relationships; they are not inferred by this declaration.","source":1,"place":"limitations[4]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"_research/spin-off-model-evidence.md","sha256":"0e97e885e6fb279fc68e90916faa61ff2cf4653ea5e4b8946a11dbec128c364c"},
+  {"path":"platform/services/quant-engine/declarations/spin-off-1.0.0.json","sha256":"1330be6ac4ce0e987813fb0a910bd40ff6a40f70184b8cf75f09e602cf1e6386"},
+  {"path":"platform/docs/financial/examples/spin-off-worked-example.json","sha256":"6c9dadffd43831060490b0b5a5d839a592b1e627b98133f82d904e891a5f50bc"},
+  {"path":"platform/services/quant-engine/declarations/spin-off-statements-1.0.0.json","sha256":"8dd2238d2d04fb54618ba149f35a4ccf4a8717a3209ed7cb0615f5a0fbb5488e"},
+  {"path":"platform/services/quant-engine/SPIN-OFF-HANDOFF.md","sha256":"f232e1d6f072bdb7642cd85fc0f115362b8e7f4d621f054424c2a665ce969862"}
+ ]
+}

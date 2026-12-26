@@ -1,0 +1,126 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M29",
+ "slug": "growth-equity-model",
+ "name": "Growth Equity Model",
+ "version": {
+  "state": "described",
+  "version": "growth-equity-1.0.0",
+  "file": "growth-equity-1.0.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": ["growth-equity-exit-1.0.0.json"],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/growth_equity.py","entry":"gefi_quant.growth_equity.growth_equity"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"investorExitProceedsMinor","label":"Money the investor gets at the exit","kind":"minor_units","unit":{"text":"One caller-supplied currency with 0-6 minor digits; money as canonical signed 64-bit integer minor-unit strings. No FX conversion.","place":"units.money"}},
+   {"path":"investorMoic","label":"Money back for each unit invested","kind":"ratio","unit":{"text":"Ownership, dilution and MOIC are exact rationals {numerator, denominator}.","place":"units.ratios"}},
+   {"path":"investorIrr.annualRate","label":"Return for a year","kind":"rate","unit":{"text":"The IRR is an ACT/365F annual ratio with its declared bracket, tolerances and status.","place":"units.ratios"}}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","issuerGrossPrimaryMinor":"string","secondarySellerProceedsMinor":"string","postRoundUnits":"string","investorAsConvertedOwnership":"object","remainingCommonDilutionFraction":"object","issuerClosingCashMinor":"string","issuerFundingGapMinor":"string","exitWaterfall":"null|object","investorExitProceedsMinor":"null|string","investorMoic":"null|object","investorIrr":"null|object"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","fundingResidualMinor","scenarioStatus","computationStatus"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"priceMinorPerUnit","label":"Price of one share","kind":"minor_units","unit":{"text":"price is a positive integer number of minor units per unit.","place":"units.units"}},
+   {"path":"primaryUnits","label":"New shares sold by the company","kind":"shares","unit":{"text":"Whole common-equivalent units as canonical integer strings","place":"units.units"}},
+   {"path":"secondaryUnits","label":"Old shares sold by holders","kind":"shares","unit":{"text":"Whole common-equivalent units as canonical integer strings","place":"units.units"}},
+   {"path":"preRoundCommonUnits","label":"Shares before the round","kind":"shares","unit":{"text":"Whole common-equivalent units as canonical integer strings","place":"units.units"}},
+   {"path":"exitEquityProceedsMinor","label":"Money for all owners at the exit","kind":"minor_units","unit":{"text":"One caller-supplied currency with 0-6 minor digits; money as canonical signed 64-bit integer minor-unit strings. No FX conversion.","place":"units.money"}},
+   {"path":"primaryPreference.kind","label":"Kind of preference on the new shares","kind":"status","unit":null}
+  ],
+  "all": {"currency":"string","minorDigits":"integer","entryDate":"string","exitDate":"string","preRoundCommonUnits":"string","primaryUnits":"string","secondaryUnits":"string","priceMinorPerUnit":"string","issuerOpeningCashMinor":"string","issuerFeesMinor":"string","investorFeesMinor":"string","primaryPreference":"object","exitEquityProceedsMinor":"string"},
+  "housekeeping": ["capitalizationBasis"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"One caller-supplied currency with 0-6 minor digits; money as canonical signed 64-bit integer minor-unit strings. No FX conversion.","source":0,"place":"units.money"},
+   {"text":"Whole common-equivalent units as canonical integer strings; price is a positive integer number of minor units per unit.","source":0,"place":"units.units"},
+   {"text":"Preference multiple and participation cap in ppm of the primary amount invested (1000000 = 1x).","source":0,"place":"units.preference"},
+   {"text":"Ownership, dilution and MOIC are exact rationals {numerator, denominator}. The IRR is an ACT/365F annual ratio with its declared bracket, tolerances and status.","source":0,"place":"units.ratios"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the shares before the round, the new shares and the old shares the investor buys, the price, the fees, the preference on the new shares, and the money for all owners at the exit.",
+  "does": "The calculation sends the money for new shares to the company and the money for old shares to the sellers. At the exit it pays the preference and the common shares, with the choice that is best for the investor.",
+  "get": "You get the cash of the company after the round, the share the investor owns, what the investor gets at the exit, the multiple and the yearly return.",
+  "rules": [
+   {"text":"Company cash = opening cash + primary units×price − issuer fees. Secondary seller cash = secondary units×price; investor cost adds both checks plus investor fees.","source":3,"place":"GF-M29 primary/secondary numerical slice"},
+   {"text":"Post-round units = pre-round + primary; secondary never dilutes the denominator or adds company cash.","source":3,"place":"GF-M29 primary/secondary numerical slice"},
+   {"text":"Exit payouts are computed exactly, then posted by largest remainder with class-id tie order, so posted payouts sum to proceeds","source":0,"place":"rounding"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"priceMinorPerUnit","value":"7"},
+   {"field":1,"place":"primaryUnits","value":"20"},
+   {"field":2,"place":"secondaryUnits","value":"15"},
+   {"field":3,"place":"preRoundCommonUnits","value":"90"},
+   {"field":4,"place":"exitEquityProceedsMinor","value":"1001"},
+   {"field":5,"place":"primaryPreference.kind","value":"participating"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"investorExitProceedsMinor","value":"400"},
+   {"field":1,"place":"investorMoic","value":"8/5"},
+   {"field":2,"place":"investorIrr.annualRate","value":"0.2649110640675782"},
+   {"label":"Share the investor owns","kind":"ratio","place":"investorAsConvertedOwnership","value":"7/22"},
+   {"label":"Cash of the company after the round","kind":"minor_units","place":"issuerClosingCashMinor","value":"155"}
+  ],
+  "version": {"state":"recorded","text":"growth-equity-1.0.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Arithmetic on public synthetic fixtures only","source":2,"place":"description of the file","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [{"text":"Single entry date and single exit date; exit strictly after entry and at most 36600 days later.","source":0,"place":"horizon"}]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Funding, ownership and dilution are exact. Preference claim and cap are half-even rounded to minor units from ppm (waterfall-1.0.0). Exit payouts are computed exactly, then posted by largest remainder with class-id tie order, so posted payouts sum to proceeds (conservationResidualMinor 0). MOIC is exact. The IRR is a bracketed root with rateAbsoluteTolerance 1e-12 and npvAbsoluteToleranceMinor 1e-8.","source":0,"place":"rounding"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Every input key is required; none defaults. With no primary units the preference must be kind none. Issuer fees above opening cash plus primary proceeds give computationStatus blocked_issuer_funding with the funding gap and a negative closing cash, and null exit waterfall, proceeds, MOIC and IRR; funding is never invented. Zero exit proceeds give IRR status undefined rather than a number.","source":0,"place":"missingValues"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Reconcile one supplied primary preferred issuance and secondary common transfer into company cash, seller proceeds, ownership, dilution and a supplied-exit waterfall, MOIC and IRR on synthetic or permitted research data; no legal, security, tax or investment approval.","source":0,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"The exit equity value is a supplied scenario, not a forecast (scenarioStatus supplied_exit_not_predictive_forecast). Operating growth, margins and exit timing are not modelled.","source":0,"place":"limitations[0]"},
+   {"text":"Existing capitalisation must be supplied as post-conversion common; SAFEs, notes, existing preferred classes, multiple sellers or prices and option pools are outside this version.","source":0,"place":"limitations[1]"},
+   {"text":"Secondary units transfer existing common and keep common rights; they add no company cash and do not change post-round units. Exit proceeds are total distributable equity including retained cash; cash is not added again.","source":0,"place":"limitations[2]"},
+   {"text":"JSON Schema validates structure; the producer additionally requires at least one investor unit, secondary below pre-round common, exit after entry within 36600 days, a cap at or above the preference multiple, a none preference without primary units, and signed 64-bit sums.","source":0,"place":"limitations[3]"},
+   {"text":"No authorised project execution, dataset permission, catalogue activation, API allowlist entry or complete-workload proof is provided by this declaration.","source":0,"place":"limitations[4]"}
+  ]
+ },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/growth-equity-1.0.0.json","sha256":"c99c5d0af9a179375b68c613a7d9da5f645189f623b7c818100f860f0fd08de3"},
+  {"path":"platform/services/quant-engine/declarations/growth-equity-1.0.0-example.json","sha256":"84c8e76fae61a694d991880ad9457aff2347079779ca9ae78e66982bfd2c5f18"},
+  {"path":"platform/evaluation/tests/test_growth_equity_declaration.py","sha256":"a0f972d8a5fbe5a072bd08f1d258891208323f3be4ad426a354a588a5a4bf232"},
+  {"path":"platform/services/quant-engine/GROWTH-EQUITY-HANDOFF.md","sha256":"cbc7527bbd58a6d96c9c47c0a0496debe367c610d8615aee7a8a57d82318b19f"}
+ ]
+}

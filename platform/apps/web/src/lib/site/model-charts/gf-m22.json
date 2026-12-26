@@ -1,0 +1,579 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M22",
+  "slug": "accretion-dilution",
+  "views": [
+    {
+      "id": "earnings-per-share",
+      "title": "Earnings per share by month: the buyer alone and with the deal",
+      "shows": "The buyer's earnings per share in each month on its own, and after the deal when it pays in new shares or in cash.",
+      "doesNotShow": "It does not show a forecast, because the companies, the price and the savings are made up.",
+      "form": "line",
+      "unit": "US cents per share",
+      "units": [
+        {
+          "label": "US cents per share",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            },
+            {
+              "text": "currency_minor_per_actual_day_weighted_share",
+              "source": "reference",
+              "place": "cases[0].observed.base.epsUnit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Month starting",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "startDate",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/accretion-dated-sensitivity-2026-12-04-observed.json",
+          "sha256": "061954e5e73c3636ceb8727dc966d2d58209dcdd9b26667a9d8c763d7e1e6fb7"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.cells[0].periods",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[0].observed.cells[2].periods",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[0].observed.cells[1].periods",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[0].observed.cells[3].periods",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "alone",
+          "label": "Buyer alone",
+          "role": "comparison",
+          "unit": "US cents per share",
+          "list": 0,
+          "field": "standaloneEps",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "shares",
+          "label": "With the deal, paid in shares",
+          "role": "result",
+          "unit": "US cents per share",
+          "list": 0,
+          "field": "proFormaEps",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "cash",
+          "label": "With the deal, paid in cash",
+          "role": "result",
+          "unit": "US cents per share",
+          "list": 1,
+          "field": "proFormaEps",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "shares-savings",
+          "label": "With the deal, paid in shares, extra savings",
+          "role": "result",
+          "unit": "US cents per share",
+          "list": 2,
+          "field": "proFormaEps",
+          "number": "fraction",
+          "opening": false
+        },
+        {
+          "id": "cash-savings",
+          "label": "With the deal, paid in cash, extra savings",
+          "role": "result",
+          "unit": "US cents per share",
+          "list": 3,
+          "field": "proFormaEps",
+          "number": "fraction",
+          "opening": false
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0,0,0,0],"values":["31/470","-248/5405","-62/1175","62/5405","31/2350"],"cells":[]},
+        {"order":"2026-02-01","at":[1,1,1,1],"values":["1/20","1/230","1/200","11/230","11/200"],"cells":[]},
+        {"order":"2026-03-01","at":[2,2,2,2],"values":["1/20","3/230","3/200","13/230","13/200"],"cells":[]}
+      ]
+    },
+    {
+      "id": "change-by-scenario",
+      "title": "Change in earnings per share by scenario",
+      "shows": "For each mix of payment, share price and savings, the change in the buyer's earnings per share divided by what it earns alone, in each month after the deal.",
+      "doesNotShow": "It does not show which scenario is likely, because the scenarios are chosen for the arithmetic only.",
+      "form": "bars",
+      "unit": "change divided by the buyer's own earnings per share",
+      "units": [
+        {
+          "label": "change divided by the buyer's own earnings per share",
+          "stated": []
+        },
+        {
+          "label": "parts per million",
+          "stated": []
+        },
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Scenario",
+        "kind": "name",
+        "unit": null,
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/accretion-dated-sensitivity-2026-12-04-observed.json",
+          "sha256": "061954e5e73c3636ceb8727dc966d2d58209dcdd9b26667a9d8c763d7e1e6fb7"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.cells",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "month-1",
+          "label": "First month",
+          "role": "result",
+          "unit": "change divided by the buyer's own earnings per share",
+          "list": 0,
+          "field": "periods[0].relativeChange",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "month-2",
+          "label": "Second month",
+          "role": "result",
+          "unit": "change divided by the buyer's own earnings per share",
+          "list": 0,
+          "field": "periods[1].relativeChange",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "month-3",
+          "label": "Third month",
+          "role": "result",
+          "unit": "change divided by the buyer's own earnings per share",
+          "list": 0,
+          "field": "periods[2].relativeChange",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "price",
+          "label": "Input: multiplier on the buyer's share price",
+          "role": "input",
+          "unit": "parts per million",
+          "list": 0,
+          "field": "priceMultiplierPpm",
+          "value": "decimal"
+        },
+        {
+          "id": "cash",
+          "label": "Input: part paid in cash",
+          "role": "input",
+          "unit": "parts per million",
+          "list": 0,
+          "field": "cashMixPpm",
+          "value": "decimal"
+        },
+        {
+          "id": "savings",
+          "label": "Input: extra savings",
+          "role": "input",
+          "unit": "US cents",
+          "list": 0,
+          "field": "synergyChangeMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"1","name":"Paid in shares","at":[0],"values":["-39/23","-21/23","-17/23"],"cells":["1000000","0","0"]},
+        {"order":"2","name":"Paid in shares, extra savings","at":[1],"values":["-19/23","-1/23","3/23"],"cells":["1000000","0","10"]},
+        {"order":"3","name":"Paid in cash","at":[2],"values":["-9/5","-9/10","-7/10"],"cells":["1000000","1000000","0"]},
+        {"order":"4","name":"Paid in cash, extra savings","at":[3],"values":["-4/5","1/10","3/10"],"cells":["1000000","1000000","10"]},
+        {"order":"5","name":"Paid in shares, buyer's share price doubled","at":[4],"values":["-75/43","-39/43","-31/43"],"cells":["2000000","0","0"]},
+        {"order":"6","name":"Paid in shares, buyer's share price doubled, extra savings","at":[5],"values":["-35/43","1/43","9/43"],"cells":["2000000","0","10"]},
+        {"order":"7","name":"Paid in cash, buyer's share price doubled","at":[6],"values":["-9/5","-9/10","-7/10"],"cells":["2000000","1000000","0"]},
+        {"order":"8","name":"Paid in cash, buyer's share price doubled, extra savings","at":[7],"values":["-4/5","1/10","3/10"],"cells":["2000000","1000000","10"]}
+      ]
+    },
+    {
+      "id": "change-by-scenario-less-cash",
+      "title": "Change in earnings per share by scenario, when the buyer has too little cash",
+      "shows": "The same made-up deal with a buyer that holds much less cash, so that the model stops every scenario in which the whole price is paid in cash.",
+      "doesNotShow": "It does not show how the buyer could find the missing money.",
+      "form": "bars",
+      "unit": "change divided by the buyer's own earnings per share",
+      "units": [
+        {
+          "label": "change divided by the buyer's own earnings per share",
+          "stated": []
+        },
+        {
+          "label": "parts per million",
+          "stated": []
+        },
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Scenario",
+        "kind": "name",
+        "unit": null,
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/accretion-dated-sensitivity-2026-12-04-observed.json",
+          "sha256": "061954e5e73c3636ceb8727dc966d2d58209dcdd9b26667a9d8c763d7e1e6fb7"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[1].observed.cells",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "month-1",
+          "label": "First month",
+          "role": "result",
+          "unit": "change divided by the buyer's own earnings per share",
+          "list": 0,
+          "field": "periods[0].relativeChange",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "month-2",
+          "label": "Second month",
+          "role": "result",
+          "unit": "change divided by the buyer's own earnings per share",
+          "list": 0,
+          "field": "periods[1].relativeChange",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "month-3",
+          "label": "Third month",
+          "role": "result",
+          "unit": "change divided by the buyer's own earnings per share",
+          "list": 0,
+          "field": "periods[2].relativeChange",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "price",
+          "label": "Input: multiplier on the buyer's share price",
+          "role": "input",
+          "unit": "parts per million",
+          "list": 0,
+          "field": "priceMultiplierPpm",
+          "value": "decimal"
+        },
+        {
+          "id": "cash",
+          "label": "Input: part paid in cash",
+          "role": "input",
+          "unit": "parts per million",
+          "list": 0,
+          "field": "cashMixPpm",
+          "value": "decimal"
+        },
+        {
+          "id": "savings",
+          "label": "Input: extra savings",
+          "role": "input",
+          "unit": "US cents",
+          "list": 0,
+          "field": "synergyChangeMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped scenario has no earnings, because the model does not calculate a deal that is not paid for.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"1","name":"Paid in shares","at":[0],"values":["-39/23","-21/23","-17/23"],"cells":["1000000","0","0"]},
+        {"order":"2","name":"Paid in shares, extra savings","at":[1],"values":["-19/23","-1/23","3/23"],"cells":["1000000","0","10"]},
+        {"order":"3","name":"Paid in cash, stopped: too little money","at":[2],"values":[null,null,null],"cells":["1000000","1000000","0"]},
+        {"order":"4","name":"Paid in cash, extra savings, stopped: too little money","at":[3],"values":[null,null,null],"cells":["1000000","1000000","10"]},
+        {"order":"5","name":"Paid in shares, buyer's share price doubled","at":[4],"values":["-75/43","-39/43","-31/43"],"cells":["2000000","0","0"]},
+        {"order":"6","name":"Paid in shares, buyer's share price doubled, extra savings","at":[5],"values":["-35/43","1/43","9/43"],"cells":["2000000","0","10"]},
+        {"order":"7","name":"Paid in cash, buyer's share price doubled, stopped: too little money","at":[6],"values":[null,null,null],"cells":["2000000","1000000","0"]},
+        {"order":"8","name":"Paid in cash, buyer's share price doubled, extra savings, stopped: too little money","at":[7],"values":[null,null,null],"cells":["2000000","1000000","10"]}
+      ]
+    },
+    {
+      "id": "scenarios-by-case",
+      "title": "Scenarios that the model calculated and scenarios that it stopped, by tested case",
+      "shows": "For each made-up case, how many scenarios of payment, share price and savings were calculated and how many were stopped because the buyer has too little money.",
+      "doesNotShow": "It does not show which case is better, because the cases differ only in the day of the share split and in the cash of the buyer.",
+      "form": "bars",
+      "unit": "scenarios",
+      "units": [
+        {
+          "label": "scenarios",
+          "stated": []
+        },
+        {
+          "label": "US cents per share",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            },
+            {
+              "text": "currency_minor_per_actual_day_weighted_share",
+              "source": "reference",
+              "place": "cases[0].observed.base.epsUnit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/accretion-dated-sensitivity-2026-12-04-observed.json",
+          "sha256": "061954e5e73c3636ceb8727dc966d2d58209dcdd9b26667a9d8c763d7e1e6fb7"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "calculated",
+          "label": "Calculated",
+          "role": "result",
+          "unit": "scenarios",
+          "list": 0,
+          "field": "observed.computedCellCount",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "stopped",
+          "label": "Stopped",
+          "role": "result",
+          "unit": "scenarios",
+          "list": 0,
+          "field": "observed.blockedCellCount",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "first-month",
+          "label": "Earnings per share in the first month, paid in shares",
+          "role": "result",
+          "unit": "US cents per share",
+          "list": 0,
+          "field": "observed.cells[0].periods[0].proFormaEps",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has no scenarios, because the model does not calculate them.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-dated-split-grid","name":"Share split in January","at":[0],"values":["8","0"],"cells":["-248/5405"]},
+        {"order":"dated-unfunded-cash-mix-cells-blocked","name":"Buyer with less cash, stopped: payment in cash","at":[1],"values":["4","4"],"cells":["-248/5405"]},
+        {"order":"dated-no-split","name":"No share split","at":[2],"values":["8","0"],"cells":["-8/115"]},
+        {"order":"dated-split-mid-february","name":"Share split in February","at":[3],"values":["8","0"],"cells":["-8/115"]},
+        {"order":"missing-share-timing-policy","name":"Input refused: no rule for counting the shares over time","at":[4],"values":[null,null],"cells":[null]},
+        {"order":"split-at-horizon-end","name":"Input refused: share split after the last month","at":[5],"values":[null,null],"cells":[null]}
+      ]
+    }
+  ]
+}

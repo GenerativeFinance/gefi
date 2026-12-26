@@ -1,0 +1,953 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M92",
+  "slug": "reserving-engine",
+  "views": [
+    {
+      "id": "claims-by-year",
+      "title": "Claims still to be paid by accident year: estimate, range and what was really paid, after the first year",
+      "shows": "For each year of made-up accidents, what the model expected to be paid later, the range it gave, and what was paid in the end.",
+      "doesNotShow": "It does not show claims of a real insurer, and the line between two years is only a drawing aid.",
+      "form": "line",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "protocol",
+              "place": "money.currency"
+            },
+            {
+              "text": "2",
+              "source": "protocol",
+              "place": "money.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Accident year",
+        "kind": "step",
+        "unit": "accident year",
+        "from": "field",
+        "field": "accidentYear",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm92-truncation-intervals/final-attempt-1.json",
+          "sha256": "31dd3bab5156053057e985f8393440eab8be505c404ff414fe167a1ea0d622ca"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm92-truncation-intervals-v1.json",
+          "sha256": "a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "observations",
+          "recorded": 84,
+          "kept": 14,
+          "subset": "only the chain ladder method with 12 months of history."
+        }
+      ],
+      "series": [
+        {
+          "id": "estimate",
+          "label": "Estimate of the model",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "outstandingPointMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "paid",
+          "label": "Paid in the end",
+          "role": "actual",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observedOutstandingMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "low",
+          "label": "Lower end of the range",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "lowerMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "high",
+          "label": "Upper end of the range",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "upperMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "inside",
+          "label": "Paid amount inside the range",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "covered",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Test on a made-up history of insurance claims",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "status",
+        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for.",
+        "because": [
+          {
+            "text": "0.85",
+            "source": "protocol",
+            "place": "criteria.minimumObservedCoveragePerMethodAndMaturity"
+          },
+          {
+            "text": "0.7857142857142857",
+            "source": "result",
+            "place": "summary.chain_ladder[\"12\"].coverage"
+          },
+          {
+            "text": "0.5",
+            "source": "result",
+            "place": "summary.chain_ladder[\"24\"].coverage"
+          },
+          {
+            "text": "0.7142857142857143",
+            "source": "result",
+            "place": "summary.chain_ladder[\"36\"].coverage"
+          },
+          {
+            "text": "0.7857142857142857",
+            "source": "result",
+            "place": "summary.bornhuetter_ferguson[\"12\"].coverage"
+          },
+          {
+            "text": "0.5714285714285714",
+            "source": "result",
+            "place": "summary.bornhuetter_ferguson[\"24\"].coverage"
+          },
+          {
+            "text": "0.7142857142857143",
+            "source": "result",
+            "place": "summary.bornhuetter_ferguson[\"36\"].coverage"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic_historical_triangle_truncation",
+          "source": "protocol",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2011","at":[0],"values":["91312","127577","62800","119824"],"cells":["false"]},
+        {"order":"2012","at":[1],"values":["94888","100679","66376","123400"],"cells":["true"]},
+        {"order":"2013","at":[2],"values":["97397","104300","68885","125909"],"cells":["true"]},
+        {"order":"2014","at":[3],"values":["92923","95585","64411","121435"],"cells":["true"]},
+        {"order":"2015","at":[4],"values":["91415","81591","62903","119927"],"cells":["true"]},
+        {"order":"2016","at":[5],"values":["96749","62982","68237","125261"],"cells":["false"]},
+        {"order":"2017","at":[6],"values":["93695","79579","65183","122207"],"cells":["true"]},
+        {"order":"2018","at":[7],"values":["101211","79611","72699","129723"],"cells":["true"]},
+        {"order":"2019","at":[8],"values":["100609","90211","72097","129121"],"cells":["true"]},
+        {"order":"2020","at":[9],"values":["98716","88517","70204","127228"],"cells":["true"]},
+        {"order":"2021","at":[10],"values":["95024","90087","66512","123536"],"cells":["true"]},
+        {"order":"2022","at":[11],"values":["92667","91405","64155","121179"],"cells":["true"]},
+        {"order":"2023","at":[12],"values":["93155","63120","64643","121667"],"cells":["false"]},
+        {"order":"2024","at":[13],"values":["89426","78681","60914","117938"],"cells":["true"]}
+      ]
+    },
+    {
+      "id": "range-by-history",
+      "title": "How often the paid amount fell inside the range of the model, by months of history",
+      "shows": "The share of accident years in which the amount paid in the end fell inside the range of the model, with the share that the test asks for.",
+      "doesNotShow": "It does not show how far outside the range the other years were.",
+      "form": "bars",
+      "unit": "share of the accident years, from 0 to 1",
+      "units": [
+        {
+          "label": "share of the accident years, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Months of history",
+        "kind": "step",
+        "unit": "month",
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm92-truncation-intervals/final-attempt-1.json",
+          "sha256": "31dd3bab5156053057e985f8393440eab8be505c404ff414fe167a1ea0d622ca"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm92-truncation-intervals-v1.json",
+          "sha256": "a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "summary.chain_ladder",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "result",
+          "place": "summary.bornhuetter_ferguson",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "chain-ladder",
+          "label": "Chain ladder method",
+          "role": "result",
+          "unit": "share of the accident years, from 0 to 1",
+          "list": 0,
+          "field": "coverage",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "bornhuetter-ferguson",
+          "label": "Bornhuetter-Ferguson method",
+          "role": "result",
+          "unit": "share of the accident years, from 0 to 1",
+          "list": 1,
+          "field": "coverage",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [
+        {
+          "id": "asked",
+          "label": "Share that the test asks for",
+          "unit": "share of the accident years, from 0 to 1",
+          "value": "0.85",
+          "source": "protocol",
+          "place": "criteria.minimumObservedCoveragePerMethodAndMaturity"
+        }
+      ],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Test on a made-up history of insurance claims",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "status",
+        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for.",
+        "because": [
+          {
+            "text": "0.85",
+            "source": "protocol",
+            "place": "criteria.minimumObservedCoveragePerMethodAndMaturity"
+          },
+          {
+            "text": "0.7857142857142857",
+            "source": "result",
+            "place": "summary.chain_ladder[\"12\"].coverage"
+          },
+          {
+            "text": "0.5",
+            "source": "result",
+            "place": "summary.chain_ladder[\"24\"].coverage"
+          },
+          {
+            "text": "0.7142857142857143",
+            "source": "result",
+            "place": "summary.chain_ladder[\"36\"].coverage"
+          },
+          {
+            "text": "0.7857142857142857",
+            "source": "result",
+            "place": "summary.bornhuetter_ferguson[\"12\"].coverage"
+          },
+          {
+            "text": "0.5714285714285714",
+            "source": "result",
+            "place": "summary.bornhuetter_ferguson[\"24\"].coverage"
+          },
+          {
+            "text": "0.7142857142857143",
+            "source": "result",
+            "place": "summary.bornhuetter_ferguson[\"36\"].coverage"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic_historical_triangle_truncation",
+          "source": "protocol",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"12","at":["12","12"],"values":["0.7857142857142857","0.7857142857142857"],"cells":[]},
+        {"order":"24","at":["24","24"],"values":["0.5","0.5714285714285714"],"cells":[]},
+        {"order":"36","at":["36","36"],"values":["0.7142857142857143","0.7142857142857143"],"cells":[]}
+      ]
+    },
+    {
+      "id": "claims-by-year-second-method",
+      "title": "Claims still to be paid by accident year: estimate, range and what was really paid, after the first year, second method",
+      "shows": "For each year of made-up accidents, what the model expected to be paid later, the range it gave, and what was paid in the end.",
+      "doesNotShow": "It does not show claims of a real insurer, and the line between two years is only a drawing aid.",
+      "form": "line",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "protocol",
+              "place": "money.currency"
+            },
+            {
+              "text": "2",
+              "source": "protocol",
+              "place": "money.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Accident year",
+        "kind": "step",
+        "unit": "accident year",
+        "from": "field",
+        "field": "accidentYear",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm92-truncation-intervals/final-attempt-1.json",
+          "sha256": "31dd3bab5156053057e985f8393440eab8be505c404ff414fe167a1ea0d622ca"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm92-truncation-intervals-v1.json",
+          "sha256": "a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "observations",
+          "recorded": 84,
+          "kept": 14,
+          "subset": "only the Bornhuetter-Ferguson method with 12 months of history."
+        }
+      ],
+      "series": [
+        {
+          "id": "estimate",
+          "label": "Estimate of the model",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "outstandingPointMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "paid",
+          "label": "Paid in the end",
+          "role": "actual",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observedOutstandingMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "low",
+          "label": "Lower end of the range",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "lowerMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "high",
+          "label": "Upper end of the range",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "upperMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "inside",
+          "label": "Paid amount inside the range",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "covered",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Test on a made-up history of insurance claims",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "status",
+        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for.",
+        "because": [
+          {
+            "text": "0.85",
+            "source": "protocol",
+            "place": "criteria.minimumObservedCoveragePerMethodAndMaturity"
+          },
+          {
+            "text": "0.7857142857142857",
+            "source": "result",
+            "place": "summary.chain_ladder[\"12\"].coverage"
+          },
+          {
+            "text": "0.5",
+            "source": "result",
+            "place": "summary.chain_ladder[\"24\"].coverage"
+          },
+          {
+            "text": "0.7142857142857143",
+            "source": "result",
+            "place": "summary.chain_ladder[\"36\"].coverage"
+          },
+          {
+            "text": "0.7857142857142857",
+            "source": "result",
+            "place": "summary.bornhuetter_ferguson[\"12\"].coverage"
+          },
+          {
+            "text": "0.5714285714285714",
+            "source": "result",
+            "place": "summary.bornhuetter_ferguson[\"24\"].coverage"
+          },
+          {
+            "text": "0.7142857142857143",
+            "source": "result",
+            "place": "summary.bornhuetter_ferguson[\"36\"].coverage"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic_historical_triangle_truncation",
+          "source": "protocol",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2011","at":[42],"values":["85702","127577","65446","105958"],"cells":["false"]},
+        {"order":"2012","at":[43],"values":["85339","100679","65083","105595"],"cells":["true"]},
+        {"order":"2013","at":[44],"values":["85337","104300","65081","105593"],"cells":["true"]},
+        {"order":"2014","at":[45],"values":["85535","95585","65279","105791"],"cells":["true"]},
+        {"order":"2015","at":[46],"values":["86014","81591","65758","106270"],"cells":["true"]},
+        {"order":"2016","at":[47],"values":["85745","62982","65489","106001"],"cells":["false"]},
+        {"order":"2017","at":[48],"values":["85455","79579","65199","105711"],"cells":["true"]},
+        {"order":"2018","at":[49],"values":["85532","79611","65276","105788"],"cells":["true"]},
+        {"order":"2019","at":[50],"values":["84857","90211","64601","105113"],"cells":["true"]},
+        {"order":"2020","at":[51],"values":["84670","88517","64414","104926"],"cells":["true"]},
+        {"order":"2021","at":[52],"values":["84374","90087","64118","104630"],"cells":["true"]},
+        {"order":"2022","at":[53],"values":["84319","91405","64063","104575"],"cells":["true"]},
+        {"order":"2023","at":[54],"values":["84070","63120","63814","104326"],"cells":["false"]},
+        {"order":"2024","at":[55],"values":["84014","78681","63758","104270"],"cells":["true"]}
+      ]
+    },
+    {
+      "id": "all-estimates",
+      "title": "Every estimate that counts in the test: amount still to be paid, range and what was really paid",
+      "shows": "All estimates that count in the test, for every method and every length of history, with a mark that tells whether the paid amount fell inside the range.",
+      "doesNotShow": "It does not show claims of a real insurer, and the estimates for an early accident year without a range stand in another view.",
+      "form": "table",
+      "unit": null,
+      "units": [
+        {
+          "label": "months",
+          "stated": []
+        },
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "protocol",
+              "place": "money.currency"
+            },
+            {
+              "text": "2",
+              "source": "protocol",
+              "place": "money.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Accident year",
+        "kind": "step",
+        "unit": "accident year",
+        "from": "field",
+        "field": "accidentYear",
+        "first": null,
+        "repeats": "Each accident year stands on several rows, one for each method and length of history."
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm92-truncation-intervals/final-attempt-1.json",
+          "sha256": "31dd3bab5156053057e985f8393440eab8be505c404ff414fe167a1ea0d622ca"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm92-truncation-intervals-v1.json",
+          "sha256": "a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "observations",
+          "recorded": 84,
+          "kept": 84,
+          "subset": null
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "method",
+          "label": "Method, as recorded",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "method",
+          "value": "text"
+        },
+        {
+          "id": "history",
+          "label": "History",
+          "role": "note",
+          "unit": "months",
+          "list": 0,
+          "field": "maturityMonths",
+          "value": "decimal"
+        },
+        {
+          "id": "estimate",
+          "label": "Estimate of the model",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "outstandingPointMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "paid",
+          "label": "Paid in the end",
+          "role": "actual",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observedOutstandingMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "low",
+          "label": "Lower end of the range",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "lowerMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "high",
+          "label": "Upper end of the range",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "upperMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "inside",
+          "label": "Paid amount inside the range",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "covered",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Test on a made-up history of insurance claims",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "status",
+        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for.",
+        "because": [
+          {
+            "text": "0.85",
+            "source": "protocol",
+            "place": "criteria.minimumObservedCoveragePerMethodAndMaturity"
+          },
+          {
+            "text": "0.7857142857142857",
+            "source": "result",
+            "place": "summary.chain_ladder[\"12\"].coverage"
+          },
+          {
+            "text": "0.5",
+            "source": "result",
+            "place": "summary.chain_ladder[\"24\"].coverage"
+          },
+          {
+            "text": "0.7142857142857143",
+            "source": "result",
+            "place": "summary.chain_ladder[\"36\"].coverage"
+          },
+          {
+            "text": "0.7857142857142857",
+            "source": "result",
+            "place": "summary.bornhuetter_ferguson[\"12\"].coverage"
+          },
+          {
+            "text": "0.5714285714285714",
+            "source": "result",
+            "place": "summary.bornhuetter_ferguson[\"24\"].coverage"
+          },
+          {
+            "text": "0.7142857142857143",
+            "source": "result",
+            "place": "summary.bornhuetter_ferguson[\"36\"].coverage"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic_historical_triangle_truncation",
+          "source": "protocol",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2011","at":[0],"values":[],"cells":["chain_ladder","12","91312","127577","62800","119824","false"]},
+        {"order":"2011","at":[14],"values":[],"cells":["chain_ladder","24","34359","76839","13550","55168","false"]},
+        {"order":"2011","at":[28],"values":[],"cells":["chain_ladder","36","8357","25286","-7622","24336","false"]},
+        {"order":"2011","at":[42],"values":[],"cells":["bornhuetter_ferguson","12","85702","127577","65446","105958","false"]},
+        {"order":"2011","at":[56],"values":[],"cells":["bornhuetter_ferguson","24","33217","76839","13774","52660","false"]},
+        {"order":"2011","at":[70],"values":[],"cells":["bornhuetter_ferguson","36","7191","25286","-8786","23168","false"]},
+        {"order":"2012","at":[1],"values":[],"cells":["chain_ladder","12","94888","100679","66376","123400","true"]},
+        {"order":"2012","at":[15],"values":[],"cells":["chain_ladder","24","32542","69507","11733","53351","false"]},
+        {"order":"2012","at":[29],"values":[],"cells":["chain_ladder","36","8179","24132","-7800","24158","true"]},
+        {"order":"2012","at":[43],"values":[],"cells":["bornhuetter_ferguson","12","85339","100679","65083","105595","true"]},
+        {"order":"2012","at":[57],"values":[],"cells":["bornhuetter_ferguson","24","34039","69507","14596","53482","false"]},
+        {"order":"2012","at":[71],"values":[],"cells":["bornhuetter_ferguson","36","7708","24132","-8269","23685","false"]},
+        {"order":"2013","at":[2],"values":[],"cells":["chain_ladder","12","97397","104300","68885","125909","true"]},
+        {"order":"2013","at":[16],"values":[],"cells":["chain_ladder","24","35343","68572","14534","56152","false"]},
+        {"order":"2013","at":[30],"values":[],"cells":["chain_ladder","36","9465","13145","-6514","25444","true"]},
+        {"order":"2013","at":[44],"values":[],"cells":["bornhuetter_ferguson","12","85337","104300","65081","105593","true"]},
+        {"order":"2013","at":[58],"values":[],"cells":["bornhuetter_ferguson","24","35004","68572","15561","54447","false"]},
+        {"order":"2013","at":[72],"values":[],"cells":["bornhuetter_ferguson","36","8177","13145","-7800","24154","true"]},
+        {"order":"2014","at":[3],"values":[],"cells":["chain_ladder","12","92923","95585","64411","121435","true"]},
+        {"order":"2014","at":[17],"values":[],"cells":["chain_ladder","24","36283","55279","15474","57092","true"]},
+        {"order":"2014","at":[31],"values":[],"cells":["chain_ladder","36","8748","17411","-7231","24727","true"]},
+        {"order":"2014","at":[45],"values":[],"cells":["bornhuetter_ferguson","12","85535","95585","65279","105791","true"]},
+        {"order":"2014","at":[59],"values":[],"cells":["bornhuetter_ferguson","24","36113","55279","16670","55556","true"]},
+        {"order":"2014","at":[73],"values":[],"cells":["bornhuetter_ferguson","36","8282","17411","-7695","24259","true"]},
+        {"order":"2015","at":[4],"values":[],"cells":["chain_ladder","12","91415","81591","62903","119927","true"]},
+        {"order":"2015","at":[18],"values":[],"cells":["chain_ladder","24","33100","54172","12291","53909","false"]},
+        {"order":"2015","at":[32],"values":[],"cells":["chain_ladder","36","8363","14751","-7616","24342","true"]},
+        {"order":"2015","at":[46],"values":[],"cells":["bornhuetter_ferguson","12","86014","81591","65758","106270","true"]},
+        {"order":"2015","at":[60],"values":[],"cells":["bornhuetter_ferguson","24","36442","54172","16999","55885","true"]},
+        {"order":"2015","at":[74],"values":[],"cells":["bornhuetter_ferguson","36","8519","14751","-7458","24496","true"]},
+        {"order":"2016","at":[5],"values":[],"cells":["chain_ladder","12","96749","62982","68237","125261","false"]},
+        {"order":"2016","at":[19],"values":[],"cells":["chain_ladder","24","33937","42257","13128","54746","true"]},
+        {"order":"2016","at":[33],"values":[],"cells":["chain_ladder","36","8988","-6000","-6991","24967","true"]},
+        {"order":"2016","at":[47],"values":[],"cells":["bornhuetter_ferguson","12","85745","62982","65489","106001","false"]},
+        {"order":"2016","at":[61],"values":[],"cells":["bornhuetter_ferguson","24","36972","42257","17529","56415","true"]},
+        {"order":"2016","at":[75],"values":[],"cells":["bornhuetter_ferguson","36","8689","-6000","-7288","24666","true"]},
+        {"order":"2017","at":[6],"values":[],"cells":["chain_ladder","12","93695","79579","65183","122207","true"]},
+        {"order":"2017","at":[20],"values":[],"cells":["chain_ladder","24","36623","47123","15814","57432","true"]},
+        {"order":"2017","at":[34],"values":[],"cells":["chain_ladder","36","8464","9713","-7515","24443","true"]},
+        {"order":"2017","at":[48],"values":[],"cells":["bornhuetter_ferguson","12","85455","79579","65199","105711","true"]},
+        {"order":"2017","at":[62],"values":[],"cells":["bornhuetter_ferguson","24","37626","47123","18183","57069","true"]},
+        {"order":"2017","at":[76],"values":[],"cells":["bornhuetter_ferguson","36","8301","9713","-7676","24278","true"]},
+        {"order":"2018","at":[7],"values":[],"cells":["chain_ladder","12","101211","79611","72699","129723","true"]},
+        {"order":"2018","at":[21],"values":[],"cells":["chain_ladder","24","36843","55427","16034","57652","true"]},
+        {"order":"2018","at":[35],"values":[],"cells":["chain_ladder","36","8425","21267","-7554","24404","true"]},
+        {"order":"2018","at":[49],"values":[],"cells":["bornhuetter_ferguson","12","85532","79611","65276","105788","true"]},
+        {"order":"2018","at":[63],"values":[],"cells":["bornhuetter_ferguson","24","37504","55427","18061","56947","true"]},
+        {"order":"2018","at":[77],"values":[],"cells":["bornhuetter_ferguson","36","8332","21267","-7645","24309","true"]},
+        {"order":"2019","at":[8],"values":[],"cells":["chain_ladder","12","100609","90211","72097","129121","true"]},
+        {"order":"2019","at":[22],"values":[],"cells":["chain_ladder","24","40874","50471","20065","61683","true"]},
+        {"order":"2019","at":[36],"values":[],"cells":["chain_ladder","36","9481","16929","-6498","25460","true"]},
+        {"order":"2019","at":[50],"values":[],"cells":["bornhuetter_ferguson","12","84857","90211","64601","105113","true"]},
+        {"order":"2019","at":[64],"values":[],"cells":["bornhuetter_ferguson","24","37649","50471","18206","57092","true"]},
+        {"order":"2019","at":[78],"values":[],"cells":["bornhuetter_ferguson","36","8648","16929","-7329","24625","true"]},
+        {"order":"2020","at":[9],"values":[],"cells":["chain_ladder","12","98716","88517","70204","127228","true"]},
+        {"order":"2020","at":[23],"values":[],"cells":["chain_ladder","24","37397","63301","16588","58206","false"]},
+        {"order":"2020","at":[37],"values":[],"cells":["chain_ladder","36","9845","9713","-6134","25824","true"]},
+        {"order":"2020","at":[51],"values":[],"cells":["bornhuetter_ferguson","12","84670","88517","64414","104926","true"]},
+        {"order":"2020","at":[65],"values":[],"cells":["bornhuetter_ferguson","24","37952","63301","18509","57395","false"]},
+        {"order":"2020","at":[79],"values":[],"cells":["bornhuetter_ferguson","36","8825","9713","-7152","24802","true"]},
+        {"order":"2021","at":[10],"values":[],"cells":["chain_ladder","12","95024","90087","66512","123536","true"]},
+        {"order":"2021","at":[24],"values":[],"cells":["chain_ladder","24","36239","68822","15430","57048","false"]},
+        {"order":"2021","at":[38],"values":[],"cells":["chain_ladder","36","8984","25607","-6995","24963","false"]},
+        {"order":"2021","at":[52],"values":[],"cells":["bornhuetter_ferguson","12","84374","90087","64118","104630","true"]},
+        {"order":"2021","at":[66],"values":[],"cells":["bornhuetter_ferguson","24","38609","68822","19166","58052","false"]},
+        {"order":"2021","at":[80],"values":[],"cells":["bornhuetter_ferguson","36","8822","25607","-7155","24799","false"]},
+        {"order":"2022","at":[11],"values":[],"cells":["chain_ladder","12","92667","91405","64155","121179","true"]},
+        {"order":"2022","at":[25],"values":[],"cells":["chain_ladder","24","36060","69253","15251","56869","false"]},
+        {"order":"2022","at":[39],"values":[],"cells":["chain_ladder","36","9024","31313","-6955","25003","false"]},
+        {"order":"2022","at":[53],"values":[],"cells":["bornhuetter_ferguson","12","84319","91405","64063","104575","true"]},
+        {"order":"2022","at":[67],"values":[],"cells":["bornhuetter_ferguson","24","38911","69253","19468","58354","false"]},
+        {"order":"2022","at":[81],"values":[],"cells":["bornhuetter_ferguson","36","9197","31313","-6780","25174","false"]},
+        {"order":"2023","at":[12],"values":[],"cells":["chain_ladder","12","93155","63120","64643","121667","false"]},
+        {"order":"2023","at":[26],"values":[],"cells":["chain_ladder","24","37424","39141","16615","58233","true"]},
+        {"order":"2023","at":[40],"values":[],"cells":["chain_ladder","36","10055","-6000","-5924","26034","false"]},
+        {"order":"2023","at":[54],"values":[],"cells":["bornhuetter_ferguson","12","84070","63120","63814","104326","false"]},
+        {"order":"2023","at":[68],"values":[],"cells":["bornhuetter_ferguson","24","39422","39141","19979","58865","true"]},
+        {"order":"2023","at":[82],"values":[],"cells":["bornhuetter_ferguson","36","9686","-6000","-6291","25663","true"]},
+        {"order":"2024","at":[13],"values":[],"cells":["chain_ladder","12","89426","78681","60914","117938","true"]},
+        {"order":"2024","at":[27],"values":[],"cells":["chain_ladder","24","37038","54651","16229","57847","true"]},
+        {"order":"2024","at":[41],"values":[],"cells":["chain_ladder","36","9386","10580","-6593","25365","true"]},
+        {"order":"2024","at":[55],"values":[],"cells":["bornhuetter_ferguson","12","84014","78681","63758","104270","true"]},
+        {"order":"2024","at":[69],"values":[],"cells":["bornhuetter_ferguson","24","40144","54651","20701","59587","true"]},
+        {"order":"2024","at":[83],"values":[],"cells":["bornhuetter_ferguson","36","9342","10580","-6635","25319","true"]}
+      ]
+    },
+    {
+      "id": "early-year-without-range",
+      "title": "Claims still to be paid for an early accident year, for which the model gave no range",
+      "shows": "For an early accident year, what each method expected to be paid later and what was paid in the end, by months of history.",
+      "doesNotShow": "It does not show a range, because too few earlier years were finished for one, and so this year does not count in the test.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "protocol",
+              "place": "money.currency"
+            },
+            {
+              "text": "2",
+              "source": "protocol",
+              "place": "money.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Months of history",
+        "kind": "step",
+        "unit": "month",
+        "from": "field",
+        "field": "maturityMonths",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm92-truncation-intervals/final-attempt-1.json",
+          "sha256": "31dd3bab5156053057e985f8393440eab8be505c404ff414fe167a1ea0d622ca"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm92-truncation-intervals-v1.json",
+          "sha256": "a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "sparseStress",
+          "recorded": 6,
+          "kept": 3,
+          "subset": "only the chain ladder method."
+        },
+        {
+          "source": "result",
+          "place": "sparseStress",
+          "recorded": 6,
+          "kept": 3,
+          "subset": "only the Bornhuetter-Ferguson method."
+        }
+      ],
+      "series": [
+        {
+          "id": "chain-ladder",
+          "label": "Estimate, chain ladder method",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "outstandingPointMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "bornhuetter-ferguson",
+          "label": "Estimate, Bornhuetter-Ferguson method",
+          "role": "result",
+          "unit": "US cents",
+          "list": 1,
+          "field": "outstandingPointMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "paid",
+          "label": "Paid in the end",
+          "role": "actual",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observedOutstandingMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "year",
+          "label": "Accident year",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "accidentYear",
+          "value": "text"
+        },
+        {
+          "id": "reason",
+          "label": "Why there is no range, as recorded",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "unavailableReason",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Test on a made-up history of insurance claims",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "status",
+        "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for.",
+        "because": [
+          {
+            "text": "0.85",
+            "source": "protocol",
+            "place": "criteria.minimumObservedCoveragePerMethodAndMaturity"
+          },
+          {
+            "text": "0.7857142857142857",
+            "source": "result",
+            "place": "summary.chain_ladder[\"12\"].coverage"
+          },
+          {
+            "text": "0.5",
+            "source": "result",
+            "place": "summary.chain_ladder[\"24\"].coverage"
+          },
+          {
+            "text": "0.7142857142857143",
+            "source": "result",
+            "place": "summary.chain_ladder[\"36\"].coverage"
+          },
+          {
+            "text": "0.7857142857142857",
+            "source": "result",
+            "place": "summary.bornhuetter_ferguson[\"12\"].coverage"
+          },
+          {
+            "text": "0.5714285714285714",
+            "source": "result",
+            "place": "summary.bornhuetter_ferguson[\"24\"].coverage"
+          },
+          {
+            "text": "0.7142857142857143",
+            "source": "result",
+            "place": "summary.bornhuetter_ferguson[\"36\"].coverage"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic_historical_triangle_truncation",
+          "source": "protocol",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"12","at":[0,3],"values":["79221","82745","94103"],"cells":["1985","insufficient_resolved_cohorts"]},
+        {"order":"24","at":[1,4],"values":["33948","33402","37039"],"cells":["1985","insufficient_resolved_cohorts"]},
+        {"order":"36","at":[2,5],"values":["5743","5534","4544"],"cells":["1985","insufficient_resolved_cohorts"]}
+      ]
+    }
+  ]
+}

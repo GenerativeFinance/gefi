@@ -1,0 +1,143 @@
+{
+ "schemaVersion": 1,
+ "id": "GF-M61",
+ "slug": "merger-arbitrage-tracker",
+ "name": "Merger Arbitrage Tracker",
+ "version": {
+  "state": "described",
+  "version": "merger-arbitrage-spread-1.0.0",
+  "file": "merger-arbitrage-spread-1.0.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/merger_arbitrage.py","entry":"gefi_quant.merger_arbitrage.merger_arbitrage"}
+ },
+ "question": {"state":"absent","sentence":"No question is recorded for this model yet."},
+ "outputs": {
+  "state": "declared",
+  "main": [
+   {"path":"spread.spreadPerShare","label":"Gap between the offer and the market price, for one share","kind":"money","unit":{"text":"Currency/target share, exact rational plus binary64 diagnostic","place":"units.prices"}},
+   {"path":"spread.annualisedSpreadToExpectedClose","label":"Gap as a simple yearly rate","kind":"rate","unit":{"text":"Decimal fraction of target price; simple ACT/365F annualisation, not annual compound investment return.","place":"units.percent"}},
+   {"path":"scenarios[].breakevenCompletionLevel","label":"Break-even level, from 0 for a failed deal to 1 for the full offer (not a probability)","kind":"number","unit":null}
+  ],
+  "all": {"acquirerExposure":"null|object","activeTermsId":"null|string","considerationRegime":"string","currency":"string","dealId":"string","eventsAfterCutoffExcluded":"array","futureTermsExcluded":"array","informationCutoff":"string","outcome":"object","scenarios":"array","signalStatus":"string","spread":"null|object","suspensionReasons":"array","timeline":"array"},
+  "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","annualisationConvention","artifactType","artifactVersion","input","limitations","minorDigitsPolicy","permittedUse","priceUnit","spreadPercentUnit"],
+  "source": 0
+ },
+ "inputs": {
+  "state": "declared",
+  "main": [
+   {"path":"market.targetPrice","label":"Share price of the company that is bought","kind":"money","unit":{"text":"Currency/target share, exact rational plus binary64 diagnostic","place":"units.prices"}},
+   {"path":"market.acquirerPrice","label":"Share price of the buyer","kind":"money","unit":{"text":"Currency/target share, exact rational plus binary64 diagnostic","place":"units.prices"}},
+   {"path":"termsVersions","label":"Published terms of the offer","kind":"rows","unit":null},
+   {"path":"failureScenarios[].targetFailurePrice","label":"Share price if the deal fails","kind":"money","unit":{"text":"Currency/target share, exact rational plus binary64 diagnostic","place":"units.prices"}},
+   {"path":"expectedCloseDate","label":"Day the deal is expected to close","kind":"date","unit":null},
+   {"path":"discountFactorToClose","label":"Discount factor to the day the deal is expected to close","kind":"number","unit":null}
+  ],
+  "all": {"acquirerId":"string","currency":"string","dealId":"string","discountFactorToClose":"string","events":"array","expectedCloseDate":"string","failureScenarios":"array","informationCutoff":"string","market":"object","maxQuoteAgeDays":"integer","maxTermsAgeDays":"integer","minorDigits":"integer","outcome":"object","outsideDate":"string","targetId":"string","termsVersions":"array"},
+  "housekeeping": ["requestedAssurance"],
+  "source": 0
+ },
+ "units": {
+  "state": "recorded",
+  "items": [
+   {"text":"Acquirer shares/target share and separate local consideration sensitivity; inside floating-ratio collar sensitivity0 despite nonzero share ratio.","source":0,"place":"units.exposure"},
+   {"text":"Decimal fraction of target price; simple ACT/365F annualisation, not annual compound investment return.","source":0,"place":"units.percent"},
+   {"text":"Currency/target share, exact rational plus binary64 diagnostic; minorDigits display context only, no posted cash.","source":0,"place":"units.prices"}
+  ]
+ },
+ "method": {
+  "state": "recorded",
+  "give": "You give the published terms of the offer, both share prices, the day the deal should close, a discount factor, and the price you expect if the deal fails.",
+  "does": "The calculation adds up what one share receives in cash and in shares, and subtracts the market price. From your price for a failed deal it works out the break-even level: where the market price lies between a failed deal and the full offer.",
+  "get": "You get the gap for one share, the gap as a simple yearly rate, the change in value if the deal fails, and the break-even level. That level is not a forecast and not a probability.",
+  "rules": [
+   {"text":"The breakeven completion level is (P/D − F)/(C − F) under the supplied failure value F and discount D. It is not a calibrated probability.","source":2,"place":"Producers"},
+   {"text":"Exact cash, fixed-ratio, mixed and fixed-value-collar consideration per target share; spread in currency and as a decimal fraction; simple ACT/365F annualisation to expected close and outside date","source":2,"place":"Producers"}
+  ]
+ },
+ "example": {
+  "state": "recorded",
+  "source": 1,
+  "inputPlace": "input",
+  "inputs": [
+   {"field":0,"place":"market.targetPrice","value":"48"},
+   {"field":1,"place":"market.acquirerPrice","value":"60"},
+   {"field":2,"place":"termsVersions","rows":1},
+   {"field":3,"place":"failureScenarios[0].targetFailurePrice","value":"38"},
+   {"field":4,"place":"expectedCloseDate","value":"2027-06-29"},
+   {"field":5,"place":"discountFactorToClose","value":"0.99"},
+   {"label":"Cash for each share","kind":"money","place":"termsVersions[0].cashPerShare","value":"20"},
+   {"label":"Shares of the buyer for each share","kind":"ratio","unit":{"text":"Ratio","place":"inputSchema.properties.termsVersions.items.properties.stockConsideration.oneOf[1].oneOf[0].required[1]"},"place":"termsVersions[0].stockConsideration.exchangeRatio","value":"0.5"}
+  ],
+  "outputPlace": "output",
+  "outputs": [
+   {"field":0,"place":"spread.spreadPerShare.exact","value":"2"},
+   {"field":1,"place":"spread.annualisedSpreadToExpectedClose.exact","value":"73/576"},
+   {"field":2,"place":"scenarios[0].breakevenCompletionLevel.exact","value":"173/198"},
+   {"label":"Value of the offer for one share","kind":"money","place":"spread.considerationPerShare.exact","value":"50"},
+   {"label":"Change in value for one share if the deal fails","kind":"money","place":"scenarios[0].downsidePerShare.exact","value":"-10"}
+  ],
+  "version": {"state":"recorded","text":"merger-arbitrage-spread-1.0.0","source":1,"place":"output.modelVersion"},
+  "origin": {"state":"recorded","text":"Authored public synthetic observed integration example, not an oracle, historical data, activated API or empirical experiment.","source":1,"place":"scope","madeUp":true},
+  "working": []
+ },
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"1..32 terms,1..16 failure scenarios,0..256 events; cutoff<expectedClose<=outsideDate, strictly positive target price and discount(0,1].","source":0,"place":"horizon.bounds"},
+   {"text":"Only published terms/events at or before cutoff enter signal. Later outcome labels are evaluation targets only; known resolution suspends.","source":0,"place":"horizon.causality"}
+  ]
+ },
+ "rounding": {
+  "state": "recorded",
+  "items": [
+   {"text":"Exact Fractions for consideration/spreads/conditional breakeven, no currency rounding. Simple annualised spreads are descriptive only.","source":0,"place":"rounding.policy"}
+  ]
+ },
+ "missingValues": {
+  "state": "recorded",
+  "items": [
+   {"text":"Null if consideration=failure value; may lie outside[0,1], never clipped or labelled calibrated completion probability.","source":0,"place":"missingValues.conditionalBreakeven"},
+   {"text":"All top-level fields required; null call-time source/label values have the documented suspension/pending meaning, no fabricated zero.","source":0,"place":"missingValues.other"},
+   {"text":"Missing source/stale quotes or terms/missing required acquirer mark => suspended with null spread/exposure and empty scenarios.","source":0,"place":"missingValues.policy"}
+  ]
+ },
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Caller-authorized research/simulation only; no real order or guarantee of convergence/profit.","source":0,"place":"permittedUse[0]"},
+   {"text":"research_signal_only_no_execution","source":1,"place":"output.permittedUse"}
+  ]
+ },
+ "prohibitedUse": {"state":"absent","sentence":"No prohibited use is recorded for this version. That does not mean that every use is allowed."},
+ "limits": {
+  "state": "recorded",
+  "items": [
+   {"text":"No calibrated completion model/Brier result, stock borrow, dividends, taxes, financing or realised cost-adjusted trading PnL.","source":0,"place":"limitations[0]"},
+   {"text":"Source IDs are caller-declared and not authenticated public filings. These are versioned numerical terms, not an announcement-data service.","source":0,"place":"limitations[1]"},
+   {"text":"Fixed-value collar uses one supplied acquirer price, no averaging period or collar-boundary differentiability guarantee.","source":0,"place":"limitations[2]"},
+   {"text":"Full GF-M61 experiment not_run; workload proof unsupported. Existing source/version and historical outcomes are unchanged.","source":0,"place":"limitations[3]"}
+  ]
+ },
+ "resultLimits": [
+  {"text":"breakeven completion level is conditional on supplied failure value and discount factor; it is not a calibrated probability","source":1,"place":"output.limitations[0]"},
+  {"text":"no non-public information; caller declares public sources and their identity is not registry verified","source":1,"place":"output.limitations[1]"},
+  {"text":"no execution, borrow availability, dividend, tax or financing cost modelling beyond supplied inputs","source":1,"place":"output.limitations[2]"},
+  {"text":"collar support is limited to a fixed-value floating-ratio collar on one acquirer share price","source":1,"place":"output.limitations[3]"}
+ ],
+ "checks": {
+  "state": "recorded",
+  "items": [
+   {"text":"Closed JSON shape plus source domain/range/date/ordering/identity checks. Schemas do not replace runtime cross-field checks.","source":0,"place":"runtimeValidation[0]"},
+   {"text":"Decimal inputs use the existing parser (abs<=10^6 except explicit positive notional<=10^15); no missing-value defaults.","source":0,"place":"runtimeValidation[1]"},
+   {"text":"No shared API/schema/CI/UI change, model activation, tenant grant or durable result admission is created.","source":0,"place":"runtimeValidation[2]"}
+  ]
+ },
+ "sources": [
+  {"path":"platform/services/quant-engine/declarations/merger-arbitrage-spread-1.0.0.json","sha256":"f4d49c5d115cc8c3b21a662e3c5a97c6f973365b783b47a4927985bede2c0f89"},
+  {"path":"platform/services/quant-engine/declarations/merger-arbitrage-spread-1.0.0-example.json","sha256":"4919ab0201fdace8b67821a7fbf508a7ed78095ac5fb315f7cf84671dbd882e5"},
+  {"path":"platform/services/quant-engine/RELATIVE-VALUE-TRADING-HANDOFF.md","sha256":"f722344703feb10b247a357689161c759d7508373ed4f3175b3190b15fbb6edc"}
+ ]
+}

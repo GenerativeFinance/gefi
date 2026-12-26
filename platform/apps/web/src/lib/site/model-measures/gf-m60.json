@@ -1,0 +1,173 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M60",
+ "slug": "fixed-income-arbitrage-engine",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm60-fixed-income-paper-stress/attempt-1.json","sha256":"997ba0b7d50323fd0baa1e0e599cd39e535077305c599cd513369dec56342e6c"},
+  {"path":"platform/evaluation/protocols/gfm60-fixed-income-paper-stress-v1.json","sha256":"836b53d34948d21993ff7e38af4155f006fc9a2e6358d48f110b2727c4239f02"},
+  {"path":"platform/services/quant-engine/declarations/fixed-income-arb-1.0.0.json","sha256":"f825ae3f5d4a53dc0ab6f5e6ea9073db2123a0987277702b61c0067456b0e1a6"}
+ ],
+ "measures": [
+  {
+   "kind": "portfolio",
+   "id": "scenario-results",
+   "title": "Result of the two bonds in each scenario, after costs",
+   "meaning": "What was gained or lost after all charged costs. Below zero is a loss.",
+   "better": {"side":null,"because":"The rows are made-up scenarios. A loss shows what the scenario would cost, not how good the model is."},
+   "test": {
+    "id": "gfm60-fixed-income-paper-stress",
+    "name": "Paper scenarios for two made-up bonds",
+    "protocol": null,
+    "outcome": {"text":"passed","source":0,"place":"status"},
+    "otherAttempts": [],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the results."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_synthetic_hand_constructed","source":0,"place":"dataClass"}},
+   "units": [
+    {"label":"currency units","stated":[{"text":"currency PnL/cost/margin","source":2,"place":"units.amounts"}]},
+    {"label":"share of the opening value","stated":[{"text":"divided by gross opening dirty market value for return","source":1,"place":"metrics.exitAndReturn"}]}
+   ],
+   "rows": [
+    {
+     "label": "The spread does not close",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":"-3846.704843058452","unit":"currency units","range":null,"source":0,"place":"scenarios[\"coupon-window\"].observed.netOutcome","missing":null},
+      {"role":"model","label":"Result after costs, as a fraction of the opening value","value":"-0.00019165762584966465","unit":"share of the opening value","range":null,"source":0,"place":"scenarios[\"coupon-window\"].observed.netReturnOnGrossEntryDirty","missing":null},
+      {"role":"detail","label":"Interest on borrowed money, less the interest received","value":"-2252.5335862982383","unit":"currency units","range":null,"source":0,"place":"scenarios[\"coupon-window\"].observed.decomposition.repoFinancing","missing":null},
+      {"role":"detail","label":"Cost of opening","value":"-2007.0711123572994","unit":"currency units","range":null,"source":0,"place":"scenarios[\"coupon-window\"].observed.decomposition.entryCost","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"coupon-window","source":1,"place":"scenarios[0].id"},
+      {"label":"Did the spread close, as recorded","text":"non_convergence_partial","source":0,"place":"scenarios[\"coupon-window\"].observed.convergence"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "The spread closes",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":"64722.88407593899","unit":"currency units","range":null,"source":0,"place":"scenarios[\"converged-control\"].observed.netOutcome","missing":null},
+      {"role":"model","label":"Result after costs, as a fraction of the opening value","value":"0.003224742943956889","unit":"share of the opening value","range":null,"source":0,"place":"scenarios[\"converged-control\"].observed.netReturnOnGrossEntryDirty","missing":null},
+      {"role":"detail","label":"Interest on borrowed money, less the interest received","value":"-2252.5335862982383","unit":"currency units","range":null,"source":0,"place":"scenarios[\"converged-control\"].observed.decomposition.repoFinancing","missing":null},
+      {"role":"detail","label":"Cost of opening","value":"-2007.0711123572994","unit":"currency units","range":null,"source":0,"place":"scenarios[\"converged-control\"].observed.decomposition.entryCost","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"converged-control","source":1,"place":"scenarios[1].id"},
+      {"label":"Did the spread close, as recorded","text":"converged","source":0,"place":"scenarios[\"converged-control\"].observed.convergence"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "The yields move apart",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":"-230181.6487346449","unit":"currency units","range":null,"source":0,"place":"scenarios[\"curve-twist\"].observed.netOutcome","missing":null},
+      {"role":"model","label":"Result after costs, as a fraction of the opening value","value":"-0.011468534787703532","unit":"share of the opening value","range":null,"source":0,"place":"scenarios[\"curve-twist\"].observed.netReturnOnGrossEntryDirty","missing":null},
+      {"role":"detail","label":"Interest on borrowed money, less the interest received","value":"-2252.5335862982383","unit":"currency units","range":null,"source":0,"place":"scenarios[\"curve-twist\"].observed.decomposition.repoFinancing","missing":null},
+      {"role":"detail","label":"Cost of opening","value":"-2007.0711123572994","unit":"currency units","range":null,"source":0,"place":"scenarios[\"curve-twist\"].observed.decomposition.entryCost","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"curve-twist","source":1,"place":"scenarios[2].id"},
+      {"label":"Did the spread close, as recorded","text":"non_convergence_widened","source":0,"place":"scenarios[\"curve-twist\"].observed.convergence"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Trading is much dearer",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":"-39940.882651506356","unit":"currency units","range":null,"source":0,"place":"scenarios[\"wide-execution-spread\"].observed.netOutcome","missing":null},
+      {"role":"model","label":"Result after costs, as a fraction of the opening value","value":"-0.0019900083462710966","unit":"share of the opening value","range":null,"source":0,"place":"scenarios[\"wide-execution-spread\"].observed.netReturnOnGrossEntryDirty","missing":null},
+      {"role":"detail","label":"Interest on borrowed money, less the interest received","value":"-2252.5335862982383","unit":"currency units","range":null,"source":0,"place":"scenarios[\"wide-execution-spread\"].observed.decomposition.repoFinancing","missing":null},
+      {"role":"detail","label":"Cost of opening","value":"-12042.426674143797","unit":"currency units","range":null,"source":0,"place":"scenarios[\"wide-execution-spread\"].observed.decomposition.entryCost","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"wide-execution-spread","source":1,"place":"scenarios[3].id"},
+      {"label":"Did the spread close, as recorded","text":"non_convergence_partial","source":0,"place":"scenarios[\"wide-execution-spread\"].observed.convergence"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Borrowing becomes much dearer",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":"-241063.82567173487","unit":"currency units","range":null,"source":0,"place":"scenarios[\"funding-spike\"].observed.netOutcome","missing":null},
+      {"role":"model","label":"Result after costs, as a fraction of the opening value","value":"-0.01201072668464678","unit":"share of the opening value","range":null,"source":0,"place":"scenarios[\"funding-spike\"].observed.netReturnOnGrossEntryDirty","missing":null},
+      {"role":"detail","label":"Interest on borrowed money, less the interest received","value":"-239469.65441497465","unit":"currency units","range":null,"source":0,"place":"scenarios[\"funding-spike\"].observed.decomposition.repoFinancing","missing":null},
+      {"role":"detail","label":"Cost of opening","value":"-2007.0711123572994","unit":"currency units","range":null,"source":0,"place":"scenarios[\"funding-spike\"].observed.decomposition.entryCost","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"funding-spike","source":1,"place":"scenarios[4].id"},
+      {"label":"Did the spread close, as recorded","text":"non_convergence_partial","source":0,"place":"scenarios[\"funding-spike\"].observed.convergence"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Borrowing becomes much dearer, then the lender withdraws",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":null,"unit":"currency units","range":null,"source":0,"place":"scenarios[\"funding-withdrawn\"].observed.netOutcome","missing":"The record gives no result. The borrowed money was withdrawn and nothing replaced it."},
+      {"role":"model","label":"Result after costs, as a fraction of the opening value","value":null,"unit":"share of the opening value","range":null,"source":0,"place":"scenarios[\"funding-withdrawn\"].observed.netReturnOnGrossEntryDirty","missing":"The record gives no result. The borrowed money was withdrawn and nothing replaced it."},
+      {"role":"detail","label":"Interest on borrowed money, less the interest received","value":"-234272.5366698754","unit":"currency units","range":null,"source":0,"place":"scenarios[\"funding-withdrawn\"].observed.decomposition.repoFinancing","missing":null},
+      {"role":"detail","label":"Cost of opening","value":"-2007.0711123572994","unit":"currency units","range":null,"source":0,"place":"scenarios[\"funding-withdrawn\"].observed.decomposition.entryCost","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"funding-withdrawn","source":1,"place":"scenarios[5].id"},
+      {"label":"Did the spread close, as recorded","text":"non_convergence_partial","source":0,"place":"scenarios[\"funding-withdrawn\"].observed.convergence"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "The yields move apart and nobody buys",
+     "figures": [
+      {"role":"model","label":"Result after costs","value":null,"unit":"currency units","range":null,"source":0,"place":"scenarios[\"curve-twist-no-exit\"].observed.netOutcome","missing":"The record gives no result. There was no price at which the position could be closed."},
+      {"role":"model","label":"Result after costs, as a fraction of the opening value","value":null,"unit":"share of the opening value","range":null,"source":0,"place":"scenarios[\"curve-twist-no-exit\"].observed.netReturnOnGrossEntryDirty","missing":"The record gives no result. There was no price at which the position could be closed."},
+      {"role":"detail","label":"Interest on borrowed money, less the interest received","value":"-2252.5335862982383","unit":"currency units","range":null,"source":0,"place":"scenarios[\"curve-twist-no-exit\"].observed.decomposition.repoFinancing","missing":null},
+      {"role":"detail","label":"Cost of opening","value":"-2007.0711123572994","unit":"currency units","range":null,"source":0,"place":"scenarios[\"curve-twist-no-exit\"].observed.decomposition.entryCost","missing":null}
+     ],
+     "about": [
+      {"label":"Name of the scenario in the file","text":"curve-twist-no-exit","source":1,"place":"scenarios[6].id"},
+      {"label":"Did the spread close, as recorded","text":"non_convergence_widened","source":0,"place":"scenarios[\"curve-twist-no-exit\"].observed.convergence"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The first scenario keeps all yields and interest rates as they were. Each of the others changes the yields, the trading costs or the terms of the borrowed money.",
+    "facts": [{"label":"In the test plan","text":"The coupon-window control keeps yields, rates, haircuts and the example's 1/1 bps entry/exit costs.","source":1,"place":"baseline.control"}]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [{"label":"Opening value of both bonds, in currency units","text":"20070711.123572975","source":0,"place":"scenarios[\"coupon-window\"].openingGrossDirtyMarketValue"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [],
+   "notMeasured": [{"text":"empirical convergence and executable returns","source":1,"place":"unmeasured[0]"},{"text":"funding commitment, margin capacity or forced liquidation","source":1,"place":"unmeasured[1]"}],
+   "costs": {
+    "state": "recorded",
+    "text": "The cost of opening and closing and the interest on borrowed money are charged.",
+    "facts": [
+     {"label":"Opening cost in the scenario with dearer trading, in hundredths of a percent","text":"6","source":1,"place":"scenarios[3].costs.entryBpsOfPrice"},
+     {"label":"Closing cost in that scenario, in hundredths of a percent","text":"14","source":1,"place":"scenarios[3].costs.exitBpsOfPrice"}
+    ]
+   },
+   "period": {
+    "state": "recorded",
+    "text": "The dates are made up.",
+    "facts": [{"label":"First date with new prices","text":"2026-04-01","source":1,"place":"markDates[0]"},{"label":"Last date","text":"2026-08-17","source":1,"place":"markDates[3]"}]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}
