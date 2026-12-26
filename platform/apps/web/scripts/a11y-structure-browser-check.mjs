@@ -23,7 +23,6 @@ mkdirSync(output, { recursive: true });
 const MISSING = "/no-such-page";
 const routes = [
   ...workspaceRoutes(),
-
   MISSING,
   "/models/builder",
   "/reports/cash-receipt",
