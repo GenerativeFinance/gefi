@@ -48,7 +48,7 @@ for (const { versionId, declarationSha256 } of MODEL_GUIDES) {
   });
 
   test(`${versionId}: every refusal code is raised by the version's own code`, () => {
-    const code = [declaration.producer, ...declaration.producer.dependencies].map((part) => read(`../../${part.path.replace(/^services/, "services")}`).toString()).join("\n");
+    const code = [declaration.producer, ...declaration.producer.dependencies].map((part) => read(`../../${part.path}`).toString()).join("\n");
     for (const refusal of guide.refusals) assert.ok(code.includes(`"${refusal.code}"`), refusal.code);
   });
 }
