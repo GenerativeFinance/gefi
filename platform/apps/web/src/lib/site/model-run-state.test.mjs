@@ -140,7 +140,7 @@ test("the services of the demo are the ones in its file, and no setting of its d
 });
 
 test("nothing in the platform calls the closed runner", () => {
-  const skipped = new Set(["node_modules", ".next", ".open-next", ".wrangler", "dist", "target", "__pycache__", ".venv", "coverage", "test-results"]);
+  const skipped = new Set(["node_modules", ".next", ".open-next", ".pages", ".wrangler", "dist", "target", "__pycache__", ".venv", "coverage", "test-results"]);
   const code = /\.(?:[cm]?[jt]sx?|py|rs|toml|ya?ml|json|sh)$|(?:^|\/)Dockerfile[^/]*$/;
   const files = (folder) => readdirSync(new URL(`${folder}/`, repository), { withFileTypes: true }).flatMap((item) =>
     item.isDirectory() ? skipped.has(item.name) ? [] : files(`${folder}/${item.name}`) : code.test(item.name) ? [`${folder}/${item.name}`] : []);
