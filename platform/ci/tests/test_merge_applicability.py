@@ -79,11 +79,11 @@ class ContractConsistencyTests(unittest.TestCase):
                 if item["decision"] in ("blocking", "informational") and (workflow, job) not in covered:
                     outside.add((workflow, job, item["decision"]))
         self.assertFalse({item for item in outside if item[2] == "blocking"})
-        # Informational and outside #966's lane list: the four native workflows (unchanged), the Docker demo stack and the
-        # browser checks (#1230), which start as a pilot.
+        # Informational and outside #966's lane list: the four native workflows (unchanged), the Docker demo stack, the
+        # browser checks (#1230), which start as a pilot, and the PostgreSQL image fallback proof (#1216).
         self.assertEqual({workflow for workflow, _, _ in outside},
                          {"admitted-native-artifact.yml", "browser-ci.yml", "durable-native-job.yml", "native-resource-limits.yml",
-                          "native-service-distribution.yml", "platform-docker.yml"})
+                          "native-service-distribution.yml", "platform-docker.yml", "postgres-image-fallback.yml"})
 
     def test_base_lanes_are_never_filtered(self):
         entry = CONTRACT["workflows"]["platform-ci.yml"]
