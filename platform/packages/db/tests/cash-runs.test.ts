@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { appendAuditEvent } from "@gefi/audit-events";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -39,6 +40,7 @@ import { ModelDefinition, ModelVersion, validateRegistry } from "../../schemas/s
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
 import { changedPackage, readPackage, sha } from "./exit-package-fixture";
 import { TEST_SOURCES, testSource } from "./fixtures/dataset-sources.js";
+import { readReviews, writeReviews } from "./evidence-review-journey.js";
 
 const url = process.env.TEST_CASH_DATABASE_URL;
 const restored = process.env.TEST_CASH_RESTORED === "1";
@@ -1121,7 +1123,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       const before = await runRowCounts();
       await expect(first.transaction(org, async state => {
         await admitNewRunManifest(state, manifest, { organizationId: org, projectId: project, createdAt: new Date() });
-        state.auditEvents.push({ id: randomUUID(), organizationId: org, actorId: user, kind: "financial.cash.passed",
+        appendAuditEvent(state, { organizationId: org, actorId: user, kind: "financial.cash.passed",
           subjectType: "cash_run", subjectId: "never-written", payload: {}, createdAt: new Date() });
       })).rejects.toThrow("run_manifest_v2_required");
       expect(await runRowCounts()).toEqual(before);
@@ -1791,4 +1793,16 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(bundles[replayed]!.subjectDigest).toBe(before.subjectDigest);
     expect(bundles[replayed]!.bundleDigest).not.toBe(before.bundleDigest);
   });
+
+  // #1264: a scoped review of a cash run. Its older, unscoped cash reviews are listed beside it and approve no scope.
+  for (const phase of ["live", "after restore"]) it.runIf(restored === (phase === "after restore"))(`reviews the evidence of one stored cash run ${phase} (#1264)`, async () => {
+    const [run] = await sql`select id, created_by from domain_cash_runs where idempotency_key='scenario-upside'`;
+    const fixture = { url: url!, repo: first, org, project, subject: { kind: "cash_run" as const, id: run!.id as string }, creator: run!.created_by as string, datasets: true };
+    await (restored ? readReviews : writeReviews)(fixture);
+    const view = await (await app.request(`/v1/projects/${project}/evidence-reviews?kind=cash_run&id=${run!.id}`, { headers })).json();
+    const older = await sql`select id, requested_by from domain_cash_reviews where run_id=${run!.id}`;
+    expect(older.length).toBeGreaterThan(0);
+    expect(view.unscopedReviews.map((review: { reviewId: string }) => review.reviewId).sort()).toEqual(older.map(row => row.id).sort());
+    expect(view.unscopedReviews[0]).toMatchObject({ scope: null, subject: fixture.subject, requestedBy: older[0]!.requested_by, decisions: expect.any(Array) });
+  }, 60_000);
 });
