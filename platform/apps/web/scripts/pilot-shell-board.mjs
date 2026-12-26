@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { firstSentence } from "../src/lib/m8/access-states.ts";
-import { NAV } from "../src/lib/m8/navigation.ts";
+import { NAV, SEARCH_PAGES } from "../src/lib/m8/navigation.ts";
 import { accessMessage } from "../src/lib/m8/workspace-access-state.ts";
 import { PILOT_ENTRY_KEYS, PILOT_NOTICE, PROTOTYPE_LABEL } from "../src/lib/pilot-notice.ts";
 
@@ -17,7 +17,7 @@ const code = (kind, extra = {}) => firstSentence(accessMessage({ kind, hint: nul
 /** [id, state, API answer, where the code is, cause, who can fix it, next action, message] */
 const built = (id, state, answer, source, cause, fixer, action, message) => ({ id, state, answer, source, cause, fixer, action, message, status: "In code" });
 const proposed = (id, state, answer, issue, cause, fixer, action, message) => ({ id, state, answer, source: null, issue, cause, fixer, action, message, status: `Code pending: ${issue}` });
-const API = "apps/api/src/authorization.ts", SESSIONS = "apps/api/src/browser-sessions.ts";
+const API = "apps/api/src/authorization.ts", SESSIONS = "apps/api/src/browser-sessions.ts", MEMBERS = "apps/api/src/member-routes.ts", NOTICE = "apps/api/src/pilot-notice.ts";
 const SIGN_IN = "Sign in again", ADMIN = "Organization administrator";
 
 export const STATES = [
@@ -34,24 +34,21 @@ export const STATES = [
   built("G11-S34.offline", "Offline", "No request made", null, "The browser has no connection", "You", "Reconnect, then check again", code("offline", { checkedAt: null })),
   built("G11-S34.checking", "Checking", "Pending", null, "The answer has not arrived", "Nobody yet", "Wait", code("loading")),
   proposed("G11-S35.accepted", "Invitation accepted", "Success answer not named yet", "#1276", "Signed in as the invited person", "Nobody", "Open the named project", "You have joined [organization] as [role]. You can open [project]."),
-  proposed("G11-S35.expired", "Invitation expired", "`invitation_expired` (proposed)", "#1276", "More than 7 days since it was sent", "The person who invited you", "Ask for a new invitation", "This invitation has expired. No access was granted."),
-  proposed("G11-S35.used", "Invitation already used", "`invitation_used` (proposed)", "#1276", "An invitation works once", "You, or the person who invited you", "Check workspace access", "This invitation has already been used. If you used it, check your workspace access."),
-  proposed("G11-S35.mismatch", "Invitation for someone else", "`invitation_identity_mismatch` (proposed)", "#1276", "The signed-in account is not the invited one", "You", "Sign in with the invited account", "This invitation is for a different account. No access was granted, and the invitation can still be used."),
-  proposed("G11-S32.notice", "Notice not acknowledged", "403 `pilot_notice_not_acknowledged` (proposed)", "#1293", "A run was asked for before the notice was accepted", "You", "Read and accept the notice", "Accept the synthetic-data notice before you calculate."),
+  built("G11-S35.expired", "Invitation expired", "409 `invitation_expired`", { file: MEMBERS, code: "invitation_expired" }, "More than 7 days since it was sent", "The person who invited you", "Ask for a new invitation", "This invitation has expired. No access was granted."),
+  built("G11-S35.used", "Invitation already used", "409 `invitation_used`", { file: MEMBERS, code: "invitation_used" }, "An invitation works once", "You, or the person who invited you", "Check workspace access", "This invitation has already been used. If you used it, check your workspace access."),
+  built("G11-S35.mismatch", "Invitation for someone else", "403 `invitation_identity_mismatch`", { file: MEMBERS, code: "invitation_identity_mismatch" }, "The signed-in account is not the invited one", "You", "Sign in with the invited account", "This invitation is for a different account. No access was granted, and the invitation can still be used."),
+  built("G11-S32.notice", "Notice not acknowledged", "403 `pilot_notice_not_acknowledged`", { file: NOTICE, code: "pilot_notice_not_acknowledged" }, "A run was asked for before the notice was accepted", "You", "Read and accept the notice", "Accept the synthetic-data notice before you calculate."),
 ];
-
-/** The five pilot entries. Labels in code are read from NAV; the others arrive with their page. */
-const FUTURE = [["Venture round pack", "`/venture-round-pack` (proposed)", "#1294"], ["Run records", "`/workspace/runs` (proposed)", "#1292"], ["Export", "route not chosen", "#1295"]];
 
 export function build() {
   const items = NAV.flatMap((group) => group.items);
-  const now = PILOT_ENTRY_KEYS.map((key) => items.find((item) => item.key === key)).map((item) => ({ label: item.label, route: `\`${item.href}\``, status: "Page exists" }));
-  const later = FUTURE.map(([label, route, issue]) => ({ label, route, status: `Page pending: ${issue}` }));
+  // The four entries the staging menu shows, in its order. Export has no entry of its own: it is on the evidence review page.
+  const entries = PILOT_ENTRY_KEYS.map((key) => SEARCH_PAGES.find((item) => item.key === key)).map((item) => ({ label: item.label, route: `\`${item.href}\``, status: "Page exists" }));
   return {
     identity: "Fictional fixture: Northwind Analytics / PRJ-014 Atlas Runway Plan",
     meta: { g: "G11", title: "Pilot shell and identity states", issues: ["#95", "#1293", "#1272", "#1273", "#1276"], generatedBy: "apps/web/scripts/pilot-shell-board.mjs" },
     notice: PILOT_NOTICE, prototypeLabel: PROTOTYPE_LABEL,
-    navigation: [now[0], ...later.slice(0, 2), ...now.slice(1), later[2]],
+    navigation: entries,
     hidden: items.filter((item) => !PILOT_ENTRY_KEYS.includes(item.key)).map((item) => item.label),
     states: STATES,
   };

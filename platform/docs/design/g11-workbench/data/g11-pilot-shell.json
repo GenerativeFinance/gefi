@@ -25,23 +25,18 @@
   },
   {
    "label": "Venture round pack",
-   "route": "`/venture-round-pack` (proposed)",
-   "status": "Page pending: #1294"
-  },
-  {
-   "label": "Run records",
-   "route": "`/workspace/runs` (proposed)",
-   "status": "Page pending: #1292"
-  },
-  {
-   "label": "Reviews",
-   "route": "`/reviews`",
+   "route": "`/venture-round-pack`",
    "status": "Page exists"
   },
   {
-   "label": "Export",
-   "route": "route not chosen",
-   "status": "Page pending: #1295"
+   "label": "Run record",
+   "route": "`/workspace/runs`",
+   "status": "Page exists"
+  },
+  {
+   "label": "Evidence review",
+   "route": "`/reviews/bundle`",
+   "status": "Page exists"
   }
  ],
  "hidden": [
@@ -53,6 +48,7 @@
   "Scenario Studio",
   "Evaluation",
   "Marketplace",
+  "Reviews",
   "Cases",
   "Evidence & privacy",
   "Portfolio (paper)",
@@ -232,50 +228,58 @@
   {
    "id": "G11-S35.expired",
    "state": "Invitation expired",
-   "answer": "`invitation_expired` (proposed)",
-   "source": null,
-   "issue": "#1276",
+   "answer": "409 `invitation_expired`",
+   "source": {
+    "file": "apps/api/src/member-routes.ts",
+    "code": "invitation_expired"
+   },
    "cause": "More than 7 days since it was sent",
    "fixer": "The person who invited you",
    "action": "Ask for a new invitation",
    "message": "This invitation has expired. No access was granted.",
-   "status": "Code pending: #1276"
+   "status": "In code"
   },
   {
    "id": "G11-S35.used",
    "state": "Invitation already used",
-   "answer": "`invitation_used` (proposed)",
-   "source": null,
-   "issue": "#1276",
+   "answer": "409 `invitation_used`",
+   "source": {
+    "file": "apps/api/src/member-routes.ts",
+    "code": "invitation_used"
+   },
    "cause": "An invitation works once",
    "fixer": "You, or the person who invited you",
    "action": "Check workspace access",
    "message": "This invitation has already been used. If you used it, check your workspace access.",
-   "status": "Code pending: #1276"
+   "status": "In code"
   },
   {
    "id": "G11-S35.mismatch",
    "state": "Invitation for someone else",
-   "answer": "`invitation_identity_mismatch` (proposed)",
-   "source": null,
-   "issue": "#1276",
+   "answer": "403 `invitation_identity_mismatch`",
+   "source": {
+    "file": "apps/api/src/member-routes.ts",
+    "code": "invitation_identity_mismatch"
+   },
    "cause": "The signed-in account is not the invited one",
    "fixer": "You",
    "action": "Sign in with the invited account",
    "message": "This invitation is for a different account. No access was granted, and the invitation can still be used.",
-   "status": "Code pending: #1276"
+   "status": "In code"
   },
   {
    "id": "G11-S32.notice",
    "state": "Notice not acknowledged",
-   "answer": "403 `pilot_notice_not_acknowledged` (proposed)",
-   "source": null,
-   "issue": "#1293",
+   "answer": "403 `pilot_notice_not_acknowledged`",
+   "source": {
+    "file": "apps/api/src/pilot-notice.ts",
+    "code": "pilot_notice_not_acknowledged"
+   },
    "cause": "A run was asked for before the notice was accepted",
    "fixer": "You",
    "action": "Read and accept the notice",
    "message": "Accept the synthetic-data notice before you calculate.",
-   "status": "Code pending: #1293"
+   "status": "In code"
   }
  ]
 }

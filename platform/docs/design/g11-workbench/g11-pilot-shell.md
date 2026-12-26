@@ -18,22 +18,21 @@ Tables marked "generated" come from [`data/g11-pilot-shell.json`](data/g11-pilot
 
 ## G11-S31 · Pilot navigation
 
-Generated. Exactly these five entries, in this order, in the sidebar and in page search.
+Generated. Exactly these entries, in this order, in the sidebar and in page search. Export has no entry of its own: it is on the evidence review page.
 
 <!-- generated:navigation -->
 | Entry | Route | Status |
 | --- | --- | --- |
 | Projects | `/workspace/access` | Page exists |
-| Venture round pack | `/venture-round-pack` (proposed) | Page pending: #1294 |
-| Run records | `/workspace/runs` (proposed) | Page pending: #1292 |
-| Reviews | `/reviews` | Page exists |
-| Export | route not chosen | Page pending: #1295 |
+| Venture round pack | `/venture-round-pack` | Page exists |
+| Run record | `/workspace/runs` | Page exists |
+| Evidence review | `/reviews/bundle` | Page exists |
 <!-- /generated:navigation -->
 
 Hidden from both:
 
 <!-- generated:hidden -->
-Home, Datasets, Connections, Registry, Model Builder, Scenario Studio, Evaluation, Marketplace, Cases, Evidence & privacy, Portfolio (paper), Reports, Collaboration, Funding & bounties, Learning & docs, Administration, Federations, Deployments, Monitoring.
+Home, Datasets, Connections, Registry, Model Builder, Scenario Studio, Evaluation, Marketplace, Reviews, Cases, Evidence & privacy, Portfolio (paper), Reports, Collaboration, Funding & bounties, Learning & docs, Administration, Federations, Deployments, Monitoring.
 <!-- /generated:hidden -->
 
 - A hidden page opened by its address prints "Prototype" beside its title at the same text size, with one link: "Back to Projects".
@@ -87,10 +86,10 @@ Generated. "In code" means the message is read from the code that shows it. Othe
 | `G11-S34.offline` | Offline | No request made | The browser has no connection | You | Reconnect, then check again | You are offline. | In code |
 | `G11-S34.checking` | Checking | Pending | The answer has not arrived | Nobody yet | Wait | Checking workspace access… The page is asking the access service who you are. | In code |
 | `G11-S35.accepted` | Invitation accepted | Success answer not named yet | Signed in as the invited person | Nobody | Open the named project | You have joined [organization] as [role]. You can open [project]. | Code pending: #1276 |
-| `G11-S35.expired` | Invitation expired | `invitation_expired` (proposed) | More than 7 days since it was sent | The person who invited you | Ask for a new invitation | This invitation has expired. No access was granted. | Code pending: #1276 |
-| `G11-S35.used` | Invitation already used | `invitation_used` (proposed) | An invitation works once | You, or the person who invited you | Check workspace access | This invitation has already been used. If you used it, check your workspace access. | Code pending: #1276 |
-| `G11-S35.mismatch` | Invitation for someone else | `invitation_identity_mismatch` (proposed) | The signed-in account is not the invited one | You | Sign in with the invited account | This invitation is for a different account. No access was granted, and the invitation can still be used. | Code pending: #1276 |
-| `G11-S32.notice` | Notice not acknowledged | 403 `pilot_notice_not_acknowledged` (proposed) | A run was asked for before the notice was accepted | You | Read and accept the notice | Accept the synthetic-data notice before you calculate. | Code pending: #1293 |
+| `G11-S35.expired` | Invitation expired | 409 `invitation_expired` | More than 7 days since it was sent | The person who invited you | Ask for a new invitation | This invitation has expired. No access was granted. | In code |
+| `G11-S35.used` | Invitation already used | 409 `invitation_used` | An invitation works once | You, or the person who invited you | Check workspace access | This invitation has already been used. If you used it, check your workspace access. | In code |
+| `G11-S35.mismatch` | Invitation for someone else | 403 `invitation_identity_mismatch` | The signed-in account is not the invited one | You | Sign in with the invited account | This invitation is for a different account. No access was granted, and the invitation can still be used. | In code |
+| `G11-S32.notice` | Notice not acknowledged | 403 `pilot_notice_not_acknowledged` | A run was asked for before the notice was accepted | You | Read and accept the notice | Accept the synthetic-data notice before you calculate. | In code |
 <!-- /generated:states -->
 
 - **MFA missing:** no environment requires a second factor today (#1256), so nobody can reach this state yet.

@@ -19,10 +19,12 @@ import { workspaceRoutes } from "./workspace-routes.mjs";
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-a11y-structure";
 mkdirSync(output, { recursive: true });
+// An address that matches no route, so the not-found page is read too.
+const MISSING = "/no-such-page";
 const routes = [
   ...workspaceRoutes(),
-  // An address that matches no route.
-  "/no-such-page",
+
+  MISSING,
   "/models/builder",
   "/reports/cash-receipt",
 ].sort();
@@ -41,7 +43,7 @@ try {
     await page.setViewportSize({ width, height });
     for (const route of routes) {
       const response = await page.goto(base + route, { waitUntil: "networkidle" });
-      assert.equal(response.status(), 200, `${route} is not a page`);
+      assert.equal(response.status(), route === MISSING ? 404 : 200, `${route} answered with the wrong status`);
       await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
       const r = await page.evaluate((deferred) => {
         const found = [];
