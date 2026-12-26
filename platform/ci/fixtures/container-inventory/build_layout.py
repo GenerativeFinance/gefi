@@ -456,6 +456,15 @@ WEB_CONTEXT = {
     "services/quant-engine/tests/reference_studies/lease-buy-2026-12-04-observed.json": FILLER,
     "evaluation/results/gfm07-liquidity-readback/archived-attempts.json": FILLER,
     "docs/financial/model-evidence-register.json": FILLER,
+    "services/quant-engine/declarations/runway-1.0.0.json": FILLER,
+    "services/quant-engine/declarations/startup-1.0.0.json": FILLER,
+    "services/quant-engine/declarations/vc-valuation-1.0.0.json": FILLER,
+    "services/quant-engine/declarations/accountability/runway-1.0.0.json": FILLER,
+    "services/quant-engine/declarations/accountability/startup-1.0.0.json": FILLER,
+    "services/quant-engine/declarations/accountability/vc-valuation-1.0.0.json": FILLER,
+    "services/quant-engine/tests/reference_studies/runway-2026-12-04-observed.json": FILLER,
+    "services/quant-engine/tests/reference_studies/startup-2026-12-04-observed.json": FILLER,
+    "services/quant-engine/tests/reference_studies/vc-valuation-2026-12-04-observed.json": FILLER,
     "apps/api/src/model-results/project-finance-schedule-readback.ts": FILLER,
 }
 QUANT_CONTEXT = {

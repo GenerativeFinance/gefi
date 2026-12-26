@@ -81,7 +81,7 @@ export function createRuntime(
   let calculationJobs: ReturnType<typeof createCalculationJobs> | undefined;
   const grounded = groundedOptionsFromEnvironment(env, repository);
   const limited = security?.mode === "authenticated" ? { ...security, quota: security.quota ?? createRequestQuota() } : security;
-  const app = createApp(repository, tenantId, limited, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations);
+  const app = createApp(repository, tenantId, limited, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations, config.mode);
   if (calculations) {
     if (!tenantId || !config.databaseUrl) throw new Error("Calculation jobs require authenticated PostgreSQL");
     if (jobs) throw new Error("job_workers_configured_twice");
