@@ -1228,6 +1228,25 @@ export const domainControlRecords = pgTable("domain_control_records", {
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
 ]);
 
+/** Who may export audit events, and what each export froze (#1557). Its rules are triggers in the migration. */
+export const domainAuditExportRecords = pgTable("domain_audit_export_records", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  sequence: integer("sequence").notNull(),
+  kind: text("kind").notNull(),
+  subjectId: text("subject_id").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  record: jsonb("record").notNull(),
+  recordDigest: text("record_digest").notNull(),
+  previousDigest: text("previous_digest"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_audit_export_record_sequence").on(table.organizationId, table.sequence),
+  unique("domain_audit_export_record_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+]);
+
 /** One append-only history per uploaded file (#1536). Its rules are triggers in the migration. The bytes are in
  * `domain_dataset_upload_objects`, which is read and written only through `UploadObjects`. */
 export const domainDatasetUploadRecords = pgTable("domain_dataset_upload_records", {

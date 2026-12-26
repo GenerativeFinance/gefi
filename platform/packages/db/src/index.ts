@@ -141,6 +141,7 @@ export type MemoryStore = {
   reportRecords: ReportRecordRow[];
   controlRecords: ControlRecordRow[];
   datasetUploadRecords: DatasetUploadRecordRow[];
+  auditExportRecords: AuditExportRecordRow[];
   modelActivations: ModelActivationRow[];
   modelActivationRevocations: ModelActivationRevocationRow[];
   modelUseThresholds: ModelUseThresholdRow[];
@@ -233,6 +234,7 @@ export function createMemoryStore(): MemoryStore {
   reportRecords: [],
   controlRecords: [],
   datasetUploadRecords: [],
+  auditExportRecords: [],
   modelActivations: [],
   modelActivationRevocations: [],
   modelUseThresholds: [],
@@ -461,6 +463,11 @@ export type ControlRecordRow = {
   /** The obligation, control or reader. For a control, `outcome` is its owner. */
   subjectId: string; outcome: string | null; actorId: string; record: unknown; recordDigest: string; previousDigest: string | null;
   idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+/** One organization's audit export decisions and frozen exports (#1557). Exported rows are never stored. */
+export type AuditExportRecordRow = {
+  id: string; organizationId: string; sequence: number; kind: "granted" | "revoked" | "protected" | "released" | "exported"; subjectId: string;
+  actorId: string; record: unknown; recordDigest: string; previousDigest: string | null; idempotencyKey: string; inputHash: string; createdAt: Date;
 };
 /** One upload's history (#1536), from its grant to its review, withdrawal or expiry. The file bytes are not here: see `UploadObjects`. */
 export type DatasetUploadRecordRow = {
