@@ -74,7 +74,8 @@ def kernel_config(s: dict) -> dict:
 def oracle_run(s: dict) -> dict:
     rates = [Fraction(s["ratePpm"], 10**6) * Fraction(d, 365) for d in s["days"]]
     return debt.schedule(principal=s["principal"], cash=s["cash"], cfads=s["cfads"], rates=rates, scheduled_principal=s["scheduled"],
-                         fees=s["fees"], balloon_final=True, sweep=Fraction(s["sweepPpm"], 10**6), reserve=s["reserve"], rounding="half_even")
+                         fees=s["fees"], balloon_final=True, grace_periods=0, arrears_rate=Fraction(0), default_after=None,
+                         sweep=Fraction(s["sweepPpm"], 10**6), reserve=s["reserve"], rounding="half_even")
 
 
 def compare(s: dict, kernel: dict) -> str | None:
