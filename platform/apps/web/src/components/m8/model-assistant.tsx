@@ -42,7 +42,7 @@ export function ModelAssistant({ modelId, slug, name }: { modelId: string; slug:
     <h3 className="b">Datasets it may read</h3>
     <p className="sm">None are approved for it. The owner&rsquo;s limit is {DATA_CLASSES.join(" and ")} data, never customer data. <a href="https://github.com/GenerativeFinance/gefi/issues/1257#issuecomment-8067552826">Read the decision</a>, which counsel has not reviewed.</p>
     <h3 className="b">Scope, inputs and limits of each version</h3>
-    {versions.length ? versions.map((row) => <Version key={row.version} row={row} open={versions.length === 1} />) : <p className="sm">No version of this model is declared, so its inputs and limits are not recorded.</p>}
+    {versions.length ? versions.map((row) => <Version key={row.file} row={row} open={versions.length === 1} />) : <p className="sm">No version of this model is declared, so its inputs and limits are not recorded.</p>}
     <details><summary style={summary}>What it would do if a model were approved</summary>
       <div className="col sm" style={{ gap: 10 }}>
         <div><p className="b">It could</p><ul style={{ paddingLeft: 20 }}>{Object.values(OPERATIONS).map((text) => <li key={text}>{text}</li>)}</ul></div>

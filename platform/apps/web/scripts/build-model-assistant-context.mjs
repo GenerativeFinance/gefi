@@ -15,8 +15,9 @@ export function lines(value, label = null) {
 export function buildContext() {
   const models = {};
   for (const file of readdirSync(source).filter((name) => name.endsWith(".json") && !name.endsWith("-example.json")).sort()) {
-    const bytes = readFileSync(new URL(file, source)), row = JSON.parse(bytes), required = new Set(row.inputSchema?.required ?? []);
-    (models[row.modelDefinitionId] ??= []).push({ version: row.producer.version, file, sha256: createHash("sha256").update(bytes).digest("hex"),
+    // Some declarations keep units, period and missing values under `semantics`, and the version beside the producer.
+    const bytes = readFileSync(new URL(file, source)), declared = JSON.parse(bytes), row = { ...declared.semantics, ...declared }, required = new Set(row.inputSchema?.required ?? []);
+    (models[row.modelDefinitionId] ??= []).push({ version: row.producer.version ?? row.modelVersion, file, sha256: createHash("sha256").update(bytes).digest("hex"),
       permittedUse: lines(row.permittedUse), prohibitedUses: lines(row.prohibitedUses), limitations: lines(row.limitations), assumptions: lines(row.assumptions),
       units: lines(row.units), horizon: lines(row.horizon), missingValues: lines(row.missingValues), dataRequirement: lines(row.dataRequirement),
       // Null when the schema has no single list of fields (a choice between input forms).

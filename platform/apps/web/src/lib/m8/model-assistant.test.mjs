@@ -8,6 +8,12 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const gate = read("../../../../api/src/generative/inference-gate.ts");
 const block = (name) => { const start = gate.indexOf(`export const ${name} = {`); assert.ok(start > 0, name); return gate.slice(start, gate.indexOf("} as const", start)); };
 
+test("every declared version has a name, and what it records under semantics is kept", () => {
+  const models = JSON.parse(buildContext()).models;
+  for (const row of Object.values(models).flat()) assert.ok(row.version, row.file);
+  const dispersion = models["model-fund-cash-flow-modeler"].find((row) => row.version === "fund-cash-dispersion-1.1.0");
+  for (const part of ["units", "horizon", "missingValues"]) assert.equal(dispersion[part].length, 1, part);
+});
 test("the committed context is what the declarations say now", () => assert.equal(read("./model-assistant-context.json"), buildContext()));
 test("the page says off only while the gate approves no model, and names the same data, questions and refusals", () => {
   assert.match(gate, /export const INFERENCE_APPROVALS: readonly InferenceApproval\[\] = \[\];/, "a model is approved: change the page before this");
