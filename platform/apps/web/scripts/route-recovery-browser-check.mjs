@@ -109,8 +109,12 @@ try {
     await home.focus();
     await page.keyboard.press("Enter");
     await page.waitForURL(`${base}/home`);
-    // Home shows at once: neither the failure nor a loading status stands there first. The message names the one it saw.
-    assert.deepEqual(await page.locator("[data-recovery]").evaluateAll((list) => list.map((node) => node.dataset.recovery)), []);
+    // The failure is gone at once. Home is rendered for each request (its layout reads the deployment's mode, #1293), so its
+    // loading status may stand there first; it must then make way for the page. The message names what else it saw.
+    const seen = await page.locator("[data-recovery]").evaluateAll((list) => list.map((node) => node.dataset.recovery));
+    assert.deepEqual(seen.filter((state) => state !== "loading"), []);
+    await page.getByRole("heading", { level: 1, name: "Home", exact: true }).waitFor();
+    assert.equal(await page.locator("[data-recovery]").count(), 0, "nothing of the loading status stays");
     assert.equal(await page.getByRole("heading", { level: 1 }).textContent(), "Home");
 
     // 6. The #999 not-found page stays distinct from the error boundary.
