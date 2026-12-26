@@ -49,6 +49,8 @@ export function G06Screen({ screenKey, initialState, embedded = false }: { scree
   });
 
   const showState = (key: string) => {
+    // Already shown: nothing renders, so a focus request would wait and take the focus away at the next keystroke.
+    if (key === state.key) return stateHeading.current?.focus();
     setStKey(key);
     focusNext.current = "state";
     const url = new URL(window.location.href);

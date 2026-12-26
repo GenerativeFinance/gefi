@@ -44,7 +44,14 @@ try {
     // The baseline 0.06 is shown in percentage points.
     assert.equal(await region.getByLabel(/Revenue growth · A-03/).inputValue(), "6");
     assert.equal(await region.getByLabel(/Gross margin · A-04/).inputValue(), "72");
+    // Restoring the baseline says so, until the next edit.
+    const restored = region.getByText("The baseline inputs are back in the form. Nothing was calculated.");
+    await region.getByLabel(/Revenue growth · A-03/).fill("9");
+    await region.getByRole("button", { name: "Restore baseline inputs" }).click();
+    await restored.waitFor();
+    assert.equal(await region.getByLabel(/Revenue growth · A-03/).inputValue(), "6");
     await region.getByLabel(/Revenue growth · A-03/).fill("");
+    assert.equal(await restored.count(), 0);
     await region
       .getByRole("button", { name: "Calculate local snapshot" })
       .click();

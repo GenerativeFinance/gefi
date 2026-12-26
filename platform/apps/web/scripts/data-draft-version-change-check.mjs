@@ -57,6 +57,7 @@ try {
     assert.equal(await name.inputValue(), NAME);
     await form.getByRole("button", { name: "Clear draft form" }).click();
     assert.equal(await name.inputValue(), "");
+    await form.getByText("The form is clear.", { exact: true }).waitFor();
     await changeVersion("DS-0102@2");
     await page.waitForTimeout(300);
     assert.equal(await name.inputValue(), "", "cleared fields do not come back");

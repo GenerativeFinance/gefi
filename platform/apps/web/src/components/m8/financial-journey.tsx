@@ -99,6 +99,8 @@ const VIEW_PATH: Record<View, string> = {
   reports: "/reports",
   governance: "/governance",
 };
+const BASELINE_RESTORED = "The baseline inputs are back in the form. Nothing was calculated.";
+
 export function FinancialJourney(props: JourneyProps) {
   return <SelectedRunJourney key={JSON.stringify([props.view, props.modelId, props.source, props.runId, props.compareId])} {...props} />;
 }
@@ -302,6 +304,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
       : undefined;
   function changeInput(id: string, text: string) {
     setDraft({ ...draft, [id]: text });
+    if (feedback === BASELINE_RESTORED) setFeedback("");
     if (errors[id]) setErrors(Object.fromEntries(Object.entries(errors).filter(([key]) => key !== id)));
   }
   function calculate(event: FormEvent) {
@@ -655,6 +658,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
               onClick={() => {
                 setDraft(baselineDraft());
                 setErrors({});
+                setFeedback(BASELINE_RESTORED);
               }}
             >
               Restore baseline inputs

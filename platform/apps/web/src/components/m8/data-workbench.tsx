@@ -40,6 +40,7 @@ import {
 } from "@/lib/m8/dataset-versions";
 
 const CATALOGUE = catalogueMetadata();
+const FORM_CLEARED = "The form is clear.";
 
 // Unsaved metadata-draft fields, held in this tab's memory only. /data remounts the workbench when the
 // inspected version changes; the draft does not belong to that version, so its typed fields carry over.
@@ -121,7 +122,7 @@ export function DataWorkbench({
   }, [markings]);
   function clearDraftForm() {
     unsavedDraft = null;
-    setRestoredNote("");
+    setRestoredNote(FORM_CLEARED);
     setSchemaText("");
     setMarkings({});
     setErrors({});
@@ -297,7 +298,7 @@ export function DataWorkbench({
       </section>
       )}
       {view === "data" && (
-        <form noValidate ref={form} className="card col" onSubmit={register} onReset={clearDraftForm} onInput={() => { rememberDraft(); setEditedSinceKeep(true); }}>
+        <form noValidate ref={form} className="card col" onSubmit={register} onReset={clearDraftForm} onInput={() => { rememberDraft(); setEditedSinceKeep(true); setRestoredNote((note) => note === FORM_CLEARED ? "" : note); }}>
           <h2 className="b" id="h-prepare-draft">Prepare metadata draft</h2>
           <ul className="sm">
             <li><b>Retained:</b> the proposal fields below, in this browser tab&apos;s memory only, including while you inspect another version. Refreshing the tab discards them.</li>

@@ -107,6 +107,19 @@ async function verifySupportDetail(width) {
     recovery: ["unknown-case", "restricted-after-reload", "directory-unavailable", "retry", "resource-back", "reload", "queue-return"] };
 }
 
+/** Restarting discards every step taken in this tab, so the page says that it happened. */
+async function verifyRestart() {
+  const page = await newPage(390);
+  await page.goto(`${base}/admin`);
+  const root = page.getByTestId("admin-casework");
+  const done = root.getByText("All sample cases are back at their start, and the simulation log is empty.");
+  await root.getByRole("button", { name: "Restart all sample cases" }).focus();
+  assert.equal(await done.count(), 0);
+  await page.keyboard.press("Enter");
+  await done.waitFor();
+  await page.close();
+}
+
 // A page opened by a link to a case moves focus to that case. A reader who is on a control by then, because the page's
 // scripts came late, stays there: the next key still reaches that control.
 async function verifyEarlyFocus() {
@@ -332,6 +345,7 @@ try {
     const supportDetail = await verifySupportDetail(width);
     checks.push({ width, steps, log, supportDetail });
   }
+  await verifyRestart();
   await verifyEarlyFocus();
   const readers = [];
   for (const width of [320, 640]) readers.push(await verifyAdminReaders(width));

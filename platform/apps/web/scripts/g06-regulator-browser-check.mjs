@@ -91,7 +91,7 @@ try {
     await page.getByLabel("Reviewer", { exact: true }).selectOption("Ana Ribeiro (author of RUN-2292)");
     await page.getByRole("button", { name: "Review this audit" }).click();
     await page.locator("form").getByRole("alert").waitFor();
-    assert.match(await focusedText(), /Nothing was saved: Reviewer/);
+    await page.waitForFunction(() => /Nothing was saved: Reviewer/.test(document.activeElement?.textContent ?? ""));
     await page.getByLabel("Reviewer", { exact: true }).selectOption("Tomás Weber");
     await page.getByRole("button", { name: "Review this audit" }).click();
     await page.getByRole("heading", { name: "Check what will be recorded" }).waitFor();
@@ -133,6 +133,17 @@ try {
     await triageRecord.focus(); await page.keyboard.press("Enter");
     assert.match(await focusedText(), /Nothing is recorded/);
     await page.getByRole("heading", { name: "ISS-0034 has no severity, owner or due date" }).waitFor();
+
+    // A record button that leads to the state already shown moves to its heading at once, and never while typing later.
+    await page.goto(base + "/governance/issues");
+    const triage = page.getByRole("button", { name: /^Triage ISS-0034/ });
+    await triage.click();
+    const shownState = await focusedText();
+    await triage.click();
+    assert.equal(await focusedText(), shownState, "pressed again, focus is on the state's heading");
+    const issueSearch = page.getByLabel("Find an issue by ID, audit, owner or word");
+    await issueSearch.pressSequentially("ISS");
+    assert.equal(await issueSearch.inputValue(), "ISS", "typing keeps the focus");
 
     // 7. External access is a held decision panel; only a local draft pack can be downloaded.
     await page.goto(base + "/governance/external");
