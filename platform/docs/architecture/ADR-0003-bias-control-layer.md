@@ -22,7 +22,7 @@ rows together. If the answer differs from the recommendation, that PR rewrites t
 |---|---|
 | Folds, purging, embargo, vintage checks, point-in-time prices and declared trading costs already exist, on the standard library only | `platform/evaluation/backtest.py`: `rolling_origin`, `point_in_time_prices`, `execute_trades` |
 | Only one study builds its folds with it | `platform/evaluation/cashflow_generator_experiment.py`; no other non-test caller of `rolling_origin` |
-| The other time-dependent entry points apply their own availability rules. 15 of them now face the same leakage fixtures | `platform/evaluation/tests/test_leakage_conformance.py` (#1237): 15 entry points by 9 cases |
+| The other time-dependent entry points apply their own availability rules. 24 of them now face the same leakage fixtures | `platform/evaluation/tests/test_leakage_conformance.py` (#1237): 24 entry points by 9 cases |
 | Six of those cells are recorded as not accepted, each with the model issue that owns the fix | same file, `test_recorded_not_accepted_inventory`: GF-M01 (two), GF-M63 (two), GF-M55, GF-M68 |
 | No proposed first workflow is a trading strategy | #1255 part 1 (open); GF-M32, GF-M38 and GF-M31 use no market data |
 

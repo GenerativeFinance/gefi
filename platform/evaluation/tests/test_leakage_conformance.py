@@ -30,8 +30,9 @@ Cases (columns), grouped by family:
 Where a case has no expression in an entry point's input format the cell says ``not_applicable`` and the
 adapter states why; it is never counted as a pass. Every listed entry point could be driven from synthetic or
 retained in-tree data, so no row is "not runnable".
-For date-only inputs (GF-M67, GF-M61) "one second after" is the next calendar day; for bar- or month-indexed
-inputs (GF-M54, GF-M51, GF-M02) it is the next bar or month. Wherever a case is ``ignored`` and a sensitivity probe exists (the same row made
+For date-only inputs (GF-M67, GF-M61, GF-M09, credit vintages, paper portfolio) "one second after" is the next
+calendar day; for bar-, month- or bucket-indexed inputs (GF-M54, GF-M51, GF-M02, funded paper replay) it is the
+next bar, month or bucket. Wherever a case is ``ignored`` and a sensitivity probe exists (the same row made
 legitimately available), the probe must be ``used``, so an ignored cell is never vacuous.
 
 The discovery rule at the bottom reports, without failing, every module that matches the reviewed name/import
@@ -1270,6 +1271,561 @@ class GFM61(Adapter):
         return {'reference': resolved('2027-03-15'), 'mutated': resolved('2027-03-02'), 'probe': resolved('2027-02-28')}
 
 
+# GF-M01 named-vintage replay, baseline ---------------------------------------------------------------
+# The replay's own as-of selection of the last release. Its nowcasts go through `nowcast` (rows above), and the
+# recorded run repeats future removal at every origin. Hand-made releases are used: the generated calendar has no
+# offsets and no early publications.
+
+class GFM01NamedReplay(Adapter):
+    name, model, issue = 'GF-M01 named replay baseline', 'GF-M01', '#1244'
+    module = 'macro_vintage_replay_v2'
+    target = 'macro_vintage_replay_v2.last_target_release'
+    not_applicable = {
+        'corporate_action': 'macroeconomic series: no corporate actions',
+        'survivorship': 'one named target series: no entity universe',
+        'overlap': 'selects one released value: no labels or folds',
+    }
+
+    def base(self):
+        return [m01_rel('gdp', '2023Q3', 8), m01_rel('gdp', '2023Q4', 9, '2024-01-30T00:00:00Z'),
+                m01_rel('gdp', '2023Q4', 11, '2024-04-01T00:00:00Z', 2)]   # published after the origin
+
+    def run(self, releases):
+        from macro_vintage_replay_v2 import last_target_release
+        return last_target_release(releases, 'gdp', '2024Q1', M01_ORIGIN)
+
+    def view(self, output):
+        return output['period'], output['value']
+
+    def with_row(self, published, value=10, vintage=2):
+        return self.base()[:2] + [m01_rel('gdp', '2023Q4', value, published, vintage)]
+
+    def control(self, base):
+        return {'reference': base[:1] + base[2:], 'mutated': base}
+
+    def lookahead_1s(self, base):
+        return {'reference': base[:2], 'mutated': self.with_row(plus(M01_ORIGIN)), 'probe': self.with_row(M01_ORIGIN)}
+
+    def lookahead_local(self, base):
+        return {'reference': base[:2], 'mutated': self.with_row(local(plus(M01_ORIGIN), -4)),
+                'probe': self.with_row(M01_ORIGIN)}
+
+    def revision(self, base):
+        return {'reference': base[:2], 'mutated': base, 'probe': self.with_row('2024-03-01T00:00:00Z')}
+
+    def pre_reference(self, base):
+        early = [base[0], m01_rel('gdp', '2023Q4', 9, '2023-11-14T00:00:00Z')]   # before the quarter has ended
+        return {'reference': base[:1], 'mutated': early}
+
+    def prefix(self, base):
+        return {'reference': base, 'mutated': [r for r in base if utc(r['publishedAt']) <= utc(M01_ORIGIN)]}
+
+
+# GF-M04 curve inputs ---------------------------------------------------------------------------------
+# Same tape and cases as the row above, through the adapter that builds the model's curves. The view leaves out
+# `provenance.validTo`: it says when a row was later replaced, so it changes with a later revision, and no curve
+# or rate reads it.
+
+class GFM04CurveInputs(GFM04):
+    name = 'GF-M04 curve inputs'
+    module = 'gfm04_ecb_curve_inputs'
+    target = 'gfm04_ecb_curve_inputs.build_curve_inputs'
+    not_applicable = {**GFM04.not_applicable, 'overlap': 'builds one curve per month: no labels, folds or holding horizon'}
+
+    def run(self, rows):
+        from gfm04_ecb_curve_inputs import build_curve_inputs
+        from gfm04_ecb_vintages import COLUMNS
+        out = StringIO()
+        writer = csv.DictWriter(out, fieldnames=sorted(COLUMNS))
+        writer.writeheader()
+        writer.writerows(rows)
+        return build_curve_inputs(out.getvalue().encode(), '2020-03', '2020-03')
+
+    def view(self, output):
+        return output['curves'], output['unavailableMonths'], [
+            (row['completeCurveVisibleAt'], [(v['series'], v['observationDate'], v['validFrom']) for v in row['vintages']])
+            for row in output['provenance']]
+
+    def revision(self, base):
+        spec = super().revision(base)
+        # A revision visible before the cutoff also changes the 1Y rate that the curve uses.
+        assert spec['probe'][-1]['OBS_VALUE'] != base[6]['OBS_VALUE']
+        return spec
+
+
+# GF-M09 ----------------------------------------------------------------------------------------------
+# Two vendors in the training partition, assessed on 1 July 2026 with the registered balanced rules. The view is
+# the two alert signals (composite score, incident baseline); for the overlap case it is the training labels.
+
+class GFM09(Adapter):
+    name, model, issue = 'GF-M09 vendor incident replay', 'GF-M09', '#122'
+    module = 'gfm09_vendor_replay_experiment'
+    target = 'gfm09_vendor_replay_experiment.partition -> assess, baseline_alerts, material_incidents'
+    AS_OF, TRAINING_CUTOFF = '2026-07-01', '2027-12-31'
+    not_applicable = {
+        'lookahead_local': 'calendar dates only: no time of day or UTC offset',
+        'corporate_action': 'vendor evidence and incidents: no corporate actions',
+        'survivorship': 'approval status carries no date, so a vendor that leaves later cannot be expressed',
+    }
+
+    def __init__(self):
+        import gfm09_vendor_replay_experiment as study
+        self.study = study
+        self.protocol = json.loads((EVALUATION / 'protocols/gfm09-vendor-incident-replay-v1.json').read_bytes())
+        self.rules = study.rule_set(self.protocol, self.protocol['ruleGrid'][0])
+        self.vendors = [v for v in (f'V{i:04d}' for i in range(100)) if not study.is_holdout(v)][:2]
+
+    def incident(self, occurred, reported, vendor=1, key='late'):
+        return dict(id=key, vendorId=self.vendors[vendor], occurredOn=occurred, reportedOn=reported, severity='material')
+
+    def evidence(self, observed, score, key):
+        return dict(id=key, vendorId=self.vendors[0], component='financial', observedOn=observed, riskScore=score,
+                    source='synthetic-questionnaire')
+
+    def base(self):
+        return dict(
+            vendors=[dict(id=v, legalName=f'Vendor {v}', taxId=None, country='FR', category='cloud',
+                          approvalStatus='approved', annualSpendMinor=1000) for v in self.vendors],
+            evidence=[self.evidence('2026-03-01', '0.4', 'e1'), self.evidence('2026-09-01', '0.9', 'e2')],
+            incidents=[self.incident('2026-06-01', '2026-06-20', 0, 'known'),
+                       self.incident('2026-08-01', '2026-08-02', 1, 'later')], labels=False)
+
+    def run(self, population):
+        part = self.study.partition(population, False, self.TRAINING_CUTOFF)
+        approved = set(self.vendors)
+        if population['labels']:
+            horizon = self.protocol['partitions']['horizonDays']
+            return self.study.material_incidents(part, approved, [date.fromisoformat('2027-11-01')], horizon)
+        at = date.fromisoformat(self.AS_OF)
+        assessed = self.study.assess(self.protocol, part, self.rules, at)
+        return [(r['vendorId'], r['compositeScore']) for r in assessed['vendors']], self.study.baseline_alerts(
+            part, approved, at, self.rules['incidentLookbackDays'])
+
+    def adding(self, base, field, row):
+        return {**base, field: base[field] + [row]}
+
+    def control(self, base):
+        return {'reference': {**base, 'incidents': base['incidents'][1:]}, 'mutated': base}
+
+    def lookahead_1s(self, base):
+        # Occurred before the assessment, reported the day after it.
+        return {'reference': base, 'mutated': self.adding(base, 'incidents', self.incident('2026-06-15', next_day(self.AS_OF))),
+                'probe': self.adding(base, 'incidents', self.incident('2026-06-15', self.AS_OF))}
+
+    def revision(self, base):
+        return {'reference': base, 'mutated': self.adding(base, 'evidence', self.evidence(next_day(self.AS_OF), '0.8', 'e3')),
+                'probe': self.adding(base, 'evidence', self.evidence(self.AS_OF, '0.8', 'e3'))}
+
+    def pre_reference(self, base):
+        return {'reference': base, 'mutated': self.adding(base, 'incidents', self.incident('2026-06-15', '2026-06-14'))}
+
+    def prefix(self, base):
+        return {'reference': base, 'mutated': {
+            **base, 'evidence': [e for e in base['evidence'] if e['observedOn'] <= self.AS_OF],
+            'incidents': [x for x in base['incidents'] if x['reportedOn'] <= self.AS_OF]}}
+
+    def overlap(self, base):
+        # A training label that occurs inside the horizon but is reported after the training information cutoff.
+        base = {**base, 'labels': True}
+        return {'reference': base, 'mutated': self.adding(base, 'incidents', self.incident('2027-12-15', '2028-01-01')),
+                'probe': self.adding(base, 'incidents', self.incident('2027-12-15', self.TRAINING_CUTOFF))}
+
+
+# INT-08 as-of regression -----------------------------------------------------------------------------
+# Four completed months, y on x, cutoff 30 June 2024 12:00Z. A later outcome revision is on the tape.
+
+class Int08Regression(Adapter):
+    name, model, issue = 'INT-08 as-of regression', 'INT-08.06', '#1644'
+    module = 'int08_vintage_regression_oracle'
+    target = 'int08_vintage_regression_oracle.fit_as_of'
+    CUTOFF, PERIODS = '2024-06-30T12:00:00Z', ('2024-01-31', '2024-02-29', '2024-03-31', '2024-04-30')
+    not_applicable = {
+        'corporate_action': 'two named series: no corporate actions',
+        'survivorship': 'two named series: no entity universe',
+    }
+
+    def row(self, series, period, value, at, revision='1', available=None):
+        return dict(series=series, period_end=period, value=value, published_at=at, available_at=available or at,
+                    revision=revision)
+
+    def base(self):
+        rows = [self.row(series, period, value, '2024-05-10T00:00:00Z')
+                for series, values in (('x', (1, 2, 3, 4)), ('y', (3, 5, 8, 9))) for period, value in zip(self.PERIODS, values)]
+        return dict(rows=rows + [self.row('y', '2024-04-30', 11, '2024-07-15T00:00:00Z', '2')], periods=self.PERIODS)
+
+    def run(self, request):
+        from int08_vintage_regression_oracle import Vintage, fit_as_of
+        rows = tuple(Vintage(**{**row, 'period_end': date.fromisoformat(row['period_end']), 'value': F(row['value']),
+                                'published_at': utc(row['published_at']), 'available_at': utc(row['available_at'])})
+                     for row in request['rows'])
+        return fit_as_of(rows, factor_series='x', outcome_series='y', cutoff=utc(self.CUTOFF),
+                         periods=tuple(map(date.fromisoformat, request['periods'])),
+                         training_ends=date.fromisoformat(self.PERIODS[-1]))
+
+    def last(self, **change):
+        base = self.base()
+        base['rows'][7] = {**base['rows'][7], **change}
+        return base
+
+    def without_last(self, base):
+        return {**base, 'rows': base['rows'][:7] + base['rows'][8:]}
+
+    def control(self, base):
+        return {'reference': self.without_last(base), 'mutated': base}
+
+    def lookahead_1s(self, base):
+        # Published in time, received one second after the cutoff.
+        return {'reference': self.without_last(base), 'mutated': self.last(available_at=plus(self.CUTOFF)),
+                'probe': self.last(available_at=self.CUTOFF)}
+
+    def lookahead_local(self, base):
+        return {'reference': self.without_last(base), 'mutated': self.last(available_at=local(plus(self.CUTOFF), -4)),
+                'probe': self.last(available_at=self.CUTOFF)}
+
+    def revision(self, base):
+        def revised(at):
+            return {**base, 'rows': base['rows'][:8] + [self.row('y', '2024-04-30', 11, at, '2')]}
+        return {'reference': {**base, 'rows': base['rows'][:8]}, 'mutated': revised(plus(self.CUTOFF)),
+                'probe': revised(self.CUTOFF)}
+
+    def pre_reference(self, base):
+        return {'reference': self.without_last(base), 'mutated': self.last(published_at='2024-04-29T00:00:00Z')}
+
+    def prefix(self, base):
+        return {'reference': base, 'mutated': {**base, 'rows': base['rows'][:8]}}
+
+    def overlap(self, base):
+        # A training period that ends after the declared training window, already published at the cutoff.
+        extra = [self.row(series, '2024-05-31', 5, '2024-06-10T00:00:00Z') for series in ('x', 'y')]
+        return {'reference': base, 'mutated': dict(rows=base['rows'] + extra, periods=self.PERIODS + ('2024-05-31',))}
+
+
+# Credit vintages -------------------------------------------------------------------------------------
+# One training and one holdout loan with a three-month label. The view is the scoring population; withheld loans
+# stay in the audit's own list of records.
+
+class CreditVintages(Adapter):
+    name, model, issue = 'Credit vintage admission', 'credit-vintage-population', '#1561'
+    module = 'credit_vintage_admission'
+    target = 'credit_vintage_admission.audit_credit_vintages'
+    CUTOFF = '2025-07-01'
+    not_applicable = {
+        'lookahead_local': 'calendar dates only: no time of day or UTC offset',
+        'corporate_action': 'loans: no corporate actions',
+    }
+
+    def loan(self, key, group, origin, default=None, healthy=None, features=None):
+        return dict(facilityId=key, borrowerGroupId=group, originatedOn=origin, featuresAvailableOn=features or origin,
+                    defaultEvidence=dict(defaultOn=default[0], availableOn=default[1]) if default else None,
+                    nonDefaultEvidence=dict(confirmedThrough=healthy[0], availableOn=healthy[1]) if healthy else None)
+
+    def base(self):
+        return dict(trainingCutoff=self.CUTOFF, dataAsOf='2025-12-31', horizonMonths=3, holdoutBorrowerGroupIds=['held'],
+                    facilities=[self.loan('T', 'train', '2025-01-31', healthy=('2025-04-30', '2025-05-02')),
+                                self.loan('H', 'held', '2025-07-01', default=('2025-10-01', '2025-10-02')),
+                                self.loan('Late', 'held', '2026-01-15', default=('2026-02-01', '2026-02-02'))])
+
+    def run(self, config):
+        from credit_vintage_admission import audit_credit_vintages
+        return audit_credit_vintages(config)
+
+    def view(self, output):
+        return output['status'], output['admittedBorrowerGroups'], [
+            (r['facilityId'], r['split'], r['label'], r['labelAvailableOn']) for r in output['records'] if r['status'] == 'observed']
+
+    def training(self, base, *loans):
+        return {**base, 'facilities': [*loans, *base['facilities'][1:]]}
+
+    def control(self, base):
+        return {'reference': self.training(base), 'mutated': base}
+
+    def lookahead_1s(self, base):
+        def confirmed(at):
+            return self.training(base, self.loan('T', 'train', '2025-01-31', healthy=('2025-04-30', at)))
+        return {'reference': self.training(base), 'mutated': confirmed(next_day(self.CUTOFF)), 'probe': confirmed(self.CUTOFF)}
+
+    def revision(self, base):
+        # The same loan again. Restated the day after origination it is withheld; stated at origination it is a duplicate.
+        def restated(at):
+            return self.training(base, base['facilities'][0], self.loan('T', 'train', '2025-01-31', features=at))
+        return {'reference': base, 'mutated': restated('2025-02-01'), 'probe': restated('2025-01-31')}
+
+    def pre_reference(self, base):
+        return {'reference': self.training(base),
+                'mutated': self.training(base, self.loan('T', 'train', '2025-01-31', healthy=('2025-04-30', '2025-04-29')))}
+
+    def prefix(self, base):
+        return {'reference': base, 'mutated': {**base, 'facilities': base['facilities'][:2]}}
+
+    def survivorship(self, base):
+        # The training borrower defaults after its label period. It stays in the sample with its original label.
+        def fails(on, healthy=('2025-04-30', '2025-05-02')):
+            return self.training(base, self.loan('T', 'train', '2025-01-31', default=(on, on), healthy=healthy))
+        return {'reference': base, 'mutated': fails('2025-06-15'), 'probe': fails('2025-04-01', None)}
+
+    def overlap(self, base):
+        # The label period runs past the training cutoff, although a default inside it is already known.
+        def young(origin):
+            return self.training(base, base['facilities'][0], self.loan('Y', 'train', origin, default=('2025-05-20', '2025-05-21')))
+        return {'reference': base, 'mutated': young('2025-05-01'), 'probe': young('2025-04-01')}
+
+
+# Market replay windows -------------------------------------------------------------------------------
+# One calibration window and two replay windows. The view is the first replay window's report.
+
+class MarketReplayWindows(Adapter):
+    name, model, issue = 'Market replay windows', 'market-replay-funding', '#1562'
+    module = 'market_replay_funding'
+    target = 'market_replay_funding.audit_replay_windows'
+    not_applicable = {
+        'lookahead_local': 'integer millisecond instants: a UTC offset cannot be written',
+        'pre_reference': 'a window result carries no publication time to place before the window',
+        'corporate_action': 'account values by window: no securities or corporate actions',
+        'survivorship': 'one account: no entity universe',
+    }
+
+    def base(self):
+        def window(key, start, end):
+            return dict(windowId=key, startMs=start, endMs=end, openingMode='cash_only')
+
+        def result(key, opening, closing):
+            return dict(windowId=key, recordingReceiptId='r-' + key, openingPositionReceiptId=None,
+                        openingEquityMinor=opening, closingEquityMinor=closing)
+        return dict(plan=dict(studyId='leakage', calibration=[window('fit', 0, 10_000)],
+                              replay=[window('first', 10_000, 20_000), window('second', 20_000, 30_000)]),
+                    results=[result('first', '10000', '11000'), result('second', '11000', '9900')])
+
+    def run(self, request):
+        from market_replay_funding import audit_replay_windows, schedule_digest
+        return audit_replay_windows(request['plan'], schedule_digest(request['plan']), request['results'])
+
+    def view(self, output):
+        return output['windows'][0]
+
+    def control(self, base):
+        return {'reference': {**base, 'results': base['results'][1:]}, 'mutated': base}
+
+    def lookahead_1s(self, base):
+        late = deepcopy(base)
+        late['plan']['calibration'][0]['endMs'] += 1000   # calibration reads the first second of the replay
+        return {'reference': base, 'mutated': late}
+
+    def revision(self, base):
+        return {'reference': base, 'mutated': {**base, 'results': base['results'] + [
+            {**base['results'][0], 'closingEquityMinor': '12000'}]}}
+
+    def prefix(self, base):
+        return {'reference': base, 'mutated': {**base, 'results': base['results'][:1]}}
+
+    def overlap(self, base):
+        shared = deepcopy(base)
+        shared['plan']['replay'][1]['startMs'] -= 1000
+        return {'reference': base, 'mutated': shared}
+
+
+# Option frames ---------------------------------------------------------------------------------------
+# One calibration frame (2025) and two holdout frames (2026, 2027). The view is the first two frames' reports.
+
+class OptionFrames(Adapter):
+    name, model, issue = 'Option replay frames', 'options-replay-qualification', '#1562'
+    module = 'options_replay_qualification'
+    target = 'options_replay_qualification.qualify_options_replay'
+    not_applicable = {
+        'lookahead_local': 'integer millisecond instants: a UTC offset cannot be written',
+        'revision': 'a frame carries no publication time, so a later vintage of it cannot be expressed',
+        'corporate_action': 'options on one synthetic index forward: no corporate actions',
+        'survivorship': 'one underlying: no entity universe',
+    }
+
+    def frame(self, split, year, bid='5', seconds=0):
+        at = datetime(year, 1, 1, tzinfo=timezone.utc)
+        quote = dict(id='c', sourceId='synthetic-book', contractType='european_forward_option', expiryDate=f'{year + 1}-01-01',
+                     yearFraction='1', strike='100', optionType='call', forward='100', discountFactor='0.95', bid=bid, ask='6')
+        return dict(split=split, timestampMs=int(at.timestamp() + seconds) * 1000, economicTermsId='cash-settled',
+                    displayedContracts={'c': {'bid': 1, 'ask': 1}}, quoteInput=dict(
+                        underlyingId='SYN-INDEX', currency='USD', minorDigits=2, valuationDate=at.date().isoformat(),
+                        pricingConvention='european_black76_forward', volatilityUnit='annualized_decimal', dayCount='ACT/365F',
+                        solver=dict(maxVolatility='5', priceTolerance='0.00000001', volatilityTolerance='0.00000001',
+                                    minimumVega='0.00001', maxIterations=100, parityTolerance='0.00000001'),
+                        quotes=[quote], requestedAssurance='none'))
+
+    def base(self):
+        return [self.frame('calibration', 2025), self.frame('holdout', 2026), self.frame('holdout', 2027)]
+
+    def run(self, frames):
+        from options_replay_qualification import qualify_options_replay
+        return qualify_options_replay(frames)
+
+    def view(self, output):
+        return output['frames'][:2]
+
+    def control(self, base):
+        return {'reference': base, 'mutated': [self.frame('calibration', 2025, '4'), *base[1:]]}
+
+    def lookahead_1s(self, base):
+        return {'reference': base, 'mutated': [self.frame('calibration', 2026, seconds=1), *base[1:]]}
+
+    def pre_reference(self, base):
+        early = deepcopy(base)
+        early[1]['timestampMs'] -= 1000   # received on 31 December for the 1 January valuation date
+        return {'reference': base, 'mutated': early}
+
+    def prefix(self, base):
+        return {'reference': base, 'mutated': base[:2]}
+
+    def overlap(self, base):
+        # The same market instant in both the calibration and the holdout sample.
+        return {'reference': base, 'mutated': [base[0], self.frame('calibration', 2026), *base[1:]]}
+
+
+# Funded paper replay ---------------------------------------------------------------------------------
+# Four time buckets: 3 shares sold in the first, 3 bought in the third; sales settle one bucket later. The view is
+# the cash check of the first two buckets. "One second after" is the next bucket.
+
+class FundedPaper(Adapter):
+    name, model, issue = 'Funded paper replay', 'paper-funded-replay', '#1562'
+    module = 'paper_funded_replay'
+    target = 'paper_funded_replay.replay_funded_paper'
+    not_applicable = {
+        'lookahead_local': 'time buckets carry no time of day or UTC offset',
+        'revision': 'one book per bucket and no vintage field: a later vintage cannot be expressed',
+        'pre_reference': 'book rows carry no publication time to place before their bucket',
+        'corporate_action': 'one intraday session: no corporate actions',
+        'survivorship': 'the proposal names its assets: no entity universe',
+        'overlap': 'no labels, folds or holding horizon',
+    }
+
+    def base(self, buy_bucket=2, sale_bid='98'):
+        def order(side, bucket, bid):
+            schedule = [0] * 4
+            schedule[bucket] = 3
+            return dict(order=dict(side=side, quantity=3, arrivalPriceMinor='100', currency='USD', minorDigits=2),
+                        book=[dict(marketVolume=20, quote=dict(bidMinor=bid, askMinor='102', bidShares=10, askShares=10))] * 4,
+                        schedule=schedule, forecastVolumes=[1] * 4, latencyBuckets=[0], bucketDurationMs=250,
+                        participationCap='0.5', feeBps='100', completionPenaltyBps='500', terminalReferenceMinor='98',
+                        position=dict(openingShares=5 if side == 'sell' else 0, minimumShares=0, maximumShares=10),
+                        requestedAssurance='none')
+        return dict(proposalId='leakage', authorId='planner', currency='USD', minorDigits=2, openingSettledCashMinor='100',
+                    reserveMinor='50', maxGrossTurnoverMinor='1000', restrictedAssetIds=[], settlementLagBuckets=1,
+                    orders=[dict(assetId='sale', bookReplay=order('sell', 0, sale_bid)),
+                            dict(assetId='purchase', bookReplay=order('buy', buy_bucket, '98'))])
+
+    def run(self, proposal):
+        from paper_funded_replay import proposal_digest, replay_funded_paper
+        result = replay_funded_paper(proposal, dict(reviewerId='independent', proposalSha256=proposal_digest(proposal),
+                                                    decision='approve_paper'))
+        if result['status'] != 'funded_paper_readback':
+            raise Refused(result['reason'])
+        return result
+
+    def view(self, output):
+        return output['cashChecks'][:2]
+
+    def control(self, base):
+        return {'reference': base, 'mutated': self.base(sale_bid='97')}
+
+    def lookahead_1s(self, base):
+        # Buying with money from a sale that settles only in the next bucket.
+        return {'reference': base, 'mutated': self.base(buy_bucket=0), 'probe': self.base(buy_bucket=1)}
+
+    def prefix(self, base):
+        return {'reference': base, 'mutated': {**base, 'orders': base['orders'][:1]}}
+
+
+# Paper portfolio -------------------------------------------------------------------------------------
+# One stock, valued on 2, 3 and 4 February. The view is the first two valuations; every date uses its own cutoff.
+
+class PaperPortfolio(Adapter):
+    name, model, issue = 'Paper portfolio valuations', 'paper-portfolio', '#1545'
+    module = 'paper_portfolio'
+    target = 'paper_portfolio.read_portfolio'
+    DATES = ('2026-02-02', '2026-02-03', '2026-02-04')
+    not_applicable = {
+        'lookahead_local': 'calendar dates only: no time of day or UTC offset',
+        'overlap': 'no labels or folds: each period starts where the last one ended',
+    }
+
+    def event(self, key, kind, sequence, on=DATES[1], known=None, **rest):
+        return dict(id=key, kind=kind, effectiveOn=on, availableOn=known or on, sequence=sequence, **rest)
+
+    def trade(self, key, sequence, side, quantity, price, **when):
+        return self.event(key, 'trade', sequence, assetId='ABC', side=side, quantity=str(quantity), unitPriceMinor=str(price),
+                          considerationMinor=str(quantity * price), feeMinor='0', settlesOn='2026-02-06', settlement=None, **when)
+
+    def deposit(self, amount, **when):
+        return self.event(f'deposit-{amount}', 'flow', 1, currency='USD', amountMinor=str(amount), **when)
+
+    def base(self):
+        def mark(day, price):
+            return dict(assetId='ABC', unitPriceMinor=price, shareBasisId='abc-0', observedOn=day, availableOn=day)
+
+        return dict(
+            id='leakage', groups={'ABC': 'us'}, issuers={'ABC': 'abc-inc'}, statement=None, confidencePpm=500_000,
+            stress=[dict(id='fall', modelVersion='shock-1', changePpm={'ABC': -100_000})],
+            ledger=dict(reportingCurrency='USD', currencies=[dict(currency='USD', minorDigits=2)], maxMarkAgeDays=0, maxRateAgeDays=0,
+                        assets=[dict(assetId='ABC', currency='USD', openingShareBasisId='abc-0')], openingDate=self.DATES[0],
+                        eventsCompleteThrough=self.DATES[2], openingHoldings=[dict(assetId='ABC', shares='10')],
+                        openingCash=[dict(currency='USD', amountMinor='100000')],
+                        events=[self.trade('buy', 2, 'buy', 5, 10900), self.trade('later', 3, 'sell', 2, 11500, on=self.DATES[2])]),
+            valuations=[dict(date=day, snapshotId='v-' + day, marks=[mark(day, price)], rates=[])
+                        for day, price in zip(self.DATES, ('10000', '11000', '11500'))],
+            benchmark=[],
+            mandate=dict(id='m', version='1', limits=dict(maxIssuerPpm=1_000_000, maxDrawdownPpm=0, maxShortfallPpm=0,
+                                                         maxStressLossPpm=0)))
+
+    def run(self, config):
+        from paper_portfolio import read_portfolio
+        return read_portfolio(config)
+
+    def view(self, output):
+        return output['valuations'][:2]
+
+    def adding(self, base, *events):
+        out = deepcopy(base)
+        out['ledger']['events'] += events
+        return out
+
+    def control(self, base):
+        without = deepcopy(base)
+        del without['ledger']['events'][0]
+        return {'reference': without, 'mutated': base}
+
+    def lookahead_1s(self, base):
+        # Effective on 3 February, learned one day later.
+        return {'reference': base, 'mutated': self.adding(base, self.deposit(700, known=self.DATES[2])),
+                'probe': self.adding(base, self.deposit(700))}
+
+    def revision(self, base):
+        revised = deepcopy(base)
+        old = revised['valuations'][1]['marks'][0]
+        revised['valuations'][1]['marks'].append({**old, 'unitPriceMinor': '12000', 'availableOn': self.DATES[2]})
+        return {'reference': base, 'mutated': revised}
+
+    def pre_reference(self, base):
+        early = deepcopy(base)
+        early['valuations'][1]['marks'][0]['availableOn'] = self.DATES[0]
+        return {'reference': base, 'mutated': early}
+
+    def corporate_action(self, base):
+        def split(known):
+            return self.adding(base, self.event('split', 'split', 1, known=known, assetId='ABC', newShares=2, oldShares=1,
+                                                outputShareBasisId='abc-0b'))
+        return {'reference': base, 'mutated': split(self.DATES[2]), 'probe': split(self.DATES[1])}
+
+    def prefix(self, base):
+        early = deepcopy(base)
+        del early['ledger']['events'][1], early['valuations'][2]
+        return {'reference': base, 'mutated': early}
+
+    def survivorship(self, base):
+        # The holding is sold out on 4 February, or already on 3 February.
+        def sold(on, sequence):
+            out = deepcopy(base)
+            out['ledger']['events'][1] = self.trade('exit', sequence, 'sell', 15, 11500, on=on)
+            return out
+        return {'reference': base, 'mutated': sold(self.DATES[2], 3), 'probe': sold(self.DATES[1], 3)}
+
+
 # ---------------------------------------------------------------------------------------- conformance table
 #
 # Rows in the order of #1237 ("Order of entry points"). Each cell is (CURRENT, REQUIRED) or, where they
@@ -1352,11 +1908,50 @@ TABLE = {
         'control': CONTROL, 'lookahead_1s': IGN, 'lookahead_local': NA, 'revision': IGN,
         'pre_reference': r('QUOTE_AFTER_CUTOFF'), 'corporate_action': NA, 'prefix': PREFIX, 'survivorship': IGN,
         'overlap': IGN},
+    'GF-M01 named replay baseline': {
+        'control': CONTROL, 'lookahead_1s': IGN,
+        # Timestamps are compared as text, so local wall time with an offset passes as earlier than it is.
+        'lookahead_local': (U, ROI, '#1244'), 'revision': IGN,
+        # A quarter's value published before the quarter ends is used, as in the direct nowcast.
+        'pre_reference': (U, ROI, '#1244'),
+        'corporate_action': NA, 'prefix': PREFIX, 'survivorship': NA, 'overlap': NA},
+    'GF-M04 curve inputs': {
+        'control': CONTROL, 'lookahead_1s': IGN, 'lookahead_local': r('Expected_an_ECB_UTC_validity_timestamp'),
+        'revision': IGN, 'pre_reference': r('Invalid_ECB_observation_validity_range'), 'corporate_action': NA,
+        'prefix': PREFIX, 'survivorship': NA, 'overlap': NA},
+    'GF-M09 vendor incident replay': {
+        'control': CONTROL, 'lookahead_1s': IGN, 'lookahead_local': NA, 'revision': IGN,
+        'pre_reference': r('REPORTED_BEFORE_OCCURRED'), 'corporate_action': NA, 'prefix': PREFIX, 'survivorship': NA,
+        'overlap': IGN},
+    'INT-08 as-of regression': {
+        'control': CONTROL, 'lookahead_1s': IGN, 'lookahead_local': r('publication_and_availability_must_be_UTC'),
+        'revision': IGN, 'pre_reference': r('invalid_visible_vintage'), 'corporate_action': NA, 'prefix': PREFIX,
+        'survivorship': NA, 'overlap': r('periods_must_be_unique_sorted_and_within_the_completed_training_window')},
+    'Credit vintage admission': {
+        'control': CONTROL, 'lookahead_1s': IGN, 'lookahead_local': NA, 'revision': IGN,
+        'pre_reference': r('LABEL_DATE_ORDER'), 'corporate_action': NA, 'prefix': PREFIX, 'survivorship': IGN,
+        'overlap': IGN},
+    'Market replay windows': {
+        'control': CONTROL, 'lookahead_1s': r('REPLAY_CALIBRATION_LEAKAGE'), 'lookahead_local': NA,
+        'revision': r('REPLAY_OBSERVATION_CONFLICT'), 'pre_reference': NA, 'corporate_action': NA, 'prefix': PREFIX,
+        'survivorship': NA, 'overlap': r('REPLAY_SCHEDULE_DUPLICATED_OR_OVERLAPPING')},
+    'Option replay frames': {
+        'control': CONTROL, 'lookahead_1s': r('OPTION_REPLAY_CHRONOLOGY'), 'lookahead_local': NA, 'revision': NA,
+        'pre_reference': r('OPTION_REPLAY_CLOCK'), 'corporate_action': NA, 'prefix': PREFIX, 'survivorship': NA,
+        'overlap': r('PARITY_FRAME_CROSSES_SPLIT')},
+    'Funded paper replay': {
+        'control': CONTROL, 'lookahead_1s': r('UNSETTLED_FUNDING_SHORTFALL'), 'lookahead_local': NA, 'revision': NA,
+        'pre_reference': NA, 'corporate_action': NA, 'prefix': PREFIX, 'survivorship': NA, 'overlap': NA},
+    'Paper portfolio valuations': {
+        'control': CONTROL, 'lookahead_1s': IGN, 'lookahead_local': NA, 'revision': r('DUPLICATE_ROW'),
+        'pre_reference': r('PUBLICATION_ORDER'), 'corporate_action': IGN, 'prefix': PREFIX, 'survivorship': IGN,
+        'overlap': NA},
 }
 
 # Each adapter's ``issue`` is its model's open issue (GF-M01: #1244); a mismatched cell must link exactly it.
 ADAPTERS = (GFM01Direct, GFM01Calendar, GFM01Factor, GFM68, GFM67, GFM04, GFM05, GFM63, GFM54, GFM52, GFM53, GFM55,
-            GFM51, GFM02, GFM61)
+            GFM51, GFM02, GFM61, GFM01NamedReplay, GFM04CurveInputs, GFM09, Int08Regression, CreditVintages,
+            MarketReplayWindows, OptionFrames, FundedPaper, PaperPortfolio)
 
 
 def observe_all():
@@ -1416,6 +2011,8 @@ class LeakageConformanceTableTests(unittest.TestCase):
             ('GF-M63 calendar rule replay', 'revision', '#175'),
             ('GF-M63 calendar rule replay', 'pre_reference', '#175'),
             ('GF-M55 release replay', 'pre_reference', '#167'),
+            ('GF-M01 named replay baseline', 'lookahead_local', '#1244'),
+            ('GF-M01 named replay baseline', 'pre_reference', '#1244'),
         ]))
 
     def test_every_entry_point_uses_the_valid_control_row(self):
@@ -1433,7 +2030,8 @@ class LeakageConformanceTableTests(unittest.TestCase):
                     with self.subTest(entry=entry, case=case):
                         self.assertEqual(probe, 'used', f'{entry} / {FAMILY[case]} ({case}): the leaking row made '
                                                         'available in time must change the output')
-        self.assertEqual(probed, 34)  # 9 GF-M01, 4 M68, 3 each M67 M04 M05 M55 M61, 2 each M63 M53, 1 each M51 M02
+        self.assertEqual(probed, 54)  # 9 GF-M01, 4 M68, 3 each M67 M04 M05 M55 M61, 2 each M63 M53, 1 each M51 M02
+        # then 4 credit, 3 each named M01, M04 inputs, M09, INT-08 and paper portfolio, 1 funded paper
 
 
 class FxQuoteSnapshotCutoffTests(unittest.TestCase):
@@ -1476,8 +2074,14 @@ class FxQuoteSnapshotCutoffTests(unittest.TestCase):
 # GEFI_LEAKAGE_DISCOVERY_ENFORCE=1 (owner decision).
 
 NAME_PARTS = ('replay', 'walk_forward', 'vintage', 'point_in_time', 'availability', 'purged')
-# Explicit "not time-dependent" entries: module -> reviewed reason. None reviewed yet.
-NOT_TIME_DEPENDENT = {}
+# Explicit "not time-dependent" entries: module -> reviewed reason.
+NOT_TIME_DEPENDENT = {
+    'fx_triangular_paper_replay': 'one complete quote snapshot at one cutoff, no tape to filter; FxQuoteSnapshotCutoffTests '
+                                  'checks that a quote after the cutoff is refused',
+    'irrbb_fixed_floating_replay': 'recomputes cash flows from one supplied curve and contract set: no observation dates',
+    'record_irrbb_fixed_floating_replay': 'runs and records irrbb_fixed_floating_replay on its retained fixture: no other input',
+    'portable_reference_replay': 'compares two runs of the same retained inputs for floating-point differences: no dated input',
+}
 ENFORCE = 'GEFI_LEAKAGE_DISCOVERY_ENFORCE'
 
 
@@ -1531,6 +2135,9 @@ class LeakageDiscoveryRuleTests(unittest.TestCase):
         for cls in ADAPTERS:
             if cls.module:
                 self.assertTrue((EVALUATION / f'{cls.module}.py').exists(), cls.module)
+        # A reviewed exception names a module that the rule still matches and that has no row.
+        self.assertLessEqual(set(NOT_TIME_DEPENDENT), set(matches))
+        self.assertFalse(set(NOT_TIME_DEPENDENT) & {cls.module for cls in ADAPTERS})
 
     def test_scratch_replay_module_without_a_row_is_named(self):
         import tempfile
