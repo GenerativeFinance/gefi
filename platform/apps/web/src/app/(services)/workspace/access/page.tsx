@@ -33,6 +33,11 @@ export default function WorkspaceAccessPage() {
           </Link>
         </li>
         <li>
+          <Link className="text-cyan-300 underline" href="/workspace/access/settings">
+            Rename or archive a project
+          </Link>
+        </li>
+        <li>
           <Link className="text-cyan-300 underline" href="/sign-in">
             Sign in with your GeFi account
           </Link>

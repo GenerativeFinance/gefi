@@ -1376,6 +1376,19 @@
       "last_true_pass": null
     },
     {
+      "script": "project-settings-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "WEB_TEST_PORT"
+      ],
+      "runner": "self_hosted",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-self-hosted",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "proof-profile-browser-check.mjs",
       "package_script": [],
       "needs": [],

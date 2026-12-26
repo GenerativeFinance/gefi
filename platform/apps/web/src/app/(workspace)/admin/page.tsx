@@ -57,7 +57,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 </ol>
 <p className="sm" style={{maxWidth: "72ch"}}>{ADMIN_BUDGET_RULES_LIMIT}</p>
 </section>
-<nav className="row" aria-label="Administration next steps"><Link className="btn" href="/models/builder?model=MDL-0007&source=demo">Open the safe local sample</Link><Link className="btn" href="/admin/activity">Read organization activity</Link><Link className="btn" href="/governance/roles">Review roles and what each can do</Link><Link className="btn" href="/integration-review">Inspect release evidence and deployment limits</Link></nav>
+<nav className="row" aria-label="Administration next steps"><Link className="btn" href="/models/builder?model=MDL-0007&source=demo">Open the safe local sample</Link><Link className="btn" href="/admin/activity">Read organization activity</Link><Link className="btn" href="/workspace/access/settings">Rename or archive a project</Link><Link className="btn" href="/governance/roles">Review roles and what each can do</Link><Link className="btn" href="/integration-review">Inspect release evidence and deployment limits</Link></nav>
 </section>
 <ServiceReadinessReader kept={kept} again={typeof query.reading === "string"} />
 <AssistantPermissionView />
