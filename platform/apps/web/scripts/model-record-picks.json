@@ -1381,7 +1381,7 @@
   },
   "GF-M35": {
    "question": [
-    {"kind":"readers","file":"platform/apps/web/src/app/(public)/explore/models/[slug]/page.tsx","quote":"How much does each holder receive when a company is sold?"}
+    {"kind":"readers"}
    ],
    "outputs": [
     {"path":"classes","label":"Each share class with its payout","kind":"rows"},
@@ -1994,7 +1994,7 @@
     "others": ["securitization-stress-1.1.0.json"]
    },
    "question": [
-    {"kind":"readers","file":"platform/apps/web/src/app/(public)/explore/models/securitization-modeler/page.tsx","quote":"How do collateral collections, credit losses and transaction triggers change the cash paid to each note class — and when does the waterfall switch priorities?"},
+    {"kind":"readers"},
     {"kind":"research","file":"_research/securitization-modeler-product-specification.md","quote":"The Securitization Modeler is a transaction-level analytical workbench for structuring, sizing, reviewing, and stress-testing securitizations."},
     {"kind":"study","file":"platform/evaluation/protocols/gfm50-stress-conservation-v1.json"}
    ],

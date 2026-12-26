@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
       { source: "/dashboard", destination: "/home", permanent: false },
       { source: "/dashboard.html", destination: "/home", permanent: false },
       { source: "/explore/models/startup-runway-tracker", destination: "/explore/models/cash-flow-runway", permanent: true },
+      { source: "/models/cash-flow-runway", destination: "/models/startup-runway-tracker", permanent: true },
     ];
   },
   transpilePackages: ["@gefi/schemas"],

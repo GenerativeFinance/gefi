@@ -87,8 +87,8 @@ export default async function ModelResults(props: Props) {
         {definition.name} ({definition.experimentId}) is a research definition. This site shows recorded results for it, made with synthetic data. They are not a run of yours, so this page has no run results, no run history and no chart of its own.
       </StatePanel> : <StatePanel title="No results for a research specification" action={{ href: demoHref, label: "Open the runway result" }}>
         {definition.name} ({definition.experimentId}) is a research definition. {studies
-          ? <>This site has no results, no run history and no chart to open for it. This is not zero and not an error. The evidence register lists {studies === 1 ? "one experiment or study" : `${studies} experiments and studies`} for it, each with its own outcome.</>
-          : <>Nothing has been run, so there are no results, no run history and no chart. This is “none exist”, not zero and not an error.</>}
+          ? <>This page has no run and no run history to open for it. This is not zero and not an error. Rows recorded in tests stand on the page of the model. The evidence register lists {studies === 1 ? "one experiment or study" : `${studies} experiments and studies`} for it, each with its own outcome.</>
+          : <>No run and no run history is recorded for it. This is “none exist”, not zero and not an error. Recorded rows, if there are any, stand on the page of the model.</>}
       </StatePanel>}
       <NextActions links={reference ? [back, { href: demoHref, label: "Open the runway result" }, REGISTRY]
         : [...studies ? [{ href: `${back.href}#register-heading`, label: "Read its experiments and studies" }] : [], back, REGISTRY]} />

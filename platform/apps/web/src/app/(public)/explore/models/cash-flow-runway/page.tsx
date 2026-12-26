@@ -8,11 +8,15 @@ import { SiteIcon } from "@/components/site/icon";
 import { ExampleChecks, ExampleChecksBadge } from "@/components/site/example-checks";
 import { SampleCashChart } from "@/components/site/sample-cash-chart";
 import { RunwayTry } from "@/components/site/runway-try";
+import { ModelEvidencePairs } from "@/components/site/model-evidence";
+import { ModelParts } from "@/components/site/model-page/model-parts";
+import { loadModelPage } from "@/lib/site/model-page-view";
 
 export const metadata: Metadata = publicPageMetadata("/explore/models/cash-flow-runway", { title: "Cash-flow & runway model", description: "How many months will our cash last, and which assumption moves that most? Change the sample figures and calculate in your browser." });
 
 // Design source: canvas "GeFi public website — results & privacy" · Model-Runway
-export default function CashFlowRunwayPage() {
+export default async function CashFlowRunwayPage() {
+  const page = await loadModelPage("startup-runway-tracker", "public");
   return (
     <>
 <section className="sec" style={{paddingTop: "40px", paddingBottom: "40px"}}>
@@ -95,6 +99,18 @@ export default function CashFlowRunwayPage() {
 <div className="wrap card" style={{padding: "32px", display: "flex", flexWrap: "wrap", gap: "20px", justifyContent: "space-between", alignItems: "center"}}>
 <div><h2 id="next" className="h3">Want to keep your work?</h2><p className="mu sm" style={{marginTop: "4px"}}>Where this site offers My workspace, sign in to save your runs and build reports from them. Only you can open them. Where it does not yet, access is by request. My workspace takes synthetic data only for now. Using your own company data is a separate, later step.</p></div>
 <div className="row"><Link className="btn p" href={PERSONAL_SIGN_IN_HREF}>Sign in</Link><Link className="btn" href="/contact?topic=access">Request access</Link><Link className="btn" href="/use-cases/forecast-cash-runway">See the use case</Link></div>
+</div>
+</section>
+
+<section className="sec alt" aria-labelledby="catalogue-record">
+<div className="wrap stack" style={{gap: "20px"}}>
+<div>
+<h2 id="catalogue-record" className="h2">What is on record for GF-M38</h2>
+<p style={{marginTop: "8px", maxWidth: "80ch"}}>The calculator above is MDL-0007 v1.3, a separate build from the catalogue model GF-M38 (Startup Runway Tracker), and the recorded tests of GF-M38 did not measure it.</p>
+<p style={{marginTop: "8px", maxWidth: "80ch"}}><b>{page.answer.label}.</b> {page.answer.sentence} {page.answer.tests} <Link href={page.other.href}>{page.other.label}</Link></p>
+{page.answer.passed && <p className="sm mu" style={{marginTop: "8px", maxWidth: "80ch"}}>{page.answer.passed}</p>}
+</div>
+<ModelParts page={page} charts={<ModelEvidencePairs evidence={page.evidence} />} />
 </div>
 </section>
 

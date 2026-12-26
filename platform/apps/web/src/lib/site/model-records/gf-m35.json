@@ -4,7 +4,11 @@
  "slug": "waterfall-distribution",
  "name": "Waterfall Distribution Engine",
  "version": {"state":"absent","sentence":"No version of this model is declared."},
- "question": {"state":"recorded","main":{"kind":"readers","text":"How much does each holder receive when a company is sold?","source":0,"place":"page text"},"others":[]},
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"readers","text":"How much does each holder receive when a company is sold?","source":0,"place":"QUESTIONS, waterfall-distribution"},
+  "others": []
+ },
  "outputs": {
   "state": "names_only",
   "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
@@ -94,7 +98,7 @@
  },
  "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
  "sources": [
-  {"path":"platform/apps/web/src/app/(public)/explore/models/[slug]/page.tsx","sha256":"ecad00cd302b53f9c892cb20f7ac9d62d44d2fe0f17615ba4f7aca1bea1726dd"},
+  {"path":"platform/apps/web/src/lib/site/inventory.ts","sha256":"3c6840e22c8baf811e219e21fd9ee72845c4e28fbea72af67a4829eab1efc42f"},
   {"path":"platform/services/quant-engine/tests/reference_studies/waterfall-s04-2026-12-04-observed.json","sha256":"389f812d73e6a2d028acddd7fbf51f43b07ebf0dd7c63573bd8aaf8c20bbdbca"},
   {"path":"platform/services/quant-engine/WATERFALL-HANDOFF.md","sha256":"61aa9883a414c54d7ef94dfb3704936ea05928ee7297d5fd6c59a5ceff71a9c9"}
  ]

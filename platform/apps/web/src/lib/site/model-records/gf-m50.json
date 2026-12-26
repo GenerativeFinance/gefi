@@ -15,7 +15,7 @@
  },
  "question": {
   "state": "recorded",
-  "main": {"kind":"readers","text":"How do collateral collections, credit losses and transaction triggers change the cash paid to each note class — and when does the waterfall switch priorities?","source":0,"place":"page text"},
+  "main": {"kind":"readers","text":"How do collateral collections, credit losses and transaction triggers change the cash paid to each note class — and when does the waterfall switch priorities?","source":0,"place":"QUESTIONS, securitization-modeler"},
   "others": [
    {"kind":"research","text":"The Securitization Modeler is a transaction-level analytical workbench for structuring, sizing, reviewing, and stress-testing securitizations.","source":1,"place":"Purpose"},
    {"kind":"study","text":"Under a documented severe joint stress, does GF-M50 securitization-1.1.0 conserve cash on every payment date and pay strictly in its documented priority, and does every allocated amount equal an independent exact reference?","source":2,"place":"question"}
@@ -136,7 +136,7 @@
  ],
  "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
  "sources": [
-  {"path":"platform/apps/web/src/app/(public)/explore/models/securitization-modeler/page.tsx","sha256":"c00ff588f060ec6b22961faca3cdb11c4703d0f98022b0c33a1b75086d9be925"},
+  {"path":"platform/apps/web/src/lib/site/inventory.ts","sha256":"3c6840e22c8baf811e219e21fd9ee72845c4e28fbea72af67a4829eab1efc42f"},
   {"path":"_research/securitization-modeler-product-specification.md","sha256":"2371867e8a960c6ad09d5dfe46d97783213bed6a78239eaedd6b077fd33b8192"},
   {"path":"platform/evaluation/protocols/gfm50-stress-conservation-v1.json","sha256":"869c0f97b490a35c752a0930db425328c672216a1be3ca8fc10fe6bff51a6230"},
   {"path":"platform/services/quant-engine/declarations/securitization-waterfall-1.1.0.json","sha256":"1e2d209e5993d061b204cee30d27906180bae7ff201fc35aeae59713a722020f"},
