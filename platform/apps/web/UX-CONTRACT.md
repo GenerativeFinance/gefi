@@ -46,6 +46,9 @@ A form that opens another address of its own page shows what the page shows, als
 after Back and Forward. A choice made after the form was sent stays, even when the
 page of the earlier choice arrives later. `FieldsFollowPage` does both; a test
 requires it in every such form.
+When a page has just loaded, nothing takes the focus from a control the reader has
+already reached. A page title may take the focus when its page opens; it is not a
+control, so it shows no ring (`FocusHeading`, `focus-on-mount.tsx`).
 
 The public runway journey starts at `/explore/models?job=forecast-cash` or
 `/use-cases/forecast-cash-runway`. Its model page is

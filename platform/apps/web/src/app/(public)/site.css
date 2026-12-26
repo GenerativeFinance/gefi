@@ -12,6 +12,8 @@
 :where(.site) a{color:var(--plink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 :where(.site) a:hover{color:var(--plinkh);text-decoration-thickness:2px}
 :where(.site) :focus-visible{outline:3px solid var(--pfocus);outline-offset:2px;border-radius:4px}
+/* A page title may take the focus when its page opens. It is not a control, so it shows no ring. */
+:where(.site) h1[tabindex="-1"]:focus-visible{outline:none}
 :where(.site) :is(.dark,.ftr) :focus-visible{outline-color:var(--nprit)}
 :where(.site) :is(button,input,select,textarea){font:inherit;color:inherit}
 :where(.site) .mono,:where(.site) .num{font-family:var(--m);font-variant-numeric:tabular-nums}:where(.site) .num{white-space:nowrap}

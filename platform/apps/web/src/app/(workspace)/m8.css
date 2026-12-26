@@ -13,6 +13,8 @@
 /* A link inside a sentence is underlined: its colour alone is too close to the text around it (WCAG 1.4.1). */
 :where(.app) p a:not([class]){text-decoration:underline}
 :where(.app) :focus-visible{outline:2px solid var(--prit);outline-offset:2px}
+/* A page title may take the focus when its page opens. It is not a control, so it shows no ring. */
+:where(.app) h1[tabindex="-1"]:focus-visible{outline:none}
 :where(.app) :is(button,input,select,textarea){font:inherit;color:inherit}
 :where(.app) :is(h1,h2,h3,h4,p){margin:0}
 :where(.app) .mono,:where(.app) .num{font-family:var(--m);font-variant-numeric:tabular-nums}:where(.app) .num{white-space:nowrap}
