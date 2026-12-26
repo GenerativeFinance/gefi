@@ -3,7 +3,7 @@ import { DatasetReadback } from "@/components/m8/dataset-readback";
 import { StatePanel } from "@/components/m8/state-panel";
 import { READBACK_DATASET_KEY, READBACK_LINKS, selectReadbackState } from "@/lib/m8/provider-sharing";
 import { RegistrationLanding } from "@/components/m8/registration-landing";
-export const metadata = {"title": "Data \u2014 GeFi"};
+export const metadata = {"title": "Dataset inputs \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
 import Link from "next/link";

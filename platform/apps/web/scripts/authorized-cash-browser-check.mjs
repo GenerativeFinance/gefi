@@ -239,7 +239,7 @@ try {
     const answer = (id) => privacy.getByTestId(`privacy-${id}`);
     await answer("applies").filter({ hasText: `Recorded by the owner` }).filter({ hasText: `Project ${ids.project} · run ${downside.runId}` }).waitFor();
     await answer("applies").getByText(`Output SHA-256 ${downside.receipt.artifact.sha256}`).waitFor();
-    await answer("recipients").filter({ hasText: "Unknown · the owner API does not list who may download the approved bytes." }).waitFor();
+    await answer("recipients").filter({ hasText: "Unknown · the service does not list who may download the approved bytes." }).waitFor();
     await answer("contents").filter({ hasText: "Checked in this browser" }).getByText("scope: your organization (tenant) ID and the project ID").waitFor();
     await answer("contents").getByText(/^result: the calculated result: 4 monthly periods/).waitFor();
     // #101 (3cd28b79): the binding is shown by the policy-terms reader; its terms stay unknown until read with current access.

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { everyReviewerDecided } from "./governance-review";
+import { SIGNED_OUT } from "./service-state-copy";
 
 /**
  * Review actions on one loaded governance record (#98). The browser does not
@@ -97,7 +98,7 @@ const refusals: Record<string, string> = {
   review_submitter_required: "Only the person who requested this review can record remediation.",
   finding_scope_required: "That finding does not belong to this review.",
   review_scope_required: "Your current membership or assignment does not include this review.",
-  authenticated_governance_required: "An authenticated session is required. Sign in through the configured service before retrying.",
+  authenticated_governance_required: SIGNED_OUT.text,
   owned_artifact_required: "The reviewed model or artifact is no longer available in this organization.",
   immutable_decision: "You already recorded a different decision. Recorded decisions cannot be changed.",
   review_findings_open: "Approval was refused because blocking findings are open. The refusal was recorded in the history.",

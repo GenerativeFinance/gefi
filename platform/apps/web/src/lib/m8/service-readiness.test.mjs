@@ -75,6 +75,10 @@ test("unknown values, extra keys, missing keys and a status that contradicts the
     [200, []],
   ];
   for (const [status, body] of refused) assert.equal(readinessView(status, body).state, "invalid", JSON.stringify(body));
+  // The code of such an answer is for the closed details, not for the sentence.
+  const unread = readinessView(500, null);
+  assert.equal(unread.answer, "HTTP 500");
+  assert.doesNotMatch(unread.detail, /500|HTTP/);
 });
 
 test("no view uses words the service did not report", () => {
@@ -82,7 +86,8 @@ test("no view uses words the service did not report", () => {
     readinessView(503, { error: "runtime_not_configured" }), readinessView(503, { error: "control_api_unavailable" }), readinessView(200, null)];
   for (const view of views) assert.doesNotMatch(`${view.title} ${view.detail} ${READING_LIMIT}`, /healthy|uptime|complian|certif|guarantee/i);
   assert.match(READING_LIMIT, /not a history, not an alert/);
-  assert.match(READING_LIMIT, /#1527 is not available/);
+  assert.match(READING_LIMIT, /The service operations report is not available on this page/);
+  assert.doesNotMatch(READING_LIMIT, /#\d/);
 });
 
 test("the reading time is written in UTC", () => {

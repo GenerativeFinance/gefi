@@ -13,7 +13,7 @@ export function GrantNoticeView() {
   return (
     <section className="card col" aria-labelledby="grant-notice-title" data-testid="grant-notice" style={{ minWidth: 0, gap: 14 }}>
       <div className="col" style={{ gap: 6 }}>
-        <h2 className="b" id="grant-notice-title">Grant notice reference: deadlines, revisions and freshness on invented notices</h2>
+        <h2 className="b" id="grant-notice-title" tabIndex={-1}>Grant notice reference: deadlines, revisions and freshness on invented notices</h2>
         <p className="sm" style={{ maxWidth: "72ch" }} data-testid="grant-notice-label">
           <b>These are invented notices, not real calls.</b> Two made-up rows, shaped like listings from two public sources, were run through reference code and the output was recorded.
           Nothing was fetched from either source, and nothing here belongs to this project.

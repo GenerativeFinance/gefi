@@ -12,7 +12,7 @@ export function FundingScopeView() {
   return (
     <section className="card col" aria-labelledby="funding-scope-title" data-testid="funding-scope" style={{ minWidth: 0, gap: 14 }}>
       <div className="col" style={{ gap: 6 }}>
-        <h2 className="b" id="funding-scope-title">Six kinds of funding: what the reference rule answers</h2>
+        <h2 className="b" id="funding-scope-title" tabIndex={-1}>Six kinds of funding: what the reference rule answers</h2>
         <p className="sm" style={{ maxWidth: "72ch" }}>
           The funding scope rule on main treats grants, R&amp;D sponsorship, task bounties, licensing, loans and equity as six separate kinds.
           This page build runs that rule and shows its answers. <b>Nothing is allowed today</b>: the product stores no funding policy, so the rule blocks every kind and every action.

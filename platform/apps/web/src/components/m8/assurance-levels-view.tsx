@@ -8,7 +8,7 @@ import shared from "./sharing-methods.module.css";
 const wrap = { whiteSpace: "normal", overflowWrap: "anywhere" } as const;
 const caption = { textAlign: "left", padding: "8px 10px" } as const;
 const measure = { maxWidth: "72ch" } as const;
-const summary = { minHeight: 44, display: "flex", alignItems: "center", cursor: "pointer" } as const;
+const summary = { minHeight: 44, paddingBlock: 12, cursor: "pointer" } as const;
 
 export function AssuranceLevelsView() {
   const view = readAssuranceLevels();
@@ -27,7 +27,7 @@ export function AssuranceLevelsView() {
             service, no list of approved keys and no store. Its tests use invented receipts, signed with keys made for each test run.
             GeFi does not claim to verify the hardware a calculation ran on.
           </p>
-          <p className="sm" style={measure} data-testid="assurance-levels-status"><b>Status, as the decision record states it:</b> {view.source.documentStatus}</p>
+          <p className="sm" style={measure} data-testid="assurance-levels-status"><b>Status, as the decision record states it:</b> {view.source.documentStatus.replace(/ \(Refs #\d+\)/, "")}</p>
           <div className="tw" tabIndex={0} role="region" aria-label="The three kinds of evidence" style={{ minWidth: 0 }}>
             <table className={`tbl sm ${stack.stack} ${shared.matrix}`}>
               <caption className="sm b" style={caption}>None of the three turns into another</caption>
@@ -66,10 +66,13 @@ export function AssuranceLevelsView() {
               {ASSURANCE_NOT_AVAILABLE.map((item) => <div key={item.name}><dt className="b">{item.name}</dt><dd style={{ margin: 0 }}>{item.reason}</dd></div>)}
             </dl>
           </div>
-          <p className="xs mu2" style={wrap}>
-            Sources: <span className="mono">{view.source.module}</span> for what each kind rests on, the sentence on digests, the refusal codes and the route answer;
-            {" "}<span className="mono">{view.source.document}</span> for the names and the third column.
-          </p>
+          <details data-testid="assurance-source">
+            <summary className="sm b" style={summary}>Technical details</summary>
+            <p className="sm" style={{ ...wrap, paddingTop: 8 }}>
+              Sources: <span className="mono">{view.source.module}</span> for what each kind rests on, the sentence on digests, the refusal codes and the route answer;
+              {" "}<span className="mono">{view.source.document}</span> for the names and the third column. Status line as recorded: {view.source.documentStatus}
+            </p>
+          </details>
         </>
       )}
     </section>

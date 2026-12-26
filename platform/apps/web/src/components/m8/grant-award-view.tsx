@@ -13,7 +13,7 @@ export function GrantAwardView() {
   return (
     <section className="card col" aria-labelledby="grant-award-title" data-testid="grant-award" style={{ minWidth: 0, gap: 14 }}>
       <div className="col" style={{ gap: 6 }}>
-        <h2 className="b" id="grant-award-title">Restricted grant reference: what is outstanding, unspent and restricted?</h2>
+        <h2 className="b" id="grant-award-title" tabIndex={-1}>Restricted grant reference: what is outstanding, unspent and restricted?</h2>
         <p className="sm" style={{ maxWidth: "72ch" }} data-testid="grant-award-label">
           <b>These are invented records, not an award of this project.</b> They were run through reference code and the output was recorded. Nothing here is a stored award, and no money moves.
         </p>

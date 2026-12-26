@@ -8,7 +8,7 @@ import { Shell } from "@/components/m8/shell";
 import { pickState } from "@/lib/m8/paper-portfolio-board";
 import { BOARD_NAV, boardScreen } from "@/lib/m8/paper-portfolio-board-data";
 
-export const metadata = { title: "Paper portfolio — GeFi" };
+export const metadata = { title: "Paper portfolio proposals — GeFi" };
 type Params = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function PortfolioPage({ searchParams }: { searchParams: Params }) {

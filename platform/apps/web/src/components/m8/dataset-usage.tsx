@@ -193,8 +193,8 @@ function UsageChart({ rows, title, exact, onToggle, provisional }: {
   // In an open period every count is provisional and says so next to the number.
   const soFar = provisional ? " so far" : "";
   const left = 4;
-  // Shorter bars leave room for the longer " so far" value labels inside the 360-wide view box.
-  const barW = provisional ? 200 : 250;
+  // The bars leave room for the value labels inside the 360-wide view box, also at their larger size on a phone.
+  const barW = provisional ? 170 : 235;
   const rowH = 64;
   const top = 4;
   const height = top + s.labels.length * rowH;
@@ -227,9 +227,9 @@ function UsageChart({ rows, title, exact, onToggle, provisional }: {
           </svg>
         </div>
         <figcaption className="xs mu">
-          Solid bars are permitted uses; hatched bars are refused requests, and each bar is followed by its count. A refused
-          request gave 0 uses. Query-only and proof-based sharing are not charted: no grant can exist for them, and the
-          usage table reads them “Unavailable”.{provisional ? ` ${provisional}` : ""}
+          <span className={styles.barKey}>Solid bars are permitted uses; hatched bars are refused requests, and each bar is followed by its count. </span>
+          A refused request gave 0 uses. Query-only and proof-based sharing are not charted: no grant can exist for them,
+          and the usage table reads them “Unavailable”.{provisional ? ` ${provisional}` : ""}
         </figcaption>
         <div id="usage-exact" className={styles.exact} data-open={exact}>
           <div className="tw" role="region" tabIndex={0} aria-label="Exact values of the chart">

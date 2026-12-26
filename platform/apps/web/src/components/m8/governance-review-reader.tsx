@@ -14,6 +14,7 @@ import {
 import { effectiveDecision, reviewHistory, scopeChanges, withdrawnReleases } from "@/lib/m8/governance-review-history";
 import { readReviewLocation, readSubmittedReviewArtifact, REVIEW_ID_ERROR, reviewLinkError, reviewRecordHref, type ReviewLocation } from "@/lib/m8/governance-review-finding";
 import { offersNewReview, type NewReviewOutcome } from "@/lib/m8/governance-new-review";
+import { SIGNED_OUT, SIGN_IN_OPTIONS } from "@/lib/m8/service-state-copy";
 import { GovernanceNewReviewForm } from "./governance-new-review-form";
 import { ActionNotice, GovernanceReviewActions, type ActionNoticeValue } from "./governance-review-actions";
 import { StatePanel } from "./state-panel";
@@ -191,7 +192,7 @@ function Packet({ record, location, navigate }: { record: ReviewRecord; location
 
 function statusError(status: number) {
   if (status === 401)
-    return "An active browser session is required. Sign in through the configured service before retrying.";
+    return SIGNED_OUT.text;
   if (status === 403)
     return "Your current membership or review assignment does not permit access.";
   if (status === 404 || status === 503)
@@ -426,7 +427,7 @@ export function GovernanceReviewReader() {
       {notice && (view?.phase === "error" || notice.action === "request") && <ActionNotice notice={notice} />}
       {view?.phase === "error" && (
         <div role="alert">
-          <StatePanel title="Review record unavailable" tone="error">
+          <StatePanel title="Review record unavailable" tone="error" action={view.message === SIGNED_OUT.text ? SIGN_IN_OPTIONS : undefined}>
             {view.message}
           </StatePanel>
         </div>

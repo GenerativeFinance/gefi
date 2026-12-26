@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { cashReviewStanding, exportMismatch, formatMinor, recoveryFor, sha256Hex, reviewResponse, recordedCashContext } from "./authorized-cash.ts";
+import { NO_ANSWER, SIGNED_OUT } from "./service-state-copy.ts";
 
 test("retained result context survives loss of current execution availability and uses recorded units", () => {
   const listed = { runId: crypto.randomUUID(), modelId: crypto.randomUUID(), scenarioId: crypto.randomUUID(), status: "passed" };
@@ -77,6 +78,24 @@ test("a refused decision asks for current authority without asserting that read 
   assert.equal(recoveryFor(401, "unauthorized", "portfolio", "decision").kind, "sign_in");
   assert.equal(recoveryFor(403, "assigned_independent_reviewer_required", "portfolio", "decision").kind, "invalid");
   assert.equal(recoveryFor(403, "cash_review_not_approved", "portfolio", "decision").kind, "pending_approval");
+});
+
+test("a missing answer is worded without its code, and a lost decision claims nothing about what was recorded", () => {
+  for (const [status, error] of [[0, "control_api_unavailable"], [503, "control_api_unavailable"], [503, "runtime_not_configured"]]) {
+    const read = recoveryFor(status, error);
+    assert.equal(read.kind, "unavailable");
+    assert.deepEqual([read.title, read.detail, read.action], [NO_ANSWER.title, NO_ANSWER.readText, "Try again"]);
+    const decision = recoveryFor(status, error, "portfolio", "decision");
+    assert.equal(decision.kind, "unavailable");
+    assert.match(decision.detail, /may or may not have been recorded/);
+    assert.doesNotMatch(decision.detail, /nothing was changed|did not answer|no usable answer/i);
+  }
+  const answered = recoveryFor(503, "cash_artifact_integrity_failed");
+  assert.match(answered.detail, /service answered.*cash_artifact_integrity_failed.*Nothing was downloaded/);
+  const signedOut = recoveryFor(401, "unauthorized");
+  assert.equal(signedOut.title, SIGNED_OUT.title);
+  assert.equal(signedOut.detail, `${SIGNED_OUT.text} Nothing was downloaded.`);
+  assert.equal(recoveryFor(401, "unauthorized", "portfolio", "decision").detail, `${SIGNED_OUT.text} No decision was recorded.`);
 });
 
 test("review projection rejects an unknown status", () => {

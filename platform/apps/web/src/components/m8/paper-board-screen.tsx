@@ -104,13 +104,13 @@ export function PaperBoardScreen({
           {screen.states.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
         </select>
       </label>
-      <p id={`${id}-pick`} className="xs mu">Examples are demo fixtures chosen here, not answers from a service. {screen.id}.{state.key}</p>
+      <p id={`${id}-pick`} className="xs mu">Examples are demo fixtures chosen here, not answers from a service.</p>
     </div>}
     <p className={styles.sr} role="status" aria-live="polite">{announce}</p>
     <p className={styles.sr} role="alert">{alertText}</p>
 
     <section className={`${styles.status} ${styles[tone]}`} aria-labelledby={`${id}-st`} data-testid="board-status">
-      <p className="xs mu"><span className={`chip ${tone === "ok" ? "ok" : tone === "bad" ? "bad" : tone === "warn" ? "wa" : tone === "wait" ? "sim" : "inf"}`}>{state.label}</span> {screen.id}.{state.key}</p>
+      <p className="xs mu"><span className={`chip ${tone === "ok" ? "ok" : tone === "bad" ? "bad" : tone === "warn" ? "wa" : tone === "wait" ? "sim" : "inf"}`}>{state.label}</span></p>
       <H id={`${id}-st`} ref={statusRef} tabIndex={-1}>{statusOverride?.title ?? state.title}</H>
       <p>{statusOverride?.text ?? state.text}</p>
       {state.task && <p className="mu">What you can do: {state.task}</p>}
@@ -167,14 +167,15 @@ function HSub({ level, className, children }: { level: "h2" | "h3"; className?: 
 }
 
 export function BoardTableView({ cols, rows, label, minW, caption }: { cols: string[]; rows: BoardRow[]; label: string; minW?: string; caption?: string }) {
+  // minW "0" is a table of few columns: its header wraps, so a phone shows the values without scrolling to them.
   return <div className="tw" role="region" aria-label={label} tabIndex={0}>
-    <table className="tbl" style={{ minWidth: minW ?? 640 }}>
+    <table className={minW === "0" ? "tbl fit" : "tbl"} style={{ minWidth: minW ?? 640 }}>
       <caption className="sr-only">{caption ?? label}</caption>
       <thead><tr>{cols.map(c => <th key={c} scope="col">{c}</th>)}{rows.some(r => splitRow(r).meta.act) && <th scope="col">Open</th>}</tr></thead>
       <tbody>{rows.map((r, i) => {
         const { head, cells, meta } = splitRow(r);
         const name = head.split(" · ")[0];
-        return <tr key={`${head}-${i}`}><th scope="row" style={{ whiteSpace: head.includes(" ") ? "normal" : "nowrap", minWidth: 120 }}>{head}</th>{cells.map((c, k) => <td key={k} className="num">{c}</td>)}
+        return <tr key={`${head}-${i}`}><th scope="row" style={{ whiteSpace: head.includes(" ") ? "normal" : "nowrap", minWidth: minW === "0" ? 0 : 120 }}>{head}</th>{cells.map((c, k) => <td key={k} className="num">{c}</td>)}
           {rows.some(x => splitRow(x).meta.act) && <td>{meta.act && meta.to ? <Link className={`btn s ${styles.rowAct}`} style={{ whiteSpace: name.includes(" ") ? "normal" : "nowrap" }} href={hrefFor(meta.to, meta.st, meta.ctx)}>{meta.act} for {name}</Link> : null}</td>}
         </tr>;
       })}</tbody>
@@ -235,7 +236,7 @@ function ChartWithTable({ chart, H }: { chart: BoardChart; H: "h2" | "h3" }) {
     ]} />}
     <div id={`${id}-t`} hidden={!table}>
       <BoardTableView cols={[chart.period ?? "Period", ...chart.series.map(s => `${s.name}${chart.unit ? ` (${chart.unit})` : ""}`)]}
-        rows={chart.labels.map((l, i) => [l, ...chart.series.map(s => chartValue(chart, s.values[i]))])} label={`${chart.title}, exact values`} minW="320px" />
+        rows={chart.labels.map((l, i) => [l, ...chart.series.map(s => chartValue(chart, s.values[i]))])} label={`${chart.title}, exact values`} minW="0" />
     </div>
     {chart.note && <p className="sm">{chart.note}</p>}
   </section>;

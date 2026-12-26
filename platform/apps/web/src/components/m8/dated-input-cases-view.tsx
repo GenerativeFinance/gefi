@@ -5,6 +5,7 @@ import { chooseDatedInputCase, datedDay, readDatedInputCases, type DatedInputCas
 
 export const DATED_CASE_PARAM = "datedCase";
 const cell = "border border-slate-700 px-2 py-1 align-top";
+const summary = "min-h-11 w-fit cursor-pointer py-3 font-semibold";
 const field = "min-h-11 rounded border border-slate-500 bg-slate-900 px-3 py-2 text-slate-100";
 type Moment = DatedInputCase["rows"][number]["eventAt"];
 
@@ -57,16 +58,15 @@ function Case({ item, heading }: { item: DatedInputCase; heading: string }) {
   const id = `dated-case-${item.id}`;
   return <section aria-labelledby={id} data-testid={id} className="min-w-0 space-y-3">
     <h3 id={id} className="font-semibold">{heading}</h3>
-    <p className="break-words">Test vector <code className="break-all">{item.id}</code></p>
     <Request item={item} />
     <Deliveries item={item} name={heading} />
     {item.kind === "refusal" ? <>
       <p><strong>Refused.</strong> {item.words}</p>
-      <p>Code <code>{item.code}</code> on field <code>{item.field}</code>. No row was selected and no view digest exists.</p>
+      <p>No row was selected.</p>
     </> : <>
       <div><h4 className="font-semibold">Used</h4>
         {item.selected.length ? <ul>{item.selected.map(row => <li key={row.rowSha256} className="break-words">
-          {row.entityId}, {datedDay(row.period)}: {row.value}, revision <code>{row.revisionId}</code> · row SHA-256 <code className="break-all">{row.rowSha256}</code>
+          {row.entityId}, {datedDay(row.period)}: {row.value}, revision <code>{row.revisionId}</code>
         </li>)}</ul> : <p>No row was used.</p>}</div>
       <div><h4 className="font-semibold">Left out</h4>
         {item.rows.some(row => !row.decision?.used) ? <ul>{item.rows.filter(row => !row.decision?.used).map(row => <li key={row.deliveryId}>
@@ -79,10 +79,17 @@ function Case({ item, heading }: { item: DatedInputCase; heading: string }) {
         {item.stale.length ? <ul>{item.stale.map(row => <li key={row.entityId}>
           {row.entityId}: {row.latestPeriod ? `latest value is for ${datedDay(row.latestPeriod)}` : "no value at all in this view"}
         </li>)}</ul> : <p>None.</p>}</div>
-      <p className="break-words">View SHA-256 <code className="break-all" data-testid={`${id}-digest`}>{item.viewSha256}</code></p>
     </>}
-    <p className="break-words text-sm">Recorded request SHA-256 <code className="break-all">{item.requestSha256}</code><br />
-      Recorded outcome SHA-256 <code className="break-all">{item.outcomeSha256}</code></p>
+    <details className="break-words text-sm">
+      <summary className={summary}>Technical details of this case</summary>
+      <p>Test vector <code className="break-all">{item.id}</code></p>
+      {item.kind === "refusal" ? <p>Code <code>{item.code}</code> on field <code>{item.field}</code>. No view digest exists.</p> : <>
+        {item.selected.map(row => <p key={row.rowSha256}>Row {row.entityId}, {datedDay(row.period)}, SHA-256 <code className="break-all">{row.rowSha256}</code></p>)}
+        <p>View SHA-256 <code className="break-all" data-testid={`${id}-digest`}>{item.viewSha256}</code></p>
+      </>}
+      <p>Recorded request SHA-256 <code className="break-all">{item.requestSha256}</code></p>
+      <p>Recorded outcome SHA-256 <code className="break-all">{item.outcomeSha256}</code></p>
+    </details>
   </section>;
 }
 
@@ -120,8 +127,11 @@ function Available({ data, caseId }: { data: DatedInputCases; caseId: string | u
       <li>The market calendar is supplied with each request; the rule does not look one up.</li>
       <li>Two implementations, one in Python and one in a TypeScript library, are each held to the same expected digests. No service route calls the rule, so agreement between a service and Python has not been shown, and no replay of a real study is included.</li>
     </ul>
-    <p className="break-words text-sm">Rule file <code className="break-all">platform/{rule.path}</code>, revision <code>{rule.sourceRevision.slice(0, 9)}</code>, SHA-256 <code className="break-all">{rule.sha256}</code><br />
-      Test cases <code className="break-all">platform/{data.vectors.path}</code>, SHA-256 <code className="break-all">{data.vectors.sha256}</code></p>
+    <details className="break-words text-sm">
+      <summary className={summary}>Technical details</summary>
+      <p>Rule file <code className="break-all">platform/{rule.path}</code>, revision <code>{rule.sourceRevision.slice(0, 9)}</code>, SHA-256 <code className="break-all">{rule.sha256}</code></p>
+      <p>Test cases <code className="break-all">platform/{data.vectors.path}</code>, SHA-256 <code className="break-all">{data.vectors.sha256}</code></p>
+    </details>
     <form method="get" action="/workspace/datasets#dated-input-cases" className="space-y-2">
       <label className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1" htmlFor="dated-case-choice">Test case
         <select id="dated-case-choice" name={DATED_CASE_PARAM} defaultValue={chosen.id} className={field + " w-full min-w-0"}>
@@ -130,8 +140,9 @@ function Available({ data, caseId }: { data: DatedInputCases; caseId: string | u
       </label>
       <button className={field + " hover:border-cyan-300"}>Show this case</button>
       <FieldsFollowPage values={{ [DATED_CASE_PARAM]: chosen.id }} />
-      <p className="text-sm">Showing another case reloads this page, which clears any project or snapshot chosen above.</p>
+      <p className="text-sm">Showing a case reloads this page, which clears any project or snapshot chosen above.</p>
     </form>
-    <Chosen data={data} chosen={chosen} />
+    {/* A case is long, so it is shown once it is asked for: the address then names it. */}
+    {caseId !== undefined && <Chosen data={data} chosen={chosen} />}
   </>;
 }

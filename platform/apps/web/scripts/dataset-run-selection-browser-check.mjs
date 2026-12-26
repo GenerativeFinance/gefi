@@ -227,7 +227,11 @@ try {
     await page.keyboard.press("Enter");
     await page.waitForURL(/datedCase=correction-after-the-cutoff-keeps-the-original/);
     for (const id of ["correction-after-the-cutoff-keeps-the-original", "later-view-of-the-same-tape-takes-the-correction"]) {
-      assert.equal(await cases.getByTestId(`dated-case-${id}-digest`).innerText(), digestOf(id));
+      // The digests of a case are in its closed technical details.
+      const digest = cases.getByTestId(`dated-case-${id}-digest`);
+      assert.equal(await digest.isVisible(), false);
+      await cases.getByTestId(`dated-case-${id}`).getByText("Technical details of this case").click();
+      assert.equal(await digest.innerText(), digestOf(id));
     }
     await page.goto(base + "/workspace/datasets?datedCase=skipped-local-hour");
     await cases.getByText("Refused.", { exact: true }).waitFor();

@@ -3,6 +3,7 @@ export const metadata = {"title": "Administration \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
 import Link from "next/link";
+import { OnThisPage } from "@/components/m8/on-this-page";
 import { WorkspaceAccessPanel } from "@/components/m8/workspace-access-panel";
 import { AdminCasework } from "@/components/m8/admin-casework";
 import { caseSelection } from "@/lib/m8/admin-casework";
@@ -10,6 +11,7 @@ import { ServiceReadinessReader } from "@/components/m8/service-readiness-reader
 import { AssistantPermissionView } from "@/components/m8/assistant-permission-view";
 import { ADMIN_BUDGET_LINK, ADMIN_BUDGET_NOTE, ADMIN_BUDGET_RULES, ADMIN_BUDGET_RULES_INTRO, ADMIN_BUDGET_RULES_LIMIT, ADMIN_NO_SERVICE, ADMIN_SERVICE_ABILITIES,
   ADMIN_SERVICE_ABILITIES_NOTE } from "@/lib/m8/admin-service-notes";
+import { SIGN_IN_OPTIONS } from "@/lib/m8/service-state-copy";
 
 // Design source: M8 canvas · D18-Admin
 export default async function AdminPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -24,17 +26,24 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       { icon: "shield", label: "Verification", value: "No identity verification inferred" },
       { icon: "flag", label: "Environment", value: "Service boundary checked below" },
     ]}>
-<div className="ph"><div><h1>Administration and effective access</h1><p>Read the current identity and permitted projects separately from sample role proposals. This page changes no account, role, invitation or grant.</p></div></div>
+<div className="ph"><div><h1>Administration</h1><p>See who you are signed in as and which projects you can open now. The role changes further down are samples. This page changes no account, role, invitation or grant.</p></div></div>
+<OnThisPage sections={[["current-admin-access", "Current authorized access"], ["service-readiness-heading", "What the service reports now"], ["assistant-gate-heading", "AI assistance"], ["ac-title", "Sample support and security cases"]]} />
 <section className="card col" aria-labelledby="current-admin-access">
-<h2 className="b" id="current-admin-access">Current authorized access · read only</h2>
-<p className="sm">The panel below calls the owner API and rechecks current grants when you select a project, retry or return to the tab. Private identity and project details are withheld while checking. The header is demo navigation; your current project choice appears in the panel. The demo page perspective does not sign you in or grant an admin role.</p>
+<h2 className="b" id="current-admin-access" tabIndex={-1}>Current authorized access · read only</h2>
+<p className="sm">The panel below asks the service for your current access. It asks again when you select a project, retry or return to the tab. Private identity and project details are withheld while checking. The header is demo navigation; your current project choice appears in the panel. The demo page perspective does not sign you in or grant an admin role.</p>
 <WorkspaceAccessPanel />
+<p><Link className="btn" href={SIGN_IN_OPTIONS.href} style={{minHeight: 44}}>Open the access page (ways to sign in)</Link></p>
 <p className="sm">Available administrative actions on this page: none. The sample selectors below cannot change effective access.</p>
 <h3 className="b sm" id="admin-service-abilities">What the service can do today for an owner or admin</h3>
 <p className="sm" style={{maxWidth: "72ch"}}>{ADMIN_SERVICE_ABILITIES_NOTE}</p>
 <ul className="sm" aria-labelledby="admin-service-abilities" style={{maxWidth: "72ch", paddingLeft: 18}} data-testid="admin-service-abilities">
-{ADMIN_SERVICE_ABILITIES.map((row) => <li key={row.action} style={{overflowWrap: "anywhere"}}><b>{row.action}</b>: <code>{row.routes.join(", ")}</code>. {row.limit}</li>)}
+{ADMIN_SERVICE_ABILITIES.map((row) => <li key={row.action}><b>{row.action}.</b> {row.limit}</li>)}
 </ul>
+<details className="sm" data-testid="admin-service-routes"><summary style={{ minHeight: 44, paddingBlock: 12 }}>Source records (for engineers)</summary>
+<ul aria-label="Service routes for these actions" style={{maxWidth: "72ch", paddingLeft: 18}}>
+{ADMIN_SERVICE_ABILITIES.map((row) => <li key={row.action} style={{overflowWrap: "anywhere"}}>{row.action}: <code>{row.routes.join(", ")}</code></li>)}
+</ul>
+</details>
 <h3 className="b sm" id="admin-no-service">What has no service at all</h3>
 <ul className="sm" aria-labelledby="admin-no-service" style={{maxWidth: "72ch", paddingLeft: 18}} data-testid="admin-no-service">
 {ADMIN_NO_SERVICE.map((row) => <li key={row.action}><b>{row.action}: unavailable.</b> {row.reason}</li>)}
@@ -48,7 +57,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 </ol>
 <p className="sm" style={{maxWidth: "72ch"}}>{ADMIN_BUDGET_RULES_LIMIT}</p>
 </section>
-<nav className="row" aria-label="Administration next steps"><Link className="btn" href="/models/builder?model=MDL-0007&source=demo">Open the safe local sample</Link><Link className="btn" href="/workspace/access">Open the dedicated access reader</Link><Link className="btn" href="/admin/activity">Read organization activity</Link><Link className="btn" href="/governance/roles">Review roles and what each can do</Link><Link className="btn" href="/integration-review">Inspect release evidence and deployment limits</Link></nav>
+<nav className="row" aria-label="Administration next steps"><Link className="btn" href="/models/builder?model=MDL-0007&source=demo">Open the safe local sample</Link><Link className="btn" href="/admin/activity">Read organization activity</Link><Link className="btn" href="/governance/roles">Review roles and what each can do</Link><Link className="btn" href="/integration-review">Inspect release evidence and deployment limits</Link></nav>
 </section>
 <ServiceReadinessReader kept={kept} again={typeof query.reading === "string"} />
 <AssistantPermissionView />

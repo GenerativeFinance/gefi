@@ -13,7 +13,7 @@ export function GrantEligibilityView() {
   return (
     <section className="card col" aria-labelledby="grant-eligibility-title" data-testid="grant-eligibility" style={{ minWidth: 0, gap: 14 }}>
       <div className="col" style={{ gap: 6 }}>
-        <h2 className="b" id="grant-eligibility-title">Grant eligibility reference: met, not met or unknown, condition by condition</h2>
+        <h2 className="b" id="grant-eligibility-title" tabIndex={-1}>Grant eligibility reference: met, not met or unknown, condition by condition</h2>
         <p className="sm" style={{ maxWidth: "72ch" }} data-testid="grant-eligibility-label">
           <b>This is a reference replay, not a shortlist.</b> A fixture profile, made up for this replay, is checked against the invented notices above by reference code, and the output was recorded.
           The profile is not this project and not any stored project.

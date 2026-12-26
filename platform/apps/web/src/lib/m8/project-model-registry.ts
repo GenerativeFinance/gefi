@@ -5,6 +5,7 @@
 import { Digest, Id } from "@gefi/schemas/domain/common";
 import { ArtifactIdentity, ModelVersion } from "@gefi/schemas/domain/models";
 import { z } from "zod";
+import { SIGNED_OUT } from "./service-state-copy.ts";
 
 const Availability = z.enum(["planned", "implemented"]);
 
@@ -82,7 +83,7 @@ export type Failure =
 export type Outcome<T> = { kind: "ok"; data: T } | { kind: Failure; status: number | null };
 
 export const FAILURE_MESSAGES: Record<Failure, string> = {
-  signed_out: "A current browser session is required. Sign in through your organization and try again.",
+  signed_out: SIGNED_OUT.text,
   denied: "This session is not permitted to read models in this project.",
   not_found: "Not found in this project. It may never have existed here, or this session no longer has it.",
   invalid_identity: "That identifier is not valid. Choose a project and version from the lists instead.",

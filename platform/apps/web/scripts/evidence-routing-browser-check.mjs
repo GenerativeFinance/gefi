@@ -143,7 +143,8 @@ try {
     assert.deepEqual(await levels.locator("tbody th[scope=row]").allTextContents(), ["Hosted execution", "Imported evidence", "Self-attestation"]);
     assert.equal(await levels.locator("button, form, input, select, textarea, a").count(), 0, "no control in the assurance section");
     assert.match(await levels.getByTestId("assurance-levels-scope").innerText(), /Nothing is checked on this page\./);
-    assert.match(await levels.getByTestId("assurance-levels-status").innerText(), /draft; nothing here is enabled/);
+    assert.match(await levels.getByTestId("assurance-levels-status").innerText(), /draft; nothing here is enabled\. /);
+    assert.match(await levels.getByTestId("assurance-source").textContent(), /computation-receipt\.ts.*draft; nothing here is enabled \(Refs #1577\)\./);
     assert.match(await levels.getByTestId("assurance-route-status").innerText(), /No route is supported\./);
     const refusals = levels.getByTestId("assurance-refusals");
     await refusals.locator("summary").click();

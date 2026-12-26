@@ -456,25 +456,28 @@ function ChartView({ chart, screenKey }: { chart: BoardChart; screenKey: ScreenK
     <section className="card col" aria-labelledby={`${id}-chart`}>
       <h2 id={`${id}-chart`} className="sm b">{chart.title}</h2>
       {!showTable && (
-        <svg className={styles.chart} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${chart.title}. ${chart.note ?? ""}`}>
-          {values.map((value, index) => {
-            const x = gap + index * (bar + gap);
-            const h = value === null ? 0 : ((height - top - bottom) * value) / max;
-            const y = height - bottom - h;
-            const first = index === 0, last = index === values.length - 1;
-            return (
-              <g key={chart.labels[index]}>
-                {value === null
-                  ? <text x={x + bar / 2} y={height - bottom - 6} textAnchor="middle">?</text>
-                  : <rect x={x} y={y} width={bar} height={Math.max(h, value === 0 ? 1 : 0)} rx={2} fill="var(--pri)" />}
-                {(first || last || values.length <= 6) && (
-                  <text x={x + bar / 2} y={height - 18} textAnchor="middle">{chart.labels[index].replace(/ \(attempt (\d)\)/, " a$1")}</text>
-                )}
-              </g>
-            );
-          })}
-          <line x1={0} x2={width} y1={height - bottom} y2={height - bottom} stroke="var(--ln2)" />
-        </svg>
+        // The drawing never shrinks below its own width, so its labels stay readable; a narrow screen scrolls it.
+        <div className="tw" role="region" aria-label={`${chart.title}: chart`} tabIndex={0}>
+          <svg className={styles.chart} style={{ minWidth: width }} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${chart.title}. ${chart.note ?? ""}`}>
+            {values.map((value, index) => {
+              const x = gap + index * (bar + gap);
+              const h = value === null ? 0 : ((height - top - bottom) * value) / max;
+              const y = height - bottom - h;
+              const first = index === 0, last = index === values.length - 1;
+              return (
+                <g key={chart.labels[index]}>
+                  {value === null
+                    ? <text x={x + bar / 2} y={height - bottom - 6} textAnchor="middle">?</text>
+                    : <rect x={x} y={y} width={bar} height={Math.max(h, value === 0 ? 1 : 0)} rx={2} fill="var(--pri)" />}
+                  {(first || last || values.length <= 6) && (
+                    <text x={x + bar / 2} y={height - 18} textAnchor="middle">{chart.labels[index].replace(/ \(attempt (\d)\)/, " a$1")}</text>
+                  )}
+                </g>
+              );
+            })}
+            <line x1={0} x2={width} y1={height - bottom} y2={height - bottom} stroke="var(--ln2)" />
+          </svg>
+        </div>
       )}
       {chart.note && <p className="sm mu">{chart.note}</p>}
       {summary && <p className="sm">{summary}</p>}

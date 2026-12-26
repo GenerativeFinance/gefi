@@ -8,7 +8,9 @@ import shared from "./sharing-methods.module.css";
 const wrap = { whiteSpace: "normal", overflowWrap: "anywhere" } as const;
 const caption = { textAlign: "left", padding: "8px 10px" } as const;
 const measure = { maxWidth: "72ch" } as const;
-const summary = { minHeight: 44, display: "flex", alignItems: "center", cursor: "pointer" } as const;
+const summary = { minHeight: 44, paddingBlock: 12, cursor: "pointer" } as const;
+/** The document's words without its issue numbers. "Technical details" keeps each of these lines as recorded. */
+const plain = (text: string) => text.replace(/ \(#\d+\)|; compared in #\d+$| in #\d+/g, "");
 
 export function SharingRoutesView() {
   const view = readSharingRoutes();
@@ -22,7 +24,7 @@ export function SharingRoutesView() {
         <p className="sm" role="status" data-testid="sharing-routes-unavailable">{view.reason}</p>
       ) : (
         <>
-          <p className="sm" style={measure} data-testid="sharing-routes-status"><b>Status, as the document states it:</b> {view.documentStatus}</p>
+          <p className="sm" style={measure} data-testid="sharing-routes-status"><b>Status, as the document states it:</b> {plain(view.documentStatus)}</p>
           <p className="sm" style={measure}>
             Start with the simplest route that answers the question. Is one agreed figure from each institution enough? If it is, a federated round is not needed.
             Nothing can be chosen or started from this table.
@@ -34,7 +36,7 @@ export function SharingRoutesView() {
               <tbody>{view.rows.map((row) => (
                 <tr key={row.label} data-testid={`sharing-row-${row.label.toLowerCase().replaceAll(" ", "-")}`}>
                   <th scope="row" style={wrap}>{row.label}</th>
-                  {row.cells.map((cell, index) => <td key={view.routes[index]} data-label={view.routes[index]} style={wrap}>{cell}</td>)}
+                  {row.cells.map((cell, index) => <td key={view.routes[index]} data-label={view.routes[index]} style={wrap}>{plain(cell)}</td>)}
                 </tr>
               ))}</tbody>
             </table>
@@ -75,7 +77,16 @@ export function SharingRoutesView() {
               <ul className="sm" style={{ ...measure, paddingLeft: 18, listStyle: "disc" }}>{view.enforced.notShown.map((line) => <li key={line} style={wrap}>{line}</li>)}</ul>
             </div>
           </details>
-          <p className="xs mu2" style={wrap}>Source: <span className="mono">{view.document}</span>, copied without changes to its words. Document digest <span className="mono">sha256:{view.documentSha256}</span>.</p>
+          <details data-testid="sharing-source">
+            <summary className="sm b" style={summary}>Technical details</summary>
+            <div className="col sm" style={{ gap: 8, paddingTop: 8 }}>
+              <p style={wrap}>Source: <span className="mono">{view.document}</span>, copied without changes to its words. Document digest <span className="mono">sha256:{view.documentSha256}</span>.</p>
+              <p style={wrap}>Lines whose issue numbers are left out above, as recorded:</p>
+              <ul style={{ ...measure, paddingLeft: 18, listStyle: "disc" }}>
+                {[view.documentStatus, ...view.rows.flatMap((row) => row.cells)].filter((line) => plain(line) !== line).map((line) => <li key={line} style={wrap}>{line}</li>)}
+              </ul>
+            </div>
+          </details>
         </>
       )}
     </section>

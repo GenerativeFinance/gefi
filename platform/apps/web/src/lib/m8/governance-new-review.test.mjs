@@ -72,7 +72,7 @@ test("definite refusals record nothing; a lost answer warns about a second revie
     [503, "evidence_adapter_unavailable", /no review was requested/],
     [400, "invalid_governance_input", /rejected the submitted fields/],
     [403, "project_permission_required", /refused this request/],
-    [401, "unauthorized", /authenticated session/],
+    [401, "unauthorized", /you need to sign in/],
   ]) {
     const result = newReviewOutcome(earlier.id, sent, status, { error });
     assert.equal(result.tone, "refused", error);

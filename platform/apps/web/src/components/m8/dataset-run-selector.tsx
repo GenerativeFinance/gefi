@@ -12,6 +12,7 @@ import {
 import { datasetRunMessage as message, snapshotTimingWords, answerWords, askFailureWords } from "@/lib/m8/dataset-run-selection-messages";
 import type { Outcome } from "@/lib/m8/project-model-registry";
 import { readProjectModelVersion, readProjectRegistry } from "@/lib/m8/project-model-registry";
+import { NO_ANSWER, SIGNED_OUT, SIGN_IN_OPTIONS, serviceAnswer } from "@/lib/m8/service-state-copy";
 
 const field = "min-h-11 rounded border border-slate-500 bg-slate-900 px-3 py-2 text-slate-100";
 const button = field + " hover:border-cyan-300 disabled:opacity-50";
@@ -51,12 +52,35 @@ function Select({ label, value, choose, children }: {
   </label>;
 }
 
+/** "Try again" goes away while the answer is awaited, so it leaves the focus on this place: the next Tab goes on from here. */
 function ReadState({ state, refresh }: { state: Outcome<unknown> | null; refresh: () => void }) {
-  if (!state) return <p role="status">Reading the owner service…</p>;
+  const place = useRef<HTMLDivElement>(null);
+  return <div ref={place} tabIndex={-1} className={state?.kind === "ok" ? "sr-only" : undefined}>
+    <ReadMessage state={state} refresh={() => { place.current?.focus(); refresh(); }} />
+  </div>;
+}
+
+/** A failed read, with a way on. Asking again cannot sign anyone in, so a signed-out reader gets the ways to sign in instead. */
+function ReadMessage({ state, refresh }: { state: Outcome<unknown> | null; refresh: () => void }) {
+  if (!state) return <p role="status">Reading from the service…</p>;
   if (state.kind === "ok") return null;
-  return <div className="space-y-2">
-    <p role="status">{message(state.kind)}</p>
-    <button className={button} type="button" onClick={refresh}>Retry this read</button>
+  const signedOut = state.kind === "signed_out";
+  const [title, text] = signedOut ? [SIGNED_OUT.title, SIGNED_OUT.text]
+    : state.kind === "unavailable" ? [NO_ANSWER.title, NO_ANSWER.readText] : ["", message(state.kind)];
+  return <div className={section}>
+    <div role="status">
+      {title && <p className="font-semibold">{title}</p>}
+      <p>{text}</p>
+    </div>
+    <div className="flex flex-wrap gap-2">
+      {signedOut ? <Link className={button + " inline-flex items-center"} href={SIGN_IN_OPTIONS.href}>{SIGN_IN_OPTIONS.label}</Link>
+        : <button className={button} type="button" onClick={refresh}>Try again</button>}
+      <Link className={button + " inline-flex items-center"} href="/data">Back to Data</Link>
+    </div>
+    <details className="text-sm">
+      <summary className="min-h-11 w-fit cursor-pointer py-3">Details</summary>
+      <p>{serviceAnswer(state.status)}</p>
+    </details>
   </div>;
 }
 
