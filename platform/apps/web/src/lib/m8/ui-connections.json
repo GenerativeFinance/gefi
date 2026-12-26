@@ -160,11 +160,11 @@
   },
   {
    "route": "/sign-in",
-   "action": "Start a Google sign-in",
+   "action": "Start a Google sign-in and return to the page that asked for it",
    "call": "WEB GET /api/auth/google/start",
    "permission": "none",
    "source": "Google identity, then POST /v1/browser-sessions",
-   "test": "google-session.test.mjs"
+   "test": "site/personal-session.test.mjs"
   },
   {
    "route": "/sign-in",
@@ -656,11 +656,6 @@
   }
  ],
  "gaps": [
-  {
-   "need": "Sign in from a workspace page and come back to it",
-   "api": "POST /v1/browser-sessions",
-   "state": "Broken. Signed-out workspace pages link to /workspace/access/sign-in, a form that only checks how an e-mail address is written. /sign-in works, and it returns a member to /workspace/access, not to the page they left."
-  },
   {
    "need": "Accept an invitation",
    "api": "POST /v1/invitations/acceptances",

@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, EncryptJWT, jwtDecrypt, jwtVerify } from "jose";
 import { readWebConfig } from "../../runtime-config.mjs";
+import { memberReturn } from "./m8/organization-sign-in.ts";
 import identityIssuers from "./identity-issuers.json" with { type: "json" };
 
 const PRODUCTION_ORIGIN = "https://gefi.io";
@@ -12,8 +13,9 @@ const SESSION_SECONDS = 3600;
 /** Where a sign-in without a listed return address goes: a member to the organization's access page, and a person whose
  * only session is a personal one to My workspace, because the access page would call that person signed out. */
 const AFTER_SIGN_IN = { member: "/workspace/access", personal: "/workspace/personal" };
-/** The only places a sign-in may return to instead (#1256): My workspace, and its save step for a draft kept in the
- * browser. Exact strings; nothing is parsed, joined or decoded, so no other address can be reached through `next`. */
+/** The only places a personal session may return to instead (#1256): My workspace, and its save step for a draft kept in
+ * the browser. Exact strings; nothing is parsed, joined or decoded. A member may also return to the workspace page that
+ * asked for the sign-in (`memberReturn`), and that page checks the access again. */
 const RETURN_PATHS: readonly string[] = ["/workspace/personal", "/workspace/personal?step=save"];
 const encoder = new TextEncoder();
 const randomValue = () => Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url");
@@ -149,7 +151,7 @@ export async function startGoogle(request: Request, env: Env = process.env) {
   }).toString();
   // Where to return afterwards travels inside the sealed flow cookie, never in the address sent to Google.
   const requested = new URL(request.url).searchParams.getAll("next");
-  const next = requested.length === 1 ? allowedReturn(requested[0]) : undefined;
+  const next = requested.length === 1 ? allowedReturn(requested[0]) ?? memberReturn(requested[0]) : undefined;
   const flow = await seal(next ? { state, nonce, verifier, next } : { state, nonce, verifier }, config, "flow", FLOW_SECONDS);
   return redirect(target.href, cookie(FLOW_COOKIE, flow, FLOW_SECONDS));
 }
@@ -227,7 +229,7 @@ export async function finishGoogle(request: Request, env: Env = process.env, iss
     if (!(seconds > 0)) return reject();
     const session = await seal(personal ? { id, token, email: payload.email, kind: "personal" } : { id, token, email: payload.email }, config, "session", seconds);
     if (session.length > 3800) return reject();
-    return redirect(allowedReturn(next) ?? AFTER_SIGN_IN[personal ? "personal" : "member"], cookie(FLOW_COOKIE, "", 0), cookie(SESSION_COOKIE, session, seconds));
+    return redirect(allowedReturn(next) ?? (personal ? AFTER_SIGN_IN.personal : memberReturn(next) ?? AFTER_SIGN_IN.member), cookie(FLOW_COOKIE, "", 0), cookie(SESSION_COOKIE, session, seconds));
   } catch {
     return reject();
   }

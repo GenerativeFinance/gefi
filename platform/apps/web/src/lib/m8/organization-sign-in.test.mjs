@@ -1,17 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DEFAULT_RETURN_PATH, emailDomain, isWorkEmail, safeReturnPath, signInHref } from "./organization-sign-in.ts";
-
-test("work e-mail needs one @ with text on both sides and a dot in the domain", () => {
-  for (const ok of ["name@company.example", " ana@northwind.example ", "a.b+c@sub.domain.example"]) assert.equal(isWorkEmail(ok), true, ok);
-  for (const bad of ["", "name", "name@", "@company.example", "name@company", "na me@company.example", "a@b@c.example"])
-    assert.equal(isWorkEmail(bad), false, bad);
-});
-
-test("only the lower-cased domain is derived, and only from a valid address", () => {
-  assert.equal(emailDomain("Name@Company.Example"), "company.example");
-  assert.equal(emailDomain("name@company"), null);
-});
+import { DEFAULT_RETURN_PATH, memberReturn, safeReturnPath, signInHref } from "./organization-sign-in.ts";
 
 test("return address keeps the PRJ-014 project link", () => {
   assert.equal(safeReturnPath("/workspace/access?project=PRJ-014"), "/workspace/access?project=PRJ-014");
@@ -32,4 +21,10 @@ test("sign-in links encode the return address", () => {
   assert.equal(signInHref("/workspace/access"), "/workspace/access/sign-in?return=%2Fworkspace%2Faccess");
   assert.equal(signInHref("/workspace/access?project=PRJ-014"), "/workspace/access/sign-in?return=%2Fworkspace%2Faccess%3Fproject%3DPRJ-014");
   assert.equal(signInHref("//evil.example"), "/workspace/access/sign-in?return=%2Fworkspace%2Faccess");
+});
+
+test("a member returns to an address only when it is already exact; nothing is repaired", () => {
+  for (const ok of ["/workspace/access?project=PRJ-014", "/workspace/runs?project=PRJ-014&run=RUN-1", "/reviews/bundle?project=p&run=r", "/venture-round-pack?project=p"]) assert.equal(memberReturn(ok), ok);
+  for (const bad of [undefined, null, 1, ["/home"], "", "/workspace/access", "/workspace/personal", "/workspace/personal/x", "/workspace/personal?run=RUN-0001", "//evil.example", "https://evil.example/workspace", "/workspace/../admin", "/workspace/./runs",
+    "/workspace#x", "/admin", "/sign-in", "/api/auth/sign-out", "/workspace/access/sign-in?return=/home", "/workspace/" + "a".repeat(512)]) assert.equal(memberReturn(bad), undefined, String(bad));
 });

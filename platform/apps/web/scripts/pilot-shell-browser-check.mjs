@@ -51,9 +51,10 @@ try {
 
   // The notice is in the HTML of every page, so it does not depend on a script. The demo prints it nowhere.
   assert.ok(routes.length > 60, String(routes.length));
-  const PILOT = ["/workspace/access", "/workspace/access/sign-in", "/venture-round-pack", "/workspace/runs", "/reviews/bundle"], missing = [];
+  const PILOT = ["/workspace/access", "/venture-round-pack", "/workspace/runs", "/reviews/bundle"], missing = [];
   // `/programme` is rendered at build time to name its build, so it learns the mode from the server; see below.
-  const served = routes.filter((route) => route !== "/programme");
+  // `/workspace/access/sign-in` forwards to the public sign-in page, which is no workspace page.
+  const served = routes.filter((route) => route !== "/programme" && route !== "/workspace/access/sign-in");
   for (let at = 0; at < served.length; at += 6) await Promise.all(served.slice(at, at + 6).map(async (route) => {
     const [pilot, plain] = await Promise.all([staging, demo].map(async (origin) => (await fetch(origin + route)).text()));
     if (!pilot.includes(PILOT_NOTICE.text)) missing.push(`${route}: no notice`);

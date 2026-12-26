@@ -1,4 +1,4 @@
-// The (services) pages /workspace, /workspace/access, /workspace/access/sign-in and /workspace/models use the
+// The (services) pages /workspace, /workspace/access and /workspace/models use the
 // workspace shell with a service header (G01-S13). Its first Tab stop must be a visible "Skip to workspace content"
 // link, and Enter on it must leave the next Tab inside main (WCAG 2.4.1). The header shows the page's own access
 // answer: in demo mode with no session that is "Signed out" and "No project selected"; "Projects" is the current
@@ -10,7 +10,7 @@ import { chromium } from "playwright";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3328";
 // /federation redirects to /federations, which uses the workspace shell and its own skip link.
-const routes = ["/workspace", "/workspace/access", "/workspace/access/sign-in", "/workspace/models"];
+const routes = ["/workspace", "/workspace/access", "/workspace/models"];
 const browser = await chromium.launch(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {});
 const passed = [];
 try {
