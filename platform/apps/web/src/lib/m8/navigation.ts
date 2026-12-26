@@ -1,7 +1,10 @@
+import { PILOT_ENTRY_KEYS, entryVisible, type WebMode } from "../pilot-notice.ts";
+
 /** aliases: fixed everyday words for a page (G01-S10), matched like the label and address. */
 export type NavItem = { key: string; icon: string; label: string; href: string; aliases?: readonly string[] };
 
-export const NAV: { group: string; secondary?: boolean; items: NavItem[] }[] = [
+export type NavGroup = { group: string; secondary?: boolean; items: NavItem[] };
+export const NAV: NavGroup[] = [
   { group: "Workspace", items: [
     { key: "home", icon: "home", label: "Home", href: "/home", aliases: ["start", "overview", "dashboard", "resume"] },
     { key: "projects", icon: "folder", label: "Projects", href: "/workspace/access", aliases: ["access", "sign", "in", "organization", "organisation", "membership", "grants", "login"] },
@@ -53,8 +56,14 @@ export const SEARCH_ONLY: (NavItem & { section: string; after: string })[] = [
     aliases: ["connection", "reconnect", "credential", "expired", "provider", "supplier", "vendor"] },
   { key: "authorized-models", icon: "cube", label: "Authorized models", href: "/workspace/models", section: "Models", after: "registry",
     aliases: ["project", "models", "versions", "permitted"] },
+  { key: "run-record", icon: "doc", label: "Run record", href: "/workspace/runs", section: "Models", after: "authorized-models",
+    aliases: ["run", "record", "evidence", "reproduce", "replay"] },
+  { key: "round-pack", icon: "wave", label: "Venture round pack", href: "/venture-round-pack", section: "Models", after: "run-record",
+    aliases: ["venture", "valuation", "pre-money", "runway", "round"] },
   { key: "authorized-cash", icon: "eye", label: "Authorized cash review", href: "/reviews/cash", section: "Governance", after: "review",
     aliases: ["cash", "runs", "review", "permitted"] },
+  { key: "evidence-review", icon: "shield", label: "Evidence review", href: "/reviews/bundle", section: "Governance", after: "authorized-cash",
+    aliases: ["evidence", "bundle", "approve", "pack"] },
   { key: "activity", icon: "doc", label: "Activity", href: "/admin/activity", section: "More", after: "admin",
     aliases: ["audit", "log", "history", "activity"] },
   { key: "jobs", icon: "rocket", label: "Job history", href: "/deployments/jobs", section: "Advanced operations", after: "deploy",
@@ -74,6 +83,24 @@ export const SEARCH_PAGES: readonly SearchPage[] = (() => {
   return pages;
 })();
 
+/**
+ * The sidebar and the searchable pages of a mode (#1293). Staging shows the pilot entries only, in one group and in the
+ * order of the pilot journey, whether or not the demo lists them in its sidebar. Other modes keep everything.
+ */
+export function navigationFor(mode: WebMode): { groups: NavGroup[]; pages: readonly SearchPage[] } {
+  if (mode !== "staging") return { groups: NAV, pages: SEARCH_PAGES };
+  const pages = SEARCH_PAGES.filter(page => entryVisible(mode, page.key))
+    .sort((a, b) => PILOT_ENTRY_KEYS.indexOf(a.key) - PILOT_ENTRY_KEYS.indexOf(b.key))
+    .map(page => ({ ...page, section: "Pilot", shownIn: "sidebar" as const }));
+  return { groups: [{ group: "Pilot", items: pages }], pages };
+}
+
+/** Signing in is part of Projects. Every other address that is not a pilot entry is a prototype in staging. */
+export function pilotKeyFor(pathname: string): string | null {
+  const path = pathname === "/workspace/access/sign-in" ? "/workspace/access" : pathname;
+  return navigationFor("staging").pages.find(page => page.href === path)?.key ?? null;
+}
+
 export type SearchHit = SearchPage & { matchedBy: string | null };
 
 const fold = (text: string) => text.toLocaleLowerCase("en-US");
@@ -83,11 +110,11 @@ const fold = (text: string) => text.toLocaleLowerCase("en-US");
  * case, in the page label, its address or its everyday words. Pages matched by name or address come first; a page that
  * needed an everyday word says which one (matchedBy). Page order is kept inside each group.
  */
-export function searchDestinations(query: string): SearchHit[] {
+export function searchDestinations(query: string, pages: readonly SearchPage[] = SEARCH_PAGES): SearchHit[] {
   const words = fold(query).trim().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   const named: SearchHit[] = [], bySynonym: SearchHit[] = [];
-  for (const page of SEARCH_PAGES) {
+  for (const page of pages) {
     const name = fold(`${page.label} ${page.href}`);
     const synonyms = fold((page.aliases ?? []).join(" "));
     if (!words.every(word => name.includes(word) || synonyms.includes(word))) continue;
