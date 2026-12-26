@@ -144,7 +144,7 @@ try {
 
   // Signed out: nothing about any project is requested.
   await page.goto(`${base}/workspace/models?project=alpha&version=runway-v1`);
-  await status.filter({ hasText: "current browser session is required" }).waitFor();
+  await status.filter({ hasText: "so you need to sign in" }).waitFor();
   assert.equal(calls.filter((c) => c.includes("model-registry")).length, 0);
   assert.equal(await detail.count(), 0);
   const signInLink = page.getByTestId("registry-signed-out").getByRole("link", { name: "Sign in through your organization" });
@@ -245,7 +245,7 @@ try {
   await page.getByTestId("registry-evidence").waitFor();
   token = "expired";
   await page.getByRole("button", { name: "Check access again" }).click();
-  await status.filter({ hasText: "current browser session is required" }).waitFor();
+  await status.filter({ hasText: "so you need to sign in" }).waitFor();
   assert.equal(await detail.count(), 0);
   assert.equal(await versions.count(), 0);
   token = "first";

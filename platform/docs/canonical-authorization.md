@@ -274,7 +274,7 @@ the same transaction. Only owners and admins see those events in `GET /v1/audit`
 | Route | Effect | Refusals |
 | --- | --- | --- |
 | `POST /v1/projects` with `Idempotency-Key`, `{name}` | 201 with the project, its first name and a grant of every permission to the creator. The same caller, key and name return the same project with 200. | 400 `invalid_idempotency_key`, `validation_failed`; 409 `idempotency_conflict` |
-| `POST /v1/projects/:projectId/archive` | Closes the project to every reader. Its records and audit events stay. No route reopens it. | 404 `not_found` |
+| `POST /v1/projects/:projectId/archive`, optional `{expectedRevision}` | Closes the project to every reader. Its records and audit events stay. No route reopens it. With `expectedRevision`, the version of the name the caller saw, it is refused when the project has been renamed since. | 400 `validation_failed`; 404 `not_found`; 409 `name_revision_conflict` |
 | `GET /v1/projects/:projectId/grants` | Every grant on the project, including revoked ones | 404 `not_found` |
 | `PUT /v1/projects/:projectId/grants/:userId`, `{permissions, expiresAt?}` | 201 for a new or reopened grant, 200 for a changed or unchanged one. The request replaces the whole grant. | 400 `validation_failed`, `grant_expiry_in_past`; 403 `grant_exceeds_actor`; 404 `not_found`; 409 `grantee_not_member`, `last_project_administrator` |
 | `POST /v1/projects/:projectId/grants/:userId/revocations` | Revokes the grant now | 404 `not_found`; 409 `last_project_administrator` |

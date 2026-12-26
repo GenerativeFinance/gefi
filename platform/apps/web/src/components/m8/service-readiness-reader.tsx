@@ -43,6 +43,7 @@ async function Reading({ kept, again }: { kept: readonly (readonly [string, stri
         <p className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}><span className={tone(view)}>{CHIP[view.state]}</span><b>{view.title}</b></p>
         <p className="sm" style={{ maxWidth: "72ch" }}>{view.detail}</p>
         <p className="sm" data-testid="service-readiness-time">Read at <time dateTime={at.toISOString()}>{readingTime(at)}</time>.</p>
+        {view.state === "invalid" && <details className="sm"><summary style={{ minHeight: 44, paddingBlock: 12 }}>Details</summary><p>{view.answer}</p></details>}
       </div>
       {(view.state === "reported_ready" || view.state === "reported_not_ready") && (
         <>
@@ -92,7 +93,7 @@ async function Reading({ kept, again }: { kept: readonly (readonly [string, stri
 export function ServiceReadinessReader({ kept = [], again = false }: { kept?: readonly (readonly [string, string])[]; again?: boolean }) {
   return (
     <section className="card col" aria-labelledby="service-readiness-heading" id="service-readiness">
-      <h2 className="b" id="service-readiness-heading">What the service reports about itself now · read only</h2>
+      <h2 className="b" id="service-readiness-heading" tabIndex={-1}>What the service reports about itself now · read only</h2>
       <p className="sm" style={{ maxWidth: "72ch" }}>{READING_LIMIT}</p>
       <Suspense fallback={<p className="sm" role="status">Reading the service. This can take up to 5 seconds.</p>}>
         <Reading kept={kept} again={again} />

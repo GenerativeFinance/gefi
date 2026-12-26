@@ -267,7 +267,8 @@ export function exportReport(state: PersonalState, reportId: string, version: st
 
 /**
  * Erases a saved run: the inputs and the summary of every version are removed, while its number, record ids, digests
- * and the time of the erasure stay. It cannot be undone. A repeat changes nothing and returns what is left. Reports
+ * and the time of the erasure stay. It cannot be undone. A repeat changes nothing and returns what is left. A run with a
+ * later version than the one the request names is left as it is, so nothing is erased that the person was not shown. Reports
  * that cite the run keep their record and can no longer be exported, because no figure is left to rebuild them from.
  * Closing a whole workspace is a different thing and waits for the retention decision (#1253).
  */
@@ -276,7 +277,9 @@ export function eraseRun(state: PersonalState, runId: string, request: { body: u
   const versions = !workspace || !RunId.safeParse(runId).success ? []
     : state.runs.filter(row => displayRunId(row.runNumber) === runId).sort((a, b) => a.version - b.version);
   if (!workspace || !versions.length) return refuse("not_found");
-  if (!EraseRunRequest.safeParse(request.body).success) return invalid();
+  const parsed = EraseRunRequest.safeParse(request.body);
+  if (!parsed.success) return invalid();
+  if (parsed.data.latestVersion !== versions.at(-1)!.version) return refuse("version_conflict");
   const now = options.now ?? new Date();
   for (const row of versions) {
     if (row.erasedAt) continue;

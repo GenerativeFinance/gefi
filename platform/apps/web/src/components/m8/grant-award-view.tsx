@@ -1,6 +1,7 @@
 // Recorded restricted grant reconciliation on /funding (#1573). Server-rendered, no controls: invented records run
 // through the reference code. Not a stored award, not a reviewed report, and no money moves.
 import { AWARD_UNAVAILABLE, readGrantAward } from "@/lib/m8/grant-award";
+import styles from "./funding-programme.module.css";
 
 const caption = { textAlign: "left", padding: "8px 10px" } as const;
 const wrap = { whiteSpace: "normal" } as const;
@@ -13,7 +14,7 @@ export function GrantAwardView() {
   return (
     <section className="card col" aria-labelledby="grant-award-title" data-testid="grant-award" style={{ minWidth: 0, gap: 14 }}>
       <div className="col" style={{ gap: 6 }}>
-        <h2 className="b" id="grant-award-title">Restricted grant reference: what is outstanding, unspent and restricted?</h2>
+        <h2 className="b" id="grant-award-title" tabIndex={-1}>Restricted grant reference: what is outstanding, unspent and restricted?</h2>
         <p className="sm" style={{ maxWidth: "72ch" }} data-testid="grant-award-label">
           <b>These are invented records, not an award of this project.</b> They were run through reference code and the output was recorded. Nothing here is a stored award, and no money moves.
         </p>
@@ -74,12 +75,12 @@ export function GrantAwardView() {
             )}
           </ul>
           <div className="tw" tabIndex={0} role="region" aria-label="Recorded cases the reference refuses" style={{ minWidth: 0 }}>
-            <table className="tbl fit" data-testid="grant-award-refused">
+            <table className={`tbl fit ${styles.stack}`} data-testid="grant-award-refused">
               <caption className="sm b" style={caption}>Cases the reference refuses whole: no figure is produced</caption>
               <thead><tr><th scope="col">Recorded case</th><th scope="col">About</th><th scope="col">Why it is refused</th><th scope="col">Code</th></tr></thead>
               <tbody>{view.refused.map((item) => (
                 <tr key={item.id} data-testid={`grant-award-${item.id}`}>
-                  <th scope="row" style={wrap}>{item.label}</th><td style={wrap}>{item.groupLabel}</td><td style={wrap}>{item.reason}</td><td style={address}><code>{item.code}</code></td>
+                  <th scope="row" style={wrap}>{item.label}</th><td data-label="About" style={wrap}>{item.groupLabel}</td><td data-label="Why it is refused" style={wrap}>{item.reason}</td><td data-label="Code" style={address}><code>{item.code}</code></td>
                 </tr>
               ))}</tbody>
             </table>

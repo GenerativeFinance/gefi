@@ -289,7 +289,9 @@ async function checkServiceAndRoutes(width) {
 
   const routes = page.getByTestId("sharing-routes");
   assert.equal(await routes.getAttribute("id"), "sharing-routes");
-  assert.match(await routes.getByTestId("sharing-routes-status").innerText(), /a comparison for a decision, not a decision.*the hold in #1250 stands.*No costs were measured\./);
+  assert.match(await routes.getByTestId("sharing-routes-status").innerText(), /a comparison for a decision, not a decision\. .*the hold stands.*No costs were measured\./);
+  // The recorded status line, with its issue numbers, stays readable in the closed details.
+  assert.match(await routes.getByTestId("sharing-source").textContent(), /not a decision \(#1578\)\..*the hold in #1250 stands.*no product flow; compared in #1577/);
   const comparison = routes.getByRole("region", { name: "Comparison of the three routes" });
   assert.deepEqual(await comparison.locator("thead th").allTextContents(), ["Question", "Minimal aggregate", "Customer-controlled", "Federated round"]);
   assert.deepEqual(await comparison.locator("tbody th[scope=row]").allTextContents(),

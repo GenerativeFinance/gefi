@@ -531,14 +531,14 @@ try {
       await read.click();
       await page
         .getByRole("alert")
-        .getByText(/active browser session/)
+        .getByText(/you need to sign in/)
         .waitFor();
       actor = actors[1];
       expiredToken = actor.token;
       await read.click();
       await page
         .getByRole("alert")
-        .getByText(/active browser session/)
+        .getByText(/you need to sign in/)
         .waitFor();
       expiredToken = undefined;
       await read.click();

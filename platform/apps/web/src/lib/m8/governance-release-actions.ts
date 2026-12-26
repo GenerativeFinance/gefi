@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ActionOutcome } from "./governance-actions.ts";
+import { SIGNED_OUT } from "./service-state-copy.ts";
 
 /**
  * Release authorization and execution on an approved review (#98 / #83 API).
@@ -82,7 +83,7 @@ const refusals: Record<string, string> = {
   release_executor_required: "Only an organization owner or admin can execute a release.",
   independent_release_executor_required: "The review requester and its assigned reviewers cannot execute its release.",
   review_scope_required: "Your current membership or assignment does not include this review.",
-  authenticated_governance_required: "An authenticated session is required. Sign in through the configured service before retrying.",
+  authenticated_governance_required: SIGNED_OUT.text,
   idempotency_conflict: "This attempt's key was already used for different release details. A new attempt has been started; submit again to authorize these details.",
   idempotency_key_required: "The request was missing its retry key. Nothing was recorded.",
   invalid_governance_input: "The service rejected the submitted release details. Nothing was recorded.",

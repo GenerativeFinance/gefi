@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { activationView } from "./model-activation.ts";
+import { NO_ANSWER, SIGNED_OUT } from "./service-state-copy.ts";
 // Same-origin control proxy (see @/lib/utils API_BASE); kept local so node --test can load this module.
 const API_BASE = "/api/control";
 
@@ -377,8 +378,8 @@ export function recoveryFor(status: number, error: string, projectId?: string, o
       detail: "Every assigned reviewer must approve this exact result before its bytes can be exported.",
       action: "Refresh review status" };
   if (status === 401 || error === "verified_identity_required" || error === "unauthorized")
-    return { kind: "sign_in", title: "Sign-in required · nothing was downloaded",
-      detail: "Your identity was not accepted or has expired. Sign in again, then retry.", action: "Retry after signing in" };
+    return { kind: "sign_in", title: SIGNED_OUT.title,
+      detail: `${SIGNED_OUT.text} ${operation === "decision" ? "No decision was recorded." : "Nothing was downloaded."}`, action: "Try again after signing in" };
   if (error === "assigned_independent_reviewer_required")
     return { kind: "invalid", title: "Only an assigned reviewer can decide",
       detail: "You are not one of this review's assigned, independent reviewers with the results:review permission. No decision was recorded.",
@@ -404,7 +405,15 @@ export function recoveryFor(status: number, error: string, projectId?: string, o
       detail: "The run or review is not visible to you in this project.", action: "Reload the project" };
   if (status === 400 || status === 409)
     return { kind: "invalid", title: "The request was refused", detail: `The owner reported ${error}.`, action: "Review the form and retry" };
-  return { kind: "unavailable", title: "Service unavailable", detail: `The owner API could not complete the request (${error}).`, action: "Retry" };
+  // A decision whose answer was lost may still have been recorded, so the page does not say either way.
+  if (operation === "decision")
+    return { kind: "unavailable", title: "The decision was not confirmed",
+      detail: "The service did not confirm this decision. It may or may not have been recorded. Open the run again to see the review as it stands now.",
+      action: "Reload the project" };
+  if (!status || error === "control_api_unavailable" || error === "runtime_not_configured")
+    return { kind: "unavailable", title: NO_ANSWER.title, detail: NO_ANSWER.readText, action: "Try again" };
+  return { kind: "unavailable", title: "The request could not be completed",
+    detail: `The service answered, but it could not complete this request (${error}). Nothing was downloaded.`, action: "Try again" };
 }
 
 /** RFC 6901 JSON Pointer. Returns undefined when the pointer does not resolve. */
@@ -517,7 +526,7 @@ export function privacyAnswers(input: {
           `Output SHA-256 ${input.receiptSha}`, `Run manifest ${run.manifest.manifestId}`,
         ] });
   answers.push({ id: "recipients", question: "Who has access to the export?", state: "unknown",
-    summary: "Unknown · the owner API does not list who may download the approved bytes.",
+    summary: "Unknown · the service does not list who may download the approved bytes.",
     details: [
       "This page downloads only after the owner re-reads an approved review and your current access, at the moment you ask.",
       review

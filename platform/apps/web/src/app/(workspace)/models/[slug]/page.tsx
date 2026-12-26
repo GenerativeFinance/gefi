@@ -9,6 +9,7 @@ import { PaymentQuoteStates } from "@/components/m8/payment-quote-states";
 import { PaymentReadback } from "@/components/m8/payment-readback";
 import { KybCorrectionView } from "@/components/m8/kyb-correction-view";
 import { GrowthEquityDefinitionHelp } from "@/components/m8/growth-equity-definition-help";
+import { ModelAssistant } from "@/components/m8/model-assistant";
 import { Shell } from "@/components/m8/shell";
 import { MomentumExclusions } from "@/components/m8/momentum-exclusions";
 import { StatePanel } from "@/components/m8/state-panel";
@@ -123,6 +124,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
       {leaseBuy && <LeaseBuyResults key={selected ?? "invalid"} cases={cases} initialSelection={selected} />}
       {model.experimentId === "GF-M45" && <Link className="btn" href={`/models/${model.slug}/compare`}>Compare recorded development assumptions</Link>}
       {model.experimentId === "GF-M30" && <Link className="btn" href="/evaluation/owner-reference?ipoScenario=mixed-conversion-endpoints">Review recorded IPO scenarios</Link>}
+      <ModelAssistant modelId={model.id} slug={model.slug} name={model.name} />
     </ModelParts>
   </Shell>;
 }

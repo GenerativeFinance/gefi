@@ -40,7 +40,12 @@ export default function RankingBacktestPage() {
   const { modelAhead, modelBehind, modelNetLoss } = result.windowSummary;
   const comparatorName = result.comparator.name.toLowerCase();
   return (
-    <Shell active="eval" crumbs={["Evaluation", "Ranking backtest"]}>
+    <Shell active="eval" crumbs={["Evaluation", "Ranking backtest"]} axes={[
+      { icon: "db", label: "Data", value: "Public synthetic fixtures" },
+      { icon: "cpu", label: "Compute", value: "Recorded outputs" },
+      { icon: "shield", label: "Verification", value: "No proof" },
+      { icon: "flag", label: "Environment", value: "Research" },
+    ]}>
       <div className="ph">
         <div>
           <h1>Multifactor ranking backtest</h1>

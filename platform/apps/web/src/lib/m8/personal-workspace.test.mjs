@@ -4,16 +4,16 @@
 // Identity is simulated throughout; every figure is synthetic.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import {
-  NOTICE_VERSION, PERSONAL_ERRORS, PersonalError, RunList, RunVersionView, SaveRunRequest, WorkspaceView,
+  FirstVisit, NOTICE_VERSION, PERSONAL_ERRORS, PersonalError, RunList, RunVersionView, SaveRunRequest, WorkspaceView,
 } from "@gefi/schemas/domain/personal-workspace";
 import { PEOPLE, personalOwner, startPersonalOwner, summarize } from "../../../scripts/fixtures/personal-owner.mjs";
 import {
-  ABOUT_TEXT, CALCULATOR_HREF, NOTICE_IN_STEP, NOTICE_TEXT, PERSONAL_API, REPORT_SOURCE_TEXT, SCOPE_LINE, UNAVAILABLE_TITLE, VIEW_NAMES, addressedRun, askingAgainCanHelp,
-  calculatorHref, checkedAgainText, closedReason, closedRefusal, closedTitle, createWorkspace, firstNegativeText, personalView,
+  ABOUT_TEXT, CALCULATOR_HREF, NOTICE_IN_STEP, NOTICE_TEXT, PERSONAL_API, REPORT_SOURCE_TEXT, SAVE_UNSURE, SCOPE_LINE, UNAVAILABLE_TITLE, VIEW_NAMES, addressedRun, askingAgainCanHelp,
+  calculatorHref, checkedAgainText, closedReason, closedRefusal, closedTitle, createWorkspace, firstNegativeText, forVisitor, forWorkspace, isPageRefusal, personalView,
   inputRows, listRuns, notOfferedReason, personalKeys, personalOutcome, readRun, readRunVersion, readWorkspace, runHref,
-  runwayText, sameResult, saveRun, saveRunRequest, savedAtText, savedLabel, signInHref, usdAmount, versionDifference,
+  runwayText, sameResult, saveProblem, saveRun, saveRunRequest, savedAtText, savedLabel, signInHref, usdAmount, versionDifference,
 } from "./personal-workspace.ts";
 
 const ATLAS = { "A-01": 5_400_000, "A-02": 180_000, "A-03": 0.04, "A-04": 0.72, "A-05": 400_000, "A-06": 0.01 };
@@ -38,7 +38,9 @@ test("state mapping: what each answer means for the page", () => {
     for (const k of ["workspace", "read", "write"]) assert.equal(kind(k, 401, code), "signed_out", `${k} ${code}`);
   }
   // 404: the contract's own answer means "no record"; a bare 404 means the routes are not there.
-  assert.equal(kind("workspace", 404, "not_found"), "first_visit");
+  assert.deepEqual(personalOutcome("workspace", 404, "not_found", "a".repeat(64)), { kind: "first_visit", visitor: "a".repeat(64) });
+  // Without the service's mark of this person no page could make a workspace for them only, so none is offered.
+  assert.equal(kind("workspace", 404, "not_found"), "unconfirmed");
   assert.equal(kind("read", 404, "not_found"), "not_found");
   assert.equal(kind("write", 404, "not_found"), "not_found");
   assert.equal(kind("workspace", 404, ""), "not_offered");
@@ -87,8 +89,16 @@ test("state mapping: what each answer means for the page", () => {
   for (const [code, status] of [...Object.entries(PERSONAL_ERRORS), ["", 400], ["", 403], ["", 404], ["", 409], ["", 429], ["", 500], ["", 503]]) {
     for (const k of ["workspace", "read", "write"]) assert.notEqual(kind(k, status, code), "ok", `${k} ${status} ${code}`);
   }
+  // Another account signed in: only the contract's own answer says so.
+  for (const k of ["workspace", "read", "write"]) assert.deepEqual(personalOutcome(k, 409, "workspace_changed"), { kind: "changed" }, k);
+  assert.notEqual(kind("read", 409, "something_new"), "changed");
   assert.match(UNAVAILABLE_TITLE, /not available on this deployment/);
   assert.match(notOfferedReason(403, "something_new"), /answer 403/);
+});
+
+test("a refusal of the whole page clears private records; a refusal about one record does not", () => {
+  for (const refusal of [{ kind: "signed_out" }, { kind: "changed" }, { kind: "first_visit" }, asked(403, "personal_workspace_not_offered")]) assert.equal(isPageRefusal(refusal), true, refusal.kind);
+  for (const outcome of [{ kind: "ok" }, { kind: "not_found" }, personalOutcome("write", 409, "version_conflict"), personalOutcome("write", 500, "")]) assert.equal(isPageRefusal(outcome), false, outcome.kind);
 });
 
 /** The access question answered with a status and a code, as the page gets it. */
@@ -125,11 +135,11 @@ test("title, reason and Check again agree: a service that did not answer is not 
     const refusal = closedRefusal(asked(status, code));
     if (refusal) assert.equal(closedTitle(refusal, "runs") === UNAVAILABLE_TITLE, !askingAgainCanHelp(refusal), code);
   }
-  for (const access of [null, { kind: "ok" }, { kind: "signed_out" }, { kind: "first_visit" }]) assert.equal(closedRefusal(access), null);
+  for (const access of [null, { kind: "ok" }, { kind: "signed_out" }, { kind: "changed" }, { kind: "first_visit" }]) assert.equal(closedRefusal(access), null);
 });
 
 test("what Check again announces comes from the answer, differs for each kind of answer, and never says saved", () => {
-  const said = [{ kind: "ok" }, { kind: "first_visit" }, { kind: "signed_out" }, { kind: "not_found" }, ...STANDING.slice(0, 5).map(([status, code]) => asked(status, code)),
+  const said = [{ kind: "ok" }, { kind: "first_visit" }, { kind: "signed_out" }, { kind: "changed" }, { kind: "not_found" }, ...STANDING.slice(0, 5).map(([status, code]) => asked(status, code)),
     asked(503, "control_api_unavailable"), asked(503, ""), asked(500, "")].map(checkedAgainText);
   assert.equal(new Set(said).size, said.length);
   for (const text of said) {
@@ -253,6 +263,26 @@ test("an answer the page cannot read, or a record that is not the one sent, is n
   assert.equal((await readWorkspace(undefined, async () => json(200, { ...view, organizationId: "00000000-0000-4000-8000-000000000001" }))).kind, "unconfirmed");
 });
 
+test("after a lost answer no word of a save form says that nothing was saved", async () => {
+  const refusals = Object.entries(PERSONAL_ERRORS).map(([code, status]) => personalOutcome("write", status, code)).filter(({ kind }) => kind === "refused").map(({ reason }) => reason);
+  assert.ok(refusals.length >= 6);
+  const local = [
+    (await saveRun(ATLAS, false, undefined, personalKeys(storage()), assert.fail)).reason,
+    (await saveRun(at(4), true, undefined, personalKeys(storage()), assert.fail)).reason,
+    (await saveRun(ATLAS, true, undefined, { keyFor: async () => { throw new Error("no storage"); } }, assert.fail)).reason,
+    "These inputs equal RUN-0001 v2. Change at least one input to make v3. Nothing was sent.",
+  ];
+  for (const reason of [...refusals, ...local]) {
+    assert.match(reason, /Nothing (new )?was (sent|saved)/);
+    assert.equal(saveProblem(reason, false), reason);
+    const later = saveProblem(reason, true);
+    assert.ok(later.endsWith(`. ${SAVE_UNSURE}`), later);
+    assert.doesNotMatch(later, /nothing (new )?was|  /i, later);
+  }
+  const lost = personalOutcome("write", 503, "").reason;
+  assert.equal(saveProblem(lost, true), lost, "the words for a lost answer already say it");
+});
+
 test("the fake owner's figures equal the vectors the server engine is tested with", () => {
   const vectors = JSON.parse(readFileSync(new URL("../../../../../packages/calc/src/example-runway.vectors.json", import.meta.url), "utf8"));
   assert.equal(vectors.engine, "example-runway-1");
@@ -280,7 +310,7 @@ test("the fake owner over HTTP: every answer fits the shared shapes, through the
       ...init, headers: { ...init.headers, ...(person ? { authorization: `Bearer ${person}` } : {}) },
     });
     const copy = response.clone();
-    answers.push({ method: init.method ?? "GET", path: url.slice(PERSONAL_API.length), status: response.status, body: await copy.json().catch(() => null) });
+    answers.push({ method: init.method ?? "GET", path: url.slice(PERSONAL_API.length).split("?")[0], status: response.status, body: await copy.json().catch(() => null) });
     return response;
   };
   const anonymous = as(null), a = as("person-a"), b = as("person-b");
@@ -294,10 +324,17 @@ test("the fake owner over HTTP: every answer fits the shared shapes, through the
   assert.equal((await anonymous(`${PERSONAL_API}/no-such-path`)).status, 401);
 
   // First visit, then one workspace for each person; a repeat returns the same one.
-  assert.equal((await readWorkspace(undefined, a)).kind, "first_visit");
+  const visit = await readWorkspace(undefined, a);
+  assert.equal(visit.kind, "first_visit");
+  // One browser, two accounts, before anyone has a workspace: the page that A opened names A, so for B it asks and makes nothing.
+  const firstPageOfA = (session) => forVisitor(visit.visitor, session);
+  assert.deepEqual(await readWorkspace(undefined, firstPageOfA(b)), { kind: "changed" });
+  assert.deepEqual(await createWorkspace(personalKeys(storage()), firstPageOfA(b)), { kind: "changed" });
+  assert.equal((await readWorkspace(undefined, b)).kind, "first_visit", "nothing was made for B");
+  assert.deepEqual(await readWorkspace(undefined, firstPageOfA(a)), visit);
   assert.equal((await listRuns(undefined, a)).kind, "not_found");
   assert.equal((await saveRun(at(0.04), true, undefined, personalKeys(storage()), a)).kind, "not_found", "no workspace, no save");
-  const created = await createWorkspace(keysA, a);
+  const created = await createWorkspace(keysA, firstPageOfA(a));
   assert.equal(created.kind, "ok");
   assert.deepEqual([created.data.name, created.data.visibility, created.data.dataClass], ["My workspace", "only_you", "synthetic"]);
   const repeat = await createWorkspace(personalKeys(storage()), a);
@@ -353,6 +390,19 @@ test("the fake owner over HTTP: every answer fits the shared shapes, through the
   assert.equal((await readRunVersion("RUN-0001", 1, undefined, b)).kind, "not_found");
   assert.equal((await saveRun(at(0.06), true, { runId: "RUN-0001", version: 2 }, keysB, b)).kind, "not_found");
 
+  // One browser, two accounts. B has a RUN-0001 too, and a page that A left open still sends what A asked. With the
+  // workspace named, every request of that page is refused for B and changes nothing; for A it works as before.
+  assert.equal((await saveRun(at(0.01), true, undefined, keysB, b)).data.displayId, "RUN-0001");
+  const pageOfA = (session) => forWorkspace(created.data.workspaceId, session);
+  assert.deepEqual((await listRuns(undefined, pageOfA(a))).data.runs.map((r) => r.displayId), ["RUN-0002", "RUN-0001"]);
+  for (const [name, send] of Object.entries({
+    workspace: (asks) => readWorkspace(undefined, asks), list: (asks) => listRuns(undefined, asks), run: (asks) => readRun("RUN-0001", undefined, asks),
+    version: (asks) => readRunVersion("RUN-0001", 1, undefined, asks), "new run": (asks) => saveRun(at(0.09), true, undefined, personalKeys(storage()), asks),
+    "new version": (asks) => saveRun(at(0.09), true, { runId: "RUN-0001", version: 1 }, personalKeys(storage()), asks),
+  })) assert.deepEqual(await send(pageOfA(b)), { kind: "changed" }, name);
+  assert.deepEqual((await readRun("RUN-0001", undefined, b)).data.runs.map((r) => [r.version, r.inputs["A-03"]]), [[1, 0.01]], "B's run is untouched");
+  assert.equal((await listRuns(undefined, pageOfA(anonymous))).kind, "signed_out", "without a session nobody is told whose page it is");
+
   // Requests the contract refuses are refused by the fake as well: a posted result, another data class, an old notice.
   const post = (body, key) => a(`${PERSONAL_API}/runs`, { method: "POST", headers: { "content-type": "application/json", "idempotency-key": key }, body: JSON.stringify(body) });
   const good = saveRunRequest(at(0.03)).data;
@@ -407,13 +457,41 @@ test("the fake owner over HTTP: every answer fits the shared shapes, through the
     }
     // 400 is outside the contract's list: it is the answer to a body the contract refuses.
     if (status === 400) { assert.ok(["invalid_request", "idempotency_key_required"].includes(body.error), where); continue; }
-    assert.ok(PersonalError.safeParse(body).success, `${where}: ${JSON.stringify(body)}`);
+    // Only the first question's "no workspace yet" carries more than the code: the mark of the person who asked.
+    const shape = path === "/workspace" && method === "GET" && status === 404 ? FirstVisit : PersonalError;
+    assert.ok(shape.safeParse(body).success, `${where}: ${JSON.stringify(body)}`);
     assert.equal(PERSONAL_ERRORS[body.error], status, where);
     seen.add(body.error);
   }
-  for (const code of ["session_required", "not_found", "version_conflict", "unchanged_inputs", "notice_required", "idempotency_conflict",
+  for (const code of ["session_required", "workspace_changed", "not_found", "version_conflict", "unchanged_inputs", "notice_required", "idempotency_conflict",
     "personal_workspace_not_offered", "personal_workspace_unavailable", "personal_store_failed", "authenticated_mode_required"]) assert.ok(seen.has(code), `${code} was exercised`);
   assert.deepEqual(Object.keys(PEOPLE), ["person-a", "person-b"]);
+});
+
+test("the workspace is named in the address of a request, beside whatever that address already holds", async () => {
+  const sent = [], fetcher = async (url, init) => { sent.push([url, init?.method]); return json(200, {}); };
+  const asks = forWorkspace("2f1c4d5e-0000-4000-8000-000000000001", fetcher);
+  await asks(`${PERSONAL_API}/runs`, { method: "POST" });
+  await asks(`${PERSONAL_API}/runs?a=1`);
+  await forWorkspace("a&b", fetcher)(`${PERSONAL_API}/runs`);
+  assert.deepEqual(sent, [[`${PERSONAL_API}/runs?workspace=2f1c4d5e-0000-4000-8000-000000000001`, "POST"],
+    [`${PERSONAL_API}/runs?a=1&workspace=2f1c4d5e-0000-4000-8000-000000000001`, undefined], [`${PERSONAL_API}/runs?workspace=a%26b`, undefined]]);
+});
+
+test("the open views have one way to the service, and it names the workspace on screen", () => {
+  const folder = new URL("../../components/m8/personal/", import.meta.url), read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const views = readdirSync(folder).filter((name) => name.endsWith(".tsx")).map((name) => [name, readFileSync(new URL(name, folder), "utf8")]);
+  assert.ok(views.length >= 6);
+  for (const [name, text] of views) {
+    assert.doesNotMatch(text, /\bfetch\(|XMLHttpRequest|sendBeacon/, name);
+    assert.equal((text.match(/forWorkspace\(/g) ?? []).length, name === "personal-workspace.tsx" ? 1 : 0, name);
+    // Before there is a workspace: the question asked again, and the request that makes it.
+    assert.equal((text.match(/forVisitor\(/g) ?? []).length, ["personal-workspace.tsx", "first-visit.tsx"].includes(name) ? 1 : 0, name);
+  }
+  assert.equal((read("./personal-workspace.ts").match(/\bfetch\(/g) ?? []).length, 1);
+  // Only the first question, which workspace is open, may be asked without naming a person.
+  const unbound = [...read("./personal-workspace.ts").matchAll(/export (?:async )?function (\w+)\([^{]*fetcher: Fetcher = browserFetch/g)].map((match) => match[1]);
+  assert.deepEqual(unbound, ["forWorkspace", "forVisitor", "readWorkspace"]);
 });
 
 test("the fake owner's limits: the workspace cap and the version limit answer as the contract lists them", () => {

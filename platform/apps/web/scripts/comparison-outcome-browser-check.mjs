@@ -1,15 +1,31 @@
 // #99: Scenario Studio states each compared run's outcome (USD, Jan 2027–Dec 2028) and when cash first goes below
 // zero before the delta, swaps roles with the facts intact, and refuses to present a run compared with itself.
+// Every chart on the page is read without its table, and on a phone no table splits a number, an ID or a word.
 //   WEB_TEST_URL=http://127.0.0.1:3217 node scripts/comparison-outcome-browser-check.mjs
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
+import { chartLabelFaults } from "./chart-labels.mjs";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3217";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-s05-comparison-outcome";
 mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
 const errors = [];
+/** For page.evaluate(): words of table cells printed over two lines. A digest cell (.any) and a hyphenated word without a digit may break. */
+function splitWords() {
+  const range = document.createRange();
+  return [...document.querySelectorAll("#workspace-main :is(th, td):not(.any)")].flatMap((cell) => {
+    const found = [], texts = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+    for (let node; (node = texts.nextNode());) for (const word of node.data.matchAll(/\S+/g)) {
+      if (/[-–/]/.test(word[0]) && !/\d/.test(word[0])) continue;
+      range.setStart(node, word.index);
+      range.setEnd(node, word.index + word[0].length);
+      if (new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size > 1) found.push(word[0]);
+    }
+    return found;
+  });
+}
 const route = (run, compare) => `${base}/scenarios?model=MDL-0007&source=demo&run=${run}&compare=${compare}`;
 
 try {
@@ -36,6 +52,26 @@ try {
     assert.ok(doc[0] <= doc[1] + 1, `${width}: no horizontal page scroll (${doc})`);
     await outcome.scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${output}/outcome-${width}.png`, fullPage: false });
+    // The month-end chart names its quantity, unit, period and runs, and the month each run first closes below zero.
+    await page.getByRole("button", { name: "Chart", exact: true }).click();
+    await page.getByRole("heading", { name: "Month-end cash, USD · Jan 2027–Dec 2028 · RUN-2291 · RUN-2292" }).waitFor();
+    const key = await page.getByRole("list", { name: "Chart key" }).first().innerText();
+    assert.match(key, /Base · RUN-2291 · never below zero\s+Comparison · RUN-2292 · first below zero Aug 2028 \(ringed\)/);
+    assert.equal(await page.locator("#workspace-main svg[role=img]").count(), 4, "month-end cash and the three reference charts are drawn");
+    assert.deepEqual(await page.evaluate(chartLabelFaults), [], `${width}: chart labels at 12 px or more, none on another`);
+    // On paper the four charts are whole and drawn for the sheet, also from a phone; then they fit the screen again.
+    const drawn = () => page.locator("#workspace-main svg[role=img]").evaluateAll((charts) => charts.map((svg) => svg.viewBox.baseVal.width));
+    const onScreen = await drawn();
+    await page.evaluate(() => matchMedia("print").addEventListener("change", (event) => {
+      if (event.matches) window.printed = [...document.querySelectorAll("#workspace-main svg[role=img]")]
+        .map((svg) => [svg.viewBox.baseVal.width, svg.getBoundingClientRect().width - svg.parentElement.getBoundingClientRect().width]);
+    }));
+    await page.pdf({ format: "A4" });
+    const printed = await page.evaluate(() => window.printed);
+    assert.equal(printed.length, 4);
+    assert.ok(printed.every(([size, beyond]) => size >= 640 && beyond <= 1), `${width}: printed charts ${JSON.stringify(printed)}`);
+    await page.waitForFunction((width) => document.querySelector("#workspace-main svg[role=img]").viewBox.baseVal.width === width, onScreen[0]);
+    assert.deepEqual(await drawn(), onScreen);
 
     // Swap: roles exchange, the shortfall now belongs to the base, and the facts are unchanged.
     await page.getByRole("button", { name: "Swap base and comparison" }).click();
@@ -50,6 +86,25 @@ try {
     await page.getByLabel("Compare with").selectOption("RUN-2292");
     await page.waitForURL(/run=RUN-2291&compare=RUN-2292/);
     await page.getByTestId("comparison-outcome").waitFor();
+
+    // Every entry of the page list has its target, also when the run in the address cannot be opened. The header then
+    // names no data and no calculation, also for a run calculated in this browser and cleared by a reload.
+    for (const [run, data, compute] of [["RUN-2292", "Demo fixture", "Local calculation"],
+      ["RUN-9999", "Run not resolved", "None"], ["LOCAL-RUN-cleared", "Run not resolved", "None"]]) {
+      await page.goto(`${base}/scenarios?model=MDL-0007&source=demo&run=${run}`);
+      const list = page.getByRole("navigation", { name: "On this page" });
+      await list.waitFor();
+      const targets = await list.locator("a").evaluateAll((links) => links.map((link) => [link.hash, !!document.querySelector(link.hash)]));
+      assert.ok(targets.length > 0 && targets.every(([, found]) => found), `${width} ${run}: ${JSON.stringify(targets)}`);
+      assert.deepEqual(await page.locator(".scope-wide .ax").allTextContents(),
+        [`Data${data}`, `Compute${compute}`, "VerificationNot integrated", "EnvironmentResearch"], `${width} ${run}: header labels`);
+    }
+
+    // On a phone the tables scroll in their own region; no cell is squeezed until a number, an ID or a word breaks.
+    for (const path of width < 700 ? ["/scenarios", "/models/builder", "/evaluation"] : []) {
+      await page.goto(`${base}${path}?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291`, { waitUntil: "networkidle" });
+      assert.deepEqual(await page.evaluate(splitWords), [], `${width} ${path}: whole words in table cells`);
+    }
     await page.close();
     console.log(`comparison outcome verified at ${width}px`);
   }

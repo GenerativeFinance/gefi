@@ -6,8 +6,8 @@ const list = { paddingLeft: 18, margin: 0, maxWidth: "72ch" } as const;
 const target = { minHeight: 44, display: "inline-flex", alignItems: "center" } as const;
 
 const UNAVAILABLE = [
-  { name: "Export this activity", reason: "There is no export service. An institution's audit request and reviewer access must come first (issues #1557 and #1517)." },
-  { name: "Give an auditor read-only access", reason: "There is no auditor role and no way to grant one here (issue #1517)." },
+  { name: "Export this activity", reason: "There is no export service. An institution's audit request and reviewer access must come first." },
+  { name: "Give an auditor read-only access", reason: "There is no auditor role and no way to grant one here." },
   { name: "Connect monitoring", reason: "No destination is approved, and no connection exists." },
 ] as const;
 
@@ -38,6 +38,10 @@ export function AuditActivityLimits() {
         The export rules exist only as a tested reference that nothing in the product calls. They need the actor&rsquo;s role and the result of each event, and current events have neither.
       </p>
       <p className="sm"><a href={EXPORT_DOC} style={target}>Read the export reference</a></p>
+      <details className="sm mu">
+        <summary style={{ minHeight: 44, paddingBlock: 12 }}>Technical details</summary>
+        <p>Recorded work: issues #1557 and #1517 for the export, issue #1517 for auditor access.</p>
+      </details>
     </section>
   );
 }

@@ -84,8 +84,10 @@ describe("stored personal report contract", () => {
   });
 
   it("erases every version of a run or nothing: the request can choose nothing else", () => {
-    expect(accepts(EraseRunRequest, { erase: "figures_of_every_version" })).toBe(true);
-    for (const body of [{}, { erase: "figures" }, { erase: "figures_of_every_version", version: 1 }, { erase: "figures_of_every_version", keep: "inputs" }, { erase: true }, null, "figures_of_every_version"])
+    const request = { erase: "figures_of_every_version", latestVersion: 2 };
+    expect(accepts(EraseRunRequest, request)).toBe(true);
+    for (const body of [{}, { erase: "figures_of_every_version" }, { ...request, erase: "figures" }, { ...request, latestVersion: 0 }, { ...request, latestVersion: "2" },
+      { ...request, version: 1 }, { ...request, keep: "inputs" }, { ...request, erase: true }, null, "figures_of_every_version"])
       expect(accepts(EraseRunRequest, body), JSON.stringify(body)).toBe(false);
     const erased = { displayId: "RUN-0001", erased: true, versions: [{ version: 1, recordId: RUN, inputDigest: "a".repeat(64), resultDigest: "b".repeat(64), erasedAt: "2026-12-25T12:00:00.000Z" }] };
     expect(RunErasure.parse(erased)).toEqual(erased);

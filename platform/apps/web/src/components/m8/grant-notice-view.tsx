@@ -1,6 +1,7 @@
 // Recorded grant notice replay on /funding (#1567). Server-rendered, no controls: invented notices run through the
 // reference code. No issuer is contacted, nothing is stored, and held functions appear as text with a reason.
 import { NOTICE_UNAVAILABLE_ACTIONS, readGrantNotices } from "@/lib/m8/grant-notice-view";
+import styles from "./funding-programme.module.css";
 
 const caption = { textAlign: "left", padding: "8px 10px" } as const;
 const wrap = { whiteSpace: "normal" } as const;
@@ -13,7 +14,7 @@ export function GrantNoticeView() {
   return (
     <section className="card col" aria-labelledby="grant-notice-title" data-testid="grant-notice" style={{ minWidth: 0, gap: 14 }}>
       <div className="col" style={{ gap: 6 }}>
-        <h2 className="b" id="grant-notice-title">Grant notice reference: deadlines, revisions and freshness on invented notices</h2>
+        <h2 className="b" id="grant-notice-title" tabIndex={-1}>Grant notice reference: deadlines, revisions and freshness on invented notices</h2>
         <p className="sm" style={{ maxWidth: "72ch" }} data-testid="grant-notice-label">
           <b>These are invented notices, not real calls.</b> Two made-up rows, shaped like listings from two public sources, were run through reference code and the output was recorded.
           Nothing was fetched from either source, and nothing here belongs to this project.
@@ -52,13 +53,13 @@ export function GrantNoticeView() {
                 <dt>Address in the notice</dt><dd style={address}>{notice.latest.address} (invented, so not a link)</dd>
               </dl>
               <div className="tw" tabIndex={0} role="region" aria-label={`Revisions of ${notice.noticeId}`} style={{ minWidth: 0 }}>
-                <table className="tbl fit">
+                <table className={`tbl fit ${styles.stack}`}>
                   <caption className="sm b" style={caption}>Every revision kept for {notice.noticeId}, oldest first</caption>
                   <thead><tr><th scope="col">Revision</th><th scope="col">Revised</th><th scope="col">Issuer status</th><th scope="col">Closing, as written</th><th scope="col">Closing moment</th></tr></thead>
                   <tbody>{notice.revisions.map((revision) => (
                     <tr key={revision.revision}>
-                      <th scope="row">{revision.revision}</th><td style={wrap}>{revision.revised}</td><td>{revision.status}</td>
-                      <td style={wrap}>{revision.closes.written}</td><td style={wrap}>{revision.closes.known ? <b>{revision.closes.moment}</b> : revision.closes.moment}</td>
+                      <th scope="row">{revision.revision}</th><td data-label="Revised" style={wrap}>{revision.revised}</td><td data-label="Issuer status">{revision.status}</td>
+                      <td data-label="Closing, as written" style={wrap}>{revision.closes.written}</td><td data-label="Closing moment" style={wrap}>{revision.closes.known ? <b>{revision.closes.moment}</b> : revision.closes.moment}</td>
                     </tr>
                   ))}</tbody>
                 </table>
@@ -66,15 +67,15 @@ export function GrantNoticeView() {
             </div>
           ))}
           <div className="tw" tabIndex={0} role="region" aria-label="Steps of the notice replay" style={{ minWidth: 0 }}>
-            <table className="tbl fit" data-testid="grant-notice-steps">
+            <table className={`tbl fit ${styles.stack}`} data-testid="grant-notice-steps">
               <caption className="sm b" style={caption}>The replay, step by step: what arrived and what each notice then counted as</caption>
               <thead><tr><th scope="col">Step</th><th scope="col">What arrived</th><th scope="col">Result</th><th scope="col">Each notice, asked at the time shown</th></tr></thead>
               <tbody>{view.steps.map((step, index) => (
                 <tr key={step.id} data-testid={`grant-notice-step-${step.id}`}>
                   <th scope="row" style={wrap}>{index + 1}. {step.label}</th>
-                  <td style={wrap}>{step.arrived}</td>
-                  <td style={wrap}>{step.refused ? <b>{step.result}</b> : step.result}</td>
-                  <td style={wrap}>
+                  <td data-label="What arrived" style={wrap}>{step.arrived}</td>
+                  <td data-label="Result" style={wrap}>{step.refused ? <b>{step.result}</b> : step.result}</td>
+                  <td data-label="Each notice, asked at the time shown" style={wrap}>
                     <ul style={{ paddingLeft: 18, margin: 0 }}>
                       {step.notices.map((notice) => <li key={notice.key}>{notice.noticeId}: <b>{notice.word}</b>, {notice.revisions} {notice.revisions === 1 ? "revision" : "revisions"} kept</li>)}
                     </ul>
@@ -90,11 +91,11 @@ export function GrantNoticeView() {
           <details className="sm">
             <summary style={summary}>How a written date becomes a moment, or does not</summary>
             <div className="tw" tabIndex={0} role="region" aria-label="How written dates are read" style={{ minWidth: 0 }}>
-              <table className="tbl fit" data-testid="grant-notice-dates">
+              <table className={`tbl fit ${styles.stack}`} data-testid="grant-notice-dates">
                 <caption className="sm b" style={caption}>The issuer&rsquo;s text is kept as written. A moment is given only when there is exactly one.</caption>
                 <thead><tr><th scope="col">Case</th><th scope="col">As written</th><th scope="col">Moment</th></tr></thead>
                 <tbody>{view.dates.map((row) => (
-                  <tr key={row.id}><th scope="row" style={wrap}>{row.label}</th><td style={wrap}>{row.written}</td><td style={wrap}>{row.moment}</td></tr>
+                  <tr key={row.id}><th scope="row" style={wrap}>{row.label}</th><td data-label="As written" style={wrap}>{row.written}</td><td data-label="Moment" style={wrap}>{row.moment}</td></tr>
                 ))}</tbody>
               </table>
             </div>

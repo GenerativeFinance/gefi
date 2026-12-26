@@ -46,7 +46,7 @@ export function MarketReplayView({ params }: { params: Record<string, string | s
   return (
     <section className="card col" id="pf-replay" aria-labelledby="pf-replay-h" data-testid="market-replay-reference" style={{ minWidth: 0, gap: 14 }}>
       <div className="col" style={{ gap: 6 }}>
-        <h2 className="b" id="pf-replay-h">Paper replay reference: windows, funded shares and quote checks</h2>
+        <h3 className="b" id="pf-replay-h" tabIndex={-1}>Paper replay reference: windows, funded shares and quote checks</h3>
         <p className="sm" style={{ maxWidth: "72ch" }}>
           This is a separate synthetic reference. It is not PF-01, a registered model, a market result or an order.
           It shows the recorded output of the reference code for one hand-made case at a time.
@@ -71,14 +71,14 @@ export function MarketReplayView({ params }: { params: Record<string, string | s
       {requested && <FocusOnMount key={`focus-${view?.id ?? "unavailable"}`} id={RESULT} />}
       {read.kind === "unavailable" || !view ? (
         <section className="st err" aria-labelledby={RESULT}>
-          <h3 className="sm b" id={RESULT} tabIndex={-1}>Replay case unavailable</h3>
+          <h4 className="sm b" id={RESULT} tabIndex={-1}>Replay case unavailable</h4>
           <p className="sm mu">{read.kind === "unavailable" ? read.message : ""} No figures are shown. Choose a recorded case above.</p>
         </section>
       ) : (
         <>
           <div className="col" style={{ gap: 6 }}>
             <p className="sm mu">{view.group} · {view.label}</p>
-            <h3 className="b" id={RESULT} tabIndex={-1}>{view.heading}</h3>
+            <h4 className="b" id={RESULT} tabIndex={-1}>{view.heading}</h4>
             <p className="sm" data-testid="market-replay-reason">
               <span className={`chip ${STATE[view.state][0]}`}>{STATE[view.state][1]}</span>{" "}
               {view.reason}{view.code && <> Code: <code>{view.code}</code>.</>}
@@ -116,13 +116,13 @@ export function MarketReplayView({ params }: { params: Record<string, string | s
         </>
       )}
       <div className="col sm" style={{ gap: 4, maxWidth: "72ch" }} data-testid="market-replay-not-covered">
-        <h3 className="b">What this reference does not cover</h3>
+        <h4 className="b">What this reference does not cover</h4>
         <ul style={{ paddingLeft: 18 }}>
           <li>Cash is only partly covered. The fee on a funded buy is included. Spread, borrowing, turnover and roll costs have no merged calculation yet, so no figure is shown for them.</li>
           <li>You cannot save a replay, place an order or fund an account here. No service stores replays, and no broker or account is connected.</li>
           <li>The cases are hand-made checks of the code. They are not a backtest of any portfolio on this page.</li>
         </ul>
-        <h3 className="b" id="pf-replay-related">Related recorded studies</h3>
+        <h4 className="b" id="pf-replay-related">Related recorded studies</h4>
         <ul aria-labelledby="pf-replay-related" style={{ listStyle: "none", padding: 0, display: "flex", flexWrap: "wrap", gap: "0 20px" }}>
           {RELATED.map(([href, label]) => (
             <li key={href}><Link href={href} style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>{label}</Link></li>

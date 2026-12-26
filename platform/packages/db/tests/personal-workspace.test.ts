@@ -531,6 +531,8 @@ describe.skipIf(!url)("personal workspace storage against PostgreSQL as the appl
 const ROUTE_ORG = "12560000-0000-4000-8000-00000000000c";
 const OWNER_C = "12560000-0000-4000-8000-0000000003c1", ANALYST_M = "12560000-0000-4000-8000-0000000003c2";
 const NOTICE = "pilot-notice-1";
+/** The answer to a person without a workspace: an opaque mark of that person beside the refusal. */
+const FIRST_VISIT = { error: "not_found", visitor: expect.stringMatching(/^[0-9a-f]{64}$/) };
 /** A browser's identity token is three dot-separated parts; these stand for one. */
 const OIDC_D = "Bearer pw.person.d", OIDC_M = "Bearer pw.member.m";
 const CALLERS: Record<string, { iss: string; sub: string; verified?: boolean }> = {
@@ -614,7 +616,7 @@ describe.skipIf(!url)("personal routes against PostgreSQL as the application rol
     (await sql`select count(*)::int as n from ${sql(table)} where identity_subject = ${subject}`)[0]!.n as number;
 
   // Written by the second case and read by the others.
-  let workspaceIdA: string, runA: { recordId: string; inputDigest: string; resultDigest: string }, runA2: { recordId: string };
+  let markA: string, workspaceIdA: string, runA: { recordId: string; inputDigest: string; resultDigest: string }, runA2: { recordId: string };
   const secretsOfA = () => [workspaceIdA, runA.recordId, runA2.recordId, runA.inputDigest, runA.resultDigest, "github|125601", "125601", "250000"];
 
   it("registers exactly the fifteen personal routes, all below the guard", () => {
@@ -635,8 +637,10 @@ describe.skipIf(!url)("personal routes against PostgreSQL as the application rol
   });
 
   it("A makes a workspace and saves v1; a replay returns it; another body on the key conflicts; v2 follows v1, which SQL shows unchanged", async () => {
-    expect((await call("GET", "/v1/personal/workspace", "Bearer gho_A")).json).toEqual({ error: "not_found" });
-    const made = await call("POST", "/v1/personal/workspace", "Bearer gho_A", { noticeVersion: NOTICE });
+    const first = (await call("GET", "/v1/personal/workspace", "Bearer gho_A")).json;
+    expect(first).toEqual(FIRST_VISIT);
+    markA = first.visitor;
+    const made = await call("POST", `/v1/personal/workspace?visitor=${markA}`, "Bearer gho_A", { noticeVersion: NOTICE });
     expect(made.status).toBe(201);
     expect(made.json).toMatchObject({ name: "My workspace", visibility: "only_you", dataClass: "synthetic", noticeVersion: NOTICE });
     workspaceIdA = made.json.workspaceId;
@@ -711,9 +715,13 @@ describe.skipIf(!url)("personal routes against PostgreSQL as the application rol
         hides(answer.text, secretsOfA(), label);
       }
     };
-    expect((await call("GET", "/v1/personal/workspace", "Bearer gho_B")).json).toEqual({ error: "not_found" });
+    expect((await call("GET", "/v1/personal/workspace", "Bearer gho_B")).json).toEqual(FIRST_VISIT);
     expect((await call("GET", "/v1/personal/runs", "Bearer gho_B")).json).toEqual({ error: "not_found" });
     await probe("B without a workspace");
+    // A page that A left open on a first visit names A, so it makes nothing for B.
+    const events = async () => (await sql`select count(*)::int as n from audit_events`)[0]!.n as number, eventsBefore = await events();
+    const fromA = await call("POST", `/v1/personal/workspace?visitor=${markA}`, "Bearer gho_B", { noticeVersion: NOTICE });
+    expect([fromA.status, fromA.json, await count("personal_workspaces", "github|125602"), await events()]).toEqual([409, { error: "workspace_changed" }, 0, eventsBefore]);
     const made = await call("POST", "/v1/personal/workspace", "Bearer gho_B", { noticeVersion: NOTICE });
     expect(made.status).toBe(201);
     expect(made.json.workspaceId).not.toBe(workspaceIdA);
@@ -751,7 +759,7 @@ describe.skipIf(!url)("personal routes against PostgreSQL as the application rol
     expect(feed.json.items.filter((event: { kind: string; subjectType: string }) => /personal/.test(event.kind + event.subjectType))).toEqual([]);
     expect((await call("GET", "/v1/members", "Bearer gho_C")).json.items.map((member: { userId: string }) => member.userId).sort()).toEqual([OWNER_C, ANALYST_M].sort());
     // The owner is a person like any other on the personal routes: no workspace of their own yet, and none of A's records.
-    expect((await call("GET", "/v1/personal/workspace", "Bearer gho_C")).json).toEqual({ error: "not_found" });
+    expect((await call("GET", "/v1/personal/workspace", "Bearer gho_C")).json).toEqual(FIRST_VISIT);
     for (const path of ["/v1/personal/runs", "/v1/personal/runs/RUN-0001", `/v1/personal/runs/${runA.recordId}`, "/v1/personal/runs/RUN-0001/versions/1"])
       expect((await call("GET", path, "Bearer gho_C", undefined, { "x-role": "owner", "x-organization-id": ROUTE_ORG })).json, path).toEqual({ error: "not_found" });
     // An organisation member may have a workspace of their own; it starts empty and is theirs only.
@@ -791,7 +799,7 @@ describe.skipIf(!url)("personal routes against PostgreSQL as the application rol
       expect([answer.status, answer.json], id).toEqual([401, { error: "session_revoked" }]);
     }
     const session = { "x-gefi-session": mine.id };
-    expect((await call("GET", "/v1/personal/workspace", OIDC_D, undefined, session)).json).toEqual({ error: "not_found" });
+    expect((await call("GET", "/v1/personal/workspace", OIDC_D, undefined, session)).json).toEqual(FIRST_VISIT);
     expect((await call("POST", "/v1/personal/workspace", OIDC_D, { noticeVersion: NOTICE }, session)).status).toBe(201);
     const saved = await call("POST", "/v1/personal/runs", OIDC_D, saveBody({ ...SIX, "A-01": 41 }), { ...session, "idempotency-key": randomUUID() });
     expect([saved.status, saved.json.displayId]).toEqual([201, "RUN-0001"]);
@@ -842,7 +850,7 @@ describe.skipIf(!url)("personal routes against PostgreSQL as the application rol
     const session = { "x-gefi-session": opened.json.id };
     expect((await call("GET", "/v1/personal/workspace", signIn.bearer)).json).toEqual({ error: "session_required" });
     // Past the guard: this person has no workspace yet, which is what the answer says. (None is made here; the cap case below counts them.)
-    expect((await call("GET", "/v1/personal/workspace", signIn.bearer, undefined, session)).json).toEqual({ error: "not_found" });
+    expect((await call("GET", "/v1/personal/workspace", signIn.bearer, undefined, session)).json).toEqual(FIRST_VISIT);
     expect((await call("GET", "/v1/personal/runs/RUN-0001", signIn.bearer, undefined, session)).json).toEqual({ error: "not_found" });
     // The person of the case above, who has a workspace and one run, signs in the same way and reads and saves with the session.
     const d = browserToken("google|125604"), ofD = { "x-gefi-session": (await call("POST", SESSIONS, d.bearer)).json.id as string };
@@ -908,10 +916,10 @@ describe.skipIf(!url)("personal routes against PostgreSQL as the application rol
     }
     // Neither session was ended by the other person's attempts.
     expect([(await sessionRowOf(ofF))!.revoked_at, (await sessionRowOf(ofG))!.revoked_at]).toEqual([null, null]);
-    expect((await call("GET", "/v1/personal/workspace", g.bearer, undefined, { "x-gefi-session": ofG })).json).toEqual({ error: "not_found" });
+    expect((await call("GET", "/v1/personal/workspace", g.bearer, undefined, { "x-gefi-session": ofG })).json).toEqual(FIRST_VISIT);
     // Each still uses their own.
     expect((await call("GET", "/v1/personal/runs/RUN-0001", g.bearer, undefined, { "x-gefi-session": ofG })).json).toEqual({ error: "not_found" });
-    expect((await call("GET", "/v1/personal/workspace", f.bearer, undefined, { "x-gefi-session": ofF })).json).toEqual({ error: "not_found" });
+    expect((await call("GET", "/v1/personal/workspace", f.bearer, undefined, { "x-gefi-session": ofF })).json).toEqual(FIRST_VISIT);
 
     // F signs out: the session is ended once, with its reason, and opens nothing afterwards. G's stays open.
     const ended = await call("POST", REVOCATIONS, f.bearer, { reason: "signed_out" }, { "x-gefi-session": ofF });
@@ -1445,7 +1453,7 @@ describe.skipIf(!url)("stored private reports and erasing a run against PostgreS
   };
   const draft = (runId: string, version: number, contents: unknown[] = ["answer", "limits"], extra: Record<string, unknown> = {}) =>
     ({ source: { runId, version }, contents, audience: "only_you", ...extra });
-  const CHECKS = { checks: [...FOUR_CHECKS] }, ERASE = { erase: "figures_of_every_version" };
+  const CHECKS = { checks: [...FOUR_CHECKS] }, ERASE = { erase: "figures_of_every_version", latestVersion: 2 };
   const P = "github|125621", Q = "github|125622";
   /** Every personal row of one person, read by the fixture superuser. */
   const rowsOfPerson = async (subject: string) => JSON.stringify([
@@ -1677,11 +1685,16 @@ describe.skipIf(!url)("stored private reports and erasing a run against PostgreS
 
   it("erasing the run removes its figures, keeps ids and digests, and blocks the export with the reason; nothing of Q changes", async () => {
     const ofQ = await rowsOfPerson(Q);
-    for (const body of [{}, { erase: "figures" }, { ...ERASE, version: 1 }, { confirm: true }]) {
+    for (const body of [{}, { ...ERASE, erase: "figures" }, { erase: ERASE.erase }, { ...ERASE, version: 1 }, { confirm: true }]) {
       const answer = await call("POST", "/v1/personal/runs/RUN-0001/erasure", "Bearer gho_P", body);
       expect([answer.status, answer.json], JSON.stringify(body)).toEqual([400, { error: "invalid_request" }]);
     }
     expect((await call("POST", "/v1/personal/runs/RUN-0002/erasure", "Bearer gho_P", ERASE)).json).toEqual({ error: "not_found" });
+    // P's page was opened before version 2 was saved, or it is still open while Q has signed in: nothing is erased.
+    expect((await call("POST", "/v1/personal/runs/RUN-0001/erasure", "Bearer gho_P", { ...ERASE, latestVersion: 1 })).json).toEqual({ error: "version_conflict" });
+    const other = await call("POST", `/v1/personal/runs/RUN-0001/erasure?workspace=${workspaceP}`, "Bearer gho_Q", ERASE);
+    expect([other.status, other.json]).toEqual([409, { error: "workspace_changed" }]);
+    expect(await rowsOfPerson(Q)).toBe(ofQ);
     expect((await admin`select count(*)::int as n from personal_runs where identity_subject = ${P} and (erased_at is not null or inputs is null)`)[0]!.n).toBe(0);
     expect((await call("GET", "/v1/personal/reports/RPT-0001/versions/1/export", "Bearer gho_P")).status).toBe(200);
 
@@ -1747,7 +1760,7 @@ describe.skipIf(!url)("stored private reports and erasing a run against PostgreS
       expect([version.status, version.json]).toEqual([503, { error: "personal_store_failed" }]);
       const check = await call("POST", "/v1/personal/reports/RPT-0001/versions/2/self-check", "Bearer gho_Q", CHECKS);
       expect([check.status, check.json]).toEqual([503, { error: "personal_store_failed" }]);
-      const erasure = await call("POST", "/v1/personal/runs/RUN-0001/erasure", "Bearer gho_Q", ERASE);
+      const erasure = await call("POST", "/v1/personal/runs/RUN-0001/erasure", "Bearer gho_Q", { ...ERASE, latestVersion: 1 });
       expect([erasure.status, erasure.json]).toEqual([503, { error: "personal_store_failed" }]);
       expect([await rowsOfPerson(P), await rowsOfPerson(Q), (await admin`select count(*)::int as n from audit_events where organization_id = ${REPORT_ORG}`)[0]!.n]).toEqual(before);
       // Reading writes no event and still works; the unchecked version is still unchecked and the run still holds its figures.
@@ -1761,7 +1774,7 @@ describe.skipIf(!url)("stored private reports and erasing a run against PostgreS
     expect((await call("POST", "/v1/personal/reports/RPT-0001/versions/2/self-check", "Bearer gho_Q", CHECKS)).status).toBe(201);
     const saved = await call("POST", "/v1/personal/reports", "Bearer gho_P", draft("RUN-0002", 1));
     expect([saved.status, saved.json.displayId, saved.json.version]).toEqual([201, "RPT-0002", 1]);
-    expect((await call("POST", "/v1/personal/runs/RUN-0001/erasure", "Bearer gho_Q", ERASE)).status).toBe(200);
+    expect((await call("POST", "/v1/personal/runs/RUN-0001/erasure", "Bearer gho_Q", { ...ERASE, latestVersion: 1 })).status).toBe(200);
     expect((await verifyAuditChains(url!)).ok).toBe(true);
   });
 

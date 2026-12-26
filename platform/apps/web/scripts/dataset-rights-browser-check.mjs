@@ -20,7 +20,12 @@ const noOverflow = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
 // The repository's committed source-terms register on /data/rights (#1252): its own headed section, six rows read
-// from the committed record, words for every state and no control.
+// from the committed record, words for every state and no control. The table names no repository file and no issue; the
+// closed file list below it holds both, word for word.
+const TERMS_IN_WORDS = {
+  "eng28-synthetic-cashflow-generator": "Repository-authored generator; GeFi proprietary licence.",
+  "operator-cash-fixture": "Repository-authored fictional figures; GeFi proprietary licence.",
+};
 async function checkRegister(page) {
   const section = page.getByTestId("source-register");
   await section
@@ -36,9 +41,16 @@ async function checkRegister(page) {
   for (const entry of register.entries) {
     const row = section.getByTestId("source-register-row-" + entry.id);
     assert.equal(await row.getAttribute("id"), "source-" + entry.id);
-    await row.getByText(entry.name, { exact: true }).waitFor();
+    // One recorded name ends with a file name. The row leaves it out; the closed file list still names the file.
+    const [, name, file] = /^(.*?)(?: \((\S+\.mjs)\))?$/.exec(entry.name);
+    await row.getByText(name, { exact: true }).waitFor();
+    if (file) assert.ok((await section.getByTestId("source-register-file-" + entry.id).textContent()).includes(file), entry.id + ": file");
     await row.getByText("Not reviewed", { exact: true }).waitFor();
-    await row.getByText("Owner decision #1257: not answered", { exact: true }).waitFor();
+    await row.getByText("Owner decision: not answered", { exact: true }).waitFor();
+    assert.match(
+      await section.getByTestId("source-register-file-" + entry.id).textContent(),
+      /Recorded note on owner decision #1257: /,
+    );
     await row.getByText("Not withdrawn", { exact: true }).waitFor();
     assert.equal(
       await row.getByText("Permits nothing", { exact: true }).count(),
@@ -51,7 +63,9 @@ async function checkRegister(page) {
       const box = await link.boundingBox();
       assert.ok(box && box.height >= 44, entry.id + ": terms link is a 44px target");
     } else {
-      await row.getByText(entry.terms.reference, { exact: true }).waitFor();
+      await row.getByText(TERMS_IN_WORDS[entry.id] ?? entry.terms.reference, { exact: true }).waitFor();
+      const recorded = await section.getByTestId("source-register-file-" + entry.id).textContent();
+      assert.ok(recorded.includes("Recorded reference for the terms: " + entry.terms.reference), entry.id + ": recorded reference");
     }
   }
   await section

@@ -8,11 +8,11 @@ import { readFileSync } from "node:fs";
 import { exampleRunway } from "@gefi/calc";
 import { createMemoryStore, memoryRepository, type MemoryAudit, type PersonalRunRow, type PersonalSessionRow, type PersonalState,
   type PersonalUnitOfWork, type PersonalWorkspaceRow, type Repository } from "@gefi/db";
-import { NOTICE_VERSION, PERSONAL_ERRORS, PersonalError, RunList, RunVersionView, WorkspaceView } from "@gefi/schemas/domain/personal-workspace";
+import { FirstVisit, NOTICE_VERSION, PERSONAL_ERRORS, PersonalError, RunList, RunVersionView, WorkspaceView } from "@gefi/schemas/domain/personal-workspace";
 import { createApp } from "../index.js";
 import { isPersonalRoute } from "./routes.js";
 import { WORKSPACE_CAP, checkPersonalSession, createWorkspace, listRuns, personalWorkspacesOffered, readRun, readRunVersion, readWorkspace, saveRun,
-  workspaceLimit } from "./workspace.js";
+  visitorMark, workspaceLimit } from "./workspace.js";
 
 const TENANT = "12560000-0000-4000-8000-0000000000aa";
 const SIX = { "A-01": 250000, "A-02": 40000, "A-03": 0.06, "A-04": 0.7, "A-05": 90000, "A-06": 0.01 };
@@ -173,7 +173,7 @@ describe("the service functions", () => {
 
   it("makes one workspace for a person, labelled Only you, and returns the same one again", () => {
     const state = emptyState();
-    expect(readWorkspace(state)).toEqual({ status: 404, body: { error: "not_found" } });
+    expect(readWorkspace(state)).toEqual({ status: 404, body: { error: "not_found", visitor: visitorMark(state) } });
     const made = createWorkspace(state, { idempotencyKey: key(), body: { noticeVersion: NOTICE_VERSION } });
     expect(made.status).toBe(201);
     const view = WorkspaceView.parse(made.body);
@@ -398,7 +398,7 @@ describe("the guard of /v1/personal", () => {
     const mine = store.openSession("google|1001"), theirs = store.openSession("github|9002");
     for (const id of [theirs.id, randomUUID(), "not-a-session"])
       expect((await call("GET", "/v1/personal/workspace", OIDC, undefined, { "x-gefi-session": id })).json, id).toEqual({ error: "session_revoked" });
-    expect((await call("GET", "/v1/personal/workspace", OIDC, undefined, { "x-gefi-session": mine.id })).json).toEqual({ error: "not_found" });
+    expect(FirstVisit.parse((await call("GET", "/v1/personal/workspace", OIDC, undefined, { "x-gefi-session": mine.id })).json).error).toBe("not_found");
     expect((await call("POST", "/v1/personal/workspace", OIDC, { noticeVersion: NOTICE_VERSION }, { "x-gefi-session": mine.id })).status).toBe(201);
     const expired = store.openSession("google|1001", { expiresAt: new Date(Date.now() - 1000) }), revoked = store.openSession("google|1001", { revokedAt: new Date(), revokedReason: "signed_out" });
     for (const row of [expired, revoked]) expect((await call("GET", "/v1/personal/workspace", OIDC, undefined, { "x-gefi-session": row.id })).status).toBe(401);
@@ -434,8 +434,10 @@ describe("the guard of /v1/personal", () => {
       for (const answer of answers) hides(answer.text, secrets, label);
       return answers;
     };
-    // B has no workspace: everything is the one 404.
-    for (const answer of await sees("no workspace")) { expect([answer.status, answer.json]).toEqual([404, { error: "not_found" }]); PersonalError.parse(answer.json); }
+    // B has no workspace: everything is the one 404. The first question's answer adds B's own mark, and nothing of A's.
+    const [firstVisit, ...records] = await sees("no workspace");
+    expect([firstVisit!.status, FirstVisit.parse(firstVisit!.json).visitor]).toEqual([404, visitorMark({ organizationId: TENANT, subject: "github|9002" })]);
+    for (const answer of records) { expect([answer.status, answer.json]).toEqual([404, { error: "not_found" }]); PersonalError.parse(answer.json); }
     // B has a workspace of their own: still nothing of A's, and B's list is empty.
     expect((await call("POST", "/v1/personal/workspace", "Bearer gho_B", { noticeVersion: NOTICE_VERSION })).status).toBe(201);
     const [workspaceB, listB, ...rest] = await sees("own workspace");
@@ -452,6 +454,72 @@ describe("the guard of /v1/personal", () => {
     expect(JSON.stringify(memory)).not.toMatch(/personal_|RUN-0001/);
     expect(store.audit.map(event => event.kind)).toEqual(["personal_workspace.created", "personal_run.saved", "personal_run.saved", "personal_workspace.created", "personal_run.saved"]);
     expect(withoutIds(JSON.stringify(store.audit))).not.toMatch(/github\||9001|9002|250000|A-01|@/);
+  });
+
+  it("a request that names a workspace is answered only for the person it belongs to, so a page left open by one person changes nothing of the next", async () => {
+    on();
+    const { call, store } = setup();
+    const idOf = async (authorization: string) => WorkspaceView.parse((await call("POST", "/v1/personal/workspace", authorization, { noticeVersion: NOTICE_VERSION })).json).workspaceId;
+    const a = await idOf("Bearer gho_A"), names = (id: string) => `?workspace=${id}`;
+    // A's page is still open while B, who has no workspace yet, signs in; then B makes one and saves a run with the same number.
+    const requests: [string, string, unknown][] = [["GET", "/v1/personal/workspace", undefined], ["GET", "/v1/personal/runs", undefined], ["GET", "/v1/personal/runs/RUN-0001", undefined],
+      ["GET", "/v1/personal/runs/RUN-0001/versions/1", undefined], ["POST", "/v1/personal/workspace", { noticeVersion: NOTICE_VERSION }], ["POST", "/v1/personal/runs", save()],
+      ["POST", "/v1/personal/runs", save({ ...SIX, "A-01": 7 }, { runId: "RUN-0001", version: 1 })], ["GET", "/v1/personal/reports", undefined],
+      ["POST", "/v1/personal/runs/RUN-0001/erasure", { erase: "figures_of_every_version", latestVersion: 1 }], ["GET", "/v1/personal/unknown", undefined]];
+    const refusedFor = async (id: string, label: string) => {
+      const before = JSON.stringify([store.person("github|9002"), store.audit]);
+      for (const [method, path, body] of requests) {
+        const answer = await call(method, path + names(id), "Bearer gho_B", body);
+        expect([answer.status, answer.json], `${label}: ${method} ${path}`).toEqual([409, { error: "workspace_changed" }]);
+        PersonalError.parse(answer.json);
+      }
+      expect(JSON.stringify([store.person("github|9002"), store.audit]), label).toBe(before);
+    };
+    await refusedFor(a, "B has no workspace");
+    const b = await idOf("Bearer gho_B");
+    expect((await call("POST", "/v1/personal/runs" + names(b), "Bearer gho_B", save())).status).toBe(201);
+    await refusedFor(a, "B has a workspace");
+    for (const id of ["", "none", b.toUpperCase(), `${a}&workspace=${b}`]) await refusedFor(id, `named ${id || "nothing"}`);
+    // Named rightly, or not named at all, every request is answered as before.
+    for (const query of ["", names(b), "?x=1"]) {
+      expect(RunList.parse((await call("GET", "/v1/personal/runs" + query, "Bearer gho_B")).json).runs.map(run => [run.displayId, run.version]), query).toEqual([["RUN-0001", 1]]);
+      expect((await call("GET", "/v1/personal/unknown" + query, "Bearer gho_B")).json, query).toEqual({ error: "not_found" });
+    }
+    // Who is asking is settled first: a signed-out caller learns nothing about an id.
+    for (const id of [a, b, "none"]) expect((await call("GET", "/v1/personal/runs" + names(id))).json).toEqual({ error: "unauthorized" });
+  });
+
+  it("a page of a person without a workspace makes and opens none for the next person who signs in", async () => {
+    on();
+    const { call, store } = setup();
+    const create = { noticeVersion: NOTICE_VERSION }, path = "/v1/personal/workspace";
+    const markOf = async (authorization: string) => FirstVisit.parse((await call("GET", path, authorization)).json).visitor;
+    const a = await markOf("Bearer gho_A"), b = await markOf("Bearer gho_B");
+    // One mark for one person, whatever they ask; it tells nobody who that is or where the rows are kept.
+    expect([await markOf("Bearer gho_A"), a === b, a]).toEqual([a, false, visitorMark({ organizationId: TENANT, subject: "github|9001" })]);
+    expect(visitorMark({ organizationId: randomUUID(), subject: "github|9001" })).not.toBe(a);
+    // A's page is open on a first visit, and B signs in. Whatever that page asks is refused, before and after B has a workspace.
+    const refusedFor = async (mark: string, label: string) => {
+      const before = JSON.stringify([[...store.people], store.audit]);
+      for (const [method, at, body] of [["GET", path, undefined], ["POST", path, create], ["GET", "/v1/personal/runs", undefined], ["POST", "/v1/personal/runs", save()]] as const) {
+        const answer = await call(method, `${at}?visitor=${mark}`, "Bearer gho_B", body);
+        expect([answer.status, answer.json], `${label}: ${method} ${at}`).toEqual([409, { error: "workspace_changed" }]);
+      }
+      expect(JSON.stringify([[...store.people], store.audit]), label).toBe(before);
+    };
+    await refusedFor(a, "B has no workspace");
+    expect(store.person("github|9002").workspace).toBeNull();
+    expect((await call("POST", `${path}?visitor=${b}`, "Bearer gho_B", create)).status).toBe(201);
+    await refusedFor(a, "B has a workspace");
+    for (const mark of ["", "none", b.toUpperCase(), `${a}&visitor=${b}`]) await refusedFor(mark, `named ${mark || "nothing"}`);
+    // The same page still works for A: it makes A's workspace, and a repeat or a second tab opens that one.
+    const made = await call("POST", `${path}?visitor=${a}`, "Bearer gho_A", create), id = WorkspaceView.parse(made.json).workspaceId;
+    expect(made.status).toBe(201);
+    for (const again of [await call("POST", `${path}?visitor=${a}`, "Bearer gho_A", create), await call("GET", `${path}?visitor=${a}`, "Bearer gho_A"), await call("GET", `${path}?workspace=${id}`, "Bearer gho_A")])
+      expect([again.status, (again.json as WorkspaceView).workspaceId]).toEqual([200, id]);
+    // Named wrongly in one of the two ways is refused as well, and a signed-out caller learns nothing about a mark.
+    expect((await call("GET", `${path}?workspace=${id}&visitor=${b}`, "Bearer gho_A")).json).toEqual({ error: "workspace_changed" });
+    for (const mark of [a, b, "none"]) expect((await call("GET", `${path}?visitor=${mark}`)).json).toEqual({ error: "unauthorized" });
   });
 
   it("a person without a membership is still refused on the organisation's routes", async () => {

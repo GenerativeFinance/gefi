@@ -487,7 +487,7 @@ export function ProjectModelRegistry() {
                   href={`${pathname}?${new URLSearchParams({ project: projectId, version: versionId, history: "1" })}`}>
                   Browse saved valuations
                 </Link>)}
-              <p className="text-xs text-slate-400">{detail.version.id === "fund-cash-model-1_0_0" ? "The fund forecast submits only explicit requests to the owner API. Activation remains a separate authorized owner action." : runwaySelected ? "A runway run starts only when you ask for one, and it is stored in this project. This page does not activate models or create organizations or versions." : "Read-only. Running or activating a model is not offered here, so no organization, version or result is created by this page."}</p>
+              <p className="text-xs text-slate-400">{detail.version.id === "fund-cash-model-1_0_0" ? "The fund forecast submits only explicit requests to the service. Activation remains a separate authorized owner action." : runwaySelected ? "A runway run starts only when you ask for one, and it is stored in this project. This page does not activate models or create organizations or versions." : "Read-only. Running or activating a model is not offered here, so no organization, version or result is created by this page."}</p>
             </>
           )}
         </section>

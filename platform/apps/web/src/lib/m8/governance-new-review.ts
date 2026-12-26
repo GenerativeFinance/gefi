@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { ActionOutcome } from "./governance-actions";
 import { approvalsNotCounted, type ReviewRecord } from "./governance-review";
+import { SIGNED_OUT } from "./service-state-copy";
 
 /**
  * A new review of the same model and intended use, opened from an earlier record. The owner API stores no link
@@ -51,7 +52,7 @@ const refusals: Record<string, string> = {
   owned_artifact_required: "The service found no such artifact for this model in your organization. No review was requested.",
   review_submitter_required: "Your organization role cannot request a review. An owner, admin, analyst or developer can. No review was requested.",
   permission_denied: "Your organization role cannot request a review. An owner, admin, analyst or developer can. No review was requested.",
-  authenticated_governance_required: "An authenticated session is required. Sign in through the configured service before you retry. No review was requested.",
+  authenticated_governance_required: `${SIGNED_OUT.text} No review was requested.`,
   evidence_adapter_unavailable: "The evidence service is unavailable, so no review was requested. Retry when it is available.",
   invalid_governance_input: "The service rejected the submitted fields. No review was requested.",
 };

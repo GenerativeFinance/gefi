@@ -114,7 +114,8 @@ export function DataSourceRegisterView() {
                       ? <>Digest of the terms text: <span className="mono" style={{ whiteSpace: "normal" }}>{row.terms.textDigest}</span></>
                       : <>No digest of the terms text is recorded. Recorded reason: {row.terms.textDigestMissing}</>}
                   </span>
-                  <span className={styles.line + " " + styles.wrap}>Recorded note on the owner decision: {row.decisionNote}</span>
+                  {row.terms.recordedReference && <span className={styles.line + " " + styles.wrap}>Recorded reference for the terms: {row.terms.recordedReference}</span>}
+                  <span className={styles.line + " " + styles.wrap}>Recorded note on owner decision #{row.decisionIssue}: {row.decisionNote}</span>
                 </li>
               ))}
             </ul>

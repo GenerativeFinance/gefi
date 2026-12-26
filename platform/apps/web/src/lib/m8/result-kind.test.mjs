@@ -6,6 +6,7 @@ import {
   RESULT_KINDS,
   RESULT_KIND_ORDER,
   comparisonResultKind,
+  runAxes,
   runResultKind,
 } from "./result-kind.ts";
 
@@ -64,3 +65,19 @@ test("a comparison takes the more private label, in either order", () => {
   }
 });
 
+test("the header labels of a runway page name the data of the runs it shows and never read as simulation or paper trading", () => {
+  const local = calculateSessionRun({ ...baselineDraft(), "A-03": "3" }, 1);
+  assert.ok(local.ok);
+  const [baseline, downside] = initialRuns();
+  const labels = (...runs) => runAxes(...runs).map(({ label, value }) => `${label}: ${value}`);
+  const rest = ["Compute: Local calculation", "Verification: Not integrated", "Environment: Research"];
+  assert.deepEqual(labels(baseline), ["Data: Demo fixture", ...rest]);
+  assert.deepEqual(labels(baseline, downside), ["Data: Demo fixture", ...rest]);
+  assert.deepEqual(labels(local.run), ["Data: Calculated in this tab · not saved", ...rest]);
+  assert.deepEqual(labels(baseline, local.run), ["Data: Calculated in this tab · not saved", ...rest]);
+});
+
+test("a runway page that cannot open its run names no data and no calculation in the header labels", () => {
+  assert.deepEqual(runAxes(undefined, initialRuns()[0]).map(({ label, value }) => `${label}: ${value}`),
+    ["Data: Run not resolved", "Compute: None", "Verification: Not integrated", "Environment: Research"]);
+});

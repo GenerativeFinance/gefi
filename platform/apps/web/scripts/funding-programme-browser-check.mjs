@@ -149,6 +149,8 @@ try {
       assert.ok(box.left >= 0 && box.right <= box.view + 0.5 && box.inner <= 0, `${id} does not fit at ${width}px: ${JSON.stringify(box)}`);
       for (const summary of await section.locator("summary").all()) assert.ok((await summary.boundingBox()).height >= 44, `${id} summary is under 44px at ${width}`);
       assert.doesNotMatch(await section.innerText(), /certif|complian/i);
+      // On a phone a sentence gets the width of the card, never a third of it, and keeps its column name.
+      if (width < 640) assert.deepEqual(await section.evaluate((node) => [...node.querySelectorAll("tbody td")].filter((cell) => cell.innerText.length > 60 && (cell.getBoundingClientRect().width < 200 || !cell.dataset.label)).map((cell) => cell.innerText.slice(0, 60))), [], `${id}: squeezed sentences at ${width}`);
     }
 
     // #1566: six kinds in words, nothing allowed, no scope-review or referral control.

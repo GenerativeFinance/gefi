@@ -39,13 +39,13 @@ export function ModelRegisterRecord({ record, showReason = false }: { record: Re
       <dt>Recorded evidence</dt>
       <dd><RegisterChip chip={evidence.headline} /><div className="sm" style={{ marginTop: 4 }}>{evidence.sentence.replace(`Recorded evidence: ${evidence.headline.label}. `, "")}</div></dd>
       {record.loaded && <>
-        <dt>Implementation issue</dt>
-        <dd>{record.issue ? <a href={record.issue.href}>#{record.issue.number}</a> : "Not recorded"}</dd>
         <dt>Monitoring owner</dt><dd>{record.owner ?? "Nobody is assigned"}</dd>
         <dt>Routed API version</dt>
         <dd>{record.routedApiVersions.length ? <>{record.routedApiVersions.map((version) => <code key={version} className="any">{version}</code>)}<div className="sm">Recorded as routed. This is not permission to use it.</div></> : "None recorded"}</dd>
       </>}
     </dl>
+    {record.loaded && <details className="sm"><summary style={SUMMARY}>Source records (for engineers)</summary>
+      <p>Implementation issue: {record.issue ? <a href={record.issue.href} style={TARGET}>#{record.issue.number}</a> : "not recorded"}</p></details>}
     {evidence.pairs.length > 0 && <>
       <h3 className="b">Where the experiment and a study disagree</h3>
       <ul className="col" style={{ listStyle: "none", margin: 0, padding: 0 }}>{evidence.pairs.map((pair) => <li key={pair.studyId} className="col" data-register-disagreement>

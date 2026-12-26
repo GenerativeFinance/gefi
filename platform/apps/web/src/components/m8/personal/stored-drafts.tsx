@@ -12,7 +12,7 @@ import { partNames, reopenChoices, type Reopened, type Selection } from "@/lib/m
 import {
   STORED_DRAFT_TEXT, draftProblem, draftState, draftsUnread, heldDraft, listDrafts, reopenDraft, saveDraft, savedDraftLabel, savedMessage, withDraft, type StoredDraft,
 } from "@/lib/m8/personal-stored-report";
-import { savedAtText, type Refusal, type RunVersionView } from "@/lib/m8/personal-workspace";
+import { SAVE_UNSURE, saveProblem, savedAtText, type Fetcher, type Refusal, type RunVersionView } from "@/lib/m8/personal-workspace";
 import css from "./personal.module.css";
 
 type Message = { bad: boolean; text: string };
@@ -29,6 +29,8 @@ export type StoredDrafts = {
   /** The draft this page saved or reopened last. A save can continue it as its next version. */
   open: StoredDraft | null;
   busy: boolean;
+  /** True from a lost answer until a save is confirmed: that draft may have been stored. */
+  unsure: boolean;
   message: Message | null;
   /** The words for what is chosen now: the saved label only while a stored draft holds exactly these choices. */
   state: (selection: Selection | null) => { saved: boolean; text: string };
@@ -37,47 +39,53 @@ export type StoredDrafts = {
 };
 
 /** The stored drafts of the signed-in person, read once when the report step opens. */
-export function useStoredDrafts(onRefusal: (refusal: Refusal) => void): StoredDrafts {
+export function useStoredDrafts(asks: Fetcher, onRefusal: (refusal: Refusal, said?: string) => void): StoredDrafts {
   const [list, setList] = useState<StoredDraft[] | null>(null);
   const [unread, setUnread] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
+  const [unsure, setUnsure] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    void listDrafts(controller.signal).then((outcome) => {
+    void listDrafts(controller.signal, asks).then((outcome) => {
       if (controller.signal.aborted) return;
-      if (outcome.kind === "signed_out") return onRefusal(outcome);
+      if (outcome.kind === "signed_out" || outcome.kind === "changed") return onRefusal(outcome);
       // Anything but a list this page could read leaves the report step without drafts: nothing is offered and nothing is sent.
       if (outcome.kind === "ok") setList(outcome.data.reports);
       else setUnread(draftsUnread(outcome));
     });
     return () => controller.abort();
-  }, [onRefusal]);
+  }, [asks, onRefusal]);
 
   const save = useCallback((choice: Selection, continued: StoredDraft | null) => {
     if (busy) return;
     setBusy(true);
     setMessage(null);
-    void saveDraft(choice, continued ? { reportId: continued.displayId, basedOn: continued.version } : null).then((outcome) => {
+    void saveDraft(choice, continued ? { reportId: continued.displayId, basedOn: continued.version } : null, undefined, asks).then((outcome) => {
       setBusy(false);
-      if (outcome.kind === "signed_out") return onRefusal(outcome);
-      if (outcome.kind !== "ok") return setMessage({ bad: true, text: draftProblem("save", outcome) });
+      if (outcome.kind === "signed_out" || outcome.kind === "changed") return onRefusal(outcome, unsure ? SAVE_UNSURE : "The draft was not saved.");
+      if (outcome.kind !== "ok") {
+        setMessage({ bad: true, text: saveProblem(draftProblem("save", outcome), unsure) });
+        if (outcome.kind === "unconfirmed") setUnsure(true);
+        return;
+      }
+      setUnsure(false);
       setList((before) => (before ? withDraft(before, outcome.data, "first") : before));
       setOpenId(outcome.data.displayId);
       setMessage({ bad: false, text: savedMessage(outcome) });
     });
-  }, [busy, onRefusal]);
+  }, [asks, busy, unsure, onRefusal]);
 
   const reopen = useCallback((draft: StoredDraft, runs: Runs, select: (choices: Choices) => void) => {
     if (busy) return;
     setBusy(true);
     setMessage(null);
     // The draft is read again now, so what is selected is what the service holds at this moment.
-    void reopenDraft(draft.displayId, runs).then((result) => {
+    void reopenDraft(draft.displayId, runs, undefined, asks).then((result) => {
       setBusy(false);
-      if (result.kind === "signed_out") return onRefusal({ kind: "signed_out" });
+      if (result.kind === "signed_out" || result.kind === "changed") return onRefusal(result);
       const latest = result.latest;
       if (latest) setList((before) => (before ? withDraft(before, latest, "same") : before));
       if (result.kind !== "ok") return setMessage({ bad: true, text: result.text });
@@ -85,7 +93,7 @@ export function useStoredDrafts(onRefusal: (refusal: Refusal) => void): StoredDr
       select(result.choices);
       setMessage({ bad: false, text: result.text });
     });
-  }, [busy, onRefusal]);
+  }, [asks, busy, onRefusal]);
 
   const drafts = list ?? [];
   return {
@@ -94,8 +102,9 @@ export function useStoredDrafts(onRefusal: (refusal: Refusal) => void): StoredDr
     list: drafts,
     open: drafts.find((draft) => draft.displayId === openId) ?? null,
     busy,
+    unsure,
     message,
-    state: (selection) => draftState(drafts, selection),
+    state: (selection) => draftState(drafts, selection, unsure),
     save,
     reopen,
   };
@@ -119,7 +128,7 @@ export function StoredDraftsPanel({ drafts, selection, runs, onSelect }: PanelPr
       <h2 id="personal-report-drafts-h" className={css.h2}>Drafts in My workspace</h2>
       <p className={css.muted}>{STORED_DRAFT_TEXT}</p>
       {drafts.list.length === 0 ? (
-        <p data-testid="personal-report-drafts-empty">No draft is kept yet.</p>
+        !drafts.unsure && <p data-testid="personal-report-drafts-empty">No draft is kept yet.</p>
       ) : (
         <div className={css.scroll} role="region" tabIndex={0} aria-label="Report drafts kept in My workspace">
           <table className={css.table} data-testid="personal-report-drafts-list">

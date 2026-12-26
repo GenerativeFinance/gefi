@@ -10,7 +10,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { CreateReportRequest, NewReportVersionRequest, REPORT_ERRORS, ReportList, ReportVersionView } from "@gefi/schemas/domain/personal-report";
 import { personalOwner } from "../../../scripts/fixtures/personal-owner.mjs";
-import { createWorkspace, personalKeys } from "./personal-workspace.ts";
+import { createWorkspace, personalKeys, saveProblem } from "./personal-workspace.ts";
 import { CONTENT_CHOICES, DRAFTS_KEPT_TEXT, NOT_STORED_TEXT, downloadNote, partNames, reopenChoices, sameChoices } from "./personal-report.ts";
 import {
   DRAFTS_UNREAD_TEXT, DRAFT_NOT_SAVED_STATE, STORED_DRAFT_TEXT, draftOutcome, draftProblem, draftRequest, draftState, draftsUnread, heldDraft, listDrafts, readDraft, reopenDraft, saveDraft,
@@ -166,7 +166,7 @@ test("a draft is called saved only from a record the service returned that holds
 test("every refusal is a plain state with its reason, and none of them reads as saved", async () => {
   const choice = { runId: "RUN-0001", version: 2, contents: ["answer", "limits"] };
   const expected = [
-    [[401, { error: "session_required" }], "signed_out"], [[401, { error: "unauthorized" }], "signed_out"],
+    [[401, { error: "session_required" }], "signed_out"], [[401, { error: "unauthorized" }], "signed_out"], [[409, { error: "workspace_changed" }], "changed"],
     [[404, { error: "not_found" }], "not_found"],
     [[403, { error: "personal_workspace_not_offered" }], "not_offered"], [[503, { error: "personal_workspace_unavailable" }], "not_offered"],
     [[409, { error: "authenticated_mode_required" }], "not_offered"], [[403, { error: "verified_email_required" }], "not_offered"], [[404, "Not Found"], "not_offered"],
@@ -175,6 +175,8 @@ test("every refusal is a plain state with its reason, and none of them reads as 
     [[409, { error: "idempotency_conflict" }], "refused"], [[400, { error: "invalid_request" }], "refused"], [[413, { error: "payload_too_large" }], "refused"],
     [[500, { error: "internal" }], "unconfirmed"], [[502, "Bad Gateway"], "unconfirmed"], [[503, "upstream timed out"], "unconfirmed"],
   ];
+  // After a lost answer the page passes these words through saveProblem: none of them then says that nothing was saved.
+  const afterLostAnswer = (words) => assert.doesNotMatch(saveProblem(words, true), /nothing (new )?was/i, words);
   for (const [scripted, kind] of expected) {
     const service = draftService();
     service.state.next.push(scripted);
@@ -183,6 +185,7 @@ test("every refusal is a plain state with its reason, and none of them reads as 
     const words = draftProblem("save", outcome);
     assert.doesNotMatch(words, SAVED, words);
     assert.match(words, /Nothing (new )?was saved|may or may not be stored|signed out/, words);
+    afterLostAnswer(words);
     assert.equal(service.state.drafts.length, 0);
   }
   // Each named refusal of the draft routes has its own words, and the contract lists it as a 409.
@@ -206,6 +209,7 @@ test("every refusal is a plain state with its reason, and none of them reads as 
   assert.match(cut.reason, /A draft may or may not be stored\. Trying again is safe: it cannot be saved twice\./);
   const noKey = await saveDraft(choice, null, { keyFor: async () => { throw new Error("no crypto"); }, forget() {} }, async () => { throw new Error("must not be called"); });
   assert.deepEqual([noKey.kind, noKey.code], ["refused", "request_key_unavailable"]);
+  afterLostAnswer(noKey.reason);
   // After the service said the key holds another request, the key is forgotten so the next try uses a new one.
   const service = draftService();
   const keys = memoryKeys();
@@ -260,7 +264,7 @@ test("drafts are offered only after the service returned a list this page could 
   assert.equal(service.state.requests.at(-1).path, "/v1/personal/reports");
 
   // Everything else leaves the report step without drafts.
-  for (const [scripted, kind] of [[[401, { error: "session_required" }], "signed_out"], [[404, { error: "not_found" }], "not_found"], [[404, "Not Found"], "not_offered"],
+  for (const [scripted, kind] of [[[401, { error: "session_required" }], "signed_out"], [[409, { error: "workspace_changed" }], "changed"], [[404, { error: "not_found" }], "not_found"], [[404, "Not Found"], "not_offered"],
     [[403, { error: "personal_workspace_not_offered" }], "not_offered"], [[503, { error: "personal_workspace_unavailable" }], "not_offered"],
     [[409, { error: "authenticated_mode_required" }], "not_offered"], [[500, "oops"], "unconfirmed"],
     // A 200 this page cannot read as a list of drafts: a figure, another audience, a run list, no list.
@@ -325,6 +329,9 @@ test("reopening reads the draft again and selects its latest version, or selects
   service.state.signedIn = false;
   assert.deepEqual(await reopenDraft("RPT-0001", RUNS, undefined, service.fetcher), { kind: "signed_out" });
   service.state.signedIn = true;
+  // Another account signed in since: the draft of that number would be another person's, so nothing is reopened.
+  service.state.next.push([409, { error: "workspace_changed" }]);
+  assert.deepEqual(await reopenDraft("RPT-0001", RUNS, undefined, service.fetcher), { kind: "changed" });
   // Records of another draft, versions out of order, or no version: nothing is reopened.
   const [v1, v2] = versions.data;
   for (const reports of [[], [v2, v1], [v1, v1], [v2], [v1, { ...v2, displayId: "RPT-0002" }]]) {
@@ -353,6 +360,9 @@ test("the state beside the heading says saved only while a stored draft holds ex
     assert.equal(heldDraft(drafts, selection), null);
   }
   assert.deepEqual(draftState([], { runId: "RUN-0001", version: 2, contents: ["inputs"] }), { saved: false, text: "private draft · not saved" });
+  // After a lost answer that draft may have been stored, so the state does not deny it.
+  assert.deepEqual(draftState([], { runId: "RUN-0001", version: 2, contents: ["inputs"] }, true), { saved: false, text: "private draft · save not confirmed" });
+  assert.equal(draftState(drafts, { runId: "RUN-0001", version: 2, contents: ["inputs"] }, true).text, "Saved to My workspace · RPT-0001 v1");
   // After a save the draft's latest version is first; after a reopen it keeps its place. A draft is listed once.
   const next = (await saveDraft({ runId: "RUN-0001", version: 1, contents: [] }, { reportId: "RPT-0001", basedOn: 1 }, keys, service.fetcher)).data;
   assert.deepEqual(withDraft(drafts, next, "first").map((draft) => `${draft.displayId} v${draft.version}`), ["RPT-0001 v2", "RPT-0002 v1"]);
@@ -475,9 +485,8 @@ test("the page keeps its not-stored words by default, offers no text field for a
   // clipped by it and made the whole page scroll sideways at 320 px.
   assert.match(panel, /<button [^>]*aria-label=\{`Reopen \$\{draft\.displayId\}`\}/);
   assert.doesNotMatch(panel, /sr-only/);
-  // The panel makes no request of its own; the client is the only place a request is made.
-  assert.doesNotMatch(panel, /\bfetch\(/);
-  assert.equal((client.match(/\bfetch\(/g) ?? []).length, 1);
+  // Neither the panel nor the client can reach the service by itself: both use the requests of the open workspace they are given.
+  assert.doesNotMatch(panel + client, /\bfetch\(|browserFetch|forWorkspace/);
 
   // The client names three addresses, each of them a route the API registers, and none of the routes this page does not use.
   assert.deepEqual([...client.matchAll(/[`"](\/reports[^`"]*)[`"]/g)].map((match) => match[1]).sort(),

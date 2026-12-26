@@ -13,7 +13,7 @@ import { canonical } from "@gefi/schemas/domain/common";
 import {
   CreateWorkspaceRequest, INPUT_IDS, NOTICE_VERSION, PERSONAL_DATA_CLASS, PERSONAL_ENGINE, PERSONAL_ERRORS, RUN_VERSION_LIMIT, RunId, RunSummary,
   SaveRunRequest, SixInputs, WORKSPACE_NAME, displayRunId,
-  type PersonalErrorCode, type RunList, type RunVersionView, type WorkspaceView,
+  type FirstVisit, type PersonalErrorCode, type RunList, type RunVersionView, type WorkspaceView,
 } from "@gefi/schemas/domain/personal-workspace";
 
 /** The owner's cap for the pilot (answer 2 of 25 Dec 2026; counsel has not reviewed). A deployment may lower it, never raise it. */
@@ -89,8 +89,14 @@ export function runView(row: PersonalRunRow): RunVersionView | null {
   };
 }
 
-export function readWorkspace(state: PersonalState): Answer<WorkspaceView> {
-  return state.workspace ? { status: 200, body: workspaceView(state.workspace) } : refuse("not_found");
+/**
+ * An opaque mark of the person, for a page that has no workspace id to name yet. One person always gets the same one. These
+ * routes never return the hosting organization id in it, so the mark cannot be worked out from an account number alone.
+ */
+export const visitorMark = (state: Pick<PersonalState, "organizationId" | "subject">) => sha256(`gefi/personal-visitor\0${state.organizationId}\0${state.subject}`);
+
+export function readWorkspace(state: PersonalState): Answer<WorkspaceView> | { status: 404; body: FirstVisit } {
+  return state.workspace ? { status: 200, body: workspaceView(state.workspace) } : { status: 404, body: { error: "not_found", visitor: visitorMark(state) } };
 }
 
 /** One workspace for each identity. A repeat returns the existing one; a new one is refused at the cap. */

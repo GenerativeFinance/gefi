@@ -6,6 +6,7 @@ import { FundingScopeView } from "@/components/m8/funding-scope-view";
 import { GrantAwardView } from "@/components/m8/grant-award-view";
 import { GrantEligibilityView } from "@/components/m8/grant-eligibility-view";
 import { GrantNoticeView } from "@/components/m8/grant-notice-view";
+import { OnThisPage } from "@/components/m8/on-this-page";
 import { DemoStateLinks } from "@/components/m8/g09-board";
 import { boardScreen, boardState, fundingStates, parseSubject, stateParam, type ScreenKey } from "@/lib/m8/g09-decisions";
 import type { InstrumentKey } from "@/lib/m8/funding-programme";
@@ -25,12 +26,12 @@ const LIVE: Partial<Record<ScreenKey, string[]>> = {
   review: ["inreview", "samereviewer", "changes", "round2", "limit", "rejected", "disputed", "second", "accepted", "noperm"],
 };
 const SECTIONS: [ScreenKey, string, string][] = [
-  ["hub", "G09-S01 · Funding & bounties", "/funding"],
-  ["brief", "G09-S02 · Prepare a funding brief", "/funding"],
-  ["sponsorship", "G09-S04 · FND-0003 sponsorship", "/funding?instrument=rd_sponsorship"],
-  ["bounties", "G09-S05 · Bounties", "/funding"],
-  ["claim", "G09-S06 · Simulated journey · BNT-0007", "/funding?bounty=BNT-0007"],
-  ["review", "G09-S07 · Review the submission · BNT-0007", "/funding?bounty=BNT-0007&step=review"],
+  ["hub", "Funding & bounties", "/funding"],
+  ["brief", "Prepare a funding brief", "/funding"],
+  ["sponsorship", "FND-0003 sponsorship", "/funding?instrument=rd_sponsorship"],
+  ["bounties", "Bounties", "/funding"],
+  ["claim", "Simulated journey · BNT-0007", "/funding?bounty=BNT-0007"],
+  ["review", "Review the submission · BNT-0007", "/funding?bounty=BNT-0007&step=review"],
 ];
 
 // Design source: M8 canvas · D16-Funding; G01–G10 specs · G09-S01, S02, S04–S07 (platform/docs/design/g01-g10/g09-decisions.md)
@@ -61,11 +62,21 @@ export default async function FundingPage({ searchParams }: { searchParams: Prom
   return (
     <Shell project="Atlas Runway Plan" active="funding" crumbs={["Northwind Analytics", "Funding & bounties"]}>
 <div className="ph"><div><h1>Prepare a funding brief</h1><p>Write, review and retain a bounty or sponsorship brief for this project before asking anyone to fund it.</p></div></div>
-<FundingOverview screen={boardScreen("hub")} demo={hubDemo} />
+<OnThisPage sections={[
+  ["brief-title", "The funding brief"],
+  ["funding-overview-title", "Funding & bounties: overview"],
+  hubWithoutRecords ? ["fp-hidden-title", "Sponsorship and bounty records"] : ["fp-title", "Terms and amounts by instrument"],
+  ["funding-scope-title", "Six kinds of funding"],
+  ["grant-notice-title", "Grant notices and deadlines"],
+  ["grant-eligibility-title", "Grant eligibility"],
+  ["grant-award-title", "Restricted grants"],
+  ["funding-states-title", "Example states of this page"],
+]} />
 <FundingBrief key={`${subject ?? ""}-${briefId ?? ""}`} subject={subject} briefId={briefId} demo={live("brief")} offlineState={offline("brief")} lostState={boardState("brief", "lost") ?? undefined} />
+<FundingOverview screen={boardScreen("hub")} demo={hubDemo} />
 {hubWithoutRecords ? (
 <section className="card col" aria-labelledby="fp-hidden-title" data-testid="funding-programme-hidden">
-<h2 className="b sm" id="fp-hidden-title">Sponsorship and bounty records are not shown</h2>
+<h2 className="b sm" id="fp-hidden-title" tabIndex={-1}>Sponsorship and bounty records are not shown</h2>
 <p className="sm">In the demo state “{hubWithoutRecords.label}” the sponsorship, its pledges, the bounty list and the simulated journey are not shown, so no amount or count appears here. The brief above still works, because it never leaves this tab.</p>
 <Link className="btn s wrap" href="/funding" style={{ alignSelf: "flex-start", minHeight: 44 }}>Back to the default view</Link>
 </section>
@@ -86,8 +97,8 @@ export default async function FundingPage({ searchParams }: { searchParams: Prom
 <GrantEligibilityView />
 <GrantAwardView />
 <section className="card col" aria-labelledby="funding-states-title">
-<h2 className="b sm" id="funding-states-title">States on this page</h2>
-<p className="xs mu">This page holds six board screens. Live states follow what you do here; demo states use fixed fictional records because the service they need (a request directory, pledge, claim or review record) does not exist.</p>
+<h2 className="b sm" id="funding-states-title" tabIndex={-1}>Example states of this page</h2>
+<p className="xs mu">Six parts of this page have states you can open. Live states follow what you do here; demo states use fixed fictional records because the service they need (a request directory, pledge, claim or review record) does not exist.</p>
 {SECTIONS.map(([screen, title, path]) => (
   <DemoStateLinks key={screen} title={title} path={path} states={boardScreen(screen).states} current={key} prefix={`${screen}.`} live={LIVE[screen]} />
 ))}

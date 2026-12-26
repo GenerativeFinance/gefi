@@ -6,10 +6,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  CALCULATOR_HREF, NOTICE_TEXT, PERSONAL_ROUTE, calculatorHref, closedRefusal, firstNegativeText, inputRows, runHref, runwayText, sameResult, saveRun, savedAtText,
-  savedLabel, usdAmount, type Refusal, type RunVersionView,
+  CALCULATOR_HREF, NOTICE_TEXT, PERSONAL_ROUTE, calculatorHref, closedRefusal, firstNegativeText, inputRows, isPageRefusal, runHref, runwayText, sameResult, saveProblem, saveRun,
+  savedAtText, savedLabel, usdAmount, type Fetcher, type Refusal, type RunVersionView,
 } from "@/lib/m8/personal-workspace";
-import { readHandoff, removeHandoff, tabStorage, type HandoffDraft, type HandoffReading } from "@/lib/site/runway-handoff";
+import { ERASE_LATER_TEXT } from "@/lib/m8/personal-erasure";
+import { readHandoff, removeHandoff, returningDraft, tabStorage, type HandoffDraft, type HandoffReading } from "@/lib/site/runway-handoff";
 import { Gate, WaysOn, type GateProps } from "./first-visit";
 import css from "./personal.module.css";
 
@@ -94,31 +95,28 @@ function SavedPanel({ draft, record, replayed }: { draft: HandoffDraft; record: 
   );
 }
 
-function ConsentForm({ draft, onUnsure, onSaved, onRefusal }: { draft: HandoffDraft; onUnsure: () => void; onSaved: (record: RunVersionView, replayed: boolean) => void; onRefusal: (refusal: Refusal) => void }) {
+function ConsentForm({ asks, draft, busy, setBusy, unsure, onUnsure, onSaved, onRefusal }: {
+  asks: Fetcher; draft: HandoffDraft; busy: boolean; setBusy: (busy: boolean) => void; unsure: boolean; onUnsure: () => void; onSaved: (record: RunVersionView, replayed: boolean) => void; onRefusal: (refusal: Refusal) => void;
+}) {
   const [consent, setConsent] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  // True when the service gave no readable answer: the page then says "not confirmed", never "not saved".
-  const [unknown, setUnknown] = useState(false);
   const tick = useRef<HTMLInputElement>(null);
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
-    setUnknown(false);
     if (!consent) {
-      setProblem("Tick the box to confirm the copy. Nothing was sent and nothing was saved.");
+      setProblem(saveProblem("Tick the box to confirm the copy. Nothing was sent and nothing was saved.", unsure));
       tick.current?.focus();
       return;
     }
     setBusy(true);
     setProblem(null);
-    const outcome = await saveRun(draft.inputs, consent);
+    const outcome = await saveRun(draft.inputs, consent, undefined, undefined, asks);
     setBusy(false);
     if (outcome.kind === "ok") return onSaved(outcome.data, outcome.replayed);
-    if (outcome.kind === "signed_out" || outcome.kind === "not_offered" || outcome.kind === "first_visit") return onRefusal(outcome);
-    setUnknown(outcome.kind === "unconfirmed");
+    if (isPageRefusal(outcome)) return onRefusal(outcome);
     if (outcome.kind === "unconfirmed") onUnsure();
-    setProblem(outcome.kind === "not_found" ? "The workspace service did not find My workspace. Nothing was saved." : outcome.reason);
+    setProblem(saveProblem(outcome.kind === "not_found" ? "The workspace service did not find My workspace. Nothing was saved." : outcome.reason, unsure));
   }
   return (
     <form className={css.panel} onSubmit={submit} noValidate aria-labelledby="personal-review" data-testid="personal-consent">
@@ -128,6 +126,7 @@ function ConsentForm({ draft, onUnsure, onSaved, onRefusal }: { draft: HandoffDr
         <dt>What is copied</dt><dd>The six inputs above and the name of the example, <span className={css.mono}>example-runway-1</span>.</dd>
         <dt>What is not copied</dt><dd>The result in this tab. The service calculates its own from the six inputs and stores that.</dd>
         <dt>Version to be created</dt><dd>A new run, version 1. The service gives it the next run number.</dd>
+        <dt>Removing it later</dt><dd>{ERASE_LATER_TEXT}</dd>
       </dl>
       <p className={css.notice}>{NOTICE_TEXT}</p>
       <label className={css.check}>
@@ -139,39 +138,47 @@ function ConsentForm({ draft, onUnsure, onSaved, onRefusal }: { draft: HandoffDr
         <button type="submit" className={`${css.button} ${css.primary}`} aria-disabled={busy}>{busy ? "Saving…" : "Save to My workspace"}</button>
         <Link className={css.link} href={calculatorHref(draft.localRunId)}>Cancel and go back to the calculator</Link>
       </div>
-      {problem && <p id="personal-save-problem" className={`${css.message} ${css.bad}`} role="alert" data-testid="personal-save-problem"><b>{unknown ? "Not confirmed." : "Not saved."}</b> {problem}</p>}
+      {problem && <p id="personal-save-problem" className={`${css.message} ${css.bad}`} role="alert" data-testid="personal-save-problem"><b>{unsure ? "Not confirmed." : "Not saved."}</b> {problem}</p>}
     </form>
   );
 }
 
-export function SaveRun({ gate }: { gate: GateProps }) {
+export function SaveRun({ gate, asks, onChanged }: { gate: GateProps; asks: Fetcher | null; onChanged: () => void }) {
   const { access, onRefusal } = gate;
   // Read after mount: the server has no tab storage, so the first render is the same on both sides.
   const [reading, setReading] = useState<HandoffReading | null>(null);
   const [saved, setSaved] = useState<{ record: RunVersionView; replayed: boolean } | null>(null);
   // A save without a readable answer may have been stored. Until a save is confirmed, no part of the page says that nothing was.
-  const [unsure, setUnsure] = useState(false);
+  const [lost, setLost] = useState(false);
+  // True while a save is on its way. The page can be closed before the answer: that save is not confirmed either.
+  const [busy, setBusy] = useState(false);
   useEffect(() => { setReading(readHandoff(tabStorage())); }, []);
-  const draft = reading?.kind === "draft" ? reading.draft : null;
-  // A 401 after a save clears the saved record from the page; the draft is this tab's own and stays.
-  const shown = access?.kind === "ok" ? saved : null;
+  const open = access?.kind === "ok";
+  const unsure = lost || (busy && !open);
+  const shown = open ? saved : null;
   const closed = closedRefusal(access) !== null;
+  // A calculation that was not saved is this tab's own and stays when the page is closed. A saved one is a record: it leaves
+  // the page like every other record, and nothing calls it unsaved.
+  const draft = reading?.kind === "draft" && (open || !saved) ? reading.draft : null;
   const draftId = draft?.localRunId ?? null;
   return (
     <>
       {/* The form and the saved record link to the calculator themselves. */}
-      {(access?.kind === "ok" || access?.kind === "first_visit") && <WaysOn calculator={access.kind !== "ok"} draftId={draftId} />}
-      <Gate {...gate} view="save" draftId={draftId} unsure={unsure} />
+      {(open || access?.kind === "first_visit") && <WaysOn calculator={!open} draftId={draftId} />}
+      <Gate {...gate} view={saved ? "runs" : "save"} draftId={draftId} unsure={unsure && !saved} />
       {reading === null && <p className={css.message} role="status">Reading the calculation from this tab.</p>}
       {/* While saving is refused, "calculate, then save" would lead round in a circle, so that card is left out. */}
-      {access && !closed && reading && reading.kind !== "draft" && <NoDraft reading={reading} open={access.kind === "ok"} />}
-      {draft && <DraftCard draft={draft} saved={shown?.record ?? null} unsure={unsure} closed={closed} />}
-      {access?.kind === "ok" && draft && (shown
+      {access && !closed && reading && reading.kind !== "draft" && <NoDraft reading={reading} open={open} />}
+      {/* Another account sees no figure here. The calculator shows an unsaved calculation again. */}
+      {draft && access?.kind !== "changed" && <DraftCard draft={draft} saved={shown?.record ?? null} unsure={unsure} closed={closed} />}
+      {asks && draft && (shown
         ? <SavedPanel draft={draft} record={shown.record} replayed={shown.replayed} />
-        : <ConsentForm draft={draft} onUnsure={() => setUnsure(true)} onRefusal={onRefusal} onSaved={(record, replayed) => {
+        : <ConsentForm asks={asks} draft={draft} busy={busy} setBusy={setBusy} unsure={unsure} onUnsure={() => setLost(true)} onRefusal={onRefusal} onSaved={(record, replayed) => {
             setSaved({ record, replayed });
-            // The draft is saved now, so it no longer waits in the tab. The page keeps its copy to show beside the record.
-            removeHandoff(tabStorage());
+            onChanged();
+            // The draft is saved now, so it no longer waits in the tab. The page keeps its copy to show beside the record. A
+            // newer calculation that has taken its place there meanwhile is not saved, and stays.
+            if (returningDraft(draft.localRunId, tabStorage())) removeHandoff(tabStorage());
           }} />)}
     </>
   );

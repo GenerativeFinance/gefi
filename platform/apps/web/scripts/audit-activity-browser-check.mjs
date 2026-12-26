@@ -37,6 +37,14 @@ const noOverflow = async (page, width) => {
   assert.ok(scroll <= client + 1, `${width}: no horizontal page scroll (${scroll} > ${client})`);
 };
 
+/** The exact answer is one step away: it is not in the sentence, and opening Details shows it. */
+const details = async (page, answer) => {
+  const problem = page.getByTestId("audit-activity-problem");
+  assert.doesNotMatch(await problem.innerText(), /HTTP \d|[a-z]+_[a-z]+/, "no code beside the sentence");
+  await problem.locator("summary").filter({ hasText: /^Details$/ }).click();
+  await problem.getByText(answer, { exact: true }).waitFor();
+};
+
 /** #1557: the limits section is the same in every state, asks the server for nothing and states no figure about hidden events. */
 const limits = async (page) => {
   const section = page.getByTestId("audit-activity-limits");
@@ -115,8 +123,8 @@ try {
       const { page, context, responses, area } = await open(width, "Bearer gho_FixtureReviewer");
       const problem = area.getByTestId("audit-activity-problem");
       await problem.getByRole("heading", { name: "Your role cannot read the activity feed" }).waitFor();
-      assert.match(await problem.innerText(), /HTTP 403 · permission_denied/);
       assert.match(await problem.innerText(), /not a missing record or an empty feed/);
+      await details(page, "HTTP 403 · permission_denied");
       assert.equal(await problem.getByRole("button").count(), 0);
       // #112: the denied reviewer gets a permitted next step, reachable by keyboard, that opens the review reader.
       const next = problem.getByRole("link", { name: "Read a review record you are assigned to", exact: true });
@@ -138,13 +146,17 @@ try {
     {
       const outsider = await open(width, "Bearer gho_FixtureOutsider");
       await outsider.area.getByRole("heading", { name: "You are not a member of this organization" }).waitFor();
-      assert.match(await outsider.area.innerText(), /HTTP 403 · membership_required/);
+      await details(outsider.page, "HTTP 403 · membership_required");
       await limits(outsider.page);
       observed.push({ width, state: "forbidden-membership", status: outsider.responses[0] });
       await outsider.context.close();
       const anonymous = await open(width, null);
       await anonymous.area.getByRole("heading", { name: "Sign in to read activity" }).waitFor();
-      assert.match(await anonymous.area.innerText(), /HTTP 401 · unauthorized/);
+      await details(anonymous.page, "HTTP 401 · unauthorized");
+      const ways = anonymous.page.getByTestId("audit-activity-problem");
+      assert.equal(await ways.getByRole("link", { name: "Check project access", exact: true }).getAttribute("href"), "/workspace/access");
+      assert.equal(await ways.getByRole("link", { name: "Back to Administration", exact: true }).getAttribute("href"), "/admin");
+      assert.equal(await ways.getByRole("button", { name: "Try again" }).count(), 0, "asking again cannot sign anyone in");
       await limits(anonymous.page);
       observed.push({ width, state: "unauthorized", status: anonymous.responses[0] });
       await anonymous.context.close();
@@ -155,7 +167,9 @@ try {
       const { page, context, responses, area } = await open(width, "Bearer gho_FixtureAnalyst");
       const problem = area.getByTestId("audit-activity-problem");
       await problem.getByRole("heading", { name: "Activity unavailable" }).waitFor();
-      assert.match(await problem.innerText(), /identity service did not answer[\s\S]*HTTP 503/);
+      assert.match(await problem.innerText(), /identity service did not answer/);
+      await details(page, "HTTP 503");
+      assert.equal(await problem.getByRole("link", { name: "Back to Administration", exact: true }).getAttribute("href"), "/admin");
       assert.equal(await area.locator("table").count(), 0);
       const retry = problem.getByRole("button", { name: "Try again" });
       await retry.focus();

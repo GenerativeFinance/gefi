@@ -5,6 +5,7 @@
 // deployment the usual answer is "not offered".
 import {
   CreateWorkspaceRequest,
+  FirstVisit,
   HORIZON_MONTHS,
   INPUT_IDS,
   NOT_OFFERED_CODES,
@@ -45,13 +46,14 @@ export const NOTICE_IN_STEP = PILOT_NOTICE.version === NOTICE_VERSION;
 
 export type { RunSummary, RunVersionView, SixInputs, WorkspaceView } from "@gefi/schemas/domain/personal-workspace";
 
-type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
+export type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 export type Kind = "workspace" | "read" | "write";
 
 /**
  * What one answer means for the page.
  * - signed_out: 401. Private content is cleared.
- * - first_visit: the service says this person has no workspace yet.
+ * - changed: another account has signed in with this browser since the page was opened. Private content is cleared.
+ * - first_visit: the service says this person has no workspace yet. `visitor` is its mark of this person.
  * - not_found: no such record in this person's workspace (another person's record gives the same answer).
  * - not_offered: this deployment does not offer saving. Never shown as saved.
  * - refused: the service read the request and stored nothing, for the stated reason.
@@ -60,19 +62,24 @@ export type Kind = "workspace" | "read" | "write";
 export type Outcome<T> =
   | { kind: "ok"; data: T; replayed: boolean }
   | { kind: "signed_out" }
-  | { kind: "first_visit" }
+  | { kind: "changed" }
+  | { kind: "first_visit"; visitor: string }
   | { kind: "not_found" }
   | { kind: "not_offered"; status: number; code: string; reason: string }
   | { kind: "refused"; status: number; code: string; reason: string }
   | { kind: "unconfirmed"; status: number | null; reason: string };
 export type Refusal = Exclude<Outcome<never>, { kind: "ok" }>;
+/** A refusal about the account or the deployment, not about one record: the whole page changes and private records leave it. */
+export type PageRefusal = Extract<Refusal, { kind: "signed_out" | "changed" | "not_offered" | "first_visit" }>;
+export const isPageRefusal = (outcome: Outcome<unknown>): outcome is PageRefusal =>
+  outcome.kind === "signed_out" || outcome.kind === "changed" || outcome.kind === "not_offered" || outcome.kind === "first_visit";
 
 const SAVE_REFUSALS: Partial<Record<PersonalErrorCode, string>> = {
   idempotency_conflict: "The service could not match this to an earlier try. Nothing new was saved. Try again: it is then sent as a new save.",
   version_conflict: "A newer version of this run exists. Open the latest version and change the input there. Nothing was saved.",
   unchanged_inputs: "These inputs equal the latest saved version, so there is nothing new to save. Nothing was saved.",
   notice_required: "The synthetic-data notice has changed since this page was loaded. Reload the page, read the notice and save again. Nothing was saved.",
-  run_limit_reached: "My workspace keeps at most 200 saved versions and that limit is reached. Nothing was saved.",
+  run_limit_reached: "My workspace keeps at most 200 saved versions, erased ones included, and that limit is reached. Nothing was saved.",
   personal_store_failed: "The workspace service could not store this just now. Nothing was saved. You can try again.",
 };
 
@@ -91,12 +98,17 @@ export function notOfferedReason(status: number, code: string): string {
   return `The workspace service does not offer personal workspaces here (answer ${status}).`;
 }
 
-/** The state mapping, by what the server answered. `code` is the `error` field of a JSON refusal, or "". */
-export function personalOutcome(kind: Kind, status: number, code: string): Refusal | { kind: "ok" } {
+/** The state mapping, by what the server answered. `code` is the `error` field of a JSON refusal, or "". `visitor` is the mark
+ * in the answer to a person without a workspace. Without a mark no page could make the workspace for that person only. */
+export function personalOutcome(kind: Kind, status: number, code: string, visitor?: string): Refusal | { kind: "ok" } {
   if (status === 200 || status === 201) return { kind: "ok" };
   if (status === 401) return { kind: "signed_out" };
+  if (status === PERSONAL_ERRORS.workspace_changed && code === "workspace_changed") return { kind: "changed" };
   // Only the contract's own answer counts as "no record". A bare 404 means the routes are not there.
-  if (status === 404 && code === "not_found") return kind === "workspace" ? { kind: "first_visit" } : { kind: "not_found" };
+  if (status === 404 && code === "not_found") {
+    if (kind !== "workspace") return { kind: "not_found" };
+    return visitor ? { kind: "first_visit", visitor } : { kind: "unconfirmed", status, reason: UNREADABLE };
+  }
   const known = Object.hasOwn(PERSONAL_ERRORS, code) ? (code as PersonalErrorCode) : null;
   if (known && NOT_OFFERED_CODES.includes(known)) return { kind: "not_offered", status, code, reason: notOfferedReason(status, code) };
   const refusal = known && kind === "write" ? SAVE_REFUSALS[known] : undefined;
@@ -111,6 +123,7 @@ export function personalOutcome(kind: Kind, status: number, code: string): Refus
   return { kind: "unconfirmed", status, reason: unconfirmedReason(kind) };
 }
 
+const UNREADABLE = "The service answered, but its record could not be read. Nothing is shown.";
 function unconfirmedReason(kind: Kind) {
   return kind === "write"
     ? "The save was not confirmed: the request was cut off or the answer could not be read. A record may or may not be stored. Trying again is safe: it cannot be saved twice."
@@ -133,10 +146,10 @@ export const VIEW_NAMES: Record<PersonalView, { heading: string; title: string }
   runs: { heading: "My workspace", title: "My workspace" },
 };
 
-/** A refusal that says nothing about the person: neither signed out nor a first visit. */
-export type ClosedRefusal = Exclude<Refusal, { kind: "signed_out" | "first_visit" }>;
+/** A refusal that says nothing about the person: neither signed out, nor another account, nor a first visit. */
+export type ClosedRefusal = Exclude<Refusal, { kind: "signed_out" | "changed" | "first_visit" }>;
 export function closedRefusal(access: Outcome<WorkspaceView> | null): ClosedRefusal | null {
-  return access === null || access.kind === "ok" || access.kind === "signed_out" || access.kind === "first_visit" ? null : access;
+  return access === null || access.kind === "ok" || access.kind === "signed_out" || access.kind === "changed" || access.kind === "first_visit" ? null : access;
 }
 
 /**
@@ -165,6 +178,7 @@ export function checkedAgainText(outcome: Outcome<WorkspaceView>): string {
   if (outcome.kind === "ok") return "Checked again. My workspace is open.";
   if (outcome.kind === "first_visit") return "Checked again. The workspace service answered: you do not have a workspace yet.";
   if (outcome.kind === "signed_out") return "Checked again. You are signed out.";
+  if (outcome.kind === "changed") return "Checked again. Another account is signed in now.";
   if (outcome.kind === "not_offered" && outcome.code === "control_api_unavailable") return "Checked again. The workspace service still did not answer.";
   return `Checked again. ${closedReason(outcome)}`;
 }
@@ -208,6 +222,7 @@ export function personalKeys(store: Store | null = browserStore(), newKey: () =>
     for (const row of kept) memory.set(row.digest, row.key);
     try { store?.setItem(KEYS_NAME, JSON.stringify(kept)); } catch { /* storage unavailable: keys live for this page only */ }
   };
+  const forget = (digest: string) => save(load().filter((row) => row.digest !== digest));
   return {
     /** The key of an identical earlier request, or a new one. It is saved before this returns, so before anything is sent. */
     async keyFor(path: string, body: string) {
@@ -220,7 +235,9 @@ export function personalKeys(store: Store | null = browserStore(), newKey: () =>
       return { key, digest, reused: false };
     },
     /** Only after the service said this key holds a different request. */
-    forget(digest: string) { save(load().filter((row) => row.digest !== digest)); },
+    forget,
+    /** The key of one exact request, only after its record was erased. */
+    async forgetRequest(path: string, body: string) { forget(await sha256Hex(`${path}\n${body}`)); },
   };
 }
 export type PersonalKeys = ReturnType<typeof personalKeys>;
@@ -230,13 +247,14 @@ type Shape<T> = { safeParse: (value: unknown) => { success: true; data: T } | { 
 async function answer<T>(kind: Kind, response: Response, shape: Shape<T>): Promise<Outcome<T>> {
   const body: unknown = await response.json().catch(() => null);
   const code = typeof body === "object" && body !== null && typeof (body as { error?: unknown }).error === "string" ? (body as { error: string }).error : "";
-  const outcome = personalOutcome(kind, response.status, code);
+  const visit = FirstVisit.safeParse(body);
+  const outcome = personalOutcome(kind, response.status, code, visit.success ? visit.data.visitor : undefined);
   if (outcome.kind !== "ok") return outcome;
   const parsed = shape.safeParse(body);
   // An answer this page cannot read is never treated as a record.
   if (!parsed.success) return { kind: "unconfirmed", status: response.status, reason: kind === "write"
     ? "The service answered, but its record could not be read, so this page does not call it saved. A record may be stored. Open My workspace to check."
-    : "The service answered, but its record could not be read. Nothing is shown." };
+    : UNREADABLE };
   return { kind: "ok", data: parsed.data, replayed: response.status === 200 && kind === "write" };
 }
 
@@ -252,7 +270,7 @@ async function post<T>(path: string, payload: unknown, shape: Shape<T>, keys: Pe
   const body = JSON.stringify(payload);
   let held: Awaited<ReturnType<PersonalKeys["keyFor"]>>;
   try { held = await keys.keyFor(path, body); }
-  catch { return { kind: "refused", status: 0, code: "request_key_unavailable", reason: "This browser could not prepare the save, so nothing was sent and nothing was saved." }; }
+  catch { return { kind: "refused", status: 0, code: "request_key_unavailable", reason: "This browser could not prepare the save. Nothing was sent and nothing was saved." }; }
   try {
     const response = await fetcher(PERSONAL_API + path, {
       method: "POST", cache: "no-store", signal, body,
@@ -268,28 +286,44 @@ async function post<T>(path: string, payload: unknown, shape: Shape<T>, keys: Pe
 
 const browserFetch: Fetcher = (input, init) => fetch(input, init);
 
+const naming = (fetcher: Fetcher, field: string, value: string): Fetcher =>
+  (input, init) => fetcher(`${input}${input.includes("?") ? "&" : "?"}${field}=${encodeURIComponent(value)}`, init);
+
+/**
+ * Requests for the workspace a page shows. Two accounts can use one browser, and RUN-0001 is another run for each of them.
+ * With the workspace named, the service refuses the request once another account has signed in, and does nothing. Every
+ * function below that reads or changes a record needs it; only the first question, which workspace is open, does not.
+ */
+export function forWorkspace(workspaceId: string, fetcher: Fetcher = browserFetch): Fetcher {
+  return naming(fetcher, "workspace", workspaceId);
+}
+/** The same for a person who has no workspace yet. The mark comes with that answer, and the workspace is made only for that person. */
+export function forVisitor(visitor: string, fetcher: Fetcher = browserFetch): Fetcher {
+  return naming(fetcher, "visitor", visitor);
+}
+
 export function readWorkspace(signal?: AbortSignal, fetcher: Fetcher = browserFetch) {
   return get("workspace", "/workspace", WorkspaceView, fetcher, signal);
 }
 
-/** Makes "My workspace" for the signed-in person. The service keeps one for each person; a repeat returns the same one. */
-export function createWorkspace(keys: PersonalKeys = personalKeys(), fetcher: Fetcher = browserFetch, signal?: AbortSignal) {
+/** Makes "My workspace" for the person `fetcher` names. The service keeps one for each person; a repeat returns the same one. */
+export function createWorkspace(keys: PersonalKeys = personalKeys(), fetcher: Fetcher, signal?: AbortSignal) {
   const request = CreateWorkspaceRequest.parse({ noticeVersion: NOTICE_VERSION });
   return post("/workspace", request, WorkspaceView, keys, fetcher, signal);
 }
 
 /** The latest version of each saved run, newest first. */
-export function listRuns(signal?: AbortSignal, fetcher: Fetcher = browserFetch) {
+export function listRuns(signal: AbortSignal | undefined, fetcher: Fetcher) {
   return get("read", "/runs", RunList, fetcher, signal);
 }
 
 /** Every version of one run. */
-export function readRun(runId: string, signal?: AbortSignal, fetcher: Fetcher = browserFetch) {
+export function readRun(runId: string, signal: AbortSignal | undefined, fetcher: Fetcher) {
   return get("read", `/runs/${encodeURIComponent(runId)}`, RunList, fetcher, signal);
 }
 
 /** One stored version, calculated again by the service when it is read. */
-export function readRunVersion(runId: string, version: number, signal?: AbortSignal, fetcher: Fetcher = browserFetch) {
+export function readRunVersion(runId: string, version: number, signal: AbortSignal | undefined, fetcher: Fetcher) {
   return get("read", `/runs/${encodeURIComponent(runId)}/versions/${version}`, RunVersionView, fetcher, signal);
 }
 
@@ -306,14 +340,16 @@ export function saveRunRequest(inputs: SixInputs, basedOn?: BasedOn) {
     ...(basedOn ? { basedOn } : {}),
   });
 }
+/** That body as it is sent. */
+export const saveRunBody = (inputs: SixInputs, basedOn?: BasedOn) => JSON.stringify(saveRunRequest(inputs, basedOn).data);
 
 /**
  * Saves a run, or a new version when `basedOn` names the latest one. `consented` must be the state of the tick on
  * screen: without it nothing is sent. The result is "ok" only with a record whose inputs equal the ones sent.
  */
 export async function saveRun(
-  inputs: SixInputs, consented: boolean, basedOn?: BasedOn,
-  keys: PersonalKeys = personalKeys(), fetcher: Fetcher = browserFetch, signal?: AbortSignal,
+  inputs: SixInputs, consented: boolean, basedOn: BasedOn | undefined,
+  keys: PersonalKeys = personalKeys(), fetcher: Fetcher, signal?: AbortSignal,
 ): Promise<Outcome<RunVersionView>> {
   if (!consented) return { kind: "refused", status: 0, code: "consent_required", reason: "Tick the box to confirm the copy. Nothing was sent and nothing was saved." };
   const request = saveRunRequest(inputs, basedOn);
@@ -325,6 +361,14 @@ export async function saveRun(
   const follows = basedOn ? record.displayId === basedOn.runId && record.previousVersion === basedOn.version : record.version === 1;
   if (!same || !follows) return { kind: "unconfirmed", status: 200, reason: "The service returned a record that does not match what this page sent, so this page does not call it saved. Open My workspace to check." };
   return outcome;
+}
+
+/** Said once the answer to a save was lost: that save may have been stored. */
+export const SAVE_UNSURE = "Your last save was not confirmed, so it may already be there.";
+/** The words of a save that did not go through. After a lost answer (`unsure`) none of them says that nothing was saved. */
+export function saveProblem(reason: string, unsure: boolean): string {
+  const rest = reason.replace(/ ?\bNothing (?:new )?was [^.]*\./, "").trim();
+  return unsure && rest !== reason ? `${rest} ${SAVE_UNSURE}`.trim() : reason;
 }
 
 // ---------- Addresses ----------

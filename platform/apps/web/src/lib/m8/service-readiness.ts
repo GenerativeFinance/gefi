@@ -2,6 +2,7 @@
 // a body that is not exactly the published shape is refused, and a short body without dependencies is never "ready".
 // This is not the service report of #1527, which is not on main.
 import { z } from "zod";
+import { serviceAnswer } from "./service-state-copy.ts";
 
 // RuntimeMode in apps/api/src/runtime-config.ts.
 const MODES = ["demo", "staging", "production"] as const;
@@ -32,7 +33,8 @@ export type DependencyRow = { name: string; label: string; reported: DependencyS
 export type ReadinessView =
   | { state: "reported_ready" | "reported_not_ready"; title: string; detail: string; reported: ReportedReadiness; dependencies: DependencyRow[]; blocking: string[] }
   | { state: "dependencies_not_reported"; title: string; detail: string; privacyClaim: string }
-  | { state: "relay_not_configured" | "unreachable" | "cancelled" | "invalid"; title: string; detail: string };
+  | { state: "relay_not_configured" | "unreachable" | "cancelled"; title: string; detail: string }
+  | { state: "invalid"; title: string; detail: string; answer: string };
 
 const DEPENDENCY_LABELS: Record<string, string> = {
   postgres: "Database",
@@ -64,7 +66,7 @@ export const PROOF_MEANING: Record<ReportedReadiness["proofVerification"], strin
 
 /** One sentence that belongs under every reading, whatever it says. */
 export const READING_LIMIT =
-  "This is one reading that the service gave about itself when this page was loaded. It is not a history, not an alert and not a measure of how often the service has been available. The service report of #1527 is not available on this page: its code is not merged.";
+  "This is one reading that the service gave about itself when this page was loaded. It is not a history, not an alert and not a measure of how often the service has been available. The service operations report is not available on this page: it is not part of the product yet.";
 
 function rows(dependencies: ReportedReadiness["dependencies"]): DependencyRow[] {
   return Object.entries(dependencies).flatMap(([name, reported]) => reported === undefined ? [] : [{
@@ -98,7 +100,7 @@ export function readinessView(status: number, body: unknown): ReadinessView {
   // The API answers 200 only when ok is true and 503 only when it is false; anything else is not its contract.
   if (!full.success || (status !== 200 && status !== 503) || full.data.ok !== (status === 200))
     return { state: "invalid", title: "The answer could not be read",
-      detail: `The answer (HTTP ${status}) did not match the published shape of the service's readiness answer, so none of it is shown.` };
+      detail: "The answer did not match the published shape of the service's readiness answer, so none of it is shown.", answer: serviceAnswer(status) };
 
   const dependencies = rows(full.data.dependencies), blocking = dependencies.filter((row) => row.blocking).map((row) => row.label);
   if (full.data.ok)

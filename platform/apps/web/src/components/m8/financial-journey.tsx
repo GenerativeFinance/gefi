@@ -568,6 +568,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
               Correct the marked inputs. {errors._form}
             </div>
           )}
+          <p className="sm mu">Edited values are user-defined demo overrides.</p>
           <div className="g2">
             {ASM_0007_V4.map((assumption) => {
               const reading = readRunwayInput(assumption, draft[assumption.id]);
@@ -608,13 +609,13 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                     )}
                   </div>
                   {reading.ok && (
-                    <p id={`read-${assumption.id}`} className="xs" data-testid={`reading-${assumption.id}`}>
+                    <p id={`read-${assumption.id}`} className="sm" data-testid={`reading-${assumption.id}`}>
                       {readingText({ unit: assumption.unit, value: reading.value })}
                       {isPercent(assumption.unit) && ` · calculated as ${reading.value}`}
                     </p>
                   )}
                   {notRead && !reading.ok && (
-                    <p id={`unread-${assumption.id}`} className="xs bad-t" data-testid={`unread-${assumption.id}`}>
+                    <p id={`unread-${assumption.id}`} className="sm bad-t" data-testid={`unread-${assumption.id}`}>
                       Not read. {reading.message}
                     </p>
                   )}
@@ -635,10 +636,10 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                   )}
                   <p
                     id={`help-${assumption.id}`}
-                    className={`xs ${errors[assumption.id] ? "bad-t" : "mu"}`}
+                    className={`sm ${errors[assumption.id] ? "bad-t" : "mu"}`}
                   >
                     {errors[assumption.id] ??
-                      `Fixture source: ${assumption.source} · owner ${assumption.owner}. Edited values are user-defined demo overrides.`}
+                      `Fixture source: ${assumption.source} · owner ${assumption.owner}`}
                   </p>
                 </div>
               );
@@ -864,7 +865,6 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
             </table>
           </div>
           <MonthEndCashChart
-            title="Month-end cash · this run and the baseline"
             series={[
               { run, role: "This run" },
               ...(baselineRun && baselineRun.id !== run.id ? [{ run: baselineRun, role: "Baseline" }] : []),
@@ -1080,7 +1080,6 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                 </table>
               </div>
               <MonthEndCashChart
-                title={`Month-end cash · ${chartRuns.length} runs`}
                 series={chartRuns.map((item) => ({
                   run: item,
                   role: item.id === run.id ? "Base" : item.id === compare?.id ? "Comparison" : "Demo fixture",

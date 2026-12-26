@@ -54,11 +54,22 @@ test("six sources are read, none reviewed, none answered, none withdrawn", () =>
   assert.deepEqual(view.summary, { total: 6, notReviewed: 6, permitNothing: 3, unanswered: 6 });
   for (const row of view.rows) {
     assert.equal(row.review, "Not reviewed");
-    assert.equal(row.decision, "Owner decision #1257: not answered");
+    assert.equal(row.decision, "Owner decision: not answered");
+    assert.equal(row.decisionIssue, 1257);
     assert.equal(row.withdrawal, "Not withdrawn");
     assert.equal(row.redistribution, "Redistribution not allowed");
     assert.equal(row.anchor, "source-" + row.id);
   }
+});
+
+test("the name and terms of a repository source read without file names, and the recorded reference is kept word for word", () => {
+  const { rows } = decodeDataSourceRegister(raw);
+  const terms = Object.fromEntries(rows.map((row) => [row.id, row.terms]));
+  assert.equal(rows.find((row) => row.id === "operator-cash-fixture").name, "Operator cash fixture");
+  assert.equal(terms["eng28-synthetic-cashflow-generator"].reference, "Repository-authored generator; GeFi proprietary licence.");
+  assert.equal(terms["operator-cash-fixture"].reference, "Repository-authored fictional figures; GeFi proprietary licence.");
+  assert.equal(terms["tenant-supplied"].reference, terms["tenant-supplied"].recordedReference);
+  for (const entry of raw.entries) assert.equal(terms[entry.id].recordedReference, entry.terms.reference);
 });
 
 test("a public source that is not reviewed reads 'Permits nothing'", () => {
@@ -140,7 +151,7 @@ test("a recorded review, answer or withdrawal is reported as recorded, not as a 
   }));
   const row = view.rows.find((item) => item.id === "usda-fgis-grain-inspections");
   assert.equal(row.review, "Recorded as refused on 3 Feb 2027 (decision-register row 9)");
-  assert.equal(row.decision, "Owner decision #1257: default applied, not decided");
+  assert.equal(row.decision, "Owner decision: default applied, not decided");
   assert.equal(row.withdrawal, "Withdrawal recorded for 2027-02-04T00:00:00Z");
   assert.deepEqual([row.permits.headline, row.permits.basis], ["Permits nothing", "The legal review is recorded as refused."]);
   assert.deepEqual(view.summary, { total: 6, notReviewed: 5, permitNothing: 3, unanswered: 6 });

@@ -97,19 +97,23 @@ function review(e: Entry): string {
   return `Recorded as ${e.legalReview.status}${when} (${e.legalReview.reference})`;
 }
 
+/** A recorded name or reference without file names. The closed file list under the table keeps the reference word for word. */
+const withoutFiles = (text: string) => text.replace(/ (?:\((?:LICENSE|[\w./-]+\.\w+)\)|under [\w./-]+\.\w+)/g, "");
+
 function row(e: Entry) {
   agree(e);
   return {
     id: e.id,
     anchor: `source-${e.id}`,
-    name: e.name,
+    name: withoutFiles(e.name),
     kind: e.kind,
     kindLabel: KIND_LABELS[e.kind],
     file: e.file,
     terms: {
       url: e.terms.url,
       host: e.terms.url ? new URL(e.terms.url).host : null,
-      reference: e.terms.reference,
+      reference: e.terms.reference && withoutFiles(e.terms.reference),
+      recordedReference: e.terms.reference,
       version: e.terms.version,
       date: registerDay(e.terms.date),
       textDigest: e.terms.textSha256,
@@ -119,7 +123,8 @@ function row(e: Entry) {
     redistribution: e.redistribution ? "Redistribution allowed by the entry" : "Redistribution not allowed",
     reviewed: e.legalReview.status !== "not_reviewed",
     review: review(e),
-    decision: `Owner decision #${e.decision.issue}: ${DECISION_LABELS[e.decision.status]}`,
+    decision: `Owner decision: ${DECISION_LABELS[e.decision.status]}`,
+    decisionIssue: e.decision.issue,
     decisionAnswered: e.decision.status === "answered",
     decisionNote: e.decision.note,
     // The recorded time may be ahead of today; this page does not compare it with the clock.

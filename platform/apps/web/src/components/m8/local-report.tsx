@@ -120,7 +120,6 @@ export function LocalReport({ run, compare, tiles, drafted, withheld, download }
       </div>
       {tiles}
       {!withheld && <MonthEndCashChart
-        title="Month-end cash"
         valuesBelow
         series={[{ run, role: "This run" }, ...(other ? [{ run: other, role: "Comparison" }] : [])]}
       />}

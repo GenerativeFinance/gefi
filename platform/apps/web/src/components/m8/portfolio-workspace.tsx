@@ -5,7 +5,6 @@ import { PF_01, portfolioValue, usd } from "@/lib/m8/fixtures";
 import type { LocalDraftKind } from "@/lib/m8/module-workflows";
 import { CURRENCY, PRICE_DATE_LABEL, holdingsFor, type DataCondition } from "@/lib/m8/paper-rebalance";
 import { PAPER_ORDER_POLICY, paperAmount, paperOrderExample, type PaperOrderState } from "@/lib/m8/paper-order-lifecycle";
-import { PortfolioAllocationTransition } from "./portfolio-allocation-transition";
 import { PortfolioRebalance } from "./portfolio-rebalance";
 import { PortfolioEntryCards } from "./portfolio-entry-cards";
 import { StatePanel } from "./state-panel";
@@ -66,9 +65,8 @@ export function PortfolioWorkspace({ keep, initialExample }: { keep: Keep; initi
     : account === "switched" ? "This link was saved for a different paper account"
     : account === "permission_denied" ? "Permission denied · example state" : "Portfolio service disconnected · example state";
   return <div className="col pf">
-    <PortfolioAllocationTransition />
     <section className="card col" aria-labelledby="portfolio-scope-heading">
-      <h2 className="b" id="portfolio-scope-heading">Holdings, strategies, licenses and bots</h2>
+      <h2 className="b" id="portfolio-scope-heading" tabIndex={-1}>Holdings, strategies, licenses and bots</h2>
       <p className="sm"><b>Paper / research examples.</b> PF-01 is a frozen fixture, not a connected brokerage account. Live execution is unavailable; no control on this page sends an order or moves money.</p>
       <label className="col sm">Explore account availability (labelled examples)<select ref={accountPicker} className="btn" value={account} onChange={e => chooseAccount(e.target.value as AccountExample)}>
         <option value="available">PF-01 · frozen paper portfolio</option><option value="no_account">Example · no account</option><option value="no_holdings">Example · cash only, no holdings</option><option value="permission_denied">Example · permission denied</option><option value="disconnected">Example · service disconnected</option><option value="switched">Example · link saved for a different account</option>
@@ -78,7 +76,7 @@ export function PortfolioWorkspace({ keep, initialExample }: { keep: Keep; initi
       <p className="sr-only" role="alert" style={SR}>{alertText}</p>
     </section>
     <section className="card col" id="pf-overview-holdings" aria-labelledby="portfolio-holdings-heading">
-      <h2 className="b" id="portfolio-holdings-heading">Holdings and asset exposure</h2>
+      <h2 className="b" id="portfolio-holdings-heading" tabIndex={-1}>Holdings and asset exposure</h2>
       {account !== "available" ? <StatePanel title={unavailable} tone={account === "permission_denied" || account === "disconnected" ? "error" : "warning"}>
         {account === "no_holdings" ? "Independent cash-only sample: 12,750.00 USD cash, zero holdings. No return history or realized P&L is supplied. Rebalancing requires supported holdings and targets. Zero holdings is a real zero; performance reads “Insufficient history”, not 0%."
           : account === "no_account" ? <>No balances or orders are shown. Account creation is not connected; ask the project owner for the supported account interface. The watchlist stays usable because it does not need an account. <Link className="btn p" href="/portfolio/watchlist">Open watchlist</Link></>
@@ -123,7 +121,7 @@ export function PortfolioWorkspace({ keep, initialExample }: { keep: Keep; initi
       <PortfolioRebalance key={snapshotReset} keep={keep} onSnapshotChange={setPrices} initialCondition={snapshotReset ? "complete" : initialPrices} />
       {complete && <PaperLifecycle />}
     </>}
-    {account !== "available" && <section id="pf-rebalance" className="card col"><h2 className="b">Rebalance unavailable in this example</h2><p className="sm">{unavailable}. Choose the frozen PF-01 account to recover the paper proposal. No Live action is enabled. Transactions, performance and allocations are hidden here, not shown as empty.</p><button className="btn" type="button" onClick={returnToDemo}>{account === "switched" ? "Stay in PF-01" : "Return to the PF-01 demo portfolio"}</button><Link href="/workspace/access">Check current service identity and project access separately</Link></section>}
+    {account !== "available" && <section id="pf-rebalance" className="card col"><h2 className="b" id="pf-title" tabIndex={-1}>Rebalance unavailable in this example</h2><p className="sm">{unavailable}. Choose the frozen PF-01 account to recover the paper proposal. No Live action is enabled. Transactions, performance and allocations are hidden here, not shown as empty.</p><button className="btn" type="button" onClick={returnToDemo}>{account === "switched" ? "Stay in PF-01" : "Return to the PF-01 demo portfolio"}</button><Link href="/workspace/access">Check current service identity and project access separately</Link></section>}
   </div>;
 }
 

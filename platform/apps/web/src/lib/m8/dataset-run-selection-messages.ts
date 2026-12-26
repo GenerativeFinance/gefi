@@ -2,13 +2,15 @@
 // The four execution reasons are the registry page's own sentences, reused so the two pages cannot disagree.
 import { EXECUTION_REASONS } from "./project-model-registry.ts";
 import type { SnapshotTiming } from "./dataset-run-selection.ts";
+import { NO_ANSWER, SIGNED_OUT } from "./service-state-copy.ts";
 
 export const DATASET_RUN_MESSAGES: Record<string, string> = {
   ...EXECUTION_REASONS,
-  signed_out: "A current browser session is required.",
+  signed_out: SIGNED_OUT.text,
   denied: "Current workspace access was denied.",
   not_found: "The requested item is unavailable in this project.",
-  unavailable: "The owner service is unavailable. Recheck access or retry an unchanged submission.",
+  // Also shown when the answer to a submission is lost, so it does not say that nothing was changed.
+  unavailable: `${NO_ANSWER.text} Check access again, or send the unchanged submission again.`,
   malformed: "The owner response could not be verified. Recheck the saved run history before submitting again.",
   rights_expired_revoked_or_incompatible: "Current rights are expired, revoked, or incompatible with derived-artifact use.",
   dataset_use_denied: "The owner service refused this snapshot for the run. It gives one code for several causes: there is no current policy or it does not permit the use now, the quality checks are not accepted, the records stay with the participant, or the snapshot’s as-of time is later than the service’s clock. Check the selected snapshot again.",
@@ -38,10 +40,10 @@ export function datasetRunMessage(code: string) {
 /** A failed read of the question. Nothing about runs: the question submits nothing. */
 export function askFailureWords(kind: string) {
   const words: Record<string, string> = {
-    signed_out: "A current browser session is required.",
+    signed_out: SIGNED_OUT.text,
     denied: "Current workspace access was denied.",
     not_found: "The owner service no longer finds this dataset or snapshot in this project.",
-    unavailable: "The owner service did not answer. You can ask again.",
+    unavailable: `${NO_ANSWER.text} You can ask again.`,
     malformed: "The owner service’s answer did not match the question, the snapshot or its own policy, so it is not shown.",
   };
   return (words[kind] ?? `The owner service refused the question (${kind}).`) + " No answer was read.";

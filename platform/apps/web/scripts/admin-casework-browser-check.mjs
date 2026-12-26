@@ -107,6 +107,27 @@ async function verifySupportDetail(width) {
     recovery: ["unknown-case", "restricted-after-reload", "directory-unavailable", "retry", "resource-back", "reload", "queue-return"] };
 }
 
+// A page opened by a link to a case moves focus to that case. A reader who is on a control by then, because the page's
+// scripts came late, stays there: the next key still reaches that control.
+async function verifyEarlyFocus() {
+  const page = await newPage(1440);
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route(/\/_next\/static\/.*\.js/, async (route) => { await held; await route.continue(); });
+  await page.goto(`${base}/admin?case=SUP-0118`, { waitUntil: "commit" });
+  const again = page.locator("#service-readiness").getByRole("button", { name: "Read again" });
+  await again.focus();
+  release();
+  const actor = page.getByTestId("admin-casework").getByLabel("Act as (demo perspective)");
+  await actor.evaluate(async (el) => { while (el.disabled || !Object.keys(el).some((key) => key.startsWith("__react"))) await new Promise(requestAnimationFrame); });
+  await page.waitForTimeout(300);
+  assert.ok(await again.evaluate((el) => document.activeElement === el), "the case does not take the focus from a control the reader is on");
+  await page.keyboard.press("Enter");
+  await page.waitForURL((url) => url.searchParams.has("reading") && url.searchParams.get("case") === "SUP-0118");
+  await page.waitForFunction(() => document.activeElement?.id === "service-readiness-result");
+  await page.close();
+}
+
 // S8-G3, S8-G5, S9-G1 and the /admin wording: the read-only sections above the casework, at 320 px and at 640 px
 // (1280 px at 200% zoom). The service reading is made by the web server, so the browser sends no request for it.
 // Set WEB_TEST_READINESS_STATE to require one state, for example reported_ready with the API in demo mode,
@@ -151,16 +172,20 @@ async function verifyAdminReaders(width) {
   assert.match(await page.getByTestId("assistant-gate-state").innerText(), /AI assistance is off\. No page and no service route of GeFi can call a language model\./);
   assert.equal(await gate.locator("button, input, select, textarea, form, [role=button], [role=switch]").count(), 0);
   assert.equal(await page.getByTestId("assistant-gate-unavailable").count(), 0, "the committed gate record is readable");
-  assert.match(await page.getByTestId("assistant-gate-answer").innerText(), /blocked, reason no_approval, manual path available/);
+  assert.match(await page.getByTestId("assistant-gate-answer").innerText(), /A well-formed request is blocked today, because no approval is recorded\..*the work can still be done by hand/);
   const withheld = await page.getByTestId("assistant-gate-withheld").getByRole("listitem").allInnerTexts();
   assert.equal(withheld.length, 6);
-  for (const line of withheld) assert.match(line, /\(\w+\): \S.+\.$/, `withheld action states its reason: ${line}`);
+  for (const line of withheld) assert.match(line, /^[A-Z][a-z ]+: \S.+\.$/, `withheld action states its reason: ${line}`);
   assert.match(await page.getByTestId("assistant-gate-cases").innerText(), /18 cases[\s\S]*12 cases[\s\S]*No run of these cases is recorded/);
   assert.doesNotMatch(await gate.innerText(), /\d+ passed|certif|complian|validated/i);
   const summary = gate.locator("summary");
   assert.ok((await summary.boundingBox()).height >= 44);
   await summary.focus();
   await page.keyboard.press("Enter");
+  // The answers and names of the code are in the list just opened, not in the sentences above it.
+  const codes = await page.getByTestId("assistant-gate-codes").innerText();
+  assert.match(codes, /blocked, reason no_approval, manual path available/);
+  assert.equal(codes.match(/Never allowed: .*?\. /)[0].match(/\(\w+\)/g).length, 6);
   assert.equal(await gate.locator("details tbody tr").count(), 30);
   assert.equal(await gate.locator("details tbody th[scope=row]").count(), 30);
   assert.equal(await page.getByTestId("assistant-gate-unavailable-list").getByRole("listitem").count(), 4);
@@ -168,7 +193,13 @@ async function verifyAdminReaders(width) {
 
   // Administration wording and the budget note.
   assert.equal(await page.getByTestId("admin-service-abilities").getByRole("listitem").count(), 6);
-  assert.match(await page.getByTestId("admin-service-abilities").innerText(), /GET \/v1\/members/);
+  // The actions read in words; the service routes are in the closed source records below them.
+  assert.doesNotMatch(await page.getByTestId("admin-service-abilities").innerText(), /\/v1\//);
+  const routes = page.getByTestId("admin-service-routes");
+  await routes.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await routes.getByRole("listitem").count(), 6);
+  assert.match(await routes.innerText(), /GET \/v1\/members/);
   const none = await page.getByTestId("admin-no-service").getByRole("listitem").allInnerTexts();
   assert.equal(none.length, 6);
   for (const line of none) assert.match(line, /: unavailable\. \S/);
@@ -301,6 +332,7 @@ try {
     const supportDetail = await verifySupportDetail(width);
     checks.push({ width, steps, log, supportDetail });
   }
+  await verifyEarlyFocus();
   const readers = [];
   for (const width of [320, 640]) readers.push(await verifyAdminReaders(width));
   assert.deepEqual(errors, []);

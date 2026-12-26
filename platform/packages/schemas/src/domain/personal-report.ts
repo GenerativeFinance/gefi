@@ -58,8 +58,9 @@ export const NewReportVersionRequest = z.strictObject({ basedOn: Version, source
 export type NewReportVersionRequest = z.infer<typeof NewReportVersionRequest>;
 export const SelfCheckRequest = z.strictObject({ checks: SelfChecks });
 export type SelfCheckRequest = z.infer<typeof SelfCheckRequest>;
-/** The request names what is erased. Nothing else can be chosen: every version of the run loses its figures. */
-export const EraseRunRequest = z.strictObject({ erase: z.literal("figures_of_every_version") });
+/** The request names what is erased. Nothing else can be chosen: every version of the run loses its figures. It also names
+ * the latest version the person was shown, so a version saved meanwhile is never erased unseen (`version_conflict`). */
+export const EraseRunRequest = z.strictObject({ erase: z.literal("figures_of_every_version"), latestVersion: Version });
 export type EraseRunRequest = z.infer<typeof EraseRunRequest>;
 
 /** Why a stored report version cannot be exported now. */

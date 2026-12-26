@@ -93,8 +93,12 @@ export function personalOwner({ mode = "on", workspaceLimit = WORKSPACE_LIMIT, s
   const now = () => new Date(start + 1000 * state.clock++).toISOString();
   const refuse = (status, error) => [status, { error }];
 
+  const displayId = (row) => `RUN-${String(row.runNumber).padStart(4, "0")}`;
+  const versionsOf = (person, runId) => person.rows.filter((row) => displayId(row) === runId);
+  /** The rows that still hold figures, as the contract shows them. */
+  const views = (rows) => rows.filter((row) => !row.erasedAt).map(view);
   const view = (row) => ({
-    displayId: `RUN-${String(row.runNumber).padStart(4, "0")}`,
+    displayId: displayId(row),
     version: row.version,
     recordId: row.recordId,
     engine: ENGINE,
@@ -112,7 +116,8 @@ export function personalOwner({ mode = "on", workspaceLimit = WORKSPACE_LIMIT, s
   function saveRun(person, key, body) {
     const text = JSON.stringify(body);
     const held = person.keys.get(key);
-    if (held) return held.body === text ? [200, held.answer()] : refuse(409, "idempotency_conflict");
+    // A key whose record was erased has nothing left to give back.
+    if (held) return held.body === text && held.record() ? [200, held.record()] : refuse(409, "idempotency_conflict");
     const problem = saveProblem(body);
     if (problem === "notice") return refuse(409, "notice_required");
     if (problem) return refuse(400, "invalid_request");
@@ -124,7 +129,7 @@ export function personalOwner({ mode = "on", workspaceLimit = WORKSPACE_LIMIT, s
       const latest = versions.at(-1);
       if (!latest || !versions.some((row) => row.version === body.basedOn.version)) return refuse(404, "not_found");
       if (latest.version !== body.basedOn.version) return refuse(409, "version_conflict");
-      if (INPUT_IDS.every((id) => latest.inputs[id] === body.inputs[id])) return refuse(409, "unchanged_inputs");
+      if (latest.inputs && INPUT_IDS.every((id) => latest.inputs[id] === body.inputs[id])) return refuse(409, "unchanged_inputs");
       version = latest.version + 1;
     } else {
       runNumber = Math.max(0, ...person.rows.map((row) => row.runNumber)) + 1;
@@ -133,16 +138,29 @@ export function personalOwner({ mode = "on", workspaceLimit = WORKSPACE_LIMIT, s
     const inputs = Object.fromEntries(INPUT_IDS.map((id) => [id, body.inputs[id]]));
     const row = Object.freeze({
       runNumber, version, recordId: randomUUID(), savedAt: now(), inputs: Object.freeze(inputs), summary: Object.freeze(calculated.summary),
-      inputDigest: sha("inputs", inputs), resultDigest: sha("result", calculated),
+      inputDigest: sha("inputs", inputs), resultDigest: sha("result", calculated), erasedAt: null,
     });
     person.rows.push(row);
-    person.keys.set(key, { body: text, answer: () => view(row) });
+    person.keys.set(key, { body: text, record: () => views(person.rows.filter((held) => held.recordId === row.recordId))[0] });
     return [201, view(row)];
   }
 
-  /** One request. `authorization` is the header value; `body` is the parsed JSON body or undefined. */
-  function handle(method, path, { authorization, idempotencyKey } = {}, body) {
-    state.requests.push({ method, path, authorization: authorization ?? null, idempotencyKey: idempotencyKey ?? null });
+  /** Every version of one run loses its figures. Ids, digests and the time stay; a repeat changes nothing. */
+  function eraseRun(person, runId, body) {
+    const rows = versionsOf(person, runId);
+    if (!rows.length) return refuse(404, "not_found");
+    if (!exactKeys(body, ["erase", "latestVersion"]) || body.erase !== "figures_of_every_version" || !Number.isInteger(body.latestVersion) || body.latestVersion < 1) return refuse(400, "invalid_request");
+    // Only what the person was shown is erased: a version saved since then stops the request.
+    if (body.latestVersion !== rows.at(-1).version) return refuse(409, "version_conflict");
+    const erasedAt = now();
+    person.rows = person.rows.map((row) => (displayId(row) === runId && !row.erasedAt ? Object.freeze({ ...row, inputs: null, summary: null, erasedAt }) : row));
+    return [200, { displayId: runId, erased: true, versions: versionsOf(person, runId)
+      .map((row) => ({ version: row.version, recordId: row.recordId, inputDigest: row.inputDigest, resultDigest: row.resultDigest, erasedAt: row.erasedAt })) }];
+  }
+
+  /** One request. `authorization` is the header value, `workspace` and `visitor` the query fields; `body` is the parsed JSON body or undefined. */
+  function handle(method, path, { authorization, idempotencyKey, workspace, visitor } = {}, body) {
+    state.requests.push({ method, path, authorization: authorization ?? null, idempotencyKey: idempotencyKey ?? null, workspace: workspace ?? null, visitor: visitor ?? null });
     if (path !== "/v1/personal" && !path.startsWith("/v1/personal/")) return [404, "Not Found"];
     // The order a real deployment would use: what the deployment offers first, then who is asking.
     const refusal = MODES[state.mode];
@@ -151,10 +169,16 @@ export function personalOwner({ mode = "on", workspaceLimit = WORKSPACE_LIMIT, s
     if (!subject || !Object.hasOwn(PEOPLE, subject)) return refuse(401, "session_required");
     const route = path.slice("/v1/personal".length);
     const person = state.people.get(PEOPLE[subject]);
+    // A page that names its workspace, or the mark of a person who has none yet, is answered only for that person.
+    const mark = sha("visitor", PEOPLE[subject]);
+    if ((workspace !== undefined && workspace !== person?.view.workspaceId) || (visitor !== undefined && visitor !== mark)) return refuse(409, "workspace_changed");
     const write = method === "POST";
+    // Erasing takes no request key: a repeat changes nothing.
+    const erasure = /^\/runs\/(RUN-[0-9]{4,9})\/erasure$/.exec(route);
+    if (write && erasure) return person ? eraseRun(person, erasure[1], body) : refuse(404, "not_found");
     if (write && (typeof idempotencyKey !== "string" || !/^[A-Za-z0-9-]{8,128}$/.test(idempotencyKey))) return refuse(400, "idempotency_key_required");
 
-    if (route === "/workspace" && method === "GET") return person ? [200, person.view] : refuse(404, "not_found");
+    if (route === "/workspace" && method === "GET") return person ? [200, person.view] : [404, { error: "not_found", visitor: mark }];
     if (route === "/workspace" && write) {
       if (!exactKeys(body, ["noticeVersion"])) return refuse(400, "invalid_request");
       if (body.noticeVersion !== NOTICE_VERSION) return refuse(409, "notice_required");
@@ -170,15 +194,15 @@ export function personalOwner({ mode = "on", workspaceLimit = WORKSPACE_LIMIT, s
     if (method !== "GET") return refuse(404, "not_found");
     if (route === "/runs") {
       const latest = new Map(person.rows.map((row) => [row.runNumber, row]));
-      return [200, { runs: [...latest.values()].sort((a, b) => b.savedAt.localeCompare(a.savedAt) || b.runNumber - a.runNumber).map(view) }];
+      return [200, { runs: views([...latest.values()].sort((a, b) => b.savedAt.localeCompare(a.savedAt) || b.runNumber - a.runNumber)) }];
     }
     const named = /^\/runs\/(RUN-[0-9]{4,9})(?:\/versions\/([1-9][0-9]{0,6}))?$/.exec(route);
     if (!named) return refuse(404, "not_found");
-    const versions = person.rows.filter((row) => `RUN-${String(row.runNumber).padStart(4, "0")}` === named[1]);
+    const versions = views(versionsOf(person, named[1]));
     if (!versions.length) return refuse(404, "not_found");
-    if (named[2] === undefined) return [200, { runs: versions.map(view) }];
-    const row = versions.find((candidate) => candidate.version === Number(named[2]));
-    return row ? [200, view(row)] : refuse(404, "not_found");
+    if (named[2] === undefined) return [200, { runs: versions }];
+    const one = versions.find((candidate) => candidate.version === Number(named[2]));
+    return one ? [200, one] : refuse(404, "not_found");
   }
 
   return { state, handle, setMode(next) { if (!Object.hasOwn(MODES, next)) throw new Error(`unknown mode ${next}`); state.mode = next; } };
@@ -204,8 +228,9 @@ export async function startPersonalOwner(options) {
     if (chunks.length) {
       try { body = JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { return send(400, { error: "invalid_request" }); }
     }
-    return send(...owner.handle(request.method, new URL(request.url, "http://fake").pathname,
-      { authorization: request.headers.authorization, idempotencyKey: request.headers["idempotency-key"] }, body));
+    const { pathname, searchParams } = new URL(request.url, "http://fake");
+    return send(...owner.handle(request.method, pathname,
+      { authorization: request.headers.authorization, idempotencyKey: request.headers["idempotency-key"], workspace: searchParams.get("workspace") ?? undefined, visitor: searchParams.get("visitor") ?? undefined }, body));
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");

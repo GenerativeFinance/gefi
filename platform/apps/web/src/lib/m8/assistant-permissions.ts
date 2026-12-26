@@ -58,6 +58,7 @@ const WITHHELD_LABEL: Record<(typeof WITHHELD_NAMES)[number], string> = {
   submit_application: "Submit an application",
 };
 const PURPOSE_LABEL = { explain: "Explanation", draft: "Draft text" } as const;
+const PERMISSION_LABEL = { "evidence:read": "To read evidence" } as const;
 const FIELD_LABEL = { sourceIds: "the evidence sources to use", question: "a question", section: "the report section" } as const;
 const DATA_CLASS_LABEL = { synthetic: "Synthetic (invented) data", public: "Public data" } as const;
 const STATUS_LABEL = { supported: "Accepted as supported", refused: "Refused", abstained: "No answer given (abstained)" } as const;
@@ -69,7 +70,7 @@ export type AssistantPermissionView = {
   gateAnswer: { status: string; reason: string; manualPath: string };
   withheldAnswer: { status: string; reason: string };
   dataClasses: { name: string; label: string }[];
-  operations: { name: string; label: string; permission: string; purpose: string; needs: string }[];
+  operations: { name: string; label: string; permission: string; permissionLabel: string; purpose: string; needs: string }[];
   withheld: { name: string; label: string; reason: string }[];
   claimCases: AssistantCase[];
   boundaryCases: AssistantCase[];
@@ -95,7 +96,8 @@ export function decodeAssistantPermissions(raw: unknown): AssistantPermissionVie
     withheldAnswer: view.withheldRequest,
     dataClasses: view.dataClasses.map((name) => ({ name, label: DATA_CLASS_LABEL[name] })),
     operations: view.operations.map((operation) => ({
-      name: operation.name, label: OPERATION_LABEL[operation.name], permission: operation.permission, purpose: PURPOSE_LABEL[operation.purpose],
+      name: operation.name, label: OPERATION_LABEL[operation.name], permission: operation.permission, permissionLabel: PERMISSION_LABEL[operation.permission],
+      purpose: PURPOSE_LABEL[operation.purpose],
       needs: operation.inputFields.map((field) => FIELD_LABEL[field]).join(" and "),
     })),
     withheld: view.withheld.map((action) => ({ name: action.name, label: WITHHELD_LABEL[action.name], reason: action.reason })),
@@ -116,13 +118,17 @@ export const ASSISTANT_STATE =
 export const ASSISTANT_LIMITS: readonly string[] = [
   "No language model has been measured: there is no accuracy, refusal, cost or reviewer figure to show.",
   "The cases feed written replies to the checker. No model produced those replies.",
-  "The research set that issue #1574 names (R25) is not in the repository. The cases were written for the issue and all their data is invented.",
-  "Nothing on main records a run of the cases, so this page shows what each case expects, not a result and not a pass count.",
+  "The planned research set is not available here. The cases were written for this gate and all their data is invented.",
+  "No run of the cases is recorded, so this page shows what each case expects, not a result and not a pass count.",
   "Whether a provider's gateway keeps no log and no cache of content has not been verified.",
 ];
 export const ASSISTANT_UNAVAILABLE: readonly { control: string; reason: string }[] = [
-  { control: "Turn AI assistance on", reason: "Issue #1257 has not named a provider, the data classes or the thresholds. It is undecided." },
-  { control: "Choose a provider or a region", reason: "Issue #1257 has not named a provider, the data classes or the thresholds. It is undecided." },
-  { control: "Change which data an operation may read", reason: "The two data classes are fixed in the gate code until #1257 is decided. No service accepts a change." },
-  { control: "Run the cases from this page", reason: "No service route runs them. A developer runs them from platform/apps/api with: pnpm exec vitest run src/generative/inference-gate.test.ts" },
+  { control: "Turn AI assistance on", reason: "The owner has not named a provider, the data classes or the thresholds. It is undecided." },
+  { control: "Choose a provider or a region", reason: "The owner has not named a provider, the data classes or the thresholds. It is undecided." },
+  { control: "Change which data an operation may read", reason: "The two data classes are fixed in the gate code until the owner decides. No service accepts a change." },
+  { control: "Run the cases from this page", reason: "No service route runs them. A developer runs them outside the product, with the command in the case list above." },
 ];
+/** For engineers, in the closed case list: where the records and the open decision are, and how the cases are run. */
+export const ASSISTANT_SOURCE_NOTE =
+  "The open decision on the provider, the data classes and the thresholds is issue #1257. The research set is R25 of issue #1574. The gate is described for developers in platform/docs/inference-gate.md. A developer runs the cases from platform/apps/api with";
+export const ASSISTANT_CASE_COMMAND = "pnpm exec vitest run src/generative/inference-gate.test.ts";
