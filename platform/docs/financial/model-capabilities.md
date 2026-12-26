@@ -45,8 +45,8 @@ copy of a model's inputs, refusals or results, and calculates nothing.
 | `contract.outputSchema`, `contract.result` | The result's JSON Schema, its summary fields and its tables, each with field kinds and units. |
 | `run`, `stored` | The run route, its limits, final statuses and errors with their HTTP status, the run history and the replays. |
 
-`null` or `undeclared` means that the declaration does not say. It never means "no refusals" or "no data needed". The
-declarations of six of the ten versions that this release can run state no data need.
+`null` or `undeclared` means that the declaration does not say, as with most versions that this release can run. It never
+means "no refusals" or "no data needed".
 
 A table has an `axis` only if every row has a date or a period number and the rows have no ids of their own. Only those
 tables can be drawn as a line. `resultSeries` in `@gefi/schemas/domain/model-contract` turns such a table and the `output`
