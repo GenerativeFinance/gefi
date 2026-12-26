@@ -179,10 +179,22 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
     }).filter(row => tables.includes(row.table) && ["text", "jsonb", "_text"].includes(row.type) && !unmarked(row));
     expect(missing).toEqual(declared);
     expect(manifest.openAtCutoff.map(row => row.item)).toEqual(["unfinished job", "unfinished federation operation", "unfinished federation effect",
-      "unfinished payment operation", "subscription not cancelled", "proposed or approved change", "cash review without a decision",
+      "unfinished payment operation", "subscription not cancelled", "proposed or approved change", "cash review without a decision", "evidence review without a decision",
       "governance review without a decision", "model release not settled", "holdout evaluation not closed", "privacy budget still reserved", "privacy release still reserved or possible", "member",
       "project grant in force", "data provider grant in force", "transport grant in force", "verifier admission in force", "browser session in force"]);
     for (const { ids } of manifest.openAtCutoff) for (const found of ids) if (!/^\d+$/.test(found)) expect(found).toContain(id(1, 1).slice(0, 14));
+
+    // One of two named reviewers approved: the evidence review is still open. A rejection settles it.
+    const evidenceReviews = async (decision: string) => {
+      await sql.begin(async tx => {
+        await tx`set local session_replication_role = replica`;
+        await tx`update domain_evidence_reviews set reviewer_ids = array[${id(1, 9)}, ${id(1, 10)}]::uuid[] where organization_id = ${LEAVING}`;
+        await tx`update domain_evidence_review_decisions set decision = ${decision}, review_id = (select id from domain_evidence_reviews where organization_id = ${LEAVING}) where organization_id = ${LEAVING}`;
+      });
+      return (await leave()).manifest.openAtCutoff.filter(row => row.table === "domain_evidence_reviews").length;
+    };
+    expect(await evidenceReviews("approve")).toBe(1);
+    expect(await evidenceReviews("reject")).toBe(0);
 
     // Once each of them is settled, only the member is left.
     await sql.begin(async tx => {
@@ -190,6 +202,8 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
         update domain_jobs set body = '{"stage":"canceled"}'; update round_operations set stage = 'failed'; update round_effects set state = 'completed';
         update billing_operations set state = 'completed'; update billing_subscriptions set state = 'canceled'; update tool_changes set state = 'cancelled';
         update domain_cash_review_decisions set review_id = (select id from domain_cash_reviews r where r.organization_id = domain_cash_review_decisions.organization_id);
+        update domain_evidence_reviews set reviewer_ids = (select array[actor_id] from domain_evidence_review_decisions d where d.organization_id = domain_evidence_reviews.organization_id);
+        update domain_evidence_review_decisions set decision = 'approve';
         update governance_events set kind = 'decision.recorded', review_id = (select id from governance_reviews r where r.organization_id = governance_events.organization_id);
         update domain_model_use_release_outcomes set release_id = (select id from domain_model_use_releases r where r.organization_id = domain_model_use_release_outcomes.organization_id);
         update domain_holdout_events set event = 'retired';

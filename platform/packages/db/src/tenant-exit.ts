@@ -66,6 +66,7 @@ export const EXIT_TABLES: Record<string, Rule> = {
   domain_cash_policies: { section: "runs" },
   domain_cash_runs: { section: "runs" },
   domain_cash_replays: { section: "runs" },
+  domain_valuation_replays: { section: "runs" },
   domain_experiment_plans: { section: "runs" },
   domain_experiment_results: { section: "runs" },
   artifacts: { section: "runs" },
@@ -77,6 +78,8 @@ export const EXIT_TABLES: Record<string, Rule> = {
   tool_changes: { section: "work" },
   domain_cash_reviews: { section: "approvals" },
   domain_cash_review_decisions: { section: "approvals" },
+  domain_evidence_reviews: { section: "approvals" },
+  domain_evidence_review_decisions: { section: "approvals" },
   governance_reviews: { section: "approvals" },
   governance_events: { section: "approvals" },
   release_authorizations: { section: "approvals" },
@@ -138,6 +141,9 @@ const OPEN: { item: string; table: string; where: string }[] = [
   { item: "subscription not cancelled", table: "billing_subscriptions", where: "t.state <> 'canceled'" },
   { item: "proposed or approved change", table: "tool_changes", where: "t.state in ('proposed','approved')" },
   { item: "cash review without a decision", table: "domain_cash_reviews", where: "not exists (select 1 from domain_cash_review_decisions d where d.review_id = t.id)" },
+  // One rejection settles it. An approval needs every named reviewer.
+  { item: "evidence review without a decision", table: "domain_evidence_reviews", where: `not exists (select 1 from domain_evidence_review_decisions d where d.review_id = t.id and d.decision = 'reject')
+    and exists (select 1 from unnest(t.reviewer_ids) reviewer where not exists (select 1 from domain_evidence_review_decisions d where d.review_id = t.id and d.actor_id = reviewer))` },
   { item: "governance review without a decision", table: "governance_reviews", where: "not exists (select 1 from governance_events e where e.review_id = t.id and e.kind = 'decision.recorded')" },
   { item: "model release not settled", table: "domain_model_use_releases", where: "not exists (select 1 from domain_model_use_release_outcomes o where o.release_id = t.id)" },
   { item: "holdout evaluation not closed", table: "domain_holdout_events", where: `t.event = 'reserved' and not exists (select 1 from domain_holdout_events o where o.event = 'outcome'

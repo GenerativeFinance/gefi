@@ -74,7 +74,7 @@ export function createRuntime(
     governanceAdapter = { ...governanceAdapter, deploy: releaseExecutor };
   }
   const grounded = groundedOptionsFromEnvironment(env, repository);
-  const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations);
+  const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations, config.mode);
   if (jobs) {
     if (!tenantId) throw new Error("Job workers require authenticated PostgreSQL");
     if (numericVerifier && jobs.credentials.some(worker => worker.token === numericVerifier.serviceToken ||
