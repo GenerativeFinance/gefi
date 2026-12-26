@@ -1,0 +1,134 @@
+<!-- Written by apps/web/scripts/build-ui-connections.mjs. Change src/lib/m8/ui-connections.json and run it again. -->
+# Which page calls which service
+
+20 of 202 pages read or change records through a service. Every other page shows recorded results, invented examples or text, or
+calculates in the browser tab. A button on such a page saves nothing in a service. The public pages also ask whether someone is
+signed in, so that the header can say so.
+
+**Connected** means that the page calls the route named here and the named test drives it. The tests use invented people and
+figures. No row says that a deployment offers the action, and nobody has tested a real sign-in.
+
+## Actions that call a service
+
+In "Service route", `WEB` is a route of the web app itself and `FORM` is a form that the web server handles. "Permission" is what the service checks on each request. A role sets the most a person can do. A project grant is needed as well
+wherever a permission such as `runs:read` is named.
+
+| Page | Action | Service route | Permission | Records | Test |
+| --- | --- | --- | --- | --- | --- |
+| `/contact` | Send a contact request | `FORM app/(public)/contact/actions.ts` | none | nothing is kept by GeFi; sent to CONTACT_WEBHOOK_URL, and refused as unavailable without it | none |
+| `/home` | Say which projects the person can open | `WEB GET /api/workspace/access` | own grants | domain_project_grants | none |
+| `/sign-in` | Start a Google sign-in | `WEB GET /api/auth/google/start` | none | Google identity, then POST /v1/browser-sessions | `google-session.test.mjs` |
+| `/sign-in` | Sign out | `WEB POST /api/auth/sign-out` | own session | browser_sessions | `google-session.test.mjs` |
+| `/workspace` | Read one local calculation by ID | `GET /v1/calculations/:calculationId` | models:read | calculations | none |
+| `/workspace/access` | List the projects the person can open | `GET /v1/projects` | own grants | domain_project_grants | `workspace-access-browser-check.mjs` |
+| `/workspace/access/project` | List who can open a project | `GET /v1/projects/:projectId/grants` | owner or admin | domain_project_grants, memberships | `project-people-browser-check.mjs` |
+| `/workspace/access/project` | Give or change a person's access | `PUT /v1/projects/:projectId/grants/:userId` | owner or admin; no more than their own grant | domain_project_grants | `project-people-browser-check.mjs` |
+| `/workspace/access/project` | Remove a person's access | `POST /v1/projects/:projectId/grants/:userId/revocations` | owner or admin | domain_project_grants | `project-people-browser-check.mjs` |
+| `/workspace/access/people` | List members | `GET /v1/members` | owner or admin | memberships, users | `organisation-people-browser-check.mjs` |
+| `/workspace/access/people` | Change a member's role | `PUT /v1/members/:userId` | owner or admin | memberships | `organisation-people-browser-check.mjs` |
+| `/workspace/access/people` | Remove a member | `POST /v1/members/:userId/removal` | owner or admin | memberships, browser_sessions | `organisation-people-browser-check.mjs` |
+| `/workspace/access/people` | List invitations | `GET /v1/invitations` | owner or admin | organization_invitations | `organisation-people-browser-check.mjs` |
+| `/workspace/access/people` | Invite a person | `POST /v1/invitations` | owner or admin | organization_invitations | `organisation-people-browser-check.mjs` |
+| `/workspace/access/people` | Withdraw an invitation | `POST /v1/invitations/:invitationId/revocations` | owner or admin | organization_invitations | `organisation-people-browser-check.mjs` |
+| `/workspace/access/settings` | Read a project's name and earlier names | `GET /v1/projects/:projectId/name` | any grant on the project | domain_project_names | `project-settings-browser-check.mjs` |
+| `/workspace/access/settings` | Rename a project | `PUT /v1/projects/:projectId/name` | owner or admin | domain_project_names | `project-settings-browser-check.mjs` |
+| `/workspace/access/settings` | Archive a project | `POST /v1/projects/:projectId/archive` | owner or admin | domain_projects | `project-settings-browser-check.mjs` |
+| `/workspace/models` | List model versions of a project | `GET /v1/projects/:projectId/model-registry/:view?` | models:read | domain_model_versions, domain_model_activations | `project-model-registry-browser-check.mjs` |
+| `/workspace/models` | Run GF-M38 and reopen saved runs | `POST /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read + runs:write | domain_run_manifests, domain_run_attempts, domain_run_outputs | `runway-workspace-browser-check.mjs` |
+| `/workspace/datasets` | List datasets and snapshots | `GET /v1/projects/:projectId/datasets/:datasetId?` | datasets:read | domain_datasets, domain_dataset_snapshots, domain_dataset_policies | `dataset-run-selection-browser-check.mjs` |
+| `/workspace/datasets` | Run a valuation on an exact snapshot | `POST /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read + runs:write + datasets:read | domain_run_manifests, domain_dataset_snapshots | `dataset-run-selection-browser-check.mjs` |
+| `/workspace/runs` | Open a run, its attempts, receipts and evidence | `GET /v1/projects/:projectId/:resource/:resourceId/:view?` | models:read + runs:read + evidence:read | domain_run_manifests, domain_run_outputs, domain_experiment_results | `run-record-browser-check.mjs` |
+| `/workspace/runs` | List a model's runs to compare two | `GET /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read | domain_run_manifests | `run-record-browser-check.mjs` |
+| `/workspace/runs` | Ask for a new run | `POST /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read + runs:write | domain_run_manifests | `run-record-browser-check.mjs` |
+| `/workspace/runs` | Ask for an exact replay | `POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays` | models:read + runs:read + evidence:read + replay:read + replay:run + runs:write | domain_valuation_replays | `run-record-browser-check.mjs` |
+| `/venture-round-pack` | Create a project | `POST /v1/projects` | owner or admin | domain_projects, domain_project_grants | `pack-start-browser-check.mjs` |
+| `/venture-round-pack` | Propose a saved model | `POST /v1/ai/tools/:tool` | owner, admin, analyst, developer; models:write | tool_changes, models | `pack-journey-browser-check.mjs` |
+| `/venture-round-pack` | Approve and apply the saved model | `POST /v1/ai/changes/:changeId/:action` | owner, admin, analyst, developer; models:write; another person approves | tool_changes, models | `pack-journey-browser-check.mjs` |
+| `/venture-round-pack` | List the model versions a project can add | `GET /v1/projects/:projectId/approved-model-versions` | owner or admin; models:write | domain_model_versions | `pack-journey-browser-check.mjs` |
+| `/venture-round-pack` | Load a test-evidence bundle | `POST /v1/projects/:projectId/model-evidence/admission-bundles` | owner or admin; runs:write + evidence:write | domain_experiment_results | `pack-journey-browser-check.mjs` |
+| `/venture-round-pack` | Add a model version | `POST /v1/projects/:projectId/model-registry/:versionId` | owner or admin; models:write | domain_model_versions | `pack-journey-browser-check.mjs` |
+| `/venture-round-pack` | Approve a model version for use | `POST /v1/projects/:projectId/model-registry/:versionId/activations` | owner or admin; models:activate + evidence:read | domain_model_activations | `pack-journey-browser-check.mjs` |
+| `/venture-round-pack` | Calculate the valuation, runway and customer plan | `POST /v1/projects/:projectId/model-registry/:versionId/runs` | models:read + runs:read + runs:write | domain_run_manifests, domain_run_outputs | `venture-round-pack-browser-check.mjs` |
+| `/reviews/bundle` | Read a result's evidence and reviews | `GET /v1/projects/:projectId/evidence-reviews` | models:read + runs:read + evidence:read | domain_evidence_reviews, domain_evidence_review_decisions | `evidence-review-browser-check.mjs` |
+| `/reviews/bundle` | Ask for a review | `POST /v1/projects/:projectId/evidence-reviews` | owner, admin, analyst, developer; evidence:write | domain_evidence_reviews | `evidence-review-browser-check.mjs` |
+| `/reviews/bundle` | Approve or refuse | `POST /v1/projects/:projectId/evidence-reviews/:reviewId/decisions` | named reviewer, never the requester; results:review | domain_evidence_review_decisions | `evidence-review-browser-check.mjs` |
+| `/reviews/bundle` | Download the approved evidence pack | `GET /v1/projects/:projectId/evidence-exports/:kind/:subjectId` | models:read + runs:read + evidence:read; approved review in force | domain_evidence_reviews, artifact store | `evidence-review-browser-check.mjs` |
+| `/reviews/cash` | List cash projects | `GET /v1/financial/cash-projects` | models:read + runs:read | domain_cash_runs, domain_project_grants | `authorized-cash-browser-check.mjs` |
+| `/reviews/cash` | Open a stored cash run and its file | `GET /v1/financial/cash-runs/:id/artifact` | models:read + runs:read + evidence:read | domain_cash_runs, artifacts | `authorized-cash-browser-check.mjs` |
+| `/reviews/cash` | Propose, review, cancel and apply a changed input | `POST /v1/ai/changes/:changeId/:action` | owner, admin, analyst, developer; models:write; another person reviews | tool_changes, assumptions | `authorized-cash-browser-check.mjs` |
+| `/reviews/cash` | Ask for a review of the run | `POST /v1/financial/cash-runs/:id/reviews` | owner, admin, analyst, developer; evidence:write | domain_cash_reviews | `authorized-cash-browser-check.mjs` |
+| `/reviews/cash` | Approve or refuse the run | `POST /v1/financial/cash-runs/:id/reviews/:reviewId/decisions` | named reviewer, never the requester | domain_cash_review_decisions | `authorized-cash-browser-check.mjs` |
+| `/reviews/cash` | Export the reviewed run | `GET /v1/financial/cash-runs/:id/reviews/:reviewId/export` | models:read + runs:read + evidence:read | domain_cash_reviews, artifacts | `authorized-cash-browser-check.mjs` |
+| `/reviews/cash` | Replay the run and compare | `POST /v1/financial/cash-runs/:id/replays` | replay:read + replay:run + runs:write | domain_cash_replays | `cash-replay-browser-check.mjs` |
+| `/reviews/record` | Open a review record | `GET /v1/governance/reviews/:id` | requester, named reviewer or oversight role | governance_reviews, governance_events | `governance-review-browser-check.mjs` |
+| `/reviews/record` | Ask for a new review | `POST /v1/governance/reviews` | owner, admin, analyst, developer | governance_reviews | `governance-actions-browser-check.mjs` |
+| `/reviews/record` | Record a decision | `POST /v1/governance/reviews/:id/decisions` | named reviewer, never the requester | governance_events | `governance-actions-browser-check.mjs` |
+| `/reviews/record` | Record a finding | `POST /v1/governance/reviews/:id/findings` | named reviewer | governance_events | `governance-actions-browser-check.mjs` |
+| `/reviews/record` | Answer or resolve a finding | `POST /v1/governance/reviews/:id/remediation` | requester, or the reviewer who opened it | governance_events | `governance-actions-browser-check.mjs` |
+| `/reviews/record` | Authorize a release | `POST /v1/governance/releases` | owner or admin | release_authorizations | `governance-actions-browser-check.mjs` |
+| `/reviews/record` | Record a release execution | `POST /v1/governance/releases/:id/executions` | owner or admin | release_executions | `governance-actions-browser-check.mjs` |
+| `/reports/documents` | List generation attempts | `GET /v1/generative/attempts` | runs:read + evidence:read | grounded_records | `memo-revision-browser-check.mjs` |
+| `/reports/documents` | Ask for a grounded draft | `POST /v1/generative/attempts` | owner, admin, analyst, developer; model workflow must be admitted | grounded_records | `memo-revision-browser-check.mjs` |
+| `/reports/documents` | Review a draft | `POST /v1/generative/drafts/:id/reviews` | owner, admin, analyst, reviewer; never the author | grounded_records | `memo-revision-browser-check.mjs` |
+| `/reports/documents` | Export a reviewed document | `POST /v1/generative/drafts/:id/exports` | owner, admin, analyst, developer | grounded_records | `memo-revision-browser-check.mjs` |
+| `/reports/scenario-narratives` | Read a scenario narrative | `GET /v1/generative/drafts/:id` | runs:read + evidence:read | grounded_records | `scenario-narrative-scope-browser-check.mjs` |
+| `/admin/activity` | Read organization activity | `GET /v1/audit` | any member; each event filtered by project grant | audit_events | `audit-activity-browser-check.mjs` |
+| `/admin` | Check workspace access | `GET /v1/projects` | own grants | domain_project_grants | `workspace-access-browser-check.mjs` |
+| `/workspace/personal` | Create the workspace | `POST /v1/personal/workspace` | own identity only | personal_workspaces | `personal-workspace-browser-check.mjs` |
+| `/workspace/personal` | Save a run or a new version | `POST /v1/personal/runs` | own identity only | personal_runs | `personal-workspace-browser-check.mjs` |
+| `/workspace/personal` | Reopen saved runs | `GET /v1/personal/runs` | own identity only | personal_runs | `personal-workspace-browser-check.mjs` |
+| `/workspace/personal` | Erase a run's figures | `POST /v1/personal/runs/:runId/erasure` | own identity only | personal_runs | `personal-workspace-browser-check.mjs` |
+| `/workspace/personal` | Make, check and export a private report | `POST /v1/personal/reports` | own identity only | personal_reports, personal_report_checks | `personal-workspace-browser-check.mjs` |
+
+## What each connected page says while it waits, when it is empty and when it fails
+
+These are the words on the page, or the start of them.
+
+| Page | Sign-in | Loading | Empty | Error |
+| --- | --- | --- | --- | --- |
+| `/workspace` | none (local demo API only) | Checking local configuration… | not shown | Could not reach the local calculation service. |
+| `/workspace/access` | organization session | Checking workspace access… | has no authorized projects | unavailable |
+| `/workspace/access/project` | organization session | Reading who can open this project… | not shown | You cannot see who has access |
+| `/workspace/access/people` | organization session | Reading who belongs to your organisation… | not shown | This list cannot be read now |
+| `/workspace/access/settings` | organization session | Checking workspace access… | There are no earlier names. | could not be read |
+| `/workspace/models` | organization session | Loading the exact version… | has no model versions yet | unavailable. Try checking again. |
+| `/workspace/datasets` | organization session | Reading from the service… | No snapshots are available on this page. | unavailable |
+| `/workspace/runs` | organization session | Loading the run record… | No output is stored for this run. | could not be read, so no item is shown. |
+| `/workspace/personal` | personal session (off by default) | Reading the saved run… | No saved run is shown. | Check again |
+| `/venture-round-pack` | organization session | Loading… | You have no project yet. | could not be read. Code: |
+| `/reviews/bundle` | organization session | Loading the evidence and its reviews… | No review has been requested. | unavailable |
+| `/reviews/cash` | organization session | Checking your current access before showing this project again… | No authorized cash project | No file was saved. |
+| `/reviews/record` | organization session | Reading the current review state… | No recorded decisions for this request. | could not return this review record. Try again. |
+| `/reports/documents` | organization session | Checking current access and sources | No compatible attempts were returned. | unavailable |
+| `/reports/scenario-narratives` | organization session | Checking current source access… | not shown | unavailable; no current scenario is inferred. |
+| `/admin/activity` | organization session | Reading activity… | No activity you can view. | unavailable |
+| `/admin` | organization session | Checking workspace access… | has no authorized projects | unavailable |
+| `/sign-in` | none | not shown | not shown | unavailable |
+| `/home` | none; shows more when signed in | Checking project access… | not shown | Project access could not be checked. |
+| `/contact` | none | Sending… | not shown | Try again |
+
+## Not connected yet
+
+| Need | Service route today | State |
+| --- | --- | --- |
+| Sign in from a workspace page and come back to it | `POST /v1/browser-sessions` | Broken. Signed-out workspace pages link to /workspace/access/sign-in, a form that only checks how an e-mail address is written. /sign-in works, and it returns a member to /workspace/access, not to the page they left. |
+| Accept an invitation | `POST /v1/invitations/acceptances` | No page on this branch. Built in #2143 (sign-in with an invitation link). |
+| End another member's sessions | `POST /v1/users/:userId/browser-sessions/revocations` | No page. Removing the member already ends them. |
+| Run a saved, approved model definition | none | Built in #1972 and #2051, both open. |
+| Backtest a project strategy | none | API in #2051, screen in #2057, joined there. /evaluation shows recorded studies only. |
+| Upload a dataset or a new version | none | No upload route exists. Quarantine and reconciliation are in the draft #1882; permitted use is read-only on /workspace/datasets. |
+| Save scenarios and assumptions for any model | `POST /v1/models/:modelId/scenarios` | No page calls it. Only the cash model's inputs can be changed, on /reviews/cash. /scenarios is a recorded example. |
+| Resume the exact pending task | none | No service lists a person's open work. /home links to places, not to tasks (#1529). |
+| Store an institutional report | none | Built in the draft #2048. /reports/saved is a recorded example. |
+| Reopen or stop a durable job | none | Built in #2138. /deployments/jobs is a recorded example. |
+| Federation rounds, privacy budget and proof checks | `POST /v1/federation/rounds` | No page calls it. /federations and /evidence show recorded examples. |
+| Billing | `POST /v1/billing/checkout` | No page, on purpose: billing and prices are not approved. |
+| Create an organization | `POST /v1/organizations` | No page, on purpose: the service refuses it outside the local demo. An operator sets one up. |
+
+## Pages that call no service for their records
+
+**Workspace pages with controls** (153): `/collaboration`, `/collaboration/assignments`, `/collaboration/discussions/RUN-2292`, `/collaboration/invitations`, `/collaboration/return`, `/collaboration/tasks`, `/community/groups`, `/data`, `/data/adoption`, `/data/connections`, `/data/connector-recovery`, `/data/feeds`, `/data/market-data`, `/data/provider`, `/data/provider-proposals`, `/data/rights`, `/data/sharing`, `/data/sharing/aggregate-preview`, `/data/sharing/grant`, `/data/sharing/grants`, `/data/sharing/methods`, `/data/sharing/review`, `/data/sharing/submission`, `/data/statements`, `/data/usage`, `/deployments`, `/deployments/environments`, `/deployments/jobs`, `/deployments/jobs/mine`, `/deployments/jobs/new`, `/deployments/monitoring`, `/deployments/production`, `/deployments/release`, `/design-system`, `/design-system/checks`, `/design-system/error-summary`, `/design-system/exact-values`, `/design-system/held-decision`, `/design-system/motion`, `/design-system/navigation`, `/design-system/outcome-summary`, `/design-system/retry`, `/design-system/row-actions`, `/design-system/scope-and-provenance`, `/design-system/sharing-method`, `/design-system/states`, `/evaluation`, `/evaluation/allowance-bridge`, `/evaluation/benchmark`, `/evaluation/calendar-reference`, `/evaluation/data-coverage`, `/evaluation/debt-maturities`, `/evaluation/evidence`, `/evaluation/factor-reference`, `/evaluation/fx-reference`, `/evaluation/growth-equity-reference`, `/evaluation/infrastructure-reference`, `/evaluation/liquidity-stress`, `/evaluation/model-classes`, `/evaluation/momentum-reference`, `/evaluation/owner-reference`, `/evaluation/project-finance-reference`, `/evaluation/quoting-reference`, `/evaluation/ranking-backtest`, `/evaluation/recapitalization-reference`, `/evaluation/runway-reference`, `/evaluation/startup-funding`, `/evidence`, `/evidence/execution`, `/evidence/experiment`, `/evidence/operation`, `/evidence/proof-profile`, `/federations`, `/funding`, `/funding/collection`, `/funding/investment`, `/funding/payouts`, `/funding/requests`, `/governance`, `/governance/analytics`, `/governance/audits`, `/governance/audits/AUD-0061`, `/governance/audits/AUD-0062`, `/governance/audits/AUD-0062/evidence`, `/governance/audits/new`, `/governance/communications`, `/governance/external`, `/governance/issues`, `/governance/issues/ISS-0032`, `/governance/roles`, `/governance/standards`, `/governance/vendor-cases`, `/home/developer`, `/integration-review`, `/issue-designs`, `/issue-designs/[issue]`, `/learn`, `/learn/cash-timing`, `/learn/certificates`, `/learn/keyboard-and-touch`, `/learn/paths`, `/marketplace`, `/marketplace/billing`, `/marketplace/compare`, `/marketplace/developers`, `/marketplace/developers/[slug]`, `/marketplace/entitlements`, `/marketplace/entitlements/request`, `/marketplace/licences`, `/marketplace/preferences`, `/models`, `/models/[slug]`, `/models/[slug]/compare`, `/models/[slug]/results`, `/models/[slug]/versions/[versionId]`, `/models/builder`, `/models/builder/draft`, `/models/claim-fraud-vision/screening`, `/models/fraud-graph/alert-history`, `/models/mine`, `/models/mine/versions`, `/models/re-acquisition-underwriter/refinance`, `/onboarding`, `/portfolio`, `/portfolio/allocations`, `/portfolio/bots`, `/portfolio/insights`, `/portfolio/live`, `/portfolio/orders`, `/portfolio/performance`, `/portfolio/performance/attribution`, `/portfolio/risk`, `/portfolio/transactions`, `/portfolio/watchlist`, `/programme`, `/programme/recovery-check`, `/reports`, `/reports/cash-receipt`, `/reports/disclosure-lineage`, `/reports/saved`, `/reports/saved/RPT-0021`, `/reports/saved/RPT-0021/audience`, `/reports/saved/RPT-0021/deliveries`, `/reports/saved/RPT-0021/deliveries/[deliveryId]/revoke`, `/reports/saved/RPT-0021/schedule`, `/reports/templates`, `/reports/trade-document-evidence`, `/reviews`, `/reviews/approval-request`, `/reviews/operation`, `/scenarios`, `/scenarios/observed`, `/workspace/access/sign-in`
+
+**Workspace pages to read** (2): `/evidence/[...missing]`, `/federation`
+
+**Public pages** (27): `/`, `/about`, `/explore/models`, `/explore/models/[slug]`, `/explore/models/cash-flow-runway`, `/explore/models/securitization-modeler`, `/legal`, `/pricing`, `/privacy`, `/publications`, `/publications/[id]`, `/publications/[id]/[revision]`, `/resources`, `/resources/evidence-labels`, `/resources/guides/[slug]`, `/resources/methods/accretion-dilution`, `/resources/methods/credit-oracle`, `/resources/methods/portfolio-optimiser`, `/resources/methods/real-options-valuation`, `/resources/methods/reversal-detector`, `/resources/methods/runway-calculation`, `/resources/methods/strategy-construction-engine`, `/resources/model-guides`, `/resources/model-guides/[version]`, `/use-cases`, `/use-cases/[slug]`, `/use-cases/forecast-cash-runway`
