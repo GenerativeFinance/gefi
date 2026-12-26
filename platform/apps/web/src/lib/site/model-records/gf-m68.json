@@ -10,7 +10,7 @@
   "source": 1,
   "chosenBy": "hand",
   "reason": "Two versions were declared when this record was built. This one makes the ranking, and the recorded study measured it. The other one only prepares the input data so that no value is used before it was available.",
-  "others": ["momentum-pit-availability-1.0.0.json"],
+  "others": [{"file":"momentum-pit-availability-1.0.0.json","example":"momentum-pit-availability-1.0.0-example.json"}],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/momentum_screener.py","entry":"gefi_quant.momentum_screener.momentum_screener"}
  },
  "decision": {"text":"Refuse outcomes that overlap","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":"momentum-walk-forward-1.1.0"},

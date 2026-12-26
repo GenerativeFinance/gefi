@@ -81,7 +81,7 @@ export function modelAnswers(page: ModelPageView): readonly ModelAnswer[] {
       texts: present(prohibitedUse.state === "absent" ? [prohibitedUse.sentence, allowedUse.state === "absent" ? null : ALLOWED_USE_TOO] : []),
       lines: [
         ...(prohibitedUse.state === "recorded" ? recorded(record, prohibitedUse.items) : allowedUse.state === "recorded" ? recorded(record, allowedUse.items) : []),
-        ...otherProhibitedUse.flatMap(({ version, items }) => items.map((item) => ({ name: otherVersionNote(version), text: withoutReferences(plainText(item)) }))),
+        ...otherProhibitedUse.flatMap(({ versions, items }) => items.map((item) => ({ name: otherVersionNote(versions), text: withoutReferences(plainText(item)) }))),
       ],
     },
     { id: "people", question: "Who made it, and who checked it?", open: null, texts: [...measured.people.sentences, NO_CHECKER], lines: [], link: to("people") },

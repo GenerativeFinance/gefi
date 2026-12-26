@@ -10,7 +10,7 @@
   "source": 1,
   "chosenBy": "admitted",
   "reason": "When this record was built, this was the version whose experiment result is admitted.",
-  "others": ["fx-triangular-cycle-1.1.0.json"],
+  "others": [{"file":"fx-triangular-cycle-1.1.0.json","example":"fx-triangular-cycle-1.1.0-example.json"}],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/fx_triangular.py","entry":"gefi_quant.fx_triangular.fx_triangular"}
  },
  "decision": {"text":"Take the quoting precision; refuse an edge that rounding could explain","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":"fx-triangular-cycle-1.1.0"},
@@ -118,7 +118,7 @@
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
  "otherProhibitedUse": [
   {
-   "version": "fx-triangular-cycle-1.1.0",
+   "versions": ["fx-triangular-cycle-1.1.0"],
    "items": [{"text":"Investment advice, order placement, live trading or a claim of future returns.","source":3,"place":"prohibitedUses[0]"}]
   }
  ],

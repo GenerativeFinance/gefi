@@ -10,7 +10,11 @@
   "source": 0,
   "chosenBy": "admitted",
   "reason": "When this record was built, this was the version whose experiment result is admitted.",
-  "others": ["purchase-allocation-stepup-1.0.0.json","purchase-policy-journals-1.0.0.json"],
+  "others": [
+   {"file":"purchase-allocation-stepup-1.0.0.json","example":"purchase-allocation-stepup-1.0.0-example.json"},
+   {"file":"purchase-policy-journals-1.0.0.json","example":"purchase-policy-journals-1.0.0-example.json"},
+   {"file":"royalty-intangible-1.0.0.json","example":"royalty-intangible-1.0.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/purchase_allocation.py","entry":"gefi_quant.purchase_allocation.purchase_allocation"}
  },
  "question": {"state":"absent","sentence":"No research question is recorded for this model yet."},
@@ -53,8 +57,8 @@
   "does": "The calculation takes the fair value of the assets and subtracts the liabilities and the deferred tax. What the price exceeds this by is goodwill. A price below it is marked for review and is not booked as a gain.",
   "get": "You get goodwill, net assets, and the write-down of each asset for every month.",
   "rules": [
-   {"text":"Identifiable net assets equal supplied asset FV minus liability FV and explicit deferred-tax liability.","source":3,"place":"GF-M28 partial numerical slice — purchase-allocation-1.0.0"},
-   {"text":"Signed residual is measurement total minus net assets; positive residual is goodwill, negative residual is a bargain amount requiring review, not an automatically booked gain.","source":3,"place":"GF-M28 partial numerical slice — purchase-allocation-1.0.0"},
+   {"text":"Identifiable net assets equal supplied asset FV minus liability FV and explicit deferred-tax liability.","source":4,"place":"GF-M28 partial numerical slice — purchase-allocation-1.0.0"},
+   {"text":"Signed residual is measurement total minus net assets; positive residual is goodwill, negative residual is a bargain amount requiring review, not an automatically booked gain.","source":4,"place":"GF-M28 partial numerical slice — purchase-allocation-1.0.0"},
    {"text":"Straight-line amortization charge for month i is round_half_even(FV*i/life) - round_half_even(FV*(i-1)/life), capped at the life","source":0,"place":"rounding"}
   ]
  },
@@ -106,6 +110,16 @@
   ]
  },
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "versions": ["royalty-intangible-1.0.0"],
+   "items": [
+    {"text":"Reporting the value as an audited, appraised or specialist-approved fair value.","source":3,"place":"prohibitedUses[0]"},
+    {"text":"Posting an allocation, journal or tax basis from it without independent accounting, valuation and tax review.","source":3,"place":"prohibitedUses[1]"},
+    {"text":"Use on real transaction records, or in a production or automated workflow, without separate authorization.","source":3,"place":"prohibitedUses[2]"}
+   ]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -122,6 +136,7 @@
   {"path":"platform/services/quant-engine/declarations/purchase-allocation-1.0.0.json","sha256":"db4bb350afb1df5de172c4e4952775237e7f777fe8adbef169c1f2d39254b5d5"},
   {"path":"platform/services/quant-engine/declarations/purchase-allocation-1.0.0-example.json","sha256":"390416ab7d3d5cd314f84bc80886435ea6462b035c44ffd61fc96b755ebf1f14"},
   {"path":"platform/services/quant-engine/tests/test_purchase_allocation_identities.py","sha256":"5fa80d189170988fba07aa46635b612ee005d9827e1e9faf4064356a61f30337"},
+  {"path":"platform/services/quant-engine/declarations/royalty-intangible-1.0.0.json","sha256":"c71669ec8a0668d9d30b78aec07b0e10a4d82e007d2d82340894375ff1ef6e9d"},
   {"path":"platform/services/quant-engine/PURCHASE-ALLOCATION-HANDOFF.md","sha256":"b811ff1af9f42728d8b5368d996cccbd4a96b67760d44c7417862ccf4d2af4c8"}
  ]
 }

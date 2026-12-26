@@ -10,7 +10,10 @@
   "source": 2,
   "chosenBy": "hand",
   "reason": "Three versions were declared when this record was built. This one turns signals into positions with full costs, and a recorded study measured it. One of the others only combines signals, and the third one searches several assets together.",
-  "others": ["signal-composition-1.0.0.json","strategy-joint-lots-1.0.0.json"],
+  "others": [
+   {"file":"signal-composition-1.0.0.json","example":"signal-composition-1.0.0-example.json"},
+   {"file":"strategy-joint-lots-1.0.0.json","example":"strategy-joint-lots-1.0.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/strategy_nonlinear_costs.py","entry":"gefi_quant.strategy_nonlinear_costs.construct_with_convex_costs"}
  },
  "question": {

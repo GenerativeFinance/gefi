@@ -26,7 +26,7 @@ function Version({ row, name: title }: { row: AssistantVersion; name: string }) 
       <Lines title="Assumptions" rows={row.assumptions} />
       <div className="col" style={{ gap: 4 }}><h5 className="sm b">Data you must supply</h5><p className="xs mu">Field names as the declaration gives them.</p>
         {row.inputs?.length ? <ul className="sm" style={{ paddingLeft: 20, margin: 0 }}>{row.inputs.map(({ name, required }) => <li key={name} className="any"><code>{name}</code> ({required ? "required" : "optional"})</li>)}</ul> : <p className="sm">This version accepts more than one form of input. Read its declaration.</p>}</div>
-      <Lines title="Dataset it needs" rows={row.dataRequirement} />
+      <Lines title="Dataset it needs" rows={row.dataRequirement.filter(([, text]) => text !== "none")} none={row.dataRequirement.length ? "None. You supply every value." : undefined} />
       <Lines title="Units" rows={row.units} />
       <Lines title="Period covered" rows={row.horizon} />
       <Lines title="Missing values" rows={row.missingValues} />

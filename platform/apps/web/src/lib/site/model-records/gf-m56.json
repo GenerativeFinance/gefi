@@ -10,7 +10,7 @@
   "source": 1,
   "chosenBy": "hand",
   "reason": "Two versions were declared when this record was built. A recorded decision of 24 December 2026 calls this one the current version. It uses the calculation of the older version and refuses cases in which negative interest would use up the whole amount. The recorded study measured the older version, carry-trade-1.0.0.",
-  "others": ["carry-trade-1.0.0.json"],
+  "others": [{"file":"carry-trade-1.0.0.json","example":"carry-trade-1.0.0-example.json"}],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/carry_trade_110.py","entry":"gefi_quant.carry_trade_110.carry_trade"}
  },
  "decision": {"text":"carry-trade-1.1.0 is the current version","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":"carry-trade-1.1.0"},

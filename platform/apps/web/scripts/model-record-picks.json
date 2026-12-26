@@ -36,7 +36,13 @@
    }
   },
   "GF-M02": {
-   "version": {"file":"portfolio-optimiser-1.0.0.json","chosenBy":"only"},
+   "version": {
+    "file": "portfolio-optimiser-1.0.0.json",
+    "chosenBy": "hand",
+    "reason": "Two versions were declared when this record was built. The recorded portfolio studies measured this one, which chooses the weights. The other version, black-litterman-returns-1.0.0, turns supplied views into expected returns and chooses no weights. Its file says that no study was run on it.",
+    "measuredIn": ["platform/evaluation/results/gfm02-min-variance/final-attempt-1.json", "platform/evaluation/results/gfm02-regime-distribution/final-attempt-1.json"],
+    "others": ["black-litterman-returns-1.0.0.json"]
+   },
    "question": [{"kind":"study","file":"platform/evaluation/protocols/gfm02-min-variance-v1.json"}],
    "outputs": [
     {"path":"weights[0].weight","label":"Share of the capital in each asset","kind":"ratio","unit":"units.weightsAndReturns","words":"Dimensionless fractions.","exampleLabel":"Share of the capital in the first asset"},
@@ -233,7 +239,13 @@
    }
   },
   "GF-M07": {
-   "version": {"file":"liquidity-stress-1.0.0.json","chosenBy":"only"},
+   "version": {
+    "file": "liquidity-stress-1.0.0.json",
+    "chosenBy": "hand",
+    "reason": "Two versions were declared when this record was built. The recorded early warning study measured this one. The newer version lets each payment and each asset name the shock that applies to it. Its file says that it was not studied.",
+    "measuredIn": ["platform/evaluation/protocols/gfm07-liquidity-early-warning-v1.json"],
+    "others": ["liquidity-stress-1.1.0.json"]
+   },
    "question": [
     {"kind":"study","file":"platform/evaluation/protocols/gfm07-liquidity-early-warning-v1.json"},
     {"kind":"use_case","at":"stress-test-liquidity","model":"liquidity-stress-engine"}
@@ -274,7 +286,13 @@
    }
   },
   "GF-M08": {
-   "version": {"file":"mortgage-hazard-1.0.0.json","chosenBy":"only"},
+   "version": {
+    "file": "mortgage-hazard-1.0.0.json",
+    "chosenBy": "hand",
+    "reason": "Two versions were declared when this record was built. The recorded study of made-up mortgages measured this one, and that study failed. The newer version takes one market rate and one house price index for each month. Its file says that it was not studied.",
+    "measuredIn": ["platform/evaluation/protocols/gfm08-mortgage-competing-risk-v1.json"],
+    "others": ["mortgage-hazard-1.1.0.json"]
+   },
    "question": [
     {"kind":"study","file":"platform/evaluation/protocols/gfm08-mortgage-competing-risk-v1.json"},
     {"kind":"use_case","at":"estimate-credit-losses","model":"mortgage-default-prepay"}
@@ -315,9 +333,9 @@
    "version": {
     "file": "vendor-risk-1.0.0.json",
     "chosenBy": "hand",
-    "reason": "Three versions were declared when this record was built. The recorded incident study measured this one, which scores vendors. The other two only review vendor identities and count shared dependencies.",
+    "reason": "Four versions were declared when this record was built. The recorded incident study measured this one, which scores vendors. The newer version, vendor-risk-1.1.0, also scores vendors, and it treats a missing list of incidents as a gap. Its file says that it was not studied. The other two only review vendor identities and count shared dependencies.",
     "measuredIn": ["platform/evaluation/protocols/gfm09-vendor-incident-replay-v1.json"],
-    "others": ["vendor-dependencies-1.0.0.json","vendor-identity-review-1.0.0.json"]
+    "others": ["vendor-dependencies-1.0.0.json", "vendor-identity-review-1.0.0.json", "vendor-risk-1.1.0.json"]
    },
    "question": [{"kind":"readers"},{"kind":"study","file":"platform/evaluation/protocols/gfm09-vendor-incident-replay-v1.json"}],
    "outputs": [
@@ -401,7 +419,13 @@
    }
   },
   "GF-M11": {
-   "version": {"file":"tm-explainer-claim-review-1.0.0.json","chosenBy":"only"},
+   "version": {
+    "file": "tm-explainer-claim-review-1.0.0.json",
+    "chosenBy": "hand",
+    "reason": "Two versions were declared when this record was built, and no recorded study measured either of them. This one is described because a recorded check of its input and output was run on it. The newer version keeps the same findings and also checks the name of the other party in a draft.",
+    "measuredIn": ["platform/evaluation/results/s06-tm-claim-declaration/observed.json"],
+    "others": ["tm-explainer-claim-review-1.1.0.json"]
+   },
    "question": [
     {"kind":"research","file":"research/transaction-monitoring-explainer/RESEARCH.md","quote":"Its highest-value job is to reduce the work required to reconstruct why an existing monitoring rule or alert fired."},
     {"kind":"use_case","at":"triage-fraud-alerts","model":"transaction-monitoring-explainer"}
@@ -487,9 +511,9 @@
    "version": {
     "file": "trade-document-review-1.0.0.json",
     "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded reviewer study measured this one. The other version recovers missing text and passes its result on to this one.",
+    "reason": "Fourteen versions were declared when this record was built. The recorded reviewer study measured this one. The newer version, trade-document-review-1.1.0, makes the same kind of draft and gives a clear answer for some inputs that stopped this one. No recorded study of the newer version was found. The other twelve recover missing text, run one part of the checks, or measure how good the reading or the checks were.",
     "measuredIn": ["platform/evaluation/protocols/gfm13-independent-review-v1.json"],
-    "others": ["trade-doc-ocr-recovery-1.0.0.json"]
+    "others": ["trade-doc-bundle-1.0.0.json", "trade-doc-bundle-1.1.0.json", "trade-doc-bundle-confidence-1.0.0.json", "trade-doc-bundle-confidence-1.1.0.json", "trade-doc-extraction-evaluation-1.0.0.json", "trade-doc-field-type-evaluation-1.0.0.json", "trade-doc-ocr-recovery-1.0.0.json", "trade-doc-page-integrity-evaluation-1.0.0.json", "trade-doc-presentation-1.0.0.json", "trade-doc-presentation-1.1.0.json", "trade-doc-recon-1.0.0.json", "trade-doc-recon-1.1.0.json", "trade-document-review-1.1.0.json"]
    },
    "question": [{"kind":"use_case","at":"review-trade-documents","model":"trade-finance-doc-ai"}],
    "outputs": [
@@ -526,7 +550,13 @@
    }
   },
   "GF-M14": {
-   "version": {"file":"payment-router-1.0.0.json","chosenBy":"only"},
+   "version": {
+    "file": "payment-router-1.0.0.json",
+    "chosenBy": "hand",
+    "reason": "Three versions were declared when this record was built. The recorded payment study measured this one, which uses the same fee rule for every amount. In payment-router-fee-tiers-1.0.0 the fee rule changes with the amount, and payment-tier-route-eval-1.0.0 compares its routes with a direct payment. No recorded study of these two was found.",
+    "measuredIn": ["platform/evaluation/protocols/gfm14-payment-routing-v1.json"],
+    "others": ["payment-router-fee-tiers-1.0.0.json", "payment-tier-route-eval-1.0.0.json"]
+   },
    "question": [{"kind":"study","file":"platform/evaluation/protocols/gfm14-payment-routing-v1.json"}],
    "outputs": [
     {"path":"recommendedRoute.landedAmountMinor","label":"Amount that arrives","kind":"minor_units","unit":"units.amounts"},
@@ -982,7 +1012,7 @@
    }
   },
   "GF-M25": {
-   "version": {"file":"spin-off-1.0.0.json","chosenBy":"admitted","others":["spin-off-1.1.0.json","spin-off-statements-1.0.0.json"]},
+   "version": {"file":"spin-off-1.0.0.json","chosenBy":"admitted","others":["spin-off-1.1.0.json", "spin-off-1.2.0.json", "spin-off-statements-1.0.0.json"]},
    "question": [{"kind":"research","file":"_research/spin-off-model-evidence.md","quote":"The economic question: two independent companies versus one combined company"}],
    "outputs": [
     {"path":"periods[0].parentOperatingCashMinor","label":"Operating cash of the parent in each period","kind":"minor_units","unit":"units","words":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion.","exampleLabel":"Operating cash of the parent"},
@@ -1018,7 +1048,7 @@
    }
   },
   "GF-M26": {
-   "version": {"file":"carve-out-1.0.0.json","chosenBy":"admitted","others":["carve-out-1.1.0.json","carve-out-intercompany-1.0.0.json"]},
+   "version": {"file":"carve-out-1.0.0.json","chosenBy":"admitted","others":["carve-out-1.1.0.json", "carve-out-1.2.0.json", "carve-out-intercompany-1.0.0.json"]},
    "outputs": [
     {"path":"columns.reportedHistory.directContributionMinor","label":"Past result before shared costs","kind":"minor_units","unit":"units","words":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion."},
     {"path":"columns.allocatedHistory.allocatedContributionMinor","label":"Past result after shared costs","kind":"minor_units","unit":"units","words":"One caller-supplied currency and 0–6 minor digits. Money and allocation drivers are canonical integer strings. No display FX conversion."},
@@ -1053,7 +1083,7 @@
    }
   },
   "GF-M27": {
-   "version": {"file":"recapitalization-1.0.0.json","chosenBy":"admitted","others":["recapitalization-1.1.0.json","recapitalization-equity-rounds-1.0.0.json"]},
+   "version": {"file":"recapitalization-1.0.0.json","chosenBy":"admitted","others":["recapitalization-1.1.0.json", "recapitalization-before-after-1.0.0.json", "recapitalization-equity-rounds-1.0.0.json", "recapitalization-rate-sweep-1.0.0.json"]},
    "question": [
     {"kind":"research","file":"platform/docs/financial/recapitalization-model-research.md","quote":"Can the company safely service the additional debt after the distribution?"}
    ],
@@ -1095,7 +1125,7 @@
    }
   },
   "GF-M28": {
-   "version": {"file":"purchase-allocation-1.0.0.json","chosenBy":"admitted","others":["purchase-allocation-stepup-1.0.0.json","purchase-policy-journals-1.0.0.json"]},
+   "version": {"file":"purchase-allocation-1.0.0.json","chosenBy":"admitted","others":["purchase-allocation-stepup-1.0.0.json", "purchase-policy-journals-1.0.0.json", "royalty-intangible-1.0.0.json"]},
    "outputs": [
     {"path":"goodwillMinor","label":"Goodwill","kind":"minor_units","unit":"units.money"},
     {"path":"netIdentifiableAssetsMinor","label":"Fair value of assets less liabilities","kind":"minor_units","unit":"units.money"},
@@ -1126,7 +1156,7 @@
    }
   },
   "GF-M29": {
-   "version": {"file":"growth-equity-1.0.0.json","chosenBy":"admitted","others":["growth-equity-exit-1.0.0.json"]},
+   "version": {"file":"growth-equity-1.0.0.json","chosenBy":"admitted","others":["growth-equity-exit-1.0.0.json", "growth-equity-sensitivity-1.0.0.json"]},
    "outputs": [
     {"path":"investorExitProceedsMinor","label":"Money the investor gets at the exit","kind":"minor_units","unit":"units.money"},
     {"path":"investorMoic","label":"Money back for each unit invested","kind":"ratio","unit":"units.ratios","words":"Ownership, dilution and MOIC are exact rationals {numerator, denominator}."},
@@ -1160,7 +1190,7 @@
    }
   },
   "GF-M30": {
-   "version": {"file":"ipo-1.0.0.json","chosenBy":"admitted","others":["ipo-comparables-1.0.0.json"]},
+   "version": {"file":"ipo-1.0.0.json","chosenBy":"admitted","others":["ipo-comparables-1.0.0.json", "ipo-holder-ledger-1.0.0.json"]},
    "outputs": [
     {"path":"postOfferingCommonShares","label":"Shares after the offering","kind":"shares","unit":"units.shares"},
     {"path":"publicOwnership","label":"Share owned by the public","kind":"ratio","unit":"units.ratios"},
@@ -1238,7 +1268,7 @@
    }
   },
   "GF-M32": {
-   "version": {"file":"vc-valuation-1.0.0.json","chosenBy":"admitted"},
+   "version": {"file":"vc-valuation-1.0.0.json","chosenBy":"admitted","others":["vc-valuation-1.1.0.json"]},
    "question": [
     {"kind":"study","file":"platform/ci/benchmarks/vc-valuation.json","quote":"Does vc-valuation-1.0.0 return the hand-derived prices and ownership for the frozen VC cases?","at":"researchQuestion.question"}
    ],
@@ -1568,7 +1598,7 @@
    }
   },
   "GF-M39": {
-   "version": {"file":"fund-cash-model-1.0.0.json","chosenBy":"routed","others":["fund-cash-dispersion-1.0.0.json","fund-cash-dispersion-1.1.0.json"]},
+   "version": {"file":"fund-cash-model-1.0.0.json","chosenBy":"routed","others":["fund-cash-1.0.0.json", "fund-cash-dispersion-1.0.0.json", "fund-cash-dispersion-1.1.0.json", "fund-cash-scenarios-1.0.0.json", "fund-cash-stress-1.0.0.json"]},
    "question": [{"kind":"readers"},{"kind":"use_case","at":"fund-liquidity-planning","model":"fund-cash-flow-modeler"}],
    "outputs": [
     {"path":"cashFlowTable","label":"Cash flow of each period","kind":"rows"},

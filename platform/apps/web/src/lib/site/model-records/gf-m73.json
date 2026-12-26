@@ -10,7 +10,7 @@
   "source": 2,
   "chosenBy": "hand",
   "reason": "Two versions were declared when this record was built. This one looks for a plan to split an order, which is the question of this page, and a recorded study measured it. The other one only replays finished plans.",
-  "others": ["paper-book-execution-1.0.0.json"],
+  "others": [{"file":"paper-book-execution-1.0.0.json","example":"paper-book-execution-1.0.0-example.json"}],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/execution_completion_policy.py","entry":"gefi_quant.execution_completion_policy.train_completion_policy"}
  },
  "decision": {"text":"Compare fixed schedules, route (a). No training is authorized","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":null},

@@ -157,6 +157,11 @@
           "id": "review",
           "path": "platform/evaluation/results/gfm13-independent-review/attempt-1.json",
           "sha256": "886a461b1c776c8710c458341d8ea381ec8e96d633eee64a3a4b4f88304acb43"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/trade-document-review-1.1.0.json",
+          "sha256": "dad8396861f5efb275bcebced2013d6f56f454c0e9ff64af73424ab3ddf25c6d"
         }
       ],
       "lists": [
@@ -216,8 +221,19 @@
         "outcome": "passed",
         "source": "review",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "trade-document-review-1.0.0",
+            "source": "review",
+            "place": "producerVersionObserved"
+          },
+          {
+            "text": "trade-document-review-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",

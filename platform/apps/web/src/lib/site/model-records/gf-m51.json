@@ -10,7 +10,7 @@
   "source": 3,
   "chosenBy": "hand",
   "reason": "Two versions were declared when this record was built. The two recorded studies of this model measured this one. The newer version has the same signals and charges a cost on every trade, as a recorded decision of 24 December 2026 asks. No recorded study of the newer version was found.",
-  "others": ["trend-following-1.1.0.json"],
+  "others": [{"file":"trend-following-1.1.0.json","example":"trend-following-1.1.0-example.json"}],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/trend_following.py","entry":"gefi_quant.trend_following.trend_following"}
  },
  "decision": {"text":"Charge trades caused by drift and contract rolls","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":"trend-following-1.1.0"},
@@ -128,7 +128,7 @@
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
  "otherProhibitedUse": [
   {
-   "version": "trend-following-1.1.0",
+   "versions": ["trend-following-1.1.0"],
    "items": [{"text":"Investment advice, order placement, live trading or a claim of future returns.","source":5,"place":"prohibitedUses[0]"}]
   }
  ],

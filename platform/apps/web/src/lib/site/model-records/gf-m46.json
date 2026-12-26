@@ -10,7 +10,10 @@
   "source": 1,
   "chosenBy": "admitted",
   "reason": "When this record was built, this was the version whose experiment result is admitted.",
-  "others": ["re-underwriting-comparables-1.0.0.json","re-underwriting-comparables-1.1.0.json"],
+  "others": [
+   {"file":"re-underwriting-comparables-1.0.0.json","example":"re-underwriting-comparables-1.0.0-example.json"},
+   {"file":"re-underwriting-comparables-1.1.0.json","example":"re-underwriting-comparables-1.1.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/real_estate.py","entry":"gefi_quant.real_estate.underwrite_acquisition"}
  },
  "question": {

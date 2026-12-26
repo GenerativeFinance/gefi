@@ -10,7 +10,7 @@
   "source": 1,
   "chosenBy": "hand",
   "reason": "Two versions were declared when this record was built. The recorded study of this model measured this one. The newer version also charges a cost on the daily trades that undo price changes, as a recorded decision of 24 December 2026 asks. It leaves out trades in an asset that is not active on that day. No recorded study of the newer version was found.",
-  "others": ["cross-sectional-reversion-1.1.0.json"],
+  "others": [{"file":"cross-sectional-reversion-1.1.0.json","example":"cross-sectional-reversion-1.1.0-example.json"}],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/cross_sectional_reversion.py","entry":"gefi_quant.cross_sectional_reversion.cross_sectional_reversion"}
  },
  "decision": {"text":"Charge trades caused by drift","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":"cross-sectional-reversion-1.1.0"},
@@ -122,7 +122,7 @@
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
  "otherProhibitedUse": [
   {
-   "version": "cross-sectional-reversion-1.1.0",
+   "versions": ["cross-sectional-reversion-1.1.0"],
    "items": [{"text":"Investment advice, order placement, live trading or a claim of future returns.","source":3,"place":"prohibitedUses[0]"}]
   }
  ],

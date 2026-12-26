@@ -4,13 +4,13 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import {
-  ABSENT, CATALOGUE_PATH, DECLARATIONS_FOLDER, PICKS_PATH, RECORDS_FOLDER, VERSION_REASONS, buildModelRecord, buildModelRecords, recordFiles, recordText,
+  ABSENT, CATALOGUE_PATH, DECLARATIONS_FOLDER, PICKS_PATH, RECORDS_FOLDER, VERSION_REASONS, buildModelRecord, buildModelRecords, recordFiles, recordText, versionsNotListed,
 } from "../../../scripts/build-model-records.mjs";
 import { loadPhrases, scanText } from "../../../scripts/claims-scan.mjs";
 import { INVENTORY } from "./inventory.ts";
 import { MODEL_EVIDENCE_REGISTER, REGISTER_PATH } from "./model-evidence.ts";
 import {
-  FIELD_KIND_WORDS, NO_VALUE, codeWords, decisionNote, entryName, loadModelRecord, modelRecordId, otherVersionNote, parseModelRecord, plainText, rowText, sourceOf,
+  FIELD_KIND_WORDS, NO_VALUE, codeWords, decisionNote, entryName, newerVersion, loadModelRecord, modelRecordId, otherVersionNote, parseModelRecord, plainText, rowText, sourceOf,
   typeWords, versionsNotDescribed,
 } from "./model-record.ts";
 
@@ -276,13 +276,16 @@ test("each described version is a declared version of the model, and every hand 
     assert.equal(declaration.modelDefinitionId, entry(id).id, id);
     assert.equal(declaration.producer.version, version.version, id);
     assert.ok(existsSync(new URL(version.calculation.path, repository)), `${id}: ${version.calculation.path}`);
-    for (const other of version.others) assert.equal(json(`${DECLARATIONS_FOLDER}/${other}`).modelDefinitionId, entry(id).id, `${id}: ${other}`);
+    for (const { file: other, example } of version.others) {
+      assert.equal(example, existsSync(new URL(`${DECLARATIONS_FOLDER}/${other.replace(".json", "-example.json")}`, repository)) ? other.replace(".json", "-example.json") : null, `${id}: ${other}`);
+      assert.equal(json(`${DECLARATIONS_FOLDER}/${other}`).modelDefinitionId, entry(id).id, `${id}: ${other}`);
+    }
     if (version.chosenBy === "hand") {
       assert.ok(version.others.length > 0 && pick.measuredIn.length > 0 && pick.reason.length > 60, id);
       assert.ok(!Object.values(VERSION_REASONS).includes(version.reason), id);
       // The studies measured this version, or a recorded decision names it and the reason says which version they measured.
       if (pick.measured) assert.ok(record(id).decision.text.includes(version.version) && version.reason.includes(pick.measured), id);
-      for (const [name] of version.reason.matchAll(/[a-z0-9-]+-\d+\.\d+\.\d+/g)) assert.ok(version.others.includes(`${name}.json`), `${id}: ${name}`);
+      for (const [name] of version.reason.matchAll(/[a-z0-9-]+-\d+\.\d+\.\d+/g)) assert.ok(version.others.some(({ file }) => file === `${name}.json`), `${id}: ${name}`);
     } else {
       assert.equal(version.reason, VERSION_REASONS[version.chosenBy], id);
       if (version.chosenBy === "only") assert.deepEqual(version.others, [], id);
@@ -320,7 +323,7 @@ test("every model with a recorded decision shows it word for word and names the 
 /** What the files of one model forbid, by version, read without the build script. */
 function forbidden({ version }) {
   if (version.state !== "described") return {};
-  return Object.fromEntries([version.file, ...version.others].flatMap((file) => {
+  return Object.fromEntries([version.file, ...version.others.map((other) => other.file)].flatMap((file) => {
     const own = json(`${DECLARATIONS_FOLDER}/${file}`), companion = `${DECLARATIONS_FOLDER}/accountability/${file}`;
     const uses = [...own.prohibitedUses ?? [], ...existsSync(new URL(companion, repository)) ? json(companion).prohibitedUses : []];
     return uses.length ? [[own.producer.version, uses]] : [];
@@ -330,7 +333,7 @@ function forbidden({ version }) {
 test("a use that the file of any declared version forbids is shown with its version", (t) => {
   const shown = ({ version, prohibitedUse, otherProhibitedUse }) => Object.fromEntries([
     ...prohibitedUse.state === "recorded" ? [[version.version, prohibitedUse.items.map(({ text }) => text)]] : [],
-    ...otherProhibitedUse.map((other) => [other.version, other.items.map(({ text }) => text)]),
+    ...otherProhibitedUse.flatMap(({ versions, items }) => versions.map((other) => [other, items.map(({ text }) => text)])),
   ]);
   for (const item of records) assert.deepEqual(shown(item), forbidden(item), item.id);
   const own = records.filter(({ prohibitedUse }) => prohibitedUse.state === "recorded"), other = records.filter(({ otherProhibitedUse }) => otherProhibitedUse.length > 0);
@@ -342,7 +345,11 @@ test("a use that the file of any declared version forbids is shown with its vers
   const added = `${DECLARATIONS_FOLDER}/accountability/${trend.version.file}`;
   const later = buildModelRecord(entry("GF-M51"), picks.models["GF-M51"], (path) => path === added ? Buffer.from('{"prohibitedUses":["Orders."]}') : read(path));
   assert.deepEqual([later.prohibitedUse.items[0].text, later.sources[later.prohibitedUse.items[0].source].path], ["Orders.", added]);
-  assert.equal(otherVersionNote(trend.otherProhibitedUse[0].version), "The file of trend-following-1.1.0, another version of this model, forbids these uses.");
+  assert.equal(otherVersionNote(trend.otherProhibitedUse[0].versions), "The file of trend-following-1.1.0, another version of this model, forbids these uses.");
+  // Versions that forbid the same uses share one list.
+  for (const { id, otherProhibitedUse } of records) assert.equal(new Set(otherProhibitedUse.map(({ items }) => items.map(({ text }) => text).join("\n"))).size, otherProhibitedUse.length, id);
+  assert.ok(record("GF-M13").otherProhibitedUse.some(({ versions }) => versions.length > 1));
+  assert.equal(otherVersionNote(["a-1.0.0", "a-1.1.0", "b-1.0.0"]), "The files of a-1.0.0, a-1.1.0 and b-1.0.0, other versions of this model, forbid these uses.");
 });
 
 /** The version to describe: the admitted one, else the one connected to an API, else the only one. Null when a person must choose. */
@@ -362,8 +369,23 @@ test("a version declared after the record was built is listed and fails nothing"
 
   const credit = record("GF-M06"), declared = registerRow("GF-M06").declaredVersions;
   const later = { version: "credit-oracle-9.0.0", file: "credit-oracle-9.0.0.json" };
-  assert.deepEqual(versionsNotDescribed(credit, [...declared.filter(({ file }) => [credit.version.file, ...credit.version.others].includes(file)), later]), [later]);
+  assert.deepEqual(versionsNotDescribed(credit, [...declared.filter(({ file }) => [credit.version.file, ...credit.version.others.map((other) => other.file)].includes(file)), later]), [later]);
   assert.deepEqual(versionsNotDescribed(record("GF-M17"), [later]), [later]);
+
+  // A higher number of the same name is the newer version. Another name is another calculation, and 1.10 comes after 1.9.
+  const newer = (id, ...versions) => newerVersion(record(id), versions.map((version) => ({ version })));
+  assert.equal(newer("GF-M07", "liquidity-stress-1.0.0", "liquidity-stress-1.10.0", "liquidity-stress-1.9.0"), "liquidity-stress-1.10.0");
+  assert.equal(newer("GF-M07", "liquidity-stress-1.0.0", "liquidity-stress-0.9.0", "liquidity-stress-extra-2.0.0"), null);
+  assert.equal(newer("GF-M17", "any-1.0.0"), null);
+
+  // A record is written only when it lists every declared version, so "only" and a written number of versions are true.
+  const [, file] = [...buildModelRecords()].find(([name]) => name === "gf-m07.json"), only = new Map([["gf-m07.json", file]]);
+  const registered = (versions) => ({ models: [{ experimentId: "GF-M07", declaredVersions: versions.map((name) => ({ file: `${name}.json` })) }] });
+  assert.deepEqual(versionsNotListed(only, registered(["liquidity-stress-1.0.0", "liquidity-stress-1.1.0", "liquidity-stress-1.2.0"])), ["GF-M07:liquidity-stress-1.2.0.json"]);
+  assert.deepEqual(versionsNotListed(only, registered(["liquidity-stress-1.0.0", "liquidity-stress-1.1.0"])), []);
+  const { version: chosen, ...rest } = picks.models["GF-M07"], build = (change) => () => buildModelRecord(entry("GF-M07"), { ...rest, version: { ...chosen, ...change } }, read);
+  assert.throws(build({ others: [...chosen.others, "liquidity-stress-1.0.0.json"] }), /^Error: model_record_version_count_wrong:GF-M07:3/);
+  assert.throws(build({ chosenBy: "only" }), /^Error: model_record_not_the_only_version:GF-M07/);
 
   // The register changes with other work, so a difference is printed here and never fails.
   for (const item of records) {

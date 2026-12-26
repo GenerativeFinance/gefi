@@ -10,7 +10,7 @@
   "source": 1,
   "chosenBy": "hand",
   "reason": "Two versions were declared when this record was built. The recorded study of this model measured this one. The newer version finds the same events and marks the result when the newest price is too old, as a recorded decision of 24 December 2026 asks. Its file says that no experiment was run on it.",
-  "others": ["breakout-1.1.0.json"],
+  "others": [{"file":"breakout-1.1.0.json","example":"breakout-1.1.0-example.json"}],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/breakout.py","entry":"gefi_quant.breakout.breakout_signals"}
  },
  "decision": {"text":"GF-M53 breakout-1.1.0: breakout events that say when the newest bar is old (#1238, owner decision of 24 December 2026).","source":0,"place":"description of the file","version":"breakout-1.1.0"},
@@ -123,7 +123,7 @@
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
  "otherProhibitedUse": [
   {
-   "version": "breakout-1.1.0",
+   "versions": ["breakout-1.1.0"],
    "items": [
     {"text":"Orders, order routing or trading recommendations.","source":3,"place":"prohibitedUses[0]"},
     {"text":"Showing the events without their stale mark.","source":3,"place":"prohibitedUses[1]"},

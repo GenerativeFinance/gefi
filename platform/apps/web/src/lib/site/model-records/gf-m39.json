@@ -10,7 +10,13 @@
   "source": 2,
   "chosenBy": "routed",
   "reason": "When this record was built, no version had an admitted experiment result, and this was the version connected to an API in the code.",
-  "others": ["fund-cash-dispersion-1.0.0.json","fund-cash-dispersion-1.1.0.json"],
+  "others": [
+   {"file":"fund-cash-1.0.0.json","example":"fund-cash-1.0.0-example.json"},
+   {"file":"fund-cash-dispersion-1.0.0.json","example":null},
+   {"file":"fund-cash-dispersion-1.1.0.json","example":null},
+   {"file":"fund-cash-scenarios-1.0.0.json","example":"fund-cash-scenarios-1.0.0-example.json"},
+   {"file":"fund-cash-stress-1.0.0.json","example":"fund-cash-stress-1.0.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/fund_cash_model.py","entry":"gefi_quant.fund_cash_model.fund_cash_model"}
  },
  "question": {
@@ -55,8 +61,8 @@
   "does": "The calculation calls money from each investor by the amount still open and pays out by the original promise. Every period it adds what comes in and subtracts what goes out. It works out the return before and after fees.",
   "get": "You get the cash of every period, any amount that is missing, what each investor still owes, and the return before and after fees.",
   "rules": [
-   {"text":"Calls use the preserved remaining-uncalled-commitment allocation policy; distributions use original commitment proportions. Defaults are not silently reassigned to other LPs.","source":5,"place":"Financial contract"},
-   {"text":"Explicit period fees OR original-commitment × annual PPM × actual days / 365.","source":5,"place":"Financial contract"},
+   {"text":"Calls use the preserved remaining-uncalled-commitment allocation policy; distributions use original commitment proportions. Defaults are not silently reassigned to other LPs.","source":8,"place":"Financial contract"},
+   {"text":"Explicit period fees OR original-commitment × annual PPM × actual days / 365.","source":8,"place":"Financial contract"},
    {"text":"Accepted LP largest-remainder allocation/ID ties and half-even fulfillment.","source":2,"place":"rounding"}
   ]
  },
@@ -114,6 +120,16 @@
    {"text":"Use on real fund, LP or personal data, or in a production or automated workflow, without the activation, rights and review this version still requires.","source":4,"place":"prohibitedUses[2]"}
   ]
  },
+ "otherProhibitedUse": [
+  {
+   "versions": ["fund-cash-1.0.0","fund-cash-scenarios-1.0.0","fund-cash-stress-1.0.0"],
+   "items": [
+    {"text":"Issuing a capital call or distribution notice, or moving money.","source":5,"place":"prohibitedUses[0]"},
+    {"text":"Presenting a plan as a forecast of realised calls, distributions or fund performance.","source":5,"place":"prohibitedUses[1]"},
+    {"text":"Use on real fund or investor records, or in a production or automated workflow, without separate authorization.","source":5,"place":"prohibitedUses[2]"}
+   ]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -141,6 +157,9 @@
   {"path":"platform/services/quant-engine/declarations/fund-cash-model-1.0.0.json","sha256":"167af6ea759c6fa8d94b4facc9c105ddbb1247279ebe1f2636212e440ba553d8"},
   {"path":"platform/services/quant-engine/declarations/fund-cash-model-1.0.0-example.json","sha256":"78479b767aeaa0eb1c0e85ebc4bad62c2666fcfab53bc9a74d75854f503f5361"},
   {"path":"platform/services/quant-engine/declarations/accountability/fund-cash-model-1.0.0.json","sha256":"b656ab8e3dadfe03bfb8008981a4f80bb969944cfbe0352fa3012cf83638daa6"},
+  {"path":"platform/services/quant-engine/declarations/fund-cash-1.0.0.json","sha256":"f4f652f9cb18d3ab6e87737e15bdf4714eeff57f732e9b06541971c6d7c4ae28"},
+  {"path":"platform/services/quant-engine/declarations/fund-cash-scenarios-1.0.0.json","sha256":"5ab9103f98813380c05981367fad99c75ee2fcf9ec6a6e96d93c0efacfc876ed"},
+  {"path":"platform/services/quant-engine/declarations/fund-cash-stress-1.0.0.json","sha256":"2a2af28c91276997f196739446e70f4a959f99cf7c0e244a954acadafeb25d03"},
   {"path":"platform/services/quant-engine/FUND-CASH-MODEL-HANDOFF.md","sha256":"5feb5b80d726659b3677d360efc84311b90c55c2b1212e9abd489698c46b4a69"}
  ]
 }

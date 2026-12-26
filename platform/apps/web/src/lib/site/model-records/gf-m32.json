@@ -10,7 +10,7 @@
   "source": 1,
   "chosenBy": "admitted",
   "reason": "When this record was built, this was the version whose experiment result is admitted.",
-  "others": [],
+  "others": [{"file":"vc-valuation-1.1.0.json","example":"vc-valuation-1.1.0-example.json"}],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/vc_valuation.py","entry":"gefi_quant.vc_valuation.vc_valuation"}
  },
  "question": {
@@ -57,9 +57,9 @@
   "does": "The calculation multiplies the exit figure by the multiple and takes off net debt. It keeps the part that is left after the later rounds and divides it by the wanted return. That is the value after the investment.",
   "get": "You get the value of the company before and after the investment, and the share the investor needs today and holds at the exit. It is not a prediction of a fair price.",
   "rules": [
-   {"text":"Exit enterprise value is metric times multiple; equity is max(0, enterprise minus explicit net debt), allowing signed net debt to represent net cash.","source":4,"place":"GF-M32 numerical handoff — vc-valuation-1.0.0"},
-   {"text":"Post-money = exit equity times retention / target MOIC. Current required ownership = investment / post-money; exit ownership is current ownership times retention. Pre-money = post-money minus the investment.","source":4,"place":"GF-M32 numerical handoff — vc-valuation-1.0.0"},
-   {"text":"retention is the product of (1-dilution).","source":4,"place":"GF-M32 numerical handoff — vc-valuation-1.0.0"}
+   {"text":"Exit enterprise value is metric times multiple; equity is max(0, enterprise minus explicit net debt), allowing signed net debt to represent net cash.","source":5,"place":"GF-M32 numerical handoff — vc-valuation-1.0.0"},
+   {"text":"Post-money = exit equity times retention / target MOIC. Current required ownership = investment / post-money; exit ownership is current ownership times retention. Pre-money = post-money minus the investment.","source":5,"place":"GF-M32 numerical handoff — vc-valuation-1.0.0"},
+   {"text":"retention is the product of (1-dilution).","source":5,"place":"GF-M32 numerical handoff — vc-valuation-1.0.0"}
   ]
  },
  "example": {
@@ -120,6 +120,16 @@
    {"text":"Use on real company, investor or personal data, or in a production or automated workflow, without separate authorization.","source":3,"place":"prohibitedUses[3]"}
   ]
  },
+ "otherProhibitedUse": [
+  {
+   "versions": ["vc-valuation-1.1.0"],
+   "items": [
+    {"text":"Presenting an implied valuation as a fair value, market price or forecast.","source":4,"place":"prohibitedUses[0]"},
+    {"text":"Making or approving an investment on the basis of a result.","source":4,"place":"prohibitedUses[1]"},
+    {"text":"Use on real company or investor records, or in a production or automated workflow, without separate authorization.","source":4,"place":"prohibitedUses[2]"}
+   ]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -133,6 +143,7 @@
   {"path":"platform/services/quant-engine/declarations/vc-valuation-1.0.0.json","sha256":"37d872e340c3799283ce5616777d0f8f0b18487a762ed0d12df73de563ea5268"},
   {"path":"platform/services/quant-engine/tests/reference_studies/vc-valuation-2026-12-04-observed.json","sha256":"b0d8acee3690f8a9e69aa6059cb5de265f035dbd78396a17779c1c2f760671dc"},
   {"path":"platform/services/quant-engine/declarations/accountability/vc-valuation-1.0.0.json","sha256":"755b89ea523983dc0ed5270416edcf98dc767633011db0719265914c9ac6f552"},
-  {"path":"platform/services/quant-engine/VC-VALUATION-HANDOFF.md","sha256":"92593ec68bef349acbdc9c91433b90d07fe7b19f04747b69fba560d2994f7ccf"}
+  {"path":"platform/services/quant-engine/declarations/vc-valuation-1.1.0.json","sha256":"3004378a156c3f3635cbf1c9e5551fca8372c1ea1ab58e51283ae482719c1c6b"},
+  {"path":"platform/services/quant-engine/VC-VALUATION-HANDOFF.md","sha256":"87e5bee681c2d9a4cd909253693db365359408cb0a6d478938e808e82295f919"}
  ]
 }

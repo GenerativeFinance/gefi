@@ -44,8 +44,8 @@
         },
         {
           "id": "declared",
-          "path": "platform/services/quant-engine/declarations/carve-out-1.1.0.json",
-          "sha256": "fdd707c643ccb3c9e026484f86c35f5cb2dab7c25945683667ff3f8f8088877d"
+          "path": "platform/services/quant-engine/declarations/carve-out-1.2.0.json",
+          "sha256": "4641417228d87729f769004249adfd13eaa16e801e17de7cd43a3fad676b85a3"
         }
       ],
       "lists": [
@@ -107,7 +107,7 @@
             "place": "cases[0].observed.modelVersion"
           },
           {
-            "text": "carve-out-1.1.0",
+            "text": "carve-out-1.2.0",
             "source": "declared",
             "place": "producer.version"
           }
@@ -135,7 +135,7 @@
       "id": "from-profit-to-cash",
       "title": "From profit to cash in the first months alone",
       "shows": "For each month, the profit of the separated part, the money tied up in unpaid bills and goods, and the cash that came in or went out.",
-      "doesNotShow": "It does not show a whole year, because the example covers only a few months.",
+      "doesNotShow": "It does not show a whole year, because the example covers only a few months, and it does not show the newer version of the model that is declared today.",
       "form": "bars",
       "unit": "US cents",
       "units": [
@@ -241,7 +241,7 @@
       "periods": null,
       "missing": null,
       "test": {
-        "name": "Worked example of the declared version",
+        "name": "Worked example of an earlier declared version",
         "recorded": null,
         "outcome": null,
         "source": null,

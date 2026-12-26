@@ -49,8 +49,10 @@ export const MADE_UP_EXAMPLE = "Made-up (synthetic) data";
 export const LIMITS_NOTE = "These limits are copied from the files of this model as they were written. Results that came later are shown with the evidence.";
 /** Printed above the `resultLimits` of a record. */
 export const RESULT_LIMITS_NOTE = "The recorded example gives these limits together with its result.";
-/** Printed above the uses that the file of another version of the model forbids. */
-export const otherVersionNote = (version: string): string => `The file of ${version}, another version of this model, forbids these uses.`;
+/** Printed above the uses that the files of other versions of the model forbid. */
+export const otherVersionNote = (versions: readonly string[]): string => versions.length === 1
+  ? `The file of ${versions[0]}, another version of this model, forbids these uses.`
+  : `The files of ${versions.slice(0, -1).join(", ")} and ${versions.at(-1)}, other versions of this model, forbid these uses.`;
 /** Printed for an example value that the record leaves empty. */
 export const NO_VALUE = "no value";
 
@@ -104,7 +106,7 @@ const RecordFile = z.strictObject({
   schemaVersion: z.literal(1), id: z.string().regex(/^GF-M\d{2}$/), slug: Text, name: Text,
   version: z.discriminatedUnion("state", [z.strictObject({
     state: z.literal("described"), version: Text, file: Text, source: Position,
-    chosenBy: z.enum(["admitted", "routed", "only", "hand"]), reason: Text, others: z.array(Text),
+    chosenBy: z.enum(["admitted", "routed", "only", "hand"]), reason: Text, others: z.array(z.strictObject({ file: Text, example: Text.nullable() })),
     calculation: z.strictObject({ path: Text, entry: Text }),
   }), Absent]),
   decision: z.strictObject({ ...Statement.shape, version: Text.nullable() }).optional(),
@@ -120,7 +122,7 @@ const RecordFile = z.strictObject({
     working: z.array(Statement),
   }), Absent]),
   period: Part, rounding: Part, missingValues: Part, allowedUse: Part, prohibitedUse: Part, limits: Part, checks: Part,
-  otherProhibitedUse: z.array(z.strictObject({ version: Text, items: z.array(Statement).min(1) })).min(1).optional(),
+  otherProhibitedUse: z.array(z.strictObject({ versions: z.array(Text).min(1), items: z.array(Statement).min(1) })).min(1).optional(),
   resultLimits: z.array(Statement).min(1).optional(),
   sources: z.array(z.strictObject({ path: Text, sha256: z.string().regex(/^[a-f0-9]{64}$/, "not a sha256") })).min(1),
 });
@@ -141,8 +143,8 @@ export type DescribedVersion = Readonly<{
   state: "described"; version: string; file: string; source: number;
   /** `admitted`, `routed` and `only` follow a rule. `hand` is a written choice. `reason` is the sentence to print. */
   chosenBy: "admitted" | "routed" | "only" | "hand"; reason: string;
-  /** The files of the other versions that were declared when the record was built. */
-  others: readonly string[];
+  /** The files of the other versions that were declared when the record was built, each with the file of its worked example, or null when none is stored. */
+  others: readonly Readonly<{ file: string; example: string | null }>[];
   /** The code file and function that the version names. */
   calculation: Readonly<{ path: string; entry: string }>;
 }>;
@@ -190,7 +192,7 @@ export type RecordedMethod = Readonly<{
    */
   rules: readonly RecordedText[];
 }>;
-export type OtherProhibitedUse = Readonly<{ version: string; items: readonly RecordedText[] }>;
+export type OtherProhibitedUse = Readonly<{ versions: readonly string[]; items: readonly RecordedText[] }>;
 export type RecordSource = Readonly<{ path: string; sha256: string }>;
 export type ModelRecord = Readonly<{
   id: string; slug: string; name: string;
@@ -328,6 +330,9 @@ export function entryName(record: ModelRecord, item: RecordedText): string | nul
   return name !== undefined && sourceOf(record, item).path.endsWith(".json") ? codeWords(name) : null;
 }
 
+/** The address of a file in the folder of the declarations: of a version, or of its worked example. */
+export const declarationHref = (file: string): string => `${BLOB}platform/services/quant-engine/declarations/${encodeURIComponent(file)}`;
+
 /** The sentence to print with the decision of a record: which version carries it out. Null when the record holds no decision. */
 export function decisionNote({ decision, version }: ModelRecord): string | null {
   if (decision === null) return null;
@@ -349,11 +354,24 @@ export function rowText(row: ExampleRow): string {
   return row.form === "value" ? words(row.value) : row.values.length > 0 ? row.values.map(words).join(", ") : "none";
 }
 
+const VERSION_NAME = /^(.+)-(\d+\.\d+\.\d+)$/;
+/**
+ * The newest declared version that differs from the described one only in its number, or null when the page describes the
+ * newest one. A page must not leave a reader to compare the numbers.
+ */
+export function newerVersion(record: ModelRecord, declared: readonly Readonly<{ version: string }>[]): string | null {
+  if (record.version.state !== "described") return null;
+  const own = record.version.version, name = VERSION_NAME.exec(own)?.[1];
+  const newest = [own, ...declared.map(({ version }) => version).filter((version) => name !== undefined && VERSION_NAME.exec(version)?.[1] === name)]
+    .sort((a, b) => a.localeCompare(b, "en", { numeric: true })).at(-1)!;
+  return newest === own ? null : newest;
+}
+
 /**
  * The declared versions that a record does not know, because they were declared after it was built. The record still
  * describes the version it names, so a page can list these as newer. Pass the declared versions of the register row.
  */
 export function versionsNotDescribed<Version extends Readonly<{ file: string }>>(record: ModelRecord, declared: readonly Version[]): readonly Version[] {
-  const known = record.version.state === "described" ? [record.version.file, ...record.version.others] : [];
+  const known = record.version.state === "described" ? [record.version.file, ...record.version.others.map(({ file }) => file)] : [];
   return declared.filter(({ file }) => !known.includes(file));
 }

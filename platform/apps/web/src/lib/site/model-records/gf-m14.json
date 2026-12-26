@@ -8,9 +8,12 @@
   "version": "payment-router-1.0.0",
   "file": "payment-router-1.0.0.json",
   "source": 1,
-  "chosenBy": "only",
-  "reason": "When this record was built, this was the only declared version of this model.",
-  "others": [],
+  "chosenBy": "hand",
+  "reason": "Three versions were declared when this record was built. The recorded payment study measured this one, which uses the same fee rule for every amount. In payment-router-fee-tiers-1.0.0 the fee rule changes with the amount, and payment-tier-route-eval-1.0.0 compares its routes with a direct payment. No recorded study of these two was found.",
+  "others": [
+   {"file":"payment-router-fee-tiers-1.0.0.json","example":"payment-router-fee-tiers-1.0.0-example.json"},
+   {"file":"payment-tier-route-eval-1.0.0.json","example":"payment-tier-route-eval-1.0.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/payment_router.py","entry":"gefi_quant.payment_router.recommend_route"}
  },
  "question": {
@@ -130,6 +133,16 @@
   ]
  },
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "versions": ["payment-router-fee-tiers-1.0.0","payment-tier-route-eval-1.0.0"],
+   "items": [
+    {"text":"Authorising, initiating, transmitting or settling a payment.","source":4,"place":"prohibitedUses[0]"},
+    {"text":"Treating the eligibility flags as a sanctions or compliance screen, or a result as a quote, savings or settlement guarantee.","source":4,"place":"prohibitedUses[1]"},
+    {"text":"Production or automated use, or use on real provider terms, without separate authorization.","source":4,"place":"prohibitedUses[2]"}
+   ]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -153,6 +166,8 @@
   {"path":"platform/evaluation/protocols/gfm14-payment-routing-v1.json","sha256":"a5f20690e89d254d9b0a1fd95e9ab7de4e753e2a55054784b8944af473f837e7"},
   {"path":"platform/services/quant-engine/declarations/payment-router-1.0.0.json","sha256":"83825020dd12c52bbfb6d742a7084280cc0b1bb9add55d1ac8d64836cf14a518"},
   {"path":"platform/services/quant-engine/declarations/payment-router-1.0.0-example.json","sha256":"656c89c799b8c142980ae81730d0a4c987ecac1f831e59eb099d42c6d596c8f3"},
-  {"path":"platform/services/quant-engine/tests/test_payment_quote_identity.py","sha256":"e593a3d46de0af487f134b7c038ee9859c98def12db8bdb7a9ee52a73efa470f"}
+  {"path":"platform/services/quant-engine/tests/test_payment_quote_identity.py","sha256":"e593a3d46de0af487f134b7c038ee9859c98def12db8bdb7a9ee52a73efa470f"},
+  {"path":"platform/services/quant-engine/declarations/payment-router-fee-tiers-1.0.0.json","sha256":"7d9ac613e9164463c49b41c11df97e2b87c9347139b59be080ca7680cafa324c"},
+  {"path":"platform/services/quant-engine/declarations/payment-tier-route-eval-1.0.0.json","sha256":"b91d674e731e50f72f263350d7c4e5733284b1de99f85b267a10646b6ba8178c"}
  ]
 }

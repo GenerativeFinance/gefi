@@ -80,7 +80,7 @@
    },
    "range": {"state":"absent","sentence":"No range is recorded for these figures."},
    "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":3,"place":"registeredAt"}]},
-   "notes": [],
+   "notes": ["The test behind these figures used an earlier version of the model than the newest one that is declared today."],
    "limits": [],
    "notMeasured": [{"text":"predictive performance, learned calibrated confirmation and empirical uncertainty","source":3,"place":"unmeasured[1]"}]
   },
@@ -140,7 +140,7 @@
    },
    "range": {"state":"absent","sentence":"No range is recorded for these figures."},
    "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":3,"place":"registeredAt"}]},
-   "notes": ["The result assumes a trade at the very price that gave the signal. Nobody can trade at that price after seeing it."],
+   "notes": ["The result assumes a trade at the very price that gave the signal. Nobody can trade at that price after seeing it.","The test behind these figures used an earlier version of the model than the newest one that is declared today."],
    "limits": [{"text":"This is existing event-close arithmetic, not an executable entry selected using future confirmation.","source":3,"place":"outcome"}],
    "notMeasured": [{"text":"execution/fills, liquidity, capital-constrained portfolio, margin, borrow/funding and market-calibrated costs","source":3,"place":"unmeasured[2]"}],
    "costs": {"state":"recorded","text":null,"facts":[{"label":"Cost of buying and selling together, in hundredths of a percent","text":"20","source":2,"place":"panels[0].config.costBpsRoundTrip"}]},
@@ -277,7 +277,7 @@
    },
    "range": {"state":"absent","sentence":"No range is recorded for these figures."},
    "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":3,"place":"registeredAt"}]},
-   "notes": ["These averages were worked out after the test, from the trades that the test had saved.","Trades that were still open when the prices ended are not counted in the averages."],
+   "notes": ["These averages were worked out after the test, from the trades that the test had saved.","Trades that were still open when the prices ended are not counted in the averages.","The test behind these figures used an earlier version of the model than the newest one that is declared today."],
    "limits": [
     {"text":"Independent unit-notional per-alert returns, overlapping alerts allowed, no capital/portfolio/fill claim.","source":3,"place":"paper.accounting"},
     {"text":"The two policies have different entry clocks and exposure counts; their totals are not an equal-risk causal comparison.","source":5,"place":"Paper rules and exact reconciliation"}
@@ -391,7 +391,7 @@
    },
    "range": {"state":"absent","sentence":"No range is recorded for these figures."},
    "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-08","source":3,"place":"registeredAt"}]},
-   "notes": [],
+   "notes": ["The test behind these figures used an earlier version of the model than the newest one that is declared today."],
    "limits": [
     {"text":"Baseline is the unconditional same-horizon return from every comparable bar, not a trading rule.","source":2,"place":"panels[0].sensitivity.limitations[0]"},
     {"text":"These are descriptive synthetic calculations, not selected or optimized policy settings.","source":5,"place":"Reused sensitivity arithmetic"}
@@ -451,7 +451,7 @@
    "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":0,"place":"scope"}]},
    "range": {"state":"absent","sentence":"No range is recorded for these figures."},
    "tested": {"state":"absent","sentence":"The file records no date."},
-   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation.","The test behind these figures used an earlier version of the model than the newest one that is declared today."],
    "limits": [],
    "notMeasured": [],
    "basis": "example",
@@ -488,7 +488,7 @@
    "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":1,"place":"scope"}]},
    "range": {"state":"absent","sentence":"No range is recorded for these figures."},
    "tested": {"state":"absent","sentence":"The file records no date."},
-   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation.","The test behind these figures used an earlier version of the model than the newest one that is declared today."],
    "limits": [],
    "notMeasured": [],
    "basis": "example",

@@ -10,7 +10,7 @@
   "source": 1,
   "chosenBy": "hand",
   "reason": "Two versions were declared when this record was built. The recorded study of this model measured this one, and its first attempt failed because two equal positions did not share a rank. The newer version corrects this with exact arithmetic, as a recorded decision of 24 December 2026 asks. It was tested only after the failure was seen, so that test is not an independent result.",
-  "others": ["macro-signal-1.1.0.json"],
+  "others": [{"file":"macro-signal-1.1.0.json","example":"macro-signal-1.1.0-example.json"}],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/macro_signal.py","entry":"gefi_quant.macro_signal.macro_signal"}
  },
  "decision": {"text":"Exact arithmetic, so equal positions tie (option T1); refuse a release dated before its own period","source":0,"place":"Owner decisions of 24 December 2026 and the versions that carry them out","version":"macro-signal-1.1.0"},
@@ -120,7 +120,7 @@
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
  "otherProhibitedUse": [
   {
-   "version": "macro-signal-1.1.0",
+   "versions": ["macro-signal-1.1.0"],
    "items": [{"text":"Investment advice, order placement, live trading or a claim of future returns.","source":3,"place":"prohibitedUses[0]"}]
   }
  ],

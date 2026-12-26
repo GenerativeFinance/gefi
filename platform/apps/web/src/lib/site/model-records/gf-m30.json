@@ -10,7 +10,10 @@
   "source": 0,
   "chosenBy": "admitted",
   "reason": "When this record was built, this was the version whose experiment result is admitted.",
-  "others": ["ipo-comparables-1.0.0.json"],
+  "others": [
+   {"file":"ipo-comparables-1.0.0.json","example":"ipo-comparables-1.0.0-example.json"},
+   {"file":"ipo-holder-ledger-1.0.0.json","example":"ipo-holder-ledger-1.0.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/ipo.py","entry":"gefi_quant.ipo.ipo"}
  },
  "question": {"state":"absent","sentence":"No research question is recorded for this model yet."},
@@ -53,9 +56,9 @@
   "does": "The calculation converts and splits every security into whole shares. At each price it works out the money for new shares and for old shares apart, and takes off the fees.",
   "get": "You get the shares and ownership after the offering, and the money for the company and for the sellers at each price. The prices are assumptions.",
   "rules": [
-   {"text":"Primary and extra-primary shares are newly issued. Secondary and extra-secondary shares transfer existing shares and cannot exceed converted existing shares.","source":3,"place":"GF-M30 offering arithmetic"},
+   {"text":"Primary and extra-primary shares are newly issued. Secondary and extra-secondary shares transfer existing shares and cannot exceed converted existing shares.","source":4,"place":"GF-M30 offering arithmetic"},
    {"text":"Conversion and split must produce whole shares or the call is refused; no share is rounded. Underwriting fees are rounded half-even to minor units separately on primary and secondary gross proceeds at each price point.","source":0,"place":"rounding"},
-   {"text":"Primary issuance alone changes total shares; seller proceeds never enter issuer cash.","source":3,"place":"GF-M30 offering arithmetic"}
+   {"text":"Primary issuance alone changes total shares; seller proceeds never enter issuer cash.","source":4,"place":"GF-M30 offering arithmetic"}
   ]
  },
  "example": {
@@ -107,6 +110,16 @@
   ]
  },
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "versions": ["ipo-holder-ledger-1.0.0"],
+   "items": [
+    {"text":"Use as a legal share register, a settlement instruction or a statement that shares may lawfully be sold.","source":3,"place":"prohibitedUses[0]"},
+    {"text":"Presenting indicative prices or proceeds as actual pricing or investment advice.","source":3,"place":"prohibitedUses[1]"},
+    {"text":"Use on real holder records, or in a production or automated workflow, without separate authorization.","source":3,"place":"prohibitedUses[2]"}
+   ]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -122,6 +135,7 @@
   {"path":"platform/services/quant-engine/declarations/ipo-1.0.0.json","sha256":"d86c45eabb42654a8dd199fd7b989330953086450796a2e3b4a792bae06e825b"},
   {"path":"platform/services/quant-engine/declarations/ipo-1.0.0-example.json","sha256":"e326923fa8c14f052bc46270a710088b7e77a8aa1f778b3eeb4c9b3318f722d5"},
   {"path":"platform/evaluation/tests/test_ipo_declaration.py","sha256":"ebb827876316b20ae3d28d711f89b08372c9c620e53cb2bfa91279f55a75188a"},
-  {"path":"platform/services/quant-engine/IPO-HANDOFF.md","sha256":"393e58eab702f108087582380eb65fb3b6b8ed166a8d3aee9a76ca8f8c458ae2"}
+  {"path":"platform/services/quant-engine/declarations/ipo-holder-ledger-1.0.0.json","sha256":"e68dd9afadd9e31642d7c969f00a282737e72866f9dc460a9548c375d0e5fdfd"},
+  {"path":"platform/services/quant-engine/IPO-HANDOFF.md","sha256":"47781168cc7232c58ece6b7b693750da0fe55632ef342499bcc57037b86e2075"}
  ]
 }

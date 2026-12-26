@@ -7,12 +7,12 @@ import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { loadPhrases, scanText } from "../../../scripts/claims-scan.mjs";
 import {
-  DEFINITIONS_PATH, MEASURES_FOLDER, REGISTER_PATH, buildModelMeasures, findStudies, measureFile, measureTotals, outputTexts, parseDefinitions, staleMeasure,
+  DEFINITIONS_PATH, MEASURES_FOLDER, REGISTER_PATH, buildModelMeasures, findStudies, measureFile, measureTotals, outputTexts, parseDefinitions, staleMeasure, testedVersion,
 } from "../../../scripts/build-model-measures.mjs";
 import { INVENTORY } from "./inventory.ts";
 import {
   ABSENT_MEASURE, FIGURE_ROLES, MADE_UP_DATA, MADE_UP_PRICES, MEASURE_KINDS, MODELS_WITH_A_FILE, NONE_RECORDED, NOT_A_SERVICE_TIME, NOT_A_ZERO, NO_CONTRIBUTORS,
-  MAINTAINER, MAINTAINER_MEANS, NO_REGISTER_OWNER, NO_RANGE, NO_TEST, REGISTER_OWNER_UNREAD, ORIGIN_NOT_STATED, PASSED_MEANS, countOutcomes, disagreementsOf, isGapPlace, isOneCalculationTime, isRecordedNumber,
+  MAINTAINER, MAINTAINER_MEANS, NO_REGISTER_OWNER, NO_RANGE, NO_TEST, OLDER_VERSION_NOTE, REGISTER_OWNER_UNREAD, UNDECLARED_VERSION_NOTE, ORIGIN_NOT_STATED, PASSED_MEANS, countOutcomes, disagreementsOf, isGapPlace, isOneCalculationTime, isRecordedNumber,
   loadModelMeasures, measureGlance, measureProblems, measureRow, measureSet, measureSourceHref, measuredModel, modelPeople, modelStatistics, outcomeLabel,
   outcomeWord, parseModelMeasures, shortFormNote, testsOnRecord, unreadStudies,
 } from "./model-measure.ts";
@@ -530,6 +530,8 @@ const CLAIMS = [
   ["Counting the pages only says whether a set has a wrong page. It gives no list, so these figures cannot be set against the figure of the model.", ({ file, measure, row }) =>
     row.figures.every((figure) => figure.role !== "model") && row.figures.reduce((sum, figure) => sum + amount(figure.value), 0) === amount(factIn(measure.rows[0], "Sets of documents"))
       && all(sourceWith(file, "gfm13-independent-review-v1"), (plan) => /^Flag a bundle only when a document's received count differs/.test(plan.baselines.pageCountOnly))],
+  [OLDER_VERSION_NOTE, (item) => testedNote(item) === OLDER_VERSION_NOTE],
+  [UNDECLARED_VERSION_NOTE, (item) => testedNote(item) === UNDECLARED_VERSION_NOTE],
   ["The record states no size for these examples.", ({ file, measure }) => all(measure.rows, ({ figures: [figure] }) =>
     standsAt(rootOf(file.sources[figure.source].path), figure.place.replace(/executionWallSeconds$/, "input")) !== undefined)],
   ["This test ran the runway engine in the code.", ({ file }) => all(sourceWith(file, "gfm38-receipt-timing-v1"), (plan) => plan.producer === "gefi_quant.runway.plan_runway@runway-1.0.0")],
@@ -920,6 +922,35 @@ test("figures from an older version of the test plan say so for as long as the r
   const same = structuredClone(rowOf(model));
   same.experiment.protocolVersion = "v1";
   assert.ok(measureSet("accuracy", model, fileOf(model), same).measures.every((measure) => !measure.notes.some((note) => /of the test plan/.test(note))));
+});
+
+/** The sentence that a measure needs about the version its test ran, or null. Worked out here without the build script. */
+function testedNote({ file, measure }) {
+  const parts = (version) => /^(.+)-(\d+\.\d+\.\d+)$/.exec(version)?.slice(1) ?? [version, ""];
+  const programs = ["modelVersion", "extractorVersion", "producer", "producerVersion", "producerVersions", "policy", "subject", "engine"];
+  const texts = (value, under = false) => typeof value === "string" ? [{ version: value.split("@").at(-1), under }]
+    : value !== null && typeof value === "object" ? Object.entries(value).flatMap(([field, item]) => texts(item, under || programs.includes(field))) : [];
+  const used = new Set([...JSON.stringify(measure).matchAll(/"source":(\d+)/g)].map(([, index]) => file.sources[index].path));
+  const found = [...used].filter((path) => path.endsWith(".json")).flatMap((path) => texts(JSON.parse(read(path)))).filter(({ version }) => parts(version)[1] !== "");
+  const named = new Set(found.map(({ version }) => version)), ran = new Set(found.filter(({ under }) => under).map(({ version }) => version));
+  const declared = rowOf(file.model).declaredVersions.map(({ version }) => version);
+  const older = [...named].some((version) => {
+    const newest = declared.filter((item) => parts(item)[0] === parts(version)[0]).toSorted((x, y) => parts(x)[1].localeCompare(parts(y)[1], "en", { numeric: true })).at(-1);
+    return newest !== undefined && !named.has(newest);
+  });
+  if (older) return OLDER_VERSION_NOTE;
+  return declared.length > 0 && ran.size > 0 && declared.every((version) => !ran.has(version)) ? UNDECLARED_VERSION_NOTE : null;
+}
+test("figures say when their test used an older version of the model or a program that is no declared version, and only then", () => {
+  const needed = measures.map((item) => testedNote(item)), sentences = [OLDER_VERSION_NOTE, UNDECLARED_VERSION_NOTE];
+  measures.forEach(({ measure, name }, index) => assert.deepEqual(measure.notes.filter((note) => sentences.includes(note)), needed[index] ? [needed[index]] : [], name));
+  for (const each of [...sentences, null]) assert.ok(needed.includes(each), String(each));
+  assert.deepEqual([...new Set(measures.filter((_, index) => needed[index] === UNDECLARED_VERSION_NOTE).map(({ file }) => file.model))], ["GF-M01", "GF-M13", "GF-M73", "GF-M88"]);
+  assert.equal(testedVersion([{ by: "gefi_quant.a@a-1.9.0" }], ["a-1.9.0", "a-1.10.0"]), "older");
+  assert.equal(testedVersion([{ by: "a-1.9.0" }, ["a-1.10.0"]], ["a-1.9.0", "a-1.10.0"]), null);
+  assert.equal(testedVersion([{ by: "a-1.0.0" }], ["a-more-1.1.0"]), null);
+  assert.equal(testedVersion([{ producer: { version: "a-1.0.0" } }], ["a-more-1.1.0"]), "undeclared");
+  assert.equal(testedVersion([{ producer: "a-1.0.0" }], []), null);
 });
 
 test("the label of a difference or a ratio agrees with the values and with the better side", () => {

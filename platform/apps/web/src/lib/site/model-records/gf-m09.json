@@ -9,8 +9,12 @@
   "file": "vendor-risk-1.0.0.json",
   "source": 2,
   "chosenBy": "hand",
-  "reason": "Three versions were declared when this record was built. The recorded incident study measured this one, which scores vendors. The other two only review vendor identities and count shared dependencies.",
-  "others": ["vendor-dependencies-1.0.0.json","vendor-identity-review-1.0.0.json"],
+  "reason": "Four versions were declared when this record was built. The recorded incident study measured this one, which scores vendors. The newer version, vendor-risk-1.1.0, also scores vendors, and it treats a missing list of incidents as a gap. Its file says that it was not studied. The other two only review vendor identities and count shared dependencies.",
+  "others": [
+   {"file":"vendor-dependencies-1.0.0.json","example":"vendor-dependencies-1.0.0-example.json"},
+   {"file":"vendor-identity-review-1.0.0.json","example":"vendor-identity-review-1.0.0-example.json"},
+   {"file":"vendor-risk-1.1.0.json","example":"vendor-risk-1.1.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/vendor_risk.py","entry":"gefi_quant.vendor_risk.assess_vendors"}
  },
  "question": {
@@ -65,8 +69,8 @@
   "get": "You get a score for each vendor with the lowest and highest value it could have, and a list of vendors that a person should review, with the reason.",
   "rules": [
    {"text":"sum(w_i*s_i over current components) / sum(w_i over current); null if none current","source":3,"place":"output.rules.composite"},
-   {"text":"Operational: min(1, material*points.material + minor*points.minor), counting incidents with occurredOn in (asOf - lookback, asOf] and reportedOn <= asOf.","source":5,"place":"Decision rules (also returned in rules)"},
-   {"text":"Concentration: vendor spend / approved total spend, as an exact ratio.","source":5,"place":"Decision rules (also returned in rules)"}
+   {"text":"Operational: min(1, material*points.material + minor*points.minor), counting incidents with occurredOn in (asOf - lookback, asOf] and reportedOn <= asOf.","source":6,"place":"Decision rules (also returned in rules)"},
+   {"text":"Concentration: vendor spend / approved total spend, as an exact ratio.","source":6,"place":"Decision rules (also returned in rules)"}
   ]
  },
  "example": {
@@ -132,12 +136,20 @@
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
  "otherProhibitedUse": [
   {
-   "version": "vendor-dependencies-1.0.0",
+   "versions": ["vendor-dependencies-1.0.0"],
    "items": [
     {"text":"Any vendor onboarding, termination, contract or regulatory-outsourcing decision made on these measures without qualified human review.","source":4,"place":"prohibitedUses[0]"},
     {"text":"Presenting a screened assurance-summary sentence as verified certification, audit or compliance status; certificate authenticity, scope and questionnaire content are not checked.","source":4,"place":"prohibitedUses[1]"},
     {"text":"Resilience, recovery-time or correlated-failure conclusions: only single-party unavailability over a caller-declared graph is measured.","source":4,"place":"prohibitedUses[2]"},
     {"text":"Use on real vendor, customer or personal data, or in a production or automated workflow: no API route or worker runs this producer and only synthetic fixtures were exercised.","source":4,"place":"prohibitedUses[3]"}
+   ]
+  },
+  {
+   "versions": ["vendor-risk-1.1.0"],
+   "items": [
+    {"text":"Approving, rejecting or terminating a vendor without a human reviewer's decision.","source":5,"place":"prohibitedUses[0]"},
+    {"text":"Presenting a score as an assurance, certification or probability of failure.","source":5,"place":"prohibitedUses[1]"},
+    {"text":"Use on real vendor records, or in a production or automated workflow, without separate authorization.","source":5,"place":"prohibitedUses[2]"}
    ]
   }
  ],
@@ -165,6 +177,7 @@
   {"path":"platform/services/quant-engine/declarations/vendor-risk-1.0.0.json","sha256":"f63e40ca46f164b728c83d5bf929b4a76c4cea07bcf9728ef325f95834bab6d7"},
   {"path":"platform/services/quant-engine/declarations/vendor-risk-1.0.0-example.json","sha256":"0e003b68c8664808dff1aeb2d56f3208a7d5615d7a40fb4461cb853702b6344c"},
   {"path":"platform/services/quant-engine/declarations/vendor-dependencies-1.0.0.json","sha256":"eb2a2bdc60ce6b129dc0e8b92a87ecf091c9d64c31e2bc18ae1fefdf03d006f5"},
-  {"path":"platform/services/quant-engine/VENDOR-RISK-HANDOFF.md","sha256":"405f2060f1d235bbe2ad069bce9058486e7c7dd8e4c6e29f18ffb4c87ab9e59f"}
+  {"path":"platform/services/quant-engine/declarations/vendor-risk-1.1.0.json","sha256":"b231b556ac8a9caeeae57c92c803f667cbeec5d701279f08d2b833be9b275213"},
+  {"path":"platform/services/quant-engine/VENDOR-RISK-HANDOFF.md","sha256":"7591ae4239e9f18f0f86abecbe188c2e611ff18af75ad783e0219fbf2311159e"}
  ]
 }

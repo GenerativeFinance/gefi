@@ -10,7 +10,10 @@
   "source": 1,
   "chosenBy": "admitted",
   "reason": "When this record was built, this was the version whose experiment result is admitted.",
-  "others": ["basel-rwa-1.0.1.json","basel-rwa-controls-1.0.0.json"],
+  "others": [
+   {"file":"basel-rwa-1.0.1.json","example":"basel-rwa-1.0.1-example.json"},
+   {"file":"basel-rwa-controls-1.0.0.json","example":"basel-rwa-controls-1.0.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/basel_rwa.py","entry":"gefi_quant.basel_rwa.basel_rwa"}
  },
  "question": {

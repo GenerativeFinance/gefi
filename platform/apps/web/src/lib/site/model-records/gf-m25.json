@@ -10,7 +10,11 @@
   "source": 1,
   "chosenBy": "admitted",
   "reason": "When this record was built, this was the version whose experiment result is admitted.",
-  "others": ["spin-off-1.1.0.json","spin-off-statements-1.0.0.json"],
+  "others": [
+   {"file":"spin-off-1.1.0.json","example":"spin-off-1.1.0-example.json"},
+   {"file":"spin-off-1.2.0.json","example":"spin-off-1.2.0-example.json"},
+   {"file":"spin-off-statements-1.0.0.json","example":"spin-off-statements-1.0.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/spin_off.py","entry":"gefi_quant.spin_off.spin_off"}
  },
  "question": {
@@ -56,7 +60,7 @@
   "rules": [
    {"text":"Historical pools use exact rational driver shares and largest remainder; equal remainders use ascending entity key.","source":1,"place":"rounding"},
    {"text":"Transition fee uses actual overlap days / forecast days and half-even rounding.","source":1,"place":"rounding"},
-   {"text":"Forecasts require exactly one outcome for every pool: parent cost + spin cost + eliminated cost = supplied unseparated period pool cost.","source":4,"place":"GF-M25 historical allocation and standalone cash slice"}
+   {"text":"Forecasts require exactly one outcome for every pool: parent cost + spin cost + eliminated cost = supplied unseparated period pool cost.","source":5,"place":"GF-M25 historical allocation and standalone cash slice"}
   ]
  },
  "example": {
@@ -111,8 +115,16 @@
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
  "otherProhibitedUse": [
   {
-   "version": "spin-off-statements-1.0.0",
-   "items": [{"text":"Accounting, tax, legal, lender, rating or transaction approval of a separation.","source":3,"place":"prohibitedUses[0]"}]
+   "versions": ["spin-off-1.2.0"],
+   "items": [
+    {"text":"Legal, accounting, tax, solvency, lender, rating or transaction approval.","source":3,"place":"prohibitedUses[0]"},
+    {"text":"Treating a computed status as evidence that either entity is adequately capitalised.","source":3,"place":"prohibitedUses[1]"},
+    {"text":"Use on real company data, or in a production or automated workflow, without separate authorization.","source":3,"place":"prohibitedUses[2]"}
+   ]
+  },
+  {
+   "versions": ["spin-off-statements-1.0.0"],
+   "items": [{"text":"Accounting, tax, legal, lender, rating or transaction approval of a separation.","source":4,"place":"prohibitedUses[0]"}]
   }
  ],
  "limits": {
@@ -130,7 +142,8 @@
   {"path":"_research/spin-off-model-evidence.md","sha256":"0e97e885e6fb279fc68e90916faa61ff2cf4653ea5e4b8946a11dbec128c364c"},
   {"path":"platform/services/quant-engine/declarations/spin-off-1.0.0.json","sha256":"1330be6ac4ce0e987813fb0a910bd40ff6a40f70184b8cf75f09e602cf1e6386"},
   {"path":"platform/docs/financial/examples/spin-off-worked-example.json","sha256":"6c9dadffd43831060490b0b5a5d839a592b1e627b98133f82d904e891a5f50bc"},
+  {"path":"platform/services/quant-engine/declarations/spin-off-1.2.0.json","sha256":"b7b4448e5d64dbbb056495df0c3e93d62f78cc14cfa5ab92d312a84d02f5a05c"},
   {"path":"platform/services/quant-engine/declarations/spin-off-statements-1.0.0.json","sha256":"8dd2238d2d04fb54618ba149f35a4ccf4a8717a3209ed7cb0615f5a0fbb5488e"},
-  {"path":"platform/services/quant-engine/SPIN-OFF-HANDOFF.md","sha256":"f232e1d6f072bdb7642cd85fc0f115362b8e7f4d621f054424c2a665ce969862"}
+  {"path":"platform/services/quant-engine/SPIN-OFF-HANDOFF.md","sha256":"69caf15b77715984970e60060dfde8c54cf056d5b18528f8035d7049bfbf575f"}
  ]
 }

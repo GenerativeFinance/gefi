@@ -106,7 +106,7 @@
    },
    "range": {"state":"absent","sentence":"No range is recorded for these figures."},
    "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07T15:57:43.313789Z","source":1,"place":"registeredAt"}]},
-   "notes": ["The figures cover only the orders for which enough could be traded.","Both simple rules trade in the same way in this test, because the expected trade is the same in every part of the trading time. So both differences are equal."],
+   "notes": ["The figures cover only the orders for which enough could be traded.","Both simple rules trade in the same way in this test, because the expected trade is the same in every part of the trading time. So both differences are equal.","The test behind these figures ran a program that is not itself one of the declared versions of this model."],
    "limits": [
     {"text":"Untrained synthetic scenarios, not measured market or learned generative liquidity.","source":1,"place":"limitations[0]"},
     {"text":"Original Q-learning reward has no completion penalty; adverse held-out completion is retained, not tuned away.","source":1,"place":"limitations[3]"},
@@ -235,7 +235,7 @@
    },
    "range": {"state":"absent","sentence":"No range is recorded for these figures."},
    "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07T15:57:43.313789Z","source":1,"place":"registeredAt"}]},
-   "notes": [],
+   "notes": ["The test behind these figures ran a program that is not itself one of the declared versions of this model."],
    "limits": [{"text":"Original Q-learning reward has no completion penalty; adverse held-out completion is retained, not tuned away.","source":1,"place":"limitations[3]"}],
    "notMeasured": [],
    "costs": {

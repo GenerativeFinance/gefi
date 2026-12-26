@@ -7,7 +7,7 @@
       "id": "days-covered",
       "title": "Days until the money runs out, by stress scenario",
       "shows": "The average number of days that the made-up companies can pay everything that falls due, for each level of stress fixed before the test.",
-      "doesNotShow": "It does not show days after the end of the plan, because the count stops there.",
+      "doesNotShow": "It does not show days after the end of the plan, because the count stops there, and it does not show the newer version of the model that is declared today.",
       "form": "bars",
       "unit": "days",
       "units": [
@@ -126,7 +126,7 @@
       "id": "companies-short",
       "title": "Companies that run short early and companies that last to the end, by stress scenario",
       "shows": "How many of the made-up companies run out of money inside the warning period, and how many can pay everything to the end of the plan.",
-      "doesNotShow": "It does not show how likely a scenario is, because the levels of stress are chosen and not estimated.",
+      "doesNotShow": "It does not show how likely a scenario is, because the levels of stress are chosen and not estimated, and it does not show the newer version of the model that is declared today.",
       "form": "bars",
       "unit": "made-up companies",
       "units": [
@@ -241,7 +241,7 @@
       "id": "warnings-right-and-wrong",
       "title": "Right and wrong early warnings, for the model and for a simpler rule",
       "shows": "How many of the made-up companies that ran out of money inside the warning period were flagged or missed, and how many of the others were flagged without need.",
-      "doesNotShow": "It does not show that one method is better, because the recorded range for the difference between them includes zero.",
+      "doesNotShow": "It does not show that one method is better, because the recorded range for the difference between them includes zero, and it does not show the newer version of the model that is declared today.",
       "form": "bars",
       "unit": "made-up companies",
       "units": [
@@ -421,6 +421,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/liquidity-2026-12-03-observed.json",
           "sha256": "86f9d947b23ba12e96813f2257fc8e985929193a7ff4339d597173f1d43e6b92"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/liquidity-stress-1.1.0.json",
+          "sha256": "f10d8dc539f27a7194e4fd083b001b6a4f0acdb7b5153701e1d2824868abe355"
         }
       ],
       "lists": [
@@ -483,8 +488,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "liquidity-stress-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "liquidity-stress-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -543,6 +559,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/liquidity-2026-12-03-observed.json",
           "sha256": "86f9d947b23ba12e96813f2257fc8e985929193a7ff4339d597173f1d43e6b92"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/liquidity-stress-1.1.0.json",
+          "sha256": "f10d8dc539f27a7194e4fd083b001b6a4f0acdb7b5153701e1d2824868abe355"
         }
       ],
       "lists": [
@@ -596,8 +617,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "liquidity-stress-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "liquidity-stress-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",

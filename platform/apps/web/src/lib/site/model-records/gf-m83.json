@@ -10,7 +10,7 @@
   "source": 0,
   "chosenBy": "admitted",
   "reason": "When this record was built, this was the version whose experiment result is admitted.",
-  "others": ["deposit-retention-grouped-1.0.0.json"],
+  "others": [{"file":"deposit-retention-grouped-1.0.0.json","example":"deposit-retention-grouped-1.0.0-example.json"}],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/deposit_behavior.py","entry":"gefi_quant.deposit_behavior.deposit_behavior"}
  },
  "question": {"state":"absent","sentence":"No research question is recorded for this model yet."},

@@ -8,9 +8,9 @@
   "version": "liquidity-stress-1.0.0",
   "file": "liquidity-stress-1.0.0.json",
   "source": 2,
-  "chosenBy": "only",
-  "reason": "When this record was built, this was the only declared version of this model.",
-  "others": [],
+  "chosenBy": "hand",
+  "reason": "Two versions were declared when this record was built. The recorded early warning study measured this one. The newer version lets each payment and each asset name the shock that applies to it. Its file says that it was not studied.",
+  "others": [{"file":"liquidity-stress-1.1.0.json","example":"liquidity-stress-1.1.0-example.json"}],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/liquidity_stress.py","entry":"gefi_quant.liquidity_stress.liquidity_stress"}
  },
  "question": {
@@ -55,9 +55,9 @@
   "does": "The calculation plays the days in order. It scales and delays the flows as the scenario says, keeps free and restricted cash apart, and stops before the first payment that cannot be met in full.",
   "get": "You get the cash position for each day, the first payment that cannot be met, and every event that was not played.",
   "rules": [
-   {"text":"Free and restricted pools reconcile separately on every processed date: opening + available inflows − paid outflows = closing.","source":4,"place":"GF-M07 dated liquidity stress — bounded numerical slice"},
-   {"text":"Stop before the first indivisible unfunded payment/release: no partial settlement, negative real cash or fabricated borrowing.","source":4,"place":"GF-M07 dated liquidity stress — bounded numerical slice"},
-   {"text":"Stressed contractual flows use half-even minor-unit posting; collateral proceeds floor after haircut and inflow shock.","source":4,"place":"GF-M07 dated liquidity stress — bounded numerical slice"}
+   {"text":"Free and restricted pools reconcile separately on every processed date: opening + available inflows − paid outflows = closing.","source":5,"place":"GF-M07 dated liquidity stress — bounded numerical slice"},
+   {"text":"Stop before the first indivisible unfunded payment/release: no partial settlement, negative real cash or fabricated borrowing.","source":5,"place":"GF-M07 dated liquidity stress — bounded numerical slice"},
+   {"text":"Stressed contractual flows use half-even minor-unit posting; collateral proceeds floor after haircut and inflow shock.","source":5,"place":"GF-M07 dated liquidity stress — bounded numerical slice"}
   ]
  },
  "example": {
@@ -104,6 +104,16 @@
   "items": [{"text":"Research liquidity ladders and deterministic stress comparison using supplied assumptions.","source":2,"place":"permittedUse[0]"}]
  },
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "versions": ["liquidity-stress-1.1.0"],
+   "items": [
+    {"text":"Reporting a result as LCR, NSFR or any other regulatory liquidity measure.","source":4,"place":"prohibitedUses[0]"},
+    {"text":"Transferring, pledging or releasing cash or collateral on the basis of a result.","source":4,"place":"prohibitedUses[1]"},
+    {"text":"Use on real balance-sheet records, or in a production or automated workflow, without separate authorization.","source":4,"place":"prohibitedUses[2]"}
+   ]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -122,6 +132,7 @@
   {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
   {"path":"platform/services/quant-engine/declarations/liquidity-stress-1.0.0.json","sha256":"bc79063873347c0a5d406cf90c921c6b88e624c1c36dbd9cf811c7c54a52982f"},
   {"path":"platform/services/quant-engine/tests/reference_studies/liquidity-2026-12-03-observed.json","sha256":"86f9d947b23ba12e96813f2257fc8e985929193a7ff4339d597173f1d43e6b92"},
-  {"path":"platform/services/quant-engine/LIQUIDITY-STRESS-HANDOFF.md","sha256":"535d64c58f4db0f99594d0b7028e1e6a33582b623b128526bfa4470a772f5779"}
+  {"path":"platform/services/quant-engine/declarations/liquidity-stress-1.1.0.json","sha256":"f10d8dc539f27a7194e4fd083b001b6a4f0acdb7b5153701e1d2824868abe355"},
+  {"path":"platform/services/quant-engine/LIQUIDITY-STRESS-HANDOFF.md","sha256":"8705ea5e8a7fbc6b5383f6ea44ae5282e4422fb72032d6d61f08884f36fe54cb"}
  ]
 }

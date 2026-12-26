@@ -864,7 +864,8 @@
       "files": {
         "result": {"path": "platform/evaluation/results/gfm07-liquidity-early-warning/final-attempt-1.json", "names": "experimentId"},
         "protocol": {"path": "platform/evaluation/protocols/gfm07-liquidity-early-warning-v1.json", "names": "experimentId"},
-        "reference": {"path": "platform/services/quant-engine/tests/reference_studies/liquidity-2026-12-03-observed.json", "names": "cases[0].observed.model"}
+        "reference": {"path": "platform/services/quant-engine/tests/reference_studies/liquidity-2026-12-03-observed.json", "names": "cases[0].observed.model"},
+        "declared": {"path": "platform/services/quant-engine/declarations/liquidity-stress-1.1.0.json", "names": "experimentId"}
       },
       "units": {
         "days": [],
@@ -889,7 +890,7 @@
           "id": "days-covered",
           "title": "Days until the money runs out, by stress scenario",
           "shows": "The average number of days that the made-up companies can pay everything that falls due, for each level of stress fixed before the test.",
-          "doesNotShow": "It does not show days after the end of the plan, because the count stops there.",
+          "doesNotShow": "It does not show days after the end of the plan, because the count stops there, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "days",
           "order": {
@@ -905,7 +906,7 @@
           "id": "companies-short",
           "title": "Companies that run short early and companies that last to the end, by stress scenario",
           "shows": "How many of the made-up companies run out of money inside the warning period, and how many can pay everything to the end of the plan.",
-          "doesNotShow": "It does not show how likely a scenario is, because the levels of stress are chosen and not estimated.",
+          "doesNotShow": "It does not show how likely a scenario is, because the levels of stress are chosen and not estimated, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "made-up companies",
           "order": {
@@ -923,7 +924,7 @@
           "id": "warnings-right-and-wrong",
           "title": "Right and wrong early warnings, for the model and for a simpler rule",
           "shows": "How many of the made-up companies that ran out of money inside the warning period were flagged or missed, and how many of the others were flagged without need.",
-          "doesNotShow": "It does not show that one method is better, because the recorded range for the difference between them includes zero.",
+          "doesNotShow": "It does not show that one method is better, because the recorded range for the difference between them includes zero, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "made-up companies",
           "order": {"label": "Method", "kind": "name", "names": {"ladder": "Model", "baseline": "Simpler rule: money divided by daily need"}},
@@ -961,7 +962,12 @@
             {"id": "in", "label": "Money in", "field": "free.availableInflowsMinor", "unit": "US cents"},
             {"id": "out", "label": "Money out", "field": "free.paidOutflowsMinor", "unit": "US cents"}
           ],
-          "test": {"name": "Small cases with known answers", "outcome": "reference:status"},
+          "test": {
+            "name": "Small cases with known answers",
+            "outcome": "reference:status",
+            "note": "These cases were calculated with an earlier version of the model than the newest one that is declared today.",
+            "because": ["reference:cases[id=leap_ladder].observed.modelVersion", "declared:producer.version"]
+          },
           "data": {"label": "Made-up (synthetic) data", "stated": "reference:scope"}
         },
         {
@@ -996,7 +1002,12 @@
             {"id": "days", "label": "Days on which everything was paid", "field": "observed.daysCovered", "role": "result", "unit": "days", "optional": true}
           ],
           "missing": "No money is missing where every payment was made, and a refused input has no result, because the model does not calculate it.",
-          "test": {"name": "Small cases with known answers", "outcome": "reference:status"},
+          "test": {
+            "name": "Small cases with known answers",
+            "outcome": "reference:status",
+            "note": "These cases were calculated with an earlier version of the model than the newest one that is declared today.",
+            "because": ["reference:cases[id=leap_ladder].observed.modelVersion", "declared:producer.version"]
+          },
           "data": {"label": "Made-up (synthetic) data", "stated": "reference:scope"}
         }
       ]
@@ -1032,7 +1043,7 @@
           "id": "money-error-by-group",
           "title": "Error of the forecast money from home loans, by group of loans",
           "shows": "For each group of made-up loans, how far the forecast of the money received over three years was from the money really received, for the model and for a simple method, where a bar above zero is a forecast that was too high.",
-          "doesNotShow": "It does not show the error on real loans, because the borrowers, the interest rates and the house prices are made up.",
+          "doesNotShow": "It does not show the error on real loans, because the borrowers, the interest rates and the house prices are made up, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "error divided by the money really received",
           "order": {
@@ -1059,7 +1070,7 @@
           "id": "default-by-month",
           "title": "Share of loans no longer paid back, by months after the start",
           "shows": "For known loans in later calendar years, the share of loans that borrowers stopped paying back, as forecast by the model, as forecast by a simple method and as it happened.",
-          "doesNotShow": "It does not show the two other groups of loans, for which the comparison of this forecast with the simple method was inconclusive, or which single loans are at risk.",
+          "doesNotShow": "It does not show the two other groups of loans, for which the comparison of this forecast with the simple method was inconclusive, or which single loans are at risk, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "share of the loans, from 0 to 1",
           "order": {"label": "Months after the start", "kind": "step", "unit": "month"},
@@ -1074,7 +1085,7 @@
           "id": "prepayment-by-month",
           "title": "Share of loans paid back early, by months after the start",
           "shows": "For known loans in later calendar years, the share of loans that borrowers paid back early, as forecast by the model, as forecast by a simple method and as it happened.",
-          "doesNotShow": "It does not show the two other groups of loans, and it does not show which single loans are paid back early.",
+          "doesNotShow": "It does not show the two other groups of loans, which single loans are paid back early, or the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "share of the loans, from 0 to 1",
           "order": {"label": "Months after the start", "kind": "step", "unit": "month"},
@@ -1134,7 +1145,7 @@
           "id": "incidents-flagged",
           "title": "Serious supplier incidents and how many were flagged before they happened, by type of supplier",
           "shows": "For each type of supplier, all serious incidents and those that each method had flagged before, when both methods raise the same number of alerts.",
-          "doesNotShow": "It does not show real suppliers, because every supplier and every incident is generated by a program.",
+          "doesNotShow": "It does not show real suppliers, because every supplier and every incident is generated by a program, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "serious incidents",
           "order": {
@@ -1160,7 +1171,7 @@
           "id": "alerts-by-date",
           "title": "Alerts raised at each review date when each method uses its own limit",
           "shows": "The number of alerts that the model and the simpler rule raise on each review date when each uses its own alert limit.",
-          "doesNotShow": "It does not show how many alerts were right, because that is recorded for all dates together only.",
+          "doesNotShow": "It does not show how many alerts were right, because that is recorded for all dates together only, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "alerts",
           "order": {"label": "Review date", "kind": "date"},
@@ -1179,7 +1190,7 @@
           "id": "own-limits",
           "title": "What each method finds and misses when it uses its own limit",
           "shows": "For the model and for the simpler rule, the alerts, the alerts that were followed by a serious incident, the incidents missed and the average warning time.",
-          "doesNotShow": "It is not a fair contest of the methods, because the simpler rule raises many more alerts.",
+          "doesNotShow": "It is not a fair contest of the methods, because the simpler rule raises many more alerts, and it does not show the newer version of the model that is declared today.",
           "form": "table",
           "order": {"label": "Method", "kind": "name", "names": {"model": "Model", "baseline": "Past incidents alone"}},
           "lists": [
@@ -1203,7 +1214,7 @@
           "id": "parts-of-the-score",
           "title": "What the risk score of one made-up supplier is made of",
           "shows": "How much each area adds to the new risk score of one supplier, next to the new score and the old score that stays in use until a person has looked at the change.",
-          "doesNotShow": "It does not show the check that failed, which is about the names of two other suppliers.",
+          "doesNotShow": "It does not show the check that failed, which is about the names of two other suppliers, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "risk score, from 0 to 1",
           "order": {
@@ -1309,7 +1320,7 @@
       "test": {
         "name": "Test of an earlier version of the sentence checker, on sentences written without sight of it",
         "outcome": null,
-        "note": "The record counts the sentences and names no outcome, and it tested an earlier version than the one declared today.",
+        "note": "The record counts the sentences and names no outcome, and it tested an earlier version than the ones declared today.",
         "because": ["blinded:scoring.noThresholds", "blinded:checkerVersion", "example:output.modelVersion"]
       },
       "data": {"label": "Made-up (synthetic) data", "stated": "blinded:notClaimed"},
@@ -1318,7 +1329,7 @@
           "id": "faults-caught",
           "title": "Faulty sentences caught and missed, and correct sentences stopped by mistake",
           "shows": "For sentences about made-up payment alerts, how many faulty sentences of each kind the checker caught or missed, and how many correct sentences it stopped by mistake.",
-          "doesNotShow": "It does not show how much time the model saves a person, because no person took part in the test.",
+          "doesNotShow": "It does not show how much time the model saves a person, because no person took part in the test, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "sentences",
           "order": {
@@ -1351,7 +1362,7 @@
           "id": "checked-draft",
           "title": "What the checker says about each sentence of a sample text",
           "shows": "Every sentence of a made-up draft about a payment alert, with the answer of the declared version, the first fault it found and whether a person has to look at it.",
-          "doesNotShow": "It is not a chart, because the rows hold words and no amounts.",
+          "doesNotShow": "It is not a chart, because the rows hold words and no amounts, and it does not show the newer version of the model that is declared today.",
           "form": "table",
           "order": {"label": "Sentence", "kind": "name"},
           "join": "key",
@@ -1364,7 +1375,7 @@
           ],
           "missing": "An accepted sentence has no fault to name.",
           "test": {
-            "name": "Worked example of the declared version",
+            "name": "Worked example of an earlier declared version",
             "outcome": null,
             "note": "The worked example shows one run of the model and names no outcome.",
             "because": ["example:output.experimentStatus"]
@@ -1503,7 +1514,8 @@
       "files": {
         "pages": {"path": "platform/evaluation/results/gfm13-synthetic-full-page-ocr/attempt-1.json"},
         "review": {"path": "platform/evaluation/results/gfm13-independent-review/attempt-1.json", "names": "subject.model"},
-        "probe": {"path": "platform/evaluation/results/gfm13-synthetic-ocr-probe/attempt-1.json"}
+        "probe": {"path": "platform/evaluation/results/gfm13-synthetic-ocr-probe/attempt-1.json"},
+        "declared": {"path": "platform/services/quant-engine/declarations/trade-document-review-1.1.0.json", "names": "experimentId"}
       },
       "units": {"fields on the page": [], "checks": []},
       "test": {"name": "Reading test on made-up full pages", "outcome": "pages:status"},
@@ -1577,7 +1589,12 @@
             {"id": "total", "label": "Checks of this kind", "field": "observed[1]", "unit": "checks"},
             {"id": "passed", "label": "Requirement met", "field": "passed", "text": true}
           ],
-          "test": {"name": "Separate review of made-up shipments", "outcome": "review:status"},
+          "test": {
+            "name": "Separate review of made-up shipments",
+            "outcome": "review:status",
+            "note": "The test used an earlier version of the model than the newest one that is declared today.",
+            "because": ["review:producerVersionObserved", "declared:producer.version"]
+          },
           "data": {"label": "Made-up (synthetic) data", "stated": "review:scope"}
         },
         {
@@ -2797,7 +2814,7 @@
     "GF-M25": {
       "files": {
         "appendix": {"path": "platform/evaluation/results/gfm25-transition-stranded-sensitivity/appendix-v1.json"},
-        "declared": {"path": "platform/services/quant-engine/declarations/spin-off-1.1.0.json", "names": "experimentId"}
+        "declared": {"path": "platform/services/quant-engine/declarations/spin-off-1.2.0.json", "names": "experimentId"}
       },
       "units": {"US cents": ["appendix:units.currency", "appendix:units.minorDigits"], "days": ["appendix:units.dates"]},
       "test": {
@@ -2880,7 +2897,7 @@
           "names": "cases[0].observed.model"
         },
         "example": {"path": "platform/services/quant-engine/declarations/carve-out-1.1.0-example.json", "names": "output.model"},
-        "declared": {"path": "platform/services/quant-engine/declarations/carve-out-1.1.0.json", "names": "experimentId"}
+        "declared": {"path": "platform/services/quant-engine/declarations/carve-out-1.2.0.json", "names": "experimentId"}
       },
       "units": {"US cents": ["reference:cases[id=reference-ledger].observed.currency", "reference:cases[id=reference-ledger].observed.minorDigits"]},
       "test": {
@@ -2941,7 +2958,7 @@
           "id": "from-profit-to-cash",
           "title": "From profit to cash in the first months alone",
           "shows": "For each month, the profit of the separated part, the money tied up in unpaid bills and goods, and the cash that came in or went out.",
-          "doesNotShow": "It does not show a whole year, because the example covers only a few months.",
+          "doesNotShow": "It does not show a whole year, because the example covers only a few months, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "US cents",
           "order": {"label": "Month that starts on", "kind": "date"},
@@ -2956,7 +2973,7 @@
             {"id": "gap", "label": "Money missing at the end of the month", "field": "cashFundingGapMinor", "role": "result", "unit": "US cents"}
           ],
           "test": {
-            "name": "Worked example of the declared version",
+            "name": "Worked example of an earlier declared version",
             "outcome": null,
             "note": "The worked example shows one run of the model and names no outcome.",
             "because": ["example:output.experimentStatus"]
@@ -3606,7 +3623,8 @@
         "reference": {
           "path": "platform/services/quant-engine/tests/reference_studies/vc-valuation-2026-12-04-observed.json",
           "names": "cases[0].observed.model"
-        }
+        },
+        "declared": {"path": "platform/services/quant-engine/declarations/vc-valuation-1.1.0.json", "names": "experimentId"}
       },
       "units": {
         "US cents": ["sensitivity:result.currency", "sensitivity:result.minorDigits"],
@@ -3625,7 +3643,7 @@
           "id": "worth-by-sale-price",
           "title": "Worth of a young company today, by the price it may be sold for later",
           "shows": "For one made-up young company, what it is worth today when it is later sold for eight, ten or twelve times its yearly sales.",
-          "doesNotShow": "It does not show which sale price will come true.",
+          "doesNotShow": "It does not show which sale price will come true, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "US cents",
           "order": {
@@ -3653,7 +3671,7 @@
           "id": "worth-by-yearly-gain",
           "title": "Worth of a young company today, by the yearly gain that the investor wants",
           "shows": "For the same made-up company, what it is worth today when the investor wants a small, a middle or a very large gain per year.",
-          "doesNotShow": "It does not show which gain an investor should ask for.",
+          "doesNotShow": "It does not show which gain an investor should ask for, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "US cents",
           "order": {
@@ -3681,7 +3699,7 @@
           "id": "worth-by-new-shares",
           "title": "Worth of a young company today, by the new shares that others will get later",
           "shows": "For the same made-up company, what it is worth today when later rounds of new shares take nothing, a part or all of what the investor holds.",
-          "doesNotShow": "It does not show how many rounds a real company will need.",
+          "doesNotShow": "It does not show how many rounds a real company will need, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "US cents",
           "order": {
@@ -3711,7 +3729,7 @@
           "id": "worth-by-sale-date",
           "title": "Worth of a young company today, by the date it is sold",
           "shows": "For the same made-up company, what it is worth today when the sale comes earlier or later.",
-          "doesNotShow": "It does not show the days between two dates.",
+          "doesNotShow": "It does not show the days between two dates, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "US cents",
           "order": {"label": "Date of the sale", "kind": "date"},
@@ -3758,7 +3776,12 @@
             {"id": "after", "label": "Worth with the new money", "field": "observed.impliedPostMoneyMinor", "role": "result", "optional": true}
           ],
           "missing": "Where later shares take everything the model gives no worth, and a refused input is not calculated.",
-          "test": {"name": "Small cases with known answers", "outcome": "reference:status"},
+          "test": {
+            "name": "Small cases with known answers",
+            "outcome": "reference:status",
+            "note": "These cases were calculated with an earlier version of the model than the newest one that is declared today.",
+            "because": ["reference:cases[id=reference-two-round-dilution].observed.modelVersion", "declared:producer.version"]
+          },
           "data": {"label": "Made-up (synthetic) data", "stated": "reference:scope"}
         }
       ]

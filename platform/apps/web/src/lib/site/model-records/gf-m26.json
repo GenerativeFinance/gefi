@@ -10,7 +10,11 @@
   "source": 0,
   "chosenBy": "admitted",
   "reason": "When this record was built, this was the version whose experiment result is admitted.",
-  "others": ["carve-out-1.1.0.json","carve-out-intercompany-1.0.0.json"],
+  "others": [
+   {"file":"carve-out-1.1.0.json","example":"carve-out-1.1.0-example.json"},
+   {"file":"carve-out-1.2.0.json","example":"carve-out-1.2.0-example.json"},
+   {"file":"carve-out-intercompany-1.0.0.json","example":"carve-out-intercompany-1.0.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/carve_out.py","entry":"gefi_quant.carve_out.carve_out"}
  },
  "question": {"state":"absent","sentence":"No research question is recorded for this model yet."},
@@ -50,8 +54,8 @@
   "does": "The calculation adds the lines up and checks them against the reported history. A line that is not marked stops the result. It then shows the past before shared costs, the past after shared costs, and the forecast side by side.",
   "get": "You get the three views of the business, the lines that are not marked, and the number of open questions about shared systems, staff and contracts.",
   "rules": [
-   {"text":"After validating supplied separation assumptions, unmapped lines block reconstruction and return their IDs with null financial columns.","source":3,"place":"GF-M26 ledger perimeter and reconstruction slice"},
-   {"text":"Fully mapped direct revenue/cost totals and each shared pool must independently reconcile to reported history.","source":3,"place":"GF-M26 ledger perimeter and reconstruction slice"},
+   {"text":"After validating supplied separation assumptions, unmapped lines block reconstruction and return their IDs with null financial columns.","source":4,"place":"GF-M26 ledger perimeter and reconstruction slice"},
+   {"text":"Fully mapped direct revenue/cost totals and each shared pool must independently reconcile to reported history.","source":4,"place":"GF-M26 ledger perimeter and reconstruction slice"},
    {"text":"Historical pools use exact rational driver shares and largest remainder; equal remainders use ascending entity key.","source":0,"place":"rounding"}
   ]
  },
@@ -105,6 +109,16 @@
   ]
  },
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "versions": ["carve-out-1.2.0"],
+   "items": [
+    {"text":"Legal, accounting, tax, solvency, lender or transaction approval.","source":3,"place":"prohibitedUses[0]"},
+    {"text":"Treating a computed status as evidence that either entity is adequately funded.","source":3,"place":"prohibitedUses[1]"},
+    {"text":"Use on real company data, or in a production or automated workflow, without separate authorization.","source":3,"place":"prohibitedUses[2]"}
+   ]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -120,6 +134,7 @@
   {"path":"platform/services/quant-engine/declarations/carve-out-1.0.0.json","sha256":"5cf8985cbc607e31d54088040c40a7422e8b779cf51f5c81ff72a666c9077b73"},
   {"path":"platform/docs/financial/examples/carve-out-worked-example.json","sha256":"e9baf4ff6ca84aba868f5ce8199c8f884dc87ae17fd2d771d57f44c6a6ad11c5"},
   {"path":"platform/services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json","sha256":"3468f2af36684370b76d051a209c6c69e041457c233ce985baeb2418900de6ea"},
-  {"path":"platform/services/quant-engine/CARVE-OUT-HANDOFF.md","sha256":"4a7fb4ba2778a2d5c3661fef7adb34a8cec0b2ae069f50861e1566b418e8257c"}
+  {"path":"platform/services/quant-engine/declarations/carve-out-1.2.0.json","sha256":"4641417228d87729f769004249adfd13eaa16e801e17de7cd43a3fad676b85a3"},
+  {"path":"platform/services/quant-engine/CARVE-OUT-HANDOFF.md","sha256":"4358f14547ef4f59db70b43a2777add0382082e281bd5112f9db846a983d58af"}
  ]
 }

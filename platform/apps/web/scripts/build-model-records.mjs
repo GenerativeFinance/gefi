@@ -10,7 +10,10 @@
  * "how it works" sentences and the sentences printed for an absent part. A version chosen by hand needs a study that
  * measured it, or a recorded decision that names it.
  *
- * The evidence register is not read, so a record never repeats an evidence state.
+ * The evidence register is read for one thing: a record is written only when it lists every version that is declared at
+ * that time. So the reason for a version is true, and no version can forbid a use that the page leaves out. `--check`
+ * does not ask for this, because a version can be declared after the record was written. A page lists such a version. A
+ * record never repeats an evidence state.
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -22,6 +25,7 @@ export const PICKS_PATH = "platform/apps/web/scripts/model-record-picks.json";
 export const CATALOGUE_PATH = "platform/apps/web/src/lib/m8/catalogue-definitions.json";
 export const RECORDS_FOLDER = "platform/apps/web/src/lib/site/model-records";
 export const DECLARATIONS_FOLDER = "platform/services/quant-engine/declarations";
+export const REGISTER_PATH = "platform/docs/financial/model-evidence-register.json";
 const INVENTORY_PATH = "platform/apps/web/src/lib/site/inventory.ts";
 const USE_CASES_PATH = "platform/apps/web/src/lib/site/use-cases.ts";
 
@@ -477,8 +481,15 @@ function buildDecision(files, id, pick) {
   return { ...decision, version: versions[0] ?? null };
 }
 
-/** Stops the build when no file supports a version that was chosen by hand. `measured` names another version that the studies measured. */
-function checkChoice(files, id, { chosenBy, others = [], measuredIn = [], measured }, names, decision) {
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen"];
+
+/**
+ * Stops the build when no file supports a version that was chosen by hand, or when the written reason gives another number
+ * of versions than the pick lists. `measured` names another version that the studies measured.
+ */
+function checkChoice(files, id, { chosenBy, reason, others = [], measuredIn = [], measured }, names, decision) {
+  if (chosenBy === "only" && others.length > 0) throw new Error(`model_record_not_the_only_version:${id}`);
+  if (chosenBy === "hand" && !reason.startsWith(`${COUNT_WORDS[others.length + 1]} versions were declared `)) throw new Error(`model_record_version_count_wrong:${id}:${others.length + 1}`);
   if (measured && !others.includes(`${measured}.json`)) throw new Error(`model_record_version_unknown:${id}:${measured}`);
   for (const study of measuredIn)
     if (!(measured ? [measured] : names).some((name) => files.open(study).text.includes(`"${name}"`))) throw new Error(`model_record_choice_not_measured:${id}:${study}`);
@@ -492,6 +503,9 @@ function prohibitedUses(files, file) {
   return [`${DECLARATIONS_FOLDER}/${file}`, ...files.has(companion) ? [companion] : []]
     .flatMap((path) => texts(files, path, "prohibitedUses", files.json(path).prohibitedUses));
 }
+
+/** The worked example that stands beside a declaration, under the same name. */
+const exampleOf = (file) => file.replace(/\.json$/, "-example.json");
 
 /** The names under which a result states its own limits. */
 const RESULT_LIMITS = ["limitations", "limitation", "notClaimed"];
@@ -530,9 +544,14 @@ export function buildModelRecord(entry, pick, read) {
   const quoted = (key) => (pick[key] ?? []).map((item) => files.quote(item.file, item.quote, item.at));
   const prohibited = own ? prohibitedUses(files, pick.version.file) : [];
   // A page must not hide what another version forbids because this version is described.
-  const elsewhere = (pick.version?.others ?? []).map((file) => ({
-    version: files.json(`${DECLARATIONS_FOLDER}/${file}`).producer.version, items: prohibitedUses(files, file),
-  })).filter(({ items }) => items.length > 0);
+  // Versions whose files forbid the same uses in the same words share one list. Its places are those in the first file.
+  const elsewhere = [];
+  for (const file of pick.version?.others ?? []) {
+    const { version } = files.json(`${DECLARATIONS_FOLDER}/${file}`).producer, items = prohibitedUses(files, file);
+    const same = elsewhere.find((list) => list.items.length === items.length && list.items.every(({ text }, index) => text === items[index].text));
+    if (same) same.versions.push(version);
+    else if (items.length > 0) elsewhere.push({ versions: [version], items });
+  }
   const studyLimits = !own && opened ? texts(files, pick.example.file, "limitations", opened.document.limitations) : [];
   const limits = [...declared("limitations"), ...quoted("limits"), ...studyLimits];
   const inResult = opened ? resultLimits(files, pick.example.file, opened, limits) : [];
@@ -545,7 +564,7 @@ export function buildModelRecord(entry, pick, read) {
     version: own ? {
       state: "described", version: described, file: pick.version.file, source: files.cite(declaration.path),
       chosenBy: pick.version.chosenBy, reason: pick.version.reason ?? VERSION_REASONS[pick.version.chosenBy],
-      others: pick.version.others ?? [],
+      others: (pick.version.others ?? []).map((file) => ({ file, example: files.has(`${DECLARATIONS_FOLDER}/${exampleOf(file)}`) ? exampleOf(file) : null })),
       calculation: { path: `platform/${own.producer.path}`, entry: own.producer.entry },
     } : { state: "absent", sentence: ABSENT.version },
     ...(decision ? { decision } : {}),
@@ -583,6 +602,15 @@ export function buildModelRecords(read = (path) => readFileSync(resolve(reposito
     if (!pick) throw new Error(`model_record_pick_missing:${entry.experimentId}`);
     return [fileName(entry.experimentId), buildModelRecord(entry, pick, read)];
   }));
+}
+
+/** The declared versions that a record does not list: "GF-M07:liquidity-stress-1.1.0.json". */
+export function versionsNotListed(records, register) {
+  const rows = new Map(register.models.map((row) => [row.experimentId, row]));
+  return [...records.values()].flatMap(({ id, version }) => {
+    const listed = version.state === "described" ? [version.file, ...version.others.map(({ file }) => file)] : [];
+    return rows.get(id).declaredVersions.filter(({ file }) => !listed.includes(file)).map(({ file }) => `${id}:${file}`);
+  });
 }
 
 const fileName = (id) => `${id.toLowerCase()}.json`;
@@ -645,6 +673,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (stale.length || extra.length) throw new Error(`model_records_stale:${[...stale, ...extra].join(",")}`);
     console.log("Model records match their sources.");
   } else {
+    const missing = versionsNotListed(records, JSON.parse(readFileSync(resolve(repository, REGISTER_PATH), "utf8")));
+    if (missing.length) throw new Error(`model_record_versions_not_listed:${missing.join(",")}`);
     mkdirSync(folder, { recursive: true });
     for (const file of committed) if (/^gf-m\d+\.json$/.test(file) && !files.has(file)) rmSync(resolve(folder, file));
     for (const [file, text] of files) writeFileSync(resolve(folder, file), text);

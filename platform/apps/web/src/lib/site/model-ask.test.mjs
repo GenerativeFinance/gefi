@@ -182,7 +182,7 @@ test("every fixed answer stands word for word in the record, the measures or the
     // The page view holds the whole record and all measures. The other texts come from functions that the parts use too.
     const known = textsIn([page, modelActions(page, true), page.passed, NO_CHECKER, NO_DATA, INTENDED, ALLOWED_USE_TOO, measureGlance(measured.accuracy)]);
     for (const side of [record.inputs, record.outputs]) if (side.state !== "absent") side.main.forEach((field) => known.add(fieldUnit(field, side)));
-    for (const { version } of record.otherProhibitedUse) known.add(otherVersionNote(version));
+    for (const { versions } of record.otherProhibitedUse) known.add(otherVersionNote(versions));
     for (const use of [record.allowedUse, record.prohibitedUse]) if (use.state !== "absent") use.items.forEach((item) => known.add(entryName(record, item)));
     for (const { label, name } of measured.tests) known.add(`${name} · ${label}`);
     for (const { id, texts, lines, open, link } of answers) {

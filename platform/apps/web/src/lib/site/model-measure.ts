@@ -532,6 +532,11 @@ function absenceOf(kind: MeasureKind, model: string, file: ModelMeasures | null,
   return absent("does_not_apply", "Does not apply.", reason);
 }
 
+/** Printed with a measure whose test used an older version of the model than the newest declared one. The build script finds them by a rule. */
+export const OLDER_VERSION_NOTE = "The test behind these figures used an earlier version of the model than the newest one that is declared today.";
+/** Printed with a measure whose test names the program it ran, when that program is no declared version of the model. The build script finds them by a rule. */
+export const UNDECLARED_VERSION_NOTE = "The test behind these figures ran a program that is not itself one of the declared versions of this model.";
+
 /**
  * Says when figures come from another version of the test plan than the one the register now uses. The register decides,
  * so the note appears and disappears with it.

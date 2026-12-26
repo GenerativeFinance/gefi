@@ -18,6 +18,9 @@
  * read, the attempts at a study that the register does not keep, the test files of a model that the register does not
  * list, the worked examples in them that record a time, and the tests that did not pass and that no measure uses. The
  * build stops when one of the last has no sentence that says why.
+ *
+ * A measure also says by a rule when its test used an older version of the model than the newest declared one, or a
+ * program that is no declared version.
  */
 import "./ts-extension-hook.mjs";
 import { createHash } from "node:crypto";
@@ -379,6 +382,35 @@ function exampleMeasure(example, shared, fail) {
   };
 }
 
+const VERSION_NAME = /^(.+)-(\d+\.\d+\.\d+)$/;
+/** The fields in which a record names the program that it tested. */
+const TESTED_FIELD = /^(modelVersion|extractorVersion|producer|producerVersions?|policy|subject|engine)$/;
+/**
+ * How the version behind a measure stands to the declared versions of the model: "older" when the records name a version
+ * but not the newest declared one of the same name, "undeclared" when they name the tested program and it is no declared
+ * version at all, else null. Two versions have the same name when they differ only in the number.
+ */
+export function testedVersion(records, declared) {
+  const named = new Set(), tested = new Set();
+  const nameOf = (version) => VERSION_NAME.exec(version)?.[1];
+  const walk = (value, program) => {
+    // One record writes "gefi_quant.runway.plan_runway@runway-1.0.0".
+    const version = typeof value === "string" ? value.split("@").at(-1) : "";
+    if (nameOf(version) !== undefined) for (const names of program ? [named, tested] : [named]) names.add(version);
+    if (value !== null && typeof value === "object") for (const [field, item] of Object.entries(value)) walk(item, program || TESTED_FIELD.test(field));
+  };
+  records.forEach((record) => walk(record, false));
+  const older = [...new Set([...named].map(nameOf))].some((name) => {
+    const newest = declared.filter((version) => nameOf(version) === name).toSorted((a, b) => a.localeCompare(b, "en", { numeric: true })).at(-1);
+    return newest !== undefined && !named.has(newest);
+  });
+  if (older) return "older";
+  return declared.length > 0 && tested.size > 0 && ![...tested].some((version) => declared.includes(version)) ? "undeclared" : null;
+}
+/** The positions of every source that a built measure names. */
+const sourcesOf = (value) => value === null || typeof value !== "object" ? []
+  : Object.entries(value).flatMap(([key, item]) => key === "source" && typeof item === "number" ? [item] : sourcesOf(item));
+
 /** The first text in the recorded input of a worked example that says "synthetic", or null when none does. */
 function syntheticInput(value, keys) {
   if (typeof value === "string") return /synthetic/i.test(value) ? `example:${placeOf(keys)}` : null;
@@ -498,7 +530,10 @@ export async function buildModelMeasures({
 
     const measure = (item, tests, reader) => {
       metricsUsed.add(item.metric);
-      return buildMeasure(item, { tests, attempts, metrics: definitions.metrics, reader, constants, fail: (reason) => refuse(`${item.id}:${reason}`) });
+      const built = buildMeasure(item, { tests, attempts, metrics: definitions.metrics, reader, constants, fail: (reason) => refuse(`${item.id}:${reason}`) });
+      const records = [...new Set(sourcesOf(built))].map((source) => sources[source].path).filter((path) => path.endsWith(".json")).map((path) => JSON.parse(read(path)));
+      const tested = testedVersion(records, row.declaredVersions.map(({ version }) => version));
+      return tested ? { ...built, notes: [...built.notes, tested === "older" ? constants.OLDER_VERSION_NOTE : constants.UNDECLARED_VERSION_NOTE] } : built;
     };
     const reader = readerFor(model, definition.files, read, refuse, cite);
     const measures = definition.measures.map((item) => measure(item, definition.tests, reader));

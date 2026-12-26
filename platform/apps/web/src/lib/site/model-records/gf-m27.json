@@ -10,7 +10,12 @@
   "source": 1,
   "chosenBy": "admitted",
   "reason": "When this record was built, this was the version whose experiment result is admitted.",
-  "others": ["recapitalization-1.1.0.json","recapitalization-equity-rounds-1.0.0.json"],
+  "others": [
+   {"file":"recapitalization-1.1.0.json","example":null},
+   {"file":"recapitalization-before-after-1.0.0.json","example":"recapitalization-before-after-1.0.0-example.json"},
+   {"file":"recapitalization-equity-rounds-1.0.0.json","example":"recapitalization-equity-rounds-1.0.0-example.json"},
+   {"file":"recapitalization-rate-sweep-1.0.0.json","example":"recapitalization-rate-sweep-1.0.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/recapitalization.py","entry":"gefi_quant.recapitalization.recapitalization"}
  },
  "question": {
@@ -56,8 +61,8 @@
   "does": "The calculation repays every old loan first, together with interest and fees. Only what is left above the reserve can go to the owners. It then runs the new loans forward, period by period.",
   "get": "You get the money raised and used, the amount the owners can receive, net debt against profit, the room up to the limit, and the schedule of the new loans.",
   "rules": [
-   {"text":"Sources = existing cash + equity injection + opening new principal. Mandatory uses = old principal + interest + prepayment fees + transaction fees.","source":3,"place":"GF-M27 refinancing slice"},
-   {"text":"A shortfall blocks repayment/distribution and the forward schedule; a requested dividend is capped at residual cash after the explicit debt reserve.","source":3,"place":"GF-M27 refinancing slice"},
+   {"text":"Sources = existing cash + equity injection + opening new principal. Mandatory uses = old principal + interest + prepayment fees + transaction fees.","source":5,"place":"GF-M27 refinancing slice"},
+   {"text":"A shortfall blocks repayment/distribution and the forward schedule; a requested dividend is capped at residual cash after the explicit debt reserve.","source":5,"place":"GF-M27 refinancing slice"},
    {"text":"Round total interest per facility-period and fees half-even after exact rational accrual; posted balances and shortfalls are exact minor-unit strings.","source":1,"place":"rounding"}
   ]
  },
@@ -115,6 +120,24 @@
   ]
  },
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "versions": ["recapitalization-before-after-1.0.0"],
+   "items": [
+    {"text":"Treating a distribution to owners as value created.","source":3,"place":"prohibitedUses[0]"},
+    {"text":"Certifying covenant compliance, or approving a refinancing or distribution.","source":3,"place":"prohibitedUses[1]"},
+    {"text":"Use on real transaction records, or in a production or automated workflow, without separate authorization.","source":3,"place":"prohibitedUses[2]"}
+   ]
+  },
+  {
+   "versions": ["recapitalization-rate-sweep-1.0.0"],
+   "items": [
+    {"text":"Presenting a scenario as a rate forecast or a probability.","source":4,"place":"prohibitedUses[0]"},
+    {"text":"Deciding, approving or paying a distribution, or certifying covenant compliance.","source":4,"place":"prohibitedUses[1]"},
+    {"text":"Use on real transaction records, or in a production or automated workflow, without separate authorization.","source":4,"place":"prohibitedUses[2]"}
+   ]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -127,6 +150,8 @@
   {"path":"platform/docs/financial/recapitalization-model-research.md","sha256":"1fa9857f079d1c986b6ef1c96da4057f9a2c5c0570acc1d902106323d5d48073"},
   {"path":"platform/services/quant-engine/declarations/recapitalization-1.0.0.json","sha256":"89ebe4b7c47ddbfca5d9c8d940134fe79850358634224356017b640ee34445e8"},
   {"path":"platform/services/quant-engine/tests/reference_studies/recapitalization-2026-12-04-observed.json","sha256":"0c391d858286e108ae61c50a7ae292280825fb9285d7ebc1a8bfbc7810e6b411"},
-  {"path":"platform/services/quant-engine/RECAPITALIZATION-HANDOFF.md","sha256":"a63f8828cca2ce2ad24993c197d19ab683c4cc87f43649e9289f359dc6b27096"}
+  {"path":"platform/services/quant-engine/declarations/recapitalization-before-after-1.0.0.json","sha256":"9aaeee4269c9bb59df823651f96435cc7b7dc88bbd45c2182728a1e3b40851ca"},
+  {"path":"platform/services/quant-engine/declarations/recapitalization-rate-sweep-1.0.0.json","sha256":"b29da9343ef7f86d6b293a219dbd77f045b4e7e11531abd987e081e2e00f7695"},
+  {"path":"platform/services/quant-engine/RECAPITALIZATION-HANDOFF.md","sha256":"5e04dbe82b65d24b7abe9775013e1482101edc25879bcc36208abf6a46e84c8e"}
  ]
 }

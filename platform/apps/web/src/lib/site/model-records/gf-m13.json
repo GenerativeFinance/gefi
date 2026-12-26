@@ -9,8 +9,22 @@
   "file": "trade-document-review-1.0.0.json",
   "source": 1,
   "chosenBy": "hand",
-  "reason": "Two versions were declared when this record was built. The recorded reviewer study measured this one. The other version recovers missing text and passes its result on to this one.",
-  "others": ["trade-doc-ocr-recovery-1.0.0.json"],
+  "reason": "Fourteen versions were declared when this record was built. The recorded reviewer study measured this one. The newer version, trade-document-review-1.1.0, makes the same kind of draft and gives a clear answer for some inputs that stopped this one. No recorded study of the newer version was found. The other twelve recover missing text, run one part of the checks, or measure how good the reading or the checks were.",
+  "others": [
+   {"file":"trade-doc-bundle-1.0.0.json","example":"trade-doc-bundle-1.0.0-example.json"},
+   {"file":"trade-doc-bundle-1.1.0.json","example":"trade-doc-bundle-1.1.0-example.json"},
+   {"file":"trade-doc-bundle-confidence-1.0.0.json","example":"trade-doc-bundle-confidence-1.0.0-example.json"},
+   {"file":"trade-doc-bundle-confidence-1.1.0.json","example":"trade-doc-bundle-confidence-1.1.0-example.json"},
+   {"file":"trade-doc-extraction-evaluation-1.0.0.json","example":"trade-doc-extraction-evaluation-1.0.0-example.json"},
+   {"file":"trade-doc-field-type-evaluation-1.0.0.json","example":"trade-doc-field-type-evaluation-1.0.0-example.json"},
+   {"file":"trade-doc-ocr-recovery-1.0.0.json","example":"trade-doc-ocr-recovery-1.0.0-example.json"},
+   {"file":"trade-doc-page-integrity-evaluation-1.0.0.json","example":"trade-doc-page-integrity-evaluation-1.0.0-example.json"},
+   {"file":"trade-doc-presentation-1.0.0.json","example":"trade-doc-presentation-1.0.0-example.json"},
+   {"file":"trade-doc-presentation-1.1.0.json","example":"trade-doc-presentation-1.1.0-example.json"},
+   {"file":"trade-doc-recon-1.0.0.json","example":"trade-doc-recon-1.0.0-example.json"},
+   {"file":"trade-doc-recon-1.1.0.json","example":"trade-doc-recon-1.1.0-example.json"},
+   {"file":"trade-document-review-1.1.0.json","example":"trade-document-review-1.1.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/trade_document_review.py","entry":"gefi_quant.trade_document_review.review_documents"}
  },
  "question": {
@@ -58,9 +72,9 @@
   "does": "The calculation finds the named fields, holds back every value with low confidence or a page problem, and compares the rest across the documents with exact amounts and quantities. It also checks the dates for presentation, expiry and shipment.",
   "get": "You get a draft report with the result, every difference, and the page and place of each field. A person must approve it.",
   "rules": [
-   {"text":"Exact currency/minor-unit and quantity reconciliation plus the existing presentation calendar, expiry and shipment-period rules.","source":3,"place":"Concrete finishing change"},
-   {"text":"A document with an integrity finding withholds all its fields from arithmetic pending review; missing/low confidence withholds that field.","source":3,"place":"Concrete finishing change"},
-   {"text":"Cross-currency comparison does not perform FX conversion.","source":3,"place":"Concrete finishing change"}
+   {"text":"Exact currency/minor-unit and quantity reconciliation plus the existing presentation calendar, expiry and shipment-period rules.","source":15,"place":"Concrete finishing change"},
+   {"text":"A document with an integrity finding withholds all its fields from arithmetic pending review; missing/low confidence withholds that field.","source":15,"place":"Concrete finishing change"},
+   {"text":"Cross-currency comparison does not perform FX conversion.","source":15,"place":"Concrete finishing change"}
   ]
  },
  "example": {
@@ -108,6 +122,34 @@
  },
  "allowedUse": {"state":"recorded","items":[{"text":"Research and private human review of permitted OCR observations.","source":1,"place":"permittedUse[0]"}]},
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "versions": ["trade-doc-bundle-1.0.0","trade-doc-bundle-1.1.0","trade-doc-bundle-confidence-1.0.0","trade-doc-bundle-confidence-1.1.0"],
+   "items": [
+    {"text":"Sanctions or other screening. An accepted reference only means that it cites the current registered version.","source":3,"place":"prohibitedUses[0]"},
+    {"text":"Deciding whether documents comply with a letter of credit, UCP 600 or ISBP, or are authentic.","source":3,"place":"prohibitedUses[1]"},
+    {"text":"Reading no_integrity_issue_detected as acceptance of the documents.","source":3,"place":"prohibitedUses[2]"},
+    {"text":"Use on real trade documents, or in a production or automated workflow, without separate authorization.","source":3,"place":"prohibitedUses[3]"}
+   ]
+  },
+  {
+   "versions": ["trade-doc-extraction-evaluation-1.0.0","trade-doc-field-type-evaluation-1.0.0","trade-doc-page-integrity-evaluation-1.0.0"],
+   "items": [
+    {"text":"Reporting the rates as extraction accuracy, compliance accuracy or expected performance on real documents.","source":7,"place":"prohibitedUses[0]"},
+    {"text":"Accepting a version for use because it beats the baseline here. No acceptance threshold is registered.","source":7,"place":"prohibitedUses[1]"},
+    {"text":"Use on real trade documents without separate authorization.","source":7,"place":"prohibitedUses[2]"}
+   ]
+  },
+  {
+   "versions": ["trade-doc-presentation-1.0.0","trade-doc-presentation-1.1.0","trade-doc-recon-1.0.0","trade-doc-recon-1.1.0","trade-document-review-1.1.0"],
+   "items": [
+    {"text":"Deciding whether documents comply with a letter of credit, UCP 600 or ISBP.","source":10,"place":"prohibitedUses[0]"},
+    {"text":"Sanctions screening, goods classification, or paying, refusing or exporting on the result.","source":10,"place":"prohibitedUses[1]"},
+    {"text":"Reading no_discrepancy_detected as acceptance of the documents.","source":10,"place":"prohibitedUses[2]"},
+    {"text":"Use on real trade documents, or in a production or automated workflow, without separate authorization.","source":10,"place":"prohibitedUses[3]"}
+   ]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -123,6 +165,18 @@
   {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
   {"path":"platform/services/quant-engine/declarations/trade-document-review-1.0.0.json","sha256":"ffc226714e045cd335a5d7cf2565849aada436516c0f5edafa1859656c23ce0d"},
   {"path":"platform/services/quant-engine/declarations/trade-document-review-1.0.0-example.json","sha256":"e2dd95247bf7c7a58e75f295e34e22152849c6d047fac178b3e6754015af0392"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-bundle-1.0.0.json","sha256":"a23beffbf25247ac4a614baf2167fbe3baf840fe8df6636159a09f8111f2a1ce"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-bundle-1.1.0.json","sha256":"ddb210928eee1656a99f22418687724e029abbbe332169e2ff52d837446a4e61"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-bundle-confidence-1.0.0.json","sha256":"5a4408d47ec69c7b13386877542049a3ae798f2950a3694a346c9ff7ea8bba3f"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-bundle-confidence-1.1.0.json","sha256":"7399666ded06215f80550e18d2d9f72e6e23a9852a9b9c8c6da4496019bb323a"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-extraction-evaluation-1.0.0.json","sha256":"b6bc3ed7125cf70de216501d8655ff0e8ff84d84ac3f17b4e35f7d4e3c0fb074"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-field-type-evaluation-1.0.0.json","sha256":"7dddbcb36277bb52914b5f334cc43a22b4b59749f0c49f37f6a6891f7f06872a"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-page-integrity-evaluation-1.0.0.json","sha256":"ffc987ce3f07dc68d488489305c313eabd9a5019fe69122e2a41193547c7b73e"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-presentation-1.0.0.json","sha256":"e492bca5871ce82244dbf6c9492f4ae647eb4439feee2119103e08b68b324e05"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-presentation-1.1.0.json","sha256":"b38ecd2251cf0c0d3198843132f57023b6585cf8c7adb2acff943267e5906c12"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-recon-1.0.0.json","sha256":"7fc0e91a78fc84c35d73ea26ad14286ddf8f613bb6edee91b9bdeaf21fe29933"},
+  {"path":"platform/services/quant-engine/declarations/trade-doc-recon-1.1.0.json","sha256":"e3335c57bf4be3a88130e62fdbae5c891747e56624f0725477c6711ba345367c"},
+  {"path":"platform/services/quant-engine/declarations/trade-document-review-1.1.0.json","sha256":"dad8396861f5efb275bcebced2013d6f56f454c0e9ff64af73424ab3ddf25c6d"},
   {"path":"platform/docs/financial/trade-document-review.md","sha256":"1015ed83dc9be427c14141a0894299cae424ea80df7cd6bad642d66caa903a59"}
  ]
 }

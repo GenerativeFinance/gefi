@@ -10,7 +10,10 @@
   "source": 0,
   "chosenBy": "admitted",
   "reason": "When this record was built, this was the version whose experiment result is admitted.",
-  "others": ["re-development-appraisal-1.0.0.json","re-development-phase-stress-1.0.0.json"],
+  "others": [
+   {"file":"re-development-appraisal-1.0.0.json","example":"re-development-appraisal-1.0.0-example.json"},
+   {"file":"re-development-phase-stress-1.0.0.json","example":"re-development-phase-stress-1.0.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/re_development.py","entry":"gefi_quant.re_development.re_development"}
  },
  "question": {"state":"absent","sentence":"No research question is recorded for this model yet."},
