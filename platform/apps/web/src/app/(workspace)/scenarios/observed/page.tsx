@@ -1,3 +1,4 @@
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Form from "next/form";
 import Link from "next/link";
 import { CashNeedView } from "@/components/m8/cash-need-view";
@@ -101,7 +102,6 @@ export default async function ObservedScenarios({
         </div>
       </div>
       <Form
-        key={JSON.stringify([baseline, comparison, runtime])}
         action={route}
         className="card row"
       >
@@ -150,6 +150,7 @@ export default async function ObservedScenarios({
           </select>
         </label>
         <button className="btn p">Compare recorded cases</button>
+        <FieldsFollowPage values={{ baseline: first?.id ?? "", comparison: second?.id ?? "", runtime: runtimeKey ? String(runtime) : "" }} />
       </Form>
       {left && right && first && second ? (
         <section className="card col" aria-label="Recorded cash comparison">

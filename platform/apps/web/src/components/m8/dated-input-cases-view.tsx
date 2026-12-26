@@ -1,5 +1,6 @@
 // Recorded dated-input cases on /workspace/datasets (#1538). Server-rendered; the case is chosen by a query parameter
 // through a plain GET form. This file only lays out what src/lib/m8/dated-input-cases.ts has checked.
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import { chooseDatedInputCase, datedDay, readDatedInputCases, type DatedInputCase, type DatedInputCases } from "@/lib/m8/dated-input-cases";
 
 export const DATED_CASE_PARAM = "datedCase";
@@ -128,6 +129,7 @@ function Available({ data, caseId }: { data: DatedInputCases; caseId: string | u
         </select>
       </label>
       <button className={field + " hover:border-cyan-300"}>Show this case</button>
+      <FieldsFollowPage values={{ [DATED_CASE_PARAM]: chosen.id }} />
       <p className="text-sm">Showing another case reloads this page, which clears any project or snapshot chosen above.</p>
     </form>
     <Chosen data={data} chosen={chosen} />

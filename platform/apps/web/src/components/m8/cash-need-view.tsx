@@ -1,5 +1,6 @@
 // Recorded cash-order and group-cash reference on /scenarios/observed (#1550). Server-rendered; a GET form picks the
 // recorded case. Information only: nothing here pays, transfers, funds or approves anything.
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Form from "next/form";
 import Link from "next/link";
 import { FocusOnMount } from "@/components/m8/focus-on-mount";
@@ -124,7 +125,7 @@ export function CashNeedView({ params, action }: { params: CashNeedParams; actio
           It shows the recorded output of reference code. It is not a treasury plan or a registered model, and nobody has approved it.
         </p>
       </div>
-      <Form action={action} scroll={false} className="row" style={{ alignItems: "flex-end" }} key={`form-${view?.id ?? "unavailable"}`}>
+      <Form action={action} scroll={false} className="row" style={{ alignItems: "flex-end" }}>
         {comparisonValues(params).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
         <label className="col sm b" style={{ gap: 4, minWidth: 0 }}>
           Recorded cash need case
@@ -134,6 +135,7 @@ export function CashNeedView({ params, action }: { params: CashNeedParams; actio
           </select>
         </label>
         <button className="btn p" style={{ minHeight: 44 }}>Show this case</button>
+        <FieldsFollowPage values={{ need: view?.id ?? "" }} />
       </Form>
       {selection !== undefined && <FocusOnMount key={`focus-${view?.id ?? "unavailable"}`} id={RESULT} />}
       {!view || !body ? (

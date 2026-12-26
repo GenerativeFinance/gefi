@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Form from "next/form";
 import type { CalculationResult } from "@gefi/schemas";
 import { useEffect, useState } from "react";
@@ -77,6 +78,7 @@ export function CalculationReader({ id }: { id: string }) {
             <button className="rounded border border-cyan-400 px-3 py-2">
               Retrieve calculation
             </button>
+            <FieldsFollowPage values={{ calculation: id }} />
           </Form>
           {id && !receipt && <p role="status">Retrieving calculation…</p>}
           {receipt?.kind === "error" && (

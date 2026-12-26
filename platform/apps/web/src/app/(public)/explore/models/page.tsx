@@ -1,3 +1,4 @@
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -102,6 +103,7 @@ export default async function ModelsPage({ searchParams }: { searchParams: Promi
               {availability && <input type="hidden" name="availability" value={availability} />}
               {evidence && <input type="hidden" name="evidence" value={evidence} />}
               <button className="btn p" type="submit" style={{ alignSelf: "flex-end" }}>Search</button>
+              <FieldsFollowPage values={{ q }} />
               {filtered && <Link href="/explore/models" className="sm" style={{ alignSelf: "flex-end", padding: "10px 0" }}>Clear filters</Link>}
             </form>
             <nav aria-label="Financial job" style={{ marginTop: 18 }}>

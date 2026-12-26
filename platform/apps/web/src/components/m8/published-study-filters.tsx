@@ -1,4 +1,5 @@
 "use client";
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import { createContext, useContext, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -66,7 +67,7 @@ export function PublishedStudyFilters({ options }: { options: StudyFilterOptions
           {filterNames.map((name) => (
             <label className="col sm" key={name}>
               {filterLabels[name]}
-              <select className="btn" name={name} key={filters[name]} defaultValue={filters[name]}>
+              <select className="btn" name={name} defaultValue={filters[name]}>
                 <option value="">Any</option>
                 {options[name].map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
               </select>
@@ -74,6 +75,7 @@ export function PublishedStudyFilters({ options }: { options: StudyFilterOptions
           ))}
           <button className="btn p" type="submit">Apply filters</button>
           <a className="btn" href={reset} onClick={clear}>Clear filters</a>
+          <FieldsFollowPage values={filters} />
         </div>
         <p className="xs mu">Year matches any recorded forecast origin. Studies without dated origins have their own option.</p>
       </form>

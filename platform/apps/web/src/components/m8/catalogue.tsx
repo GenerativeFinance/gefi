@@ -1,3 +1,4 @@
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Form from "next/form";
 import Link from "next/link";
 import { definitions, families } from "@/lib/m8/catalogue";
@@ -21,38 +22,37 @@ export function Catalogue({ query, family, evidence, availability }: { query: st
   const unknownEvidence = evidence !== "" && !isEvidenceFilter(evidence);
   const unknownAvailability = availability !== "" && !isAvailabilityFilter(availability);
   const active = Boolean(query || family || evidence || availability);
-  const applied = JSON.stringify([query, family, evidence, availability]);
   return <section className="card col" aria-labelledby="catalogue-heading">
     <h2 id="catalogue-heading">Model specifications</h2>
     <p>Find a model by name, category or what is recorded about it, then open its page. Of all {definitions.length} specifications, {calculate.count} has a demo calculator you can use now, {recorded.count} have recorded results to read and {specification.count} are specifications only. Recorded results use synthetic data and are not runs of yours.</p>
     <p className="sm mu">The version and capability service is unavailable, so no specification can be started from this page.</p>
-    {/* The fields, not the form, are keyed by the applied filters: they always show what is applied, and the button keeps focus. */}
     <Form action="/models" className="row" style={{ alignItems: "flex-end" }}>
       <label className="col">Search specifications
-        <input key={applied} className="btn" style={{ minHeight: 44 }} name="q" type="search" maxLength={120} defaultValue={query} />
+        <input className="btn" style={{ minHeight: 44 }} name="q" type="search" maxLength={120} defaultValue={query} />
       </label>
       <label className="col">Availability
-        <select key={applied} name="availability" className="btn" style={{ minHeight: 44 }} defaultValue={availability}>
+        <select name="availability" className="btn" style={{ minHeight: 44 }} defaultValue={availability}>
           <option value="">All models</option>
           {options.map(option => <option key={option.value} value={option.value}>{option.label} ({option.count})</option>)}
           {unknownAvailability && <option value={availability}>Unknown availability filter</option>}
         </select>
       </label>
       <label className="col">Source category
-        <select key={applied} name="family" className="btn" style={{ minHeight: 44 }} defaultValue={family}>
+        <select name="family" className="btn" style={{ minHeight: 44 }} defaultValue={family}>
           <option value="">All categories</option>
           {families.map(value => <option key={value}>{value}</option>)}
           {family && !families.includes(family) && <option value={family}>Unknown category</option>}
         </select>
       </label>
       <label className="col">Recorded evidence
-        <select key={applied} name="evidence" className="btn" style={{ maxWidth: "100%", minHeight: 44 }} defaultValue={evidence}>
+        <select name="evidence" className="btn" style={{ maxWidth: "100%", minHeight: 44 }} defaultValue={evidence}>
           <option value="">All evidence</option>
           {workspaceEvidenceOptions().map(option => <option key={option.value} value={option.value}>{option.label} ({option.count})</option>)}
           {unknownEvidence && <option value={evidence}>Unknown evidence filter</option>}
         </select>
       </label>
       <button className="btn" style={{ minHeight: 44 }}>Apply catalogue filters</button>
+      <FieldsFollowPage values={{ q: query, availability, family, evidence }} />
       {active && rows.length > 0 && <Link className="btn" style={{ minHeight: 44 }} href="/models">Clear catalogue filters</Link>}
     </Form>
     <p role="status">{rows.length} of {definitions.length} specifications</p>

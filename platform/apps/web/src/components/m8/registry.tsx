@@ -1,4 +1,5 @@
 "use client";
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Link from "next/link";
 import Form from "next/form";
 import { useRouter } from "next/navigation";
@@ -96,6 +97,7 @@ export function Registry({
         <Link className="btn" href="/models?source=demo">
           Reset filters
         </Link>
+        <FieldsFollowPage values={{ class: query.class ?? "", project: query.project ?? "", sort: query.sort ?? "id" }} />
       </Form>
       <p className="sm mu">Applied search: {query.q || "all models"}. Choose Apply filters to commit typed changes; clearing applies immediately.</p>
       {result.kind === "unavailable" ? (

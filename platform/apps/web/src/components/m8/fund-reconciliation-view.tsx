@@ -1,5 +1,6 @@
 // Recorded fund reconciliation checks on /models/fund-performance-engine (#1563). Server-rendered; a GET form picks the
 // recorded check. Held functions (drafts, sharing, distributions) appear as text with a reason and never as controls.
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Form from "next/form";
 import Link from "next/link";
 import { FocusOnMount } from "@/components/m8/focus-on-mount";
@@ -190,7 +191,7 @@ export function FundReconciliationView({ params }: { params: Record<string, stri
           Nothing here pays, converts, exports or stores anything. Amounts are in the smallest currency unit, with no currency attached.
         </p>
       </div>
-      <Form action={`/models/${FUND_MODEL_SLUG}`} scroll={false} className="row" style={{ alignItems: "flex-end" }} key={`form-${view?.check ?? "unavailable"}`}>
+      <Form action={`/models/${FUND_MODEL_SLUG}`} scroll={false} className="row" style={{ alignItems: "flex-end" }}>
         {catalogueValues(params).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
         <label className="col sm b" style={{ gap: 4, minWidth: 0, maxWidth: "100%" }}>
           Recorded fund check
@@ -200,6 +201,7 @@ export function FundReconciliationView({ params }: { params: Record<string, stri
           </select>
         </label>
         <button className="btn p" style={{ minHeight: 44 }}>Show this check</button>
+        <FieldsFollowPage values={{ fund: view?.check ?? "" }} />
       </Form>
       {selection !== undefined && <FocusOnMount key={`focus-${view?.check ?? "unavailable"}`} id={RESULT} />}
       {read.kind === "unavailable" || !view ? (

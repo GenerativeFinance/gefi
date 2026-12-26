@@ -1,3 +1,4 @@
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Form from 'next/form';
 import Link from 'next/link';
 import { readFundingComparison,fundingChoices } from '@/lib/m8/startup-funding-comparison';
@@ -9,7 +10,7 @@ export function StartupFundingComparison({assumption,route}:{assumption?:string|
  return <section className="card col" aria-label="Startup scenario funding comparison" style={{minWidth:0}}>
   <h2 id="startup-funding" tabIndex={-1}>Startup cash and first funding need</h2>
   <p>Recorded public synthetic GF-M31 scenarios, not an authorized startup run. The two operating plans differ only in monthly expense and use the same selected fundraising assumption. No outcome probability or real financing commitment is asserted.</p>
-  <Form action={route+'#startup-funding'} className="row"><label className="col">Declared fundraising assumption<select className="btn" name="fundraising" defaultValue={result.kind==='ready'?result.value.id:''} required>{result.kind==='unavailable'&&<option value="" disabled>Select an assumption</option>}{fundingChoices.map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label><button className="btn p">Read scenario comparison</button></Form>
+  <Form action={route+'#startup-funding'} className="row"><label className="col">Declared fundraising assumption<select className="btn" name="fundraising" defaultValue={result.kind==='ready'?result.value.id:''} required>{result.kind==='unavailable'&&<option value="" disabled>Select an assumption</option>}{fundingChoices.map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label><button className="btn p">Read scenario comparison</button><FieldsFollowPage values={{ fundraising: result.kind === 'ready' ? result.value.id : '' }} /></Form>
   {result.kind==='unavailable'?<StatePanel title="Startup comparison unavailable" tone="warning">{result.message}. No comparison values are shown. Select a supported assumption to recover.</StatePanel>:<Values value={result.value}/>}
   <p>Project execution and retained authorized result retrieval are unavailable in this reference view. Model activation, current rights, durable attempt/artifact identity and permitted actual observations remain required. Existing startup-to-runway mapping and separate unit-economics evidence are preserved. Alert delivery is not measured here.</p>
   <Link className="btn" href={{pathname:route,query:{}}}>Reset to committed funds only</Link>

@@ -1,5 +1,6 @@
 // The recorded GF-M78 number check on /models/board-lp-report-generator (#1552). Server-rendered; a GET form picks the
 // recorded case. Nothing here writes, issues, shares or sends a report.
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Form from "next/form";
 import Link from "next/link";
 import { FocusOnMount } from "@/components/m8/focus-on-mount";
@@ -78,7 +79,7 @@ export function ReportFiguresView({ params }: { params: Record<string, string | 
           is issued or sent.
         </p>
       </div>
-      <Form action={`/models/${REPORT_FIGURES_SLUG}`} scroll={false} className="row" style={{ alignItems: "flex-end" }} key={`form-${shown?.id ?? "unavailable"}`}>
+      <Form action={`/models/${REPORT_FIGURES_SLUG}`} scroll={false} className="row" style={{ alignItems: "flex-end" }}>
         {catalogueValues(params).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
         <label className="col sm b" style={{ gap: 4, minWidth: 0, maxWidth: "100%" }}>
           Recorded report case
@@ -88,6 +89,7 @@ export function ReportFiguresView({ params }: { params: Record<string, string | 
           </select>
         </label>
         <button className="btn p" style={{ minHeight: 44 }}>Show this case</button>
+        <FieldsFollowPage values={{ figures: shown?.id ?? "" }} />
       </Form>
       {selection !== undefined && <FocusOnMount key={`focus-${shown?.id ?? "unavailable"}`} id={RESULT} />}
       {read.kind === "unavailable" || !shown ? (

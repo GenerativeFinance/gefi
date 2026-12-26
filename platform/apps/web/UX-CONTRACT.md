@@ -42,6 +42,10 @@ Breadcrumbs use an ordered list and real mapped ancestors; unmapped ancestors ar
 plain text. Tables use horizontal overflow where comparison requires columns.
 Focused content must not be obscured by sticky actions. No fixed viewport height
 may constrain a shared form/page to fit a table.
+A form that opens another address of its own page shows what the page shows, also
+after Back and Forward. A choice made after the form was sent stays, even when the
+page of the earlier choice arrives later. `FieldsFollowPage` does both; a test
+requires it in every such form.
 
 The public runway journey starts at `/explore/models?job=forecast-cash` or
 `/use-cases/forecast-cash-runway`. Its model page is

@@ -1,4 +1,5 @@
 // Recorded three-statement reference on /models/builder (#1542). Server-rendered; a GET form picks the recorded case.
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Form from "next/form";
 import { FocusOnMount } from "@/components/m8/focus-on-mount";
 import { STATEMENT_CASES, journeyValues, periodName, readThreeStatement, statementMoney, type StatementResult } from "@/lib/m8/three-statement";
@@ -80,7 +81,7 @@ export function ThreeStatementView({ params }: { params: Record<string, string |
           It shows the recorded output of the reference code. It is not a registered model, and nobody has approved it.
         </p>
       </div>
-      <Form action="/models/builder" scroll={false} className="row" style={{ alignItems: "flex-end" }} key={`form-${view?.id ?? "unavailable"}`}>
+      <Form action="/models/builder" scroll={false} className="row" style={{ alignItems: "flex-end" }}>
         {journeyValues(params).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
         <label className="col sm b" style={{ gap: 4 }}>
           Recorded three-statement case
@@ -90,6 +91,7 @@ export function ThreeStatementView({ params }: { params: Record<string, string |
           </select>
         </label>
         <button className="btn p" style={{ minHeight: 44 }}>Show this case</button>
+        <FieldsFollowPage values={{ statements: view?.id ?? "" }} />
       </Form>
       {requested && <FocusOnMount key={`focus-${view?.id ?? "unavailable"}`} id={RESULT} />}
       {read.kind === "unavailable" || !view ? (

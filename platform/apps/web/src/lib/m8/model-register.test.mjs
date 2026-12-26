@@ -145,9 +145,10 @@ test("the catalogue keeps its first two columns and says that nothing runs from 
   });
 });
 
-test("the filter form is not rebuilt when a filter is applied, so its button keeps focus", () => {
+test("the filter form is not rebuilt when a filter is applied, so its button keeps focus, and its four fields follow the page", () => {
   assert.match(cataloguePart, /<Form action="\/models"/);
-  assert.equal(cataloguePart.match(/<(?:input|select) key=\{applied\}/g)?.length, 4);
+  assert.deepEqual([...cataloguePart.matchAll(/<(?:input|select)\b[^>]*?\bname="(\w+)"/g)].map(match => match[1]), ["q", "availability", "family", "evidence"]);
+  assert.match(cataloguePart, /<FieldsFollowPage values=\{\{ q: query, availability, family, evidence \}\} \/>/);
 });
 
 /* Workspace model page --------------------------------------------------------------------------- */

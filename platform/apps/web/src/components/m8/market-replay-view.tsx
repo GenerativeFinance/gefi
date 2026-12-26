@@ -1,4 +1,5 @@
 // Recorded paper replay reference on /portfolio (#1562). Server-rendered; a GET form picks one recorded case.
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Form from "next/form";
 import Link from "next/link";
 import { Fragment } from "react";
@@ -51,7 +52,7 @@ export function MarketReplayView({ params }: { params: Record<string, string | s
           It shows the recorded output of the reference code for one hand-made case at a time.
         </p>
       </div>
-      <Form action="/portfolio" scroll={false} className="row" style={{ alignItems: "flex-end" }} key={`form-${view?.id ?? "unavailable"}`}>
+      <Form action="/portfolio" scroll={false} className="row" style={{ alignItems: "flex-end" }}>
         <MarketReplayCarried names={PORTFOLIO_KEYS} />
         <label className="col sm b" style={{ gap: 4, minWidth: 0, maxWidth: "100%" }}>
           Recorded replay case
@@ -65,6 +66,7 @@ export function MarketReplayView({ params }: { params: Record<string, string | s
           </select>
         </label>
         <button className="btn p" style={{ minHeight: 44 }}>Show this case</button>
+        <FieldsFollowPage values={{ replay: view?.id ?? "" }} />
       </Form>
       {requested && <FocusOnMount key={`focus-${view?.id ?? "unavailable"}`} id={RESULT} />}
       {read.kind === "unavailable" || !view ? (
