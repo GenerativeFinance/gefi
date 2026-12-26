@@ -53,10 +53,10 @@ try {
     await page.getByRole("heading", { name: "Recorded renewable results" }).waitFor();
 
     // 3. A view the model does not offer is distinct; focus starts on the explanation.
-    await open("/models/claim-fraud-vision/results");
+    await open("/models/claim-fraud-vision/forecast");
     assert.equal(await state.getAttribute("data-missing"), "unoffered_view");
     assert.equal(await heading.textContent(), "View not offered for this model");
-    assert.match(await state.textContent(), /Claim Fraud Vision exists, but it does not offer a “results” view/);
+    assert.match(await state.textContent(), /Claim Fraud Vision exists, but it does not offer a “forecast” view/);
     await page.waitForFunction(() => document.activeElement?.id === "missing-heading");
     await activate(recovery.getByRole("link", { name: "Return to Claim Fraud Vision" }));
     assert.match(page.url(), /\/models\/claim-fraud-vision$/);

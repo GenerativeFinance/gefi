@@ -4,7 +4,7 @@ import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
 const base=process.env.WEB_TEST_URL??'http://127.0.0.1:3358',out=process.env.WEB_TEST_EVIDENCE??'/tmp/property-refinance-browser';
-mkdirSync(out);const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}),page=await browser.newPage({acceptDownloads:true});
+mkdirSync(out,{recursive:true});const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}),page=await browser.newPage({acceptDownloads:true});
 const checks=[],errors=[];page.on('pageerror',e=>errors.push(String(e)));const route='/models/re-acquisition-underwriter/refinance';
 try{
  for(const width of [1440,1024,390]){

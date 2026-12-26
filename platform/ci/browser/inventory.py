@@ -1,7 +1,7 @@
 """Inventory of the web app's browser checks (#1230 step 3).
 
-`platform/apps/web/scripts/*-browser-check.mjs` holds the Playwright checks written for the design issues. No workflow
-runs them. This file keeps one row per script in `inventory.json`:
+`platform/apps/web/scripts/*-browser-check.mjs` holds the Playwright checks written for the design issues. Only the
+five journeys run in a workflow (`browser-ci.yml`). This file keeps one row per script in `inventory.json`:
 
 - derived from the source on every `--write` and verified by `--check` (and python-ci-tests):
   `package_script` (its `apps/web/package.json` name, if any), `needs` (what the script needs besides a browser) and
@@ -35,7 +35,7 @@ SUFFIX = "-browser-check.mjs"
 # Environment a served-build runner provides to every script. Anything else is a further need.
 PROVIDED = {"CHROMIUM_EXECUTABLE_PATH", "CHROMIUM_BIN", "WEB_TEST_URL", "WEB_TEST_EVIDENCE", "SCREENSHOT_DIR", "WEB_SCREENSHOT_DIR",
             "TEST_SOURCE_REVISION"}
-EXTERNAL = re.compile(r"DATABASE_URL|_PYTHON$|_WORKTREE$|FIXTURE_URL$|_REVIEW_ID$|_BEARER$|TEST_RUNWAY_EVIDENCE")
+EXTERNAL = re.compile(r"DATABASE_URL|_PYTHON$|_WORKTREE$|FIXTURE_URL$|_REVIEW_ID$|_BEARER$|_AUTHORIZATION$|TEST_RUNWAY_EVIDENCE")
 HAND_FIELDS = ("owner", "batch", "skip_reason", "next_review", "last_true_pass")
 UNASSIGNED = "unassigned: owner decision on #1230"
 # The five journeys #1230 step 2 starts with, and the step-1 preview interaction's source.

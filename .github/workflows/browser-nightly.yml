@@ -1,0 +1,70 @@
+name: Nightly browser checks (informational)
+
+# #1230 step 3: every browser check in a nightly batch of platform/ci/browser/inventory.json, on synthetic data. Pull
+# requests run only five of them (browser-ci.yml). Informational: it gates nothing and holds no credential. A failure
+# means a page or its check changed since it last passed; the summary names the check, its first failure and its owner.
+on:
+  schedule:
+    - cron: "43 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-nightly
+  cancel-in-progress: false
+
+jobs:
+  batches:
+    name: Nightly / ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        # Every batch of the inventory exactly once (test_browser_harness.py compares them).
+        include:
+          - {shard: one, batches: "nightly-url-01,nightly-url-02,nightly-url-03,nightly-url-04"}
+          - {shard: two, batches: "nightly-url-05,nightly-url-06,nightly-url-07,nightly-url-08"}
+          - {shard: three, batches: "nightly-url-09,nightly-url-10,nightly-url-11,nightly-url-12,nightly-self-hosted"}
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      # The runner image's own Chromium. Nothing is downloaded (#1230, owner decision 3). Not its Google Chrome: since
+      # version 137 that ignores --load-extension, which the 200% zoom check needs.
+      CHROMIUM_EXECUTABLE_PATH: /usr/bin/chromium
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: platform/.node-version
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: "10.33.3"
+      - name: Build the web app once
+        working-directory: platform
+        run: |
+          "$CHROMIUM_EXECUTABLE_PATH" --version
+          pnpm install --frozen-lockfile
+          pnpm --filter @gefi/web build
+      - name: The batches of this shard
+        working-directory: platform
+        run: >-
+          node ci/browser/run-journeys.mjs --batch "$BATCHES" --timeout-minutes 6
+          --evidence "$RUNNER_TEMP/browser-evidence" --revision "$GITHUB_SHA"
+        env:
+          BATCHES: ${{ matrix.batches }}
+      - name: What no batch covers, and why
+        if: ${{ !cancelled() && matrix.shard == 'one' }}
+        run: python3 platform/ci/browser/selection.py nightly
+      - name: Evidence of a failure (synthetic data, scanned by the runner)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-nightly-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/browser-evidence/
+          if-no-files-found: ignore
+          retention-days: 3

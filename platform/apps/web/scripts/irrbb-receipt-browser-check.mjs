@@ -2,7 +2,10 @@
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
-import { bundle, archivedBundle, curveHash } from "./irrbb-receipt-fixture.mjs";
+import "./ts-extension-hook.mjs";
+
+// Loaded after the hook, which resolves the extensionless imports of @gefi/schemas on plain Node.
+const { bundle, archivedBundle, curveHash } = await import("./irrbb-receipt-fixture.mjs");
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3244";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-s14-194-receipt-browser";
@@ -40,8 +43,8 @@ try {
     await inspect(initial, refresh);
     await baseline.getByRole("region", { name: "Retained ALM input binding" }).getByText("curve-r1", { exact: false }).waitFor();
     assert.ok((await baseline.innerText()).includes("2026-12-01"));
-    assert.ok((await baseline.innerText()).includes("777750"));
-    assert.ok((await baseline.innerText()).includes("77000"));
+    assert.ok((await baseline.innerText()).includes("777,750 USD minor"));
+    assert.ok((await baseline.innerText()).includes("77,000 USD minor"));
     assert.ok(!(await baseline.innerText()).includes("curve-r2"));
     assert.ok((await page.getByRole("region", { name: "Comparison receipt", exact: true }).innerText()).includes("curve-r2"));
     assert.ok((await baseline.innerText()).includes("3-period curve grid"));
