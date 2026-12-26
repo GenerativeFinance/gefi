@@ -14,7 +14,9 @@ overrides:
   "@node-minify/terser@10.5.0>terser": "5.51.3"
 
 patchedDependencies:
-  # Backport of the React fix already shipped in Next 16.5: a Suspense ping that fires synchronously during
-  # render was dropped, so a same-page <Link> under a loading.tsx boundary could hang forever. Drop this
-  # patch with the upgrade to a Next release whose bundled React has the fix (15.5.31 does not).
+  # 1. Backport of the React fix already shipped in Next 16.5: a Suspense ping that fires synchronously during
+  # render was dropped, so a same-page <Link> under a loading.tsx boundary could hang forever.
+  # 2. The rule Next 16.5 has for a late page answer: after a quick Back or Forward, an answer that was requested
+  # for the page before replaced the page that the address names now (server-patch-reducer.js).
+  # Drop this patch with the upgrade to a Next release that has both (15.5.31 has neither).
   next@15.5.29: patches/next@15.5.29.patch
