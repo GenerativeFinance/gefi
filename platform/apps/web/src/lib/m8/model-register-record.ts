@@ -7,6 +7,7 @@
  * statement it can make is that a routed API version is recorded.
  */
 import { MODEL_EVIDENCE_REGISTER, REGISTER_PATH, modelEvidenceFor, type ModelEvidence, type RegisterFile } from "../site/model-evidence.ts";
+import { guideHref, guideState } from "../site/model-guide-index.ts";
 import { evidenceStateLabel } from "./model-register-filter.ts";
 import { rankingBacktest } from "./retained-ranking-backtest.ts";
 
@@ -110,6 +111,23 @@ export function runRecords(record: RegisterRecord): RunRecords {
     routed: record.routedApiVersions.length
       ? `A routed API version is recorded: ${record.routedApiVersions.join(", ")}. This page cannot read whether a project may use it.` : null,
   };
+}
+
+/** The pages that start and save a run of one exact version on a project. Every other version has a route in the API and no page.
+ * The ids are written out: importing them from the round pack would bring its API client into every model page. */
+const RUN_PAGES: Readonly<Record<string, Readonly<{ href: string; name: string }>>> = {
+  "runway-1_0_0": { href: "/venture-round-pack", name: "Venture round pack" },
+  "vc-valuation-1_0_0": { href: "/venture-round-pack", name: "Venture round pack" },
+};
+export type RunPath = Readonly<{ versionId: string; page: Readonly<{ href: string; name: string }> | null; guide: string | null }>;
+
+/** Where a routed version is used and explained. A guide written for another declaration of the version is not linked. */
+export function runPaths(record: RegisterRecord): readonly RunPath[] {
+  return record.routedApiVersions.map((versionId) => {
+    const declared = record.versions.find(({ version }) => version.replaceAll(".", "_") === versionId);
+    return { versionId, page: RUN_PAGES[versionId] ?? null,
+      guide: guideState(versionId, declared?.sha256 ?? null) === "current" ? guideHref(versionId) : null };
+  });
 }
 
 /** Catalogue-wide figures, counted from the rows. The register file's own totals are not used. */

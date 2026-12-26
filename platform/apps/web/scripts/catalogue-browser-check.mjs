@@ -96,6 +96,21 @@ try {
     await versions.focus();
     assert.ok(await versions.evaluate(element => element === document.activeElement), "the versions table takes keyboard focus");
     assert.ok(await fits(), `GF-M42 fits at ${width}`);
+    // Two versions have a page that starts a run, three have a guide, and any other routed version says that no page starts it.
+    for (const [id, version, pack, guide] of [["GF-M32", "vc-valuation-1_0_0", 1, 1], ["GF-M38", "runway-1_0_0", 1, 1], ["GF-M31", "startup-1_0_0", 0, 1], ["GF-M82", "irrbb-1_0_0", 0, 0]]) {
+      await page.goto(base + "/models/" + registerRow(id).slug);
+      await openRecord(width);
+      const path = page.locator(`[data-run-path="${version}"]`);
+      assert.equal(await path.getByRole("link", { name: "Venture round pack" }).count(), pack, id);
+      assert.equal(await path.getByText("No page starts a run of").count(), 1 - pack, id);
+      assert.equal(await path.getByRole("link", { name: `Read the guide to ${version}` }).count(), guide, id);
+      assert.ok(await fits(), `${id} fits at ${width}`);
+      if (guide) {
+        await path.getByRole("link", { name: /^Read the guide/ }).press("Enter");
+        await page.waitForURL(/\/resources\/model-guides\//);
+        await page.getByRole("heading", { level: 1 }).waitFor();
+      }
+    }
     await page.goto(base + "/models/" + undeclared.slug);
     await openRecord(width);
     assert.match(await page.locator("[data-run-reason]").innerText(), /No version of this model is declared/);

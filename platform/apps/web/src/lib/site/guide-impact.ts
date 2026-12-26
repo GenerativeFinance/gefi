@@ -30,6 +30,7 @@ export const SECTION_PERMISSIONS: Readonly<Partial<Record<GuideSection, readonly
 export const GUIDE_LINKS: readonly { from: string; section: GuideSection | null }[] = [
   { from: "app/(public)/resources/model-guides/page.tsx", section: null }, { from: "components/m8/run-record/run-record-view.tsx", section: null },
   { from: "components/m8/venture-round-pack/round-pack-view.tsx", section: "inputs" }, { from: "components/m8/venture-round-pack/round-pack-view.tsx", section: "outputs" },
+  { from: "lib/m8/model-register-record.ts", section: null },
   { from: "components/site/publication.tsx", section: null },
 ];
 

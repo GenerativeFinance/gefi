@@ -8,11 +8,12 @@ import { EvidenceChipLink } from "../../components/site/model-evidence.ts";
 import { INVENTORY, filterInventory } from "../site/inventory.ts";
 import { modelEvidenceFor } from "../site/model-evidence.ts";
 import { definitions } from "./catalogue.ts";
+import { runwayVersionId, vcVersionId } from "./venture-round-pack.ts";
 import {
   EVIDENCE_FILTERS, catalogueReturn, definitionHref, describePublicCatalogue, evidenceStateLabel, evidenceStateOf,
   filterDefinitionsByEvidence, filterPublicCatalogue, publicEvidenceState, readCatalogueFilters, workspaceAvailabilityOptions, workspaceEvidenceOptions,
 } from "./model-register-filter.ts";
-import { NOT_CONNECTED, VERSION_RELATIONS, registerCoverage, registerRecordFor, runRecords } from "./model-register-record.ts";
+import { NOT_CONNECTED, VERSION_RELATIONS, registerCoverage, registerRecordFor, runPaths, runRecords } from "./model-register-record.ts";
 import { RESULT_KINDS } from "./result-kind.ts";
 
 const web = new URL("../../../", import.meta.url);
@@ -221,6 +222,18 @@ test("nothing on the model page says that a model can run", () => {
   assert.match(detailPage, /title="Executable version unavailable"/);
   assert.match(detailPage, /<ModelRegisterRecord record=\{record\} showReason=\{vc\} \/>/);
   assert.doesNotMatch(detailPage, /Initial experiment status/);
+});
+
+test("a routed version names the page that saves its runs and its guide, or says that no page does", () => {
+  const paths = definitions.flatMap((model) => runPaths(registerRecordFor(model.slug)));
+  assert.deepEqual(paths.filter(({ page }) => page).map(({ versionId, page }) => [versionId, page.href]),
+    [[vcVersionId, "/venture-round-pack"], [runwayVersionId, "/venture-round-pack"]]);
+  assert.deepEqual(paths.filter(({ guide }) => guide).map(({ guide }) => guide),
+    ["startup", "vc-valuation", "runway"].map((name) => `/resources/model-guides/${name}-1-0-0`));
+  assert.equal(paths.length, 10);
+  // A guide written for another declaration is not offered.
+  const record = registerRecordFor("startup-financial-model");
+  assert.equal(runPaths({ ...record, versions: record.versions.map((version) => ({ ...version, sha256: "0".repeat(64) })) })[0].guide, null);
 });
 
 test("the register stays out of the browser bundle", () => {
