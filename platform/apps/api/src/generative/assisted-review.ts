@@ -50,9 +50,14 @@ function readMoney(text: string, { currency, minorDigits, decimalMark }: { curre
   const amount = BigInt(found[2]!.replace(/[.,]/g, "") + (found[3] ?? "").padEnd(minorDigits, "0"));
   return (found[1] ? -amount : amount).toString();
 }
+const CURRENCIES = new Set(Intl.supportedValuesOf("currency"));
+/** The usual number of decimals of a listed currency; null for a code that is not listed. */
+const usualDigits = (currency: string) => CURRENCIES.has(currency) ? new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? null : null;
 /** Whether the text supports a different value under another reading, which only a person can settle. */
 function otherReading(text: string, reading: FieldProposal["reading"]) {
   if (reading.kind === "date") return DATE_FORMATS.some(format => { const value = readDate(text, format); return value !== null && value !== reading.value; });
+  // "USD 100" is 100 or 10000 minor units depending on the scale, which the document does not state.
+  if (reading.kind === "money" && usualDigits(reading.currency) !== reading.minorDigits) return true;
   if (reading.kind === "money") { const value = readMoney(text, { ...reading, decimalMark: reading.decimalMark === "." ? "," : "." }); return value !== null && value !== reading.amountMinor; }
   return false;
 }
@@ -71,7 +76,7 @@ export async function checkField(raw: unknown, access: DocumentAccess): Promise<
   return { field, value, reading, span: { start, end, text: quoted, documentSha256: sha(text) }, needsConfirmation: otherReading(quoted, reading) };
 }
 
-export type InputRevision = { revision: number; parent: number | null; actorId: string | null; fields: Readonly<Record<string, { value: string; source: CheckedField["span"] | null; origin: Origin }>> };
+export type InputRevision = { revision: number; parent: number | null; actorId: string | null; fields: Readonly<Record<string, { value: string; money?: { currency: string; minorDigits: number }; source: CheckedField["span"] | null; origin: Origin }>> };
 /** A person decides one field. Accepting makes a new revision; rejecting leaves the inputs as they are. */
 export async function decideField(current: InputRevision, raw: unknown, origin: Origin, decision: { accept: boolean; confirmed: boolean }, actorId: string, access: DocumentAccess, record: RecordReview): Promise<InputRevision> {
   const checked = await checkField(raw, access);
@@ -79,7 +84,9 @@ export async function decideField(current: InputRevision, raw: unknown, origin: 
   if (!decision.accept) { note("rejected"); return current; }
   if (checked.needsConfirmation && !decision.confirmed) return refuse("reading_needs_confirmation");
   note("accepted");
-  return { revision: current.revision + 1, parent: current.revision, actorId, fields: { ...current.fields, [checked.field]: { value: checked.value, source: checked.span, origin } } };
+  // An amount in minor units means nothing without its currency and scale, so they are kept with it.
+  const money = checked.reading.kind === "money" ? { money: { currency: checked.reading.currency, minorDigits: checked.reading.minorDigits } } : {};
+  return { revision: current.revision + 1, parent: current.revision, actorId, fields: { ...current.fields, [checked.field]: { value: checked.value, ...money, source: checked.span, origin } } };
 }
 
 // --- why two runs differ
