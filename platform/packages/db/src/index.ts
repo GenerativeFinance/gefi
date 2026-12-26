@@ -143,6 +143,7 @@ export type MemoryStore = {
   datasetUploadRecords: DatasetUploadRecordRow[];
   auditExportRecords: AuditExportRecordRow[];
   fundingGaps: FundingGapRow[];
+  datedViews: DatedViewRow[];
   modelActivations: ModelActivationRow[];
   modelActivationRevocations: ModelActivationRevocationRow[];
   modelUseThresholds: ModelUseThresholdRow[];
@@ -237,6 +238,7 @@ export function createMemoryStore(): MemoryStore {
   datasetUploadRecords: [],
   auditExportRecords: [],
   fundingGaps: [],
+  datedViews: [],
   modelActivations: [],
   modelActivationRevocations: [],
   modelUseThresholds: [],
@@ -443,6 +445,11 @@ export type CashRunRow = {
   createdAt: Date;
 };
 
+/** What was known here at one cutoff (#1538). The record is null only after retention deleted it. */
+export type DatedViewRow = {
+  id: string; organizationId: string; projectId: string; datasetId: string; purpose: string; cutoff: Date; viewSha256: string; recordSha256: string;
+  record: unknown; actorId: string; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
 /** One funding gap that the API calculated from two stored cash results (#1568). The content is null only after retention deleted it. */
 export type FundingGapRow = {
   id: string; organizationId: string; projectId: string; calculationSha256: string; datedRunId: string; planRunId: string;

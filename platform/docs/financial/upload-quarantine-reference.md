@@ -35,6 +35,7 @@ CSV files go through the API at `/v1/projects/:projectId/dataset-uploads`. The c
 - The source right, the policy and the uploader's own permission are checked again at completion, at the check and at admission. Reading rows checks the policy again.
 - Withdrawing an admitted file blocks its snapshot with `source_file_withdrawn` wherever the current right is asked.
 - The database repeats the order of steps, the independent reviewer, and the rule that bytes exist only with the record that names their digest.
+- Two formats: `ledger-csv-v1` for ledgers, and `dated-csv-v1` for published figures with their corrections ([dated input view](dated-input-view.md)). A dated file is compared with the stated row count and the exact sum of each unit. Its times need an offset that is correct for the named zone.
 - The reader reaches the predeclared outcome in the 15 CSV and 3 ERP text cases. It refuses cells that start as formulas, so none can reach a later export.
 
 Limits of the stored upload:

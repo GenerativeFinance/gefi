@@ -105,6 +105,7 @@ POSTGRES_FIXTURES = {
     },
     # #1536: uploaded files in quarantine through the restricted application role, then a server restart.
     "test-dataset-uploads.sh": {
+        "postgres-dated-views": "tests/dated-views.test.ts",
         "postgres-dataset-uploads": "tests/dataset-uploads.test.ts",
         "postgres-dataset-uploads-restart": "tests/dataset-uploads-restart.test.ts",
     },
@@ -206,6 +207,14 @@ POSTGRES_LIVE_CASES = {
         "an adaptive follow-up stays exploratory until a separate reviewer approves a fresh cohort; retirement keeps its reason",
         "the database itself refuses a second reservation, a skipped exposure and any rewrite",
         "agrees with the SQLite reference on the same sequence of calls",
+    )),
+    "postgres-dated-views": tuple("dated input views on PostgreSQL " + case for case in (
+        "keeps the first release and the revision as two views with their own ranking",
+        "explains a late publication, a holiday, a clock change, a second delivery and a retraction, exactly as Python does",
+        "does not let a file say when it arrived, or publish something after it arrived",
+        "reads the original file before its correction was available, and the corrected one after",
+        "asks for the right at every read, and stops for good when a file is withdrawn",
+        "keeps others out, and refuses writes that skip the service",
     )),
     "postgres-funding-gaps": tuple("funding gaps from stored cash results on PostgreSQL " + case for case in (
         "calculates from the approved results alone, and Python agrees to the digest",

@@ -7,7 +7,8 @@ import type { DatasetUploadRecordRow, MemoryStore, Repository, UploadObjects } f
 import { bytesDigest, canonical, digest, Digest, DOMAIN_VERSION, Id, type Admission, type Scope } from "@gefi/schemas/domain/common";
 import { DataPolicy, DataUse, evaluateUse, SnapshotBody } from "@gefi/schemas/domain/datasets";
 import { admitSnapshotSource } from "@gefi/schemas/domain/data-sources";
-import { LEDGER_FIELDS, LEDGER_FORMAT, LedgerControl, LedgerProfile, normalizeLedger, readCsv, reconcileLedger, startOfDay, UPLOAD_LIMITS, UploadRefusal, type LedgerReport, type LedgerRow } from "@gefi/schemas/domain/ledger-upload";
+import { DATED_FIELDS, DATED_FORMAT, DatedControl, DatedProfile, normalizeDated, reconcileDated, type DatedFileRow } from "@gefi/schemas/domain/dated-upload";
+import { LEDGER_FIELDS, LEDGER_FORMAT, LedgerControl, LedgerProfile, normalizeLedger, readCsv, reconcileLedger, startOfDay, UPLOAD_LIMITS, UploadRefusal, type LedgerRow } from "@gefi/schemas/domain/ledger-upload";
 import { z } from "zod";
 import { AccessError, currentPrincipal, type Principal } from "./authorization.js";
 import { currentDatasetPolicy, currentDatasetUse, datasetSchemaDigest, sourceRegister, storeSnapshot, uploadSnapshotId, type DatasetServices } from "./dataset-rights.js";
@@ -16,24 +17,31 @@ import { datasetAuthority, resolveProjectGrants } from "./project-admission.js";
 
 const Key = z.string().regex(/^[A-Za-z0-9:_-]{1,128}$/), Reason = z.string().trim().min(1).max(500), UploadId = z.uuid();
 const GrantInput = z.strictObject({
-  datasetId: Id, format: z.literal(LEDGER_FORMAT), use: DataUse, output: DataPolicy.shape.permittedOutputs.element,
+  datasetId: Id, format: z.enum([LEDGER_FORMAT, DATED_FORMAT]), use: DataUse, output: DataPolicy.shape.permittedOutputs.element,
   source: z.strictObject({ sourceId: Id, termsVersion: Id }),
   bytes: z.number().int().min(1).max(UPLOAD_LIMITS.bytes), sha256: Digest, minutes: z.number().int().min(1).max(60),
   /** The earlier upload this file replaces, and why. */
   corrects: z.strictObject({ uploadId: UploadId, reason: Reason }).nullable(),
 });
-const CheckInput = z.strictObject({ profile: LedgerProfile, control: LedgerControl });
+const LedgerCheck = z.strictObject({ profile: LedgerProfile, control: LedgerControl }), DatedCheck = z.strictObject({ profile: DatedProfile, control: DatedControl });
+const CheckInput = z.union([LedgerCheck, DatedCheck]);
+const FIELDS = { [LEDGER_FORMAT]: LEDGER_FIELDS, [DATED_FORMAT]: DATED_FIELDS } as const;
 const ReviewInput = z.strictObject({ decision: z.enum(["admit", "reject"]), sha256: Digest, reason: Reason });
 const WithdrawalInput = z.strictObject({ reason: Reason });
 
 type Grant = Omit<z.infer<typeof GrantInput>, "minutes"> & { expiresAt: string };
-type Checked = { profile: LedgerProfile; control: LedgerControl; report: LedgerReport | null; refused: { code: string; where: string } | null; rows: number; rowsSha256: string | null };
+type Row = LedgerRow | DatedFileRow;
+type Report = { totals: Record<string, Record<string, string>>; exceptions: string[] };
+type Checked = z.infer<typeof CheckInput> & { report: Report | null; refused: { code: string; where: string } | null; rows: number; rowsSha256: string | null };
 type Reviewed = { sha256: string; reason: string; snapshotDigest: string | null };
 type Upload = {
   id: string; uploaderId: string; grant: Grant; state: "receiving" | "queued" | "reconciled" | "exceptions" | "refused" | "admitted" | "rejected" | "withdrawn" | "expired";
-  parts: Map<number, { sha256: string; bytes: number }>; completedAt: string | null; checked: Checked | null; reviewed: (Reviewed & { reviewerId: string }) | null;
+  parts: Map<number, { sha256: string; bytes: number }>; completedAt: string | null; checked: Checked | null; reviewed: (Reviewed & { reviewerId: string; at: Date }) | null;
 };
+/** An admitted file. `availableAt` is the first whole second at which anyone here could select it, whatever the file or its source says. */
+export type AdmittedFile = { uploadId: string; corrects: string | null; snapshotId: string; snapshotDigest: string; sha256: string; rowsSha256: string; availableAt: string };
 type Tx = { state: MemoryStore; access: Admission; actor: Principal; now: Date; files: UploadObjects; scope: Scope };
+export type AdmittedFiles = { tx: Tx; files: (datasetId: string, format: Grant["format"]) => Promise<{ admitted: AdmittedFile[]; withdrawnUploadIds: string[] }>; rows: (uploadId: string) => Promise<Row[]> };
 type Entry = Pick<DatasetUploadRecordRow, "kind" | "outcome" | "record">;
 
 const READ = ["datasets:read"] as const, WRITE = [...READ, "datasets:write"] as const, REVIEW = [...READ, "results:review"] as const;
@@ -47,7 +55,7 @@ function replay(rows: readonly DatasetUploadRecordRow[]): Upload {
     if (row.kind === "part") { const { number, ...part } = row.record as { number: number; sha256: string; bytes: number }; upload.parts.set(number, part); }
     else if (row.kind === "completed") { upload.state = "queued"; upload.completedAt = row.createdAt.toISOString(); }
     else if (row.kind === "checked") { upload.checked = row.record as Checked; upload.state = row.outcome as Upload["state"]; }
-    else if (row.kind === "reviewed") { upload.reviewed = { ...row.record as Reviewed, reviewerId: row.actorId }; upload.state = row.outcome as Upload["state"]; }
+    else if (row.kind === "reviewed") { upload.reviewed = { ...row.record as Reviewed, reviewerId: row.actorId, at: row.createdAt }; upload.state = row.outcome as Upload["state"]; }
     else if (row.kind !== "grant") upload.state = row.kind;
   }
   return upload;
@@ -81,7 +89,8 @@ export function createDatasetUploads(repository: Repository, principal: Verified
     }
     return rows;
   }
-  const uploadIds = (tx: Tx) => tx.state.datasetUploadRecords.filter(row => row.organizationId === organizationId && row.projectId === tx.scope.projectId && row.kind === "grant").map(row => row.uploadId);
+  /** Uploads with readable records. One whose content retention deleted must not stop work on the others. */
+  const uploadIds = (tx: Tx) => tx.state.datasetUploadRecords.filter(row => row.organizationId === organizationId && row.projectId === tx.scope.projectId && row.kind === "grant" && rowsOf(tx, row.uploadId).every(r => r.record !== null)).map(row => row.uploadId);
 
   /** Whether this file may be here for its stated purpose now. The uploader's own rights count, not those of whoever asks. */
   function requireRight(tx: Tx, grant: Grant, uploaderId: string) {
@@ -93,7 +102,7 @@ export function createDatasetUploads(repository: Repository, principal: Verified
     const { dataset, policy } = currentDatasetPolicy(state, scope, grant.datasetId);
     if (datasetAuthority.approveProvider(state, uploader, dataset) !== true) return no("upload_uploader_not_permitted");
     if (dataset.storageBoundary !== "tenant") return no("upload_data_stays_with_participant");
-    if (canonical(dataset.fields.map(field => field.name).sort()) !== canonical([...LEDGER_FIELDS].sort())) return no("upload_dataset_schema_mismatch");
+    if (canonical(dataset.fields.map(field => field.name).sort()) !== canonical([...FIELDS[grant.format]].sort())) return no("upload_dataset_schema_mismatch");
     if (!policy || evaluateUse(policy.body, grant.use, grant.output, now.toISOString()).status !== "permitted") return no("upload_source_right_missing");
     return { dataset, policy };
   }
@@ -135,7 +144,29 @@ export function createDatasetUploads(repository: Repository, principal: Verified
   const own = (tx: Tx, upload: Upload) => { if (upload.uploaderId !== tx.actor.userId) throw new AccessError(403, "upload_belongs_to_another_person"); };
   const unexpired = (tx: Tx, upload: Upload) => { if (tx.now >= new Date(upload.grant.expiresAt)) no("upload_grant_expired"); };
 
+  /** Admitted files and their rows for another service, inside the same checked transaction. Whoever uses them asks for the current right. */
+  function withAdmitted<T>(projectId: string, needed: readonly string[], work: (source: AdmittedFiles) => Promise<T>) {
+    return run(projectId, needed, async tx => {
+      const known = new Map<string, Upload>();
+      return work({ tx, rows: uploadId => { const upload = known.get(uploadId); return upload ? normalizedRows(tx, upload) : no("not_found"); },
+        files: async (datasetId, format) => {
+          const admitted: AdmittedFile[] = [], withdrawnUploadIds: string[] = [];
+          for (const id of uploadIds(tx)) {
+            const upload = replay(await history(tx, id)), { grant, reviewed, checked } = upload;
+            if (grant.datasetId !== datasetId || grant.format !== format || !reviewed?.snapshotDigest) continue;
+            if (upload.state !== "admitted") { withdrawnUploadIds.push(id); continue; }
+            known.set(id, upload);
+            admitted.push({ uploadId: id, corrects: grant.corrects?.uploadId ?? null, snapshotId: uploadSnapshotId(id), snapshotDigest: reviewed.snapshotDigest, sha256: grant.sha256, rowsSha256: checked!.rowsSha256!,
+              availableAt: new Date(Math.ceil(reviewed.at.getTime() / 1000) * 1000).toISOString().replace(".000Z", "Z") });
+          }
+          const order = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+          return { admitted: admitted.sort((a, b) => order(a.availableAt, b.availableAt) || order(a.uploadId, b.uploadId)), withdrawnUploadIds: withdrawnUploadIds.sort() };
+        } });
+    });
+  }
+
   return {
+    withAdmitted,
     /** Permission for one person to send one exact file for one dataset and purpose, for at most an hour. */
     grant(projectId: string, key: string, raw: unknown) {
       const { minutes, ...given } = GrantInput.parse(raw);
@@ -194,15 +225,19 @@ export function createDatasetUploads(repository: Repository, principal: Verified
         requireRight(tx, upload.grant, upload.uploaderId);
         const file = await assemble(tx, upload);
         if (!file || await bytesDigest(file) !== upload.grant.sha256) return no("upload_history_changed");
-        let rows: LedgerRow[];
+        let rows: Row[], report: Report;
+        const { data: ledger } = LedgerCheck.safeParse(input), { data: dated } = DatedCheck.safeParse(input);
         try {
-          rows = normalizeLedger(readCsv(file, input.profile.delimiter), input.profile);
+          const table = readCsv(file, input.profile.delimiter);
+          if (upload.grant.format === LEDGER_FORMAT && ledger) { const typed = normalizeLedger(table, ledger.profile); rows = typed; report = reconcileLedger(typed, ledger.control); }
+          else if (upload.grant.format === DATED_FORMAT && dated) { const typed = await normalizeDated(table); rows = typed; report = reconcileDated(typed, dated.control); }
+          else return no("upload_check_for_another_format");
           if (!rows.length) throw new UploadRefusal("FILE_EMPTY");
         } catch (error) {
           if (!(error instanceof UploadRefusal)) throw error;
           return { kind: "checked", outcome: "refused", record: { ...input, report: null, refused: { code: error.code, where: error.where }, rows: 0, rowsSha256: null } satisfies Checked };
         }
-        const report = reconcileLedger(rows, input.control), late = rows.filter(row => startOfDay(row.date, input.profile.timeZone) > upload.completedAt!).map(row => `date_after_upload:${row.entryId}`);
+        const held = Date.parse(upload.completedAt!), late = rows.filter(row => latest(row, input) > held).map(row => `date_after_upload:${"entryId" in row ? row.entryId : row.revisionId}`);
         const exceptions = [...report.exceptions, ...late].sort(), bytes = new TextEncoder().encode(canonical(rows)), rowsSha256 = await bytesDigest(bytes);
         await tx.files.put(upload.id, "rows", bytes);
         return { kind: "checked", outcome: exceptions.length ? "exceptions" : "reconciled", record: { ...input, report: { ...report, exceptions }, refused: null, rows: rows.length, rowsSha256 } satisfies Checked };
@@ -217,14 +252,14 @@ export function createDatasetUploads(repository: Repository, principal: Verified
         if (input.sha256 !== upload.grant.sha256) no("upload_content_mismatch");
         if (input.decision === "reject") return { kind: "reviewed", outcome: "rejected", record: { sha256: input.sha256, reason: input.reason, snapshotDigest: null } satisfies Reviewed };
         const { dataset, policy } = requireRight(tx, upload.grant, upload.uploaderId), { grant, checked } = upload, at = upload.completedAt!;
-        const entries = (await normalizedRows(tx, upload)).map(row => ({ id: `row-${row.source.row}`, eventTime: startOfDay(row.date, checked!.profile.timeZone), availableAt: at, vintageId: uploadSnapshotId(upload.id) }));
+        const entries = (await normalizedRows(tx, upload)).map(row => ({ id: `row-${row.source.row}`, eventTime: new Date(eventTime(row, checked!)).toISOString(), availableAt: at, vintageId: uploadSnapshotId(upload.id) }));
         const times = entries.map(entry => Date.parse(entry.eventTime)).sort((a, b) => a - b);
         // Only a correction of an admitted file has a snapshot to descend from.
         const parent = grant.corrects && tx.state.datasetSnapshots.some(row => row.organizationId === organizationId && row.projectId === projectId && SnapshotBody.parse(row.body).id === uploadSnapshotId(grant.corrects!.uploadId)) ? uploadSnapshotId(grant.corrects.uploadId) : null;
         const { snapshotDigest } = storeSnapshot(tx.state, SnapshotBody.parse({ schemaVersion: DOMAIN_VERSION, id: uploadSnapshotId(upload.id), datasetId: dataset.id, scope: tx.scope, providerId: dataset.providerId,
           contentDigest: grant.sha256, schemaDigest: datasetSchemaDigest(dataset), policyDigest: policy.policyDigest, asOf: at,
           interval: { start: new Date(times[0]!).toISOString(), end: new Date(times.at(-1)! + 1).toISOString() }, records: entries,
-          quality: [{ checkId: "ledger-reconciliation", status: "passed", limitation: "Equal to the control totals the uploader entered and a second person reviewed. This does not show that the records are true." }],
+          quality: [{ checkId: grant.format === DATED_FORMAT ? "dated-reconciliation" : "ledger-reconciliation", status: "passed", limitation: "Equal to the control totals the uploader entered and a second person reviewed. This does not show that the records are true." }],
           parentSnapshotId: parent, correctionReason: parent && grant.corrects!.reason }), sourceBinding(upload, at), { actorId: tx.actor.userId, at: tx.now }, services.sources);
         return { kind: "reviewed", outcome: "admitted", record: { sha256: input.sha256, reason: input.reason, snapshotDigest } satisfies Reviewed };
       });
@@ -266,10 +301,16 @@ export function createDatasetUploads(repository: Repository, principal: Verified
       const allowed = upload.state === "admitted" ? currentDatasetUse(tx.state, tx.scope, uploadSnapshotId(upload.id), use, output, tx.now).status === "permitted"
         : policy !== null && evaluateUse(policy.body, use, output, tx.now.toISOString()).status === "permitted";
       if (!allowed) throw new AccessError(403, "upload_source_right_missing");
-      return { uploadId: upload.id, sha256: upload.grant.sha256, rowsSha256: upload.checked.rowsSha256, timeZone: upload.checked.profile.timeZone, rows: await normalizedRows(tx, upload) };
+      return { uploadId: upload.id, sha256: upload.grant.sha256, rowsSha256: upload.checked.rowsSha256, timeZone: "timeZone" in upload.checked.profile ? upload.checked.profile.timeZone : null, rows: await normalizedRows(tx, upload) };
     }),
   };
 
+  /** When the row's event happened, in milliseconds. */
+  function eventTime(row: Row, { profile }: Pick<Checked, "profile">) {
+    return Date.parse("eventAt" in row ? row.eventAt : startOfDay(row.date, "timeZone" in profile ? profile.timeZone : no("upload_history_changed")));
+  }
+  /** The latest moment a row speaks about. A file cannot describe or publish something after it arrived. */
+  function latest(row: Row, check: Pick<Checked, "profile">) { return Math.max(eventTime(row, check), "publishedAt" in row ? Date.parse(row.publishedAt) : 0); }
   async function assemble(tx: Tx, upload: Upload) {
     const numbers = [...upload.parts.keys()].sort((a, b) => a - b);
     if (numbers.some((number, index) => number !== index + 1)) return null;
@@ -280,6 +321,6 @@ export function createDatasetUploads(repository: Repository, principal: Verified
   async function normalizedRows(tx: Tx, upload: Upload) {
     const bytes = await tx.files.read(upload.id, "rows");
     if (!bytes || await bytesDigest(bytes) !== upload.checked!.rowsSha256) return no("upload_history_changed");
-    return JSON.parse(new TextDecoder().decode(bytes)) as LedgerRow[];
+    return JSON.parse(new TextDecoder().decode(bytes)) as Row[];
   }
 }
