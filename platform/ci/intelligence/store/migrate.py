@@ -97,6 +97,13 @@ def migrate(conn: sqlite3.Connection, migrations: list[Migration] | None = None,
             continue
         conn.execute("SAVEPOINT intel_migration" if nested else "BEGIN IMMEDIATE")
         try:
+            # Another runner may have applied it while this one waited for the write lock.
+            earlier = conn.execute(f"SELECT sha256 FROM {LEDGER} WHERE version = ?", (migration.version,)).fetchone()
+            if earlier:
+                if earlier[0] != migration.sha256:
+                    raise MigrationError("migration_edited", f"{migration.version:04d}_{migration.name} differs from the applied file")
+                conn.execute("RELEASE intel_migration" if nested else "COMMIT")
+                continue
             for statement in statements(migration.sql):
                 conn.execute(statement)
             conn.execute(f"INSERT INTO {LEDGER} (version, name, sha256, applied_at) VALUES (?, ?, ?, ?)",

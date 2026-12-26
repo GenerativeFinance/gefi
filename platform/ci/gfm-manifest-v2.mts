@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { buildManifestV2, MANIFEST_V2, manifestVersion, type RunManifest } from "../packages/schemas/src/domain/manifests.ts";
 import { digest } from "../packages/schemas/src/domain/common.ts";
+import type { TypedRandomness } from "./gfm-protocol-revision.mts";
 
 /**
  * #1263 PR B: a manifest v2 body for each admitted GF-M experiment, built from its committed protocol and the producer
@@ -10,14 +11,15 @@ import { digest } from "../packages/schemas/src/domain/common.ts";
  *
  * Fields the protocol does not declare in a typed form are not guessed:
  * - `cutoff`: every protocol states `informationCutoff` as prose, not a timestamp, so it is null.
- * - `randomness`: no protocol has a typed seed field. `deterministic` is recorded only for a protocol that states it is
- *   deterministic and mentions no seed, randomness, simulation or stochastic element once its case ids are removed;
- *   otherwise the experiment is invalid with `manifest_randomness_undeclared`, and its protocol needs a typed value.
+ * - `randomness`: a protocol version registered under the closed schema has a typed field (#1835), and only that field is
+ *   read. A v1 protocol has none: `deterministic` is recorded only where it states it is deterministic and mentions no
+ *   seed, randomness, simulation or stochastic element once its case ids are removed; otherwise the experiment is
+ *   invalid with `manifest_randomness_undeclared`, and its protocol needs a typed value.
  * - input origin: `synthetic` only where `dataRights` begins "public synthetic hand-constructed"; any other wording is
  *   invalid with `manifest_input_origin_undeclared`.
  */
 export type GfmProtocol = {
-  experimentId: string; version: string; dataRights: string; dataSplit: unknown;
+  experimentId: string; version: string; dataRights: string; dataSplit: unknown; randomness?: TypedRandomness;
   population: { study: string; inputSha256: string; caseIds: string[]; additionalStudies?: { study: string; inputSha256: string }[] };
 };
 export type V2Check = { experimentId: string; manifestId: string } | { experimentId: string; error: string };
@@ -32,7 +34,10 @@ function prose(protocol: GfmProtocol): string {
   return ids.reduce((text, id) => text.split(id).join(""), JSON.stringify(protocol));
 }
 
-export function declaredRandomness(protocol: GfmProtocol): { kind: "deterministic" } | null {
+/** The generator is not a manifest field: the manifest binds it through the protocol digest. */
+export function declaredRandomness(protocol: GfmProtocol): { kind: "deterministic" } | { kind: "seeded"; seeds: number[] } | null {
+  const typed = protocol.randomness;
+  if (typed) return typed.kind === "seeded" ? { kind: "seeded", seeds: typed.seeds } : { kind: "deterministic" };
   const text = prose(protocol);
   return DETERMINISTIC.test(text) && !RANDOM.test(text) ? { kind: "deterministic" } : null;
 }

@@ -577,6 +577,10 @@
                     "minimum": 0,
                     "maximum": 9007199254740991
                   }
+                },
+                "generator": {
+                  "type": "string",
+                  "pattern": "\\S"
                 }
               },
               "required": [
@@ -635,6 +639,45 @@
       "required": [
         "rule",
         "onEarlyStop"
+      ],
+      "additionalProperties": false
+    },
+    "catalogueRevision": {
+      "type": "object",
+      "properties": {
+        "supersedes": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^evaluation\\/gfm_protocols\\/(v\\d+\\.)?GF-M\\d+\\.json$"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "version",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "change": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "supersedes",
+        "change"
       ],
       "additionalProperties": false
     }

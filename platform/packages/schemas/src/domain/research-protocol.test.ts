@@ -58,6 +58,27 @@ describe("research protocol schema (#1268)", () => {
     expect(edited(p => { p.declaredBeforeExecution = false; })).toBe("declaredBeforeExecution");
   });
 
+  it("adds the catalogue revision and the generator as optional, closed fields (#1835)", () => {
+    const revision = () => ({ supersedes: { path: "evaluation/gfm_protocols/GF-M88.json", version: "v1", sha256: "a".repeat(64) }, change: "Typed randomness" });
+    const revised = (edit: (p: Json) => void) => edited(p => {
+      Object.assign(p, { version: "v2", catalogueRevision: revision() });
+      p.environment.randomness.generator = "pcg32";
+      edit(p);
+    });
+    expect(revised(() => {})).toBeNull();
+    expect(edited(p => { p.environment.randomness.generator = "pcg32"; })).toBeNull();
+    expect(edited(p => { p.environment.randomness.generator = " "; })).toBe("environment.randomness.generator");
+    expect(edited(p => { p.environment.randomness = { kind: "deterministic", generator: "pcg32" }; })).toBe("environment.randomness.generator");
+    expect(revised(p => { p.catalogueRevision.population = {}; })).toBe("catalogueRevision.population");
+    expect(revised(p => { p.catalogueRevision.supersedes.note = "x"; })).toBe("catalogueRevision.supersedes.note");
+    for (const key of ["path", "version", "sha256"]) expect(revised(p => { delete p.catalogueRevision.supersedes[key]; })).toBe(`catalogueRevision.supersedes.${key}`);
+    expect(revised(p => { p.catalogueRevision.supersedes.path = "evaluation/other/GF-M88.json"; })).toBe("catalogueRevision.supersedes.path");
+    expect(revised(p => { p.version = "v1"; })).toBe("catalogueRevision.supersedes.version");
+    expect(revised(p => { p.data.priorAccess = { kind: "not_viewed", designation: "exploratory", statement: "Not opened." }; })).toBe("data.priorAccess.kind");
+    expect(revised(p => { delete p.environment.randomness.generator; })).toBe("environment.randomness.generator");
+    expect(revised(p => { p.environment.randomness = { kind: "deterministic" }; })).toBeNull();
+  });
+
   it("matches the committed JSON Schema", () => {
     expect(JSON.parse(readFileSync(new URL("./research-protocol.schema.json", import.meta.url), "utf8"))).toEqual(researchProtocolJsonSchema());
   });
