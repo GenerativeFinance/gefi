@@ -1,0 +1,40 @@
+name: Staging infrastructure
+
+# Formats, validates and tests platform/infra/staging without credentials (#1283). It cannot plan against or change a
+# cloud account: it has no secret, no environment and no identity token.
+on:
+  pull_request:
+    paths:
+      - 'platform/infra/staging/**'
+      - '.github/workflows/staging-infrastructure.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-infrastructure-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Staging infrastructure definitions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Terraform 1.17.3 by checksum
+        run: |
+          set -euo pipefail
+          archive=terraform_1.17.3_linux_amd64.zip
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 --output "$RUNNER_TEMP/$archive" \
+            "https://releases.hashicorp.com/terraform/1.17.3/$archive"
+          echo "c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510  $RUNNER_TEMP/$archive" | sha256sum --check
+          mkdir "$RUNNER_TEMP/terraform"
+          unzip -q "$RUNNER_TEMP/$archive" -d "$RUNNER_TEMP/terraform"
+          echo "$RUNNER_TEMP/terraform" >> "$GITHUB_PATH"
+      - name: Format, validate and test
+        run: platform/infra/staging/check.sh
+      - name: The same checks refuse broken copies
+        run: platform/infra/staging/check.sh --self-test

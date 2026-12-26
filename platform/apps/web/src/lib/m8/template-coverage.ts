@@ -79,6 +79,11 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   near("(public)/use-cases/page.tsx", "/", 328, 683),
   near("(public)/use-cases/[slug]/page.tsx", "/", 328, 683),
   near("(services)/workspace/models/page.tsx", "/workspace", 97, 489, 82),
+  named("(workspace)/reviews/bundle/page.tsx", 98, 2003, 1295),
+  // #1261 board (#1855), built by #1294.
+  named("(workspace)/venture-round-pack/page.tsx", 1261, 2007, 1294),
+  // #1260 board (#1844), built by #1292.
+  named("(services)/workspace/runs/page.tsx", 1260, 1993, 1292),
   named("(workspace)/data/provider-proposals/page.tsx", 100, 947),
   named("(workspace)/data/connector-recovery/page.tsx", 100, 1119), // merged 10 Dec (c97f38c7)
   near("(workspace)/evaluation/allowance-bridge/page.tsx", "/evaluation", 103, 904, 193),
@@ -106,6 +111,11 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/reviews/operation/page.tsx", 105, 572),
   // #1259 board (G11-S01, proposed in PR #1342 as a pending row); built by #1280 PR 1 (PR #1485), which moves the row here.
   named("(public)/resources/evidence-labels/page.tsx", 1259, 1485, 1280),
+  named("(public)/publications/page.tsx", 111, 2025, 1534),
+  named("(public)/publications/[id]/page.tsx", 111, 2025, 1534),
+  named("(public)/publications/[id]/[revision]/page.tsx", 111, 2025, 1534),
+  near("(public)/resources/model-guides/page.tsx", "/resources", 111, 2023, 1533),
+  near("(public)/resources/model-guides/[version]/page.tsx", "/resources", 111, 2023, 1533),
   near("(services)/workspace/personal/page.tsx", "/workspace", 97, 2111, 1256), // My workspace: proposed personal scope, not offered by any deployment
   near("(services)/workspace/access/settings/page.tsx", "/workspace/access", 95, 2111, 1276),
 ];
@@ -242,13 +252,10 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/funding/collection/page.tsx", 110, 1587),
   named("(workspace)/funding/payouts/page.tsx", 110, 1587),
   named("(workspace)/funding/investment/page.tsx", 110, 1587),
+  named("(workspace)/learn/cash-timing/page.tsx", 111, 2028, 1532),
   named("(workspace)/learn/paths/page.tsx", 111, 1587),
   named("(workspace)/learn/certificates/page.tsx", 111, 1587),
   named("(workspace)/community/groups/page.tsx", 111, 1587, 25),
-  // #1260 board export; #1292 builds the page and moves this row to ADDED_TEMPLATES.
-  named("(services)/workspace/runs/page.tsx", 1260, 1844, 1292),
-  // #1261 board export; #1294 builds the page and moves this row to ADDED_TEMPLATES.
-  named("(workspace)/venture-round-pack/page.tsx", 1261, 1855, 1294),
 ];
 
 /** Design issue for a page file, or null when the file is not mapped. */
