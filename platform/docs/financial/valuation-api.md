@@ -9,6 +9,8 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M32 VC method valuation | `vc-valuation-1_0_0` | `vc-valuation-1.0.0.json` |
 | GF-M25 Spin-off | `spin-off-1_0_0` | `spin-off-1.0.0.json` |
 | GF-M26 Carve-out | `carve-out-1_0_0` | `carve-out-1.0.0.json` |
+| GF-M29 Growth equity | `growth-equity-1_0_0` | `growth-equity-1.0.0.json` |
+| GF-M42 Project finance | `project-finance-1_0_0` | `project-finance-1.0.0.json` |
 | GF-M48 Debt schedule | `debt-1_0_0` | `debt-1.0.0.json` |
 
 ## Operator setup
@@ -38,6 +40,11 @@ which is `shortfall` when a mandatory payment or the cash reserve is not covered
 the last period, the run is `blocked` with `DEFAULT_OR_ARREARS_TERMS_REQUIRED`: the result holds the periods up to the miss
 and `blockedPeriodIndex`, and later periods are not calculated. Covenants are never evaluated. Terms that the model does not
 support fail with its own code, such as `MATURITY_PERIOD_BOUNDARY_REQUIRED`, and leave no result.
+
+For GF-M29, a round whose fees leave the company short of cash is `blocked` with `blocked_issuer_funding`.
+
+For GF-M42, `passed` means that every period was calculated. A covenant breach does not change that: read `breachDates` and
+each period's `covenantStatus`. A missed payment without default terms is `blocked` with `blocked_default_terms_required`.
 
 For GF-M32, `passed` reports a computed result with a feasible required ownership. The `reference-two-round-dilution` case returns pre-money `500`, investment `100`, and post-money `600` in USD minor units. Dilution retention is `3/5`, implied current ownership is `1/6`, and exit ownership is `1/10`.
 

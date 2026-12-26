@@ -1,0 +1,137 @@
+import { createHash, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import postgres from "postgres";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/admission-bundle-runtime.js";
+import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
+import { createApp } from "../../../apps/api/src/index.js";
+import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
+import { postgresRepository } from "../src/repository.js";
+
+// Models whose registered experiment passed, run in one project on their recorded synthetic study (#142, #154). Each needs
+// its adopted evidence, its version and an activation, in that order. scripts/test-project-evidence.sh starts the database.
+const root = fileURLToPath(new URL("../../../", import.meta.url));
+const read = (path: string) => readFileSync(join(root, path));
+const hash = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
+type Input = Record<string, unknown>;
+type Case = { id: string; input: Input; observed: Record<string, unknown> };
+type Model = { experiment: string; versionId: string; tag: string; study: string; blocked: { input: (cases: Case[]) => Input; reason: string } };
+const MODELS: Model[] = [
+  { experiment: "GF-M29", versionId: "growth-equity-1_0_0", tag: "growth-equity-1.0.0", study: "growth-equity-2026-12-04",
+    // Fees above the new money leave the company short of cash. The study holds this case.
+    blocked: { input: cases => cases.find(entry => entry.id === "issuer-fees-exceed-cash")!.input, reason: "blocked_issuer_funding" } },
+  { experiment: "GF-M42", versionId: "project-finance-1_0_0", tag: "project-finance-1.0.0", study: "project-finance-2026-12-04",
+    // Without revenue the loan payment due in 2027 is missed, and the terms do not say what follows. Not a study case.
+    blocked: { input: cases => ({ ...cases[0]!.input, periods: (cases[0]!.input.periods as Input[]).map(period => ({ ...period, revenueMinor: "0" })) }),
+      reason: "blocked_default_terms_required" } },
+];
+const casesOf = ({ study }: Model): Case[] => JSON.parse(read(`services/quant-engine/tests/reference_studies/${study}-observed.json`).toString()).cases;
+
+function verifyPins() {
+  for (const { experiment, versionId, tag } of MODELS) {
+    const bundle = JSON.parse(read(`ci/fixtures/gfm-admission-${experiment}.json`).toString());
+    expect(bundle, experiment).toMatchObject({ experimentId: experiment, status: "passed", producer: { modelVersionId: versionId, version: tag } });
+    expect(JSON.parse(read(`services/quant-engine/declarations/${tag}.json`).toString()).producer, experiment)
+      .toMatchObject({ modelVersionId: versionId, sha256: bundle.producer.engine.sha256 });
+  }
+}
+
+const database = process.env.TEST_REGISTERED_MODEL_RUNS_URL;
+if (!database) {
+  it("pins each model's evidence to its declared producer", verifyPins);
+} else {
+  describe("registered models in a project", () => {
+    const org = randomUUID(), user = randomUUID(), model = randomUUID(), subject = "github|14201";
+    const headers = { Authorization: "Bearer gho_registeredModels", "Content-Type": "application/json" };
+    const sql = postgres(database), repo = postgresRepository(database);
+    let app: ReturnType<typeof createApp>, projectId: string, producers: NonNullable<Awaited<ReturnType<typeof valuationOptionsFromEnvironment>>>;
+    const post = (path: string, key: string, body: unknown) =>
+      app.request(path, { method: "POST", headers: { ...headers, "Idempotency-Key": key }, body: JSON.stringify(body) });
+
+    beforeAll(async () => {
+      if (!process.env.TEST_REGISTERED_MODEL_PYTHON) throw new Error("TEST_REGISTERED_MODEL_PYTHON is required");
+      producers = (await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_REGISTERED_MODEL_PYTHON }))!;
+      const security: ApiSecurity = { mode: "authenticated", audience: "registered-models", verifyIdentity: async request =>
+        request.headers.get("authorization") !== headers.Authorization ? { active: false }
+          : { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "registered-models",
+            iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } } };
+      app = createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined,
+        await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root }), undefined, producers);
+      await migrate(drizzle(sql), { migrationsFolder: join(root, "packages/db/drizzle") });
+      await sql`insert into organizations(id,name,slug) values (${org},'Registered models','registered-models')`;
+      await sql`insert into users(id,email,display_name,identity_subject) values (${user},'registered-models@example.test','Owner',${subject})`;
+      await sql`insert into memberships(organization_id,user_id,role) values (${org},${user},'owner')`;
+      const project = await post("/v1/projects", "registered-models", { name: "Registered models" });
+      expect(project.status).toBe(201);
+      ({ projectId } = await project.json());
+      await repo.transaction(org, async state => {
+        const content = '{"fixture":"registered-models"}', sha = hash(content), artifact = randomUUID(), stamp = new Date();
+        state.models.push({ id: model, organizationId: org, projectId, name: "Registered models", version: 1, status: "draft",
+          contentHash: sha, createdAt: stamp, updatedAt: stamp });
+        state.artifacts.push({ id: artifact, organizationId: org, modelId: model, modelVersion: 1, kind: "version_snapshot", content,
+          sha256: sha, mediaType: "application/json", createdBy: user, createdAt: stamp });
+        state.modelVersions.push({ id: randomUUID(), modelId: model, version: 1, contentHash: sha, artifactUri: `/v1/artifacts/${artifact}`, createdAt: stamp });
+      });
+    }, 60_000);
+    afterAll(async () => { await Promise.all([repo.close(), sql.end()]); });
+
+    it("pins each model's evidence to its declared producer", verifyPins);
+
+    async function runStudy(member: Model) {
+      const { experiment, versionId } = member, cases = casesOf(member), base = `/v1/projects/${projectId}/model-registry/${versionId}`;
+      let sent = 0;
+      const run = (input: Input, proofRequired = false) =>
+        post(`${base}/runs`, `${experiment}-${++sent}`, { modelId: model, modelVersion: 1, input, proofRequired });
+      expect((await run(cases[0]!.input)).status).toBe(404);
+      const bundle = read(`ci/fixtures/gfm-admission-${experiment}.json`);
+      const adopted = await app.request(`/v1/projects/${projectId}/model-evidence/admission-bundles`, {
+        method: "POST", headers: { ...headers, "X-Content-SHA256": hash(bundle) }, body: new Uint8Array(bundle) });
+      expect({ status: adopted.status, body: await adopted.clone().json() }).toMatchObject({ status: 201, body: { version: { id: versionId } } });
+      const { resultId } = await adopted.json(), producer = producers.get(versionId)!;
+      const added = await post(base, "", { experimentResultId: resultId });
+      expect({ status: added.status, body: await added.json() }).toMatchObject({ status: 201,
+        body: { id: versionId, engine: producer.engine, configuration: producer.configuration } });
+      const early = await run(cases[0]!.input);
+      expect({ status: early.status, body: await early.json() }).toEqual({ status: 409, body: { error: "valuation_activation_unavailable" } });
+      expect((await post(`${base}/activations`, `${experiment}-activation`, { capability: "deterministic", experimentResultId: resultId,
+        permittedUse: ["Reproduce the recorded study"], limitations: ["Synthetic inputs"], reason: `Registered ${experiment} evidence` })).status).toBe(201);
+
+      const outputOf = async (response: Response) => {
+        const body = await response.json(), bytes = new Uint8Array(await (await app.request(body.artifact.uri, { headers })).arrayBuffer());
+        expect(hash(bytes)).toBe(body.receipt.artifact.sha256);
+        return { wire: body.result.wire, output: JSON.parse(new TextDecoder().decode(bytes)).output };
+      };
+      // Each recorded case returns its recorded result, or the model's own refusal code and no artifact.
+      const seen = { passed: 0, blocked: 0, refused: 0 };
+      for (const { id, input, observed } of cases) {
+        const response = await run(input);
+        expect(response.status, id).toBe(201);
+        if ("errorCode" in observed) {
+          expect(await response.json(), id).toMatchObject({ result: { wire: { status: "failed", reason: observed.errorCode } }, receipt: null });
+          seen.refused++;
+          continue;
+        }
+        const { wire, output } = await outputOf(response);
+        expect(output, id).toEqual(observed);
+        expect(wire, id).toMatchObject(observed.computationStatus === "computed" ? { status: "passed" } : { status: "blocked", reason: observed.computationStatus });
+        seen[wire.status as "passed" | "blocked"]++;
+      }
+      // A result that stops for missing funds or terms is kept, and never reads as passed.
+      const stopped = await outputOf(await run(member.blocked.input(cases)));
+      expect(stopped).toMatchObject({ wire: { status: "blocked", reason: member.blocked.reason }, output: { computationStatus: member.blocked.reason } });
+      expect(await (await run(cases[0]!.input, true)).json()).toMatchObject({ result: { wire: { status: "blocked", reason: "UNSUPPORTED_CAPABILITY" } }, receipt: null });
+      return seen;
+    }
+    // Literal titles: ci/run.py's POSTGRES_LIVE_CASES names them.
+    it("GF-M29 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[0]!)).toEqual({ passed: 4, blocked: 1, refused: 2 });
+    }, 120_000);
+    it("GF-M42 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[1]!)).toEqual({ passed: 5, blocked: 0, refused: 2 });
+    }, 120_000);
+  });
+}

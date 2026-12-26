@@ -57,6 +57,18 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "faf50ffcd564ab5130707b3aba532ca498077b41a2a51b0382115180e4ecece2",
     dependencies: [],
   },
+  "growth-equity-1_0_0": {
+    sourceRevision: "d2bfd9b83910dd1efbf44d9adee8f6a30c2ec56c",
+    definitionId: "model-growth-equity-model", module: "growth_equity", tag: "growth-equity-1.0.0",
+    declarationDigest: "c99c5d0af9a179375b68c613a7d9da5f645189f623b7c818100f860f0fd08de3",
+    dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "sparse_dated_returns", "waterfall"],
+  },
+  "project-finance-1_0_0": {
+    sourceRevision: "f159d7f37d0eee09d4cb3f9a870b4ede293158f8",
+    definitionId: "model-project-finance-modeler", module: "project_finance", tag: "project-finance-1.0.0",
+    declarationDigest: "e9809350428e5c9276804e10efadc62aa9d81b87163c23c7736a999126131d8b",
+    dependencies: ["dated_returns", "debt", "discounting"],
+  },
   "runway-1_0_0": {
     sourceRevision: "05364875563f2dff947689bfa979229f56c0136e",
     definitionId: "model-startup-runway-tracker", module: "runway", tag: "runway-1.0.0",
@@ -114,6 +126,10 @@ const moduleHashes: Record<string, string> = {
   carve_out: "304445efd92608da44657aaa2c82d5fcc764b5141f5089ad2af95760a9e9cecc",
   startup: "53ea9bfe9b8a040ceb1567f658b30b39df87e3083069fd4b7f2055ca1afb4a01",
   vc_valuation: "9da59aef0cb1cd99f89cbb0e894e8a52cf41cacff189fe75d05d7bcc87e06017",
+  growth_equity: "4242d56e7b11b3cd481e3c66a440baa698fd2aee034b03d63a3eb711e3c695a3",
+  fund_performance: "2eee47c886329768bcdac977e013fc7247edfd988ff0cb28a0a2030c1634dd23",
+  sparse_dated_returns: "776166804f53bac8a74d2ab81c6e87eb08f637432917f325b25d6b13eb956e31",
+  project_finance: "221030b2df6be12d4ca55bc6425023f40974f1283b95b5a809cfb2631b3ce3b5",
   working_capital: "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28",
 };
 const run = `

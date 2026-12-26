@@ -28,7 +28,9 @@ const outputIdentity = moneyContext.extend({ modelVersion: z.string(),
   // Recapitalization reports an unfunded refinancing or debt schedule as a blocked outcome, not an error.
   // Spin-off and carve-out report funding, unmapped-ledger and open-diligence outcomes the same way.
   computationStatus: z.enum(["computed", "blocked_unresolved_priorities", "blocked_insufficient_refinancing", "blocked_debt_funding",
-    "blocked_funding", "blocked_unmapped_ledger", "computed_with_diligence_gaps"]) });
+    "blocked_funding", "blocked_unmapped_ledger", "computed_with_diligence_gaps",
+    // Growth equity without enough new cash, and project finance after a missed payment whose terms are not given.
+    "blocked_issuer_funding", "blocked_default_terms_required"]) });
 const runwayIdentity = z.object({
   model: z.literal("GF-M38"),
   modelVersion: z.string(),

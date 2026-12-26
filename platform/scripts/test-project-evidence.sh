@@ -42,7 +42,7 @@ database() {
 
 export TEST_BASEL_PROJECT_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" TEST_CREDIT_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" \
   TEST_DEBT_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" TEST_FUND_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" \
-  TEST_LIQUIDITY_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" TEST_RENEWABLE_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" \
+  TEST_LIQUIDITY_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" TEST_REGISTERED_MODEL_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" TEST_RENEWABLE_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" \
   TEST_RESERVING_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON" TEST_SECURITIZATION_PYTHON="$TEST_PROJECT_EVIDENCE_PYTHON"
 
 failed=0
@@ -58,6 +58,8 @@ url=$(database gefi_fund_cash_runs_test)
 TEST_FUND_DATABASE_URL=$url run_suite postgres-fund-cash tests/fund-cash-runs.test.ts || failed=1
 url=$(database gefi_liquidity_project_execution_test)
 TEST_LIQUIDITY_PROJECT_EXECUTION_URL=$url run_suite postgres-liquidity-project-execution tests/liquidity-project-execution.test.ts || failed=1
+url=$(database gefi_registered_model_runs_test)
+TEST_REGISTERED_MODEL_RUNS_URL=$url run_suite postgres-registered-model-runs tests/registered-model-runs.test.ts || failed=1
 url=$(database gefi_renewable_run_boundary_test)
 TEST_RENEWABLE_DATABASE_URL=$url run_suite postgres-renewable-run-boundary tests/renewable-run-boundary.test.ts || failed=1
 url=$(database gefi_reserving_evidence_test)
