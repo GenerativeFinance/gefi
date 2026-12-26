@@ -58,10 +58,21 @@ index c27ff05309efdf4b6b9e16e3d60ea95ef4ba5262..ceb13d2682100c55612290ee80b1a6ae
      if (typeof flightData === 'string') {
          return (0, _navigatereducer.handleExternalUrl)(state, mutable, flightData, state.pushRef.pendingPush);
 diff --git a/dist/compiled/react-dom/cjs/react-dom-client.development.js b/dist/compiled/react-dom/cjs/react-dom-client.development.js
-index 4376913076151ad78dcc4059ad4152fad25478da..4995c843e0dcb901efc61832ddb0e8728bd08885 100644
+index 4376913076151ad78dcc4059ad4152fad25478da..7221eb329602737900c2163f6f54d14d7f8c9505 100644
 --- a/dist/compiled/react-dom/cjs/react-dom-client.development.js
 +++ b/dist/compiled/react-dom/cjs/react-dom-client.development.js
-@@ -16469,8 +16469,9 @@
+@@ -15776,6 +15776,10 @@
+           break;
+         case 5:
+           resetHooksOnUnwind(unitOfWork);
++          // Going back to this element also means going back to its node in the server HTML.
++          isHydrating &&
++            unitOfWork === hydrationParentFiber &&
++            ((nextHydratableInstance = unitOfWork.stateNode), popToNextHostParent(unitOfWork));
+         default:
+           unwindInterruptedWork(current, unitOfWork),
+             (unitOfWork = workInProgress =
+@@ -16469,8 +16473,9 @@
            (workInProgressRootRenderLanes & 62914560) ===
              workInProgressRootRenderLanes &&
            now$1() - globalMostRecentFallbackTime < FALLBACK_THROTTLE_MS)
@@ -74,10 +85,21 @@ index 4376913076151ad78dcc4059ad4152fad25478da..4995c843e0dcb901efc61832ddb0e872
          workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
            (workInProgressSuspendedRetryLanes = 0));
 diff --git a/dist/compiled/react-dom/cjs/react-dom-client.production.js b/dist/compiled/react-dom/cjs/react-dom-client.production.js
-index 755076a5cf15273f024c18fdc6a8805f1e36860b..8ba86221b864cfa4b416dec9af6023219835eab9 100644
+index 755076a5cf15273f024c18fdc6a8805f1e36860b..6fd9eb41517c2279dc5654c248bbccea2b6225ec 100644
 --- a/dist/compiled/react-dom/cjs/react-dom-client.production.js
 +++ b/dist/compiled/react-dom/cjs/react-dom-client.production.js
-@@ -11733,7 +11733,9 @@ function pingSuspendedRoot(root, wakeable, pingedLanes) {
+@@ -11210,6 +11210,10 @@ function replaySuspendedUnitOfWork(unitOfWork) {
+       break;
+     case 5:
+       resetHooksOnUnwind(next);
++      // Going back to this element also means going back to its node in the server HTML.
++      isHydrating &&
++        next === hydrationParentFiber &&
++        ((nextHydratableInstance = next.stateNode), popToNextHostParent(next));
+     default:
+       unwindInterruptedWork(current, next),
+         (next = workInProgress =
+@@ -11733,7 +11737,9 @@ function pingSuspendedRoot(root, wakeable, pingedLanes) {
        (workInProgressRootRenderLanes & 62914560) ===
          workInProgressRootRenderLanes &&
        300 > now() - globalMostRecentFallbackTime)
@@ -89,10 +111,21 @@ index 755076a5cf15273f024c18fdc6a8805f1e36860b..8ba86221b864cfa4b416dec9af602321
      workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
        (workInProgressSuspendedRetryLanes = 0));
 diff --git a/dist/compiled/react-dom/cjs/react-dom-profiling.development.js b/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
-index 43d0363849598f796873fffaf33117d54b76de19..a03eab081f3b7250ca271b28955b0901908590c0 100644
+index 43d0363849598f796873fffaf33117d54b76de19..a5fb54bb2ef9ef18c40950e5e5bfd0406f14e130 100644
 --- a/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
 +++ b/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
-@@ -16477,8 +16477,9 @@
+@@ -15784,6 +15784,10 @@
+           break;
+         case 5:
+           resetHooksOnUnwind(unitOfWork);
++          // Going back to this element also means going back to its node in the server HTML.
++          isHydrating &&
++            unitOfWork === hydrationParentFiber &&
++            ((nextHydratableInstance = unitOfWork.stateNode), popToNextHostParent(unitOfWork));
+         default:
+           unwindInterruptedWork(current, unitOfWork),
+             (unitOfWork = workInProgress =
+@@ -16477,8 +16481,9 @@
            (workInProgressRootRenderLanes & 62914560) ===
              workInProgressRootRenderLanes &&
            now$1() - globalMostRecentFallbackTime < FALLBACK_THROTTLE_MS)
@@ -105,10 +138,21 @@ index 43d0363849598f796873fffaf33117d54b76de19..a03eab081f3b7250ca271b28955b0901
          workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
            (workInProgressSuspendedRetryLanes = 0));
 diff --git a/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js b/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
-index 85185b07d38d122ada8ed308523b181da102ccad..3001351b0223532891beb0dff9c26af8172878c4 100644
+index 85185b07d38d122ada8ed308523b181da102ccad..613eb9731e3508dd00c51c683b6245ba5527293a 100644
 --- a/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
 +++ b/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
-@@ -12404,7 +12404,9 @@ function pingSuspendedRoot(root, wakeable, pingedLanes) {
+@@ -11814,6 +11814,10 @@ function replaySuspendedUnitOfWork(unitOfWork) {
+       break;
+     case 5:
+       resetHooksOnUnwind(next);
++      // Going back to this element also means going back to its node in the server HTML.
++      isHydrating &&
++        next === hydrationParentFiber &&
++        ((nextHydratableInstance = next.stateNode), popToNextHostParent(next));
+     default:
+       unwindInterruptedWork(current, next),
+         (next = workInProgress =
+@@ -12404,7 +12408,9 @@ function pingSuspendedRoot(root, wakeable, pingedLanes) {
        (workInProgressRootRenderLanes & 62914560) ===
          workInProgressRootRenderLanes &&
        300 > now$1() - globalMostRecentFallbackTime)
@@ -120,10 +164,21 @@ index 85185b07d38d122ada8ed308523b181da102ccad..3001351b0223532891beb0dff9c26af8
      workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
        (workInProgressSuspendedRetryLanes = 0));
 diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js b/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js
-index 00530847f2c96e18ef96e2b172ab1f0c5955e029..b8f1229bc4325cb8eecde1a65ab48e85a3b2bd63 100644
+index 00530847f2c96e18ef96e2b172ab1f0c5955e029..51e68c8fdd576703e262fa862ffaa0d04aad6258 100644
 --- a/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js
 +++ b/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js
-@@ -20678,8 +20678,9 @@
+@@ -19477,6 +19477,10 @@
+           break;
+         case 5:
+           resetHooksOnUnwind(unitOfWork);
++          // Going back to this element also means going back to its node in the server HTML.
++          isHydrating &&
++            unitOfWork === hydrationParentFiber &&
++            ((nextHydratableInstance = unitOfWork.stateNode), popToNextHostParent(unitOfWork));
+         default:
+           unwindInterruptedWork(current, unitOfWork),
+             (unitOfWork = workInProgress =
+@@ -20678,8 +20682,9 @@
            (workInProgressRootRenderLanes & 62914560) ===
              workInProgressRootRenderLanes &&
            now$1() - globalMostRecentFallbackTime < FALLBACK_THROTTLE_MS)
@@ -136,10 +191,21 @@ index 00530847f2c96e18ef96e2b172ab1f0c5955e029..b8f1229bc4325cb8eecde1a65ab48e85
          workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
            (workInProgressSuspendedRetryLanes = 0));
 diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js b/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js
-index 1f7a79567a3e6ff140709894f70c266498e5110d..fb065d1d2ddffe74c53075f766aa5bfba0b8878c 100644
+index 1f7a79567a3e6ff140709894f70c266498e5110d..6f21a5484420276c42b86c8d454a45438c2ff001 100644
 --- a/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js
 +++ b/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js
-@@ -14034,7 +14034,9 @@ function pingSuspendedRoot(root, wakeable, pingedLanes) {
+@@ -13180,6 +13180,10 @@ function replaySuspendedUnitOfWork(unitOfWork) {
+       break;
+     case 5:
+       resetHooksOnUnwind(next);
++      // Going back to this element also means going back to its node in the server HTML.
++      isHydrating &&
++        next === hydrationParentFiber &&
++        ((nextHydratableInstance = next.stateNode), popToNextHostParent(next));
+     default:
+       unwindInterruptedWork(current, next),
+         (next = workInProgress =
+@@ -14034,7 +14038,9 @@ function pingSuspendedRoot(root, wakeable, pingedLanes) {
        (workInProgressRootRenderLanes & 62914560) ===
          workInProgressRootRenderLanes &&
        300 > now() - globalMostRecentFallbackTime)
@@ -151,10 +217,21 @@ index 1f7a79567a3e6ff140709894f70c266498e5110d..fb065d1d2ddffe74c53075f766aa5bfb
      workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
        (workInProgressSuspendedRetryLanes = 0));
 diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js
-index ba87af29890227eeff25a3eb7ce8b3d604822227..59259237e9a8eb02d9b78b2e55b23d4fab43b136 100644
+index ba87af29890227eeff25a3eb7ce8b3d604822227..5ebee068abcf994fb45859e19d024bff6474be20 100644
 --- a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js
 +++ b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js
-@@ -20686,8 +20686,9 @@
+@@ -19485,6 +19485,10 @@
+           break;
+         case 5:
+           resetHooksOnUnwind(unitOfWork);
++          // Going back to this element also means going back to its node in the server HTML.
++          isHydrating &&
++            unitOfWork === hydrationParentFiber &&
++            ((nextHydratableInstance = unitOfWork.stateNode), popToNextHostParent(unitOfWork));
+         default:
+           unwindInterruptedWork(current, unitOfWork),
+             (unitOfWork = workInProgress =
+@@ -20686,8 +20690,9 @@
            (workInProgressRootRenderLanes & 62914560) ===
              workInProgressRootRenderLanes &&
            now$1() - globalMostRecentFallbackTime < FALLBACK_THROTTLE_MS)
@@ -167,10 +244,21 @@ index ba87af29890227eeff25a3eb7ce8b3d604822227..59259237e9a8eb02d9b78b2e55b23d4f
          workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
            (workInProgressSuspendedRetryLanes = 0));
 diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js
-index 8c82c27064dcd3538105e677d375b8f43ff70bc7..d4ab5c8f2ecebfc5a38cfbb3abaabe750f25f324 100644
+index 8c82c27064dcd3538105e677d375b8f43ff70bc7..858725d91a5bcb4fb0403088b4336d911954d3fb 100644
 --- a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js
 +++ b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js
-@@ -15728,7 +15728,9 @@ function pingSuspendedRoot(root, wakeable, pingedLanes) {
+@@ -14705,6 +14705,10 @@ function replaySuspendedUnitOfWork(unitOfWork) {
+       break;
+     case 5:
+       resetHooksOnUnwind(next);
++      // Going back to this element also means going back to its node in the server HTML.
++      isHydrating &&
++        next === hydrationParentFiber &&
++        ((nextHydratableInstance = next.stateNode), popToNextHostParent(next));
+     default:
+       unwindInterruptedWork(current, next),
+         (next = workInProgress =
+@@ -15728,7 +15732,9 @@ function pingSuspendedRoot(root, wakeable, pingedLanes) {
        (workInProgressRootRenderLanes & 62914560) ===
          workInProgressRootRenderLanes &&
        300 > now$1() - globalMostRecentFallbackTime)
