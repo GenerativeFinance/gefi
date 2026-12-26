@@ -1,6 +1,7 @@
 import {registerGroundedRoutes,type GroundedOptions} from "./generative/routes.js";
 import { registerProjectModelRoutes } from "./project-model-routes.js";
 import { registerProjectEvidenceRoutes } from "./project-evidence-routes.js";
+import { registerEvidenceReviewRoutes } from "./evidence-review-routes.js";
 import { registerProjectNameRoutes } from "./project-names.js";
 import { registerProjectRoutes } from "./project-routes.js";
 import { registerModelVersionRoutes } from "./model-version-routes.js";
@@ -8,6 +9,8 @@ import { registerProjectGrantRoutes } from "./project-grant-routes.js";
 import { registerMemberRoutes } from "./member-routes.js";
 import { registerJobObservationRoutes } from "./job-observation-routes.js";
 import { checkBrowserSession, registerBrowserSessionRoutes } from "./browser-sessions.js";
+import type { RuntimeMode } from "./runtime-config.js";
+import { registerPilotNoticeRoutes, requirePilotNotice } from "./pilot-notice.js";
 import { registerCashRoutes } from "./cash-routes.js";
 import type { CashRunOptions } from "./cash-runs.js";
 import type { AdmissionBundleOptions } from "./admission-bundle-adoption.js";
@@ -18,7 +21,7 @@ import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
-import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationRunRoute, type ApiSecurity, type Principal, type VerifiedIdentity } from "./authorization.js";
+import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isEvidenceReviewRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationReplayRoute, isValuationRunRoute, type ApiSecurity, type Principal, type VerifiedIdentity } from "./authorization.js";
 import { Hono, type Context } from "hono";
 import { Id, canonical } from "@gefi/schemas/domain/common";
 import { financialProjectAllowed, financialProjectOf, type FinancialPermission } from "./project-admission.js";
@@ -88,15 +91,17 @@ export function createApp(
   bundles?: AdmissionBundleOptions,
   grounded?: GroundedOptions,
   valuations?: ValuationProducers,
+  mode?: RuntimeMode,
 ) {
   const repository = "transaction" in source ? source : memoryRepository(source);
   tenantId = tenantId?.toLowerCase() ?? null;
   if (repository.kind === "postgres" && !tenantId) throw new Error("tenant_required");
+  const staging = mode === "staging" || process.env.GEFI_MODE === "staging";
   const demo = security?.mode === "demo" || (!security && repository.kind === "memory");
   if (demo && process.env.NODE_ENV === "production" && (process.env.GEFI_MODE !== "demo" || repository.kind !== "memory")) {
     throw new Error("demo_mode_forbidden_in_production");
   }
-  if (demo && process.env.GEFI_MODE === "staging") throw new Error("demo_mode_forbidden_in_staging");
+  if (demo && staging) throw new Error("demo_mode_forbidden_in_staging");
   const verificationPolicy = { allowSimulation: demo && (security?.mode === "demo" || process.env.GEFI_MODE === "demo") };
   const app = new Hono<AppEnv>();
 
@@ -154,9 +159,10 @@ export function createApp(
         if (!demo && !principal && !participantRequest) throw new AccessError(403,"membership_required");
         c.set("principal", principal);
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
+        if (staging) requirePilotNotice(store, c.req);
         c.set("store", store);
         c.set("tenantId", tenantId);
-        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isModelVersionRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
+        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isModelVersionRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||isValuationReplayRoute(c.req.method,c.req.path)||isEvidenceReviewRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
@@ -203,6 +209,7 @@ export function createApp(
   });
 
   registerBrowserSessionRoutes(app);
+  registerPilotNoticeRoutes(app, staging);
 
   // --- Organizations / models ---
   app.post("/v1/organizations", async (c) => {
@@ -370,7 +377,9 @@ export function createApp(
   registerModelVersionRoutes(app, repository, valuations);
   // Before the generic project evidence route, which would otherwise match this path.
   registerJobObservationRoutes(app, repository);
-  registerProjectEvidenceRoutes(app, repository);
+  // Before the project evidence routes: their GET pattern would also match a review id.
+  registerEvidenceReviewRoutes(app, repository, bundles?.readProtocol);
+  registerProjectEvidenceRoutes(app, repository, { readProtocol: bundles?.readProtocol, readRegisterRow: bundles?.readRegisterRow });
   registerProjectNameRoutes(app);
   registerProjectRoutes(app);
   registerProjectGrantRoutes(app);
