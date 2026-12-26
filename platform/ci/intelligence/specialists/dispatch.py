@@ -87,6 +87,12 @@ CURRENT_POLICY = POLICY_V2
 TOOLS = CURRENT_POLICY.tools
 POLICY_DIGEST = CURRENT_POLICY.digest
 _MAX_REFERENCE_BYTES = 8192
+# These tools read facts from their reference and check its shape themselves. For every other tool the reference
+# only admits the method, so it must say exactly that and nothing else: a withdrawal or a different method refuses.
+_READS_REFERENCE = frozenset({
+    "report-lineage", "privacy-readback", "verification-readback", "platform-config-review", "secure-review-readback",
+    "schema-check", "vintage-match", "journal-check", "report-provenance",
+})
 _MODEL_VERSION = re.compile(r"[a-z0-9][a-z0-9._+-]{0,127}")
 
 
@@ -171,7 +177,10 @@ def dispatch(request, *, grant, library, policy=CURRENT_POLICY):
         tools.fields(request, "schema", "role", "subrole", "tool", "model", "knowledge_mode", "arguments")
         if request["schema"] != REQUEST:
             raise Refusal("request_schema_invalid")
-        encoded = canonical(request)
+        try:
+            encoded = canonical(request)
+        except Refusal as exc:  # the detail repeats request content, which a receipt never does
+            raise Refusal(exc.reason.split(":", 1)[0]) from None
         if len(encoded) > 16_384:
             raise Refusal("request_size_invalid")
         body["request_digest"] = digest(REQUEST, request)
@@ -200,10 +209,12 @@ def dispatch(request, *, grant, library, policy=CURRENT_POLICY):
             body["status"] = _NO_EVIDENCE
             raise
         body["reference"] = binding
+        if name not in _READS_REFERENCE and data != {"synthetic_method": name}:
+            raise Refusal("reference_method_mismatch")
         body["result"] = definition.invoke(request["arguments"], data)
         body.update(status="completed", escalation=None)
     except Refusal as exc:
         body["reason"] = exc.reason
-    except (RecursionError, UnicodeEncodeError, TypeError):
+    except (RecursionError, TypeError, ValueError, ArithmeticError):
         body["reason"] = "malformed_request_or_reference"
     return {**body, "receipt_digest": digest(RECEIPT, body)}
