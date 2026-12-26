@@ -16,7 +16,7 @@ export const PILOT_NOTICE_VERSION = "pilot-notice-1";
  * route that creates a run under one of these names is refused without a change here.
  */
 export function createsRun(method: string, path: string): boolean {
-  return method === "POST" && (/\/(?:runs|cash-runs|replays|calculations|validations|attempts|rounds|aggregate)$/.test(path) || path.startsWith("/v1/ai/tools/"));
+  return method === "POST" && (/\/(?:runs|cash-runs|replays|calculations|validations|attempts|rounds|aggregate|previews|comparisons)$/.test(path) || path.startsWith("/v1/ai/tools/"));
 }
 
 const current = (store: MemoryStore, request: HonoRequest) => store.browserSessions.find(row => row.id === request.header(SESSION_HEADER) && !row.revokedAt);

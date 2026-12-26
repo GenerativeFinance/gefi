@@ -129,7 +129,7 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
     }
     repo = postgresRepository(repoUrl);
     tenants = postgresTenantClient(repoUrl);
-    app = createApp(repo, orgA, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, { client: tenants, producer });
+    app = createApp(repo, orgA, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, { client: tenants, producer });
   });
   afterAll(async () => { await repo?.close(); await tenants?.close(); await admin?.end(); });
 

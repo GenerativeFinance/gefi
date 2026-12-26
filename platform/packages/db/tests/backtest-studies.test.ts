@@ -35,7 +35,7 @@ if (url) describe("project backtests over HTTP", () => {
       const n = /^Bearer gho_backtests(\d+)$/.exec(request.headers.get("authorization") ?? "")?.[1], now = Math.floor(Date.now() / 1000);
       return n ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: `github|1548${n}`, aud: "backtests-test", iat: now - 1, exp: now + 60 } } : { active: false };
     } };
-    return createApp(repository, organizationId, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, { client, producer });
+    return createApp(repository, organizationId, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, { client, producer });
   };
   const counted = (): BacktestProducer => ({ ...real, approved: { ...real.approved, produce: (request, changes) => { started.push(request); return real.approved.produce(request, changes); } } });
   async function call(n: number, method: "GET" | "POST", path: string, body?: unknown, key?: string, producer = counted(), project = "p1"): Promise<Answer> {
