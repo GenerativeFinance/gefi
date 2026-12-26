@@ -14,8 +14,9 @@ Rules, as #1290 states them:
   Exceptions are allowed only in the folders the file names; a new board folder has none.
 - A percentage or currency amount is a traced figure, not a match, when its value appears in a data
   file under platform/docs/design/g11-workbench/data/ whose SHA-256 is recorded in that folder's
-  DIGESTS.sha256 and still matches the file. The same figure phrases inside those generated data
-  files are the record itself, not a board claim.
+  DIGESTS.sha256 and still matches the file. This holds only for boards under docs/design/g11-workbench/:
+  a number in that data says nothing about the same number on another board. The same figure phrases inside
+  those generated data files are the record itself, not a board claim.
 - A design-tree line that starts a "Must not show" or "Must not appear" list, and the wrapped
   continuation lines of that list, quote prohibited phrases and are not claims. --stdin still
   reports the same quotations, because prompt text is checked by hand.
@@ -38,6 +39,8 @@ PHRASES = PLATFORM / "ci/claim-phrases.json"
 EXCEPTIONS = PLATFORM / "ci/design-claims-exceptions.json"
 DESIGN = PLATFORM / "docs/design"
 TRACED_DATA = DESIGN / "g11-workbench/data"
+# Boards whose figures may be traced to TRACED_DATA; standard input is prompt or board text for them.
+TRACED_SCOPE = ("docs/design/g11-workbench/", "<stdin>")
 WINDOW = 120
 TEXT_SUFFIXES = {".md", ".json", ".txt", ".csv", ".yml", ".yaml"}
 FIGURE_PHRASES = {"percentage-design", "price"}
@@ -119,7 +122,7 @@ def scan_text(text: str, file: str, phrases: list[Phrase], traced: set[str] = fr
                 if phrase.unless and phrase.unless.search(around):
                     continue
                 if phrase.id in FIGURE_PHRASES and (
-                        figure_value(m.group(0)) in traced
+                        (file.startswith(TRACED_SCOPE) and figure_value(m.group(0)) in traced)
                         or file.startswith("docs/design/g11-workbench/data/")):
                     continue
                 hits.append(Hit(file, number, phrase.id, m.group(0), line_digest(line)))

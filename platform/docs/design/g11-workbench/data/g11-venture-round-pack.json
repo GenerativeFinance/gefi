@@ -1,0 +1,655 @@
+{
+ "identity": "Fictional fixture: Northwind Series A / PRJ-014 Atlas Runway Plan",
+ "meta": {
+  "g": "G11",
+  "title": "Venture round pack",
+  "issues": [
+   "#1261",
+   "#1294",
+   "#1260",
+   "#145",
+   "#113"
+  ],
+  "route": "/venture-round-pack?project=<project id>",
+  "generatedBy": "apps/web/scripts/venture-round-pack-board.mjs",
+  "fixture": "docs/design/g11-workbench/data/northwind-vc.json",
+  "fixtureSha256": "e1119e363f7e4294ba99e60c27fad0aaf0e84e40670731b8e584a61b9baa0dd1",
+  "fixtureOutputSha256": "751858b712001cf503c93c649755a24d9682392006d214a001b6233c3a8bd65c"
+ },
+ "datasetStatement": "No dataset: every input entered by you",
+ "runRecordLabel": "Fictional record · not a stored run",
+ "figures": [
+  {
+   "screen": "G11-S20",
+   "label": "Investment",
+   "kind": "You edit",
+   "text": "USD 5,000,000.00",
+   "path": "results.valuation.base.input.investmentMinor",
+   "hint": "Amount offered in this round"
+  },
+  {
+   "screen": "G11-S20",
+   "label": "Exit metric (revenue)",
+   "kind": "You edit",
+   "text": "USD 25,000,000.00",
+   "path": "results.valuation.base.input.exitMetricMinor",
+   "hint": "Your assumption for the exit year"
+  },
+  {
+   "screen": "G11-S20",
+   "label": "Exit multiple",
+   "kind": "You edit",
+   "text": "6×",
+   "path": "results.valuation.base.input.exitMultiplePpm",
+   "hint": "Your assumption; no market data is read"
+  },
+  {
+   "screen": "G11-S20",
+   "label": "Net debt at exit",
+   "kind": "You edit",
+   "text": "USD 1,500,000.00",
+   "path": "results.valuation.base.input.exitNetDebtMinor",
+   "hint": "Negative means net cash"
+  },
+  {
+   "screen": "G11-S20",
+   "label": "Valuation date",
+   "kind": "You edit",
+   "text": "2027-01-01",
+   "path": "results.valuation.base.input.valuationDate",
+   "hint": "Date of this round"
+  },
+  {
+   "screen": "G11-S20",
+   "label": "Exit date",
+   "kind": "You edit",
+   "text": "2032-12-31",
+   "path": "results.valuation.base.input.exitDate",
+   "hint": "Must follow every future round"
+  },
+  {
+   "screen": "G11-S20",
+   "label": "Target multiple",
+   "kind": "You edit",
+   "text": "10×",
+   "path": "results.valuation.base.input.target.valuePpm",
+   "hint": "Fixed multiple; takes no day count"
+  },
+  {
+   "screen": "G11-S20",
+   "label": "First future round, date",
+   "kind": "You edit",
+   "text": "2028-07-01",
+   "path": "results.valuation.base.input.dilutionRounds[0].date",
+   "hint": "Also the next round in the runway panel"
+  },
+  {
+   "screen": "G11-S20",
+   "label": "First future round, dilution",
+   "kind": "You edit",
+   "text": "20%",
+   "path": "results.valuation.base.input.dilutionRounds[0].dilutionPpm",
+   "hint": "Share sold in that round"
+  },
+  {
+   "screen": "G11-S20",
+   "label": "Second future round, date",
+   "kind": "You edit",
+   "text": "2030-01-01",
+   "path": "results.valuation.base.input.dilutionRounds[1].date",
+   "hint": "In date order"
+  },
+  {
+   "screen": "G11-S20",
+   "label": "Second future round, dilution",
+   "kind": "You edit",
+   "text": "15%",
+   "path": "results.valuation.base.input.dilutionRounds[1].dilutionPpm",
+   "hint": "Share sold in that round"
+  },
+  {
+   "screen": "G11-S21",
+   "label": "Retained after the first round",
+   "kind": "Calculated",
+   "text": "80.0% (4/5)",
+   "path": "results.valuation.base.output.dilutionPath[0].retention",
+   "hint": "GF-M32"
+  },
+  {
+   "screen": "G11-S21",
+   "label": "Retained after the second round",
+   "kind": "Calculated",
+   "text": "68.0% (17/25)",
+   "path": "results.valuation.base.output.dilutionPath[1].retention",
+   "hint": "GF-M32"
+  },
+  {
+   "screen": "G11-S22",
+   "label": "Exit enterprise value",
+   "kind": "Calculated",
+   "text": "USD 150,000,000.00",
+   "path": "results.valuation.base.output.exitEnterpriseValueExactMinor.numerator",
+   "hint": "Exit metric × exit multiple"
+  },
+  {
+   "screen": "G11-S22",
+   "label": "Exit equity value",
+   "kind": "Calculated",
+   "text": "USD 148,500,000.00",
+   "path": "results.valuation.base.output.exitEquityValueExactMinor.numerator",
+   "hint": "Enterprise value less net debt, not below zero"
+  },
+  {
+   "screen": "G11-S22",
+   "label": "Implied post-money",
+   "kind": "Calculated",
+   "text": "USD 10,098,000.00",
+   "path": "results.valuation.base.output.impliedPostMoneyMinor",
+   "hint": "GF-M32"
+  },
+  {
+   "screen": "G11-S22",
+   "label": "Implied pre-money",
+   "kind": "Calculated",
+   "text": "USD 5,098,000.00",
+   "path": "results.valuation.base.output.impliedPreMoneyMinor",
+   "hint": "Post-money less the investment"
+  },
+  {
+   "screen": "G11-S22",
+   "label": "Ownership needed now",
+   "kind": "Calculated",
+   "text": "49.5% (2500/5049)",
+   "path": "results.valuation.base.output.requiredCurrentOwnership",
+   "hint": "Investment ÷ post-money"
+  },
+  {
+   "screen": "G11-S22",
+   "label": "Ownership needed at exit",
+   "kind": "Calculated",
+   "text": "33.7% (100/297)",
+   "path": "results.valuation.base.output.requiredExitOwnership",
+   "hint": "After every future round"
+  },
+  {
+   "screen": "G11-S24",
+   "label": "Opening cash",
+   "kind": "You edit",
+   "text": "USD 6,500,000.00",
+   "path": "results.runway.base.input.cash.openingCashMinor",
+   "hint": "Balance on the start date"
+  },
+  {
+   "screen": "G11-S24",
+   "label": "Monthly receipts, first month",
+   "kind": "You edit",
+   "text": "USD 250,000.00",
+   "path": "results.runway.base.input.cash.monthlyReceiptsMinor",
+   "hint": "Collected after the delay you enter"
+  },
+  {
+   "screen": "G11-S24",
+   "label": "Monthly payments",
+   "kind": "You edit",
+   "text": "USD 520,000.00",
+   "path": "results.runway.base.input.cash.monthlyPaymentsMinor",
+   "hint": "Paid at month end"
+  },
+  {
+   "screen": "G11-S24",
+   "label": "Monthly receipts growth",
+   "kind": "You edit",
+   "text": "2%",
+   "path": "results.runway.base.input.cash.growthPpm",
+   "hint": "Per month"
+  },
+  {
+   "screen": "G11-S24",
+   "label": "Collection delay",
+   "kind": "You edit",
+   "text": "30 days",
+   "path": "results.runway.base.input.cash.collectionDelayDays",
+   "hint": "Between earning and receiving cash"
+  },
+  {
+   "screen": "G11-S24",
+   "label": "First hire, start date",
+   "kind": "You edit",
+   "text": "2027-03-01",
+   "path": "results.runway.base.input.hires[0].startDate",
+   "hint": "Prorated in the starting month"
+  },
+  {
+   "screen": "G11-S24",
+   "label": "First hire, monthly cost",
+   "kind": "You edit",
+   "text": "USD 15,000.00",
+   "path": "results.runway.base.input.hires[0].monthlyCostMinor",
+   "hint": "Paid at month end"
+  },
+  {
+   "screen": "G11-S24",
+   "label": "Second hire, start date",
+   "kind": "You edit",
+   "text": "2027-06-15",
+   "path": "results.runway.base.input.hires[1].startDate",
+   "hint": "Prorated in the starting month"
+  },
+  {
+   "screen": "G11-S24",
+   "label": "Second hire, monthly cost",
+   "kind": "You edit",
+   "text": "USD 15,000.00",
+   "path": "results.runway.base.input.hires[1].monthlyCostMinor",
+   "hint": "Paid at month end"
+  },
+  {
+   "screen": "G11-S24",
+   "label": "Cash floor",
+   "kind": "You edit",
+   "text": "USD 1,000,000.00",
+   "path": "results.runway.base.input.cash.thresholdMinor",
+   "hint": "The balance you want to stay above"
+  },
+  {
+   "screen": "G11-S24",
+   "label": "Static runway",
+   "kind": "Calculated",
+   "text": "24.1 months",
+   "path": "results.runway.comparison.staticRunway",
+   "hint": "Leaves out growth, hiring and funding"
+  },
+  {
+   "screen": "G11-S24",
+   "label": "Zero-cash date",
+   "kind": "Calculated",
+   "text": "Not reached",
+   "path": "results.runway.comparison.zeroCashCrossing",
+   "hint": "Within the projected months only"
+  },
+  {
+   "screen": "G11-S24",
+   "label": "First date below the cash floor",
+   "kind": "Calculated",
+   "text": "2028-10-31",
+   "path": "results.runway.comparison.thresholdCrossing",
+   "hint": "GF-M38"
+  },
+  {
+   "screen": "G11-S24",
+   "label": "Next round",
+   "kind": "You edit",
+   "text": "2028-07-01",
+   "path": "results.runway.comparison.nextRoundDate",
+   "hint": "The first future round above"
+  },
+  {
+   "screen": "G11-S24",
+   "label": "Projection ends before",
+   "kind": "Calculated",
+   "text": "2029-01-01",
+   "path": "results.runway.comparison.horizonEndExclusive",
+   "hint": "Nothing is known after this date"
+  },
+  {
+   "screen": "G11-S24",
+   "label": "Age of the cash balance",
+   "kind": "Calculated",
+   "text": "12 days",
+   "path": "results.runway.comparison.dataFreshness.ageDays",
+   "hint": "Start date less the date you observed it"
+  }
+ ],
+ "grid": {
+  "multiples": [
+   "4×",
+   "6×",
+   "8×"
+  ],
+  "roundCounts": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "cells": [
+   {
+    "multiple": "4×",
+    "rounds": 0,
+    "base": false,
+    "preMoney": "USD 4,850,000.00",
+    "run": "Fictional record · not a stored run",
+    "path": "results.valuation.grid.cells[0].output.impliedPreMoneyMinor"
+   },
+   {
+    "multiple": "4×",
+    "rounds": 1,
+    "base": false,
+    "preMoney": "USD 2,880,000.00",
+    "run": "Fictional record · not a stored run",
+    "path": "results.valuation.grid.cells[1].output.impliedPreMoneyMinor"
+   },
+   {
+    "multiple": "4×",
+    "rounds": 2,
+    "base": false,
+    "preMoney": "USD 1,698,000.00",
+    "run": "Fictional record · not a stored run",
+    "path": "results.valuation.grid.cells[2].output.impliedPreMoneyMinor"
+   },
+   {
+    "multiple": "4×",
+    "rounds": 3,
+    "base": false,
+    "preMoney": "USD 1,028,200.00",
+    "run": "Fictional record · not a stored run",
+    "path": "results.valuation.grid.cells[3].output.impliedPreMoneyMinor"
+   },
+   {
+    "multiple": "6×",
+    "rounds": 0,
+    "base": false,
+    "preMoney": "USD 9,850,000.00",
+    "run": "Fictional record · not a stored run",
+    "path": "results.valuation.grid.cells[4].output.impliedPreMoneyMinor"
+   },
+   {
+    "multiple": "6×",
+    "rounds": 1,
+    "base": false,
+    "preMoney": "USD 6,880,000.00",
+    "run": "Fictional record · not a stored run",
+    "path": "results.valuation.grid.cells[5].output.impliedPreMoneyMinor"
+   },
+   {
+    "multiple": "6×",
+    "rounds": 2,
+    "base": true,
+    "preMoney": "USD 5,098,000.00",
+    "run": "Fictional record · not a stored run",
+    "path": "results.valuation.grid.cells[6].output.impliedPreMoneyMinor"
+   },
+   {
+    "multiple": "6×",
+    "rounds": 3,
+    "base": false,
+    "preMoney": "USD 4,088,200.00",
+    "run": "Fictional record · not a stored run",
+    "path": "results.valuation.grid.cells[7].output.impliedPreMoneyMinor"
+   },
+   {
+    "multiple": "8×",
+    "rounds": 0,
+    "base": false,
+    "preMoney": "USD 14,850,000.00",
+    "run": "Fictional record · not a stored run",
+    "path": "results.valuation.grid.cells[8].output.impliedPreMoneyMinor"
+   },
+   {
+    "multiple": "8×",
+    "rounds": 1,
+    "base": false,
+    "preMoney": "USD 10,880,000.00",
+    "run": "Fictional record · not a stored run",
+    "path": "results.valuation.grid.cells[9].output.impliedPreMoneyMinor"
+   },
+   {
+    "multiple": "8×",
+    "rounds": 2,
+    "base": false,
+    "preMoney": "USD 8,498,000.00",
+    "run": "Fictional record · not a stored run",
+    "path": "results.valuation.grid.cells[10].output.impliedPreMoneyMinor"
+   },
+   {
+    "multiple": "8×",
+    "rounds": 3,
+    "base": false,
+    "preMoney": "USD 7,148,200.00",
+    "run": "Fictional record · not a stored run",
+    "path": "results.valuation.grid.cells[11].output.impliedPreMoneyMinor"
+   }
+  ]
+ },
+ "runwaySentence": "Cash does not reach zero before the next round on 2028-07-01. It falls below your floor on 2028-10-31.",
+ "referenceCheck": {
+  "label": "GeFi reference check",
+  "studyId": "vc-valuation-2026-12-04",
+  "status": "passed",
+  "checks": 24,
+  "executions": 15,
+  "origin": "Synthetic fixture",
+  "source": "apps/web/src/lib/m8/vc-valuation-evidence.json"
+ },
+ "states": [
+  {
+   "id": "G11-S22.fullfuturedilution",
+   "case": "full-future-dilution",
+   "code": "full_future_dilution",
+   "fileState": "undefined",
+   "runStatus": "inconclusive",
+   "rule": "Full future dilution: no ownership remains after the last round.",
+   "message": "The investor retains no ownership after the final round. Implied valuation and required ownership are undefined.",
+   "messageSource": "vc-valuation-refusals.ts",
+   "shown": "No value is shown",
+   "focus": "the round that sells everything",
+   "path": "results.valuation.cases[0]"
+  },
+  {
+   "id": "G11-S22.ownershipabove100",
+   "case": "ownership-above-100",
+   "code": "infeasible_ownership_above_one",
+   "fileState": "computed",
+   "runStatus": "blocked",
+   "rule": "Ownership above 100%: the investment exceeds the implied post-money.",
+   "message": "The investment requires more than 100% ownership. The calculated values are retained for diagnosis.",
+   "messageSource": "vc-valuation-refusals.ts",
+   "shown": "Pre-money USD −3,878,000.00; ownership needed now 445.6% (2500/561)",
+   "focus": "investment",
+   "path": "results.valuation.cases[1]"
+  },
+  {
+   "id": "G11-S22.dilutionafterexit",
+   "case": "dilution-after-exit",
+   "code": "DILUTION_DATE_ORDER",
+   "fileState": "refused",
+   "runStatus": "failed",
+   "rule": "Dilution after exit: rounds must fall between the valuation date and the exit date.",
+   "message": "All future dilution rounds must occur before exit. This case produced no valuation.",
+   "messageSource": "vc-valuation-refusals.ts",
+   "shown": "No value is shown",
+   "focus": "the round after exit",
+   "path": "results.valuation.cases[2]"
+  },
+  {
+   "id": "G11-S22.fixedmultiplewithdaycount",
+   "case": "fixed-multiple-with-day-count",
+   "code": "TARGET_TERMS_REQUIRED",
+   "fileState": "refused",
+   "runStatus": "failed",
+   "rule": "Fixed multiple with a day count: a multiple target takes no day count.",
+   "message": "A fixed multiple target cannot specify a day-count convention. This case produced no valuation.",
+   "messageSource": "vc-valuation-refusals.ts",
+   "shown": "No value is shown",
+   "focus": "target",
+   "path": "results.valuation.cases[3]"
+  },
+  {
+   "id": "G11-S22.annualtargetpartyear",
+   "case": "annual-target-part-year",
+   "code": "WHOLE_365_DAY_YEARS_REQUIRED",
+   "fileState": "refused",
+   "runStatus": "failed",
+   "rule": "An annual target needs whole 365-day years between valuation and exit.",
+   "message": "An annual target needs a whole number of 365-day years between the valuation and exit dates. This case produced no valuation.",
+   "messageSource": "proposed here",
+   "shown": "No value is shown",
+   "focus": "exit date",
+   "path": "results.valuation.cases[4]"
+  },
+  {
+   "id": "G11-S22.zeroexitequity",
+   "case": "zero-exit-equity",
+   "code": "no_exit_equity",
+   "fileState": "undefined",
+   "runStatus": "inconclusive",
+   "rule": "Zero exit equity: net debt at exit is at least the exit enterprise value.",
+   "message": "Net debt at exit is at least the exit enterprise value, so nothing is left for shareholders. Valuation and ownership are undefined.",
+   "messageSource": "proposed here",
+   "shown": "No value is shown",
+   "focus": "net debt at exit",
+   "path": "results.valuation.cases[5]"
+  },
+  {
+   "id": "G11-S22.toomanyrounds",
+   "case": "too-many-rounds",
+   "code": "DILUTION_LIMIT",
+   "fileState": "refused",
+   "runStatus": "failed",
+   "rule": "Too many rounds: at most 50 future rounds.",
+   "message": "There are more future rounds than the model accepts. This case produced no valuation.",
+   "messageSource": "proposed here",
+   "shown": "No value is shown",
+   "focus": "the last round added",
+   "path": "results.valuation.cases[6]"
+  },
+  {
+   "id": "G11-S24.futuredatedinput",
+   "case": "future-dated-input",
+   "code": "FUTURE_OBSERVATION",
+   "fileState": "refused",
+   "runStatus": "failed",
+   "rule": "Future-dated runway input: the source observation is after the start date.",
+   "message": "The cash balance is dated after the start date. This case produced no runway.",
+   "messageSource": "proposed here",
+   "shown": "No value is shown",
+   "focus": "observation date",
+   "path": "results.runway.cases[0]"
+  },
+  {
+   "id": "G11-S24.staleinputblocked",
+   "case": "stale-input-blocked",
+   "code": "STALE_INPUT",
+   "fileState": "refused",
+   "runStatus": "failed",
+   "rule": "Stale runway input, block policy: the observation is older than the permitted age.",
+   "message": "The cash balance is older than the age you allow. This case produced no runway.",
+   "messageSource": "proposed here",
+   "shown": "No value is shown",
+   "focus": "observation date",
+   "path": "results.runway.cases[1]"
+  },
+  {
+   "id": "G11-S24.staleinputwarned",
+   "case": "stale-input-warned",
+   "code": "stale_source_observation",
+   "fileState": "computed",
+   "runStatus": "passed",
+   "rule": "Stale runway input, warn policy: the run is kept with a stale-observation warning.",
+   "message": "The cash balance is older than the age you allow. The runway is shown with this warning because you chose to continue.",
+   "messageSource": "proposed here",
+   "shown": "The runway panel, with the warning first",
+   "focus": "observation date",
+   "path": "results.runway.cases[2]"
+  },
+  {
+   "id": "G11-S20.empty",
+   "name": "Nothing entered",
+   "condition": "first visit",
+   "message": "Enter the round to see a value. No example figures are filled in for you.",
+   "action": "Enter the investment"
+  },
+  {
+   "id": "G11-S20.changed",
+   "name": "Inputs changed",
+   "condition": "an input differs from the calculated run",
+   "message": "These results are from before your last change.",
+   "action": "Calculate again"
+  },
+  {
+   "id": "G11-S20.reopened",
+   "name": "Earlier run reopened",
+   "condition": "opened from a run record",
+   "message": "You are viewing a stored run. Its inputs cannot be edited.",
+   "action": "Copy these inputs to a new round"
+  },
+  {
+   "id": "G11-S22.computed",
+   "name": "Calculated",
+   "condition": "file state `computed`, feasible",
+   "message": "The figures above, with the model version and run record.",
+   "action": "Open the run record"
+  },
+  {
+   "id": "G11-S22.loading",
+   "name": "Calculating",
+   "condition": "request in flight",
+   "message": "Calculating the round.",
+   "action": "Stop waiting"
+  },
+  {
+   "id": "G11-S22.failedrun",
+   "name": "Failed run kept",
+   "condition": "run status `failed`",
+   "message": "The run failed: <recorded reason>. Your inputs are kept.",
+   "action": "Open the run record"
+  },
+  {
+   "id": "G11-S22.unavailable",
+   "name": "Unavailable",
+   "condition": "no answer from the service",
+   "message": "The model service did not answer; nothing is shown in its place. Your inputs are kept.",
+   "action": "Try the same request again"
+  },
+  {
+   "id": "G11-S23.notrun",
+   "name": "Cell not run",
+   "condition": "no run id for the cell",
+   "message": "Not run",
+   "action": "Run this cell"
+  },
+  {
+   "id": "G11-S24.datesdiffer",
+   "name": "Dates differ",
+   "condition": "the two runs date the next round differently",
+   "message": "These two runs use different dates for the next round, so they are not compared.",
+   "action": "Use the round date from the valuation"
+  },
+  {
+   "id": "G11-S24.sameday",
+   "name": "Same day",
+   "condition": "zero-cash date equals the next round",
+   "message": "Cash runs out on the day of the next round. This page does not say whether that is enough.",
+   "action": "Review the payment dates"
+  },
+  {
+   "id": "G11-S24.beyond",
+   "name": "Round after the projection",
+   "condition": "next round on or after the projection's end",
+   "message": "The projection ends before the next round, so it cannot say whether cash lasts.",
+   "action": "Lengthen the projection"
+  },
+  {
+   "id": "G11-S26.notready",
+   "name": "Cannot send yet",
+   "condition": "a result is missing, refused or out of date",
+   "message": "Calculate both parts before sending for review.",
+   "action": "Go to the part that needs work"
+  },
+  {
+   "id": "G11-S20.noaccess",
+   "name": "No current access",
+   "condition": "project not in the session's grants",
+   "message": "You do not have access to this project now. No figures are shown.",
+   "action": "Ask a project owner"
+  },
+  {
+   "id": "G11-S20.signin",
+   "name": "Session ended",
+   "condition": "service answers 401",
+   "message": "Your session has ended. Sign in to continue.",
+   "action": "Sign in again"
+  }
+ ],
+ "missing": "Not in the fixture file"
+}
