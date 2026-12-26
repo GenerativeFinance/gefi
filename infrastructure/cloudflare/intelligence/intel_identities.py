@@ -320,6 +320,8 @@ def _access(access, workers, out):
         apath = f"{path}.applications[{i}]"
         if not infra._keys(app, APP_KEYS, apath, out):
             continue
+        if not isinstance(app.get("id"), str) or not infra.ID_RE.match(app["id"]):
+            out.append(f("malformed", f"{apath}.id", "expected a lowercase id"))
         key = (app.get("worker"), app.get("subdomain"), app.get("path"))
         if key not in routes:
             out.append(f("access_route", apath, f"{key} is not a route of the isolation spec"))

@@ -1,0 +1,547 @@
+{
+  "model": "GF-M83",
+  "module": "gefi_quant/deposit_behavior.py",
+  "producerVersion": "deposit-behavior-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "deposit_behavior.py",
+      "old": "    if n < 3:",
+      "new": "    if n < 3:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "two-changes",
+      "rule": "an estimate needs three changes",
+      "file": "deposit_behavior.py",
+      "old": "    if n < 3:",
+      "new": "    if n < 2:",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays",
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff",
+        "test_deposit_behavior_decay_runoff.RateScenarioBoundaries.test_two_changes_unavailable_three_estimated"
+      ]
+    },
+    {
+      "id": "no-intercept",
+      "rule": "the estimate has an intercept",
+      "file": "deposit_behavior.py",
+      "old": "mx, my = Fraction(sum(xs), n), Fraction(sum(ys), n)",
+      "new": "mx, my = Fraction(0), Fraction(0)",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_beta_standard_error_independent",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays",
+        "test_deposit_behavior_decay_runoff.RateScenarioBoundaries.test_rising_falling_and_round_trip_regimes"
+      ]
+    },
+    {
+      "id": "no-variation",
+      "rule": "no rate change means no estimate",
+      "file": "deposit_behavior.py",
+      "old": "    if sxx == 0:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff",
+        "test_deposit_behavior_decay_runoff.RateScenarioBoundaries.test_rising_falling_and_round_trip_regimes"
+      ]
+    },
+    {
+      "id": "se-degrees",
+      "rule": "two values are estimated",
+      "file": "deposit_behavior.py",
+      "old": "rss / (n - 2) / sxx",
+      "new": "rss / n / sxx",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_beta_standard_error_independent",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "se-variance",
+      "rule": "a standard error is a square root",
+      "file": "deposit_behavior.py",
+      "old": "math.sqrt(float(rss / (n - 2) / sxx))",
+      "new": "float(rss / (n - 2) / sxx)",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_beta_standard_error_independent",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "risk-set-strict",
+      "rule": "an account that ends today was at risk",
+      "file": "deposit_behavior.py",
+      "old": "at_risk = sum(1 for d, _ in rows if d >= t)",
+      "new": "at_risk = sum(1 for d, _ in rows if d > t) or 1",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_fixture_case",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays",
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff",
+        "test_deposit_retention.DepositRetentionTests.test_original_retention_projection_and_migration_sensitivity_preserved"
+      ]
+    },
+    {
+      "id": "events-ignore-kind",
+      "rule": "only closures are events",
+      "file": "deposit_behavior.py",
+      "old": "if e and d == t)",
+      "new": "if d == t)",
+      "expectedFailingTests": [
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff"
+      ]
+    },
+    {
+      "id": "horizon-strict",
+      "rule": "a closure on the horizon counts",
+      "file": "deposit_behavior.py",
+      "old": "if step[\"day\"] <= h:",
+      "new": "if step[\"day\"] < h:",
+      "expectedFailingTests": [
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff"
+      ]
+    },
+    {
+      "id": "follow-up-strict",
+      "rule": "an account seen until the horizon counts",
+      "file": "deposit_behavior.py",
+      "old": "at_risk = sum(1 for d, _ in rows if d >= h)",
+      "new": "at_risk = sum(1 for d, _ in rows if d > h)",
+      "expectedFailingTests": [
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff"
+      ]
+    },
+    {
+      "id": "follow-up-hidden",
+      "rule": "no accounts left is shown",
+      "file": "deposit_behavior.py",
+      "old": "\"estimated\" if at_risk else \"beyond_follow_up\"",
+      "new": "\"estimated\"",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_fixture_case",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays",
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff",
+        "test_deposit_retention.DepositRetentionTests.test_original_retention_projection_and_migration_sensitivity_preserved"
+      ]
+    },
+    {
+      "id": "currency-check",
+      "rule": "the currency code is checked",
+      "file": "deposit_behavior.py",
+      "old": "    format_money(\"0\", c[\"currency\"], c[\"minorDigits\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_deposit_behavior_faults.DepositRules.test_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "reference-same-day",
+      "rule": "the reference is before the cutoff",
+      "file": "deposit_behavior.py",
+      "old": "if reference >= cutoff:",
+      "new": "if reference > cutoff:",
+      "expectedFailingTests": [
+        "test_deposit_behavior_faults.DepositRules.test_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "horizon-zero",
+      "rule": "a horizon is at least one day",
+      "file": "deposit_behavior.py",
+      "old": "integer(h, 1, 36500",
+      "new": "integer(h, 0, 36500",
+      "expectedFailingTests": [
+        "test_deposit_behavior_faults.DepositRules.test_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "duplicate-segment",
+      "rule": "a segment is named once",
+      "file": "deposit_behavior.py",
+      "old": " or len(set(c[\"segments\"])) != len(c[\"segments\"])",
+      "new": "",
+      "expectedFailingTests": [
+        "test_deposit_behavior_faults.DepositRules.test_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "duplicate-observation",
+      "rule": "a rate is given once a day",
+      "file": "deposit_behavior.py",
+      "old": "            raise NumericalError(\"DUPLICATE_OBSERVATION\", o[\"segment\"])",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_invalid_inputs_and_proof_required"
+      ]
+    },
+    {
+      "id": "unknown-segment",
+      "rule": "a rate belongs to a known segment",
+      "file": "deposit_behavior.py",
+      "old": "            raise NumericalError(\"UNKNOWN_SEGMENT\", \"rateObservation.segment\")",
+      "new": "            continue",
+      "expectedFailingTests": [
+        "test_deposit_behavior_faults.DepositRules.test_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "future-rate",
+      "rule": "a later rate is not used",
+      "file": "deposit_behavior.py",
+      "old": "        if when > cutoff:\n            excluded[\"rateObservations\"] += 1\n            continue\n",
+      "new": "        if when > cutoff:\n            excluded[\"rateObservations\"] += 1\n",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_beta_standard_error_independent",
+        "test_deposit_behavior.DepositBehaviorTests.test_fixture_case",
+        "test_deposit_behavior.DepositBehaviorTests.test_no_future_leakage",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays",
+        "test_deposit_behavior_decay_runoff.RateScenarioBoundaries.test_cutoff_day_included_next_day_excluded"
+      ]
+    },
+    {
+      "id": "rate-on-cutoff",
+      "rule": "a rate on the cutoff is used",
+      "file": "deposit_behavior.py",
+      "old": "        if when > cutoff:\n            excluded[\"rateObservations\"]",
+      "new": "        if when >= cutoff:\n            excluded[\"rateObservations\"]",
+      "expectedFailingTests": [
+        "test_deposit_behavior_decay_runoff.RateScenarioBoundaries.test_cutoff_day_included_next_day_excluded"
+      ]
+    },
+    {
+      "id": "unsorted-rates",
+      "rule": "rates are read in date order",
+      "file": "deposit_behavior.py",
+      "old": "for d in sorted(series[s])]",
+      "new": "for d in series[s]]",
+      "expectedFailingTests": [
+        "test_deposit_behavior_faults.DepositRules.test_the_order_of_the_rates_does_not_matter"
+      ]
+    },
+    {
+      "id": "swapped-rates",
+      "rule": "the deposit rate follows the policy rate",
+      "file": "deposit_behavior.py",
+      "old": "est = _ols(dx, dy)",
+      "new": "est = _ols(dy, dx)",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_beta_standard_error_independent",
+        "test_deposit_behavior.DepositBehaviorTests.test_fixture_case",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays",
+        "test_deposit_behavior_decay_runoff.RateScenarioBoundaries.test_rising_falling_and_round_trip_regimes",
+        "test_deposit_behavior_decay_runoff.RateScenarioBoundaries.test_two_changes_unavailable_three_estimated"
+      ]
+    },
+    {
+      "id": "cumulative-inverse",
+      "rule": "the total move is deposit over policy",
+      "file": "deposit_behavior.py",
+      "old": "ratio(Fraction(sum(dy), total_policy)) if total_policy else None",
+      "new": "ratio(Fraction(total_policy, sum(dy))) if total_policy else None",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_fixture_case",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays",
+        "test_deposit_behavior_decay_runoff.RateScenarioBoundaries.test_rising_falling_and_round_trip_regimes",
+        "test_deposit_behavior_decay_runoff.RateScenarioBoundaries.test_two_changes_unavailable_three_estimated"
+      ]
+    },
+    {
+      "id": "cumulative-zero",
+      "rule": "no total move means no value",
+      "file": "deposit_behavior.py",
+      "old": " if total_policy else None",
+      "new": "",
+      "expectedFailingTests": [
+        "test_deposit_behavior_101.DepositOpeningDateTests.test_duplicate_eligible_date_is_still_refused",
+        "test_deposit_behavior_101.DepositOpeningDateTests.test_future_observation_and_after_exit_have_existing_semantics",
+        "test_deposit_behavior_101.DepositOpeningDateTests.test_opening_day_is_inclusive_and_valid_book_matches_original",
+        "test_deposit_behavior_101.DepositOpeningDateTests.test_preopening_row_cannot_erase_growth",
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff",
+        "test_deposit_behavior_decay_runoff.RateScenarioBoundaries.test_rising_falling_and_round_trip_regimes"
+      ]
+    },
+    {
+      "id": "duplicate-account",
+      "rule": "an account is counted once",
+      "file": "deposit_behavior.py",
+      "old": "if aid in seen or a[\"segment\"]",
+      "new": "if a[\"segment\"]",
+      "expectedFailingTests": [
+        "test_deposit_behavior_faults.DepositRules.test_accounts_are_unique_end_after_they_open_and_have_no_negative_balance"
+      ]
+    },
+    {
+      "id": "future-account",
+      "rule": "an account opened later is left out",
+      "file": "deposit_behavior.py",
+      "old": "        if opened > cutoff:\n            excluded[\"accountsOpenedAfterCutoff\"] += 1\n            continue\n",
+      "new": "        if opened > cutoff:\n            excluded[\"accountsOpenedAfterCutoff\"] += 1\n",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_no_future_leakage",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "opened-on-cutoff",
+      "rule": "an account opened on the cutoff counts",
+      "file": "deposit_behavior.py",
+      "old": "if opened > cutoff:",
+      "new": "if opened >= cutoff:",
+      "expectedFailingTests": [
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff"
+      ]
+    },
+    {
+      "id": "exit-before-open",
+      "rule": "an account ends after it opens",
+      "file": "deposit_behavior.py",
+      "old": " or exit_day < opened:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_deposit_behavior_faults.DepositRules.test_accounts_are_unique_end_after_they_open_and_have_no_negative_balance"
+      ]
+    },
+    {
+      "id": "exit-on-cutoff",
+      "rule": "an end on the cutoff counts",
+      "file": "deposit_behavior.py",
+      "old": "if exit_day > cutoff:",
+      "new": "if exit_day >= cutoff:",
+      "expectedFailingTests": [
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff"
+      ]
+    },
+    {
+      "id": "future-exit",
+      "rule": "a later end is not known",
+      "file": "deposit_behavior.py",
+      "old": "                exit_day = None\n            else:\n                exit_kind = a[\"exit\"][\"kind\"]",
+      "new": "                exit_day = None\n            exit_kind = a[\"exit\"][\"kind\"]",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_fixture_case",
+        "test_deposit_behavior.DepositBehaviorTests.test_migration_is_not_a_withdrawal_and_surge_keeps_denominator",
+        "test_deposit_behavior.DepositBehaviorTests.test_no_future_leakage",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays",
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff",
+        "test_deposit_retention.DepositRetentionTests.test_original_retention_projection_and_migration_sensitivity_preserved"
+      ]
+    },
+    {
+      "id": "duplicate-snapshot",
+      "rule": "a balance is given once a day",
+      "file": "deposit_behavior.py",
+      "old": "if when in dates or bal < 0",
+      "new": "if bal < 0",
+      "expectedFailingTests": [
+        "test_deposit_behavior_101.DepositOpeningDateTests.test_duplicate_eligible_date_is_still_refused"
+      ]
+    },
+    {
+      "id": "negative-balance",
+      "rule": "a balance is not negative",
+      "file": "deposit_behavior.py",
+      "old": "bal < 0 or not 0 <= surge <= bal",
+      "new": "not surge <= bal",
+      "expectedFailingTests": [
+        "test_deposit_behavior_faults.DepositRules.test_accounts_are_unique_end_after_they_open_and_have_no_negative_balance"
+      ]
+    },
+    {
+      "id": "surge-over-balance",
+      "rule": "a surge is part of the balance",
+      "file": "deposit_behavior.py",
+      "old": "not 0 <= surge <= bal",
+      "new": "not 0 <= surge",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_invalid_inputs_and_proof_required"
+      ]
+    },
+    {
+      "id": "future-balance",
+      "rule": "a later balance is not used",
+      "file": "deposit_behavior.py",
+      "old": "                excluded[\"balanceSnapshots\"] += 1\n                continue\n",
+      "new": "                excluded[\"balanceSnapshots\"] += 1\n",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "unsorted-balances",
+      "rule": "balances are read in date order",
+      "file": "deposit_behavior.py",
+      "old": "        snaps.sort()\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff"
+      ]
+    },
+    {
+      "id": "duration-to-cutoff",
+      "rule": "an ended account stops counting",
+      "file": "deposit_behavior.py",
+      "old": "end = exit_day or cutoff",
+      "new": "end = cutoff",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_fixture_case",
+        "test_deposit_behavior.DepositBehaviorTests.test_migration_is_not_a_withdrawal_and_surge_keeps_denominator",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays",
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff",
+        "test_deposit_retention.DepositRetentionTests.test_original_retention_projection_and_migration_sensitivity_preserved"
+      ]
+    },
+    {
+      "id": "closed-balance",
+      "rule": "a closed account has no balance",
+      "file": "deposit_behavior.py",
+      "old": "            return 0, 0\n",
+      "new": "            pass\n",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_fixture_case",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays",
+        "test_deposit_behavior_101.DepositOpeningDateTests.test_future_observation_and_after_exit_have_existing_semantics",
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff"
+      ]
+    },
+    {
+      "id": "closed-same-day",
+      "rule": "a closed account is empty on the day",
+      "file": "deposit_behavior.py",
+      "old": "acct[\"exitDay\"] <= when:",
+      "new": "acct[\"exitDay\"] < when:",
+      "expectedFailingTests": [
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff"
+      ]
+    },
+    {
+      "id": "balance-strict",
+      "rule": "a balance on the date counts",
+      "file": "deposit_behavior.py",
+      "old": "            if d <= when:",
+      "new": "            if d < when:",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_fixture_case",
+        "test_deposit_behavior.DepositBehaviorTests.test_migration_is_not_a_withdrawal_and_surge_keeps_denominator",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays",
+        "test_deposit_behavior_101.DepositOpeningDateTests.test_preopening_row_cannot_erase_growth",
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff"
+      ]
+    },
+    {
+      "id": "migration-event",
+      "rule": "a move inside the bank is not a closure",
+      "file": "deposit_behavior.py",
+      "old": "rows = [(x[\"duration\"], x[\"exit\"] == \"customer_closure\")",
+      "new": "rows = [(x[\"duration\"], x[\"exit\"] is not None)",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_fixture_case",
+        "test_deposit_behavior.DepositBehaviorTests.test_migration_is_not_a_withdrawal_and_surge_keeps_denominator",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays",
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff",
+        "test_deposit_retention.DepositRetentionTests.test_original_retention_projection_and_migration_sensitivity_preserved"
+      ]
+    },
+    {
+      "id": "alt-same",
+      "rule": "the second view counts moves",
+      "file": "deposit_behavior.py",
+      "old": "rows_alt = [(x[\"duration\"], x[\"exit\"] is not None)",
+      "new": "rows_alt = [(x[\"duration\"], x[\"exit\"] == \"customer_closure\")",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_fixture_case",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays",
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff",
+        "test_deposit_retention.DepositRetentionTests.test_original_retention_projection_and_migration_sensitivity_preserved"
+      ]
+    },
+    {
+      "id": "growth-inverse",
+      "rule": "growth is new over old",
+      "file": "deposit_behavior.py",
+      "old": "Fraction(b, a) - 1",
+      "new": "Fraction(a, b) - 1",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_fixture_case",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays",
+        "test_deposit_behavior_101.DepositOpeningDateTests.test_opening_day_is_inclusive_and_valid_book_matches_original",
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff"
+      ]
+    },
+    {
+      "id": "growth-from-zero",
+      "rule": "no opening balance means no growth",
+      "file": "deposit_behavior.py",
+      "old": "Fraction(b, a) - 1) if a else None",
+      "new": "Fraction(b, a or 1) - 1)",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays",
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff"
+      ]
+    },
+    {
+      "id": "surge-kept",
+      "rule": "the second balance leaves out surges",
+      "file": "deposit_behavior.py",
+      "old": "\"cutoff\": str(b_cut - s_cut)",
+      "new": "\"cutoff\": str(b_cut)",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_fixture_case",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays",
+        "test_deposit_behavior_101.DepositOpeningDateTests.test_opening_day_is_inclusive_and_valid_book_matches_original",
+        "test_deposit_behavior_decay_runoff.DecayAndRunoff.test_seeded_retention_decay_and_balance_runoff"
+      ]
+    },
+    {
+      "id": "surge-growth",
+      "rule": "growth without surges leaves them out",
+      "file": "deposit_behavior.py",
+      "old": "growth(b_ref - s_ref, b_cut - s_cut)",
+      "new": "growth(b_ref, b_cut)",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_fixture_case",
+        "test_deposit_behavior.DepositBehaviorTests.test_migration_is_not_a_withdrawal_and_surge_keeps_denominator",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "closures-count-moves",
+      "rule": "closures leave out moves",
+      "file": "deposit_behavior.py",
+      "old": "sum(1 for x in accts if x[\"exit\"] == \"customer_closure\")",
+      "new": "sum(1 for x in accts if x[\"exit\"] is not None)",
+      "expectedFailingTests": [
+        "test_deposit_behavior.DepositBehaviorTests.test_fixture_case",
+        "test_deposit_behavior.DepositBehaviorTests.test_versioned_reference_study_replays"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "currency-check",
+      "reference-same-day",
+      "horizon-zero",
+      "duplicate-segment",
+      "unknown-segment",
+      "unsorted-rates",
+      "duplicate-account",
+      "exit-before-open",
+      "negative-balance"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "exit-before-open"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_deposit_behavior_faults",
+      "test_deposit_behavior",
+      "test_deposit_behavior_101",
+      "test_deposit_behavior_decay_runoff",
+      "test_deposit_retention"
+    ]
+  }
+}

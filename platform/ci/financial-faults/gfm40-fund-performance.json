@@ -1,0 +1,430 @@
+{
+  "model": "GF-M40",
+  "module": "gefi_quant/fund_performance.py",
+  "producerVersion": "fund-performance-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. test_fund_performance.ExportedAnnualRateTests was left out: it checks the digest of this file, so it fails on any change of bytes. A change of bytes alone fails no other test in those files. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "fund_performance.py",
+      "old": "    format_money(\"0\", config[\"currency\"], config[\"minorDigits\"])\n",
+      "new": "    format_money(\"0\", config[\"currency\"], config[\"minorDigits\"])\n",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "currency-check",
+      "rule": "the currency code is checked",
+      "file": "fund_performance.py",
+      "old": "    format_money(\"0\", config[\"currency\"], config[\"minorDigits\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fund_performance_records.FundPerformanceRecordTests.test_unknown_policies_and_currency"
+      ]
+    },
+    {
+      "id": "stale-policy-unknown",
+      "rule": "the rule for old valuations is known",
+      "file": "fund_performance.py",
+      "old": "config[\"stalePolicy\"] not in (\"block\", \"allow_with_warning\")\n        or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fund_performance_records.FundPerformanceRecordTests.test_unknown_policies_and_currency"
+      ]
+    },
+    {
+      "id": "mark-policy-unknown",
+      "rule": "the valuation rule is stated",
+      "file": "fund_performance.py",
+      "old": "\n        or config[\"markPolicy\"] != \"carry_mark_to_asof_with_age\"",
+      "new": "",
+      "expectedFailingTests": [
+        "test_fund_performance_records.FundPerformanceRecordTests.test_unknown_policies_and_currency"
+      ]
+    },
+    {
+      "id": "basis-unchecked",
+      "rule": "gross and net are not mixed up",
+      "file": "fund_performance.py",
+      "old": "            raise NumericalError(\"GROSS_NET_BASIS\", name)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_fund_performance.FundPerformanceTests.test_missing_fx_duplicate_and_future_records"
+      ]
+    },
+    {
+      "id": "age-sign",
+      "rule": "age runs from the valuation to the report",
+      "file": "fund_performance.py",
+      "old": "(asof - mark).days",
+      "new": "(mark - asof).days",
+      "expectedFailingTests": [
+        "test_fund_fx.FundFxTests.test_invalid_inputs",
+        "test_fund_fx.FundFxTests.test_reference_study_executes",
+        "test_fund_fx.FundFxTests.test_residual_rate_date_policy_mark_date",
+        "test_fund_performance.FundPerformanceTests.test_mark_freshness_cutoff_and_net_lineage",
+        "test_fund_performance_records.FundPerformanceRecordTests.test_at_most_one_thousand_flows",
+        "test_fund_performance_records.FundPerformanceRecordTests.test_multiples_labels_and_dates",
+        "test_fund_performance_records.FundPerformanceRecordTests.test_valuation_of_exactly_the_maximum_age_is_fresh",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute",
+        "test_fund_reconciliation.ValueAfterPayout.test_the_producer_accepts_the_same_stale_value_because_its_mark_is_young_enough"
+      ]
+    },
+    {
+      "id": "future-mark",
+      "rule": "a valuation after the report date is refused",
+      "file": "fund_performance.py",
+      "old": "            raise NumericalError(\"FUTURE_MARK\", \"markDate\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_fund_performance_records.FundPerformanceRecordTests.test_valuation_of_exactly_the_maximum_age_is_fresh"
+      ]
+    },
+    {
+      "id": "stale-allowed",
+      "rule": "an old valuation is refused",
+      "file": "fund_performance.py",
+      "old": "            raise NumericalError(\"STALE_MARK\", name)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_fund_fx.FundFxTests.test_invalid_inputs",
+        "test_fund_performance.FundPerformanceTests.test_mark_freshness_cutoff_and_net_lineage",
+        "test_fund_performance_records.FundPerformanceRecordTests.test_valuation_of_exactly_the_maximum_age_is_fresh",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute"
+      ]
+    },
+    {
+      "id": "stale-boundary",
+      "rule": "a valuation of exactly the maximum age is accepted",
+      "file": "fund_performance.py",
+      "old": "if age > max_age and",
+      "new": "if age >= max_age and",
+      "expectedFailingTests": [
+        "test_fund_fx.FundFxTests.test_contribution_rounded_to_zero_is_not_comparable",
+        "test_fund_fx.FundFxTests.test_eur_gross_converted_at_flow_and_asof_rates",
+        "test_fund_fx.FundFxTests.test_fx_moves_irr_and_composes_with_pme",
+        "test_fund_fx.FundFxTests.test_invalid_inputs",
+        "test_fund_fx.FundFxTests.test_jpy_half_even_rounding_and_residuals",
+        "test_fund_fx.FundFxTests.test_missing_rate_is_unavailable_not_interpolated",
+        "test_fund_fx.FundFxTests.test_proof_required_blocked_and_input_unchanged",
+        "test_fund_fx.FundFxTests.test_rates_after_asof_ignored_and_listed",
+        "test_fund_fx.FundFxTests.test_ratio_rounding_effect_is_reported",
+        "test_fund_fx.FundFxTests.test_reference_study_executes",
+        "test_fund_fx.FundFxTests.test_reporting_currency_only_is_identity",
+        "test_fund_fx.FundFxTests.test_scale_down_to_zero_digit_reporting_currency",
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_performance_records.FundPerformanceRecordTests.test_valuation_of_exactly_the_maximum_age_is_fresh",
+        "test_fund_pme.FundPmeTests.test_direct_alpha_one_and_two_year_closed_forms",
+        "test_fund_pme.FundPmeTests.test_flat_index_pme_equals_tvpi_and_direct_alpha_equals_irr",
+        "test_fund_pme.FundPmeTests.test_invalid_inputs",
+        "test_fund_pme.FundPmeTests.test_ks_pme_two_contributions_one_distribution_and_nav",
+        "test_fund_pme.FundPmeTests.test_missing_index_level_is_unavailable_not_interpolated",
+        "test_fund_pme.FundPmeTests.test_multiple_sign_changes_are_not_a_unique_direct_alpha",
+        "test_fund_pme.FundPmeTests.test_period_alignment_and_index_after_asof_ignored",
+        "test_fund_pme.FundPmeTests.test_proof_required_blocked_and_input_unchanged",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute",
+        "test_fund_pme.FundPmeTests.test_slice1_output_embedded_and_coverage_metadata",
+        "test_fund_pme.FundPmeTests.test_zero_contributions_unavailable",
+        "test_model_boundary_successors.DecimalFundRate.test_exported_decimal_reprices_inside_its_bracket",
+        "test_model_boundary_successors.DecimalFundRate.test_non_rate_fields_and_unavailable_irr_cases_are_preserved",
+        "test_sparse_dated_returns.SparseDatedReturnTests.test_hand_multiple_repeated_and_unequal_date_roots",
+        "test_sparse_dated_returns.SparseDatedReturnTests.test_independent_sqrt_annualization_and_large_money_residual",
+        "test_sparse_dated_returns.SparseDatedReturnTests.test_no_guess_dependent_scalar_and_gross_net_identity_preservation"
+      ]
+    },
+    {
+      "id": "fresh-boundary",
+      "rule": "a valuation of exactly the maximum age is fresh",
+      "file": "fund_performance.py",
+      "old": "\"stale\" if age > max_age",
+      "new": "\"stale\" if age >= max_age",
+      "expectedFailingTests": [
+        "test_fund_performance_records.FundPerformanceRecordTests.test_valuation_of_exactly_the_maximum_age_is_fresh"
+      ]
+    },
+    {
+      "id": "flow-limit",
+      "rule": "there are at most 1,000 flows",
+      "file": "fund_performance.py",
+      "old": "len(series[\"flows\"]) > 1000",
+      "new": "len(series[\"flows\"]) > 1001",
+      "expectedFailingTests": [
+        "test_fund_performance_records.FundPerformanceRecordTests.test_at_most_one_thousand_flows"
+      ]
+    },
+    {
+      "id": "duplicate-flow",
+      "rule": "a flow is counted once",
+      "file": "fund_performance.py",
+      "old": "                raise NumericalError(\"DUPLICATE_FLOW\", identity)",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_fund_fx.FundFxTests.test_invalid_inputs",
+        "test_fund_performance.FundPerformanceTests.test_missing_fx_duplicate_and_future_records"
+      ]
+    },
+    {
+      "id": "future-flow",
+      "rule": "a flow after the report date is refused",
+      "file": "fund_performance.py",
+      "old": "                raise NumericalError(\"FUTURE_CASHFLOW\", identity)",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_fund_performance.FundPerformanceTests.test_missing_fx_duplicate_and_future_records"
+      ]
+    },
+    {
+      "id": "future-flow-boundary",
+      "rule": "a flow on the report date counts",
+      "file": "fund_performance.py",
+      "old": "if when > asof:",
+      "new": "if when >= asof:",
+      "expectedFailingTests": [
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_performance.FundPerformanceTests.test_mark_freshness_cutoff_and_net_lineage",
+        "test_fund_pme.FundPmeTests.test_flat_index_pme_equals_tvpi_and_direct_alpha_equals_irr",
+        "test_fund_pme.FundPmeTests.test_multiple_sign_changes_are_not_a_unique_direct_alpha",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute",
+        "test_model_boundary_successors.DecimalFundRate.test_exported_decimal_reprices_inside_its_bracket",
+        "test_model_boundary_successors.DecimalFundRate.test_non_rate_fields_and_unavailable_irr_cases_are_preserved",
+        "test_sparse_dated_returns.SparseDatedReturnTests.test_hand_multiple_repeated_and_unequal_date_roots",
+        "test_sparse_dated_returns.SparseDatedReturnTests.test_independent_sqrt_annualization_and_large_money_residual",
+        "test_sparse_dated_returns.SparseDatedReturnTests.test_no_guess_dependent_scalar_and_gross_net_identity_preservation"
+      ]
+    },
+    {
+      "id": "currency-mixed",
+      "rule": "another currency needs an exchange rate",
+      "file": "fund_performance.py",
+      "old": "                raise NumericalError(\"FX_REQUIRED\", identity)",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_fund_performance.FundPerformanceTests.test_missing_fx_duplicate_and_future_records",
+        "test_fund_pme.FundPmeTests.test_invalid_inputs",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute"
+      ]
+    },
+    {
+      "id": "paid-net",
+      "rule": "paid in is not reduced by distributions",
+      "file": "fund_performance.py",
+      "old": "paid = checked(paid + contribution)",
+      "new": "paid = checked(paid + contribution - distribution)",
+      "expectedFailingTests": [
+        "test_fund_fx.FundFxTests.test_eur_gross_converted_at_flow_and_asof_rates",
+        "test_fund_fx.FundFxTests.test_jpy_half_even_rounding_and_residuals",
+        "test_fund_fx.FundFxTests.test_ratio_rounding_effect_is_reported",
+        "test_fund_fx.FundFxTests.test_reference_study_executes",
+        "test_fund_fx.FundFxTests.test_residual_rate_date_policy_mark_date",
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_performance_records.FundPerformanceRecordTests.test_multiples_labels_and_dates",
+        "test_fund_pme.FundPmeTests.test_flat_index_pme_equals_tvpi_and_direct_alpha_equals_irr",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute",
+        "test_fund_pme.FundPmeTests.test_zero_contributions_unavailable",
+        "test_fund_reconciliation.ValueAfterPayout.test_the_producer_accepts_the_same_stale_value_because_its_mark_is_young_enough"
+      ]
+    },
+    {
+      "id": "distributed-net",
+      "rule": "distributions are not reduced by contributions",
+      "file": "fund_performance.py",
+      "old": "distributed = checked(distributed + distribution)",
+      "new": "distributed = checked(distributed + distribution - contribution)",
+      "expectedFailingTests": [
+        "test_fund_fx.FundFxTests.test_eur_gross_converted_at_flow_and_asof_rates",
+        "test_fund_fx.FundFxTests.test_ratio_rounding_effect_is_reported",
+        "test_fund_fx.FundFxTests.test_reference_study_executes",
+        "test_fund_fx.FundFxTests.test_residual_rate_date_policy_mark_date",
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_performance_records.FundPerformanceRecordTests.test_multiples_labels_and_dates",
+        "test_fund_pme.FundPmeTests.test_flat_index_pme_equals_tvpi_and_direct_alpha_equals_irr",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute",
+        "test_fund_reconciliation.ValueAfterPayout.test_the_producer_accepts_the_same_stale_value_because_its_mark_is_young_enough"
+      ]
+    },
+    {
+      "id": "cash-sign",
+      "rule": "a contribution is money out",
+      "file": "fund_performance.py",
+      "old": "0) + distribution - contribution)",
+      "new": "0) + contribution - distribution)",
+      "expectedFailingTests": [
+        "test_fund_fx.FundFxTests.test_fx_moves_irr_and_composes_with_pme",
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_performance_records.FundPerformanceRecordTests.test_multiples_labels_and_dates",
+        "test_fund_pme.FundPmeTests.test_direct_alpha_one_and_two_year_closed_forms",
+        "test_fund_pme.FundPmeTests.test_flat_index_pme_equals_tvpi_and_direct_alpha_equals_irr",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute"
+      ]
+    },
+    {
+      "id": "same-day-lost",
+      "rule": "flows on the same day are added",
+      "file": "fund_performance.py",
+      "old": "cash.get(when, 0) + distribution",
+      "new": "distribution",
+      "expectedFailingTests": [
+        "test_fund_performance_records.FundPerformanceRecordTests.test_multiples_labels_and_dates"
+      ]
+    },
+    {
+      "id": "nav-replaces-flow",
+      "rule": "the remaining value is added to flows that day",
+      "file": "fund_performance.py",
+      "old": "checked(cash.get(asof, 0) + nav)",
+      "new": "checked(nav)",
+      "expectedFailingTests": [
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_pme.FundPmeTests.test_flat_index_pme_equals_tvpi_and_direct_alpha_equals_irr",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute",
+        "test_model_boundary_successors.DecimalFundRate.test_exported_decimal_reprices_inside_its_bracket",
+        "test_sparse_dated_returns.SparseDatedReturnTests.test_hand_multiple_repeated_and_unequal_date_roots",
+        "test_sparse_dated_returns.SparseDatedReturnTests.test_independent_sqrt_annualization_and_large_money_residual",
+        "test_sparse_dated_returns.SparseDatedReturnTests.test_no_guess_dependent_scalar_and_gross_net_identity_preservation"
+      ]
+    },
+    {
+      "id": "nav-left-out",
+      "rule": "the return includes the remaining value",
+      "file": "fund_performance.py",
+      "old": "checked(cash.get(asof, 0) + nav)",
+      "new": "checked(cash.get(asof, 0))",
+      "expectedFailingTests": [
+        "test_fund_fx.FundFxTests.test_fx_moves_irr_and_composes_with_pme",
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_performance_records.FundPerformanceRecordTests.test_multiples_labels_and_dates",
+        "test_fund_pme.FundPmeTests.test_direct_alpha_one_and_two_year_closed_forms",
+        "test_fund_pme.FundPmeTests.test_flat_index_pme_equals_tvpi_and_direct_alpha_equals_irr",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute"
+      ]
+    },
+    {
+      "id": "dpi-with-nav",
+      "rule": "the paid-out multiple leaves out remaining value",
+      "file": "fund_performance.py",
+      "old": "(\"dpi\", distributed)",
+      "new": "(\"dpi\", distributed + nav)",
+      "expectedFailingTests": [
+        "test_fund_fx.FundFxTests.test_eur_gross_converted_at_flow_and_asof_rates",
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_performance_records.FundPerformanceRecordTests.test_multiples_labels_and_dates",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute"
+      ]
+    },
+    {
+      "id": "rvpi-with-paid",
+      "rule": "the remaining-value multiple is only that",
+      "file": "fund_performance.py",
+      "old": "(\"rvpi\", nav)",
+      "new": "(\"rvpi\", distributed + nav)",
+      "expectedFailingTests": [
+        "test_fund_fx.FundFxTests.test_eur_gross_converted_at_flow_and_asof_rates",
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_performance_records.FundPerformanceRecordTests.test_multiples_labels_and_dates",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute"
+      ]
+    },
+    {
+      "id": "tvpi-no-nav",
+      "rule": "the total multiple includes remaining value",
+      "file": "fund_performance.py",
+      "old": "(\"tvpi\", checked(distributed + nav))",
+      "new": "(\"tvpi\", checked(distributed))",
+      "expectedFailingTests": [
+        "test_fund_fx.FundFxTests.test_eur_gross_converted_at_flow_and_asof_rates",
+        "test_fund_fx.FundFxTests.test_reference_study_executes",
+        "test_fund_fx.FundFxTests.test_residual_rate_date_policy_mark_date",
+        "test_fund_performance.FundPerformanceTests.test_hand_gross_net_ratios_irregular_dates_and_undefined",
+        "test_fund_performance_records.FundPerformanceRecordTests.test_multiples_labels_and_dates",
+        "test_fund_pme.FundPmeTests.test_flat_index_pme_equals_tvpi_and_direct_alpha_equals_irr",
+        "test_fund_pme.FundPmeTests.test_reference_studies_execute",
+        "test_fund_reconciliation.ValueAfterPayout.test_the_producer_accepts_the_same_stale_value_because_its_mark_is_young_enough"
+      ]
+    },
+    {
+      "id": "moic-dpi",
+      "rule": "the money multiple is the total multiple",
+      "file": "fund_performance.py",
+      "old": "\"moic\": ratios[\"tvpi\"]",
+      "new": "\"moic\": ratios[\"dpi\"]",
+      "expectedFailingTests": [
+        "test_fund_performance_records.FundPerformanceRecordTests.test_multiples_labels_and_dates"
+      ]
+    },
+    {
+      "id": "net-reported-gross",
+      "rule": "each series keeps its own label",
+      "file": "fund_performance.py",
+      "old": "            \"basis\": basis,\n",
+      "new": "            \"basis\": \"portfolio_before_fund_fees_expenses_carry\",\n",
+      "expectedFailingTests": [
+        "test_fund_performance_records.FundPerformanceRecordTests.test_multiples_labels_and_dates"
+      ]
+    },
+    {
+      "id": "alignment-swapped",
+      "rule": "dates only in gross are listed as gross",
+      "file": "fund_performance.py",
+      "old": "\"grossOnly\": sorted(gross_dates - net_dates)",
+      "new": "\"grossOnly\": sorted(net_dates - gross_dates)",
+      "expectedFailingTests": [
+        "test_fund_performance_records.FundPerformanceRecordTests.test_multiples_labels_and_dates"
+      ]
+    },
+    {
+      "id": "net-only-swapped",
+      "rule": "dates only in net are listed as net",
+      "file": "fund_performance.py",
+      "old": "\"netOnly\": sorted(net_dates - gross_dates)",
+      "new": "\"netOnly\": sorted(gross_dates - net_dates)",
+      "expectedFailingTests": [
+        "test_fund_performance_records.FundPerformanceRecordTests.test_multiples_labels_and_dates"
+      ]
+    },
+    {
+      "id": "alignment-always",
+      "rule": "different dates are reported",
+      "file": "fund_performance.py",
+      "old": "if gross_dates == net_dates",
+      "new": "if True",
+      "expectedFailingTests": [
+        "test_fund_performance_records.FundPerformanceRecordTests.test_multiples_labels_and_dates"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "currency-check",
+      "stale-policy-unknown",
+      "mark-policy-unknown",
+      "future-mark",
+      "fresh-boundary",
+      "flow-limit",
+      "same-day-lost",
+      "moic-dpi",
+      "net-reported-gross",
+      "alignment-swapped",
+      "net-only-swapped",
+      "alignment-always"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "fresh-boundary",
+      "moic-dpi",
+      "net-reported-gross"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_fund_performance_records",
+      "test_fund_performance.FundPerformanceTests",
+      "test_fund_fx",
+      "test_fund_pme",
+      "test_fund_reconciliation",
+      "test_model_boundary_successors",
+      "test_sparse_dated_returns"
+    ]
+  }
+}

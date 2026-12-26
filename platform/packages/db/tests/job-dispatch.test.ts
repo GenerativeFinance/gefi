@@ -1,0 +1,273 @@
+// #1522: the job outbox in PostgreSQL: duplicate and lost deliveries, expiry, authorised redrive, and cancellation against
+// completion at every step. Synthetic jobs only; nothing is executed and no queue is involved.
+//   TEST_JOB_DISPATCH_DATABASE_URL=postgres://<superuser>@127.0.0.1:5432/<empty *_test database>
+import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import postgres from "postgres";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createDurableJobs, jobReceipt, type JobServices } from "../../../apps/api/src/durable-jobs.js";
+import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
+import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
+import { buildManifest } from "../../schemas/src/domain/manifests.js";
+import { postgresRepository } from "../src/repository.js";
+
+const url = process.env.TEST_JOB_DISPATCH_DATABASE_URL;
+const id = (n: number) => `15220000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const ORG = id(1), OTHER = id(2);
+const analyst = { organizationId: ORG, subject: "github|15220011" }, worker = { organizationId: ORG, subject: "github|15220012" };
+const viewer = { organizationId: ORG, subject: "github|15220013" }, stranger = { organizationId: OTHER, subject: "github|15220014" };
+const people = [[id(11), analyst, "owner", ["jobs:write", "jobs:recover", "runs:read", "runs:write"]], [id(12), worker, "developer", ["jobs:work", "runs:read", "runs:write"]],
+  [id(13), viewer, "viewer", ["runs:read"]], [id(14), stranger, "owner", ["jobs:write", "jobs:work", "jobs:recover", "runs:read", "runs:write"]]] as const;
+const scope = { tenantId: ORG, projectId: "dispatch" };
+const bytes = Buffer.from('{"value":"1.00"}');
+const artifact = { id: "dispatch-result", mediaType: "application/json", bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
+const ceilings = { cpuSeconds: 100, memoryBytes: 1024, wallSeconds: 86_400, artifactBytes: 1024, gpuCount: 0, spendingMicros: "0" };
+const DEADLINE = 60_000;
+
+describe.skipIf(!url)("job dispatch against PostgreSQL", () => {
+  let sql: ReturnType<typeof postgres>, first: ReturnType<typeof postgresRepository>, second: ReturnType<typeof postgresRepository>;
+  let manifestId: string, clock = Date.now();
+  const stopped = new Set<string>();
+  const services: JobServices = {
+    resolveGrants: resolveProjectGrants, capacity: { cpuSlots: 1000, memoryBytes: 1_024_000, gpuCount: 0 }, dispatchDeadlineMs: DEADLINE,
+    approveRun: () => true, executionStopped: (_state, spec) => stopped.has(spec.id), exposureReceiptIds: () => [], now: () => clock,
+  };
+  const artifacts = { resolveGrants: resolveProjectGrants, checkBindings: () => true, readPermittedArtifact: async () => Uint8Array.from(bytes) };
+  const jobsFor = (who: typeof analyst, repo = first, change: Partial<JobServices> = {}) => createDurableJobs(repo, who, { ...services, ...change });
+  const runsFor = (who: typeof analyst) => createRunManifestRepository(first, who, artifacts);
+  const spec = (name: string) => ({ schemaVersion: "gefi.domain.v1", id: name, idempotencyKey: `${name}-key`, scope, runId: `${name}-run`, manifestId,
+    ceilings, inputBytes: 1, maxInputBytes: 1, cpuSlots: 1, maxAttempts: 2, leaseSeconds: 300 });
+  const attempt = (name: string, n = 1) => runsFor(analyst).attempt({ id: `${name}-a${n}`, runId: `${name}-run`, manifestId,
+    parentAttemptId: n > 1 ? `${name}-a${n - 1}` : null, createdAt: new Date(clock + n).toISOString() });
+  const output = (name: string, n = 1) => runsFor(worker).recordOutput({ id: `${name}-r${n}`, scope, manifestId, runId: `${name}-run`,
+    attemptId: `${name}-a${n}`, modelVersionId: "v1", artifact, createdAt: new Date(clock + 1000).toISOString() });
+  async function submit(name: string) { await attempt(name); return jobsFor(analyst).admit(spec(name)); }
+  /** The one reference that appeared for a new submission. */
+  async function submitted(name: string) {
+    const before = new Set(await jobsFor(worker).pendingDispatches(scope));
+    await submit(name);
+    const added = (await jobsFor(worker).pendingDispatches(scope)).filter(reference => !before.has(reference));
+    expect(added).toHaveLength(1);
+    return added[0]!;
+  }
+  const row = async (name: string) => (await sql`select revision, completed_receipt_id, body from domain_jobs where id = ${`dispatch:${name}`}`)[0]!;
+  async function finish(name: string, fence: number, n = 1) {
+    const jobs = jobsFor(worker);
+    await jobs.advance(scope, name, fence, "evaluating");
+    await jobs.advance(scope, name, fence, "publishing");
+    await output(name, n);
+    stopped.add(name);
+    return jobs.advance(scope, name, fence, "completed", `${name}-r${n}`);
+  }
+
+  beforeAll(async () => {
+    if (!new URL(url!).pathname.endsWith("_test")) throw new Error("dedicated *_test database required");
+    sql = postgres(url!, { max: 2, onnotice: () => undefined });
+    await migrate(drizzle(sql), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
+    await sql`insert into organizations(id, name, slug) values (${ORG}, 'Dispatch', 'dispatch'), (${OTHER}, 'Other', 'other')`;
+    await sql`insert into domain_projects(organization_id, id) values (${ORG}, 'dispatch'), (${OTHER}, 'dispatch')`;
+    for (const [user, who, role, permissions] of people) {
+      await sql`insert into users(id, email, display_name, identity_subject) values (${user}, ${user + "@example.test"}, 'Synthetic', ${who.subject})`;
+      await sql`insert into memberships(organization_id, user_id, role) values (${who.organizationId}, ${user}, ${role})`;
+      await sql`insert into domain_project_grants(organization_id, project_id, user_id, permissions) values (${who.organizationId}, 'dispatch', ${user}, ${permissions as unknown as string[]})`;
+    }
+    first = postgresRepository(url!);
+    second = postgresRepository(url!);
+    const manifest = await buildManifest({ schemaVersion: "gefi.domain.v1", scope, modelDefinitionId: "synthetic", modelVersionId: "v1",
+      sourceRevision: "a".repeat(40), sourceDigest: "b".repeat(64), environmentDigest: "c".repeat(64), engine: artifact, datasets: [], transforms: [],
+      numericalSemanticsId: "exact", parameters: {}, policies: ["d".repeat(64)], ceilings, requestedAssurance: "none" });
+    manifestId = (await runsFor(analyst).admit(manifest)).manifestId;
+  }, 60_000);
+  afterAll(async () => { await Promise.all([first?.close(), second?.close(), sql?.end()]); });
+
+  it("commits a job and its event together and returns one receipt for every matching retry", async () => {
+    await attempt("receipt");
+    const failing = jobsFor(analyst, first, { exposureReceiptIds: () => { throw new Error("synthetic_crash"); } });
+    await expect(failing.admit(spec("receipt"))).rejects.toThrow("synthetic_crash");
+    expect(await sql`select id from domain_jobs`).toHaveLength(0);
+    expect(await sql`select id from domain_job_events`).toHaveLength(0);
+
+    const [one, two] = await Promise.all([jobsFor(analyst).admit(spec("receipt")), jobsFor(analyst, second).admit(spec("receipt"))]);
+    const receipt = jobReceipt(one);
+    expect(jobReceipt(two)).toEqual(receipt);
+    await expect(jobsFor(analyst).admit({ ...spec("receipt"), inputBytes: 0 })).rejects.toThrow("idempotency_conflict");
+    const [reference] = await jobsFor(worker).pendingDispatches(scope);
+    clock += 5;
+    expect(await jobsFor(worker).deliver(reference)).toMatchObject({ ack: true, status: "claimed", job: { attempt: 1 } });
+    const later = await jobsFor(analyst, second).admit(spec("receipt"));
+    expect(later.stage).toBe("preparing");
+    expect(jobReceipt(later)).toEqual(receipt);
+  });
+
+  it("recovers ten jobs from both dispatcher crashes and twenty deliveries each, with one execution attempt per job", async () => {
+    const names = Array.from({ length: 10 }, (_, n) => `bulk-${n}`);
+    for (const name of names) await submit(name);
+    const queue: string[] = [];
+    // Each dispatcher starts from the database. The first dies before it sends, the second after sending half.
+    const dispatch = async (sends: number) => { queue.push(...(await jobsFor(worker, second).pendingDispatches(scope)).slice(0, sends)); };
+    await dispatch(0);
+    expect(queue).toHaveLength(0);
+    await dispatch(5);
+    await dispatch(10);
+    expect(new Set(queue).size).toBe(10);
+    const references = [...new Set(queue)];
+    const deliveries = await Promise.all(Array.from({ length: 200 }, (_, n) =>
+      jobsFor(worker, n % 2 ? first : second).deliver(references[n % 10])));
+    const claimed = deliveries.filter(delivery => delivery.status === "claimed");
+    expect({ deliveries: deliveries.length, claimed: claimed.length, repeated: deliveries.filter(delivery => delivery.status === "not_pending" && delivery.ack).length })
+      .toEqual({ deliveries: 200, claimed: 10, repeated: 190 });
+    expect(await jobsFor(worker).pendingDispatches(scope)).toEqual([]);
+    for (const { job } of claimed) await finish(job!.spec.id, job!.fence);
+    const [count] = await sql`select count(*)::int as jobs, count(distinct completed_receipt_id)::int as results,
+      (select count(*)::int from domain_job_attempt_bindings where job_id like 'dispatch:bulk-%') as attempts from domain_jobs where id like 'dispatch:bulk-%'`;
+    expect(count).toEqual({ jobs: 10, results: 10, attempts: 10 });
+    for (const reference of references) expect((await jobsFor(worker).deliver(reference)).status).toBe("not_pending");
+  }, 60_000);
+
+  it("sends only an opaque reference and gives another tenant or a made-up reference nothing", async () => {
+    const reference = await submitted("opaque");
+    expect(reference).toMatch(/^[a-f0-9]{64}$/);
+    expect(await jobsFor(stranger).deliver(reference)).toEqual({ ack: true, status: "not_pending" });
+    expect(await jobsFor(worker).deliver("0".repeat(64))).toEqual({ ack: true, status: "not_pending" });
+    for (const bad of [undefined, "", "opaque", { reference }, reference.toUpperCase() + "0"]) {
+      expect(await jobsFor(worker).deliver(bad)).toEqual({ ack: true, status: "refused" });
+    }
+    await expect(jobsFor(viewer).pendingDispatches(scope)).rejects.toThrow("not_found");
+    await expect(jobsFor(stranger).pendingDispatches(scope)).rejects.toThrow("not_found");
+    expect((await row("opaque")).body.stage).toBe("queued");
+  });
+
+  it("checks rights and policy at each claim, and asks for another delivery only when waiting can help", async () => {
+    const reference = await submitted("rights");
+    expect(await jobsFor(viewer).deliver(reference)).toEqual({ ack: true, status: "refused" });
+    expect(await jobsFor(worker, first, { approveRun: () => false }).deliver(reference)).toEqual({ ack: true, status: "refused" });
+    await sql`update domain_project_grants set revoked_at = now() where user_id = ${id(12)}`;
+    try {
+      expect(await jobsFor(worker).deliver(reference)).toEqual({ ack: true, status: "refused" });
+    } finally {
+      await sql`update domain_project_grants set revoked_at = null where user_id = ${id(12)}`;
+    }
+    // "receipt" still holds one slot.
+    expect(await jobsFor(worker, first, { capacity: { cpuSlots: 1, memoryBytes: 1_024_000, gpuCount: 0 } }).deliver(reference)).toEqual({ ack: false, status: "busy" });
+    const down = postgresRepository("postgres://gefi@127.0.0.1:1/none_test");
+    try { expect(await jobsFor(worker, down).deliver(reference)).toEqual({ ack: false, status: "unavailable" }); } finally { await down.close(); }
+    expect(await row("rights")).toMatchObject({ revision: 0 });
+    expect((await jobsFor(worker).deliver(reference)).status).toBe("claimed");
+  });
+
+  it("stops dispatching at the deadline until an authorised redrive with fresh checks", async () => {
+    const reference = await submitted("late");
+    await expect(jobsFor(analyst).redrive(scope, reference)).rejects.toThrow("dispatch_not_expired");
+    clock += DEADLINE - 1;
+    expect(await jobsFor(worker).pendingDispatches(scope)).toContain(reference);
+    clock += 1;
+    expect(await jobsFor(worker).pendingDispatches(scope)).not.toContain(reference);
+    expect(await jobsFor(worker).deliver(reference)).toEqual({ ack: true, status: "expired" });
+    expect(await jobsFor(analyst).expiredDispatches(scope)).toContainEqual({ jobId: "late", reference });
+    await expect(jobsFor(worker).expiredDispatches(scope)).rejects.toThrow("not_found");
+    await expect(jobsFor(worker).redrive(scope, reference)).rejects.toThrow("not_found");
+    await expect(jobsFor(stranger).redrive(scope, reference)).rejects.toThrow("not_found");
+    await expect(jobsFor(analyst, first, { approveRun: () => false }).redrive(scope, reference)).rejects.toThrow("job_policy_unavailable");
+    expect((await row("late")).revision).toBe(0);
+
+    const both = await Promise.allSettled([jobsFor(analyst).redrive(scope, reference), jobsFor(analyst, second).redrive(scope, reference)]);
+    expect(both.map(result => result.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect((await jobsFor(worker).deliver(reference)).status).toBe("not_pending");
+    const [fresh] = await jobsFor(worker).pendingDispatches(scope).then(all => all.filter(value => value !== reference).slice(-1));
+    expect(await sql`select actor_id, payload from audit_events where kind = 'job.dispatch_redriven'`).toEqual([{ actor_id: id(11), payload: { revision: 1, attempt: 0 } }]);
+    const claimed = await jobsFor(worker).deliver(fresh);
+    expect(claimed).toMatchObject({ status: "claimed", job: { spec: { id: "late" }, attempt: 1 } });
+
+    // A second attempt gets a new reference. The first attempt's reference and fence no longer work.
+    await attempt("late", 2);
+    stopped.add("late");
+    clock += 300_000;
+    await jobsFor(analyst).recover(scope, "late");
+    const [retry] = await jobsFor(worker).pendingDispatches(scope);
+    expect((await jobsFor(worker).deliver(fresh)).status).toBe("not_pending");
+    const again = await jobsFor(worker).deliver(retry);
+    expect(again).toMatchObject({ status: "claimed", job: { spec: { id: "late" }, attempt: 2 } });
+    await expect(jobsFor(worker).advance(scope, "late", claimed.job!.fence, "evaluating")).rejects.toThrow("stale_worker_lease");
+    await finish("late", again.job!.fence, 2);
+    expect(await row("late")).toMatchObject({ completed_receipt_id: "dispatch:late-r2" });
+  });
+
+  it("refuses to redrive a job whose time budget is spent", async () => {
+    await submitted("spent");
+    const claimed = await jobsFor(worker).deliver((await jobsFor(worker).pendingDispatches(scope)).at(-1));
+    expect(claimed.status).toBe("claimed");
+    await attempt("spent", 2);
+    stopped.add("spent");
+    clock += 300_000;
+    await jobsFor(analyst).recover(scope, "spent");
+    const [reference] = await jobsFor(worker).pendingDispatches(scope);
+    clock += ceilings.wallSeconds * 1000;
+    await expect(jobsFor(analyst).redrive(scope, reference)).rejects.toThrow("job_budget_exhausted");
+  });
+
+  // Twenty worker commands. The worker pauses before command `point`, and cancellation commits before or after it.
+  const steps: ((name: string, fence: number) => Promise<unknown>)[] = [];
+  const beat = (name: string, fence: number) => jobsFor(worker).heartbeat(scope, name, fence);
+  const measure = (name: string, fence: number) => jobsFor(worker).measure(scope, name, fence, { cpuSeconds: 1, peakMemoryBytes: 1, artifactBytes: 1, costMicros: "0" });
+  for (const stage of ["training", "proving", "verifying", "evaluating", "publishing"] as const) {
+    steps.push(beat, measure, (name, fence) => jobsFor(worker).advance(scope, name, fence, stage));
+  }
+  steps.push(beat, measure, name => output(name), (name, fence) => jobsFor(worker).advance(scope, name, fence, "completed", `${name}-r1`));
+  const LAST = steps.length;
+  it.each(["cancel first", "command first", "at once"] as const)("never publishes after a cancellation at twenty pause points: %s", async order => {
+    expect(LAST + 1).toBe(20);
+    for (let point = 0; point <= LAST; point++) {
+      const name = `${order.replace(" ", "-")}-${point}`;
+      const reference = await submitted(name);
+      let fence = 0;
+      const command = async (n: number) => {
+        clock += 10;
+        if (n > 0) return steps[n - 1]!(name, fence);
+        const delivery = await jobsFor(worker).deliver(reference);
+        fence = delivery.job?.fence ?? 0;
+      };
+      for (let n = 0; n < point; n++) await command(n);
+      if (point === LAST) stopped.add(name); // The last command is refused until the supervisor confirms the stop.
+      const cancel = () => jobsFor(analyst, second).cancel(scope, name);
+      if (order === "cancel first") { await cancel(); await command(point).catch(() => undefined); }
+      else if (order === "command first") { await command(point); await cancel(); }
+      else await Promise.allSettled([command(point), cancel()]);
+
+      const seen = (await row(name)).body as { stage: string; leaseUntil: string | null };
+      if (seen.stage === "completed") {
+        expect([point, order]).not.toEqual([LAST, "cancel first"]);
+        expect(point).toBe(LAST);
+        expect((await cancel()).stage).toBe("completed");
+        continue;
+      }
+      if (fence === 0) expect(seen).toMatchObject({ stage: "canceled", leaseUntil: null });
+      else {
+        expect(seen.stage).toBe("cancel_requested");
+        expect(seen.leaseUntil).not.toBeNull(); // Capacity counts every job with a lease.
+        if (point !== LAST) {
+          await expect(jobsFor(worker).acknowledgeCancel(scope, name, fence)).rejects.toThrow("worker_stop_unconfirmed");
+          stopped.add(name);
+        }
+        expect(await jobsFor(worker).acknowledgeCancel(scope, name, fence)).toMatchObject({ stage: "canceled", leaseUntil: null });
+      }
+      await expect(jobsFor(worker).advance(scope, name, Math.max(fence, 1), "completed", `${name}-r1`)).rejects.toThrow("stale_worker_lease");
+      expect((await jobsFor(worker).deliver(reference)).status).toBe("not_pending");
+      expect(await row(name)).toMatchObject({ completed_receipt_id: null, body: { stage: "canceled" } });
+    }
+    if (order === "command first") expect((await row(`command-first-${LAST}`)).completed_receipt_id).toBe(`dispatch:command-first-${LAST}-r1`);
+  }, 120_000);
+
+  it("reopens a job from the durable record and shows a revoked reader nothing", async () => {
+    // Another session on another instance, after the response to admission was lost.
+    expect((await jobsFor(analyst, second).get(scope, "bulk-0")).stage).toBe("completed");
+    expect(Buffer.from((await runsFor(viewer).retrieve(scope, "bulk-0-r1")).bytes)).toEqual(bytes);
+    await expect(jobsFor(viewer).cancel(scope, "bulk-0")).rejects.toThrow("not_found");
+    await sql`update domain_project_grants set revoked_at = now() where user_id in (${id(11)}, ${id(13)})`;
+    await expect(runsFor(viewer).retrieve(scope, "bulk-0-r1")).rejects.toThrow("not_found");
+    await expect(runsFor(viewer).receipt(scope, "bulk-0-r1")).rejects.toThrow("not_found");
+    await expect(jobsFor(analyst).get(scope, "bulk-0")).rejects.toThrow("not_found");
+    await expect(jobsFor(analyst).cancel(scope, "rights")).rejects.toThrow("not_found");
+  });
+});

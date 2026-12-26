@@ -10,7 +10,10 @@ The independent +10% and −10% fixture has three received rows and two
 distinct populated windows. It links to −1% even when the positive receipt
 is repeated. This is a linkage of the specified study windows. It requires
 no assumption that the same account carries wealth across independent
-windows. The complete linked return is withheld for missing windows or
+windows. A window that carries confirmed positions is different: since
+version 1.1.0 it must open with the equity the previous window closed
+with. Otherwise the gap is reported, the status is
+`carried_equity_unexplained` and the linked return is withheld. The complete linked return is withheld for missing windows or
 nonpositive equity. The first exhaustion remains visible, including a
 deficit, and later windows cannot restore the rank.
 
@@ -28,7 +31,7 @@ PYTHONPATH=evaluation:services/quant-engine PYTHONDONTWRITEBYTECODE=1 \
   python3 -m unittest discover -s evaluation/tests -p test_market_replay_funding.py -v
 ```
 
-Five tests passed. The locked digest and receipt identities are inputs to
+Seven tests passed. The locked digest and receipt identities are inputs to
 this readback. Actual source authorization, latency, an execution ledger,
 and owner review still require the corresponding platform and model
 contracts. These fixtures simulate no broker order and make no

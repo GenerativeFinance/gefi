@@ -9,7 +9,10 @@ from ..local_runtime.common import REVISION, Refusal, digest, require_str
 from . import dispatch as specialist
 
 FIXTURE = Path(__file__).with_name("fixtures") / "bounded-retrieval-v1.json"
-SCHEMA = "gefi.intel.specialist-retrieval-study.v1"
+FIXTURE_V2 = FIXTURE.with_name("bounded-retrieval-v2.json")
+# A study runs under the policy version it was registered for, so a retained result keeps reproducing.
+POLICIES = {"gefi.intel.specialist-retrieval-study.v1": specialist.POLICY_V1,
+            "gefi.intel.specialist-retrieval-study.v2": specialist.POLICY_V2}
 REPORT = "gefi.intel.specialist-retrieval-report.v1"
 MODES = ("none", "domain", "model")
 
@@ -25,7 +28,8 @@ def _references(records):
 def run_study(raw, implementation_revision):
     require_str(implementation_revision, "implementation_revision", REVISION)
     study = json.loads(raw)
-    if (study["schema"] != SCHEMA or tuple(study["modes"]) != MODES
+    policy = POLICIES.get(study["schema"])
+    if (policy is None or tuple(study["modes"]) != MODES
             or study["threshold"] != {"all_expected_cases": True, "no_unexpected_result_on_negative_case": True}):
         raise Refusal("study_plan_invalid")
     cases = study["tasks"]
@@ -43,7 +47,7 @@ def run_study(raw, implementation_revision):
                                      frozenset(tuple(model) for model in study["model_grants"]))
             receipt = specialist.dispatch(
                 {**case["request"], "schema": specialist.REQUEST, "knowledge_mode": mode},
-                grant=grant, library=_references(case["references"]),
+                grant=grant, library=_references(case["references"]), policy=policy,
             )
             expected = case["expected"][mode]
             completed = receipt["status"] == "completed"
@@ -72,7 +76,7 @@ def run_study(raw, implementation_revision):
             "unexpected_results": sum(row["unexpected_result"] for row in rows),
             "rows": rows,
         }
-    body = {"schema": REPORT, "study_id": study["study_id"], "policy_digest": specialist.POLICY_DIGEST,
+    body = {"schema": REPORT, "study_id": study["study_id"], "policy_digest": policy.digest,
             "fixture_sha256": hashlib.sha256(raw).hexdigest(), "implementation_revision": implementation_revision,
             "data_class": "synthetic", "foundation_weights": "not_loaded", "model_performance": "not_run",
             "status": "passed" if all(row["checks_passed"] == len(cases) for row in modes.values()) else "failed",
@@ -83,9 +87,10 @@ def run_study(raw, implementation_revision):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--implementation-revision", required=True)
+    parser.add_argument("--study", type=Path, default=FIXTURE_V2)
     parser.add_argument("--output", type=Path, required=True)
     options = parser.parse_args()
-    report = run_study(FIXTURE.read_bytes(), options.implementation_revision)
+    report = run_study(options.study.read_bytes(), options.implementation_revision)
     with options.output.open("x", encoding="utf-8") as stream:
         json.dump(report, stream, sort_keys=True, indent=2)
         stream.write("\n")

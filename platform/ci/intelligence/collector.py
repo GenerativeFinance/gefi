@@ -52,6 +52,7 @@ import math
 import re
 import stat
 import zipfile
+import zlib
 from pathlib import Path
 from typing import Callable, Iterable, Mapping
 from urllib.parse import urljoin, urlsplit
@@ -345,7 +346,7 @@ def inspect_archive(data: bytes, policy: Policy) -> list[dict]:
     try:
         archive = zipfile.ZipFile(io.BytesIO(data))
         infos = archive.infolist()
-    except (zipfile.BadZipFile, ValueError, OSError):
+    except (zipfile.BadZipFile, ValueError, OSError, NotImplementedError, EOFError):
         raise Refused("archive_invalid")
     if len(infos) > policy.max_entries:
         raise Refused("archive_too_many_entries")
@@ -377,10 +378,12 @@ def inspect_archive(data: bytes, policy: Policy) -> list[dict]:
             raise Refused("archive_too_large_uncompressed")
         if info.file_size > policy.max_ratio * max(info.compress_size, 1):
             raise Refused("entry_ratio_refused", member)
+        if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):  # the methods bounded_archive reads
+            raise Refused("archive_invalid", member)
         try:
             with archive.open(info) as handle:
                 body = handle.read(policy.max_entry_bytes + 1)
-        except (zipfile.BadZipFile, RuntimeError, OSError, NotImplementedError, EOFError):
+        except (zipfile.BadZipFile, zlib.error, RuntimeError, OSError, ValueError, EOFError):
             raise Refused("archive_invalid", member)
         if len(body) != info.file_size:
             raise Refused("entry_size_mismatch", member)

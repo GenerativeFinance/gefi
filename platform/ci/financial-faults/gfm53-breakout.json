@@ -1,0 +1,560 @@
+{
+  "model": "GF-M53",
+  "module": "gefi_quant/breakout.py",
+  "producerVersion": "breakout-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "breakout.py",
+      "old": "        raise NumericalError(\"PRICE_ADJUSTMENT_POLICY\", \"priceAdjustmentPolicy\")",
+      "new": "        raise NumericalError(\"PRICE_ADJUSTMENT_POLICY\", \"priceAdjustmentPolicy\")",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "adjustment",
+      "rule": "the kind of price adjustment is known",
+      "file": "breakout.py",
+      "old": "        raise NumericalError(\"PRICE_ADJUSTMENT_POLICY\", \"priceAdjustmentPolicy\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_event_signal_limits.BreakoutLimits.test_requests"
+      ]
+    },
+    {
+      "id": "bar-limit",
+      "rule": "the number of bars has a limit",
+      "file": "breakout.py",
+      "old": "not 3 <= len(bars) <= 5000",
+      "new": "len(bars) < 3",
+      "expectedFailingTests": [
+        "test_event_signal_limits.BreakoutLimits.test_requests"
+      ]
+    },
+    {
+      "id": "range-close",
+      "rule": "a close is within high and low",
+      "file": "breakout.py",
+      "old": "if not l <= cl <= h:",
+      "new": "if not l <= h:",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_invalid_inputs_and_assurance"
+      ]
+    },
+    {
+      "id": "volume-negative",
+      "rule": "a volume is not negative",
+      "file": "breakout.py",
+      "old": "            raise NumericalError(\"NEGATIVE_VOLUME\", b[\"date\"])",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_event_signal_limits.BreakoutLimits.test_requests"
+      ]
+    },
+    {
+      "id": "variance-sample",
+      "rule": "the variance is that of a sample",
+      "file": "breakout.py",
+      "old": "for x in r) / (len(r) - 1)",
+      "new": "for x in r) / len(r)",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_hand_replay"
+      ]
+    },
+    {
+      "id": "horizon-equal",
+      "rule": "the outcome can come with the confirmation",
+      "file": "breakout.py",
+      "old": "if horizon < confirm:",
+      "new": "if horizon <= confirm:",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_duplicates_suppressed_opposite_directions_overlap",
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_as_of_truncation_and_invalid_grids",
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_every_cell_retained_and_cost_is_linear",
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even",
+        "test_event_signal_limits.BreakoutLimits.test_a_close_at_the_lower_level",
+        "test_event_signal_limits.BreakoutLimits.test_a_variation_at_the_bound",
+        "test_event_signal_limits.BreakoutLimits.test_a_volume_at_the_minimum",
+        "test_event_signal_limits.BreakoutLimits.test_requests",
+        "test_event_signal_limits.BreakoutLimits.test_states_and_rates"
+      ]
+    },
+    {
+      "id": "regime-limit",
+      "rule": "the number of bounds has a limit",
+      "file": "breakout.py",
+      "old": " or len(thresholds) > 8:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_event_signal_limits.BreakoutLimits.test_requests"
+      ]
+    },
+    {
+      "id": "regime-zero",
+      "rule": "bounds are above zero",
+      "file": "breakout.py",
+      "old": "if any(v <= 0 for v in thresholds) or",
+      "new": "if any(v < 0 for v in thresholds) or",
+      "expectedFailingTests": [
+        "test_event_signal_limits.BreakoutLimits.test_requests"
+      ]
+    },
+    {
+      "id": "window",
+      "rule": "levels come from earlier bars only",
+      "file": "breakout.py",
+      "old": "prior = bars[t - lookback:t]",
+      "new": "prior = bars[t - lookback:t + 1]",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_duplicates_suppressed_opposite_directions_overlap",
+        "test_breakout.BreakoutTests.test_hand_replay",
+        "test_breakout.BreakoutTests.test_pre_event_levels_freeze_and_states_appear_only_when_observable",
+        "test_breakout.BreakoutTests.test_volatility_regimes_and_volume_filter_reported_separately",
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_fixture_holds_for_the_producer",
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_leak_is_caught_and_every_fixture_catches_one",
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even",
+        "test_event_signal_limits.BreakoutLimits.test_a_close_at_the_lower_level",
+        "test_event_signal_limits.BreakoutLimits.test_a_mean_of_zero_has_no_break_even_cost",
+        "test_event_signal_limits.BreakoutLimits.test_a_variation_at_the_bound",
+        "test_event_signal_limits.BreakoutLimits.test_a_volume_at_the_minimum",
+        "test_event_signal_limits.BreakoutLimits.test_states_and_rates"
+      ]
+    },
+    {
+      "id": "window-short",
+      "rule": "levels use the whole window",
+      "file": "breakout.py",
+      "old": "prior = bars[t - lookback:t]",
+      "new": "prior = bars[t - lookback + 1:t]",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_hand_replay",
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_fixture_holds_for_the_producer",
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_leak_is_caught_and_every_fixture_catches_one"
+      ]
+    },
+    {
+      "id": "level-close",
+      "rule": "levels use highs and lows",
+      "file": "breakout.py",
+      "old": "max(b[\"high\"] for b in prior), min(b[\"low\"] for b in prior)",
+      "new": "max(b[\"close\"] for b in prior), min(b[\"close\"] for b in prior)",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_hand_replay",
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_fixture_holds_for_the_producer",
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even",
+        "test_event_signal_limits.BreakoutLimits.test_a_close_at_the_lower_level",
+        "test_event_signal_limits.BreakoutLimits.test_states_and_rates"
+      ]
+    },
+    {
+      "id": "touch-up",
+      "rule": "a close at the level is no breakout",
+      "file": "breakout.py",
+      "old": "(close > level if direction == 1 else close < level)",
+      "new": "(close >= level if direction == 1 else close < level)",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_hand_replay"
+      ]
+    },
+    {
+      "id": "touch-down",
+      "rule": "a close at the lower level is no breakout",
+      "file": "breakout.py",
+      "old": "(close > level if direction == 1 else close < level)",
+      "new": "(close > level if direction == 1 else close <= level)",
+      "expectedFailingTests": [
+        "test_event_signal_limits.BreakoutLimits.test_a_close_at_the_lower_level"
+      ]
+    },
+    {
+      "id": "active-same",
+      "rule": "a crossing on the last open bar is a repeat",
+      "file": "breakout.py",
+      "old": "active[direction] >= t:",
+      "new": "active[direction] > t:",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_hand_replay",
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_fixture_holds_for_the_producer",
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_leak_is_caught_and_every_fixture_catches_one",
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even"
+      ]
+    },
+    {
+      "id": "suppress-count",
+      "rule": "repeats are counted",
+      "file": "breakout.py",
+      "old": "                suppressed += 1\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_duplicates_suppressed_opposite_directions_overlap",
+        "test_breakout.BreakoutTests.test_hand_replay",
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_fixture_holds_for_the_producer",
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_leak_is_caught_and_every_fixture_catches_one"
+      ]
+    },
+    {
+      "id": "volume-mean",
+      "rule": "the volume is over the earlier mean",
+      "file": "breakout.py",
+      "old": "bars[t][\"volume\"] / mean_volume",
+      "new": "bars[t][\"volume\"] / prior[-1][\"volume\"]",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_hand_replay"
+      ]
+    },
+    {
+      "id": "regime-square",
+      "rule": "bounds are for the deviation",
+      "file": "breakout.py",
+      "old": "if var <= u * u",
+      "new": "if var <= u",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_hand_replay",
+        "test_breakout.BreakoutTests.test_volatility_regimes_and_volume_filter_reported_separately"
+      ]
+    },
+    {
+      "id": "regime-equal",
+      "rule": "a value at the bound is in the lower group",
+      "file": "breakout.py",
+      "old": "if var <= u * u",
+      "new": "if var < u * u",
+      "expectedFailingTests": [
+        "test_event_signal_limits.BreakoutLimits.test_a_variation_at_the_bound"
+      ]
+    },
+    {
+      "id": "regime-event",
+      "rule": "the variation counts the event itself",
+      "file": "breakout.py",
+      "old": "for b in prior] + [close])",
+      "new": "for b in prior])",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_hand_replay"
+      ]
+    },
+    {
+      "id": "hold-level",
+      "rule": "a breakout holds against its own level",
+      "file": "breakout.py",
+      "old": "bars[t + k][\"close\"] > level if",
+      "new": "bars[t + k][\"close\"] > close if",
+      "expectedFailingTests": [
+        "test_event_signal_limits.BreakoutLimits.test_states_and_rates"
+      ]
+    },
+    {
+      "id": "hold-touch",
+      "rule": "a close at the level is a failure",
+      "file": "breakout.py",
+      "old": "bars[t + k][\"close\"] > level if direction == 1 else bars[t + k][\"close\"] < level",
+      "new": "bars[t + k][\"close\"] >= level if direction == 1 else bars[t + k][\"close\"] <= level",
+      "expectedFailingTests": [
+        "test_event_signal_limits.BreakoutLimits.test_states_and_rates"
+      ]
+    },
+    {
+      "id": "open-active",
+      "rule": "an open breakout blocks repeats",
+      "file": "breakout.py",
+      "old": "active[direction] = n if resolved_at is None else resolved_at",
+      "new": "active[direction] = t if resolved_at is None else resolved_at",
+      "expectedFailingTests": [
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_fixture_holds_for_the_producer",
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_leak_is_caught_and_every_fixture_catches_one"
+      ]
+    },
+    {
+      "id": "outcome-last",
+      "rule": "the outcome on the last bar counts",
+      "file": "breakout.py",
+      "old": "if t + horizon < n:",
+      "new": "if t + horizon < n - 1:",
+      "expectedFailingTests": [
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_fixture_holds_for_the_producer",
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_leak_is_caught_and_every_fixture_catches_one",
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even",
+        "test_event_signal_limits.BreakoutLimits.test_a_mean_of_zero_has_no_break_even_cost"
+      ]
+    },
+    {
+      "id": "outcome-sign",
+      "rule": "a fall is a gain for a downward breakout",
+      "file": "breakout.py",
+      "old": "move = direction * (",
+      "new": "move = 1 * (",
+      "expectedFailingTests": [
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_fixture_holds_for_the_producer",
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even"
+      ]
+    },
+    {
+      "id": "outcome-base",
+      "rule": "the outcome starts at the close",
+      "file": "breakout.py",
+      "old": "bars[t + horizon][\"close\"] / close - 1",
+      "new": "bars[t + horizon][\"close\"] / level - 1",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_hand_replay",
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_fixture_holds_for_the_producer",
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even",
+        "test_event_signal_limits.BreakoutLimits.test_a_mean_of_zero_has_no_break_even_cost"
+      ]
+    },
+    {
+      "id": "outcome-cost",
+      "rule": "costs lower the outcome",
+      "file": "breakout.py",
+      "old": "\"costAdjustedReturn\": move - cost}",
+      "new": "\"costAdjustedReturn\": move + cost}",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_hand_replay"
+      ]
+    },
+    {
+      "id": "distance",
+      "rule": "the distance is over the level",
+      "file": "breakout.py",
+      "old": "(close - level) / level",
+      "new": "(close - level) / close",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_hand_replay"
+      ]
+    },
+    {
+      "id": "volume-equal",
+      "rule": "the minimum volume itself is enough",
+      "file": "breakout.py",
+      "old": "volume_ratio >= min_volume",
+      "new": "volume_ratio > min_volume",
+      "expectedFailingTests": [
+        "test_event_signal_limits.BreakoutLimits.test_a_volume_at_the_minimum"
+      ]
+    },
+    {
+      "id": "precision-open",
+      "rule": "open breakouts are not in the precision",
+      "file": "breakout.py",
+      "old": "Fraction(len(confirmed), len(resolved))",
+      "new": "Fraction(len(confirmed), len(events))",
+      "expectedFailingTests": [
+        "test_event_signal_limits.BreakoutLimits.test_states_and_rates"
+      ]
+    },
+    {
+      "id": "false-rate",
+      "rule": "the false rate counts failures",
+      "file": "breakout.py",
+      "old": "Fraction(len(resolved) - len(confirmed), len(resolved))",
+      "new": "Fraction(len(confirmed), len(resolved))",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_hand_replay"
+      ]
+    },
+    {
+      "id": "delay",
+      "rule": "the delay is of confirmed breakouts",
+      "file": "breakout.py",
+      "old": "for e in confirmed]\n    return",
+      "new": "for e in resolved]\n    return",
+      "expectedFailingTests": [
+        "test_event_signal_limits.BreakoutLimits.test_states_and_rates"
+      ]
+    },
+    {
+      "id": "mean-cost",
+      "rule": "the mean is after costs",
+      "file": "breakout.py",
+      "old": "e[\"outcome\"][\"costAdjustedReturn\"] for e in events",
+      "new": "e[\"outcome\"][\"directionalReturn\"] for e in events",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_hand_replay",
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_every_cell_retained_and_cost_is_linear",
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even"
+      ]
+    },
+    {
+      "id": "as-of",
+      "rule": "the bar of the date is included",
+      "file": "breakout.py",
+      "old": "when, bars = when[:as_of + 1], bars[:as_of + 1]\n    events",
+      "new": "when, bars = when[:as_of], bars[:as_of]\n    events",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_hand_replay",
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_fixture_holds_for_the_producer",
+        "test_breakout_lookahead_negative.BreakoutNegativeFixtures.test_every_leak_is_caught_and_every_fixture_catches_one",
+        "test_event_signal_limits.BreakoutLimits.test_a_close_at_the_lower_level",
+        "test_event_signal_limits.BreakoutLimits.test_a_variation_at_the_bound",
+        "test_event_signal_limits.BreakoutLimits.test_a_volume_at_the_minimum",
+        "test_event_signal_limits.BreakoutLimits.test_states_and_rates"
+      ]
+    },
+    {
+      "id": "qualified",
+      "rule": "only breakouts with volume count",
+      "file": "breakout.py",
+      "old": "qualified = [e for e in events if e[\"volumeQualified\"]]",
+      "new": "qualified = [e for e in events if e[\"volumeQualified\"] is not None]",
+      "expectedFailingTests": [
+        "test_breakout.BreakoutTests.test_hand_replay"
+      ]
+    },
+    {
+      "id": "qualified-none",
+      "rule": "without a minimum there is no such group",
+      "file": "breakout.py",
+      "old": "None if c[\"minimumVolumeRatio\"] is None else _metrics(qualified)",
+      "new": "_metrics(qualified)",
+      "expectedFailingTests": [
+        "test_event_signal_limits.BreakoutLimits.test_states_and_rates"
+      ]
+    },
+    {
+      "id": "base-start",
+      "rule": "the baseline starts with the first event bar",
+      "file": "breakout.py",
+      "old": "for t in range(lookback, len(bars) - horizon)]",
+      "new": "for t in range(0, len(bars) - horizon)]",
+      "expectedFailingTests": [
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even"
+      ]
+    },
+    {
+      "id": "base-short",
+      "rule": "the short baseline is the opposite",
+      "file": "breakout.py",
+      "old": "\"short\": -mean}",
+      "new": "\"short\": mean}",
+      "expectedFailingTests": [
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even"
+      ]
+    },
+    {
+      "id": "grid-size",
+      "rule": "the number of cells has a limit",
+      "file": "breakout.py",
+      "old": "        raise NumericalError(\"GRID_LIMIT\", \"sensitivity grid\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_event_signal_limits.BreakoutLimits.test_the_size_of_a_grid"
+      ]
+    },
+    {
+      "id": "grid-long",
+      "rule": "each list has a limit",
+      "file": "breakout.py",
+      "old": "not 1 <= len(grid) <= 20",
+      "new": "not grid",
+      "expectedFailingTests": [
+        "test_event_signal_limits.BreakoutLimits.test_the_size_of_a_grid"
+      ]
+    },
+    {
+      "id": "grid-order",
+      "rule": "each list is sorted",
+      "file": "breakout.py",
+      "old": " or grid != sorted(set(grid)):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_as_of_truncation_and_invalid_grids"
+      ]
+    },
+    {
+      "id": "grid-as-of",
+      "rule": "the sensitivity uses the same date",
+      "file": "breakout.py",
+      "old": "when, bars = when[:as_of + 1], bars[:as_of + 1]\n    lookback",
+      "new": "pass\n    lookback",
+      "expectedFailingTests": [
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_as_of_truncation_and_invalid_grids"
+      ]
+    },
+    {
+      "id": "cell-early",
+      "rule": "a horizon before the confirmation is left out",
+      "file": "breakout.py",
+      "old": "            if h < k:",
+      "new": "            if h <= k:",
+      "expectedFailingTests": [
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_every_cell_retained_and_cost_is_linear",
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even"
+      ]
+    },
+    {
+      "id": "excess",
+      "rule": "each direction has its own baseline",
+      "file": "breakout.py",
+      "old": "reference[\"long\"] if e[\"direction\"] == 1 else reference[\"short\"]",
+      "new": "reference[\"long\"]",
+      "expectedFailingTests": [
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even"
+      ]
+    },
+    {
+      "id": "cell-cost",
+      "rule": "each cell has its own cost",
+      "file": "breakout.py",
+      "old": "[\"directionalReturn\"] - cost}} for e in events]",
+      "new": "[\"directionalReturn\"]}} for e in events]",
+      "expectedFailingTests": [
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_every_cell_retained_and_cost_is_linear",
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even"
+      ]
+    },
+    {
+      "id": "break-even",
+      "rule": "the break-even is in basis points",
+      "file": "breakout.py",
+      "old": "dec(gross * 10_000, 6)",
+      "new": "dec(gross * 100, 6)",
+      "expectedFailingTests": [
+        "test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even"
+      ]
+    },
+    {
+      "id": "break-zero",
+      "rule": "a zero mean has no break-even",
+      "file": "breakout.py",
+      "old": "if gross > 0\n",
+      "new": "if gross >= 0\n",
+      "expectedFailingTests": [
+        "test_event_signal_limits.BreakoutLimits.test_a_mean_of_zero_has_no_break_even_cost"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "adjustment",
+      "bar-limit",
+      "volume-negative",
+      "regime-limit",
+      "regime-zero",
+      "touch-down",
+      "regime-equal",
+      "hold-level",
+      "hold-touch",
+      "volume-equal",
+      "precision-open",
+      "delay",
+      "qualified-none",
+      "grid-size",
+      "grid-long",
+      "break-zero"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "delay"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_breakout",
+      "test_breakout_lookahead_negative",
+      "test_directional_sensitivity",
+      "test_event_signal_limits"
+    ]
+  }
+}

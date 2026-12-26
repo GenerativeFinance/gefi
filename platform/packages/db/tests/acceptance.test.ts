@@ -1,6 +1,6 @@
 import {readFile} from 'node:fs/promises';
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
-import { randomUUID, createHash, generateKeyPairSync, sign } from 'node:crypto';
+import { randomInt, randomUUID, createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { signingBytes } from '../../../apps/api/src/contributions';
 import { fileURLToPath } from 'node:url';
 import postgres from 'postgres';
@@ -205,6 +205,50 @@ describe.skipIf(!url || !!restore)('durable round acceptance and exposure', () =
         expect((await admin `select id from exposure_events where round_id=${roundId}`).length).toBe(1);
         expect((await admin `select id from proof_artifacts where round_id=${roundId}`).length).toBe(0);
     });
+    // #1578: a participant withdraws while the round is being accepted. What was possibly disclosed stays charged; nothing later happens.
+    for (const [point, expected] of Object.entries({
+        'before the request': { error: 'frozen_roster_requires_review', epsilon: 0, effects: [], exposures: 0 },
+        'before the budget is charged': { error: 'context_or_roster_changed', epsilon: 0, effects: [], exposures: 0 },
+        'during preparation': { error: 'context_or_roster_changed', epsilon: 0.5, effects: ['prepare', 'verify', 'evaluate'], exposures: 1 },
+        'during evaluation': { error: 'context_or_roster_changed', epsilon: 0.5, effects: ['prepare', 'verify', 'evaluate'], exposures: 1 },
+        'during publication': { error: 'context_or_roster_changed_exposure_retained', epsilon: 0.5, effects: ['prepare', 'verify', 'evaluate', 'publish'], exposures: 1 },
+        'after acceptance': { error: undefined, epsilon: 0.5, effects: ['prepare', 'verify', 'evaluate', 'publish'], exposures: 1 },
+    }))
+        it(`a participant that withdraws ${point} is not used again and its exposure is not refunded`, async () => {
+            const operator = { userId: randomUUID(), organizationId: org, subject: `github|${randomInt(10_000, 2_000_000_000)}`, email: `${randomUUID()}@example.test`, role: 'developer' };
+            await admin `insert into users(id,email,display_name,identity_subject) values(${operator.userId},${operator.email},'Operator',${operator.subject})`;
+            await admin `insert into memberships(organization_id,user_id,role) values(${org},${operator.userId},'developer')`;
+            const { roundId, modelId } = await seedSignedRound(operator.subject), performed: string[] = [];
+            const withdraw = () => admin `update participants set status='suspended' where id=(select participant_id from round_roster where round_id=${roundId} order by participant_id limit 1)`;
+            const driver = new class extends BackendFixture {
+                async perform(kind: EffectKind, input: Record<string, unknown>, key: string) {
+                    performed.push(kind);
+                    if (point === { prepare: 'during preparation', verify: '', evaluate: 'during evaluation', publish: 'during publication' }[kind]) await withdraw();
+                    return super.perform(kind, input, key);
+                }
+            }();
+            driver.approved = true;
+            driver.verifyPatch = { prover: 'ezkl' }; // A made-up pass: no proof is produced or checked here.
+            let clock = Date.now(), stop = point === 'before the budget is charged';
+            const accept = () => acceptanceCoordinator(repo, org, false, operator, { driver, now: () => clock, fault: at => { if (stop && at === 'after_intent_commit') { stop = false; throw new Error('worker lost'); } } }).accept(roundId, `withdraw-${roundId}`);
+            if (point === 'before the request') await withdraw();
+            if (stop) {
+                await expect(accept()).rejects.toThrow('worker lost');
+                await withdraw();
+                clock += 60001;
+            }
+            const first = await accept();
+            if (point === 'after acceptance') await withdraw();
+            const again = await accept(), completed = point === 'after acceptance';
+            expect([first.status, first.body.error]).toEqual([completed ? 200 : 409, expected.error]);
+            expect(again).toEqual(first); // The same receipt or refusal, with nothing repeated.
+            expect(performed).toEqual(expected.effects);
+            const [budget] = await admin `select epsilon_spent from privacy_budgets where model_id=${modelId}`;
+            const count = async (table: string) => (await admin `select id from ${admin(table)} where round_id=${roundId}`).length;
+            expect([budget?.epsilon_spent, await count('exposure_events'), await count('proof_artifacts'), await count('aggregation_commitments')]).toEqual([expected.epsilon, expected.exposures, completed ? 1 : 0, completed ? 1 : 0]);
+            // The contributions and the frozen cohort stay on record.
+            expect([await count('client_updates'), (await admin `select participant_id from round_roster where round_id=${roundId}`).length]).toEqual([3, 3]);
+        });
     it('retains an unresolved upload and its charge across repository restart without replaying it', async () => {
         const { roundId, modelId } = await seedRound(), driver = new BackendFixture();
         driver.prepareThrows = true;

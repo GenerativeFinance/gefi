@@ -14,6 +14,7 @@ from unittest.mock import patch
 import run
 from aggregate import BASE_LANES, MEASURED
 from intelligence import manifest
+from intelligence.isolation import required_artifacts
 from intelligence.publish import publish
 
 SHA = "1" * 40
@@ -23,6 +24,7 @@ ENV = {
     "GITHUB_RUN_ID": "9007199254740993",
     "GITHUB_RUN_ATTEMPT": "2",
     "GITHUB_JOB": "python",
+    "GITHUB_WORKFLOW_REF": "GenerativeFinance/gefi/.github/workflows/platform-ci.yml@refs/heads/main",
     "CI_JOB_ID": "123456789",
 }
 ATTRIBUTION = manifest.attribution_from_env({**ENV, "CI_CHECK_RUN_ID": ENV["CI_JOB_ID"]})
@@ -117,6 +119,25 @@ class NormalizedPublication(unittest.TestCase):
 
 
 class WorkflowSidecar(unittest.TestCase):
+    def test_required_download_excludes_every_intelligence_sidecar(self):
+        workflow = (run.ROOT.parent / ".github/workflows/platform-ci.yml").read_text()
+        self.assertEqual(required_artifacts(workflow),
+                         {f"platform-{lane}" for lane in (*BASE_LANES, "changes", "containers", "financial")})
+
+    def test_wildcard_required_download_is_refused_by_the_isolation_check(self):
+        workflow = (run.ROOT.parent / ".github/workflows/platform-ci.yml").read_text()
+        allowed = "platform-{typescript,python,rust,contracts,changes,containers,financial}"
+        with self.assertRaisesRegex(ValueError, "^required_download_must_allowlist_artifacts$"):
+            required_artifacts(workflow.replace(allowed, "platform-*"))
+        with self.assertRaisesRegex(ValueError, "^required_download_includes_sidecar$"):
+            required_artifacts(workflow.replace(allowed, allowed.replace("rust", "rust,intelligence-rust")))
+        # A later download into the same directory is checked too, and one with no selector takes every artifact.
+        for step in ("          pattern: '*-attempt-1'\n", ""):
+            extra = ("      - uses: actions/download-artifact@0 # v0\n        with:\n" + step
+                     + "          path: platform/ci-results\n      - name: Require actual successful jobs")
+            with self.assertRaisesRegex(ValueError, "^required_download_must_allowlist_artifacts$"):
+                required_artifacts(workflow.replace("      - name: Require actual successful jobs", extra))
+
     def test_base_lanes_upload_sidecars_without_changing_normalized_artifact_paths(self):
         workflow = (run.ROOT.parent / ".github/workflows/platform-ci.yml").read_text()
         for lane in BASE_LANES:

@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import Mock
 
 from intelligence.local_runtime.common import canonical
+from intelligence.specialist_methods import corporate, quant, reporting, risk
 from intelligence.specialists import dispatch as d
 
 REV = "a" * 40
@@ -31,6 +32,41 @@ def request(name, args, **changes):
 
 def run(req, *refs, grant=GRANT):
     return d.dispatch(req, grant=grant, library=d.Library(refs or (ref(req["tool"]),)))
+
+
+class PolicyVersionTests(unittest.TestCase):
+    # Frozen: a retained study and every receipt issued under a version name these digests.
+    V1 = "abb49830819cb3cdd6d71aa41d2b8f63e068037418c9861b95c93bb98ba2f16d"
+    V2 = "a7b8d9fe860ec8b418888db54c47c562d4a599fb3f1367501f4fa51a86abb086"
+
+    def test_published_policy_versions_are_pinned_and_version_2_only_adds(self):
+        self.assertEqual((d.POLICY_V1.digest, d.POLICY_V2.digest, d.CURRENT_POLICY), (self.V1, self.V2, d.POLICY_V2))
+        self.assertEqual({name: d.POLICY_V2.tools[name] for name in d.POLICY_V1.tools}, dict(d.POLICY_V1.tools))
+        added = set(d.POLICY_V2.tools) - set(d.POLICY_V1.tools)
+        self.assertEqual(added, {name for module in (corporate, quant, reporting, risk) for name in module.METHODS})
+        for name in added:
+            with self.subTest(name):
+                result = d.dispatch(request(name, {}), grant=GRANT, library=d.Library([ref(name)]), policy=d.POLICY_V1)
+                self.assertEqual((result["reason"], result["policy_digest"]), ("tool_outside_role", self.V1))
+
+    def test_added_methods_refuse_malformed_arguments_with_a_reason_and_no_result(self):
+        for name in set(d.POLICY_V2.tools) - set(d.POLICY_V1.tools):
+            for arguments in ({}, {"currency": 1}, [], None, "x", {"rows": [None]}):
+                with self.subTest(name, arguments=arguments):
+                    result = run(request(name, arguments))
+                    self.assertEqual((result["status"], result["result"]), ("refused", None))
+                    self.assertTrue(result["reason"])
+
+    def test_a_method_without_a_declared_scope_cannot_be_registered(self):
+        with self.assertRaisesRegex(RuntimeError, "specialist_method_scope_undeclared"):
+            d._methods(d.RISK, risk, {"minimum-variance": "model"})
+
+    def test_every_curriculum_topic_routes_to_a_corporate_tool(self):
+        topics = corporate.load_curriculum()
+        self.assertTrue(topics)
+        for topic in topics:
+            method = corporate.route(topic, topics)["method"]
+            self.assertEqual(d.TOOLS[method].role, d.CORPORATE, topic)
 
 
 class SpecialistBoundaryTests(unittest.TestCase):

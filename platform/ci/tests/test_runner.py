@@ -317,7 +317,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(next(c for c in assess(stamped, jobs, "candidate", "same-source", attempt="2")
                               if c["name"] == "python")["producer_status"], "producer_unknown")
 
-    def test_a_foreign_run_is_neither_current_nor_reused_even_at_the_same_revision(self):
+    def test_a_report_of_another_or_an_unknown_run_is_refused_even_at_the_same_revision(self):
         from aggregate import produced
 
         jobs = {lane: {"result": "success"} for lane in PR_LANES}
@@ -329,10 +329,24 @@ class RunnerTests(unittest.TestCase):
                 producer["run_attempt"] = attempt
                 entries = assess(reports, jobs, "candidate", "same-source", attempt="2", run_id="102")
                 check = next(c for c in entries if c["name"] == "financial")
-                self.assertEqual(check["status"], "passed")
+                self.assertEqual((check["status"], check["reason"]), ("failed", "foreign_run"))
+                self.assertEqual(check["first_failure"]["message"], "foreign_run (job success)")
                 self.assertEqual(check["producer_status"], "foreign_run")
                 self.assertIsNone(check["reused_from_attempt"])
                 self.assertEqual(produced(check), f" [run 101, attempt {attempt}, foreign]")
+        # Every lane of this run passes, also from its earlier attempt; one that does not say where it came from fails.
+        for lane, report in reports.items():
+            report["producer"] = {**producer, "run_id": "102", "run_attempt": "1", "job": lane}
+        self.assertEqual({c["status"] for c in assess(reports, jobs, "candidate", "same-source", attempt="2", run_id="102")}, {"passed"})
+        for remove in (lambda r: r.pop("producer"), lambda r: r["producer"].pop("run_id"), lambda r: r["producer"].update(run_id=None)):
+            changed = json.loads(json.dumps(reports))
+            remove(changed["python"])
+            entries = {c["name"]: c for c in assess(changed, jobs, "candidate", "same-source", attempt="2", run_id="102")}
+            self.assertEqual((entries["python"]["status"], entries["python"]["reason"]), ("failed", "producer_unknown"))
+            self.assertEqual([n for n, c in entries.items() if c["status"] == "failed"], ["python"])
+        # A failure of the lane itself is still named first.
+        reports["rust"].update(revision="other", producer={**producer, "run_id": "9"})
+        self.assertEqual(next(c for c in assess(reports, jobs, "candidate", "same-source", attempt="2", run_id="102") if c["name"] == "rust")["reason"], "report_stale")
 
     def test_required_summary_lists_the_producing_attempt_per_lane(self):
         from aggregate import produced

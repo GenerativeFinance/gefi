@@ -9,6 +9,7 @@ import {
   jsonb,
   doublePrecision,
   uniqueIndex,
+  index,
   primaryKey,
   foreignKey,
   unique,
@@ -43,6 +44,8 @@ export const memberships = pgTable(
       .references(() => users.id),
     role: text("role").notNull(), // owner | admin | analyst | developer | regulator
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Set, with the role `removed`, when the member is removed (#1276, migration 0047). */
+    removedAt: timestamp("removed_at", { withTimezone: true }),
   },
   (t) => [uniqueIndex("membership_org_user").on(t.organizationId, t.userId)],
 );
@@ -62,6 +65,22 @@ export const browserSessions = pgTable("browser_sessions", {
   noticeVersion: text("notice_version"),
   noticeAcknowledgedAt: timestamp("notice_acknowledged_at", { withTimezone: true }),
 }, table => [unique("browser_sessions_sign_in_once").on(table.organizationId, table.signInDigest)]);
+
+/** One invitation by email (#1276, migration 0047). A trigger lets it be accepted or revoked once and never edited. */
+export const organizationInvitations = pgTable("organization_invitations", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  email: text("email").notNull(),
+  role: text("role").notNull(),
+  tokenDigest: text("token_digest").notNull().unique("organization_invitations_token_once"),
+  invitedBy: uuid("invited_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+  acceptedBy: uuid("accepted_by").references(() => users.id),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  revokedBy: uuid("revoked_by").references(() => users.id),
+}, table => [index("organization_invitations_organization").on(table.organizationId)]);
 
 /** Track A — calculation graph */
 export const models = pgTable("models", {
@@ -253,7 +272,12 @@ export const auditEvents = pgTable("audit_events", {
   subjectId: text("subject_id").notNull(),
   payload: jsonb("payload").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+  // #1275: the per-organisation hash chain. Null only on rows from before migration 0038.
+  sequence: integer("sequence"),
+  previousHash: text("previous_hash"),
+  hash: text("hash"),
+  // Constraint audit_events_chained (0038): PostgreSQL refuses a new row without a sequence.
+}, table => [unique("audit_events_sequence_once").on(table.organizationId, table.sequence)]);
 
 /** Immutable round input contract, retained with accepted-state backups. */
 export const roundManifests = pgTable("round_manifests", {
@@ -762,6 +786,122 @@ export const domainModelActivationRevocations = pgTable("domain_model_activation
   unique("domain_model_activation_revoked_once").on(table.activationId),
   foreignKey({ name: "domain_model_activation_revocation_scope", columns: [table.organizationId, table.projectId, table.activationId],
     foreignColumns: [domainModelActivations.organizationId, domainModelActivations.projectId, domainModelActivations.id] }),
+]);
+
+/** The model-use register (#1543, migration 0050): append-only rows whose decision rules are triggers in the migration. */
+const modelUseColumns = () => ({
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+});
+const modelUseCreatedAt = () => timestamp("created_at", { withTimezone: true }).notNull();
+
+export const domainModelUseThresholds = pgTable("domain_model_use_thresholds", {
+  ...modelUseColumns(),
+  modelClass: text("model_class").notNull(),
+  setVersion: integer("set_version").notNull(),
+  record: jsonb("record").notNull(),
+  recordDigest: text("record_digest").notNull(),
+  registeredBy: uuid("registered_by").notNull().references(() => users.id),
+  createdAt: modelUseCreatedAt(),
+}, table => [
+  unique("domain_model_use_threshold_version").on(table.organizationId, table.projectId, table.modelClass, table.setVersion),
+  unique("domain_model_use_threshold_scope").on(table.organizationId, table.projectId, table.id, table.modelClass),
+]);
+
+export const domainModelUses = pgTable("domain_model_uses", {
+  ...modelUseColumns(),
+  versionId: text("version_id").notNull(),
+  activationId: uuid("activation_id").notNull(),
+  capability: text("capability").notNull(),
+  thresholdSetId: uuid("threshold_set_id").notNull(),
+  modelClass: text("model_class").notNull(),
+  claim: text("claim").notNull(),
+  materiality: text("materiality").notNull(),
+  decisionOwner: uuid("decision_owner").notNull().references(() => users.id),
+  developer: uuid("developer").notNull().references(() => users.id),
+  validator: uuid("validator").notNull().references(() => users.id),
+  record: jsonb("record").notNull(),
+  recordDigest: text("record_digest").notNull(),
+  registeredBy: uuid("registered_by").notNull().references(() => users.id),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: modelUseCreatedAt(),
+}, table => [
+  unique("domain_model_use_idempotency").on(table.organizationId, table.registeredBy, table.idempotencyKey),
+  unique("domain_model_use_scope").on(table.organizationId, table.projectId, table.id),
+  unique("domain_model_use_threshold_binding").on(table.organizationId, table.projectId, table.id, table.thresholdSetId),
+  foreignKey({ name: "domain_model_use_version", columns: [table.organizationId, table.versionId], foreignColumns: [domainModelVersions.organizationId, domainModelVersions.id] }),
+  foreignKey({ name: "domain_model_use_activation", columns: [table.organizationId, table.projectId, table.activationId],
+    foreignColumns: [domainModelActivations.organizationId, domainModelActivations.projectId, domainModelActivations.id] }),
+  foreignKey({ name: "domain_model_use_thresholds", columns: [table.organizationId, table.projectId, table.thresholdSetId, table.modelClass],
+    foreignColumns: [domainModelUseThresholds.organizationId, domainModelUseThresholds.projectId, domainModelUseThresholds.id, domainModelUseThresholds.modelClass] }),
+]);
+
+export const domainModelUseObservations = pgTable("domain_model_use_observations", {
+  ...modelUseColumns(),
+  useId: uuid("use_id").notNull(),
+  thresholdSetId: uuid("threshold_set_id").notNull(),
+  windowFrom: timestamp("window_from", { withTimezone: true }).notNull(),
+  windowTo: timestamp("window_to", { withTimezone: true }).notNull(),
+  outcome: text("outcome").notNull(),
+  record: jsonb("record").notNull(),
+  recordDigest: text("record_digest").notNull(),
+  recordedBy: uuid("recorded_by").notNull().references(() => users.id),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: modelUseCreatedAt(),
+}, table => [
+  unique("domain_model_use_observation_idempotency").on(table.organizationId, table.useId, table.idempotencyKey),
+  foreignKey({ name: "domain_model_use_observation_use", columns: [table.organizationId, table.projectId, table.useId, table.thresholdSetId],
+    foreignColumns: [domainModelUses.organizationId, domainModelUses.projectId, domainModelUses.id, domainModelUses.thresholdSetId] }),
+]);
+
+export const domainModelUseEvents = pgTable("domain_model_use_events", {
+  ...modelUseColumns(),
+  useId: uuid("use_id").notNull(),
+  sequence: integer("sequence").notNull(),
+  kind: text("kind").notNull(),
+  caseId: uuid("case_id"),
+  actorId: uuid("actor_id").references(() => users.id),
+  observationId: uuid("observation_id").references(() => domainModelUseObservations.id),
+  body: jsonb("body").notNull(),
+  createdAt: modelUseCreatedAt(),
+}, table => [
+  unique("domain_model_use_event_order").on(table.useId, table.sequence),
+  foreignKey({ name: "domain_model_use_event_use", columns: [table.organizationId, table.projectId, table.useId],
+    foreignColumns: [domainModelUses.organizationId, domainModelUses.projectId, domainModelUses.id] }),
+]);
+
+export const domainModelUseReleases = pgTable("domain_model_use_releases", {
+  ...modelUseColumns(),
+  useId: uuid("use_id").notNull(),
+  receiptId: text("receipt_id").notNull(),
+  claimText: text("claim_text").notNull(),
+  scheduledFor: timestamp("scheduled_for", { withTimezone: true }).notNull(),
+  scheduledBy: uuid("scheduled_by").notNull().references(() => users.id),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: modelUseCreatedAt(),
+}, table => [
+  unique("domain_model_use_release_idempotency").on(table.organizationId, table.scheduledBy, table.idempotencyKey),
+  unique("domain_model_use_release_scope").on(table.organizationId, table.projectId, table.id),
+  foreignKey({ name: "domain_model_use_release_use", columns: [table.organizationId, table.projectId, table.useId],
+    foreignColumns: [domainModelUses.organizationId, domainModelUses.projectId, domainModelUses.id] }),
+  foreignKey({ name: "domain_model_use_release_receipt", columns: [table.organizationId, table.receiptId], foreignColumns: [domainRunOutputs.organizationId, domainRunOutputs.id] }),
+]);
+
+export const domainModelUseReleaseOutcomes = pgTable("domain_model_use_release_outcomes", {
+  ...modelUseColumns(),
+  releaseId: uuid("release_id").notNull(),
+  outcome: text("outcome").notNull(),
+  caseId: uuid("case_id").references(() => domainModelUseEvents.id),
+  actorId: uuid("actor_id").references(() => users.id),
+  createdAt: modelUseCreatedAt(),
+}, table => [
+  unique("domain_model_use_release_once").on(table.releaseId),
+  foreignKey({ name: "domain_model_use_release_outcome_scope", columns: [table.organizationId, table.projectId, table.releaseId],
+    foreignColumns: [domainModelUseReleases.organizationId, domainModelUseReleases.projectId, domainModelUseReleases.id] }),
 ]);
 
 export const domainCashReplays = pgTable("domain_cash_replays", {

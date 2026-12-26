@@ -7,7 +7,8 @@ Contract: `gefi.intel-infra.limits.v1` (`limits.v1.json`), checked by `intel_lim
 ## Budget: no ceiling is invented
 
 - `monthly_ceiling_minor` is `null` and its status is `owner_decision_required`.
-- The gate halts with `budget_unapproved` until the owner records a ceiling.
+- The gate halts with `budget_unapproved` until the owner records a ceiling, and with `budget_approval_from_future`
+  while the recorded approval is dated after the evaluation.
 - That record has three parts:
   - a positive integer number of minor units, never a float or a decimal string;
   - `status: approved`;

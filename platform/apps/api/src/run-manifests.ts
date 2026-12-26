@@ -9,6 +9,8 @@ export type RunManifestServices = {
   resolveGrants: DomainGrants;
   checkBindings(state: MemoryStore, principal: Principal, manifest: RunManifest): boolean;
   approveArtifactRead?(state: MemoryStore, principal: Principal, manifest: RunManifest, receipt?: OutputReceipt): boolean | Promise<boolean>;
+  /** Runs inside both transactions of recordOutput and throws to refuse. `committing` is true in the one that writes the receipt. */
+  approveOutput?(state: MemoryStore, principal: Principal, receipt: OutputReceipt, committing: boolean): void;
   readPermittedArtifact(
     scope: Scope,
     artifact: Readonly<OutputReceipt["artifact"]>,
@@ -127,6 +129,7 @@ export function createRunManifestRepository(
       const manifest = await transaction(async (state, access, principal) => {
         const manifest = boundOutput(state, access, receipt);
         if (services.checkBindings(state, principal, manifest) !== true) throw new Error("run_binding_unavailable");
+        services.approveOutput?.(state, principal, receipt, false);
         return manifest;
       }, receipt.scope.projectId);
       const bytes = await services.readPermittedArtifact(receipt.scope, receipt.artifact, receipt.artifact.bytes);
@@ -139,6 +142,7 @@ export function createRunManifestRepository(
           manifestId: receipt.manifestId, runId: receipt.runId, attemptId: scopedDomainId(receipt.scope.projectId, receipt.attemptId),
           createdAt: new Date(receipt.createdAt),
         });
+        services.approveOutput?.(state, principal, receipt, true);
         return receipt;
       }, receipt.scope.projectId);
     },

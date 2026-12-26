@@ -1,0 +1,1117 @@
+{
+  "model": "GF-M64",
+  "module": "gefi_quant/vol_arb.py and gefi_quant/vol_arb_width.py",
+  "producerVersion": "vol-arb-black76-residual-1.0.0 and 1.1.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. The registered GF-M64 study is a retained failure; none of these tests reads or changes it. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "vol_arb.py",
+      "old": "math.erfc(-x / math.sqrt(2))",
+      "new": "math.erfc(-x / math.sqrt(2))",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "cdf-sign",
+      "rule": "normal distribution",
+      "file": "vol_arb.py",
+      "old": "math.erfc(-x / math.sqrt(2))",
+      "new": "math.erfc(x / math.sqrt(2))",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_greeks_match_finite_differences",
+        "test_m64_vol_arb.VolArbTests.test_unit_conversion_and_hedge",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "greeks-domain-vol",
+      "rule": "Greeks need positive years and volatility",
+      "file": "vol_arb.py",
+      "old": "if years <= 0 or vol <= 0:",
+      "new": "if years <= 0 or vol < 0:",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_greeks_need_time_and_volatility"
+      ]
+    },
+    {
+      "id": "greeks-domain-years",
+      "rule": "Greeks need positive years and volatility",
+      "file": "vol_arb.py",
+      "old": "if years <= 0 or vol <= 0:",
+      "new": "if years < 0 or vol <= 0:",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_greeks_need_time_and_volatility"
+      ]
+    },
+    {
+      "id": "delta-put",
+      "rule": "put delta is N(d1)-1",
+      "file": "vol_arb.py",
+      "old": "else _norm_cdf(d1) - 1)",
+      "new": "else _norm_cdf(d1))",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_greeks_match_finite_differences",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "delta-discount",
+      "rule": "delta is discounted",
+      "file": "vol_arb.py",
+      "old": "delta = discount * (",
+      "new": "delta = (",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_greeks_match_finite_differences",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "gamma-discount",
+      "rule": "gamma is discounted",
+      "file": "vol_arb.py",
+      "old": "gamma = discount * pdf",
+      "new": "gamma = pdf",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_greeks_match_finite_differences",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "vega-discount",
+      "rule": "vega is discounted",
+      "file": "vol_arb.py",
+      "old": "vega = discount * forward",
+      "new": "vega = forward",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_greeks_match_finite_differences",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "theta-sign",
+      "rule": "theta is a decay",
+      "file": "vol_arb.py",
+      "old": "theta = -discount",
+      "new": "theta = discount",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_greeks_match_finite_differences",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "d2",
+      "rule": "d2 is d1 less the spread",
+      "file": "vol_arb.py",
+      "old": "d2 = d1 - s",
+      "new": "d2 = d1 + s",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "surface-empty",
+      "rule": "a surface has at least one expiry",
+      "file": "vol_arb.py",
+      "old": "not 1 <= len(rows) <= 32",
+      "new": "not 0 <= len(rows) <= 32",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_surface_limits"
+      ]
+    },
+    {
+      "id": "surface-max",
+      "rule": "at most 32 expiries",
+      "file": "vol_arb.py",
+      "old": "not 1 <= len(rows) <= 32",
+      "new": "not 1 <= len(rows) <= 33",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_surface_limits"
+      ]
+    },
+    {
+      "id": "surface-max-low",
+      "rule": "32 expiries are allowed",
+      "file": "vol_arb.py",
+      "old": "not 1 <= len(rows) <= 32",
+      "new": "not 1 <= len(rows) <= 31",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_surface_limits"
+      ]
+    },
+    {
+      "id": "surface-date",
+      "rule": "surface dates are real dates",
+      "file": "vol_arb.py",
+      "old": "        day(r[\"expiryDate\"], \"surface.expiryDate\")\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_surface_limits"
+      ]
+    },
+    {
+      "id": "surface-zero",
+      "rule": "volatility is positive",
+      "file": "vol_arb.py",
+      "old": "not 0 < vol <= 5",
+      "new": "not 0 <= vol <= 5",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_surface_limits"
+      ]
+    },
+    {
+      "id": "surface-high",
+      "rule": "volatility is at most 5",
+      "file": "vol_arb.py",
+      "old": "not 0 < vol <= 5",
+      "new": "not 0 < vol",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_surface_limits"
+      ]
+    },
+    {
+      "id": "surface-high-edge",
+      "rule": "volatility 5 is allowed",
+      "file": "vol_arb.py",
+      "old": "not 0 < vol <= 5",
+      "new": "not 0 < vol < 5",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_surface_limits"
+      ]
+    },
+    {
+      "id": "surface-duplicate",
+      "rule": "one volatility per expiry",
+      "file": "vol_arb.py",
+      "old": " or r[\"expiryDate\"] in out:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_surface_limits"
+      ]
+    },
+    {
+      "id": "rmse-mean",
+      "rule": "RMSE divides by the count",
+      "file": "vol_arb.py",
+      "old": "/ len(values)) if values",
+      "new": "/ max(len(values) - 1, 1)) if values",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_rules.VolArbFitError.test_wide_valid_quote_is_inside_bid_ask_and_scored_at_its_mid",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_a_loose_limit_reproduces_1_0_0_rows_and_price_rmse_with_units"
+      ]
+    },
+    {
+      "id": "rmse-square",
+      "rule": "RMSE squares the residuals",
+      "file": "vol_arb.py",
+      "old": "sum(v * v for v in values)",
+      "new": "sum(abs(v) for v in values)",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_rules.VolArbFitError.test_holdout_error_is_a_price_residual_that_execution_costs_do_not_move",
+        "test_m64_vol_arb_rules.VolArbFitError.test_wide_valid_quote_is_inside_bid_ask_and_scored_at_its_mid",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_a_loose_limit_reproduces_1_0_0_rows_and_price_rmse_with_units"
+      ]
+    },
+    {
+      "id": "calibration-id-field",
+      "rule": "calibration id is an identity",
+      "file": "vol_arb.py",
+      "old": "identity(s[\"calibrationId\"], \"surface.calibrationId\"); ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_surface_identity_and_calibration_list"
+      ]
+    },
+    {
+      "id": "source-id-field",
+      "rule": "source id is an identity",
+      "file": "vol_arb.py",
+      "old": "; identity(s[\"sourceId\"], \"surface.sourceId\")",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_surface_identity_and_calibration_list"
+      ]
+    },
+    {
+      "id": "objective",
+      "rule": "fitting objective is one of three",
+      "file": "vol_arb.py",
+      "old": "if s[\"fittingObjective\"] not in (",
+      "new": "if s[\"fittingObjective\"] is None and s[\"fittingObjective\"] not in (",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_surface_identity_and_calibration_list"
+      ]
+    },
+    {
+      "id": "calibration-duplicate",
+      "rule": "a calibration quote is listed once",
+      "file": "vol_arb.py",
+      "old": " or len(set(s[\"calibrationQuoteIds\"])) != len(s[\"calibrationQuoteIds\"]):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_surface_identity_and_calibration_list"
+      ]
+    },
+    {
+      "id": "calibration-list",
+      "rule": "calibration ids are a list",
+      "file": "vol_arb.py",
+      "old": "not isinstance(s[\"calibrationQuoteIds\"], list) or",
+      "new": "isinstance(s[\"calibrationQuoteIds\"], int) or",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_surface_identity_and_calibration_list"
+      ]
+    },
+    {
+      "id": "cost-negative",
+      "rule": "cost is not negative",
+      "file": "vol_arb.py",
+      "old": "if cost_unit < 0 or",
+      "new": "if",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_rules.VolArbFinancingCost.test_cost_domain_is_refused"
+      ]
+    },
+    {
+      "id": "financing-high",
+      "rule": "financing rate is at most 100%",
+      "file": "vol_arb.py",
+      "old": "0 <= financing <= 1",
+      "new": "0 <= financing",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_rules.VolArbFinancingCost.test_cost_domain_is_refused"
+      ]
+    },
+    {
+      "id": "financing-edge",
+      "rule": "a 100% rate is allowed",
+      "file": "vol_arb.py",
+      "old": "0 <= financing <= 1",
+      "new": "0 <= financing < 1",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_rules.VolArbFinancingCost.test_inside_spread_quote_has_no_edge_whatever_the_cost"
+      ]
+    },
+    {
+      "id": "financing-negative",
+      "rule": "financing rate is not negative",
+      "file": "vol_arb.py",
+      "old": "0 <= financing <= 1",
+      "new": "financing <= 1",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_rules.VolArbFinancingCost.test_cost_domain_is_refused"
+      ]
+    },
+    {
+      "id": "quotes-list",
+      "rule": "quotes are a list",
+      "file": "vol_arb.py",
+      "old": "    if not isinstance(c[\"quotes\"], list):\n        raise NumericalError(\"QUOTE_LIMIT\", \"quotes\")\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_surface_identity_and_calibration_list"
+      ]
+    },
+    {
+      "id": "roles-swapped",
+      "rule": "listed quotes are the calibration set",
+      "file": "vol_arb.py",
+      "old": "\"calibration\" if q[\"id\"] in calibration_ids else \"holdout\"",
+      "new": "\"holdout\" if q[\"id\"] in calibration_ids else \"calibration\"",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_reference_cases",
+        "test_m64_vol_arb_empty_priced.EmptyPricedRolesAsMeasured.test_four_crossing_patterns",
+        "test_m64_vol_arb_escaped_faults.WidthRule.test_a_price_with_no_implied_volatility_is_counted",
+        "test_m64_vol_arb_escaped_faults.WidthRule.test_a_quote_that_was_not_priced_is_not_scored",
+        "test_m64_vol_arb_escaped_faults.WidthRule.test_a_zero_mid_is_left_out_and_labelled",
+        "test_m64_vol_arb_rules.VolArbContractRules.test_crossed_quote_is_excluded_per_quote_as_measured",
+        "test_m64_vol_arb_rules.VolArbContractRules.test_expiry_before_valuation_is_excluded",
+        "test_m64_vol_arb_rules.VolArbContractRules.test_expiry_without_a_surface_volatility_is_not_priced",
+        "test_m64_vol_arb_rules.VolArbContractRules.test_only_european_exercise_is_priced",
+        "test_m64_vol_arb_rules.VolArbContractRules.test_supplied_year_fraction_must_equal_act365f",
+        "test_m64_vol_arb_rules.VolArbFitError.test_holdout_error_is_a_price_residual_that_execution_costs_do_not_move",
+        "test_m64_vol_arb_rules.VolArbFitError.test_missing_bid_or_ask_keeps_an_excluded_disposition",
+        "test_m64_vol_arb_rules.VolArbFitError.test_wide_valid_quote_is_inside_bid_ask_and_scored_at_its_mid",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_quotes_wider_than_the_declared_limit_leave_the_fit_but_keep_their_numbers",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_vol_point_rmse_is_recomputed_from_implied_and_surface_volatility"
+      ]
+    },
+    {
+      "id": "unknown-calibration",
+      "rule": "calibration ids must be quoted",
+      "file": "vol_arb.py",
+      "old": "    if unknown:",
+      "new": "    if len(unknown) > 1:",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "scenario-count",
+      "rule": "at most 16 scenarios",
+      "file": "vol_arb.py",
+      "old": "len(c[\"hedgeScenarios\"]) > 16",
+      "new": "len(c[\"hedgeScenarios\"]) > 17",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_scenario_limits"
+      ]
+    },
+    {
+      "id": "scenario-count-low",
+      "rule": "16 scenarios are allowed",
+      "file": "vol_arb.py",
+      "old": "len(c[\"hedgeScenarios\"]) > 16",
+      "new": "len(c[\"hedgeScenarios\"]) > 15",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_scenario_limits"
+      ]
+    },
+    {
+      "id": "scenario-list",
+      "rule": "scenarios are a list",
+      "file": "vol_arb.py",
+      "old": "if not isinstance(c[\"hedgeScenarios\"], list) or",
+      "new": "if",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_scenario_limits"
+      ]
+    },
+    {
+      "id": "scenario-id",
+      "rule": "a scenario id is an identity",
+      "file": "vol_arb.py",
+      "old": "        identity(h[\"id\"], \"hedgeScenarios.id\")\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_scenario_limits"
+      ]
+    },
+    {
+      "id": "scenario-domain",
+      "rule": "the forward stays positive",
+      "file": "vol_arb.py",
+      "old": "if shift <= -1:",
+      "new": "if shift < -1:",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Refusals.test_scenario_limits"
+      ]
+    },
+    {
+      "id": "excluded-kept",
+      "rule": "a failed-parity quote is not scored",
+      "file": "vol_arb.py",
+      "old": "\"duplicate_contract_quote\", \"put_call_spread_parity_failed\")",
+      "new": "\"duplicate_contract_quote\")",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_parity_failure_excluded_and_proof_blocked"
+      ]
+    },
+    {
+      "id": "excluded-duplicate",
+      "rule": "a duplicate contract is not scored",
+      "file": "vol_arb.py",
+      "old": "\"duplicate_contract_quote\", \"put",
+      "new": "\"put",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Edges.test_duplicate_contracts_and_mixed_tenors_are_not_scored"
+      ]
+    },
+    {
+      "id": "excluded-context",
+      "rule": "an inconsistent tenor is not scored",
+      "file": "vol_arb.py",
+      "old": "\"inconsistent_tenor_market_context\", ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Edges.test_duplicate_contracts_and_mixed_tenors_are_not_scored"
+      ]
+    },
+    {
+      "id": "excluded-code",
+      "rule": "the exclusion code is reported",
+      "file": "vol_arb.py",
+      "old": "q.get(\"code\", q[\"status\"])",
+      "new": "q[\"status\"]",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_empty_priced.EmptyPricedRolesAsMeasured.test_four_crossing_patterns",
+        "test_m64_vol_arb_empty_priced.EmptyPricedRolesAsMeasured.test_nothing_priced_still_reports_computed_with_no_scores",
+        "test_m64_vol_arb_rules.VolArbContractRules.test_crossed_quote_is_excluded_per_quote_as_measured",
+        "test_m64_vol_arb_rules.VolArbContractRules.test_expiry_before_valuation_is_excluded",
+        "test_m64_vol_arb_rules.VolArbContractRules.test_only_european_exercise_is_priced",
+        "test_m64_vol_arb_rules.VolArbContractRules.test_supplied_year_fraction_must_equal_act365f",
+        "test_m64_vol_arb_rules.VolArbFitError.test_missing_bid_or_ask_keeps_an_excluded_disposition",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "no-surface",
+      "rule": "no volatility for the expiry",
+      "file": "vol_arb.py",
+      "old": "        if vol is None:\n",
+      "new": "        if vol is None:\n            vol = 0.2\n        if vol is None:\n",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.WidthRule.test_a_quote_that_was_not_priced_is_not_scored",
+        "test_m64_vol_arb_rules.VolArbContractRules.test_expiry_without_a_surface_volatility_is_not_priced"
+      ]
+    },
+    {
+      "id": "expired",
+      "rule": "an expiring quote is not priced",
+      "file": "vol_arb.py",
+      "old": "        if t == 0:",
+      "new": "        if t < 0:",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_rules.VolArbContractRules.test_expiry_on_valuation_date_is_not_priced"
+      ]
+    },
+    {
+      "id": "financing-time",
+      "rule": "financing accrues over the term",
+      "file": "vol_arb.py",
+      "old": "model * float(financing) * t",
+      "new": "model * float(financing)",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Edges.test_financing_runs_for_the_whole_term"
+      ]
+    },
+    {
+      "id": "financing-base",
+      "rule": "financing is on the model price",
+      "file": "vol_arb.py",
+      "old": "model * float(financing) * t",
+      "new": "q[\"mid\"] * float(financing) * t",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Edges.test_financing_runs_for_the_whole_term",
+        "test_m64_vol_arb_rules.VolArbFinancingCost.test_financing_is_model_price_times_rate_times_years",
+        "test_m64_vol_arb_rules.VolArbFinancingCost.test_net_edge_falls_with_financing_and_does_not_survive_past_break_even",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "total-cost",
+      "rule": "both costs count",
+      "file": "vol_arb.py",
+      "old": "total_cost = float(cost_unit) + financing_cost",
+      "new": "total_cost = max(float(cost_unit), financing_cost)",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_rules.VolArbFinancingCost.test_financing_is_model_price_times_rate_times_years",
+        "test_m64_vol_arb_rules.VolArbFinancingCost.test_net_edge_falls_with_financing_and_does_not_survive_past_break_even",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "rich-at-bid",
+      "rule": "at the bid there is no edge",
+      "file": "vol_arb.py",
+      "old": "if model < q[\"bid\"]:",
+      "new": "if model <= q[\"bid\"]:",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Edges.test_a_model_price_on_the_bid_or_ask_has_no_edge"
+      ]
+    },
+    {
+      "id": "cheap-at-ask",
+      "rule": "at the ask there is no edge",
+      "file": "vol_arb.py",
+      "old": "elif model > q[\"ask\"]:",
+      "new": "elif model >= q[\"ask\"]:",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Edges.test_a_model_price_on_the_bid_or_ask_has_no_edge"
+      ]
+    },
+    {
+      "id": "rich-from-mid",
+      "rule": "a rich quote is sold at the bid",
+      "file": "vol_arb.py",
+      "old": "q[\"bid\"] - model, \"quote_rich",
+      "new": "q[\"mid\"] - model, \"quote_rich",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_reference_cases",
+        "test_m64_vol_arb_escaped_faults.Edges.test_an_edge_equal_to_its_cost_does_not_survive",
+        "test_m64_vol_arb_escaped_faults.Edges.test_financing_runs_for_the_whole_term",
+        "test_m64_vol_arb_rules.VolArbFinancingCost.test_financing_is_model_price_times_rate_times_years",
+        "test_m64_vol_arb_rules.VolArbFinancingCost.test_net_edge_falls_with_financing_and_does_not_survive_past_break_even",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "cheap-from-mid",
+      "rule": "a cheap quote is bought at the ask",
+      "file": "vol_arb.py",
+      "old": "model - q[\"ask\"], \"quote_cheap",
+      "new": "model - q[\"mid\"], \"quote_cheap",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "cheap-label",
+      "rule": "a cheap quote is labelled cheap",
+      "file": "vol_arb.py",
+      "old": "\"quote_cheap_model_above_ask\"",
+      "new": "\"quote_rich_model_below_bid\"",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_quotes_wider_than_the_declared_limit_leave_the_fit_but_keep_their_numbers"
+      ]
+    },
+    {
+      "id": "net-floor",
+      "rule": "a negative net edge stays visible",
+      "file": "vol_arb.py",
+      "old": "net = edge - total_cost if edge > 0 else 0.0",
+      "new": "net = max(edge - total_cost, 0.0) if edge > 0 else 0.0",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_reference_cases",
+        "test_m64_vol_arb_rules.VolArbFinancingCost.test_net_edge_falls_with_financing_and_does_not_survive_past_break_even"
+      ]
+    },
+    {
+      "id": "survive-zero",
+      "rule": "a net edge of zero does not survive",
+      "file": "vol_arb.py",
+      "old": "if edge > 0 and net <= 0:",
+      "new": "if edge > 0 and net < 0:",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Edges.test_an_edge_equal_to_its_cost_does_not_survive"
+      ]
+    },
+    {
+      "id": "residual-sign",
+      "rule": "residual is mid less model",
+      "file": "vol_arb.py",
+      "old": "\"priceResidualMidMinusModel\": q[\"mid\"] - model",
+      "new": "\"priceResidualMidMinusModel\": model - q[\"mid\"]",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_rules.VolArbFitError.test_wide_valid_quote_is_inside_bid_ask_and_scored_at_its_mid",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "vol-point-sign",
+      "rule": "volatility residual is implied less model",
+      "file": "vol_arb.py",
+      "old": "(iv - vol) * 100",
+      "new": "(vol - iv) * 100",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_reference_cases",
+        "test_m64_vol_arb.VolArbTests.test_unit_conversion_and_hedge",
+        "test_m64_vol_arb_rules.VolArbFitError.test_fit_error_units_do_not_follow_the_fitting_objective",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "vol-point-scale",
+      "rule": "volatility points are hundredths",
+      "file": "vol_arb.py",
+      "old": "(iv - vol) * 100",
+      "new": "(iv - vol) * 10000",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_reference_cases",
+        "test_m64_vol_arb.VolArbTests.test_unit_conversion_and_hedge",
+        "test_m64_vol_arb_rules.VolArbFitError.test_fit_error_units_do_not_follow_the_fitting_objective",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_vol_point_rmse_is_recomputed_from_implied_and_surface_volatility"
+      ]
+    },
+    {
+      "id": "new-forward",
+      "rule": "the forward shift is relative",
+      "file": "vol_arb.py",
+      "old": "f * (1 + shift), k",
+      "new": "f + shift, k",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_unit_conversion_and_hedge",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "vol-shift",
+      "rule": "the volatility shift is applied",
+      "file": "vol_arb.py",
+      "old": "max(vol + dv, 0.0)",
+      "new": "max(vol, 0.0)",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Edges.test_volatility_scenarios"
+      ]
+    },
+    {
+      "id": "vol-floor",
+      "rule": "volatility does not go below zero",
+      "file": "vol_arb.py",
+      "old": "max(vol + dv, 0.0)",
+      "new": "abs(vol + dv)",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Edges.test_volatility_scenarios"
+      ]
+    },
+    {
+      "id": "hedge-sign",
+      "rule": "the hedge offsets delta",
+      "file": "vol_arb.py",
+      "old": "hedge_pnl = -g",
+      "new": "hedge_pnl = g",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_unit_conversion_and_hedge",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "hedge-size",
+      "rule": "the hedge uses the forward level",
+      "file": "vol_arb.py",
+      "old": "g[\"deltaForward\"] * f * shift",
+      "new": "g[\"deltaForward\"] * k * shift",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "hedged-total",
+      "rule": "hedged result adds both legs",
+      "file": "vol_arb.py",
+      "old": "\"hedgedPnL\": option_pnl + hedge_pnl",
+      "new": "\"hedgedPnL\": option_pnl - hedge_pnl",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_unit_conversion_and_hedge",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "fit-residual",
+      "rule": "the fit uses mid less model",
+      "file": "vol_arb.py",
+      "old": "residuals[role].append(q[\"mid\"] - model)",
+      "new": "residuals[role].append(edge)",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_rules.VolArbFitError.test_holdout_error_is_a_price_residual_that_execution_costs_do_not_move",
+        "test_m64_vol_arb_rules.VolArbFitError.test_wide_valid_quote_is_inside_bid_ask_and_scored_at_its_mid",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_a_loose_limit_reproduces_1_0_0_rows_and_price_rmse_with_units"
+      ]
+    },
+    {
+      "id": "group-kind",
+      "rule": "calls and puts are checked apart",
+      "file": "vol_arb.py",
+      "old": "setdefault((q[\"expiryDate\"], kind), [])",
+      "new": "setdefault((q[\"expiryDate\"], \"call\"), [])",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Diagnostics.test_prices_must_move_the_right_way_with_strike",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged"
+      ]
+    },
+    {
+      "id": "put-monotone",
+      "rule": "puts rise with strike",
+      "file": "vol_arb.py",
+      "old": "if kind == \"call\" else p2 < p1",
+      "new": "if kind == \"call\" else p2 > p1",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Diagnostics.test_prices_must_move_the_right_way_with_strike"
+      ]
+    },
+    {
+      "id": "monotone-equal",
+      "rule": "equal prices are allowed",
+      "file": "vol_arb.py",
+      "old": "bad = p2 > p1 if",
+      "new": "bad = p2 >= p1 if",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Diagnostics.test_prices_must_move_the_right_way_with_strike"
+      ]
+    },
+    {
+      "id": "butterfly-weight",
+      "rule": "weights follow strike distance",
+      "file": "vol_arb.py",
+      "old": "w = (k3 - k2) / (k3 - k1)",
+      "new": "w = 0.5",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Diagnostics.test_butterfly_weights_follow_the_strikes"
+      ]
+    },
+    {
+      "id": "butterfly-swap",
+      "rule": "the nearer strike weighs more",
+      "file": "vol_arb.py",
+      "old": "w = (k3 - k2) / (k3 - k1)",
+      "new": "w = (k2 - k1) / (k3 - k1)",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Diagnostics.test_butterfly_weights_follow_the_strikes"
+      ]
+    },
+    {
+      "id": "butterfly-tolerance",
+      "rule": "tolerance is 1e-12",
+      "file": "vol_arb.py",
+      "old": "(1 - w) * p3 + 1e-12",
+      "new": "(1 - w) * p3 + 1e-2",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Diagnostics.test_butterfly_weights_follow_the_strikes"
+      ]
+    },
+    {
+      "id": "sort",
+      "rule": "quotes are checked in strike order",
+      "file": "vol_arb.py",
+      "old": "        values.sort()\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Diagnostics.test_quotes_are_compared_in_strike_order"
+      ]
+    },
+    {
+      "id": "variance-vol",
+      "rule": "total variance uses squared volatility",
+      "file": "vol_arb.py",
+      "old": "(e, v * v *",
+      "new": "(e, v *",
+      "expectedFailingTests": [
+        "test_m64_vol_arb.VolArbTests.test_reference_cases",
+        "test_m64_vol_arb_escaped_faults.Diagnostics.test_total_variance_uses_time"
+      ]
+    },
+    {
+      "id": "variance-time",
+      "rule": "total variance uses time from valuation",
+      "file": "vol_arb.py",
+      "old": "(day(e, \"surface\") - valuation).days / 365)",
+      "new": "1)",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Diagnostics.test_total_variance_uses_time"
+      ]
+    },
+    {
+      "id": "variance-equal",
+      "rule": "equal total variance is allowed",
+      "file": "vol_arb.py",
+      "old": "if w2 < w1:",
+      "new": "if w2 <= w1:",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Diagnostics.test_total_variance_uses_time"
+      ]
+    },
+    {
+      "id": "surface-order",
+      "rule": "expiries are compared in date order",
+      "file": "vol_arb.py",
+      "old": "ordered = sorted(surface.items())",
+      "new": "ordered = list(surface.items())",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Diagnostics.test_total_variance_uses_time"
+      ]
+    },
+    {
+      "id": "calibration-count",
+      "rule": "the count is of listed quotes",
+      "file": "vol_arb.py",
+      "old": "\"calibrationQuoteCount\": len(calibration_ids)",
+      "new": "\"calibrationQuoteCount\": len(residuals[\"calibration\"])",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_empty_priced.EmptyPricedRolesAsMeasured.test_four_crossing_patterns"
+      ]
+    },
+    {
+      "id": "fit-swap",
+      "rule": "calibration and holdout errors are apart",
+      "file": "vol_arb.py",
+      "old": "\"calibrationRmse\": _rmse(residuals[\"calibration\"])",
+      "new": "\"calibrationRmse\": _rmse(residuals[\"holdout\"])",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_empty_priced.EmptyPricedRolesAsMeasured.test_four_crossing_patterns",
+        "test_m64_vol_arb_rules.VolArbFitError.test_holdout_error_is_a_price_residual_that_execution_costs_do_not_move",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_1_0_0_producer_and_its_declared_example_are_unchanged",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_a_loose_limit_reproduces_1_0_0_rows_and_price_rmse_with_units"
+      ]
+    },
+    {
+      "id": "input-copy",
+      "rule": "the echoed input is a copy",
+      "file": "vol_arb.py",
+      "old": "\"input\": deepcopy(c)}",
+      "new": "\"input\": c}",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.Edges.test_the_echoed_input_is_a_copy"
+      ]
+    },
+    {
+      "id": "w-basis",
+      "rule": "the basis is relative to mid",
+      "file": "vol_arb_width.py",
+      "old": "if rule[\"basis\"] != WIDTH_BASIS:",
+      "new": "if not isinstance(rule[\"basis\"], str):",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_the_width_rule_must_be_declared"
+      ]
+    },
+    {
+      "id": "w-limit-zero",
+      "rule": "the limit is positive",
+      "file": "vol_arb_width.py",
+      "old": "not 0 < limit <= 2",
+      "new": "not 0 <= limit <= 2",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_the_width_rule_must_be_declared"
+      ]
+    },
+    {
+      "id": "w-limit-high",
+      "rule": "the limit is at most 2",
+      "file": "vol_arb_width.py",
+      "old": "not 0 < limit <= 2",
+      "new": "not 0 < limit <= 3",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_the_width_rule_must_be_declared"
+      ]
+    },
+    {
+      "id": "w-limit-edge",
+      "rule": "a limit of 2 is allowed",
+      "file": "vol_arb_width.py",
+      "old": "not 0 < limit <= 2",
+      "new": "not 0 < limit < 2",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.WidthRule.test_a_price_with_no_implied_volatility_is_counted",
+        "test_m64_vol_arb_escaped_faults.WidthRule.test_a_quote_that_was_not_priced_is_not_scored",
+        "test_m64_vol_arb_escaped_faults.WidthRule.test_a_zero_mid_is_left_out_and_labelled",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_a_loose_limit_reproduces_1_0_0_rows_and_price_rmse_with_units",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_vol_point_rmse_is_recomputed_from_implied_and_surface_volatility"
+      ]
+    },
+    {
+      "id": "w-rmse-mean",
+      "rule": "RMSE divides by the count",
+      "file": "vol_arb_width.py",
+      "old": "/ len(values)) if values",
+      "new": "/ max(len(values) - 1, 1)) if values",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_a_loose_limit_reproduces_1_0_0_rows_and_price_rmse_with_units",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_vol_point_rmse_is_recomputed_from_implied_and_surface_volatility"
+      ]
+    },
+    {
+      "id": "w-required",
+      "rule": "the rule has no default",
+      "file": "vol_arb_width.py",
+      "old": "    if \"widthRule\" not in c:\n",
+      "new": "    c = {\"widthRule\": {\"basis\": WIDTH_BASIS, \"maxRelativeSpread\": \"2\"}, **c}\n    if \"widthRule\" not in c:\n",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_the_width_rule_must_be_declared"
+      ]
+    },
+    {
+      "id": "w-mid",
+      "rule": "mid is the average",
+      "file": "vol_arb_width.py",
+      "old": "mid = (bid + ask) / 2",
+      "new": "mid = ask",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_a_spread_equal_to_the_limit_is_kept",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_quotes_wider_than_the_declared_limit_leave_the_fit_but_keep_their_numbers"
+      ]
+    },
+    {
+      "id": "w-spread",
+      "rule": "spread is ask less bid",
+      "file": "vol_arb_width.py",
+      "old": "Fraction(ask - bid) / mid",
+      "new": "Fraction(ask - bid) / 2 / mid",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_a_spread_equal_to_the_limit_is_kept",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_quotes_wider_than_the_declared_limit_leave_the_fit_but_keep_their_numbers"
+      ]
+    },
+    {
+      "id": "w-inclusive",
+      "rule": "a spread at the limit is kept",
+      "file": "vol_arb_width.py",
+      "old": "relative > limit:",
+      "new": "relative >= limit:",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_a_spread_equal_to_the_limit_is_kept"
+      ]
+    },
+    {
+      "id": "w-zero-mid",
+      "rule": "a zero mid is excluded",
+      "file": "vol_arb_width.py",
+      "old": "if relative is None or relative > limit:",
+      "new": "if relative is not None and relative > limit:",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.WidthRule.test_a_zero_mid_is_left_out_and_labelled"
+      ]
+    },
+    {
+      "id": "w-zero-label",
+      "rule": "a zero mid is labelled",
+      "file": "vol_arb_width.py",
+      "old": "\"mid_zero\" if relative is None else \"too_wide\"",
+      "new": "\"too_wide\"",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.WidthRule.test_a_zero_mid_is_left_out_and_labelled"
+      ]
+    },
+    {
+      "id": "w-before",
+      "rule": "the first class is kept",
+      "file": "vol_arb_width.py",
+      "old": "classificationBeforeWidthRule=row[\"classification\"]",
+      "new": "classificationBeforeWidthRule=\"excluded_spread_too_wide\"",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_quotes_wider_than_the_declared_limit_leave_the_fit_but_keep_their_numbers"
+      ]
+    },
+    {
+      "id": "w-count-wide",
+      "rule": "wide quotes are counted",
+      "file": "vol_arb_width.py",
+      "old": "            acc[\"tooWide\"] += 1\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.WidthRule.test_a_zero_mid_is_left_out_and_labelled",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_quotes_wider_than_the_declared_limit_leave_the_fit_but_keep_their_numbers"
+      ]
+    },
+    {
+      "id": "w-count-missing",
+      "rule": "quotes without volatility are counted",
+      "file": "vol_arb_width.py",
+      "old": "            acc[\"missingVol\"] += 1\n",
+      "new": "            pass\n",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.WidthRule.test_a_price_with_no_implied_volatility_is_counted"
+      ]
+    },
+    {
+      "id": "w-vol",
+      "rule": "the volatility error uses points",
+      "file": "vol_arb_width.py",
+      "old": "acc[\"vol\"].append(row[\"volPointResidual\"])",
+      "new": "acc[\"vol\"].append(row[\"volPointResidual\"] / 100)",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_vol_point_rmse_is_recomputed_from_implied_and_surface_volatility"
+      ]
+    },
+    {
+      "id": "w-price-role",
+      "rule": "each role has its own errors",
+      "file": "vol_arb_width.py",
+      "old": "acc = fit[row[\"role\"]]",
+      "new": "acc = fit[\"holdout\"]",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_a_loose_limit_reproduces_1_0_0_rows_and_price_rmse_with_units",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_quotes_wider_than_the_declared_limit_leave_the_fit_but_keep_their_numbers",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_vol_point_rmse_is_recomputed_from_implied_and_surface_volatility"
+      ]
+    },
+    {
+      "id": "w-not-priced",
+      "rule": "an unpriced quote is not scored",
+      "file": "vol_arb_width.py",
+      "old": "if \"modelPrice\" not in row:",
+      "new": "if row[\"classification\"] == \"excluded\" and \"modelPrice\" not in row:",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_escaped_faults.WidthRule.test_a_quote_that_was_not_priced_is_not_scored"
+      ]
+    },
+    {
+      "id": "w-fit-swap",
+      "rule": "roles are not swapped",
+      "file": "vol_arb_width.py",
+      "old": "\"calibration\": summary(fit[\"calibration\"])",
+      "new": "\"calibration\": summary(fit[\"holdout\"])",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_a_loose_limit_reproduces_1_0_0_rows_and_price_rmse_with_units",
+        "test_m64_vol_arb_width.VolArbWidthTests.test_vol_point_rmse_is_recomputed_from_implied_and_surface_volatility"
+      ]
+    },
+    {
+      "id": "w-base-hash",
+      "rule": "the base configuration is identified",
+      "file": "vol_arb_width.py",
+      "old": "\"baseConfigurationSha256\": out[\"configurationSha256\"]",
+      "new": "\"baseConfigurationSha256\": meta[\"configurationSha256\"]",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_a_loose_limit_reproduces_1_0_0_rows_and_price_rmse_with_units"
+      ]
+    },
+    {
+      "id": "w-base-unit",
+      "rule": "the base error carries a unit",
+      "file": "vol_arb_width.py",
+      "old": "\"rmseUnit\": PRICE_RMSE_UNIT, \"widthRuleApplied\"",
+      "new": "\"rmseUnit\": VOL_RMSE_UNIT, \"widthRuleApplied\"",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_a_loose_limit_reproduces_1_0_0_rows_and_price_rmse_with_units"
+      ]
+    },
+    {
+      "id": "w-version",
+      "rule": "the result names this version",
+      "file": "vol_arb_width.py",
+      "old": "return {**out, **meta,",
+      "new": "return {**meta, **out,",
+      "expectedFailingTests": [
+        "test_m64_vol_arb_width.VolArbWidthTests.test_a_loose_limit_reproduces_1_0_0_rows_and_price_rmse_with_units"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "greeks-domain-vol",
+      "greeks-domain-years",
+      "surface-empty",
+      "surface-max",
+      "surface-max-low",
+      "surface-date",
+      "surface-zero",
+      "surface-high",
+      "surface-high-edge",
+      "surface-duplicate",
+      "calibration-id-field",
+      "source-id-field",
+      "objective",
+      "calibration-duplicate",
+      "calibration-list",
+      "quotes-list",
+      "scenario-count",
+      "scenario-count-low",
+      "scenario-list",
+      "scenario-id",
+      "scenario-domain",
+      "excluded-duplicate",
+      "excluded-context",
+      "financing-time",
+      "rich-at-bid",
+      "cheap-at-ask",
+      "survive-zero",
+      "vol-shift",
+      "vol-floor",
+      "put-monotone",
+      "monotone-equal",
+      "butterfly-weight",
+      "butterfly-swap",
+      "butterfly-tolerance",
+      "sort",
+      "variance-time",
+      "variance-equal",
+      "surface-order",
+      "input-copy",
+      "w-zero-mid",
+      "w-zero-label",
+      "w-count-missing",
+      "w-not-priced"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "surface-zero",
+      "objective",
+      "calibration-duplicate",
+      "scenario-domain"
+    ]
+  }
+}

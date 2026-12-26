@@ -105,7 +105,8 @@ class WorkflowParityTests(unittest.TestCase):
         # command text wherever it was written.
         name = "      - name: TypeScript configuration and readiness regressions\n"
         run = "        run: pnpm --filter @gefi/web test:runtime\n"
-        runtime, smoke = "pnpm --filter @gefi/web test:runtime", "python3 platform/scripts/docker-smoke.py"
+        runtime = "pnpm --filter @gefi/web test:runtime"
+        whole_job = ["python3 platform/services/calculation-supervisor/check_container.py", "python3 platform/scripts/docker-smoke.py"]
         lost = "platform-docker.yml:demo-stack: unique command {} (no canonical equivalent)".format
         skipped = "skipped on pull requests"
         cases = [  # label, text to replace, replacement, why the runtime suite no longer runs on pull requests, other lost commands
@@ -115,7 +116,7 @@ class WorkflowParityTests(unittest.TestCase):
             ("pull requests excluded", name, name + "        if: github.event_name != 'pull_request'\n", skipped, []),
             ("missed: step on push only", name, name + "        if: github.event_name == 'push'\n", skipped, []),
             ("missed: step on dispatch only", name, name + "        if: github.event_name == 'workflow_dispatch'\n", skipped, []),
-            ("missed: whole job on push only", "  demo-stack:\n", "  demo-stack:\n    if: github.event_name == 'push'\n", skipped, [smoke]),
+            ("missed: whole job on push only", "  demo-stack:\n", "  demo-stack:\n    if: github.event_name == 'push'\n", skipped, whole_job),
             ("missed: command printed", run, run.replace("run: pnpm", "run: echo pnpm"), "printed, not run", []),
         ]
         for label, old, new, state, others in cases:
@@ -132,7 +133,8 @@ class WorkflowParityTests(unittest.TestCase):
         # The gaps of the 14 Dec 2026 #968 comment: before this test each read as "runs on pull requests".
         name = "      - name: TypeScript configuration and readiness regressions\n"
         run = "        run: pnpm --filter @gefi/web test:runtime\n"
-        runtime, smoke = "pnpm --filter @gefi/web test:runtime", "python3 platform/scripts/docker-smoke.py"
+        runtime = "pnpm --filter @gefi/web test:runtime"
+        whole_job = ["python3 platform/services/calculation-supervisor/check_container.py", "python3 platform/scripts/docker-smoke.py"]
         lost = "platform-docker.yml:demo-stack: unique command {} (no canonical equivalent)".format
 
         def script(*lines):
@@ -142,7 +144,7 @@ class WorkflowParityTests(unittest.TestCase):
             ("|| true", run, run.replace(runtime, runtime + " || true"), "failure ignored", []),
             ("|| :", run, run.replace(runtime, runtime + " || :"), "failure ignored", []),
             ("step continue-on-error", name, name + "        continue-on-error: true\n", "failure ignored", []),
-            ("job continue-on-error", "  demo-stack:\n", "  demo-stack:\n    continue-on-error: true\n", "failure ignored", [smoke]),
+            ("job continue-on-error", "  demo-stack:\n", "  demo-stack:\n    continue-on-error: true\n", "failure ignored", whole_job),
             ("open continue-on-error", name, name + "        continue-on-error: ${{ matrix.experimental }}\n", "failure ignored", []),
             ("continue-on-error false", name, name + "        continue-on-error: false\n", None, []),
             ("head_ref empty", name, name + "        if: github.head_ref == ''\n", "skipped on pull requests", []),
@@ -159,8 +161,8 @@ class WorkflowParityTests(unittest.TestCase):
             ("exit 0 first", run, script("exit 0", runtime), "undecided shell", []),
             ("shell: python", name, name + "        shell: python\n", "undecided shell", []),
             ("job shell: pwsh", "    timeout-minutes: 40\n", "    timeout-minutes: 40\n    defaults:\n      run:\n        shell: pwsh\n",
-             "undecided shell", [smoke]),
-            ("workflow shell: python", "permissions:\n", "defaults:\n  run:\n    shell: python\npermissions:\n", "undecided shell", [smoke]),
+             "undecided shell", whole_job),
+            ("workflow shell: python", "permissions:\n", "defaults:\n  run:\n    shell: python\npermissions:\n", "undecided shell", whole_job),
             ("shell: bash", name, name + "        shell: bash\n", None, []),
         ]
         for label, old, new, state, others in cases:
@@ -228,7 +230,8 @@ class WorkflowParityTests(unittest.TestCase):
                 self.assertEqual(row["state"], "runs")
 
     def test_job_triggers_needs_and_folded_conditions_decide_pull_request_runs(self):
-        unique = ["pnpm --filter @gefi/web test:runtime", "python3 platform/scripts/docker-smoke.py"]
+        unique = ["pnpm --filter @gefi/web test:runtime", "python3 platform/services/calculation-supervisor/check_container.py",
+                  "python3 platform/scripts/docker-smoke.py"]
         lost = [f"platform-docker.yml:demo-stack: unique command skipped on pull requests: {command} (no canonical equivalent)"
                 for command in unique]
         for label, old, new in [

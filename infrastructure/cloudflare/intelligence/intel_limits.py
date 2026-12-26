@@ -105,7 +105,7 @@ def validate_limits(spec, isolation, idents):
     out = []
     try:
         return _validate_limits(spec, isolation, idents, out)
-    except TypeError:  # a list or object where a name belongs, such as a metric or an action
+    except (TypeError, KeyError):  # a list or object where a name belongs, or a store type that does not exist
         return out + [f("malformed", "$", "a value has the wrong JSON type")]
 
 
@@ -379,6 +379,8 @@ def decide(state, limits):
     now = _time(state.get("evaluated_at"))
     if now is None:
         reasons.add("state_malformed")
+    elif budget["status"] == "approved" and _date(budget["approval"]["date"]) > now.date():
+        reasons.add("budget_approval_from_future")
     usage = state.get("usage")
     if usage is None:
         reasons.add("usage_missing")

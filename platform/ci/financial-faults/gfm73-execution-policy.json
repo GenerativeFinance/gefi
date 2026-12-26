@@ -1,0 +1,441 @@
+{
+  "model": "GF-M73",
+  "module": "gefi_quant/execution_policy.py",
+  "producerVersion": "execution-policy-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "execution_policy.py",
+      "old": " or not 0 <= l['seed'] <= MASK",
+      "new": " or not 0 <= l['seed'] <= MASK",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "seed-range",
+      "rule": "a seed has a limit",
+      "file": "execution_policy.py",
+      "old": " or not 0 <= l['seed'] <= MASK",
+      "new": "",
+      "expectedFailingTests": [
+        "test_execution_completion_policy.CompletionObjectiveTests.test_seed_is_exact_string_and_other_declared_bounds_hold",
+        "test_execution_policy.ExecutionPolicyTests.test_compute_bounds_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "rate-zero",
+      "rule": "a learning rate is above zero",
+      "file": "execution_policy.py",
+      "old": "if not 0 < alpha <= 1:",
+      "new": "if not 0 <= alpha <= 1:",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_compute_bounds_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "rate-high",
+      "rule": "a learning rate is at most one",
+      "file": "execution_policy.py",
+      "old": "if not 0 < alpha <= 1:",
+      "new": "if not 0 < alpha:",
+      "expectedFailingTests": [
+        "test_execution_limits.PolicyTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "epsilon-range",
+      "rule": "a chance is between 0 and 1",
+      "file": "execution_policy.py",
+      "old": "        raise NumericalError('EPSILON_RANGE', 'learning.epsilon')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_compute_bounds_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "action-range",
+      "rule": "an action is between 0 and 1",
+      "file": "execution_policy.py",
+      "old": "        raise NumericalError('ACTION_RANGE', 'learning.actionGrid')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_compute_bounds_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "action-twice",
+      "rule": "actions increase",
+      "file": "execution_policy.py",
+      "old": "if any(x >= y for x, y",
+      "new": "if any(x > y for x, y",
+      "expectedFailingTests": [
+        "test_execution_limits.PolicyTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "chunk-range",
+      "rule": "a curve step fits the training",
+      "file": "execution_policy.py",
+      "old": "not 1 <= chunk <= episodes",
+      "new": "not 1 <= chunk",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_compute_bounds_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "scenario-limit",
+      "rule": "the number of cases has a limit",
+      "file": "execution_policy.py",
+      "old": "<= len(items) <= BOUNDS['scenariosPerSplit'][1]",
+      "new": "<= len(items) <= BOUNDS['scenariosPerSplit'][1] + 1",
+      "expectedFailingTests": [
+        "test_execution_limits.PolicyTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "family-unknown",
+      "rule": "a price-effect family is known",
+      "file": "execution_policy.py",
+      "old": "            raise NumericalError('INVALID_IMPACT_FAMILY', field + '.impactFamily')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_compute_bounds_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "train-square-root",
+      "rule": "training uses only the straight-line family",
+      "file": "execution_policy.py",
+      "old": "        if training and sc['impactFamily'] != 'linear':",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_compute_bounds_and_invalid_inputs",
+        "test_execution_policy.ExecutionPolicyTests.test_reference_study_specs"
+      ]
+    },
+    {
+      "id": "horizon-mismatch",
+      "rule": "all cases have the same length",
+      "file": "execution_policy.py",
+      "old": "        if len(buckets) != horizon:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_compute_bounds_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "explore-boundary",
+      "rule": "a chance of zero never explores",
+      "file": "execution_policy.py",
+      "old": "F(self.next() >> 11, 2 ** 53) < epsilon",
+      "new": "F(self.next() >> 11, 2 ** 53) <= epsilon",
+      "expectedFailingTests": [
+        "test_execution_limits.PolicyTests.test_zero_chance_never_explores"
+      ]
+    },
+    {
+      "id": "explore-inverted",
+      "rule": "a higher chance explores more",
+      "file": "execution_policy.py",
+      "old": "F(self.next() >> 11, 2 ** 53) < epsilon",
+      "new": "F(self.next() >> 11, 2 ** 53) > epsilon",
+      "expectedFailingTests": [
+        "test_execution_limits.PolicyTests.test_untrained_states_are_counted",
+        "test_execution_policy.ExecutionPolicyTests.test_falling_prices_wait_and_missing_liquidity_is_incomplete",
+        "test_execution_policy.ExecutionPolicyTests.test_greedy_training_curve_hand_derived",
+        "test_execution_policy.ExecutionPolicyTests.test_reference_study_specs"
+      ]
+    },
+    {
+      "id": "step-permanent-sign",
+      "rule": "selling moves the price down",
+      "file": "execution_policy.py",
+      "old": "mid * (1 + s * gamma * F(self.filled",
+      "new": "mid * (1 + gamma * F(self.filled",
+      "expectedFailingTests": [
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_every_held_out_trajectory_respects_limits",
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_liquidity_shock_clips_are_counted_not_accepted",
+        "test_execution_policy.ExecutionPolicyTests.test_stepper_matches_slice1_simulator"
+      ]
+    },
+    {
+      "id": "step-negative",
+      "rule": "a negative amount is counted",
+      "file": "execution_policy.py",
+      "old": "            self.counts['negative_slice'] += 1",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_stepper_matches_slice1_simulator"
+      ]
+    },
+    {
+      "id": "step-missing",
+      "rule": "a period without data is counted",
+      "file": "execution_policy.py",
+      "old": "self.missing, slice_ = self.missing + 1, 0",
+      "new": "self.missing, slice_ = self.missing, 0",
+      "expectedFailingTests": [
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_every_held_out_trajectory_respects_limits",
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_infeasible_capacity_never_reports_completion",
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_missing_and_zero_liquidity_execute_nothing_in_those_buckets",
+        "test_execution_policy.ExecutionPolicyTests.test_falling_prices_wait_and_missing_liquidity_is_incomplete"
+      ]
+    },
+    {
+      "id": "step-temporary-sign",
+      "rule": "a sale gets a lower price",
+      "file": "execution_policy.py",
+      "old": "(1 + s * self.sc['eta'] * impact)",
+      "new": "(1 + self.sc['eta'] * impact)",
+      "expectedFailingTests": [
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_every_held_out_trajectory_respects_limits",
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_liquidity_shock_clips_are_counted_not_accepted",
+        "test_execution_policy.ExecutionPolicyTests.test_stepper_matches_slice1_simulator"
+      ]
+    },
+    {
+      "id": "step-cost-sign",
+      "rule": "a cost is positive for buys and sales",
+      "file": "execution_policy.py",
+      "old": "cost = s * slice_ *",
+      "new": "cost = slice_ *",
+      "expectedFailingTests": [
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_every_held_out_trajectory_respects_limits",
+        "test_execution_completion_limits.ExecutionCompletionLimitTests.test_liquidity_shock_clips_are_counted_not_accepted",
+        "test_execution_policy.ExecutionPolicyTests.test_stepper_matches_slice1_simulator"
+      ]
+    },
+    {
+      "id": "step-opportunity",
+      "rule": "what is not traded costs at the end",
+      "file": "execution_policy.py",
+      "old": "            cost += self.opportunity",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_execution_completion_policy.CompletionObjectiveTests.test_terminal_penalty_changes_trained_action_in_hand_case",
+        "test_execution_limits.PolicyTests.test_values_of_each_choice",
+        "test_execution_policy.ExecutionPolicyTests.test_stepper_matches_slice1_simulator"
+      ]
+    },
+    {
+      "id": "square-root-linear",
+      "rule": "the other family uses a square root",
+      "file": "execution_policy.py",
+      "old": "p if self.sc['family'] == 'linear' else _sqrt(p)",
+      "new": "p",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_reference_study_specs",
+        "test_execution_policy.ExecutionPolicyTests.test_square_root_family_hand_computed"
+      ]
+    },
+    {
+      "id": "bin-edge",
+      "rule": "the full order is in the last group",
+      "file": "execution_policy.py",
+      "old": "min(bins - 1, remaining * bins // quantity)",
+      "new": "min(bins - 1, (remaining - 1) * bins // quantity)",
+      "expectedFailingTests": [
+        "test_execution_limits.PolicyTests.test_groups_of_what_is_left"
+      ]
+    },
+    {
+      "id": "argmax-tie",
+      "rule": "a tie takes the smallest action",
+      "file": "execution_policy.py",
+      "old": "key=lambda a: (values[a], -a)",
+      "new": "key=lambda a: (values[a], a)",
+      "expectedFailingTests": [
+        "test_execution_limits.PolicyTests.test_untrained_states_are_counted",
+        "test_execution_policy.ExecutionPolicyTests.test_greedy_training_curve_hand_derived",
+        "test_execution_policy.ExecutionPolicyTests.test_reference_study_specs"
+      ]
+    },
+    {
+      "id": "cases-first-only",
+      "rule": "training goes through all cases",
+      "file": "execution_policy.py",
+      "old": "scenarios[episode % len(scenarios)]",
+      "new": "scenarios[0]",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_held_out_isolation_via_access_counters",
+        "test_execution_policy.ExecutionPolicyTests.test_reference_study_specs"
+      ]
+    },
+    {
+      "id": "future-ignored",
+      "rule": "later costs count",
+      "file": "execution_policy.py",
+      "old": "(float(reward) + future)",
+      "new": "float(reward)",
+      "expectedFailingTests": [
+        "test_execution_limits.PolicyTests.test_untrained_states_are_counted",
+        "test_execution_limits.PolicyTests.test_values_of_each_choice"
+      ]
+    },
+    {
+      "id": "future-worst",
+      "rule": "the best next action counts",
+      "file": "execution_policy.py",
+      "old": "future = max(table[t + 1]",
+      "new": "future = min(table[t + 1]",
+      "expectedFailingTests": [
+        "test_execution_limits.PolicyTests.test_untrained_states_are_counted",
+        "test_execution_limits.PolicyTests.test_values_of_each_choice"
+      ]
+    },
+    {
+      "id": "reward-sign",
+      "rule": "a cost lowers the reward",
+      "file": "execution_policy.py",
+      "old": "reward = -10000 * cost / notional",
+      "new": "reward = 10000 * cost / notional",
+      "expectedFailingTests": [
+        "test_execution_limits.PolicyTests.test_untrained_states_are_counted",
+        "test_execution_limits.PolicyTests.test_values_of_each_choice",
+        "test_execution_policy.ExecutionPolicyTests.test_falling_prices_wait_and_missing_liquidity_is_incomplete",
+        "test_execution_policy.ExecutionPolicyTests.test_greedy_training_curve_hand_derived",
+        "test_execution_policy.ExecutionPolicyTests.test_quantity_conservation_across_held_out_runs",
+        "test_execution_policy.ExecutionPolicyTests.test_reference_study_specs",
+        "test_execution_policy.ExecutionPolicyTests.test_rising_prices_two_bucket_optimal_is_trade_all_in_bucket_zero",
+        "test_execution_policy.ExecutionPolicyTests.test_square_root_family_hand_computed"
+      ]
+    },
+    {
+      "id": "learning-old",
+      "rule": "an old value keeps part of its weight",
+      "file": "execution_policy.py",
+      "old": "(1 - alpha) * table[t][b][a] + alpha",
+      "new": "table[t][b][a] + alpha",
+      "expectedFailingTests": [
+        "test_execution_limits.PolicyTests.test_values_of_each_choice",
+        "test_execution_policy.ExecutionPolicyTests.test_falling_prices_wait_and_missing_liquidity_is_incomplete",
+        "test_execution_policy.ExecutionPolicyTests.test_reference_study_specs",
+        "test_execution_policy.ExecutionPolicyTests.test_rising_prices_two_bucket_optimal_is_trade_all_in_bucket_zero"
+      ]
+    },
+    {
+      "id": "final-forced-train",
+      "rule": "the last period trades the rest",
+      "file": "execution_policy.py",
+      "old": "cost += env.step(min(q_ - env.filled, slices[-1]))",
+      "new": "cost += env.step(0)",
+      "expectedFailingTests": [
+        "test_execution_limits.PolicyTests.test_values_of_each_choice"
+      ]
+    },
+    {
+      "id": "final-forced-run",
+      "rule": "the last period trades the rest",
+      "file": "execution_policy.py",
+      "old": "proposed = min(remaining, slices[t])",
+      "new": "proposed = 0",
+      "expectedFailingTests": [
+        "test_execution_completion_policy.CompletionObjectiveTests.test_test_replay_reconciles_partial_fill_and_same_reward",
+        "test_execution_policy.ExecutionPolicyTests.test_falling_prices_wait_and_missing_liquidity_is_incomplete",
+        "test_execution_policy.ExecutionPolicyTests.test_reference_study_specs"
+      ]
+    },
+    {
+      "id": "unvisited-count",
+      "rule": "an untrained state is counted",
+      "file": "execution_policy.py",
+      "old": "unvisited += not any(visits[t][b])",
+      "new": "unvisited += any(visits[t][b])",
+      "expectedFailingTests": [
+        "test_execution_limits.PolicyTests.test_untrained_states_are_counted"
+      ]
+    },
+    {
+      "id": "cross-check",
+      "rule": "the two calculations are compared",
+      "file": "execution_policy.py",
+      "old": "            raise NumericalError('SIMULATOR_CONSISTENCY', 'heldOutScenarios')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_execution_limits.PolicyTests.test_two_calculations_must_agree"
+      ]
+    },
+    {
+      "id": "worst-best",
+      "rule": "the worst is the highest cost",
+      "file": "execution_policy.py",
+      "old": "'worstTotalShortfallBps': ratio(max(bps))",
+      "new": "'worstTotalShortfallBps': ratio(min(bps))",
+      "expectedFailingTests": [
+        "test_execution_limits.PolicyTests.test_worst_case_is_the_highest_cost"
+      ]
+    },
+    {
+      "id": "forecast-zero",
+      "rule": "a forecast has some volume",
+      "file": "execution_policy.py",
+      "old": "    if sum(forecast) == 0:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_compute_bounds_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "id-twice",
+      "rule": "a case has one name",
+      "file": "execution_policy.py",
+      "old": "    if len(set(ids)) != len(ids):",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_compute_bounds_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "content-overlap",
+      "rule": "a test case is not a training case",
+      "file": "execution_policy.py",
+      "old": "        raise NumericalError('HELD_OUT_CONTENT_OVERLAP', 'heldOutScenarios')",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_compute_bounds_and_invalid_inputs"
+      ]
+    },
+    {
+      "id": "difference-sign",
+      "rule": "a difference is learned less comparison",
+      "file": "execution_policy.py",
+      "old": "ratio(out['learned']['_m'] - out[n]['_m'])",
+      "new": "ratio(out[n]['_m'] - out['learned']['_m'])",
+      "expectedFailingTests": [
+        "test_execution_policy.ExecutionPolicyTests.test_reference_study_specs",
+        "test_execution_policy.ExecutionPolicyTests.test_rising_prices_two_bucket_optimal_is_trade_all_in_bucket_zero",
+        "test_execution_policy.ExecutionPolicyTests.test_square_root_family_hand_computed"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "rate-high",
+      "action-twice",
+      "scenario-limit",
+      "explore-boundary",
+      "bin-edge",
+      "future-ignored",
+      "future-worst",
+      "final-forced-train",
+      "unvisited-count",
+      "cross-check",
+      "worst-best"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "unvisited-count"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_execution_limits",
+      "test_execution_policy",
+      "test_execution_completion_policy",
+      "test_execution_completion_limits"
+    ]
+  }
+}
