@@ -10,6 +10,7 @@ from .common import Denied, SHA, count, identify
 
 _TEST_STATES = frozenset({"passed", "failed", "skipped"})
 _LIMIT = 256 * 1024
+_WITHDRAWN, _VOIDED = 1, 2  # `observations.withdrawn`; 0 is current
 _REPO = "GenerativeFinance/gefi"
 _PLAN = "gefi.int11.required-tests.v1"
 _MANIFEST = "gefi.int11.test-observation.v1"
@@ -124,16 +125,19 @@ class ReviewLedger:
 
     @staticmethod
     def _related(conn, candidate):
-        """Observations of the same patch bytes: the recorded proposers, and unresolved failures of this candidate."""
+        """Observations of the same patch bytes or head: the recorded proposers, and unresolved failures of this head.
+
+        A failure stays unresolved when its evidence is only voided. It clears when a reviewer withdraws it.
+        """
         proposers, failed = {candidate["proposer"]}, False
         for raw, withdrawn in conn.execute("SELECT body, withdrawn FROM observations"):
             body = strict_loads(raw)
             other = body["candidate"]
-            if other["patch_sha256"] != candidate["patch_sha256"]:
+            same_head = other["head_sha"] == candidate["head_sha"]
+            if not same_head and other["patch_sha256"] != candidate["patch_sha256"]:
                 continue
             proposers.add(other["proposer"])
-            if (not withdrawn and body["status"] != "passed"
-                    and all(other[key] == candidate[key] for key in ("base_sha", "head_sha"))):
+            if withdrawn != _WITHDRAWN and body["status"] != "passed" and same_head:
                 failed = True
         return proposers, failed
 
@@ -156,6 +160,12 @@ class ReviewLedger:
             with self._transaction() as conn:
                 if actor in self._related(conn, target)[0]:
                     raise Denied("independent_evaluator_required")
+                # Two commits have one difference. Other bytes for it are the same change under another digest.
+                for (raw,) in conn.execute("SELECT body FROM observations"):
+                    other = strict_loads(raw)["candidate"]
+                    if (all(other[key] == target[key] for key in ("base_sha", "head_sha"))
+                            and other["patch_sha256"] != target["patch_sha256"]):
+                        raise Denied("candidate_patch_changed")
                 conn.execute("INSERT INTO observations (id, run, body) VALUES (?, ?, ?)",
                              (identity, run, dumps(body)))
         except sqlite3.IntegrityError:
@@ -234,5 +244,27 @@ class ReviewLedger:
             raise Denied("independent_reviewer_required")
         identify(receipt, SHA256)
         with self._transaction() as conn:
-            if conn.execute("UPDATE observations SET withdrawn=1 WHERE id=?", (receipt,)).rowcount != 1:
-                raise Denied("independent_receipt_unavailable")
+            body = self._observation_body(conn, receipt)
+            if actor in self._related(conn, body["candidate"])[0]:
+                raise Denied("independent_reviewer_required")
+            conn.execute("UPDATE observations SET withdrawn=? WHERE id=?", (_WITHDRAWN, receipt))
+
+    def void(self, *, actor, receipt):
+        """Mark evidence that was withdrawn elsewhere, such as a leaked fixture.
+
+        A voided pass supports nothing. A voided failure still blocks its head, because a leak can only help a
+        candidate pass; a reviewer who is not a proposer can withdraw it.
+        """
+        if actor not in self._reviewers:
+            raise Denied("independent_reviewer_required")
+        identify(receipt, SHA256)
+        with self._transaction() as conn:
+            self._observation_body(conn, receipt)
+            conn.execute("UPDATE observations SET withdrawn=? WHERE id=? AND withdrawn=0", (_VOIDED, receipt))
+
+    @staticmethod
+    def _observation_body(conn, receipt):
+        row = conn.execute("SELECT body FROM observations WHERE id=?", (receipt,)).fetchone()
+        if row is None:
+            raise Denied("independent_receipt_unavailable")
+        return strict_loads(row[0])
