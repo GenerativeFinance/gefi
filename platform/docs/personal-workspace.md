@@ -123,7 +123,9 @@ belongs in the #1287 review.
 - Datasets, backtests, scenarios, model AI, or any model other than the six-input example.
 - Closing a workspace, recovering an account whose sign-in identity changed, and moving a personal run into an organization
   project (decision 5 covers the first).
-- A workspace switcher, signed-in navigation and per-session acknowledgement of the notice. Other open changes own those.
+- A workspace switcher and signed-in navigation. Other open changes own those.
+- Acceptance of the notice once per session. Staging asks for that on organization pages (#1293). My workspace asks on every save
+  instead, and the notice at the top of its page says so.
 
 ## The owner's decisions
 
