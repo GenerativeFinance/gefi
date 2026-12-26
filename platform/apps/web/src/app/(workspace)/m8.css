@@ -7,8 +7,8 @@
 --r:12px;--rc:8px;--f:var(--font-inter),Inter,system-ui,-apple-system,sans-serif;--m:var(--font-jbm),'JetBrains Mono',ui-monospace,monospace}
 .app{min-height:100vh;background:var(--bg);color:var(--tx);font-family:var(--f);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
 .app *{box-sizing:border-box}
-/* A text link, a disclosure, a file field and a labelled check box are at least 24 px high to a finger or a pointer. In the base layer, so any size set elsewhere wins. */
-@layer base{:where(.app) a{padding-block:5px}:where(.app) summary{min-height:24px;padding-block:3px}:where(.app) label:has(>input:is([type=checkbox],[type=radio])){min-height:24px}:where(.app) input[type=file]{padding-block:2px}}
+/* A text link, a disclosure, a field and a labelled check box are at least 24 px high to a finger or a pointer, and a field has room beside its text. In the base layer, so any size set elsewhere wins, a utility class too. */
+@layer base{:where(.app) a{padding-block:5px}:where(.app) summary{min-height:24px;padding-block:3px}:where(.app) label:has(>input:is([type=checkbox],[type=radio])){min-height:24px}:where(.app) input[type=file]{padding-block:2px}:where(.app) :where(select,textarea,input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=hidden],[type=color])){min-height:24px;padding-inline:8px}}
 :where(.app) a{color:var(--prit);text-decoration:none}:where(.app) a:hover{text-decoration:underline}
 /* A link inside a sentence is underlined: its colour alone is too close to the text around it (WCAG 1.4.1). */
 :where(.app) p a:not([class]){text-decoration:underline}
@@ -179,8 +179,8 @@
 .app textarea.btn{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;text-align:left}
 .app{--control-border:#7180AC}
 .app .btn:not(.p):not(:disabled),.app .ctx,.app .ib,.app .srch{border-color:var(--control-border)}
-/* #96 non-text contrast: a form control with no styling of its own still shows a 3:1 boundary and is 24 px high. Zero specificity, so any explicit border wins. */
-:where(.app) :where(select,textarea,input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=hidden],[type=color])){min-height:24px;padding-inline:8px;border:1px solid var(--control-border);border-radius:var(--rc);background-color:var(--bg)}
+/* #96 non-text contrast: a form control with no styling of its own still shows a 3:1 boundary. Zero specificity, so any explicit border wins. */
+:where(.app) :where(select,textarea,input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=hidden],[type=color])){border:1px solid var(--control-border);border-radius:var(--rc);background-color:var(--bg)}
 :where(.app) .srch input{padding:0;border:0;background:transparent}
 /* Typed text starts where it is read, not centred like a button label. */
 .app input.btn:not([type=file]){text-align:start}

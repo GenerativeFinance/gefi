@@ -40,6 +40,7 @@ try {
       const held = new Promise((resolve) => (release = resolve));
       await page.route(/\/_next\/static\/.*\.js/, async (route) => { await held; await route.continue(); });
       await page.goto(base + path, { waitUntil: "commit" });
+      await page.locator('h1[tabindex="-1"]').waitFor(); // the page itself, not the loading state that it replaces
       const skip = page.locator('a[href^="#"]').first();
       await skip.focus();
       release();
