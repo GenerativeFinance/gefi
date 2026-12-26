@@ -1,0 +1,101 @@
+{
+ "input": {
+  "currency": "USD",
+  "minorDigits": 2,
+  "valuationDate": "2026-01-01",
+  "exitDate": "2030-12-31",
+  "investmentMinor": "400",
+  "exitMetric": {
+   "amountMinor": "1000",
+   "basis": "ebitda"
+  },
+  "exitMultiple": {
+   "valuePpm": 8000000,
+   "basis": "ebitda",
+   "valueKind": "enterprise"
+  },
+  "exitNetDebtMinor": "2000",
+  "equityPolicy": "enterprise_less_net_debt_floor_zero",
+  "target": {
+   "kind": "moic",
+   "valuePpm": 3000000,
+   "dayCount": "not_applicable"
+  },
+  "dilutionRounds": [
+   {
+    "date": "2028-01-01",
+    "dilutionPpm": 500000
+   }
+  ]
+ },
+ "output": {
+  "model": "GF-M32",
+  "modelVersion": "vc-valuation-1.1.0",
+  "experimentStatus": "not_run",
+  "assurance": "unsupported_complete_workload",
+  "currency": "USD",
+  "minorDigits": 2,
+  "exitEnterpriseValueExactMinor": {
+   "numerator": "8000",
+   "denominator": "1"
+  },
+  "exitEquityValueExactMinor": {
+   "numerator": "6000",
+   "denominator": "1"
+  },
+  "targetMoic": {
+   "numerator": "3",
+   "denominator": "1"
+  },
+  "retention": {
+   "numerator": "1",
+   "denominator": "2"
+  },
+  "dilutionPath": [
+   {
+    "date": "2028-01-01",
+    "retention": {
+     "numerator": "1",
+     "denominator": "2"
+    }
+   }
+  ],
+  "computationStatus": "computed",
+  "feasibility": "feasible",
+  "impliedPostMoneyExactMinor": {
+   "numerator": "1000",
+   "denominator": "1"
+  },
+  "impliedPreMoneyExactMinor": {
+   "numerator": "600",
+   "denominator": "1"
+  },
+  "impliedPostMoneyMinor": "1000",
+  "impliedPreMoneyMinor": "600",
+  "requiredCurrentOwnership": {
+   "numerator": "2",
+   "denominator": "5"
+  },
+  "requiredExitOwnership": {
+   "numerator": "1",
+   "denominator": "5"
+  },
+  "prePlusInvestmentResidualMinor": "0",
+  "targetProceedsResidualExactMinor": {
+   "numerator": "0",
+   "denominator": "1"
+  },
+  "exitMetric": {
+   "amountMinor": "1000",
+   "basis": "ebitda"
+  },
+  "exitMultiple": {
+   "valuePpm": 8000000,
+   "basis": "ebitda",
+   "valueKind": "enterprise"
+  },
+  "investmentMinor": "400",
+  "targetKind": "moic",
+  "investmentTreatment": "included_in_post_money_excluded_from_pre_money"
+ }
+}
