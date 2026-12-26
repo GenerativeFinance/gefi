@@ -14,7 +14,7 @@ const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 const FOLDER = "docs/design/g11-workbench/data/";
 export const FIXTURE = `${FOLDER}northwind-vc.json`;
 export const DATA = `${FOLDER}g11-venture-round-pack.json`;
-/** The currency and percentage values the board may print, and nothing else, so no date or id can trace a figure. */
+/** Every generated table cell of this board that prints a percentage or amount, whole, so a number alone traces nothing. */
 export const VALUES = `${FOLDER}g11-venture-round-pack.figures.json`;
 export const DIGESTS = `${FOLDER}DIGESTS.sha256`;
 export const BOARD = "docs/design/g11-workbench/g11-venture-round-pack.md";
@@ -29,6 +29,14 @@ export function at(root, path) {
 }
 
 const money = (v) => (v === null ? "Undefined" : formatMinor(v, 2, "USD"));
+/** An exact amount is a fraction of a minor unit: divide, then round half to even as GF-M32 does. */
+export const exactMoney = ({ numerator, denominator }) => {
+  const n = BigInt(numerator), d = BigInt(denominator);
+  if (d <= 0n) throw new Error("an exact amount needs a positive denominator");
+  const size = n < 0n ? -n : n, twice = 2n * (size % d);
+  const whole = size / d + (twice > d || (twice === d && (size / d) % 2n === 1n) ? 1n : 0n);
+  return money(String(n < 0n ? -whole : whole));
+};
 const share = (v) => (v === null ? "Undefined" : `${ratioText((100n * BigInt(v.numerator)).toString(), v.denominator)}% (${v.numerator}/${v.denominator})`);
 const multiple = (ppm) => `${ratioText(String(ppm), "1000000").replace(/\.0$/, "")}×`;
 const points = (ppm) => `${ratioText(String(ppm), "10000").replace(/\.0$/, "")}%`;
@@ -53,8 +61,8 @@ const FIGURES = [
   ["G11-S20", "Second future round, dilution", "You edit", `${BASE}.input.dilutionRounds[1].dilutionPpm`, points, "Share sold in that round"],
   ["G11-S21", "Retained after the first round", "Calculated", `${BASE}.output.dilutionPath[0].retention`, share, "GF-M32"],
   ["G11-S21", "Retained after the second round", "Calculated", `${BASE}.output.dilutionPath[1].retention`, share, "GF-M32"],
-  ["G11-S22", "Exit enterprise value", "Calculated", `${BASE}.output.exitEnterpriseValueExactMinor.numerator`, money, "Exit metric × exit multiple"],
-  ["G11-S22", "Exit equity value", "Calculated", `${BASE}.output.exitEquityValueExactMinor.numerator`, money, "Enterprise value less net debt, not below zero"],
+  ["G11-S22", "Exit enterprise value", "Calculated", `${BASE}.output.exitEnterpriseValueExactMinor`, exactMoney, "Exit metric × exit multiple"],
+  ["G11-S22", "Exit equity value", "Calculated", `${BASE}.output.exitEquityValueExactMinor`, exactMoney, "Enterprise value less net debt, not below zero"],
   ["G11-S22", "Implied post-money", "Calculated", `${BASE}.output.impliedPostMoneyMinor`, money, "GF-M32"],
   ["G11-S22", "Implied pre-money", "Calculated", `${BASE}.output.impliedPreMoneyMinor`, money, "Post-money less the investment"],
   ["G11-S22", "Ownership needed now", "Calculated", `${BASE}.output.requiredCurrentOwnership`, share, "Investment ÷ post-money"],
@@ -119,7 +127,7 @@ const OTHER = [
   ["G11-S23.notrun", "Cell not run", "no run id for the cell", "Not run", "Run this cell"],
   ["G11-S24.datesdiffer", "Dates differ", "the two runs date the next round differently", "These two runs use different dates for the next round, so they are not compared.", "Use the round date from the valuation"],
   ["G11-S24.sameday", "Same day", "zero-cash date equals the next round", "Cash runs out on the day of the next round. This page does not say whether that is enough.", "Review the payment dates"],
-  ["G11-S24.beyond", "Round after the projection", "next round on or after the projection's end", "The projection ends before the next round, so it cannot say whether cash lasts.", "Lengthen the projection"],
+  ["G11-S24.beyond", "Round after the projection", "no zero-cash date, and the next round on or after the projection's end", "The projection ends before the next round, so it cannot say whether cash lasts.", "Lengthen the projection"],
   ["G11-S26.notready", "Cannot send yet", "a result is missing, refused or out of date", "Calculate both parts before sending for review.", "Go to the part that needs work"],
   ["G11-S20.noaccess", "No current access", "project not in the session's grants", "You do not have access to this project now. No figures are shown.", "Ask a project owner"],
   ["G11-S20.signin", "Session ended", "service answers 401", "Your session has ended. Sign in to continue.", "Sign in again"],
@@ -166,17 +174,16 @@ export function tables(data) {
   };
 }
 
-/** Amounts and percentages as the lint reads them: whole currency units without separators, percentages as printed. */
-export function figureValues(data) {
-  const texts = [...data.figures.map((f) => f.text), ...data.grid.cells.map((c) => c.preMoney), ...data.states.filter((s) => s.code).flatMap((s) => [s.shown, s.rule])];
-  const found = texts.flatMap((t) => [...t.matchAll(/USD [−-]?([\d,]+)\.\d{2}|(\d+(?:\.\d+)?)%/g)].map((m) => (m[1] ?? m[2]).replaceAll(",", "")));
-  return [...new Set(found)].sort((a, b) => Number(a) - Number(b));
+export function figureCells(data) {
+  const cells = Object.values(tables(data)).flatMap((block) => block.split("\n")).filter((line) => line.startsWith("|"))
+    .flatMap((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()));
+  return [...new Set(cells.filter((cell) => /\d ?%|USD ?[−-]?\d/.test(cell)))].sort();
 }
 
 export function outputs() {
   const data = build();
-  const values = `${JSON.stringify(figureValues(data), null, 1)}\n`;
-  // ci/design_claims.py accepts a figure on this board only when it occurs in a file listed here with a matching digest.
+  const values = `${JSON.stringify({ board: BOARD, cells: figureCells(data) }, null, 1)}\n`;
+  // ci/design_claims.py accepts a figure on this board only when its whole cell is in a file listed here with a matching digest.
   const digests = `${sha256(values)}  ${VALUES.slice(FOLDER.length)}\n`;
   return { [DATA]: `${JSON.stringify(data, null, 1)}\n`, [VALUES]: values, [DIGESTS]: digests, [BOARD]: fill(read(BOARD), tables(data)) };
 }

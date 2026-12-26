@@ -52,8 +52,8 @@ Generated. "You edit" is an input field; "Calculated" is output text. A value mi
 | G11-S20 | Second future round, dilution | You edit | 15% | `results.valuation.base.input.dilutionRounds[1].dilutionPpm` | Share sold in that round |
 | G11-S21 | Retained after the first round | Calculated | 80.0% (4/5) | `results.valuation.base.output.dilutionPath[0].retention` | GF-M32 |
 | G11-S21 | Retained after the second round | Calculated | 68.0% (17/25) | `results.valuation.base.output.dilutionPath[1].retention` | GF-M32 |
-| G11-S22 | Exit enterprise value | Calculated | USD 150,000,000.00 | `results.valuation.base.output.exitEnterpriseValueExactMinor.numerator` | Exit metric × exit multiple |
-| G11-S22 | Exit equity value | Calculated | USD 148,500,000.00 | `results.valuation.base.output.exitEquityValueExactMinor.numerator` | Enterprise value less net debt, not below zero |
+| G11-S22 | Exit enterprise value | Calculated | USD 150,000,000.00 | `results.valuation.base.output.exitEnterpriseValueExactMinor` | Exit metric × exit multiple |
+| G11-S22 | Exit equity value | Calculated | USD 148,500,000.00 | `results.valuation.base.output.exitEquityValueExactMinor` | Enterprise value less net debt, not below zero |
 | G11-S22 | Implied post-money | Calculated | USD 10,098,000.00 | `results.valuation.base.output.impliedPostMoneyMinor` | GF-M32 |
 | G11-S22 | Implied pre-money | Calculated | USD 5,098,000.00 | `results.valuation.base.output.impliedPreMoneyMinor` | Post-money less the investment |
 | G11-S22 | Ownership needed now | Calculated | 49.5% (2500/5049) | `results.valuation.base.output.requiredCurrentOwnership` | Investment ÷ post-money |
@@ -76,7 +76,7 @@ Generated. "You edit" is an input field; "Calculated" is output text. A value mi
 | G11-S24 | Age of the cash balance | Calculated | 12 days | `results.runway.comparison.dataFreshness.ageDays` | Start date less the date you observed it |
 <!-- /generated:figures -->
 
-Money is shown in full to the cent. Ownership shows one decimal place, then the exact fraction. Rounding is for display only and is never fed back into a calculation.
+Money is shown in full to the cent. The two exit values are exact fractions of a cent: divide the numerator by the denominator, then round half to even, as GF-M32 does. Never print the numerator alone: it is the value only when the denominator is 1, as it is here. Ownership shows one decimal place, then the exact fraction. Rounding is for display only and is never fed back into a calculation.
 
 ## Screens
 
@@ -125,13 +125,15 @@ The panel starts with a sentence, then the figures. For the fixture:
 
 Under it: "Payments and hiring costs are posted at month end, so cash can dip within a month." The panel says it compares two stored runs and is not a third calculation.
 
-| Compare | Sentence |
-|---|---|
-| No zero-cash date, and the round falls inside the projection | "Cash does not reach zero before the next round on <date>." |
-| Zero-cash date after the round | "Cash reaches zero on <date>, after the next round on <date>." |
-| Zero-cash date before the round | "Cash reaches zero on <date>, before the next round on <date>." |
-| Same day | `G11-S24.sameday` |
-| Round on or after the projection's end | `G11-S24.beyond` |
+Use the first row that matches. A known zero-cash date is an answer even when the projection ends before the round.
+
+| Order | Compare | Sentence |
+|---|---|---|
+| 1 | Zero-cash date before the round | "Cash reaches zero on <date>, before the next round on <date>." |
+| 2 | Zero-cash date on the day of the round | `G11-S24.sameday` |
+| 3 | Zero-cash date after the round | "Cash reaches zero on <date>, after the next round on <date>." |
+| 4 | No zero-cash date, and the round is on or after the projection's end | `G11-S24.beyond` |
+| 5 | No zero-cash date, and the round falls inside the projection | "Cash does not reach zero before the next round on <date>." |
 
 If the balance also falls below the cash floor, a second sentence gives that date. "Static runway" keeps its name, with the note that it leaves out growth, hiring and funding, because it can differ from the dated result.
 
@@ -187,7 +189,7 @@ Generated from the fixture's refusal cases. A refusal is an answer, not a page e
 | `G11-S23.notrun` | Cell not run | no run id for the cell | Not run | Run this cell |
 | `G11-S24.datesdiffer` | Dates differ | the two runs date the next round differently | These two runs use different dates for the next round, so they are not compared. | Use the round date from the valuation |
 | `G11-S24.sameday` | Same day | zero-cash date equals the next round | Cash runs out on the day of the next round. This page does not say whether that is enough. | Review the payment dates |
-| `G11-S24.beyond` | Round after the projection | next round on or after the projection's end | The projection ends before the next round, so it cannot say whether cash lasts. | Lengthen the projection |
+| `G11-S24.beyond` | Round after the projection | no zero-cash date, and the next round on or after the projection's end | The projection ends before the next round, so it cannot say whether cash lasts. | Lengthen the projection |
 | `G11-S26.notready` | Cannot send yet | a result is missing, refused or out of date | Calculate both parts before sending for review. | Go to the part that needs work |
 | `G11-S20.noaccess` | No current access | project not in the session's grants | You do not have access to this project now. No figures are shown. | Ask a project owner |
 | `G11-S20.signin` | Session ended | service answers 401 | Your session has ended. Sign in to continue. | Sign in again |
