@@ -30,11 +30,11 @@ export type OutputServices = {
 };
 
 const opaque = (...parts: string[]) => createHash("sha256").update(canonical(["run-output", ...parts])).digest("hex");
-const tenantPrefix = (tenantId: string) => `${opaque(tenantId)}/`;
+export const tenantPrefix = (tenantId: string) => `${opaque(tenantId)}/`;
 /** Tenant, attempt and content. Nobody outside can derive it from a job or read a name from it without already knowing the ids. */
 const attemptPrefix = (tenantId: string, projectId: string, runId: string, attemptId: string) =>
   `${tenantPrefix(tenantId)}${opaque(tenantId, projectId, runId, attemptId)}/`;
-export const outputKey = ({ scope, runId, attemptId, artifact }: Pick<OutputReceipt, "scope" | "runId" | "attemptId" | "artifact">) =>
+export const outputKey = ({ scope, runId, attemptId, artifact }: Pick<OutputReceipt, "scope" | "runId" | "attemptId"> & { artifact: Pick<OutputReceipt["artifact"], "sha256"> }) =>
   `${attemptPrefix(scope.tenantId, scope.projectId, runId, attemptId)}${artifact.sha256}`;
 
 /** Publication of run outputs (#1525). Uploading bytes shows them to nobody. A receipt commits only while the worker still owns

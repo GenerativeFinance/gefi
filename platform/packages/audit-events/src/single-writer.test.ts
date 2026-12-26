@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const root = fileURLToPath(new URL("../../..", import.meta.url));
-const DIRECT_WRITE = /auditEvents\s*\.\s*(?:push|unshift|splice)\b|auditEvents\s*(?<![=!<>])=(?![=>])|\.insert\(\s*(?:schema\.)?auditEvents\b|insert\s+into\s+"?audit_events\b/i;
+const DIRECT_WRITE = /auditEvents"?\]?\s*\.\s*(?:push|unshift|splice)\b|auditEvents\s*(?<![=!<>])=(?![=>])|\.insert\(\s*(?:schema\.)?auditEvents\b|insert\s+into\s+(?:"?public"?\s*\.\s*)?(?:\$\{\s*\w+\(\s*)?["'`]?audit_events\b/i;
 const WRITERS = new Set(["packages/audit-events/src/index.ts", "packages/db/src/schema.ts"]);
 
 function* sources(directory: string): Generator<string> {
@@ -24,7 +24,8 @@ describe("audit events have one writer", () => {
     expect(files.filter(file => !WRITERS.has(file) && DIRECT_WRITE.test(readFileSync(join(root, file), "utf8")))).toEqual([]);
   });
 
-  it.each(["state.auditEvents.push({})", "store.auditEvents = []", "db.insert(schema.auditEvents)", "insert into audit_events (kind)", 'INSERT INTO "audit_events"'])(
+  it.each(["state.auditEvents.push({})", "store.auditEvents = []", "db.insert(schema.auditEvents)", "insert into audit_events (kind)", 'INSERT INTO "audit_events"',
+    "insert into public.audit_events", 'insert into "public"."audit_events"', 'insert into ${sql("audit_events")}', 'state["auditEvents"].push(row)'])(
     "recognises %s", text => expect(DIRECT_WRITE.test(text)).toBe(true));
   it.each(["state.auditEvents.filter(visible)", "if (a.auditEvents === b)", "auditEvents: [], x = 1"])(
     "accepts %s", text => expect(DIRECT_WRITE.test(text)).toBe(false));

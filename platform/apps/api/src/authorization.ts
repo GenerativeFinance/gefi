@@ -1,3 +1,4 @@
+import type { RequestQuota } from "./request-quota.js";
 import { z } from "zod";
 import type { MemoryStore } from "@gefi/db";
 import identityIssuers from "./identity-issuers.json" with { type: "json" };
@@ -9,11 +10,13 @@ export type ApiSecurity = { mode: "demo" } | {
   /** Trusted server-side adapter for PR #210's PRIVATE service binding; never client claims. */
   verifyIdentity: (request: Request) => Promise<unknown>;
   checkAvailability?: () => Promise<void>;
+  /** Limits changes by each verified person and institution. The runtime always sets it. */
+  quota?: RequestQuota;
   /** Entry of `identity-issuers.json` (dev, staging or prod). Unset accepts only issuers common to every environment. */
   identityEnvironment?: string;
 };
 export class AccessError extends Error {
-  constructor(public status: 401 | 403 | 404 | 503, message: string) { super(message); }
+  constructor(public status: 401 | 403 | 404 | 429 | 503, message: string, public retryAfterSeconds?: number) { super(message); }
 }
 const envelope = z.object({
   active: z.literal(true), credential_type: z.literal("user"),
@@ -103,6 +106,15 @@ export function isJobObservationRoute(method: string, path: string) {
   return (method === "GET" || method === "POST") && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/observations$/.test(path);
 }
 
+/** Who may stop a job, besides needing `jobs:write` on its project. */
+export const JOB_CANCELLER_ROLES: readonly Principal["role"][] = ["owner", "admin", "analyst", "developer"];
+
+/** The jobs of one project: members read them and their results, and those who may submit work may stop it (#1522). */
+export function isJobRoute(method: string, path: string) {
+  return method === "GET" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+(?:\/result)?)?$/.test(path) ||
+    method === "POST" && /^\/v1\/projects\/[^/]+\/jobs(?:\/[^/]+\/cancellation)?$/.test(path);
+}
+
 export function isProjectEvidenceRoute(method: string, path: string) {
   return method === "GET" && (/^\/v1\/projects\/[^/]+\/(model-registry|datasets)(?:\/[^/]+)?$/.test(path) ||
     /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path) ||
@@ -143,6 +155,10 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
+  if (path === "/v1/access-reviews") {
+    if (method === "POST" && ["owner", "admin"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
   if(path.startsWith('/v1/generative/')) {
     if(method==='GET'&&/^\/v1\/generative\/(drafts\/[^/]+|attempts)$/.test(path)&&['owner','admin','analyst','developer','reviewer','viewer','regulator'].includes(principal.role))return;
     if(method==='POST'&&/^\/v1\/generative\/drafts\/[^/]+\/reviews$/.test(path)&&['owner','admin','analyst','reviewer'].includes(principal.role))return;
@@ -159,6 +175,11 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   }
   if (isModelActivationRoute(method, path) || isModelVersionRoute(method, path) || isEvidenceAdoptionRoute(method, path) || isProjectAdministrationRoute(method, path) || isMemberAdministrationRoute(method, path)) {
     if (["owner", "admin"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
+  if (isJobRoute(method, path)) {
+    if (["reviewer", "support"].includes(principal.role)) throw new AccessError(403, "permission_denied");
+    if (method === "GET" || JOB_CANCELLER_ROLES.includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
   if (isJobObservationRoute(method, path)) {

@@ -54,7 +54,7 @@ describe.skipIf(!url)('Python Board/LP facts through authenticated PostgreSQL do
         ?{...current,permissions:[...current.permissions,'reports:board:fund:read']}:current;
     };
     options.planner=async({sources})=>plan??({citations:sources[0].payload.facts.map(f=>({sourceId:sources[0].sourceId,factId:f.id,unit:f.unit,currency:f.currency})),quotes:[{sourceId:sources[3].sourceId,paragraphId:'commentary-v1'}]});
-    app=createApp(repo,tenant,{mode:'authenticated',audience:'document-fixture',verifyIdentity:async request=>{
+    app=createApp(repo,tenant,{mode:'authenticated',identityEnvironment:'dev',audience:'document-fixture',verifyIdentity:async request=>{
       const token=request.headers.get('Authorization')?.replace(/^Bearer /,'');
       const actor=actors.find(a=>'gho_'+a.subject.split('|')[1]===token);
       return actor?{active:true,credential_type:'user',claims:{iss:'https://github.com',sub:actor.subject,aud:'document-fixture',iat:Math.floor(Date.now()/1000)-1,exp:Math.floor(Date.now()/1000)+60}}:{active:false};

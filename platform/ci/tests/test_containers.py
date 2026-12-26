@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -78,8 +79,20 @@ class ContextMapTests(unittest.TestCase):
         self.assertNotIn("apps/api", mapping["web"])
         self.assertIn("apps/api", mapping["api"])
         self.assertEqual({s for s in mapping["quant"] if s.startswith("services/")},
-                         {"services/quant-engine/requirements.txt", "services/quant-engine/main.py"})
+                         {"services/quant-engine/requirements.lock", "services/quant-engine/main.py"})
         self.assertTrue({"services/zk-verifier", "packages/service-contracts"} <= set(mapping["verifier"]))
+
+    def test_the_quant_image_installs_only_the_locked_wheels(self):
+        engine = Path(__file__).resolve().parents[2] / "services/quant-engine"
+        lock = (engine / "requirements.lock").read_text()
+        pins = dict(re.findall(r"^([a-z0-9.-]+)==([0-9.]+) \\$", lock, re.M))
+        asked = [line for line in (engine / "requirements.txt").read_text().splitlines() if line and not line.startswith("#")]
+        for line in asked:
+            name, operator, version = re.fullmatch(r"([a-z-]+)(>=|<)([0-9.]+)", line).groups()
+            pinned, limit = ([int(part) for part in value.split(".")] for value in (pins[name], version))
+            self.assertTrue(pinned >= limit if operator == ">=" else pinned < limit, f"renew requirements.lock: {line}, locked {pins[name]}")
+        self.assertEqual(len(pins), len(re.findall(r"^[^\s#]", lock, re.M)), "every locked package is an exact version")
+        self.assertIn("--require-hashes --only-binary=:all: -r requirements.lock", (engine.parents[1] / "infra/docker/Dockerfile.quant").read_text())
 
     def test_dockerfile_parsing_reads_continuations_flags_and_stages(self):
         text = ("FROM x AS b\n# COPY ignored /x\nCOPY --chown=1:1 a.json \\\n  dir/ ./out/\nCOPY --from=b /build/bin /bin\n"

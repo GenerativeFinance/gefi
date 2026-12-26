@@ -114,7 +114,7 @@
             "expect(result.actual.assurance).toBe('conditional_accounting_only')",
             "it('refuses direct writes that would refund, rewind or erase incurred exposure history'"
           ],
-          "definedTests": 18
+          "definedTests": 19
         }
       ],
       "state": "counted"
@@ -254,7 +254,7 @@
           "asserts": [
             "self.assertEqual(check[\"assurance\"], {\"proof\": \"not_run\", \"privacy\": \"not_run\", \"payout\": \"not_run\"})"
           ],
-          "definedTests": 28
+          "definedTests": 31
         }
       ],
       "state": "counted"
@@ -309,7 +309,7 @@
             "expect(body.assurance).toMatchObject(expected);",
             "expect(update).toMatchObject({ clipped: true, dpApplied: true, assurance: expected });"
           ],
-          "definedTests": 2
+          "definedTests": 3
         }
       ],
       "state": "counted",
@@ -364,7 +364,7 @@
             "self.assertEqual(checks[name][\"status\"], \"blocked\")",
             "\"CI_ACCOUNTANT_PYTHON\": \"/nonexistent/python\""
           ],
-          "definedTests": 28
+          "definedTests": 31
         }
       ]
     },

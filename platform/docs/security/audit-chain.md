@@ -16,7 +16,7 @@ Migration `0038_audit_chain` does not update them. Their chain columns stay empt
 
 Stop every API process before this migration and start the new version after it.
 
-**Rolling back the API.** The version before this migration can still read, but PostgreSQL refuses its audit events (constraint `audit_events_chained`), and with them every change that records one. So a rolled-back API is read-only in practice and the chain stays intact. Return to the new version with a forward fix, or restore the database copy taken before the migration. Do not drop the constraint to make the old version write: its events could never be added to the chain, and the verifier would report that organisation as broken from then on.
+**Rolling back the API.** The version before this migration can still show results, but PostgreSQL refuses its audit events (constraint `audit_events_chained`), and with them every action that records one: runs, reviews, activations and exports. The chain stays intact. Return to the new version with a forward fix, or restore the database copy taken before the migration. Do not drop the constraint to make the old version write: its events could never be added to the chain, and the verifier would report that organisation as broken from then on.
 
 ## Verify
 

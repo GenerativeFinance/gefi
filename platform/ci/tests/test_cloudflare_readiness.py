@@ -1,10 +1,9 @@
-"""#1219 T11: the readiness-call interface the deploy job will use once #93 settles its credential.
+"""#1219 T11: the readiness check written for the gefi-api deploy that #1256 retired.
 
 cloudflare_readiness.py is run against a local server that answers like the Worker's `/_ready`: ready, not ready
 then ready, hidden (404), wrong role, malformed or contradictory bodies, a redirect, and an unreachable port. The key
 travels only in the header, is never printed, and must come from the environment. A workflow guard records that no
-workflow calls the checker yet: wiring it into deploy-cloudflare.yml is S05's step after the #93 decision, and this
-test is the one to update when that happens.
+workflow calls the checker.
 """
 import contextlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

@@ -21,7 +21,7 @@ const job = "/internal/v1/jobs/project/00000000-0000-4000-8000-000000000021";
 function runtime() {
   const calls: string[] = [];
   const now = () => Math.floor(Date.now() / 1000);
-  const security = { mode: "authenticated" as const, audience: "fixture", verifyIdentity: async (request: Request) => {
+  const security = { mode: "authenticated" as const, identityEnvironment: "dev", audience: "fixture", verifyIdentity: async (request: Request) => {
     calls.push(request.headers.get("authorization") ?? "");
     return { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: "github|1", aud: "fixture", iat: now() - 1, exp: now() + 60 } };
   } };

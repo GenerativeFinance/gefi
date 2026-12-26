@@ -52,6 +52,12 @@ const join = async (role = "analyst", person = guest()) => {
   expect(opened.status).toBe(201);
   return { person, userId: joined.body.userId as string, token, session: opened.body.id as string };
 };
+/** What a removal must end, read from the tables. */
+const access = async (userId: string, session: string) => (await db`select
+  (select removed_at is null from memberships where user_id=${userId}) as member,
+  (select revoked_at is null from browser_sessions where id=${session}) as session,
+  (select count(*)::int from domain_project_grants where user_id=${userId} and revoked_at is null) as grants`)[0];
+const untouched = { member: true, session: true, grants: 1 };
 const events = async (subject: string) => (await db`select kind, actor_id, payload from audit_events where subject_id=${subject} order by sequence`);
 
 describe.skipIf(!url)("member administration against PostgreSQL", () => {
@@ -183,11 +189,27 @@ describe.skipIf(!url)("member administration against PostgreSQL", () => {
 
   it("rolls back the removal, the grants and the sessions together when the audit event cannot be written", async () => {
     const { userId, token, session } = await join();
+    await db`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values(${org},'shared',${userId},ARRAY['models:read'])`;
     await db.unsafe(`create function fixture_refuse_audit() returns trigger language plpgsql as $$ begin raise exception 'fixture audit outage'; end $$;
       create trigger fixture_refuse_audit before insert on audit_events for each row execute function fixture_refuse_audit()`);
     try { expect((await createApp(repo, org, security).request(`/v1/members/${userId}/removal`, { method: "POST", headers: { authorization: "Bearer gho_admin" } })).status).toBe(500); }
     finally { await db.unsafe("drop trigger fixture_refuse_audit on audit_events; drop function fixture_refuse_audit()"); }
     expect((await send(token, "GET", "/v1/auth/me", undefined, { session })).status).toBe(200);
+    expect(await access(userId, session)).toEqual(untouched);
+  });
+
+  // The session, the membership and the audit event are written before the grant, so this failure must undo all three.
+  it("rolls back a removal whose last write, the project grant, fails", async () => {
+    const { userId, session } = await join();
+    await db`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values(${org},'shared',${userId},ARRAY['models:read'])`;
+    const recorded = (await events(userId)).length;
+    await db.unsafe(`create function fixture_refuse_grant() returns trigger language plpgsql as $$ begin raise exception 'fixture grant outage'; end $$;
+      create trigger fixture_refuse_grant before update on domain_project_grants for each row execute function fixture_refuse_grant()`);
+    try { expect((await createApp(repo, org, security).request(`/v1/members/${userId}/removal`, { method: "POST", headers: { authorization: "Bearer gho_admin" } })).status).toBe(500); }
+    finally { await db.unsafe("drop trigger fixture_refuse_grant on domain_project_grants; drop function fixture_refuse_grant()"); }
+    expect(await access(userId, session)).toEqual(untouched);
+    expect((await events(userId)).length).toBe(recorded);
+    expect((await call("admin", "POST", `/v1/members/${userId}/removal`)).body).toMatchObject({ sessionsRevoked: 1, grantsRevoked: 1 });
   });
 
   it("changes a role from the next request on, and names projects left without an administrator", async () => {

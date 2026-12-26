@@ -1,13 +1,18 @@
-FROM node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+FROM node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS build
 WORKDIR /app
 RUN npm install --global pnpm@10.33.3
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages ./packages
 COPY contracts ./contracts
 COPY apps/api ./apps/api
-RUN pnpm install --frozen-lockfile --filter @gefi/api...
+RUN pnpm install --frozen-lockfile --prod --filter @gefi/api...
+
+# The runtime: the same Node.js binary on Debian's C and C++ libraries, without a shell, npm, pnpm or any other installer.
+FROM gcr.io/distroless/cc-debian13@sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a
+COPY --from=build /usr/local/bin/node /usr/local/bin/node
+COPY --from=build /app /app
 ENV NODE_ENV=production
-USER node
+USER 1000:1000
 WORKDIR /app/apps/api
 EXPOSE 8787
-CMD ["./node_modules/.bin/tsx", "src/serve.ts"]
+CMD ["node", "node_modules/tsx/dist/cli.mjs", "src/serve.ts"]

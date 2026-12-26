@@ -97,7 +97,7 @@ const api = createApp(
   },
   organizationId,
   {
-    mode: "authenticated",
+    mode: "authenticated", identityEnvironment: "dev",
     audience: "fixture-only",
     async verifyIdentity(request) {
       const token = request.headers.get("authorization");

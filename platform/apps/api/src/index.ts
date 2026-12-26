@@ -5,8 +5,10 @@ import { registerProjectNameRoutes } from "./project-names.js";
 import { registerProjectRoutes } from "./project-routes.js";
 import { registerModelVersionRoutes } from "./model-version-routes.js";
 import { registerProjectGrantRoutes } from "./project-grant-routes.js";
+import { registerAccessReviewRoutes } from "./access-review.js";
 import { registerMemberRoutes } from "./member-routes.js";
 import { registerJobObservationRoutes } from "./job-observation-routes.js";
+import { registerJobRoutes } from "./job-routes.js";
 import { checkBrowserSession, registerBrowserSessionRoutes } from "./browser-sessions.js";
 import { registerCashRoutes } from "./cash-routes.js";
 import type { CashRunOptions } from "./cash-runs.js";
@@ -18,7 +20,8 @@ import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
-import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationRunRoute, type ApiSecurity, type Principal, type VerifiedIdentity } from "./authorization.js";
+import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isJobRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationRunRoute, type ApiSecurity, type Principal, type VerifiedIdentity } from "./authorization.js";
+import { isQuotaRoute } from "./request-quota.js";
 import { Hono, type Context } from "hono";
 import { Id, canonical } from "@gefi/schemas/domain/common";
 import { financialProjectAllowed, financialProjectOf, type FinancialPermission } from "./project-admission.js";
@@ -142,6 +145,9 @@ export function createApp(
       if (membership && !repository.administerMembers) throw new AccessError(503, "member_administration_unavailable");
       await repository[membership ? "administerMembers" : administers ? "administer" : "transaction"]!(tenantId, async (store: MemoryStore, provision?: ProvisionInvitedUser) => {
         if (joins && identity) {
+          // Not a member yet, so nothing of the institution's: its own allowance must not depend on who tries a code.
+          const wait = security?.mode === "authenticated" ? security.quota?.take({ userId: identity.subject, organizationId: `invitation ${identity.subject}` }) : null;
+          if (wait) throw new AccessError(429, "too_many_requests", wait);
           c.set("store", store); c.set("tenantId", tenantId); c.set("principal", null);
           c.set("identity", identity); c.set("provisionInvitedUser", provision);
           await next();
@@ -152,11 +158,14 @@ export function createApp(
         if (subject && tenantId) checkBrowserSession(store, c.req, subject, tenantId);
         const principal = subject && tenantId ? currentPrincipal(store, subject, tenantId) : null;
         if (!demo && !principal && !participantRequest) throw new AccessError(403,"membership_required");
+        // Before the principal is set: a refused AI request must not add a rejection record for each attempt.
+        const wait = principal && security?.mode === "authenticated" && isQuotaRoute(c.req.method, c.req.path) ? security.quota?.take(principal) : null;
+        if (wait) throw new AccessError(429, "too_many_requests", wait);
         c.set("principal", principal);
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         c.set("store", store);
         c.set("tenantId", tenantId);
-        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isModelVersionRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
+        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isModelVersionRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||isJobRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
@@ -166,8 +175,12 @@ export function createApp(
       if(delegated)await next();
     } catch (error) {
       if (error instanceof RequestRollback) return;
-      if (error instanceof AccessError) { c.res = c.json({ error: error.message }, error.status); return; }
+      if (error instanceof AccessError) {
+        c.res = c.json({ error: error.message }, error.status, error.retryAfterSeconds ? { "Retry-After": String(error.retryAfterSeconds) } : undefined);
+        return;
+      }
       const code = (error as { code?: string }).code;
+      if (code === "GF001") { c.res = c.json({ error: "organization_frozen" }, 409); return; } // #1518: migration 0064
       if (code === "23505") { c.res = c.json({ error: "conflict" }, 409); return; }
       if (code === "23503" || code === "23514") { c.res = c.json({ error: "ownership_or_constraint_violation" }, 409); return; }
       throw error;
@@ -370,10 +383,12 @@ export function createApp(
   registerModelVersionRoutes(app, repository, valuations);
   // Before the generic project evidence route, which would otherwise match this path.
   registerJobObservationRoutes(app, repository);
+  registerJobRoutes(app, repository);
   registerProjectEvidenceRoutes(app, repository);
   registerProjectNameRoutes(app);
   registerProjectRoutes(app);
   registerProjectGrantRoutes(app);
+  registerAccessReviewRoutes(app);
   registerMemberRoutes(app);
   registerToolRoutes(app, demo, tenantId);
 

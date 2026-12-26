@@ -35,7 +35,7 @@ Archives with a missing wheel, a changed wheel, a changed image layer or a chang
 
 ## Found on the way
 
-`infra/docker/Dockerfile.quant` pins the base image but installs from version *ranges* in `requirements.txt`. Building it again later can give different packages. The archive freezes what was resolved at capture. It is therefore **not** the environment of any image already built. A locked requirements file for that Dockerfile would close the gap.
+At the time of this rehearsal `infra/docker/Dockerfile.quant` installed from version *ranges*, so the archive is **not** the environment of any image built before. Since then the image and a new archive both install the wheels in `services/quant-engine/requirements.lock`, by version and hash.
 
 The same Dockerfile copies `main.py` but not `gefi_quant`, so the model code in the archive is not in that image.
 

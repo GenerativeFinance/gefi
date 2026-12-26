@@ -20,7 +20,7 @@ let db:ReturnType<typeof postgres>,repo:ReturnType<typeof postgresRepository>,wo
 const orgA=randomUUID(),orgB=randomUUID(),userA=randomUUID(),userB=randomUUID(),modelA=randomUUID(),modelB=randomUUID();
 let revoked=false,outage=false,wrongApp=false,expired=false,configured=true;
 const env={GITHUB_OAUTH_CLIENT_ID:'fixture-client',GITHUB_OAUTH_CLIENT_SECRET:'fixture-only-secret',AUTH_USER_AUDIENCE:'gefi-canonical',AUTH_ENVIRONMENT:'dev'};
-const security:ApiSecurity={mode:'authenticated',audience:'gefi-canonical',verifyIdentity:privateBindingVerifier({fetch:request=>worker.fetch(request,configured?env:{AUTH_USER_AUDIENCE:'gefi-canonical'})})};
+const security:ApiSecurity={mode:'authenticated',identityEnvironment:'dev',audience:'gefi-canonical',verifyIdentity:privateBindingVerifier({fetch:request=>worker.fetch(request,configured?env:{AUTH_USER_AUDIENCE:'gefi-canonical'})})};
 const request=(tenant:string,token:string,path='/models',method='GET',body?:unknown)=>createApp(repo,tenant,security).request('/v1'+path,{method,headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json','X-GeFi-Role':'admin','X-Tenant-ID':tenant===orgA?orgB:orgA},...(body===undefined?{}:{body:JSON.stringify(body)})});
 describe.skipIf(!url)('merged identity Worker and canonical PostgreSQL composition',()=>{
  beforeAll(async()=>{
@@ -84,7 +84,7 @@ describe.skipIf(!url)('merged identity Worker and canonical PostgreSQL compositi
   const launch = (socketPath: string) => {
    const subprocess = spawn(join(apiDir, 'node_modules/.bin/tsx'), ['src/serve.ts'], {
     cwd: apiDir, env: { ...process.env, GEFI_MODE: 'demo', NODE_ENV: 'test', PORT: String(port),
-     DATABASE_URL: url, GEFI_ORGANIZATION_ID: orgA, GEFI_IDENTITY_SOCKET: socketPath, GEFI_IDENTITY_AUDIENCE: env.AUTH_USER_AUDIENCE },
+     DATABASE_URL: url, GEFI_ORGANIZATION_ID: orgA, GEFI_IDENTITY_ENVIRONMENT: "dev", GEFI_IDENTITY_SOCKET: socketPath, GEFI_IDENTITY_AUDIENCE: env.AUTH_USER_AUDIENCE },
     stdio: ['ignore', 'pipe', 'pipe'],
    });
    let logs = '';

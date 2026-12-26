@@ -17,7 +17,7 @@ This table states what the protocol does, not the decision's status.
 | Input | Source | Register row | What the protocol does until it is answered |
 |---|---|---|---|
 | Workflow under test | #1255 part 1 (by 24 Dec 2026) | 1255-1a | Written for the venture round pack, the owner's choice. Every record names the workflow it tested; a different answer changes section 3 only. |
-| Results store | #1255 part 2 (default applies from day 1, 15 Dec 2026) | 1255-2d | Records go only to a private store outside this repository. No store is named here. |
+| Results store | #1255 part 2 (from 15 Dec 2026) | 1255-2d | Records go only to a private store outside this repository. No store is named here. |
 | Real company figures | #1257 row 1, #1287 "go" | 1257-1 | Not allowed while #1287 has not recorded "go". Inputs are fictional fixtures or numbers the partner invents during the session. |
 | Entity and counsel | #1254 questions 1 and 6 | 1254-1, 1254-6 | Sessions are unpaid research sessions. No proposal is sent before counsel reviews the pilot template. |
 | Staging build | #1284 | (not a decision) | Sessions run on a local build of a named commit with synthetic data while #1284 provides no staging build. |
@@ -70,8 +70,8 @@ Only one of:
   portfolio company's figures. If the partner cannot confirm, the session stops and is
   recorded `blocked` with the reason "inputs not confirmed fictional".
 
-No real company figures, files or documents are used before #1287 records "go" (the
-#1257 row 1 default, not decided). The facilitator does not copy any input into the
+No real company figures, files or documents are used before #1287 records "go" (row
+1257-1, decided by the owner on 23 December 2026; counsel has not reviewed it). The facilitator does not copy any input into the
 results store: only the measures below are stored.
 
 ## 5. Build
@@ -115,8 +115,8 @@ the partner's costs, not GeFi prices): `band_1` under 1,000; `band_2` 1,000 to 4
 - Records follow `partner-results.schema.json` (this directory): partner, test and proposal
   kinds, pseudonymous ids (`P-001`, `T-001`, `PP-001`), no names, contact details, domains or
   company financial figures.
-- Records are kept only in the private store #1255 part 2 names (default: a private store
-  outside this repository, not decided). The mapping from a pseudonymous id to a real
+- Records are kept only in a private store outside this repository (#1255 part 2, register row
+  1255-2d). The mapping from a pseudonymous id to a real
   organisation is kept only there.
 - Only counts go to #1250, using `tracker-count-template.md`.
 - Notes, recordings and screenshots are not taken unless the partner agrees in writing, and

@@ -21,6 +21,8 @@ export const organizations = pgTable("organizations", {
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  /** The cutoff of a leaving organisation: no new work or access after it (#1518). */
+  frozenAt: timestamp("frozen_at", { withTimezone: true }),
 });
 
 export const users = pgTable("users", {

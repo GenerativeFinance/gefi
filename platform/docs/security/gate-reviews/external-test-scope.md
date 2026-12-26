@@ -22,7 +22,7 @@ Prepared 24 December 2026 for the owner to give to a tester. **No tester is chos
 | **Calculation container** (#1521) | Reach the network, the host, another attempt's files or the supervisor from inside. Exceed a limit and still publish. |
 | **Limits** | Request and spending limits avoided by many accounts, organisations or parallel requests. Agree the request rate first. |
 
-`packages/db/tests/route-authorization.test.ts` lists every API route and how it is protected. Give it to the tester as the inventory.
+`packages/db/tests/route-authorization.test.ts` lists every API route and how it is protected. Give it to the tester as the inventory. The server adds some routes only when they are configured, so that list lacks them: job submission and results (`apps/api/src/calculation-jobs.ts`), the worker and supervisor commands (`job-worker-routes.ts`) and `transport-dispatch-routes.ts`.
 
 ## Out of scope
 
