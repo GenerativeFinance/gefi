@@ -39,6 +39,12 @@ All are under `/v1/projects/:projectId/backtests`. They answer `503 backtests_un
 - **Attempts.** The same key returns the saved attempt. One that lost its process reads as `abandoned` after 60 seconds and stays in the history.
 - **Comparison.** Costs, cut-off, benchmark, horizon, calendar, universe, currency and runtime must all match. Only decisions both builds could make are paired, and the others are listed. A build leads on a feed only when the interval excludes zero and rests on at least 20 blocks of dates. The difference covers paired decisions only, so it can point the other way from the two net results. Feeds are never averaged.
 
+## Screen (#1549)
+
+`/workspace/backtests` covers the whole path: configure, preview, save, review, run, reopen and compare. The address holds the project, study, version, run and compared runs, so a reload or shared link reopens them once access is checked. If an answer is lost, the page looks the run up under its key and never starts a second one. Lost access clears everything on the page.
+
+A run starts at once, so there is no queued state. Browser check: `pnpm --filter @gefi/web test:project-backtests-browser` after a web build.
+
 ## Limits
 
 - One signal family with three rules. Forecast, reconciliation and scenario studies are refused here.

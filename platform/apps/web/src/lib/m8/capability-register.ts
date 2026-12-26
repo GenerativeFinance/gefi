@@ -78,6 +78,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Provision browser sign-in (#61); until then a bearer credential is injected by the check, not by a login.",
   },
   {
+    id: "project-backtests",
+    operation: "Save, preview, review, run, reopen and compare strategy backtests on synthetic prices under current project grants",
+    route: "/workspace/backtests",
+    endpoint: "GET /api/workspace/access → owner /v1/auth/me + /v1/projects · /api/control/v1/projects/:projectId/backtests/**",
+    evidence: "scripts/project-backtests-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "Set GEFI_BACKTEST_PYTHON on an owner API with migration 0053 and provision browser sign-in (#61); until then the API answers that backtests are unavailable.",
+  },
+  {
     id: "governance-record",
     operation: "Read a submitted governance review under current authorization, keeping current evidence separate from decision history",
     route: "/reviews/record",

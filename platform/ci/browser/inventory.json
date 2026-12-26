@@ -1244,6 +1244,21 @@
       "last_true_pass": null
     },
     {
+      "script": "project-backtests-browser-check.mjs",
+      "package_script": [
+        "test:project-backtests-browser"
+      ],
+      "needs": [
+        "WEB_TEST_PORT"
+      ],
+      "runner": "self_hosted",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-self-hosted",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "project-model-registry-browser-check.mjs",
       "package_script": [
         "test:registry-browser"
