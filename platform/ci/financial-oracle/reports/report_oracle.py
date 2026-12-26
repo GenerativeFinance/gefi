@@ -1,11 +1,12 @@
 """Institutional report reproducibility and attribution oracle (#1646, GEFI-INT-08.08).
 
-Contract `gefi.oracle.report-binding.v1`. A report binds every published line to:
+Contract `gefi.oracle.report-binding.v2`. A report binds every published line to:
 
 - a model id, a declared version and the declaration's digest;
 - frozen inputs, each with origin, vintage, as-of, availability time and sha256;
 - versioned assumptions, each with a value and a digest;
-- evidence items whose status comes from the repository's outcome set
+- the entity: every frozen input must belong to the entity the report names;
+- evidence items, each produced for this basis (entity, period, cutoff, model, inputs and assumptions), whose status comes from the repository's outcome set
   (`not_run | blocked | failed | passed | inconclusive`, see #1289);
 - a review by someone other than the author, bound to the report digest.
 
@@ -22,9 +23,10 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from datetime import date, datetime
 from fractions import Fraction
 
-CONTRACT = "gefi.oracle.report-binding.v1"
+CONTRACT = "gefi.oracle.report-binding.v2"
 RESULT_CONTRACT = "gefi.oracle.report-result.v1"
 STATUSES = ("not_run", "blocked", "failed", "passed", "inconclusive")
 ORIGINS = ("source_snapshot", "generated", "caller_supplied", "synthetic")
@@ -36,10 +38,10 @@ LIMITATIONS = (
 )
 DIGEST = re.compile(r"^[a-f0-9]{64}$")
 REVISION = re.compile(r"^[a-f0-9]{40}$")
-TIMESTAMP = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
-DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
-NAME = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,63}$")
-DECIMAL = re.compile(r"^-?[0-9]+(\.[0-9]+)?$")
+TIMESTAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
+DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+NAME = re.compile(r"[a-z0-9][a-z0-9_.-]{0,63}")
+DECIMAL = re.compile(r"-?[0-9]{1,18}(\.[0-9]{1,18})?")
 
 
 class Refusal(Exception):
@@ -69,6 +71,31 @@ def report_core(report: dict) -> dict:
     return {k: v for k, v in report.items() if k not in ("report_sha256", "governance")}
 
 
+def basis_digest(report: dict) -> str:
+    """Everything a recomputed value depends on. Evidence names it, so it cannot support another report."""
+    return digest({"entity": report["entity"], "period": report["period"], "cutoff": report["cutoff"], "model": report["model"],
+                   "input_digest": report["input_digest"],
+                   "assumptions": sorted([a["assumption_id"], a["version"], a["sha256"]] for a in report["assumptions"])})
+
+
+def _matches(pattern: re.Pattern, value) -> bool:
+    return isinstance(value, str) and pattern.fullmatch(value) is not None
+
+
+def _is_date(value) -> bool:
+    try:
+        return _matches(DATE, value) and bool(date.fromisoformat(value))
+    except ValueError:
+        return False
+
+
+def _is_time(value) -> bool:
+    try:
+        return _matches(TIMESTAMP, value) and bool(datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ"))
+    except ValueError:
+        return False
+
+
 def input_set_digest(inputs: list) -> str:
     return digest(sorted(([i["name"], i["vintage_id"], i["sha256"]] for i in inputs)))
 
@@ -76,9 +103,16 @@ def input_set_digest(inputs: list) -> str:
 # ---- synthetic model: synthetic-liquidity-report-1.0.0 -------------------------------------------
 
 def _d(text: str) -> Fraction:
-    if not isinstance(text, str) or not DECIMAL.match(text):
-        raise Refusal("malformed_assumption_value", repr(text))
+    if not _matches(DECIMAL, text):
+        raise Refusal("malformed_assumption_value", repr(text)[:80])
     return Fraction(text)
+
+
+def _assumption(asm: dict, assumption_id: str, allowed) -> Fraction:
+    value = _d(asm[assumption_id])
+    if not allowed(value):
+        raise Refusal("assumption_out_of_domain", assumption_id)
+    return value
 
 
 def _int(value, where: str) -> int:
@@ -87,25 +121,35 @@ def _int(value, where: str) -> int:
     return value
 
 
+def _amount(value, where: str) -> int:
+    """A gross amount: receipts, payments and long positions are never negative."""
+    if _int(value, where) < 0:
+        raise Refusal("malformed_input_payload", f"{where}:negative")
+    return value
+
+
 def net_burn_month1(inp, asm):
     f = inp["flow_forecast"]
-    return Fraction(_int(f["payments_minor"][0], "payments") - _int(f["receipts_minor"][0], "receipts"))
+    return Fraction(_amount(f["payments_minor"][0], "payments") - _amount(f["receipts_minor"][0], "receipts"))
 
 
 def static_runway(inp, asm):
     f = inp["flow_forecast"]
-    burn = sum(_int(p, "payments") - _int(r, "receipts") for p, r in zip(f["payments_minor"], f["receipts_minor"]))
+    burn = sum(_amount(p, "payments") - _amount(r, "receipts") for p, r in zip(f["payments_minor"], f["receipts_minor"]))
     if burn <= 0:
         raise Refusal("line_undefined", "static_runway_months:non_positive_burn")
-    return Fraction(_int(inp["cash_ledger"]["opening_cash_minor"], "opening") * len(f["payments_minor"]), burn)
+    opening = _int(inp["cash_ledger"]["opening_cash_minor"], "opening")
+    if opening < 0:  # an overdrawn ledger has already run out
+        raise Refusal("line_undefined", "static_runway_months:negative_opening_cash")
+    return Fraction(opening * len(f["payments_minor"]), burn)
 
 
 def pv_net_flows(inp, asm):
     f = inp["flow_forecast"]
-    monthly = _d(asm["discount-rate-annual"]) / 12
+    monthly = _assumption(asm, "discount-rate-annual", lambda v: v > -1) / 12
     total = Fraction(0)
     for t, (r, p) in enumerate(zip(f["receipts_minor"], f["payments_minor"]), start=1):
-        total += Fraction(_int(r, "receipts") - _int(p, "payments")) / (1 + monthly) ** t
+        total += Fraction(_amount(r, "receipts") - _amount(p, "payments")) / (1 + monthly) ** t
     return Fraction(round_half_even(total))
 
 
@@ -114,11 +158,17 @@ def stressed_coverage(inp, asm):
     if not isinstance(haircuts, dict):
         raise Refusal("malformed_assumption_value", "haircut-schedule")
     buffer = Fraction(_int(inp["cash_ledger"]["opening_cash_minor"], "opening"))
-    for h in inp["securities_holdings"]["positions"]:
+    positions = inp["securities_holdings"]["positions"]
+    if len({h["id"] for h in positions}) != len(positions):
+        raise Refusal("malformed_input_payload", "positions:duplicate_id")
+    for h in positions:
         if h.get("asset_class") not in haircuts:
             raise Refusal("assumption_does_not_cover_input", f"haircut-schedule:{h.get('asset_class')}")
-        buffer += _int(h["market_value_minor"], "market_value") * (1 - _d(haircuts[h["asset_class"]]))
-    outflow = _d(asm["stress-outflow-multiplier"]) * _int(inp["flow_forecast"]["payments_minor"][0], "payments")
+        haircut = _d(haircuts[h["asset_class"]])
+        if not 0 <= haircut <= 1:
+            raise Refusal("assumption_out_of_domain", f"haircut-schedule:{h['asset_class']}")
+        buffer += _amount(h["market_value_minor"], "market_value") * (1 - haircut)
+    outflow = _assumption(asm, "stress-outflow-multiplier", lambda v: v > 0) * _amount(inp["flow_forecast"]["payments_minor"][0], "payments")
     if outflow <= 0:
         raise Refusal("line_undefined", "stressed_liquidity_coverage:non_positive_outflow")
     return buffer / outflow
@@ -153,24 +203,26 @@ def _need(obj, keys, reason="malformed_report"):
 
 
 def _shape(report: dict) -> None:
-    _need(report, ("contract", "report_id", "period", "cutoff", "model", "inputs", "assumptions", "lines",
+    _need(report, ("contract", "report_id", "entity", "period", "cutoff", "model", "inputs", "assumptions", "lines",
                    "evidence", "governance", "report_sha256", "input_digest"))
     _need(report["period"], ("start", "end"))
-    if not (DATE.match(str(report["period"]["start"])) and DATE.match(str(report["period"]["end"]))
+    if not _matches(NAME, report["entity"]):
+        raise Refusal("malformed_report", "entity")
+    if not (_is_date(report["period"]["start"]) and _is_date(report["period"]["end"])
             and report["period"]["start"] <= report["period"]["end"]):
         raise Refusal("malformed_report", "period")
-    if not TIMESTAMP.match(str(report["cutoff"])) or report["cutoff"][:10] < report["period"]["end"]:
+    if not _is_time(report["cutoff"]) or report["cutoff"][:10] < report["period"]["end"]:
         raise Refusal("malformed_report", "cutoff")
     _need(report["model"], ("model_id", "declared_version", "declaration_sha256", "source_revision"))
-    if not DIGEST.match(str(report["model"]["declaration_sha256"])) or not REVISION.match(str(report["model"]["source_revision"])):
+    if not _matches(DIGEST, report["model"]["declaration_sha256"]) or not _matches(REVISION, report["model"]["source_revision"]):
         raise Refusal("malformed_report", "model")
     for key in ("inputs", "assumptions", "lines", "evidence"):
         if not isinstance(report[key], list) or not report[key]:
             raise Refusal("malformed_report", key)
     for i in report["inputs"]:
         _need(i, ("name", "origin", "vintage_id", "as_of", "available_at", "sha256"))
-        if i["origin"] not in ORIGINS or not (TIMESTAMP.match(str(i["as_of"])) and TIMESTAMP.match(str(i["available_at"])))\
-                or not DIGEST.match(str(i["sha256"])) or not NAME.match(str(i["name"])):
+        if i["origin"] not in ORIGINS or not (_is_time(i["as_of"]) and _is_time(i["available_at"]))\
+                or not _matches(DIGEST, i["sha256"]) or not _matches(NAME, i["name"]):
             raise Refusal("malformed_report", f"input:{i.get('name')}")
     for a in report["assumptions"]:
         _need(a, ("assumption_id", "version", "value", "sha256"))
@@ -229,7 +281,10 @@ def _verify(bundle: dict) -> dict:
             raise Refusal("input_missing", key)
         if digest(frozen[key]) != i["sha256"]:
             raise Refusal("input_digest_mismatch", key)
-        known = {v["vintage_id"]: v for v in vintages.get(i["name"], [])}
+        rows = vintages.get(i["name"], [])
+        known = {v["vintage_id"]: v for v in rows}
+        if len(known) != len(rows) or not all(_is_time(v["as_of"]) and _is_time(v["available_at"]) for v in rows):
+            raise Refusal("vintage_registry_malformed", i["name"])
         if i["vintage_id"] not in known:
             raise Refusal("input_vintage_unknown", key)
         if known[i["vintage_id"]]["available_at"] != i["available_at"] or known[i["vintage_id"]]["as_of"] != i["as_of"]:
@@ -238,12 +293,17 @@ def _verify(bundle: dict) -> dict:
             raise Refusal("input_after_cutoff", f"{key}:{i['available_at']}>{cutoff}")
         if i["as_of"][:10] < report["period"]["end"]:
             raise Refusal("stale_input_vintage", f"{key}:{i['as_of'][:10]}<{report['period']['end']}")
-        latest = max((v for v in known.values() if v["available_at"] <= cutoff), key=lambda v: (v["available_at"], v["vintage_id"]))
-        if latest["vintage_id"] != i["vintage_id"]:
-            raise Refusal("superseded_input_vintage", f"{key}:{latest['vintage_id']}")
+        newest = max(v["available_at"] for v in known.values() if v["available_at"] <= cutoff)
+        latest = sorted(v["vintage_id"] for v in known.values() if v["available_at"] == newest)
+        if i["vintage_id"] not in latest:
+            raise Refusal("superseded_input_vintage", f"{key}:{latest[0]}")
+        if len(latest) > 1:  # nothing says which of them is current
+            raise Refusal("ambiguous_input_vintage", f"{i['name']}:{','.join(latest)}")
         payload = frozen[key]
         if not isinstance(payload, dict):
             raise Refusal("malformed_input_payload", key)
+        if payload.get("entity") != report["entity"]:
+            raise Refusal("input_entity_mismatch", key)
         if payload.get("currency") != model_declaration["currency"]:
             raise Refusal("input_currency_mismatch", key)
         if i["name"] == "flow_forecast":
@@ -305,6 +365,8 @@ def _verify(bundle: dict) -> dict:
             raise Refusal("evidence_status_mismatch", f"{e['evidence_id']}:{e['status']}!={stored['record']['status']}")
         if stored["record"].get("report_input_digest") != report["input_digest"]:
             raise Refusal("evidence_not_bound_to_inputs", e["evidence_id"])
+        if stored["record"].get("report_basis_digest") != basis_digest(report):
+            raise Refusal("evidence_not_bound_to_basis", e["evidence_id"])
         if e["status"] != "passed":
             raise Refusal("evidence_not_passed", f"{e['evidence_id']}:{e['status']}")
         stored_coverage = stored["record"].get("covers")
@@ -322,10 +384,15 @@ def _verify(bundle: dict) -> dict:
         raise Refusal("reviewer_missing")
     if not g.get("author"):
         raise Refusal("author_missing")
+    for role in ("author", "reviewer"):  # one spelling per person, so a changed case or a space is not a second one
+        if not _matches(NAME, g[role]):
+            raise Refusal(f"{role}_malformed")
     if g["reviewer"] == g["author"]:
         raise Refusal("self_review", g["reviewer"])
     if g.get("reviewed_report_sha256") != report["report_sha256"]:
         raise Refusal("review_not_bound_to_report")
+    if not _is_time(g.get("reviewed_at")) or g["reviewed_at"] < cutoff:
+        raise Refusal("review_time_invalid", str(g.get("reviewed_at"))[:40])
     if g.get("decision") != "approved":
         raise Refusal("review_not_approved", str(g.get("decision")))
 
@@ -350,7 +417,7 @@ def verify_report(bundle: dict) -> dict:
     except Refusal as refusal:
         return {**base, "outcome": "refused", "reason": refusal.reason, "detail": refusal.detail,
                 "reproduced_lines": {}, "publication": "not_authorized_by_this_oracle"}
-    except (KeyError, TypeError, AttributeError, ValueError) as error:
+    except (KeyError, TypeError, AttributeError, ValueError, ArithmeticError, RecursionError) as error:
         return {**base, "outcome": "refused", "reason": "malformed_bundle", "detail": type(error).__name__,
                 "reproduced_lines": {}, "publication": "not_authorized_by_this_oracle"}
     report = bundle["report"]
