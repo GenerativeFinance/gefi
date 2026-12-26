@@ -225,6 +225,9 @@ test("a changed value, a missing file and an extra file are found", async () => 
   assert.equal(difference(same, [name, "gf-m99.json"]), "unexpected:gf-m99.json");
 });
 
+/** The text of a JSON file with one more field at its start. The rest keeps its digits and its order. */
+const withField = (text, name, value) => `{${JSON.stringify(name)}: ${JSON.stringify(value)},${text.slice(text.indexOf("{") + 1)}`;
+
 test("the build refuses a definition or a source that does not hold, and names the model and the reason", async () => {
   const first = (small) => Object.values(small.models)[0];
   const reason = { name: definitions.unread[LEARNED_RULE], note: "The test failed: a control.", file: "platform/evaluation/protocols/gfm73-synthetic-execution-v1.json", at: "scope", words: "Registered conditional synthetic-simulator study" };
@@ -235,7 +238,7 @@ test("the build refuses a definition or a source that does not hold, and names t
   const controls = [
     [{ models: ["GF-M12"], changes: { [PICTURES]: null } }, `GF-M12:source_missing:${PICTURES}`],
     [{ models: ["GF-M12"], changes: { [PICTURES]: (text) => text.replaceAll("\"metrics\"", "\"measures\"") } }, "GF-M12:place_missing"],
-    [{ models: ["GF-M12"], changes: { [PICTURES]: (text) => text.replace(/\{/, "{\"note\": \"Prices from the ECB\",") } }, "GF-M12:source_not_cleared"],
+    [{ models: ["GF-M12"], changes: { [PICTURES]: (text) => withField(text, "note", "Prices from the ECB") } }, "GF-M12:source_not_cleared"],
     ...UNCLEARED.map((path) => [{ models: ["GF-M12"], change: (small) => { first(small).files.result = { path, because: "A control." }; } }, `GF-M12:source_not_cleared:${path}`]),
     [{ models: ["GF-M12"], change: (small) => { first(small).files = { ...first(small).files, extra: PICTURES }; } }, "GF-M12:file_not_used:extra"],
     [{ models: ["GF-M12"], change: (small) => { first(small).files.result = "platform/evaluation/results/gfm15-kyb-entity-resolution/final-attempt-1.json"; } }, "GF-M12:source_of_another_model"],
@@ -281,7 +284,7 @@ test("the build refuses a definition or a source that does not hold, and names t
     /model_measures:GF-M56:scenario-results:missing_value_without_reason/);
   // A role that is not on the list could be a person's name.
   const version = "platform/services/quant-engine/declarations/runway-1.0.0.json";
-  await assert.rejects(buildWith({ models: ["GF-M12"], list: (path) => path.endsWith("/declarations") ? [version] : [], changes: { [version]: (text) => text.replace(/\{/, "{\"owner\": \"A. Person\",") } }),
+  await assert.rejects(buildWith({ models: ["GF-M12"], list: (path) => path.endsWith("/declarations") ? [version] : [], changes: { [version]: (text) => withField(text, "owner", "A. Person") } }),
     /model_measures_owner_is_not_a_known_role:.*runway-1\.0\.0\.json/);
   assert.throws(() => parseDefinitions({ ...definitions, note: "x" }), /model_measure_sources_shape:.*note/);
   // A definition cannot hold a value, only the place of one.
