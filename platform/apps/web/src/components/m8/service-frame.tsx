@@ -26,6 +26,7 @@ const PAGES: Record<string, string> = {
   "/workspace/models": "Authorized models",
   "/workspace/runs": "Run record",
   "/workspace/access/project": "Project access",
+  "/workspace/access/people": "Organisation people",
 };
 
 /** Provenance of the service pages: records come from the owner API, never from the demo fixtures. */
@@ -37,7 +38,7 @@ const SERVICE_AXES: Axis[] = [
 ];
 
 /** Service pages without an access reader of their own. */
-const SELF_CHECKED = new Set(["/workspace", "/workspace/access/sign-in", "/workspace/access/project", "/workspace/runs"]);
+const SELF_CHECKED = new Set(["/workspace", "/workspace/access/sign-in", "/workspace/access/project", "/workspace/access/people", "/workspace/runs"]);
 
 export function ServiceFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
