@@ -96,13 +96,14 @@ try {
     await versions.focus();
     assert.ok(await versions.evaluate(element => element === document.activeElement), "the versions table takes keyboard focus");
     assert.ok(await fits(), `GF-M42 fits at ${width}`);
-    // Two versions have a page that starts a run, three have a guide, and any other routed version says that no page starts it.
-    for (const [id, version, pack, guide] of [["GF-M32", "vc-valuation-1_0_0", 1, 1], ["GF-M38", "runway-1_0_0", 1, 1], ["GF-M31", "startup-1_0_0", 0, 1], ["GF-M82", "irrbb-1_0_0", 0, 0]]) {
+    // A routed version names the page that starts its runs, or says that there is none. Three have a guide.
+    for (const [id, version, runs, guide] of [["GF-M32", "vc-valuation-1_0_0", "Venture round pack", 1], ["GF-M39", "fund-cash-model-1_0_0", "Authorized models", 0],
+      ["GF-M19", "liquidation-1_0_0", "Run with a dataset snapshot", 0], ["GF-M82", "irrbb-1_0_0", null, 0]]) {
       await page.goto(base + "/models/" + registerRow(id).slug);
       await openRecord(width);
       const path = page.locator(`[data-run-path="${version}"]`);
-      assert.equal(await path.getByRole("link", { name: "Venture round pack" }).count(), pack, id);
-      assert.equal(await path.getByText("No page starts a run of").count(), 1 - pack, id);
+      if (runs) await path.getByRole("link", { name: runs, exact: true }).waitFor();
+      assert.equal(await path.getByText("No page starts a run of").count(), runs ? 0 : 1, id);
       assert.equal(await path.getByRole("link", { name: `Read the guide to ${version}` }).count(), guide, id);
       assert.ok(await fits(), `${id} fits at ${width}`);
       if (guide) {

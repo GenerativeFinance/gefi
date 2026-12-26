@@ -5,9 +5,10 @@ Written by `apps/web/scripts/build-model-connections.mjs`. Do not edit it by han
 Of 92 catalogue models:
 
 - 10 have a version that the API can run for an approved project. The other 82 have none, so their pages say that nothing can be started.
-- 2 of those versions have a page that starts and saves a run. For the other 8 the route `POST /v1/projects/:projectId/model-registry/:versionId/runs` exists, and no page calls it.
+- 6 of those versions have a page that starts and saves a run. For the other 4 the route `POST /v1/projects/:projectId/model-registry/:versionId/runs` exists, and no page starts a first run.
+- 2 versions run on an exact stored dataset, chosen on `/workspace/datasets`. For every other version the person types the inputs, or no page exists.
 - 3 have a guide that matches the declared version.
-- 71 declare their inputs with types or units, and 20 give names only. No model declares which stored dataset version fills its inputs, so no page can offer that choice.
+- 71 declare their inputs with types or units, and 20 give names only.
 - 91 show recorded results as charts.
 
 No API is hosted, so nothing here can be used by a visitor today. The public calculator at `/explore/models/cash-flow-runway` is another calculation, and it runs in the browser.
@@ -34,8 +35,8 @@ No API is hosted, so nothing here can be used by a visitor today. The public cal
 | GF-M16 | Tax Residency Classifier (`/models/tax-residency-classifier`) | none | none | none | declared | 2 |
 | GF-M17 | Regulatory Change Summariser (`/models/regulatory-change-summariser`) | none | none | none | names only | 2 |
 | GF-M18 | ESG Materiality Scorer (`/models/esg-materiality-scorer`) | none | none | none | names only | 2 |
-| GF-M19 | Liquidation Valuation (`/models/liquidation-valuation`) | `liquidation-1_0_0` | no page | none | declared | 3 |
-| GF-M20 | Real Options Valuation (`/models/real-options-valuation`) | `real-options-1_0_0` | no page | none | declared | 2 |
+| GF-M19 | Liquidation Valuation (`/models/liquidation-valuation`) | `liquidation-1_0_0` | `/workspace/datasets` | none | declared | 3 |
+| GF-M20 | Real Options Valuation (`/models/real-options-valuation`) | `real-options-1_0_0` | `/workspace/datasets` | none | declared | 2 |
 | GF-M21 | Merger Model (`/models/merger-model`) | none | none | none | names only | 4 |
 | GF-M22 | Accretion / Dilution (`/models/accretion-dilution`) | none | none | none | names only | 4 |
 | GF-M23 | LBO Model (`/models/lbo-model`) | none | none | none | names only | 2 |
@@ -46,7 +47,7 @@ No API is hosted, so nothing here can be used by a visitor today. The public cal
 | GF-M28 | Purchase Price Allocation (`/models/purchase-price-allocation`) | none | none | none | declared | 5 |
 | GF-M29 | Growth Equity Model (`/models/growth-equity-model`) | none | none | none | declared | 3 |
 | GF-M30 | IPO Model (`/models/ipo-model`) | none | none | none | declared | 3 |
-| GF-M31 | Startup Financial Model (`/models/startup-financial-model`) | `startup-1_0_0` | no page | yes | declared | 3 |
+| GF-M31 | Startup Financial Model (`/models/startup-financial-model`) | `startup-1_0_0` | `/venture-round-pack` | yes | declared | 3 |
 | GF-M32 | VC Method Valuation (`/models/vc-method-valuation`) | `vc-valuation-1_0_0` | `/venture-round-pack` | yes | declared | 5 |
 | GF-M33 | VC Portfolio Tracker (`/models/vc-portfolio-tracker`) | none | none | none | names only | 3 |
 | GF-M34 | Cap Table Manager (`/models/cap-table-manager`) | none | none | none | names only | 3 |
@@ -54,7 +55,7 @@ No API is hosted, so nothing here can be used by a visitor today. The public cal
 | GF-M36 | SAFE & Note Conversion (`/models/safe-note-conversion`) | none | none | none | names only | 2 |
 | GF-M37 | Follow-On Advisor (`/models/follow-on-advisor`) | none | none | none | names only | 3 |
 | GF-M38 | Startup Runway Tracker (`/models/startup-runway-tracker`) | `runway-1_0_0` | `/venture-round-pack` | yes | declared | 6 |
-| GF-M39 | Fund Cash-Flow Modeler (`/models/fund-cash-flow-modeler`) | `fund-cash-model-1_0_0` | no page | none | declared | 3 |
+| GF-M39 | Fund Cash-Flow Modeler (`/models/fund-cash-flow-modeler`) | `fund-cash-model-1_0_0` | `/workspace/models` | none | declared | 3 |
 | GF-M40 | Fund Performance Engine (`/models/fund-performance-engine`) | none | none | none | declared | 2 |
 | GF-M41 | Capital Budgeting Engine (`/models/capital-budgeting-engine`) | none | none | none | names only | 3 |
 | GF-M42 | Project Finance Modeler (`/models/project-finance-modeler`) | none | none | none | declared | 4 |

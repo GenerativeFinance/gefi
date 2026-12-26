@@ -32,9 +32,10 @@ Written by \`apps/web/scripts/build-model-connections.mjs\`. Do not edit it by h
 Of ${rows.length} catalogue models:
 
 - ${count(({ path }) => path)} have a version that the API can run for an approved project. The other ${count(({ path }) => !path)} have none, so their pages say that nothing can be started.
-- ${count(({ path }) => path?.page)} of those versions have a page that starts and saves a run. For the other ${count(({ path }) => path && !path.page)} the route \`POST /v1/projects/:projectId/model-registry/:versionId/runs\` exists, and no page calls it.
+- ${count(({ path }) => path?.page)} of those versions have a page that starts and saves a run. For the other ${count(({ path }) => path && !path.page)} the route \`POST /v1/projects/:projectId/model-registry/:versionId/runs\` exists, and no page starts a first run.
+- ${count(({ path }) => path?.page?.href === "/workspace/datasets")} versions run on an exact stored dataset, chosen on \`/workspace/datasets\`. For every other version the person types the inputs, or no page exists.
 - ${count(({ path }) => path?.guide)} have a guide that matches the declared version.
-- ${count(({ inputs }) => inputs === "declared")} declare their inputs with types or units, and ${count(({ inputs }) => inputs === "names_only")} give names only. No model declares which stored dataset version fills its inputs, so no page can offer that choice.
+- ${count(({ inputs }) => inputs === "declared")} declare their inputs with types or units, and ${count(({ inputs }) => inputs === "names_only")} give names only.
 - ${count(({ views }) => views)} show recorded results as charts.
 
 No API is hosted, so nothing here can be used by a visitor today. The public calculator at \`/explore/models/cash-flow-runway\` is another calculation, and it runs in the browser.

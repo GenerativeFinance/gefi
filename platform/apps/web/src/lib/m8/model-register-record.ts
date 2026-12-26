@@ -113,11 +113,14 @@ export function runRecords(record: RegisterRecord): RunRecords {
   };
 }
 
-/** The pages that start and save a run of one exact version on a project. Every other version has a route in the API and no page.
- * The ids are written out: importing them from the round pack would bring its API client into every model page. */
+const PACK = { href: "/venture-round-pack", name: "Venture round pack" };
+const ON_A_DATASET = { href: "/workspace/datasets", name: "Run with a dataset snapshot" };
+/** The page that starts and saves a run of one exact version on a project. Any other version has a route in the API and no page.
+ * The ids are written out: importing them from those pages would bring their API client into every model page. The test compares them. */
 const RUN_PAGES: Readonly<Record<string, Readonly<{ href: string; name: string }>>> = {
-  "runway-1_0_0": { href: "/venture-round-pack", name: "Venture round pack" },
-  "vc-valuation-1_0_0": { href: "/venture-round-pack", name: "Venture round pack" },
+  "vc-valuation-1_0_0": PACK, "runway-1_0_0": PACK, "startup-1_0_0": PACK,
+  "fund-cash-model-1_0_0": { href: "/workspace/models", name: "Authorized models" },
+  "liquidation-1_0_0": ON_A_DATASET, "real-options-1_0_0": ON_A_DATASET,
 };
 export type RunPath = Readonly<{ versionId: string; page: Readonly<{ href: string; name: string }> | null; guide: string | null }>;
 

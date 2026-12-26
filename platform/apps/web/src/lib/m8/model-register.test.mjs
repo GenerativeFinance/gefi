@@ -8,7 +8,8 @@ import { EvidenceChipLink } from "../../components/site/model-evidence.ts";
 import { INVENTORY, filterInventory } from "../site/inventory.ts";
 import { modelEvidenceFor } from "../site/model-evidence.ts";
 import { definitions } from "./catalogue.ts";
-import { runwayVersionId, vcVersionId } from "./venture-round-pack.ts";
+import { datasetRunVersions } from "./dataset-run-selection.ts";
+import { planVersionId, runwayVersionId, vcVersionId } from "./venture-round-pack.ts";
 import {
   EVIDENCE_FILTERS, catalogueReturn, definitionHref, describePublicCatalogue, evidenceStateLabel, evidenceStateOf,
   filterDefinitionsByEvidence, filterPublicCatalogue, publicEvidenceState, readCatalogueFilters, workspaceAvailabilityOptions, workspaceEvidenceOptions,
@@ -226,8 +227,12 @@ test("nothing on the model page says that a model can run", () => {
 
 test("a routed version names the page that saves its runs and its guide, or says that no page does", () => {
   const paths = definitions.flatMap((model) => runPaths(registerRecordFor(model.slug)));
-  assert.deepEqual(paths.filter(({ page }) => page).map(({ versionId, page }) => [versionId, page.href]),
-    [[vcVersionId, "/venture-round-pack"], [runwayVersionId, "/venture-round-pack"]]);
+  const at = (href) => paths.filter(({ page }) => page?.href === href).map(({ versionId }) => versionId).sort();
+  assert.deepEqual(at("/venture-round-pack"), [planVersionId, runwayVersionId, vcVersionId].sort());
+  assert.deepEqual(at("/workspace/datasets"), [...datasetRunVersions].sort());
+  assert.deepEqual(at("/workspace/models"), ["fund-cash-model-1_0_0"]);
+  assert.match(readFileSync(new URL("../../components/m8/project-model-registry.tsx", import.meta.url), "utf8"), /detail\.version\.id === "fund-cash-model-1_0_0" && <FundCashRunner/);
+  assert.deepEqual(paths.filter(({ page }) => !page).map(({ versionId }) => versionId), ["spin-off-1_0_0", "carve-out-1_0_0", "recapitalization-1_0_0", "irrbb-1_0_0"]);
   assert.deepEqual(paths.filter(({ guide }) => guide).map(({ guide }) => guide),
     ["startup", "vc-valuation", "runway"].map((name) => `/resources/model-guides/${name}-1-0-0`));
   assert.equal(paths.length, 10);
