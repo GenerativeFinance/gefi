@@ -1,0 +1,557 @@
+{
+ "schema": "gefi.intel-store-probes.v1",
+ "seed": [
+  "INSERT INTO projects VALUES ('p1', '2026-12-24T00:00:00Z')",
+  "INSERT INTO projects VALUES ('p2', '2026-12-24T00:00:00Z')",
+  "INSERT INTO batches VALUES ('p1', 'b1', 'ci', 'r1', '1111111111111111111111111111111111111111111111111111111111111111', 'staged', '2026-12-24T00:00:00Z')",
+  "INSERT INTO batches VALUES ('p2', 'b1', 'ci', 'r1', '1111111111111111111111111111111111111111111111111111111111111111', 'staged', '2026-12-24T00:00:00Z')",
+  "INSERT INTO artifacts VALUES ('p1', 'a1', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 10, 'application/json', 'quarantine', 'b1')",
+  "INSERT INTO artifacts VALUES ('p1', 'a2', 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 11, 'application/json', 'quarantine', 'b1')",
+  "INSERT INTO artifacts VALUES ('p1', 'a3', 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', 12, 'application/json', 'withdrawn', 'b1')",
+  "INSERT INTO artifacts VALUES ('p2', 'x1', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 10, 'application/json', 'quarantine', 'b1')",
+  "INSERT INTO claims VALUES ('p1', 'c1', 'A claim.', 'asserted', 'b1')",
+  "INSERT INTO evidence VALUES ('p1', 'e1', 'c1', 'a1', 'line 1', 'supports', 'b1')",
+  "INSERT INTO rights VALUES ('p1', 'a1', 'storage', 'unknown', 'not stated', 'importer', '2026-12-24T00:00:00Z')",
+  "INSERT INTO aliases VALUES ('p1', 'register', 'R-1', 'artifact', 'a1', 'b1')",
+  "INSERT INTO receipts VALUES ('p1', 'r1', 'b1', 'batch_committed', 'b1', '2222222222222222222222222222222222222222222222222222222222222222', '2026-12-24T00:00:00Z')",
+  "INSERT INTO artifact_sources VALUES ('p1', 'a1', 'https://example.org/a', 'v1')",
+  "INSERT INTO dedup_candidates VALUES ('p1', 'a1', 'a2', 'similar_content', 0.5, 'pending', NULL, NULL)",
+  "INSERT INTO register_resources VALUES ('p1', 'R1', '{\"title\":\"one\"}', '3333333333333333333333333333333333333333333333333333333333333333', 'b1', 'b1')",
+  "INSERT INTO register_resources VALUES ('p1', 'R2', '{}', '5555555555555555555555555555555555555555555555555555555555555555', 'b1', 'b1')",
+  "INSERT INTO register_evidence VALUES ('p1', 'E1', 'R1', '{}', '4444444444444444444444444444444444444444444444444444444444444444', 'b1', 'b1')",
+  "INSERT INTO register_versions VALUES ('p1', 'resource', 'R1', '3333333333333333333333333333333333333333333333333333333333333333', '{\"title\":\"one\"}', 'b1')",
+  "INSERT INTO register_crosswalk VALUES ('p1', 'agent', 'H1', 'resource', 'R1', 'b1')",
+  "INSERT INTO register_staging VALUES ('p1', 'b1', 'resources', 2, 'column_count', 'x', '[]')",
+  "INSERT INTO register_merge_proposals VALUES ('p1', 'R1', 'R2', 'merge', 3, 'b1', 'pending', NULL, NULL)"
+ ],
+ "probes": [
+  {
+   "name": "replace a row of batches",
+   "sql": [
+    "INSERT OR REPLACE INTO batches VALUES ('p1', 'b1', 'ci', 'r1', '1111111111111111111111111111111111111111111111111111111111111111', 'staged', '2026-12-24T00:00:00Z')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "ignore a repeat in batches",
+   "sql": [
+    "INSERT OR IGNORE INTO batches VALUES ('p1', 'b1', 'ci', 'r1', '1111111111111111111111111111111111111111111111111111111111111111', 'staged', '2026-12-24T00:00:00Z')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a row of artifacts",
+   "sql": [
+    "INSERT OR REPLACE INTO artifacts VALUES ('p1', 'a1', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 10, 'application/json', 'quarantine', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "ignore a repeat in artifacts",
+   "sql": [
+    "INSERT OR IGNORE INTO artifacts VALUES ('p1', 'a1', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 10, 'application/json', 'quarantine', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a row of claims",
+   "sql": [
+    "INSERT OR REPLACE INTO claims VALUES ('p1', 'c1', 'A claim.', 'asserted', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "ignore a repeat in claims",
+   "sql": [
+    "INSERT OR IGNORE INTO claims VALUES ('p1', 'c1', 'A claim.', 'asserted', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a row of evidence",
+   "sql": [
+    "INSERT OR REPLACE INTO evidence VALUES ('p1', 'e1', 'c1', 'a1', 'line 1', 'supports', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "ignore a repeat in evidence",
+   "sql": [
+    "INSERT OR IGNORE INTO evidence VALUES ('p1', 'e1', 'c1', 'a1', 'line 1', 'supports', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a row of rights",
+   "sql": [
+    "INSERT OR REPLACE INTO rights VALUES ('p1', 'a1', 'storage', 'unknown', 'not stated', 'importer', '2026-12-24T00:00:00Z')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "ignore a repeat in rights",
+   "sql": [
+    "INSERT OR IGNORE INTO rights VALUES ('p1', 'a1', 'storage', 'unknown', 'not stated', 'importer', '2026-12-24T00:00:00Z')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a row of aliases",
+   "sql": [
+    "INSERT OR REPLACE INTO aliases VALUES ('p1', 'register', 'R-1', 'artifact', 'a1', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "ignore a repeat in aliases",
+   "sql": [
+    "INSERT OR IGNORE INTO aliases VALUES ('p1', 'register', 'R-1', 'artifact', 'a1', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a row of receipts",
+   "sql": [
+    "INSERT OR REPLACE INTO receipts VALUES ('p1', 'r1', 'b1', 'batch_committed', 'b1', '2222222222222222222222222222222222222222222222222222222222222222', '2026-12-24T00:00:00Z')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "ignore a repeat in receipts",
+   "sql": [
+    "INSERT OR IGNORE INTO receipts VALUES ('p1', 'r1', 'b1', 'batch_committed', 'b1', '2222222222222222222222222222222222222222222222222222222222222222', '2026-12-24T00:00:00Z')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a row of artifact_sources",
+   "sql": [
+    "INSERT OR REPLACE INTO artifact_sources VALUES ('p1', 'a1', 'https://example.org/a', 'v1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "ignore a repeat in artifact_sources",
+   "sql": [
+    "INSERT OR IGNORE INTO artifact_sources VALUES ('p1', 'a1', 'https://example.org/a', 'v1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a row of dedup_candidates",
+   "sql": [
+    "INSERT OR REPLACE INTO dedup_candidates VALUES ('p1', 'a1', 'a2', 'similar_content', 0.5, 'pending', NULL, NULL)"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "ignore a repeat in dedup_candidates",
+   "sql": [
+    "INSERT OR IGNORE INTO dedup_candidates VALUES ('p1', 'a1', 'a2', 'similar_content', 0.5, 'pending', NULL, NULL)"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a row of register_resources",
+   "sql": [
+    "INSERT OR REPLACE INTO register_resources VALUES ('p1', 'R1', '{\"title\":\"one\"}', '3333333333333333333333333333333333333333333333333333333333333333', 'b1', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "ignore a repeat in register_resources",
+   "sql": [
+    "INSERT OR IGNORE INTO register_resources VALUES ('p1', 'R1', '{\"title\":\"one\"}', '3333333333333333333333333333333333333333333333333333333333333333', 'b1', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a row of register_evidence",
+   "sql": [
+    "INSERT OR REPLACE INTO register_evidence VALUES ('p1', 'E1', 'R1', '{}', '4444444444444444444444444444444444444444444444444444444444444444', 'b1', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "ignore a repeat in register_evidence",
+   "sql": [
+    "INSERT OR IGNORE INTO register_evidence VALUES ('p1', 'E1', 'R1', '{}', '4444444444444444444444444444444444444444444444444444444444444444', 'b1', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a row of register_versions",
+   "sql": [
+    "INSERT OR REPLACE INTO register_versions VALUES ('p1', 'resource', 'R1', '3333333333333333333333333333333333333333333333333333333333333333', '{\"title\":\"one\"}', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "ignore a repeat in register_versions",
+   "sql": [
+    "INSERT OR IGNORE INTO register_versions VALUES ('p1', 'resource', 'R1', '3333333333333333333333333333333333333333333333333333333333333333', '{\"title\":\"one\"}', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a row of register_crosswalk",
+   "sql": [
+    "INSERT OR REPLACE INTO register_crosswalk VALUES ('p1', 'agent', 'H1', 'resource', 'R1', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "ignore a repeat in register_crosswalk",
+   "sql": [
+    "INSERT OR IGNORE INTO register_crosswalk VALUES ('p1', 'agent', 'H1', 'resource', 'R1', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a row of register_staging",
+   "sql": [
+    "INSERT OR REPLACE INTO register_staging VALUES ('p1', 'b1', 'resources', 2, 'column_count', 'x', '[]')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "ignore a repeat in register_staging",
+   "sql": [
+    "INSERT OR IGNORE INTO register_staging VALUES ('p1', 'b1', 'resources', 2, 'column_count', 'x', '[]')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a row of register_merge_proposals",
+   "sql": [
+    "INSERT OR REPLACE INTO register_merge_proposals VALUES ('p1', 'R1', 'R2', 'merge', 3, 'b1', 'pending', NULL, NULL)"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "ignore a repeat in register_merge_proposals",
+   "sql": [
+    "INSERT OR IGNORE INTO register_merge_proposals VALUES ('p1', 'R1', 'R2', 'merge', 3, 'b1', 'pending', NULL, NULL)"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "replace a project",
+   "sql": [
+    "INSERT OR REPLACE INTO projects VALUES ('p1', '1999-01-01T00:00:00Z')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "rename a project",
+   "sql": [
+    "UPDATE projects SET project_id = 'p9' WHERE project_id = 'p2'"
+   ],
+   "expect": "project_immutable"
+  },
+  {
+   "name": "delete a project that has rows",
+   "sql": [
+    "DELETE FROM projects WHERE project_id = 'p1'"
+   ],
+   "expect": "reference_missing"
+  },
+  {
+   "name": "replace rights history",
+   "sql": [
+    "INSERT OR REPLACE INTO rights_history VALUES ('p1', 'a1', 'storage', 1, 'granted', 'x', 'y', '2026-12-24T00:00:00Z')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "same bytes under a second artifact id",
+   "sql": [
+    "INSERT INTO artifacts VALUES ('p1', 'a9', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 10, 'application/json', 'quarantine', 'b1')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "same input imported twice",
+   "sql": [
+    "INSERT INTO batches VALUES ('p1', 'b9', 'ci', 'r1', '1111111111111111111111111111111111111111111111111111111111111111', 'staged', '2026-12-24T00:00:00Z')"
+   ],
+   "expect": "duplicate"
+  },
+  {
+   "name": "evidence for a claim of another project",
+   "sql": [
+    "INSERT INTO evidence VALUES ('p2', 'e9', 'c1', 'x1', 'l', 'supports', 'b1')"
+   ],
+   "expect": "reference_missing"
+  },
+  {
+   "name": "evidence for an artifact of another project",
+   "sql": [
+    "INSERT INTO evidence VALUES ('p1', 'e9', 'c1', 'x1', 'l', 'supports', 'b1')"
+   ],
+   "expect": "reference_missing"
+  },
+  {
+   "name": "claim without its batch",
+   "sql": [
+    "INSERT INTO claims VALUES ('p1', 'c9', 's', 'asserted', 'none')"
+   ],
+   "expect": "reference_missing"
+  },
+  {
+   "name": "rights without an artifact",
+   "sql": [
+    "INSERT INTO rights VALUES ('p1', 'none', 'storage', 'granted', 'b', 'd', '2026-12-24T00:00:00Z')"
+   ],
+   "expect": "reference_missing"
+  },
+  {
+   "name": "alias to a target in another project",
+   "sql": [
+    "INSERT INTO aliases VALUES ('p1', 'register', 'R-9', 'artifact', 'x1', 'b1')"
+   ],
+   "expect": "alias_target_missing"
+  },
+  {
+   "name": "crosswalk to a missing record",
+   "sql": [
+    "INSERT INTO register_crosswalk VALUES ('p1', 'agent', 'H9', 'evidence', 'R1', 'b1')"
+   ],
+   "expect": "crosswalk_target_missing"
+  },
+  {
+   "name": "merge proposal for a missing record",
+   "sql": [
+    "INSERT INTO register_merge_proposals VALUES ('p1', 'R1', 'R9', 'm', 4, 'b1', 'pending', NULL, NULL)"
+   ],
+   "expect": "reference_missing"
+  },
+  {
+   "name": "delete an artifact with evidence",
+   "sql": [
+    "DELETE FROM artifacts WHERE artifact_id = 'a1'"
+   ],
+   "expect": "alias_immutable"
+  },
+  {
+   "name": "delete a claim with evidence",
+   "sql": [
+    "DELETE FROM claims WHERE claim_id = 'c1'"
+   ],
+   "expect": "reference_missing"
+  },
+  {
+   "name": "change an artifact digest",
+   "sql": [
+    "UPDATE artifacts SET sha256 = 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd' WHERE artifact_id = 'a2'"
+   ],
+   "expect": "artifact_identity_immutable"
+  },
+  {
+   "name": "bring back a withdrawn artifact",
+   "sql": [
+    "UPDATE artifacts SET storage_state = 'approved' WHERE artifact_id = 'a3'"
+   ],
+   "expect": "artifact_withdrawn_final"
+  },
+  {
+   "name": "change an alias",
+   "sql": [
+    "UPDATE aliases SET entity_id = 'a2'"
+   ],
+   "expect": "alias_immutable"
+  },
+  {
+   "name": "delete an alias",
+   "sql": [
+    "DELETE FROM aliases"
+   ],
+   "expect": "alias_immutable"
+  },
+  {
+   "name": "change a receipt",
+   "sql": [
+    "UPDATE receipts SET subject_id = 'x'"
+   ],
+   "expect": "receipt_append_only"
+  },
+  {
+   "name": "delete a receipt",
+   "sql": [
+    "DELETE FROM receipts"
+   ],
+   "expect": "receipt_append_only"
+  },
+  {
+   "name": "delete a right",
+   "sql": [
+    "DELETE FROM rights"
+   ],
+   "expect": "rights_history_preserved"
+  },
+  {
+   "name": "change rights history",
+   "sql": [
+    "UPDATE rights_history SET decision = 'granted'"
+   ],
+   "expect": "rights_history_preserved"
+  },
+  {
+   "name": "delete rights history",
+   "sql": [
+    "DELETE FROM rights_history"
+   ],
+   "expect": "rights_history_preserved"
+  },
+  {
+   "name": "change a source",
+   "sql": [
+    "UPDATE artifact_sources SET revision = 'v9'"
+   ],
+   "expect": "source_history_preserved"
+  },
+  {
+   "name": "delete a source",
+   "sql": [
+    "DELETE FROM artifact_sources"
+   ],
+   "expect": "source_history_preserved"
+  },
+  {
+   "name": "delete a candidate",
+   "sql": [
+    "DELETE FROM dedup_candidates"
+   ],
+   "expect": "dedup_decision_final"
+  },
+  {
+   "name": "rename a register record",
+   "sql": [
+    "UPDATE register_resources SET resource_id = 'R9' WHERE resource_id = 'R1'"
+   ],
+   "expect": "register_history_preserved"
+  },
+  {
+   "name": "delete a register record",
+   "sql": [
+    "DELETE FROM register_resources WHERE resource_id = 'R2'"
+   ],
+   "expect": "register_history_preserved"
+  },
+  {
+   "name": "change a register version",
+   "sql": [
+    "UPDATE register_versions SET fields_json = '[]'"
+   ],
+   "expect": "register_history_preserved"
+  },
+  {
+   "name": "change a crosswalk",
+   "sql": [
+    "UPDATE register_crosswalk SET record_id = 'R2'"
+   ],
+   "expect": "crosswalk_immutable"
+  },
+  {
+   "name": "delete a merge proposal",
+   "sql": [
+    "DELETE FROM register_merge_proposals"
+   ],
+   "expect": "register_history_preserved"
+  },
+  {
+   "name": "point a merge proposal at another record",
+   "sql": [
+    "UPDATE register_merge_proposals SET to_id = 'R1'"
+   ],
+   "expect": "merge_decision_final"
+  },
+  {
+   "name": "decide a merge without a person",
+   "sql": [
+    "UPDATE register_merge_proposals SET status = 'same_work'"
+   ],
+   "expect": "value_invalid"
+  },
+  {
+   "name": "upper-case digest",
+   "sql": [
+    "INSERT INTO artifacts VALUES ('p1', 'a9', 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 1, 't', 'quarantine', 'b1')"
+   ],
+   "expect": "value_invalid"
+  },
+  {
+   "name": "unknown rights decision",
+   "sql": [
+    "INSERT INTO rights VALUES ('p1', 'a2', 'rag', 'approved', 'b', 'd', '2026-12-24T00:00:00Z')"
+   ],
+   "expect": "value_invalid"
+  },
+  {
+   "name": "text in an integer column",
+   "sql": [
+    "INSERT INTO artifacts VALUES ('p1', 'a9', 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', 'many', 't', 'quarantine', 'b1')"
+   ],
+   "expect": "value_invalid"
+  },
+  {
+   "name": "register fields that are not JSON",
+   "sql": [
+    "INSERT INTO register_resources VALUES ('p1', 'R9', '{', '6666666666666666666666666666666666666666666666666666666666666666', 'b1', 'b1')"
+   ],
+   "expect": "value_invalid"
+  },
+  {
+   "name": "a refused statement undoes its whole batch",
+   "sql": [
+    "INSERT INTO claims VALUES ('p1', 'c8', 's', 'asserted', 'b1')",
+    "INSERT INTO evidence VALUES ('p1', 'e8', 'none', 'a1', 'l', 'supports', 'b1')"
+   ],
+   "expect": "reference_missing"
+  },
+  {
+   "name": "a right is decided and then changed",
+   "sql": [
+    "INSERT INTO rights VALUES ('p1', 'a2', 'rag', 'granted', 'licence', 'person', '2026-12-24T00:00:00Z')",
+    "UPDATE rights SET decision = 'denied', basis = 'withdrawn' WHERE artifact_id = 'a2' AND right_kind = 'rag'"
+   ],
+   "expect": "ok"
+  },
+  {
+   "name": "an artifact is approved and then withdrawn",
+   "sql": [
+    "UPDATE artifacts SET storage_state = 'approved' WHERE artifact_id = 'a2'",
+    "UPDATE artifacts SET storage_state = 'withdrawn' WHERE artifact_id = 'a2'"
+   ],
+   "expect": "ok"
+  },
+  {
+   "name": "the same bytes in another project",
+   "sql": [
+    "INSERT INTO artifacts VALUES ('p2', 'x2', 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 11, 'application/json', 'quarantine', 'b1')"
+   ],
+   "expect": "ok"
+  },
+  {
+   "name": "a second revision of one source",
+   "sql": [
+    "INSERT INTO artifact_sources VALUES ('p1', 'a1', 'https://example.org/a', 'v2')"
+   ],
+   "expect": "ok"
+  },
+  {
+   "name": "a person decides a merge proposal",
+   "sql": [
+    "UPDATE register_merge_proposals SET status = 'distinct', decided_by = 'person', decided_at = '2026-12-24T00:00:00Z'"
+   ],
+   "expect": "ok"
+  },
+  {
+   "name": "change a decided merge proposal",
+   "sql": [
+    "UPDATE register_merge_proposals SET status = 'same_work'"
+   ],
+   "expect": "merge_decision_final"
+  }
+ ]
+}

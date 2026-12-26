@@ -249,6 +249,21 @@ Reading the results:
 - Sixteen tasks written by one author are a small, biased sample. They show the harness works and give comparable
   numbers. They do not establish retrieval quality in general.
 
+**Context cost.** `context_costs(result)` derives what each method spent from a stored result. The unit is source
+lines, which is what the budget counts. Model tokens were not measured. Held-out tasks, eight per benchmark:
+
+| Method | 4583b4ff: lines per relevant unit | Tasks with none found | 4a7e1480: lines per relevant unit | Tasks with none found |
+|---|---:|---:|---:|---:|
+| lexical | 106.7 | 1 | **240** | 4 |
+| symbol | 192 | 3 | 628 | 7 |
+| graph | **98.3** | 3 | none found (276 lines served) | 8 |
+| hybrid | 106.7 | 0 | 480 | 6 |
+| semantic | not run | not run | 840 | 7 |
+| semantic hybrid | not run | not run | 480 | 6 |
+
+The two benchmarks disagree about which method is best, so neither supports a default method. Their authors also wrote the
+relevance labels. Labels from an independent judge are still missing.
+
 ## Operational limits
 
 - Blobs over `maxBlobBytes` (default 1 MiB) are recorded as `skipped:too_large`.
@@ -297,6 +312,7 @@ Reading the results:
 | `missing_path` | a cited path no longer exists |
 | `stale_blob` | a cited file changed |
 | `dependency_changed` | a cited file is unchanged but a file it depends on (resolved edges, transitively) changed |
+| `dependency_unanalysed` | nothing visible changed, but the dependencies reach a file outside the selection, too large or not parsed, so a change behind it cannot be ruled out |
 | `valid` | nothing it cites or depends on changed |
 
 Only `resolved` edges count as dependencies. External and unresolved edges are not followed, so a claim that depends
@@ -315,7 +331,7 @@ lists the publish steps.
 - `read_current` verifies the manifest and raises `generation_corrupt` on a mismatch. It never returns partial data.
 - `rollback(to)` points `CURRENT` at an earlier generation after verifying it. With no argument, it uses the newest
   earlier `HISTORY` entry that verifies. If there is none, it raises `no_earlier_generation`. It deletes nothing.
-- `recover` removes unfinished writes in `tmp/` and appends a valid `CURRENT` that is missing from `HISTORY`. It
+- `recover` removes unfinished writes in `tmp/` and appends a valid `CURRENT` that `HISTORY` does not contain. It
   reports a corrupt `CURRENT` but does not roll back on its own, because rollback is an explicit decision.
 - `prune(keep)` deletes the generations that are not among the last `keep` in history. It never deletes the current
   one.

@@ -43,6 +43,26 @@ class RightsPolicy(Base):
     def setUp(self):
         super().setUp()
         self.artifacts("art-1")
+        with self.batch() as w:
+            w.storage_state("art-1", "approved")
+
+    def test_a_withdrawn_or_quarantined_artifact_is_denied_whatever_its_rights(self):
+        self.artifacts("art-q")
+        with self.batch() as w:
+            for artifact in ("art-1", "art-q"):
+                for kind in md.RIGHTS:
+                    rights.decide(w, artifact, kind, "granted", basis="b", decided_by="reviewer-a")
+        self.assertTrue(all(rights.admission(self.store, "art-1", use).allowed for use in rights.REQUIRES))
+        self.assertEqual({use: rights.admission(self.store, "art-q", use).reasons for use in rights.REQUIRES},
+                         {use: () if use == "storage" else ("artifact_not_approved:quarantine",) for use in rights.REQUIRES})
+        with self.batch() as w:
+            w.storage_state("art-1", "withdrawn")
+        for use in rights.REQUIRES:
+            self.assertEqual(rights.admission(self.store, "art-1", use).reasons, ("artifact_not_approved:withdrawn",))
+        with self.assertRaises(md.StoreError) as caught:
+            with self.batch() as w:
+                w.storage_state("art-1", "approved")
+        self.assertEqual(caught.exception.code, "artifact_withdrawn_final")
 
     def grant(self, *kinds, decision="granted"):
         with self.batch() as w:
@@ -160,13 +180,29 @@ class Dedup(Base):
         self.assertEqual(self.store.select("SELECT canonical_url FROM artifact_sources WHERE project_id = ? "
                                            "ORDER BY artifact_id"), [(source,) for source in sources])
 
-    def test_the_same_url_and_revision_twice_is_refused(self):
-        self.artifacts("art-a", "art-b")
+    def test_the_same_observation_twice_is_refused(self):
+        self.artifacts("art-a")
         with self.assertRaises(md.StoreError) as caught:
             with self.batch() as w:
                 dedup.record_source(w, "art-a", "https://example.com/r", "v1")
-                dedup.record_source(w, "art-b", "https://example.com/r", "v1")
+                dedup.record_source(w, "art-a", "https://example.com/r", "v1")
         self.assertEqual(caught.exception.code, "duplicate")
+
+    def test_different_bytes_at_one_revision_are_kept_as_a_conflict_for_review(self):
+        self.artifacts("art-a", "art-b")
+        with self.batch() as w:
+            dedup.record_source(w, "art-a", "https://example.com/r", "v1")
+            self.assertEqual(dedup.record_source(w, "art-b", "https://example.com/r", "v1"), ["art-a"])
+        self.assertEqual(dedup.pending(self.store), [("art-a", "art-b", "same_revision_conflict", 1.0)])
+
+    def test_the_same_bytes_at_a_second_revision_are_recorded_without_a_new_artifact(self):
+        self.artifacts("art-a")
+        with self.batch() as w:
+            for revision in ("v1", "v2"):
+                self.assertEqual(dedup.record_source(w, "art-a", "https://example.com/r", revision), [])
+        self.assertEqual(self.store.select("SELECT revision FROM artifact_sources WHERE project_id = ? ORDER BY revision"),
+                         [("v1",), ("v2",)])
+        self.assertEqual(dedup.pending(self.store), [])
 
     def test_similar_content_is_proposed_not_merged(self):
         self.artifacts("art-a", "art-b", "art-c")
