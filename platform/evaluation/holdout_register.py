@@ -189,7 +189,7 @@ class HoldoutRegister:
         with self._write() as db:
             self._study(db, tenant, study)
             events = self._events(db, tenant, study)
-            if not any(e["event"] == "reserved" and e["attemptId"] == attempt_id for e in events):
+            if not any(e["event"] == "reserved" and (e["attemptId"], e["actor"]) == (attempt_id, actor) for e in events):
                 raise RegisterError("NO_RESERVATION")
             if any(e["event"] == "outcome" and e["attemptId"] == attempt_id for e in events):
                 raise RegisterError("ATTEMPT_CLOSED")

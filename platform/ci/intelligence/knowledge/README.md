@@ -8,9 +8,14 @@ rights-decision receipt. Admission and release preflight repeat the same checks.
 
 The caller supplies the authenticated principal and the current project policy. Producer, reviewer and
 signer identities are disjoint within a policy. The ledger also checks the submitted and reviewed actors
-when roles are reassigned. A reviewer can record an admission or retire the exact revision. Supersession
+when roles are reassigned. Names that differ only in letter case are one person. Someone who ever submitted or
+reviewed a revision cannot sign it, under any later policy. A reviewer can record an admission or retire the exact revision. Supersession
 requires a separately admitted revision of the same claim. A signer can read release receipts and has no
-admission authority. The local transition history is append-only.
+admission authority. The local transition history is append-only, and every operation checks the current state row
+against it (`ledger_state_mismatch`).
+
+Revocation covers the text, not only the revision. The same content cannot be submitted, reviewed, admitted or
+released again under another revision or id (`content_revoked`). A correction needs new text.
 
 A review goes stale when the policy, the evidence rights or the reviewer's role changes. A stale record cannot be
 admitted or released. Any current reviewer other than its producer can renew the review, which returns the record to
@@ -62,13 +67,15 @@ last use boundary. A locally valid feed cannot report an event the authority has
 ## CI24 local qualification
 
 `python3 -m intelligence.knowledge.ci24 --source-sha REVISION`, with `PYTHONPATH=platform/ci`,
-runs the fixed twelve-control fixture matrix from a clean checkout. Each control has a separate
+runs the fixed twelve-control fixture matrix from a clean checkout. Cleanliness is checked with a new Git index, so an
+edit hidden with `assume-unchanged` or `skip-worktree` is refused, as is an ignored module beside the sources. Each control has a separate
 positive and negative fixture and a canonical receipt bound to the checked-out commit. Missing,
 skipped or failing fixtures block the result. The runner keeps counts and test identities, with no raw
 fixture logs. Its patch fixtures compare an observed Git patch and exact before/after revisions with
 an independently declared expected patch. They never apply a proposal.
 
-The Required workflow admits only the existing normalized report artifact names. Intelligence
+The Required workflow admits only the existing normalized report artifact names. `intelligence/isolation.py` checks
+every download step of that job, and its tests fail if a wildcard or an intelligence sidecar is added. Intelligence
 sidecars remain informational, with their existing names. Assertion comparison refuses a repeated
 observed identity before an outcome can replace one already counted.
 
