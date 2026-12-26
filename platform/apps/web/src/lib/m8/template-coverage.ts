@@ -111,13 +111,13 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/reviews/operation/page.tsx", 105, 572),
   // #1259 board (G11-S01, proposed in PR #1342 as a pending row); built by #1280 PR 1 (PR #1485), which moves the row here.
   named("(public)/resources/evidence-labels/page.tsx", 1259, 1485, 1280),
-  near("(services)/workspace/personal/page.tsx", "/workspace", 97, 2111, 1256), // My workspace: proposed personal scope, not offered by any deployment
-  near("(services)/workspace/access/settings/page.tsx", "/workspace/access", 95, 2111, 1276),
   named("(public)/publications/page.tsx", 111, 2025, 1534),
   named("(public)/publications/[id]/page.tsx", 111, 2025, 1534),
   named("(public)/publications/[id]/[revision]/page.tsx", 111, 2025, 1534),
   near("(public)/resources/model-guides/page.tsx", "/resources", 111, 2023, 1533),
   near("(public)/resources/model-guides/[version]/page.tsx", "/resources", 111, 2023, 1533),
+  near("(services)/workspace/personal/page.tsx", "/workspace", 97, 2111, 1256), // My workspace: proposed personal scope, not offered by any deployment
+  near("(services)/workspace/access/settings/page.tsx", "/workspace/access", 95, 2111, 1276),
 ];
 
 /**
