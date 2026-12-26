@@ -100,7 +100,7 @@ if (!database) {
       if (!producer) throw new Error("runway producer missing");
       const bundles = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root });
       const security: ApiSecurity = {
-        mode: "authenticated", audience: "runway-test",
+        mode: "authenticated", identityEnvironment: "dev", audience: "runway-test",
         verifyIdentity: async request => request.headers.get("authorization") === token
           ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "runway-test",
               iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }

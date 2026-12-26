@@ -16,6 +16,7 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import {
   DATABASE_ROLES, RLS_DERIVED_TENANT_TABLES, RLS_GLOBAL_TABLES, RLS_POLICY_NAME, RLS_PROVISIONING_ONLY_TABLES, RLS_TEMPORARY_EXCEPTIONS,
 } from "../src/row-level-security";
+import { deployDatabase } from "../src/deploy-database";
 
 const url = process.env.TEST_RLS_DATABASE_URL;
 const A = "12740000-0000-4000-8000-00000000000a";
@@ -39,17 +40,38 @@ const withUser = (base: string, user: string, database?: string) => {
 };
 const databaseName = (base: string) => new URL(base).pathname.slice(1);
 
+/** The organisation of the transaction, as PostgreSQL prints it in a policy. */
+const TENANT = "(NULLIF(current_setting('gefi.organization_id'::text, true), ''::text))::uuid";
+type Policy = { name: string; cmd: string; permissive: string; using: string | null; check: string | null };
+/**
+ * True when the tenant policy is the only one that lets rows through, and its expression ties each row to the
+ * transaction's organisation. PostgreSQL joins permissive policies with OR, so a second one would widen access.
+ */
+function confined(table: string, hasOrg: boolean, policies: Policy[]) {
+  const permissive = policies.filter(policy => policy.permissive === "PERMISSIVE"), [policy] = permissive;
+  if (permissive.length !== 1 || policy!.name !== RLS_POLICY_NAME || policy!.cmd !== "ALL") return false;
+  const holds = (expression: string | null) => {
+    const text = (expression ?? "").replace(/\s+/g, " ");
+    if (hasOrg) return text === `(organization_id = ${TENANT})`;
+    if (table === "organizations") return text === `(id = ${TENANT})`;
+    // Reached through a parent row: one EXISTS over this table's own key, with no OR that could let other rows in.
+    return text.startsWith("(EXISTS ( SELECT 1 FROM ") && text.includes(`= ${table}.`) && text.endsWith(`(m.organization_id = ${TENANT}))))`) && !/ OR /i.test(text);
+  };
+  return holds(policy!.using) && (policy!.check === null || holds(policy!.check));
+}
+
 /** Tables that should carry forced RLS but do not, read from the catalogue. */
 async function unprotectedTables(sql: postgres.Sql) {
-  const rows = await sql<{ table: string; hasOrg: boolean; rls: boolean; forced: boolean; policies: string[] }[]>`
+  const rows = await sql<{ table: string; hasOrg: boolean; rls: boolean; forced: boolean; policies: Policy[] }[]>`
     select c.relname as table,
            exists(select 1 from information_schema.columns k where k.table_schema='public' and k.table_name=c.relname and k.column_name='organization_id') as "hasOrg",
            c.relrowsecurity as rls, c.relforcerowsecurity as forced,
-           coalesce((select array_agg(p.policyname::text) from pg_policies p where p.schemaname='public' and p.tablename=c.relname), '{}') as policies
+           coalesce((select jsonb_agg(jsonb_build_object('name', p.policyname, 'cmd', p.cmd, 'permissive', p.permissive, 'using', p.qual, 'check', p.with_check))
+             from pg_policies p where p.schemaname='public' and p.tablename=c.relname), '[]') as policies
     from pg_class c join pg_namespace n on n.oid=c.relnamespace
     where n.nspname='public' and c.relkind in ('r','p') order by c.relname`;
   const exempt = new Set<string>([...RLS_TEMPORARY_EXCEPTIONS, ...Object.keys(RLS_GLOBAL_TABLES)]);
-  return rows.filter(row => !exempt.has(row.table) && !(row.rls && row.forced && row.policies.includes(RLS_POLICY_NAME)))
+  return rows.filter(row => !exempt.has(row.table) && !(row.rls && row.forced && confined(row.table, row.hasOrg, row.policies)))
     .map(row => `${row.table}${row.hasOrg ? "" : " (no organization_id and not listed as global)"}`);
 }
 
@@ -255,6 +277,18 @@ if (url) describe("forced row-level security through the restricted application 
     } finally { await admin`drop table rls_probe_unprotected, rls_probe_unlisted`; }
   });
 
+  it.each([
+    ["a tenant policy that lets every row through", `create policy ${RLS_POLICY_NAME} on rls_probe using (true)`],
+    ["a tenant policy that checks no written row", `create policy ${RLS_POLICY_NAME} on rls_probe using (organization_id = nullif(current_setting('gefi.organization_id', true), '')::uuid) with check (true)`],
+    ["a second policy that widens the first", `create policy ${RLS_POLICY_NAME} on rls_probe using (organization_id = nullif(current_setting('gefi.organization_id', true), '')::uuid); create policy wide on rls_probe using (true)`],
+  ])("the catalogue test fails for %s", async (_name, policies) => {
+    await admin`create table rls_probe (id uuid primary key, organization_id uuid not null)`;
+    try {
+      await admin.unsafe(`alter table rls_probe enable row level security; alter table rls_probe force row level security; ${policies}`);
+      expect(await unprotectedTables(admin)).toEqual(["rls_probe"]);
+    } finally { await admin`drop table rls_probe`; }
+  });
+
   it("no table is a temporary exception; the fifteen without organization_id derive their tenant", async () => {
     expect(RLS_TEMPORARY_EXCEPTIONS).toEqual([]);
     const derived = Object.keys(RLS_DERIVED_TENANT_TABLES);
@@ -336,4 +370,69 @@ if (url) describe("forced row-level security through the restricted application 
     expect(["23514", "42501"]).toContain(derived.crossManifestInsert);
     expect(derived).toMatchObject(derivedExpectation);
   }, 120_000);
+
+  // Managed PostgreSQL gives no superuser. The same script runs here with its three role names changed, because roles
+  // belong to the whole cluster and the ones above were made by a superuser.
+  describe("as the administrator of a managed database", () => {
+    const suffix = "managed_test";
+    const renamed = rolesScript.replace(/\bgefi_(app|migrator|operator)\b/g, `gefi_$1_${suffix}`);
+    const own = `adm_${suffix}`, weak = `adm_weak_${suffix}`, member = `ops.${suffix}@example.test`;
+    const roles = ["app", "migrator", "operator"].map(name => `gefi_${name}_${suffix}`);
+    const names = [`own_${suffix}`, `weak_${suffix}`];
+    const clean = async () => {
+      for (const name of names) await admin.unsafe(`drop database if exists "${name}" with (force)`);
+      for (const role of [roles[2], roles[0], roles[1], own, weak, member]) await admin.unsafe(`drop role if exists "${role}"`);
+    };
+    beforeAll(async () => {
+      await clean();
+      await admin.unsafe(`create role "${own}" login createrole createdb bypassrls`);
+      await admin.unsafe(`create role "${weak}" login createrole createdb`);
+      await admin.unsafe(`create role "${member}" login`);
+      await admin.unsafe(`create database "${names[0]}" owner "${own}"`);
+      await admin.unsafe(`create database "${names[1]}" owner "${weak}"`);
+    });
+    afterAll(clean);
+    const attributes = () => admin`select rolname, rolsuper, rolcreatedb, rolcreaterole, rolreplication, rolbypassrls from pg_roles where rolname = any(${roles}) order by rolname`;
+
+    it("an administrator without BYPASSRLS is refused and leaves no role behind", async () => {
+      await expect(deployDatabase(withUser(url!, weak, names[1]), "setup", { rolesScript: renamed })).rejects.toThrow("database_deployment_role_needs_bypassrls");
+      const direct = postgres(withUser(url!, weak, names[1]), { max: 1, onnotice: () => {} });
+      try {
+        expect(await direct`select 1 from pg_namespace where nspname = 'drizzle'`).toHaveLength(0);
+        // The script refuses on its own too, for an operator who runs it by hand.
+        await expect(direct.begin(sql => sql.unsafe(renamed))).rejects.toThrow("permission denied to alter role");
+      } finally { await direct.end(); }
+      expect(await attributes()).toHaveLength(0);
+    }, 60_000);
+
+    it("the setup gives the roles their exact attributes, takes back its own membership and lets the migration role migrate", async () => {
+      const target = withUser(url!, own, names[0]);
+      await deployDatabase(target, "setup", { rolesScript: renamed });
+      const off = { rolsuper: false, rolcreatedb: false, rolcreaterole: false, rolreplication: false };
+      expect([...await attributes()]).toEqual([
+        { rolname: roles[0], ...off, rolbypassrls: false }, { rolname: roles[1], ...off, rolbypassrls: true }, { rolname: roles[2], ...off, rolbypassrls: true },
+      ]);
+      const usable = await admin`select r.rolname from pg_auth_members a join pg_roles r on r.oid = a.roleid join pg_roles m on m.oid = a.member
+        where m.rolname = ${own} and (a.inherit_option or a.set_option)`;
+      expect(usable).toHaveLength(0);
+      const inside = postgres(withUser(url!, new URL(url!).username, names[0]), { max: 1, onnotice: () => {} });
+      try {
+        expect([...await inside`select distinct tableowner from pg_tables where schemaname in ('public', 'drizzle')`]).toEqual([{ tableowner: roles[1] }]);
+      } finally { await inside.end(); }
+      await deployDatabase(withUser(url!, roles[1], names[0]), "migrate");
+      await expect(deployDatabase(withUser(url!, roles[0], names[0]), "migrate")).rejects.toThrow();
+      const app = postgres(withUser(url!, roles[0], names[0]), { max: 1, onnotice: () => {} });
+      try { expect([...await app`select count(*)::int as n from models`]).toEqual([{ n: 0 }]); } finally { await app.end(); }
+    }, 60_000);
+
+    it("a later migration by an account that no longer owns the journal is refused, and one deployment runs at a time", async () => {
+      const target = withUser(url!, own, names[0]);
+      await expect(deployDatabase(target, "migrate")).rejects.toThrow();
+      const other = postgres(target, { max: 1, onnotice: () => {} });
+      try {
+        await other`select pg_advisory_lock(12741283)`;
+        await expect(deployDatabase(withUser(url!, roles[1], names[0]), "migrate")).rejects.toThrow("database_deployment_already_running");
+      } finally { await other.end(); }
+    }, 60_000);
+  });
 });

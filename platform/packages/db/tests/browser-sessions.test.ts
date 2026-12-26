@@ -20,7 +20,7 @@ const OWNER = 1, ANALYST = 2, MEMBER = 3, DISABLED = 4, OUTSIDER = 5;
 const token = (n: number, claims: Record<string, unknown> = {}) => ["e30", Buffer.from(JSON.stringify({
   sub: String(n), nonce: randomUUID(), exp: Math.floor(Date.now() / 1000) + 3600, ...claims })).toString("base64url"), "sig"].join(".");
 const security = {
-  mode: "authenticated" as const, audience: "canonical:test",
+  mode: "authenticated" as const, identityEnvironment: "dev", audience: "canonical:test",
   verifyIdentity: async (request: Request) => {
     const bearer = request.headers.get("authorization")!.slice(7), now = Math.floor(Date.now() / 1000);
     const github = bearer.startsWith("gho_");

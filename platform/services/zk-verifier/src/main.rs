@@ -102,11 +102,33 @@ fn main() {
             std::process::exit(78);
         }
     }
+    if std::env::args().nth(1).as_deref() == Some("--health-check") {
+        let bind = std::env::var("ZK_VERIFIER_BIND").unwrap_or_else(|_| DEFAULT_BIND.into());
+        let port = bind.rsplit(':').next().and_then(|port| port.parse().ok());
+        std::process::exit(if port.is_some_and(is_ready) { 0 } else { 1 });
+    }
     tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
         .expect("runtime")
         .block_on(serve());
+}
+const DEFAULT_BIND: &str = "0.0.0.0:8092";
+/// Whether the verifier in this container answers `/ready` with 200. The image has no shell or HTTP client to ask with.
+fn is_ready(port: u16) -> bool {
+    use std::io::{Read, Write};
+    let limit = std::time::Duration::from_secs(2);
+    let ask = || -> std::io::Result<[u8; 12]> {
+        let address = std::net::SocketAddr::from(([127, 0, 0, 1], port));
+        let mut stream = std::net::TcpStream::connect_timeout(&address, limit)?;
+        stream.set_read_timeout(Some(limit))?;
+        stream.set_write_timeout(Some(limit))?;
+        stream.write_all(b"GET /ready HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")?;
+        let mut status = [0; 12];
+        stream.read_exact(&mut status)?;
+        Ok(status)
+    };
+    ask().is_ok_and(|status| &status == b"HTTP/1.1 200")
 }
 async fn serve() {
     if std::env::var("GEFI_GENUINE_VERIFIER_MODE").is_err()
@@ -117,7 +139,7 @@ async fn serve() {
         );
         std::process::exit(1);
     }
-    let addr = std::env::var("ZK_VERIFIER_BIND").unwrap_or_else(|_| "0.0.0.0:8092".into());
+    let addr = std::env::var("ZK_VERIFIER_BIND").unwrap_or_else(|_| DEFAULT_BIND.into());
     let service = genuine::Service::from_env(&addr)
         .expect("invalid or unavailable genuine verifier configuration");
     let listener = tokio::net::TcpListener::bind(&addr).await.expect("bind");
@@ -129,6 +151,26 @@ async fn serve() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn health_check_accepts_only_a_200_answer() {
+        use std::io::{Read, Write};
+        for (answer, ready) in [
+            ("HTTP/1.1 200 OK\r\n\r\n", true),
+            ("HTTP/1.1 503 Service Unavailable\r\n\r\n", false),
+            ("HTTP/1.1", false),
+        ] {
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let port = listener.local_addr().unwrap().port();
+            let server = std::thread::spawn(move || {
+                let (mut stream, _) = listener.accept().unwrap();
+                let _ = stream.read(&mut [0; 256]).unwrap();
+                stream.write_all(answer.as_bytes()).unwrap();
+            });
+            assert_eq!(is_ready(port), ready, "{answer}");
+            server.join().unwrap();
+            assert!(!is_ready(port), "closed port");
+        }
+    }
     use axum::{
         body::{to_bytes, Body},
         http::Request,
