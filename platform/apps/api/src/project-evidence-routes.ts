@@ -11,7 +11,12 @@ import { scopedDomainId } from "./domain-access.js";
 import { z } from "zod";
 import { valuationExecution } from "./valuation-runs.js";
 import { runWarnings } from "./run-warnings.js";
+import { ReviewScope, SubjectKind } from "@gefi/schemas/domain/evidence-bundle";
+import { AccessError } from "./authorization.js";
+import { exportEvidence, type EvidenceExportOptions } from "./evidence-exports.js";
 
+const exportPath = z.object({ projectId: Id, kind: SubjectKind, subjectId: Id });
+const exportQuery = z.strictObject({ scope: ReviewScope });
 const datasetPath = z.object({ projectId: Id, datasetId: Id.optional() });
 const datasetQuery = z.strictObject({ after: Id.optional(), snapshotId: Id.optional(),
   use: DataUse.optional(), output: DataPolicy.shape.permittedOutputs.element.optional() });
@@ -42,7 +47,7 @@ export function projectEvidenceServices(repository: Repository): RunManifestServ
     checkBindings: () => false,
     async approveArtifactRead(state, actor, manifest, receipt) {
       const { body } = manifest;
-      if (receipt && state.cashReplays.some(row => row.organizationId === body.scope.tenantId &&
+      if (receipt && [...state.cashReplays, ...state.valuationReplays].some(row => row.organizationId === body.scope.tenantId &&
         row.projectId === body.scope.projectId && row.outputReceiptId === scopedDomainId(row.projectId, receipt.id))) {
         const grants = resolveProjectGrants(state, actor, body.scope.projectId);
         if (!grants.projectIds.includes(body.scope.projectId) || !grants.permissions.includes("replay:read")) return false;
@@ -77,7 +82,7 @@ export function projectEvidenceServices(repository: Repository): RunManifestServ
   };
 }
 
-export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Repository) {
+export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Repository, exports: EvidenceExportOptions = {}) {
   const services = projectEvidenceServices(repository);
   app.get("/v1/projects", c => {
     const principal = c.get("principal");
@@ -109,6 +114,30 @@ export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Rep
     }
   });
 
+  // #1267: one approved result with its records and summary, in an archive a recipient can check offline.
+  app.get("/v1/projects/:projectId/evidence-exports/:kind/:subjectId", async c => {
+    const principal = c.get("principal");
+    if (!principal || repository.kind !== "postgres") return c.json({ error: "evidence_exports_unavailable" }, 503);
+    c.header("Cache-Control", "private, no-store");
+    const path = exportPath.safeParse(c.req.param()), query = exportQuery.safeParse(c.req.query());
+    if (!path.success || !query.success) return c.json({ error: "invalid_evidence_export_request" }, 400);
+    const { projectId, kind, subjectId } = path.data;
+    try {
+      const pack = await exportEvidence(repository, principal, { tenantId: principal.organizationId, projectId }, { kind, id: subjectId }, query.data.scope, exports);
+      return c.body(new Uint8Array(pack.archive), 200, {
+        "Content-Type": "application/x-tar", "Content-Disposition": `attachment; filename="evidence-${pack.bundleDigest.slice(0, 16)}.tar"`,
+        "X-Content-SHA256": pack.sha256, "X-Contents-SHA256": pack.contentsSha256, "X-Bundle-Digest": pack.bundleDigest,
+        ETag: `"sha256-${pack.sha256}"`, "X-Content-Type-Options": "nosniff",
+      });
+    } catch (error) {
+      if (error instanceof AccessError) return c.json({ error: error.message }, error.status);
+      const reason = error instanceof Error ? error.message : "";
+      if (reason === "not_found") return c.json({ error: reason }, 404);
+      if (["evidence_protocol_unavailable", "evidence_output_unavailable"].includes(reason)) return c.json({ error: reason }, 503);
+      return c.json({ error: "evidence_integrity_unavailable" }, 503);
+    }
+  });
+
   app.get("/v1/projects/:projectId/:resource/:resourceId/:view?", async c => {
     const principal = c.get("principal");
     if (!principal || repository.kind !== "postgres") return c.json({ error: "project_evidence_unavailable" }, 503);
@@ -122,8 +151,14 @@ export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Rep
       if (resource === "runs" && !view) {
         const { runId, manifest, attempts, modelsReadable } = await runs.run(scope, id);
         const { modelDefinitionId, modelVersionId, sourceRevision, sourceDigest, environmentDigest, requestedAssurance } = manifest.body;
+        const pin = runPin(manifest.body.parameters, modelsReadable);
         return c.json({ runId, manifestId: manifest.manifestId, modelDefinitionId, modelVersionId, sourceRevision,
-          sourceDigest, environmentDigest, requestedAssurance, pin: runPin(manifest.body.parameters, modelsReadable), attempts });
+          sourceDigest, environmentDigest, requestedAssurance, pin, attempts,
+          // #1292: the inputs a pinned valuation run stored, under the permission its model needs. A run on a dataset snapshot
+          // stores only the input's digest, so there is nothing to return.
+          input: pin.status === "pinned" ? manifest.body.parameters.input ?? null : null,
+          // #1266: where each input came from. A version 1 manifest did not record it, so the answer is null, not a guess.
+          inputs: "inputs" in manifest.body ? manifest.body.inputs.map(({ name, origin, asOf }) => ({ name, origin, asOf })) : null });
       }
       if (resource === "attempts" && !view) return c.json(await runs.attemptRecord(scope, id));
       if (resource === "receipts" && !view) return c.json(await runs.receipt(scope, id));

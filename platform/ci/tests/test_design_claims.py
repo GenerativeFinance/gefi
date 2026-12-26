@@ -162,6 +162,8 @@ class DesignLint(unittest.TestCase):
             traced = d.traced_values(folder)
             self.assertEqual([h.phrase for h in self.lint("Share 37.5% · $1,200", traced=traced)], [])
             self.assertEqual([h.phrase for h in self.lint("Share 38%", traced=traced)], ["percentage-design"])
+            self.assertEqual([h.phrase for h in self.lint("Share 37.5%", "docs/design/g01-g10/g10-components.md", traced)],
+                             ["percentage-design"], "a traced figure does not excuse the same number on another board")
             data.write_text('{"share": 37.5, "price": 1200, "edited": true}', encoding="utf-8")
             self.assertEqual(d.traced_values(folder), set(), "a changed file no longer traces anything")
 

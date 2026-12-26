@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { useWebMode } from "@/components/web-mode";
+import { navigationFor } from "@/lib/m8/navigation";
 
 const links = [
   { href: "/", label: "Home" },
@@ -10,6 +14,8 @@ const links = [
 ];
 
 export function Nav() {
+  // #1293: the same pilot pages as the workspace sidebar.
+  const shown = useWebMode() === "staging" ? navigationFor("staging").groups.flatMap(group => group.items) : links;
   return (
     <header className="border-b border-slate-800 bg-slate-950/80 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
@@ -17,7 +23,7 @@ export function Nav() {
           GeFi
         </Link>
         <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-300">
-          {links.map((l) => (
+          {shown.map((l) => (
             <Link key={l.href} href={l.href} className="hover:text-white">
               {l.label}
             </Link>

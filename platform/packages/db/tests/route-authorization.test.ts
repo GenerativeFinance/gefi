@@ -30,7 +30,7 @@ const PUBLIC: Record<string, string> = {
 const IDENTITY = ["POST /v1/invitations/acceptances"];
 /** Tenant-protected: anonymous 401, another tenant 403, never another tenant's identifiers. */
 const TENANT = [
-  "POST /v1/browser-sessions", "POST /v1/browser-sessions/current/revocations", "POST /v1/users/:userId/browser-sessions/revocations",
+  "POST /v1/browser-sessions", "POST /v1/browser-sessions/current/revocations", "GET /v1/browser-sessions/current", "POST /v1/browser-sessions/current/acknowledgements", "POST /v1/users/:userId/browser-sessions/revocations",
   "GET /v1/auth/me", "POST /v1/organizations", "POST /v1/models", "GET /v1/models",
   "POST /v1/models/:modelId/scenarios", "POST /v1/models/:modelId/calculations", "GET /v1/calculations/:calculationId",
   "POST /v1/models/:modelId/validations", "GET /v1/models/:modelId/privacy-budget", "GET /v1/audit",
@@ -58,6 +58,11 @@ const TENANT = [
   "GET /v1/projects/:projectId/approved-model-versions", "POST /v1/projects/:projectId/model-registry/:versionId",
   "POST /v1/projects/:projectId/model-registry/:versionId/runs",
   "GET /v1/projects/:projectId/model-registry/:versionId/runs",
+  "POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays",
+  "GET /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays/:replayId",
+  "POST /v1/projects/:projectId/evidence-reviews", "GET /v1/projects/:projectId/evidence-reviews",
+  "GET /v1/projects/:projectId/evidence-reviews/:reviewId", "POST /v1/projects/:projectId/evidence-reviews/:reviewId/decisions",
+  "GET /v1/projects/:projectId/evidence-exports/:kind/:subjectId",
   "GET /v1/projects/:projectId/jobs/:jobId/observations", "POST /v1/projects/:projectId/jobs/:jobId/observations",
   "GET /v1/members", "PUT /v1/members/:userId", "POST /v1/members/:userId/removal",
   "GET /v1/invitations", "POST /v1/invitations", "POST /v1/invitations/:invitationId/revocations",
