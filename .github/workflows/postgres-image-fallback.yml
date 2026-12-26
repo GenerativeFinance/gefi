@@ -1,0 +1,44 @@
+name: PostgreSQL test image fallback
+
+# Proves on a hosted runner that the database suites' image still arrives when Docker Hub refuses (#1216). It runs when
+# the script or its digest changes. The suites themselves stay in platform-ci.yml and stay required.
+on:
+  pull_request:
+    paths:
+      - 'platform/ci/fetch-postgres-image.sh'
+      - '.github/workflows/postgres-image-fallback.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postgres-image-fallback-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker-hub-unreachable:
+    name: PostgreSQL image without Docker Hub
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the image while Docker Hub does not answer
+        run: |
+          set -euo pipefail
+          docker image rm --force postgres:17 >/dev/null 2>&1 || true
+          echo "127.0.0.1 registry-1.docker.io auth.docker.io index.docker.io" | sudo tee -a /etc/hosts
+          if docker pull --quiet docker.io/library/hello-world; then echo "::error::Docker Hub still answers, so this proves nothing"; exit 1; fi
+          platform/ci/fetch-postgres-image.sh | tee fetched.txt
+          grep -F ' from public.ecr.aws/docker/library/postgres' fetched.txt
+      - name: The image is the pinned one and starts
+        run: |
+          set -euo pipefail
+          digest="$(sed -nE 's/^digest="(sha256:[0-9a-f]{64})".*/\1/p' platform/ci/fetch-postgres-image.sh)"
+          test "$(docker image inspect postgres:17 --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep -c "@$digest\$")" -ge 1
+          docker run -d --name fallback -e POSTGRES_PASSWORD=fixture-only postgres:17
+          for _ in $(seq 60); do docker exec fallback pg_isready -h 127.0.0.1 -U postgres -q && break; sleep 0.5; done
+          docker exec fallback psql -U postgres -tAc 'show server_version' | tee version.txt
+          grep -E '^17\.' version.txt
