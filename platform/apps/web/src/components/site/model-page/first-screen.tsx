@@ -26,6 +26,7 @@ export function FirstScreen({ page, heading, evidence, status, links }: {
       <div className={styles.under}>
         <p className={styles.note}>{lead.note}</p>
         {lead.whole && <details className={styles.more}><summary>Read the whole text</summary><p>{lead.whole}</p></details>}
+        {lead.purpose && <details className={styles.more}><summary>Read the purpose on record</summary><p>{lead.purpose.text}</p><p className={styles.small}>{lead.purpose.note}</p></details>}
       </div>
       {page.summaryFirst && <p id="what" className={styles.designed}><b>What it is designed to do:</b> {page.summary} <span className={styles.small}>{INTENDED}</span></p>}
     </div>

@@ -55,6 +55,12 @@ try {
   const registerRow = id => register.models.find(model => model.experimentId === id);
   const undeclared = register.models.find(model => model.declaredVersions.length === 0);
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+  // On a phone the register record is behind one button that names it.
+  const openRecord = async (width) => {
+    if (width > 700) return;
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: /^Show the version, the files and the register record/ }).press("Enter");
+  };
   // 720px wide is what a 1440px window shows at 200% zoom.
   for (const width of [1440, 720, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -69,6 +75,8 @@ try {
     assert.ok(await fits(), `filtered list fits at ${width}`);
     const listAddress = page.url();
     await listed.getByRole("rowheader").getByRole("link").first().press("Enter");
+    await page.waitForURL(url => /^\/models\/.+/.test(url.pathname));
+    await openRecord(width);
     await page.getByRole("heading", { name: "Evidence register record" }).waitFor();
     assert.ok(await page.locator("[data-register-disagreement]").count() > 0);
     await page.getByRole("link", { name: "Back to the catalogue" }).press("Enter");
@@ -79,6 +87,7 @@ try {
     assert.equal(await page.getByLabel("Recorded evidence").locator("option:checked").innerText(), "Unknown evidence filter");
 
     await page.goto(base + "/models/" + registerRow("GF-M42").slug);
+    await openRecord(width);
     const record = page.getByRole("region", { name: "Evidence register record" });
     assert.match(await record.innerText(), /Synthetic experiment passed/);
     assert.match(await page.locator("[data-run-reason]").innerText(), /No API version is routed for this model/);
@@ -88,6 +97,7 @@ try {
     assert.ok(await versions.evaluate(element => element === document.activeElement), "the versions table takes keyboard focus");
     assert.ok(await fits(), `GF-M42 fits at ${width}`);
     await page.goto(base + "/models/" + undeclared.slug);
+    await openRecord(width);
     assert.match(await page.locator("[data-run-reason]").innerText(), /No version of this model is declared/);
     assert.equal(await page.getByRole("region", { name: "Declared versions table" }).count(), 0);
     assert.ok(await fits(), `${undeclared.experimentId} fits at ${width}`);

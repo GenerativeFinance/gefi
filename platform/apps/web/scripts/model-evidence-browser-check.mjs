@@ -20,10 +20,14 @@ try {
     };
     const shot = async (name) => { if (out) await page.screenshot({ path: `${out}/${name}-${width}.png` }); };
 
+    // On a phone the technical record is behind one button.
+    const openRecord = async () => { if (width > 700) return; await page.waitForLoadState("networkidle"); await page.locator("[data-part=technical] [data-fold] > button").click(); };
+
     // Every kind of info panel prints the register's sentence once; Run stays disabled.
     for (const slug of ["options-vol-arb-engine", "working-capital-forecaster", "strategy-construction-engine", "commodities-flow-nowcast",
       "waterfall-distribution", "credit-oracle", "vc-method-valuation"]) {
       await page.goto(`${base}/explore/models/${slug}`);
+      await openRecord();
       const sentence = page.locator("[data-evidence-sentence]");
       assert.equal(await sentence.count(), 1, slug);
       const headline = await page.locator("#kind ~ a[data-evidence-chip] [data-chip-label]").innerText();
@@ -47,6 +51,7 @@ try {
 
     // GF-M64: a result link per study, then follow a study label by keyboard and come back.
     await page.goto(`${base}/explore/models/options-vol-arb-engine`);
+    await openRecord();
     assert.equal(await page.locator("[data-model-card]").count(), 0);
     const result = page.getByRole("link", { name: "Result of gfm64-dated-paper-hedge", exact: true });
     assert.match(await result.getAttribute("href"), /evaluation\/results\/gfm64-dated-paper-hedge\/final-attempt-1\.json$/);

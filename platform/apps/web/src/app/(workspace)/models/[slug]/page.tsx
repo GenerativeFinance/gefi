@@ -63,7 +63,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
       heading={<div className="ph"><div><h1>{model.name}</h1><p>{model.experimentId} · {model.category}</p></div></div>}
       links={results !== NO_RESULTS && <Link href={resultsHref(model.slug)}>Model results: {results}</Link>} />
     {vc && <VcValuationResults />}
-    <ModelParts page={page} charts={<ModelEvidencePairs evidence={page.evidence} />} technical={<>
+    <ModelParts page={page} charts={<ModelEvidencePairs evidence={page.evidence} />} assistant={<ModelAssistant modelId={model.id} slug={model.slug} name={model.name} />} technical={<>
       <section className="card col" aria-labelledby="definition-heading">
         <h2 id="definition-heading">Repository definition</h2>
         <dl className="kvs">
@@ -76,6 +76,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
       </section>
       {/* The VC page has no "Executable version unavailable" panel, so the record itself gives the reason there. */}
       <ModelRegisterRecord record={record} showReason={vc} />
+    </>} unfolded={<>
       {definition && <section className="card col" aria-labelledby="accepted-definition">
         <h2 id="accepted-definition">{vc ? "Original registry requirements" : "Registry requirements"}</h2>
         <p className="mu">This is the original catalogue entry. What was recorded later stands in the parts above.</p>
@@ -124,7 +125,6 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
       {leaseBuy && <LeaseBuyResults key={selected ?? "invalid"} cases={cases} initialSelection={selected} />}
       {model.experimentId === "GF-M45" && <Link className="btn" href={`/models/${model.slug}/compare`}>Compare recorded development assumptions</Link>}
       {model.experimentId === "GF-M30" && <Link className="btn" href="/evaluation/owner-reference?ipoScenario=mixed-conversion-endpoints">Review recorded IPO scenarios</Link>}
-      <ModelAssistant modelId={model.id} slug={model.slug} name={model.name} />
     </ModelParts>
   </Shell>;
 }

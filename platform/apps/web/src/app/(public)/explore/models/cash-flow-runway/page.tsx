@@ -28,7 +28,7 @@ export default async function CashFlowRunwayPage() {
 <p className="lead" style={{marginTop: "12px", maxWidth: "640px"}}>How many months will our cash last, and which assumption moves that most?</p>
 <div className="row" style={{gap: "8px", marginTop: "18px"}}><span className="st run"><SiteIcon name="check" size={14} />Available to run</span><span className="st out">Runs in your browser</span><ExampleChecksBadge /><span className="st out">Open to anyone</span></div>
 </div>
-<div className="b row" style={{alignSelf: "flex-end"}}><a className="btn p" href="#try">Change the sample figures</a><a className="btn" href="#method">Method</a></div>
+<div className="b row" style={{alignSelf: "flex-end"}}><a className="btn p" href="#try">Change the sample figures</a><a className="btn" href="#method">Method</a><a className="btn" href="#catalogue-record">Evidence and limits of GF-M38</a></div>
 </div>
 </div>
 </section>
@@ -105,7 +105,7 @@ export default async function CashFlowRunwayPage() {
 <section className="sec alt" aria-labelledby="catalogue-record">
 <div className="wrap stack" style={{gap: "20px"}}>
 <div>
-<h2 id="catalogue-record" className="h2">What is on record for GF-M38</h2>
+<h2 id="catalogue-record" className="h2" tabIndex={-1}>What is on record for GF-M38</h2>
 <p style={{marginTop: "8px", maxWidth: "80ch"}}>The calculator above is MDL-0007 v1.3, a separate build from the catalogue model GF-M38 (Startup Runway Tracker), and the recorded tests of GF-M38 did not measure it.</p>
 <p style={{marginTop: "8px", maxWidth: "80ch"}}><b>{page.answer.label}.</b> {page.answer.sentence} {page.answer.tests} <Link href={page.other.href}>{page.other.label}</Link></p>
 {page.answer.passed && <p className="sm mu" style={{marginTop: "8px", maxWidth: "80ch"}}>{page.answer.passed}</p>}

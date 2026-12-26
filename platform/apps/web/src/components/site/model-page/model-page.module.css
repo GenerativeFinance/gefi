@@ -167,3 +167,31 @@ ol.list { list-style: decimal; }
   .stack a { overflow-wrap: anywhere; }
   .scroll .stack tr { padding-inline: 14px; }
 }
+
+/* ---------- a long block that a phone shows behind one button ---------- */
+
+.fold, .folded { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.group .folded { gap: 20px; }
+.folded > h3:first-child { margin-top: 0; }
+.folded > :global(.btn) { justify-self: start; align-self: flex-start; white-space: normal; }
+.folder { display: none; }
+/* Without scripts, and in a browser that does not know this question, the block stands open and has no button. */
+@media screen and (max-width: 700px) and (scripting: enabled) {
+  .folder { display: block; width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid var(--mp-ctl); border-radius: 8px; background: var(--mp-card); color: var(--mp-tx); font: inherit; font-weight: 600; line-height: 1.4; text-align: left; cursor: pointer; }
+  .folder::after { content: " +"; }
+  .folder[aria-expanded="true"]::after { content: " −"; }
+  .fold:not([data-open]) > .folded { display: none; }
+}
+
+/* ---------- on paper ---------- */
+
+@media print {
+  /* A repeated heading row lies over the rows below it where a table crosses two sheets. */
+  .page thead { display: table-row-group; }
+  /* The workspace is dark. Paper is white, so its texts, lines and outcomes are dark here. */
+  .page[data-address="workspace"] {
+    --s1: #fff; --s2: #fff; --s3: #f1f2f6; --ln: #b9bdc9; --control-border: #8b90a0; --tx: #111; --mu: #333a4d; --mu2: #333a4d; --prit: #2f2a8c; --pl: #333a4d;
+    --ok: #11663a; --oks: #fff; --wa: #7a4a00; --was: #fff; --bad: #a31d1d; --bads: #fff; --inf: #1c4a8c; --infs: #fff; --sim: #0b5c6b; --sims: #fff;
+    background: #fff;
+  }
+}

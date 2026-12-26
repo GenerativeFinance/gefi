@@ -208,6 +208,10 @@ export const compareOrder = (kind: OrderKind, a: string, b: string): number => s
 /** The text that stands on the order axis and in the first column. */
 export const orderText = (row: ChartRow): string => row.name ?? row.order;
 
+/** The unit to print beside the name of the order, or null where it has none or its name says it already, as in "Week after the forecast date". */
+export const orderUnit = ({ order: { kind, label, unit } }: ChartView): string | null =>
+  kind === "size" || (unit !== null && !label.toLowerCase().includes(unit.toLowerCase())) ? unit : null;
+
 /** The order value inside a sentence: "on 2026-01-31", "at week 3", "at 200 US cents", "for No hire". */
 export function orderPhrase(view: ChartView, row: ChartRow): string {
   const { kind, unit } = view.order;
@@ -611,6 +615,16 @@ const share = (axis: ChartAxis, value: number) => (value - axis.min) / (axis.max
 /** The height of a value in the plot area, for points, ticks and levels. */
 export const valueToY = (axis: ChartAxis, box: ChartBox, value: number): number => box.top + box.height * (1 - share(axis, value));
 
+/**
+ * The two series that are the lower and the upper end of one range, as positions in `view.series`, or null. Their labels
+ * say it: "Lower end of the range" and "Upper end of the range".
+ */
+export function rangeOf(view: ChartView): readonly [lower: number, upper: number] | null {
+  const lower = view.series.findIndex(({ label }) => label.startsWith("Lower end of "));
+  const upper = lower < 0 ? -1 : view.series.findIndex(({ label }) => label === view.series[lower].label.replace("Lower", "Upper"));
+  return upper < 0 ? null : [lower, upper];
+}
+
 /** The points of every chosen series. A missing value breaks the line. */
 export function linePoints(selection: ChartSelection, axis: ChartAxis, box: ChartBox): readonly ChartLine[] {
   const { view, rows } = selection;
@@ -734,7 +748,7 @@ export function tableOf(selection: ChartSelection): ChartTable {
   return {
     caption: view.title,
     head: [
-      { id: "order", label: view.order.label, unit: view.order.kind === "size" ? view.order.unit : null },
+      { id: "order", label: view.order.label, unit: orderUnit(view) },
       ...series.map((at) => ({ id: view.series[at].id, label: view.series[at].label, unit: view.series[at].unit })),
       ...view.columns.map((item) => ({ id: item.id, label: item.label, unit: item.unit })),
     ],
@@ -756,7 +770,7 @@ export function csvOf(selection: ChartSelection): string {
   ];
   const named = rows.some((row) => row.name !== undefined);
   const head = [
-    ...(named ? ["Name"] : []), view.order.kind === "size" && view.order.unit ? `${view.order.label} (${view.order.unit})` : view.order.label,
+    ...(named ? ["Name"] : []), orderUnit(view) === null ? view.order.label : `${view.order.label} (${orderUnit(view)})`,
     ...items.flatMap(({ label, unit, form }) => {
       const title = unit === null ? label : `${label} (${unit})`;
       return form === "fraction" ? [`${title}, numerator`, `${title}, denominator`] : [title];
@@ -778,4 +792,27 @@ export function csvOf(selection: ChartSelection): string {
     }).join("; "),
   ]);
   return [head, ...lines].map((line) => `${line.map(csvCell).join(",")}\r\n`).join("");
+}
+
+/**
+ * The file that a visitor downloads: what the rows are, their unit, test, outcome, data label and source files first, then
+ * an empty line and the rows of `csvOf`.
+ */
+export function csvFile(selection: ChartSelection): string {
+  const { view, period, rows } = selection;
+  const about = [
+    ["Title", view.title],
+    ["What it shows", view.shows],
+    ["What it does not show", view.doesNotShow],
+    ["Unit", view.unit ?? "Each column names its unit."],
+    ["Rows in this file", `${rows.length} of ${view.rows.length} (${period.label})`],
+    ...[...new Set(view.lists.map(listText))].map((text) => ["Rows of the record", text]),
+    ["Test", view.test.name],
+    ["Test outcome", view.test.recorded ?? "not recorded"],
+    ["What the outcome means", outcomeMeans(view)],
+    ["Data", view.data.label],
+    ...[view.order.repeats, view.missing].flatMap((note) => note === null ? [] : [["Note", note]]),
+    ...view.sources.map(({ path, sha256 }) => ["Source file", `${path} sha256:${sha256}`]),
+  ];
+  return `${about.map((line) => `${line.map(csvCell).join(",")}\r\n`).join("")}\r\n${csvOf(selection)}`;
 }

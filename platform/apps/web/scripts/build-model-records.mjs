@@ -42,8 +42,8 @@ export const ABSENT = Object.freeze({
   rounding: "No rounding rule is recorded for this model.",
   missingValues: "How missing values are treated is not recorded for this model.",
   allowedUse: "No allowed use is recorded beyond reading this page.",
-  prohibitedUse: "No prohibited use is recorded for this version. That does not mean that every use is allowed.",
-  prohibitedUseUndeclared: "No prohibited use is recorded for this model. That does not mean that every use is allowed.",
+  prohibitedUse: "The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed.",
+  prohibitedUseUndeclared: "This model has no separate list of prohibited uses. That does not mean that every use is allowed.",
   limits: "No limits are recorded, because no version of this model is declared.",
   checks: "No list of the checks that the calculation makes is declared for this model.",
 });

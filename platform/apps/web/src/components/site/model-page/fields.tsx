@@ -33,6 +33,12 @@ export function Checks({ record }: { record: ModelRecord }) {
   const { checks } = record;
   return <>
     <h3>Checks on the inputs</h3>
-    {checks.state === "absent" ? <p>{checks.sentence}</p> : <RecordedList record={record} items={checks.items} />}
+    {checks.state === "absent" ? <p>{checks.sentence}</p> : <details className={styles.more}>
+      <summary>Show the checks, word for word ({checks.items.length})</summary>
+      <div className={styles.moreBody}>
+        <p className={styles.small}>Copied from the files of the model. They are exact and use technical words.</p>
+        <RecordedList record={record} items={checks.items} />
+      </div>
+    </details>}
   </>;
 }

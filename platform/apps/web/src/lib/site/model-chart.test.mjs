@@ -7,8 +7,8 @@ import {
 } from "../../../scripts/build-model-charts.mjs";
 import { loadPhrases, scanText } from "../../../scripts/claims-scan.mjs";
 import {
-  MADE_UP_DATA, MISSING, MOST_ROWS, ORIGIN_NOT_STATED, barShapes, compareOrder, compareValues, csvOf, drawnNumber, fractionNote, joinPlace, linePoints,
-  listText, numberForm, openingChoice, orderAxis, orderPhrase, orderSource, outcomeMeans, periodsOf, readRow, scalesOf, selectRows, statementSource,
+  MADE_UP_DATA, MISSING, MOST_ROWS, ORIGIN_NOT_STATED, barShapes, compareOrder, compareValues, csvFile, csvOf, drawnNumber, fractionNote, joinPlace, linePoints,
+  listText, numberForm, openingChoice, orderAxis, orderPhrase, orderSource, orderUnit, outcomeMeans, periodsOf, rangeOf, readRow, scalesOf, selectRows, statementSource,
   summarise, tableOf, valueAxis, valueSource, valueText, valueToY, viewProblems,
 } from "./model-chart.ts";
 import { CHART_MODELS, loadModelCharts, noChartReason, parseModelCharts } from "./model-charts/index.ts";
@@ -1689,4 +1689,53 @@ test("every committed view draws in every period and scale, and prints recorded 
     }
   }
   near(valueToY({ min: 0, max: 3 }, BOX, 1), 20 + 200 * 2 / 3);
+});
+
+test("the downloaded file names the title, unit, test, outcome, data and every source file above the same rows", () => {
+  for (const { view, where } of everyView) {
+    const selection = selectRows(view);
+    const [about, rows, ...rest] = csvFile(selection).split("\r\n\r\n");
+    assert.deepEqual(rest, [], where);
+    assert.equal(rows, csvOf(selection), where);
+    const lines = about.split("\r\n");
+    const has = (name, text) => assert.ok(lines.some((line) => line === `${name},${text}` || line === `${name},"${text.replaceAll('"', '""')}"`), `${where}: ${name}: ${text}`);
+    has("Title", view.title);
+    has("What it does not show", view.doesNotShow);
+    has("Unit", view.unit ?? "Each column names its unit.");
+    has("Test", view.test.name);
+    has("Test outcome", view.test.recorded ?? "not recorded");
+    has("Data", view.data.label);
+    for (const { path, sha256 } of view.sources) has("Source file", `${path} sha256:${sha256}`);
+    // A spreadsheet runs a text that starts like this as a formula.
+    for (const line of lines) assert.match(line, /^[A-Z][A-Za-z ]+,"?[A-Za-z0-9]/, where);
+  }
+  const periods = viewOf("GF-M05", "cargo-small-port");
+  const month = periodsOf(periods)[1];
+  const part = selectRows(periods, { period: month.id });
+  assert.ok(csvFile(part).includes(`Rows in this file,${part.rows.length} of ${periods.rows.length} (${month.label})\r\n`));
+  assert.ok(part.rows.length < periods.rows.length);
+});
+
+test("a range is the pair of series that are its two ends, and the lower end is never above the upper one", () => {
+  const found = everyView.filter(({ view }) => rangeOf(view) !== null);
+  assert.deepEqual(found.map(({ where }) => where), [
+    "GF-M01 growth-by-quarter", "GF-M01 inflation-by-quarter", "GF-M01 unemployment-by-quarter",
+    "GF-M92 claims-by-year", "GF-M92 claims-by-year-second-method",
+  ]);
+  for (const { view, where } of found) {
+    const [lower, upper] = rangeOf(view);
+    for (const { values } of view.rows) if (values[lower] !== null && values[upper] !== null) assert.ok(compareValues(values[lower], values[upper]) <= 0, where);
+  }
+  const { series } = found[0].view;
+  assert.equal(rangeOf({ ...found[0].view, series: series.filter(({ label }) => !label.startsWith("Upper")) }), null);
+});
+
+test("the order names its unit wherever its label does not say it", () => {
+  assert.equal(orderUnit(viewOf("GF-M66", "prices-in-first-block")), "nanosecond");
+  assert.equal(orderUnit(viewOf("GF-M49", "collections-by-week")), null);
+  for (const { view, where } of everyView) {
+    const { label, unit } = view.order;
+    const { head } = tableOf(selectRows(view));
+    assert.ok(unit === null || `${label} ${head[0].unit}`.toLowerCase().includes(unit.toLowerCase()), where);
+  }
 });

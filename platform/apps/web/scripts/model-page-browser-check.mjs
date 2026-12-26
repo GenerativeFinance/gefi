@@ -174,8 +174,16 @@ try {
     // A model without recorded rows says so in the part about charts.
     if (view.noViews) assert.ok(plain(await page.locator("[data-part=charts]").innerText()).includes(plain(view.noViews)), at);
 
-    // The technical record stands at the end and is open.
-    const technical = page.locator("[data-part=technical]");
+    // The technical record stands at the end. It is open on a wide screen. On a phone its long lists are behind one button that
+    // names what they hold, and so are the places where the model runs, whose state stays in the open text.
+    const technical = page.locator("[data-part=technical]"), folds = page.locator("[data-model-parts] [data-fold]");
+    assert.ok(await folds.count() >= 2, at);
+    for (const fold of await folds.all()) {
+      const button = fold.locator(":scope > button"), closed = width < 701;
+      assert.deepEqual([await button.isVisible(), await fold.locator(":scope > div").isVisible()], [closed, !closed], `${at}: ${await button.textContent()}`);
+      if (closed) { await button.focus(); await page.keyboard.press("Enter"); assert.equal(await button.getAttribute("aria-expanded"), "true", at); }
+    }
+    assert.ok(plain(await page.locator("[data-part=deployment]").innerText()).includes(view.run.sentence), at);
     for (const name of where === "workspace" ? ["Repository definition", "Evidence register record", "Distribution"] : ["Status", "Recorded evidence"])
       await technical.getByRole("heading", { name, exact: true }).waitFor();
 
@@ -241,13 +249,38 @@ try {
     assert.equal(await page.locator("[data-part=charts] [data-evidence-pairs]").count(), 1, `${key} ${where}`);
   }
 
-  // The two pages written by hand keep their own content and have the parts below it.
+  // On a phone an address that leads into a closed block opens it, from the outside and from a link on the page.
+  await page.setViewportSize({ width: 390, height: 900 });
+  for (const [path, id] of [[address.public(await loadModelPage("GF-M57", "public")), "evidence"], ["/models/vc-method-valuation", "register-heading"], ["/explore/models/securitization-modeler", "waterfall"]]) {
+    await page.goto("about:blank");
+    await page.goto(`${base}${path}#${id}`);
+    await page.waitForFunction((name) => { const target = document.getElementById(name), { top } = target.getBoundingClientRect(); return target.checkVisibility() && top > -2 && top < innerHeight; }, id);
+    assert.equal(await page.locator(`[data-fold][data-open] #${id}`).count(), 1, `${path}#${id}`);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  // On paper the workspace page has dark text on white, and a heading row stands once.
+  await page.goto(base + address.workspace(await loadModelPage("GF-M10", "workspace")));
+  await page.emulateMedia({ media: "print" });
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("[data-model-parts] :is(p, h2, h3, td, th, dt, dd)")].filter((el) => el.checkVisibility() && el.textContent.trim())
+    .filter((el) => { const [r, g, b] = getComputedStyle(el).color.match(/[\d.]+/g).map(Number); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 118; }).map((el) => el.textContent.slice(0, 60))), []);
+  assert.deepEqual(await page.locator("[data-model-parts] thead").evaluateAll((heads) => [...new Set(heads.map((head) => getComputedStyle(head).display))]), ["table-row-group"]);
+  await page.emulateMedia({ media: null });
+
+  // The two pages written by hand keep their own content. The runway page has the parts below it. The older research text of
+  // the other one is its own part, after the first answers. A link near the top of both leads to the shared parts.
   for (const [path, own] of [["/explore/models/cash-flow-runway", ["ex", "fc", "table", "try", "method", "checks", "next"]],
     ["/explore/models/securitization-modeler", ["overview", "capabilities", "pool", "waterfall", "outputs", "evidence", "limitations", "regulation", "governance", "next"]]]) {
     await page.goto(base + path);
     for (const id of own) assert.equal(await page.locator(`[id="${id}"]`).count(), 1, `${path}#${id}`);
-    assert.deepEqual(await partsOf(page), partIds.filter((id) => id !== "own"), path);
-    assert.ok(await page.evaluate(() => document.getElementById("next").getBoundingClientRect().top < document.querySelector("[data-model-parts]").getBoundingClientRect().top), path);
+    const runway = path.endsWith("cash-flow-runway");
+    assert.deepEqual(await partsOf(page), partIds.filter((id) => !runway || id !== "own"), path);
+    assert.deepEqual(await page.locator("[data-part=own] [id]").evaluateAll((items, ids) => ids.filter((id) => items.some((item) => item.id === id)), own), runway ? [] : own.filter((id) => id !== "next"), path);
+    assert.equal(await page.evaluate(() => document.getElementById("next").getBoundingClientRect().top < document.querySelector("[data-model-parts]").getBoundingClientRect().top), runway, path);
+    const jump = page.locator('main a[href="#catalogue-record"]').first();
+    assert.ok(await jump.evaluate((link) => link.getBoundingClientRect().bottom < innerHeight), `${path}: the link to the shared parts`);
+    await jump.click();
+    await page.waitForFunction(() => document.activeElement?.id === "catalogue-record");
     assert.deepEqual(await page.evaluate(structure), [], path);
     assert.deepEqual(await page.evaluate(tooSmall), [], path);
   }
@@ -266,6 +299,7 @@ try {
     assert.deepEqual(await partsOf(still.page), await partsOf(page), path);
     for (const part of await still.page.locator("[data-model-parts] [data-part]").all()) assert.ok(plain(await part.innerText()).length > 60, `${path} ${await part.getAttribute("data-part")}`);
     const charts = plain(await still.page.locator("[data-part=charts]").textContent());
+    for (const fold of await still.page.locator("[data-fold]").all()) assert.deepEqual([await fold.locator(":scope > button").isVisible(), await fold.locator(":scope > div").isVisible()], [false, true], path);
     for (const { title, unit, data, test } of view.views)
       for (const words of [title, unit ?? "", data.label, test.name, outcomeLabel(test.outcome)]) assert.ok(charts.includes(plain(words)), `${path}: ${title}: ${words}`);
   }

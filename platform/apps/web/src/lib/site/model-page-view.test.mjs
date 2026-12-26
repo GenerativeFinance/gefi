@@ -9,7 +9,7 @@ import { selectRows, tableOf } from "./model-chart.ts";
 import { CHART_MODELS, loadModelCharts } from "./model-charts/index.ts";
 import { CHIP_TONES, MODEL_EVIDENCE_REGISTER, modelEvidenceFor } from "./model-evidence.ts";
 import leads from "./model-leads.json" with { type: "json" };
-import { NO_TEST, PASSED_MEANS } from "./model-measure.ts";
+import { CASE_CHARTS, MADE_UP_DATA, NO_TEST, ORIGIN_NOT_STATED, PASSED_MEANS, passedMeans, viewsSentence } from "./model-measure.ts";
 import { EXAMPLE_ANCHOR, MODEL_PARTS, SAMPLE_ANCHOR, TONE_ICONS, VALUE_LENGTH, asSentence, partAnchor, shortValue, withoutReferences } from "./model-page-parts.ts";
 import {
   ACTION_STATES, INTENDED, LEAD_LENGTH, SHORT_LEAD_LENGTH, NO_QUESTION, USE_UNKNOWN, loadModelPage, mainLinkOf, modelActions, openingOf, testIdOf,
@@ -36,11 +36,14 @@ test("each of the 92 models has one page view on both addresses, and a key can b
 });
 
 test("the first screen answers with a question or a marked summary, up to three outputs, one use answer and the evidence of the register", () => {
-  for (const { address, record, lead, summaryFirst, outputs, use, answer, measured } of every) {
+  for (const { address, record, lead, summaryFirst, outputs, use, answer, measured, passed } of every) {
     const at = `${record.id} ${address}`;
     assert.ok(lead.text.length <= LEAD_LENGTH + 2, at);
     assert.ok(lead.whole === null || (lead.text.endsWith("\u00a0…") && lead.whole.startsWith(lead.text.slice(0, -2)) && lead.whole.length > (summaryFirst ? SHORT_LEAD_LENGTH : LEAD_LENGTH)), at);
-    if (record.question.state === "recorded") assert.deepEqual([lead.kind, lead.whole ?? lead.text], ["question", record.question.main.text], at);
+    // A recorded purpose that asks nothing stands one step away, and the written summary leads.
+    const asks = record.question.state === "recorded" && record.question.main.text.includes("?");
+    assert.deepEqual(lead.purpose?.text ?? null, record.question.state === "recorded" && !asks ? record.question.main.text : null, at);
+    if (asks) assert.deepEqual([lead.kind, lead.whole ?? lead.text], ["question", record.question.main.text], at);
     else assert.deepEqual([lead.kind, lead.whole ?? lead.text, lead.note], ["summary", leads[record.slug], `${NO_QUESTION} ${INTENDED}`], at);
     plain(lead.note, at);
 
@@ -65,7 +68,7 @@ test("the first screen answers with a question or a marked summary, up to three 
     }
     // What did not pass is read first, and "passed" is explained wherever it stands.
     if (count("failed") + count("inconclusive") > 0) assert.match(answer.tests, /: \d+ (failed|inconclusive)\b/, at);
-    assert.equal(answer.passed, count("passed") > 0 || answer.tone === "passed" ? PASSED_MEANS : null, at);
+    assert.equal(answer.passed, count("passed") > 0 || answer.tone === "passed" ? passed : null, at);
     // The register admits nothing, while a stored test passed.
     assert.equal(answer.stored !== null, evidence.headline.tone === "absent" && count("passed") > 0, at);
     if (answer.stored) assert.match(answer.stored, /not yet part of the register’s evidence\.$/, at);
@@ -150,6 +153,46 @@ test("a view of another run of the same test says which run it shows and keeps t
     ["GF-M75", "three-ways-in-practice", "passed", "Run shown here: Practice run before the test of trading costs."],
   ]);
   for (const { test: { name } } of page("GF-M68").views) assert.equal(name, "Replay of made-up share prices with their publication dates");
+});
+
+test("the sentence above the charts counts views and never calls them tests", () => {
+  for (const { record, views } of pages.public.filter((item) => item.views.length > 1)) {
+    const text = viewsSentence(views.map(({ test: { outcome } }) => outcome)), at = `${record.id}: ${text}`;
+    assert.match(text, new RegExp(`^${views.length} views of recorded rows\\. .+\\. Several views can show the same test\\.$`), at);
+    assert.doesNotMatch(text, /tests behind|\d+ (?:tests?|failed|passed)\b/, at);
+    const counts = [...text.matchAll(/(\d+) shows? /g)].map(([, count]) => Number(count));
+    if (counts.length > 0) assert.equal(counts.reduce((sum, count) => sum + count, 0), views.length, at);
+    assert.equal(/a test that failed/.test(text), views.some((view) => view.test.outcome === "failed"), at);
+  }
+});
+
+test("every chart belongs to a listed test, or its record is named beside the tests", () => {
+  const named = pages.public.filter(({ chartOnly }) => chartOnly.length > 0);
+  assert.deepEqual(named.map(({ record }) => record.id), ["GF-M03", "GF-M11", "GF-M26", "GF-M29", "GF-M32", "GF-M38"]);
+  // The study that chose pairs keeps its name in its files, without the word "study".
+  const pairs = page("GF-M57", "public");
+  for (const view of pairs.views) assert.notEqual(testIdOf(view, pairs.measured.tests.map(({ id }) => id)), null, view.id);
+  assert.deepEqual(page("GF-M38").chartOnly.map(({ name }) => name), ["Fixed cases for the code of this model, not for the public calculator"]);
+});
+
+test("passed tests are called made-up only where the record says so", () => {
+  assert.equal(passedMeans([MADE_UP_DATA]), PASSED_MEANS);
+  assert.doesNotMatch(passedMeans([ORIGIN_NOT_STATED]), /made/);
+  assert.match(passedMeans([MADE_UP_DATA, ORIGIN_NOT_STATED]), /Some are made up, and for others the record does not state the origin\./);
+  assert.match(page("GF-M24").passed, /does not state the origin/);
+  assert.match(page("GF-M38").passed, /does not state the origin/);
+  assert.equal(page("GF-M06").passed, PASSED_MEANS);
+});
+
+test("a missing measure does not deny a chart of the page that shows such values", () => {
+  for (const [id, kinds] of Object.entries(CASE_CHARTS)) for (const [kind, view] of Object.entries(kinds)) {
+    const { measured, views } = page(id);
+    assert.ok(views.some((item) => item.id === view), `${id}: ${view}`);
+    assert.equal(measured[kind].absence.chart, view, id);
+    assert.doesNotMatch(measured[kind].absence.reason, /None of them records|No committed record holds/, id);
+  }
+  for (const { record, measured, views } of pages.public) if (measured.portfolio.state === "not_measured" && !measured.portfolio.absence.chart && !["GF-M66", "GF-M69", "GF-M74"].includes(record.id))
+    for (const view of views) assert.doesNotMatch(view.title, /\b(?:gains?|loss(?:es)?|returns?|profit)\b/i, `${record.id} ${view.id}`);
 });
 
 test("a long number is cut and never rounded, and a value that could be misread is shown in full", () => {
@@ -248,6 +291,10 @@ test("the written summary stands below a question and is never printed twice; th
     const outdated = record.id === "GF-M01" && address === "workspace";
     assert.equal(summary, lead.kind === "question" && !outdated ? leads[record.slug] : null, `${address} ${record.id}`);
   }
+  // The public page keeps the outdated sentence and says beside it which tests are on record.
+  assert.deepEqual(every.filter(({ summaryNote }) => summaryNote !== null).map(({ address, record }) => `${address} ${record.id}`), ["public GF-M01"]);
+  assert.equal(page("GF-M01", "public").summaryNote, `This summary is out of date where it speaks of accuracy studies. ${page("GF-M01", "public").answer.tests}`);
+  assert.match(page("GF-M01", "public").answer.tests, /2 failed/);
   assert.ok(!JSON.stringify(page("GF-M01")).includes(leads["macro-nowcast"].slice(0, 60)));
 });
 

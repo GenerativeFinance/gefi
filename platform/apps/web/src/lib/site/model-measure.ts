@@ -31,6 +31,11 @@ export const ORIGIN_NOT_STATED = "The record does not state the origin of its da
 export const MADE_UP_PRICES = "Made-up prices. Not real market history and not a forecast.";
 /** What the word "passed" means. Print it next to the outcomes. */
 export const PASSED_MEANS = "Passed means that the recorded checks agreed on small made-up cases. It does not mean that the model is right about real data or ready to use.";
+/** The same sentence for passed tests with these data labels. It says "made-up" only of cases that a record calls made up. */
+export function passedMeans(labels: readonly string[]): string {
+  if (!labels.includes(ORIGIN_NOT_STATED)) return PASSED_MEANS;
+  return PASSED_MEANS.replace("small made-up cases.", labels.includes(MADE_UP_DATA) ? "small cases. Some are made up, and for others the record does not state the origin." : "small cases whose origin the record does not state.");
+}
 export const NO_RANGE = "No range is recorded for these figures.";
 /** Printed with every time. */
 export const NOT_A_SERVICE_TIME = "This is the time of one calculation on one computer. It is not the speed of a hosted service.";
@@ -41,7 +46,7 @@ export const ABSENT_MEASURE: Readonly<Record<MeasureKind, string>> = Object.free
   portfolio: "No portfolio test is recorded.",
   speed: "The time for one calculation has not been measured for this model.",
 });
-export const NO_TEST = "No test is recorded for this model.";
+export const NO_TEST = "No test with a recorded outcome exists for this model.";
 export const NO_OWNER = "No owner is assigned.";
 export const NO_CONTRIBUTORS = "No contributor is named. There are no ratings, and none are collected.";
 
@@ -439,8 +444,8 @@ const NO_PORTFOLIO: Readonly<Record<string, string>> = Object.freeze({
   Treasury: "This model works on the cash and debt of one company. It does not choose holdings or trades.",
   "Structured Finance": "This model works out who is paid from one pool of loans. It does not choose holdings or trades.",
   "Generative / Copilot": "This model answers questions in words. It does not choose holdings or trades.",
-  "Generative / Documents": "This model drafts text from facts that you supply. It does not choose holdings or trades.",
-  "Generative / Narrative": "This model drafts text from facts that you supply. It does not choose holdings or trades.",
+  "Generative / Documents": "This model works on documents and facts that you supply. It does not choose holdings or trades.",
+  "Generative / Narrative": "This model works on documents and facts that you supply. It does not choose holdings or trades.",
   "Banking / Provisioning": "This model works out expected losses on loans. It does not choose holdings or trades.",
   "Banking / ALM": "This model works on the balance sheet of one bank. It does not choose holdings or trades.",
   "Banking / Capital": "This model works out required capital for one bank. It does not choose holdings or trades.",
@@ -456,6 +461,15 @@ const NO_PORTFOLIO: Readonly<Record<string, string>> = Object.freeze({
 const PORTFOLIO_FAMILIES = /^(?:Trading \/ |Optimisation \/ Investing$)/;
 /** Models that advise on an investment although their family does not. */
 const PORTFOLIO_MODELS: readonly string[] = ["GF-M37"];
+/** Charts that show errors or trading results of small made-up cases for a model without such a measure. The page names them, so that "not measured" does not deny them. */
+export const CASE_CHARTS: Readonly<Record<string, Partial<Record<MeasureKind, string>>>> = Object.freeze({
+  "GF-M11": { accuracy: "faults-caught" },
+  "GF-M37": { portfolio: "gain-by-split" },
+  "GF-M61": { accuracy: "score-by-method", portfolio: "close-or-fail" },
+  "GF-M70": { portfolio: "return-by-case" },
+  "GF-M71": { accuracy: "error-without-input", portfolio: "return-by-date" },
+  "GF-M72": { portfolio: "result-by-case" },
+});
 
 export type RecordedReason = MeasureSource & Readonly<{ text: string; place: string; reason: string }>;
 export type MeasureAbsence = Readonly<{
@@ -465,6 +479,8 @@ export type MeasureAbsence = Readonly<{
   reason: string;
   /** The words of the record behind the reason, or null when no record gives one. */
   recorded: RecordedReason | null;
+  /** The id of a chart on the page that shows such values of small cases, or null. */
+  chart: string | null;
 }>;
 export type OutcomeCount = Readonly<{ outcome: EvidenceOutcome | null; label: string; count: number }>;
 export type MeasureSet = Readonly<{
@@ -483,21 +499,30 @@ export const outcomeLabel = (outcome: EvidenceOutcome | null): string => outcome
 export const countOutcomes = (outcomes: readonly (EvidenceOutcome | null)[]): readonly OutcomeCount[] =>
   OUTCOME_ORDER.map((outcome) => ({ outcome, label: outcomeLabel(outcome), count: outcomes.filter((item) => item === outcome).length }))
     .filter((item) => item.count > 0);
+const VIEW_WORDS: Readonly<Record<string, string>> = { failed: "a test that failed", inconclusive: "a test without a clear answer", passed: "a test that passed", blocked: "a test that was blocked", not_run: "a test that has not run" };
+/** What the chart views of a page show, counted as views: several of them can show one test, so this is no number of tests. */
+export function viewsSentence(outcomes: readonly (EvidenceOutcome | null)[]): string {
+  const parts = countOutcomes(outcomes).map(({ outcome, count }) => ({ count, words: outcome === null ? "a record without an outcome" : VIEW_WORDS[outcome] }));
+  const said = parts.length === 1 ? `Each of them shows ${parts[0].words}` : parts.map(({ count, words }) => `${count} ${count === 1 ? "shows" : "show"} ${words}`).join(", ");
+  return `${outcomes.length} views of recorded rows. ${said}. Several views can show the same test.`;
+}
 const outcomeWords = (counts: readonly OutcomeCount[]): string => counts.map(({ outcome, count }) =>
   `${count} ${outcome === null ? "without a recorded outcome" : outcomeLabel(outcome).toLowerCase()}`).join(", ");
 const several = (count: number, one: string, more = `${one}s`): string => `${count} ${count === 1 ? one : more}`;
 
 function absenceOf(kind: MeasureKind, model: string, file: ModelMeasures | null, row: RegisterRow | null): Pick<MeasureSet, "state" | "absence"> {
-  const recorded = RECORDED_REASONS[model]?.[kind] ?? null;
+  const recorded = RECORDED_REASONS[model]?.[kind] ?? null, chart = CASE_CHARTS[model]?.[kind] ?? null;
   const absent = (state: "not_measured" | "does_not_apply", sentence: string, reason: string) =>
-    ({ state, absence: { sentence, reason: recorded?.reason ?? reason, recorded } });
+    ({ state, absence: { sentence, reason: recorded?.reason ?? reason, recorded, chart } });
   if (kind === "speed") return absent("not_measured", ABSENT_MEASURE.speed,
     "No committed record holds the time of a single calculation. The time of a whole test run is not shown, because it covers many calculations.");
   if (kind === "accuracy") return absent("not_measured", ABSENT_MEASURE.accuracy, testsOnRecord(file, row).length > 0
-    ? "The recorded tests of this model check other things. None of them records an error or accuracy figure." : NO_TEST);
+    ? chart ? "The charts show an error of small made-up cases. They check the calculation and are not an accuracy test."
+      : "The recorded tests of this model check other things. None of them records an error or accuracy figure." : NO_TEST);
   const family = String((row as Readonly<Record<string, unknown>> | null)?.family ?? "");
   if (row === null || PORTFOLIO_FAMILIES.test(family) || PORTFOLIO_MODELS.includes(model))
-    return absent("not_measured", ABSENT_MEASURE.portfolio, "No committed record holds a result of a strategy, a hedge or a trading replay for this model.");
+    return absent("not_measured", ABSENT_MEASURE.portfolio, chart ? "The charts show results of small made-up cases. They check the calculation and are not a portfolio test."
+      : "No committed record holds a result of a strategy, a hedge or a trading replay for this model.");
   const reason = NO_PORTFOLIO[family];
   if (!reason) throw new Error(`model_measures_family_without_reason:${model}:${family}`);
   return absent("does_not_apply", "Does not apply.", reason);

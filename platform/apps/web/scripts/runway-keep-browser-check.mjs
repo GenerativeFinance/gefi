@@ -93,7 +93,7 @@ try {
     const region = page.getByRole("region", { name: /exact values, scrolls sideways/ });
     assert.equal((await region.getByRole("row", { name: /^Sep 2028/ }).innerText()).replace(/\s+/g, " "), "Sep 2028 · first below zero −179,205 1,287,380");
     assert.ok(await noOverflow(page), `table overflow at ${width}`);
-    await page.getByRole("button", { name: "Chart", exact: true }).click();
+    await page.getByRole("group", { name: /^Month-end cash in USD/ }).getByRole("button", { name: "Chart", exact: true }).click();
     assert.match(await chart.getAttribute("aria-label"), /hatched/);
 
     // S03.stale: announced once, Recalculate in the banner.

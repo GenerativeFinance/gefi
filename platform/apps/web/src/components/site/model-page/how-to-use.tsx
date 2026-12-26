@@ -21,7 +21,7 @@ export function HowToUse({ page }: { page: ModelPageView }) {
     <h3>Allowed use on record</h3>
     {record.allowedUse.state === "absent" ? <p>{record.allowedUse.sentence}</p> : <RecordedList record={record} items={record.allowedUse.items} />}
     <h3>What it must not be used for</h3>
-    {record.prohibitedUse.state === "absent" ? <p>{record.prohibitedUse.sentence}</p> : <RecordedList record={record} items={record.prohibitedUse.items} />}
+    {record.prohibitedUse.state === "absent" ? <p>{record.prohibitedUse.sentence} {record.allowedUse.state === "absent" ? <a href={`#${partAnchor("limits")}`}>Read the limits.</a> : "The allowed use above can also say what is ruled out, so read all of it."}</p> : <RecordedList record={record} items={record.prohibitedUse.items} />}
     {record.otherProhibitedUse.map(({ version, items }) => <div key={version} className={styles.moreBody}><p>{otherVersionNote(version)}</p><RecordedList record={record} items={items} /></div>)}
   </>;
 }

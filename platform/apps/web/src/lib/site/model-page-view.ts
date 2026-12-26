@@ -17,7 +17,7 @@ import type { ChartView } from "./model-chart.ts";
 import { loadModelCharts, noChartReason } from "./model-charts/index.ts";
 import { MODEL_EVIDENCE_REGISTER, modelEvidenceFor, type ChipTone, type ModelEvidence, type RegisterFile } from "./model-evidence.ts";
 import leads from "./model-leads.json" with { type: "json" };
-import { NO_TEST, PASSED_MEANS, measuredModel, type Measure, type MeasureSet, type MeasuredModel, type RecordedTest } from "./model-measure.ts";
+import { NO_TEST, measuredModel, outcomeLabel, outcomeWord, passedMeans, type Measure, type MeasureSet, type MeasuredModel, type RecordedTest } from "./model-measure.ts";
 import { creditOracleSampleState } from "./model-page.ts";
 import { EXAMPLE_ANCHOR, SAMPLE_ANCHOR, partAnchor, partTitle, type ModelPartId } from "./model-page-parts.ts";
 import { FIELD_KIND_WORDS, QUESTION_KIND_WORDS, loadModelRecord, type FieldSide, type MainField, type ModelRecord } from "./model-record.ts";
@@ -59,11 +59,13 @@ const resultFile = (view: ChartView): string | null =>
 
 /**
  * The id of the recorded test behind a view, or null when no test on record has its result file. The file stands in the
- * folder of the test or carries its id as a name, sometimes with "-observed" or a version behind it.
+ * folder of the test or carries its id as a name, sometimes with "-observed" or a version behind it, or without the word
+ * "study" at the end of the id.
  */
 export function testIdOf(view: ChartView, ids: readonly string[]): string | null {
   const names = resultFile(view)?.replace(/\.json$/, "").split("/") ?? [];
-  return ids.find((id) => names.some((name) => name.startsWith(id) && /^(?:-v\d+|-observed)?$/.test(name.slice(id.length)))) ?? null;
+  const named = (id: string) => names.some((name) => name.startsWith(id) && /^(?:-v\d+|-observed)?$/.test(name.slice(id.length)));
+  return ids.find((id) => named(id) || named(id.replace(/-study$/, ""))) ?? null;
 }
 
 /**
@@ -104,6 +106,8 @@ export type LeadText = Readonly<{
   whole: string | null;
   /** Where the text comes from and how far it speaks for the model. */
   note: string;
+  /** The recorded purpose, when it is no question and the page leads with the summary instead. Print it one step away. */
+  purpose: Readonly<{ text: string; note: string }> | null;
 }>;
 export type OutputAnswer = Readonly<{
   /** Up to three main outputs, each with the way it is counted. */
@@ -132,24 +136,27 @@ export const USE_UNKNOWN = "We could not read whether this model can be used, so
 
 /**
  * The summary of GF-M01 still says that no accuracy study has run, but three are recorded. The public page keeps the
- * sentence until it is corrected; the workspace does not repeat it.
+ * sentence until it is corrected and says beside it what is recorded; the workspace does not repeat it.
  */
 const outdated = (record: ModelRecord, address: ModelAddress): boolean => record.id === "GF-M01" && address === "workspace";
 
+/** Whether the text that is recorded as the question asks something. Some research notes hold a purpose instead. */
+const asks = (text: string): boolean => text.includes("?");
 /** A question from a study, a research note or a use case was not written for readers. The outdated summary of GF-M01 does not help them. */
 const needsSummary = ({ id, question }: ModelRecord, summary: string | undefined): boolean =>
-  summary !== undefined && id !== "GF-M01" && question.state === "recorded" && question.main.kind !== "readers";
+  summary !== undefined && id !== "GF-M01" && question.state === "recorded" && asks(question.main.text) && question.main.kind !== "readers";
 
 function leadOf(record: ModelRecord, summary: string | undefined): LeadText {
   const lead = (kind: LeadText["kind"], text: string, note: string): LeadText => {
     const opening = openingOf(text, needsSummary(record, summary) ? SHORT_LEAD_LENGTH : LEAD_LENGTH);
-    return { kind, text: opening ?? text, whole: opening === null ? null : text, note };
+    return { kind, text: opening ?? text, whole: opening === null ? null : text, note, purpose: null };
   };
   if (record.question.state === "recorded") {
-    const { text, kind } = record.question.main;
-    return lead("question", text, `${QUESTION_KIND_WORDS[kind]}.`);
+    const { text, kind } = record.question.main, note = `${QUESTION_KIND_WORDS[kind]}.`;
+    if (summary && !asks(text)) return { ...lead("summary", summary, `${NO_QUESTION} ${INTENDED}`), purpose: { text, note } };
+    return lead("question", text, note);
   }
-  return summary ? lead("summary", summary, `${NO_QUESTION} ${INTENDED}`) : { kind: "none", text: NO_QUESTION, whole: null, note: "No summary is written either." };
+  return summary ? lead("summary", summary, `${NO_QUESTION} ${INTENDED}`) : { kind: "none", text: NO_QUESTION, whole: null, note: "No summary is written either.", purpose: null };
 }
 
 /** How a field is counted, in a few words. The declared words of its unit stand in the part about the field. */
@@ -161,7 +168,7 @@ function outputsOf({ outputs }: ModelRecord): OutputAnswer {
   return { fields: outputs.main.slice(0, 3).map((field) => ({ label: field.label, unit: fieldUnit(field, outputs) })), note: outputs.sentence };
 }
 
-type Loaded = Pick<ModelPageView, "address" | "entry" | "record" | "views" | "measured" | "run" | "evidence" | "register">;
+type Loaded = Pick<ModelPageView, "address" | "entry" | "record" | "views" | "measured" | "run" | "evidence" | "register" | "passed">;
 /** The one model with a sample evaluation, while that sample can be opened. */
 const sampleOpens = ({ entry }: Pick<Loaded, "entry">): boolean => entry.availability === "sample" && creditOracleSampleState() === "sample";
 
@@ -178,7 +185,7 @@ function usabilityOf(page: Loaded): UseAnswer {
 const several = (count: number, one: string): string => `${count} ${one}${count === 1 ? "" : "s"}`;
 const listed = (items: readonly string[]): string => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 
-function evidenceOf({ evidence, measured }: Loaded): EvidenceAnswer {
+function evidenceOf({ evidence, measured, passed: means }: Loaded): EvidenceAnswer {
   const { label, tone } = evidence.headline, { count, outcomes, note } = measured.statistics.tests;
   const passed = measured.tests.filter((test) => test.outcome === "passed").length;
   const words = outcomes.map((item) => `${item.count} ${item.outcome === null ? "without a recorded outcome" : item.outcome.replaceAll("_", " ")}`);
@@ -187,7 +194,7 @@ function evidenceOf({ evidence, measured }: Loaded): EvidenceAnswer {
     tests: count === 0 ? note ?? NO_TEST : `${several(count, "test")} on record: ${listed(words)}.`,
     stored: tone !== "absent" || passed === 0 ? null
       : passed === 1 ? "The stored test that passed is not yet part of the register’s evidence." : "The stored tests that passed are not yet part of the register’s evidence.",
-    passed: passed > 0 || tone === "passed" ? PASSED_MEANS : null,
+    passed: passed > 0 || tone === "passed" ? means : null,
   };
 }
 
@@ -250,9 +257,15 @@ export type ModelPageView = Readonly<{
   run: ModelRunState;
   evidence: ModelEvidence;
   register: RegisterRecord;
+  /** What "passed" means on this page. It says "made-up" only of cases that a record calls made up. */
+  passed: string;
+  /** Records behind charts that stand in no list of tests and are counted nowhere, each once. */
+  chartOnly: readonly Readonly<{ name: string; outcome: ChartView["test"]["outcome"]; label: string }>[];
   lead: LeadText;
   /** The written summary, when the page leads with a question instead. Null when there is nothing more to print. */
   summary: string | null;
+  /** Says where the summary is out of date. Print it with the summary. Null for every other model. */
+  summaryNote: string | null;
   /** Whether the summary stands on the first screen, beside a question that was not written for readers of this site. */
   summaryFirst: boolean;
   outputs: OutputAnswer;
@@ -273,9 +286,15 @@ export async function loadModelPage(key: string, address: ModelAddress, source: 
   const recorded = (await loadModelCharts(record.id))?.views ?? [];
   const measured = await measuredModel(record.id, recorded, source);
   const names = testNames(measured.tests, recorded);
+  const views = recorded.map((view) => withTestName(view, recorded, names));
+  const passedLabels = [
+    ...[measured.accuracy, measured.portfolio, measured.speed].flatMap(({ measures }) => measures)
+      .filter(({ test, rows }) => [test.outcome, ...rows.map(({ outcome }) => outcome)].some((outcome) => outcomeWord(outcome?.text) === "passed")).map(({ data }) => data.label),
+    ...recorded.filter(({ test }) => test.outcome === "passed").map(({ data }) => data.label),
+  ];
   const loaded: Loaded = {
     address, entry, record, run: modelRunState(record.slug), evidence: modelEvidenceFor(record.slug, source), register: registerRecordFor(record.slug, source),
-    views: recorded.map((view) => withTestName(view, recorded, names)),
+    views, passed: passedMeans(passedLabels),
     measured: {
       ...measured, accuracy: withNames(measured.accuracy, names), portfolio: withNames(measured.portfolio, names), speed: withNames(measured.speed, names),
       tests: measured.tests.map((test) => ({ ...test, name: names.get(test.id)! })),
@@ -283,11 +302,14 @@ export async function loadModelPage(key: string, address: ModelAddress, source: 
   };
   const summary = outdated(record, address) ? undefined : (leads as Readonly<Record<string, string>>)[record.slug];
   const lead = leadOf(record, summary);
+  const answer = evidenceOf(loaded), shown = lead.kind === "question" ? summary ?? null : null;
+  const unlisted = views.filter((view) => testIdOf(view, [...names.keys()]) === null).map(({ test: { name, outcome } }) => ({ name, outcome, label: outcomeLabel(outcome) }));
   return {
     ...loaded,
+    chartOnly: unlisted.filter(({ name, outcome }, at) => unlisted.findIndex((other) => other.name === name && other.outcome === outcome) === at),
     noViews: recorded.length > 0 ? null : noChartReason(record.id) ?? "No chart: no recorded rows were found for this model.",
-    lead, summary: lead.kind === "question" ? summary ?? null : null, summaryFirst: needsSummary(record, summary),
-    outputs: outputsOf(record), use: usabilityOf(loaded), answer: evidenceOf(loaded), main: mainLinkOf(loaded),
+    lead, summary: shown, summaryNote: shown !== null && record.id === "GF-M01" ? `This summary is out of date where it speaks of accuracy studies. ${answer.tests}` : null, summaryFirst: needsSummary(record, summary),
+    outputs: outputsOf(record), use: usabilityOf(loaded), answer, main: mainLinkOf(loaded),
     other: address === "public" ? { label: "Open this model in the workspace", href: `/models/${record.slug}` }
       : { label: "Open the public page of this model", href: `/explore/models/${entry.slug}` },
   };

@@ -3,6 +3,7 @@ import { EXAMPLE_ANCHOR, asSentence, withoutReferences } from "@/lib/site/model-
 import { fieldUnit } from "@/lib/site/model-page-view";
 import { MADE_UP_EXAMPLE, plainText, rowText, sourceOf, type ExampleRow, type FieldSide, type ModelRecord } from "@/lib/site/model-record";
 import styles from "./model-page.module.css";
+import { PhoneFold } from "./phone-fold";
 import { LongValues, Outcome, RecordedValue, SourceLink } from "./pieces";
 
 function Rows({ title, rows, side }: { title: string; rows: readonly ExampleRow[]; side: FieldSide }) {
@@ -29,6 +30,7 @@ export function WorkedExample({ record }: { record: ModelRecord }) {
         <p>{example.origin.state === "absent" ? example.origin.sentence : example.origin.madeUp ? <Outcome tone="not_run">{MADE_UP_EXAMPLE}</Outcome> : asSentence(ORIGIN_NOT_STATED)}</p>
         {example.version.state === "absent" ? <p>{example.version.sentence}</p> : example.version.note && <p>{example.version.note}</p>}
       </div>
+      <PhoneFold label={`Show the example (${example.inputs.length + example.outputs.length} values)`} opener={EXAMPLE_ANCHOR}>
       <LongValues texts={[...example.inputs, ...example.outputs].map(rowText)}>
         <div className={styles.moreBody}>
           <Rows title="What went in" rows={example.inputs} side={record.inputs} />
@@ -44,6 +46,7 @@ export function WorkedExample({ record }: { record: ModelRecord }) {
         <p>“{withoutReferences(plainText(example.origin))}”</p>
       </details>}
       <p><SourceLink className={styles.alone} href={sourceOf(record, example).href}>Read the file of this example</SourceLink></p>
+      </PhoneFold>
     </>}
   </>;
 }
