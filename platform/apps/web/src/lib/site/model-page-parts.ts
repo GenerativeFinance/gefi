@@ -37,6 +37,8 @@ export type ModelPartId = (typeof MODEL_PARTS)[number]["id"];
 /** The id of the heading of a part. The prefix keeps it apart from the ids that the pages already use. */
 export const partAnchor = (id: ModelPartId): string => `part-${id}`;
 export const partTitle = (id: ModelPartId): string => MODEL_PARTS.find((part) => part.id === id)!.title;
+/** The id of the heading of a chart view. An address that ends with it opens the view. */
+export const viewAnchor = (id: string): string => `view-${id}`;
 /** The heading of the worked example, inside "What it outputs". */
 export const EXAMPLE_ANCHOR = "part-example";
 /** The table on the public page of the one model with a sample evaluation. */

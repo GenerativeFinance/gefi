@@ -1,4 +1,4 @@
-import { asSentence, withoutReferences } from "@/lib/site/model-page-parts";
+import { asSentence, withoutReferences, viewAnchor } from "@/lib/site/model-page-parts";
 import type { ModelPageView } from "@/lib/site/model-page-view";
 import {
   NOT_A_SERVICE_TIME, measureSourceHref, outcomeLabel, outcomeWord,
@@ -191,7 +191,7 @@ function MeasureGroup({ set, open, before, sources, views }: {
   return <section aria-labelledby={heading} className={measureStyles.group} data-measured={set.state}>
     <h3 id={heading} tabIndex={-1}>{MEASURE_TITLES[set.kind]}</h3>
     {set.absence && <p><b>{set.absence.sentence}</b> {set.absence.reason}</p>}
-    {chart && <p>See the chart <PageLink href={`#view-${chart.id}`}>{chart.title}</PageLink>.</p>}
+    {chart && <p>See the chart <PageLink href={`#${viewAnchor(chart.id)}`}>{chart.title}</PageLink>.</p>}
     {set.absence?.recorded && <p className={styles.small}>In the record: “{withoutReferences(set.absence.recorded.text)}” <SourceLink href={measureSourceHref(set.absence.recorded)}>Read the file</SourceLink></p>}
     {byTest(set.measures).map((measures, testAt) => {
       const [{ test, data }] = measures, outcome = outcomeWord(test.outcome?.text), told = before.get(test.id);

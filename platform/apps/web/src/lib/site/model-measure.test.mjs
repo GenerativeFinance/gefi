@@ -12,7 +12,7 @@ import {
 import { INVENTORY } from "./inventory.ts";
 import {
   ABSENT_MEASURE, FIGURE_ROLES, MADE_UP_DATA, MADE_UP_PRICES, MEASURE_KINDS, MODELS_WITH_A_FILE, NONE_RECORDED, NOT_A_SERVICE_TIME, NOT_A_ZERO, NO_CONTRIBUTORS,
-  NO_OWNER, NO_RANGE, NO_TEST, ORIGIN_NOT_STATED, PASSED_MEANS, countOutcomes, disagreementsOf, isGapPlace, isOneCalculationTime, isRecordedNumber,
+  MAINTAINER, MAINTAINER_MEANS, NO_REGISTER_OWNER, NO_RANGE, NO_TEST, REGISTER_OWNER_UNREAD, ORIGIN_NOT_STATED, PASSED_MEANS, countOutcomes, disagreementsOf, isGapPlace, isOneCalculationTime, isRecordedNumber,
   loadModelMeasures, measureGlance, measureProblems, measureRow, measureSet, measureSourceHref, measuredModel, modelPeople, modelStatistics, outcomeLabel,
   outcomeWord, parseModelMeasures, shortFormNote, testsOnRecord, unreadStudies,
 } from "./model-measure.ts";
@@ -1008,7 +1008,7 @@ test("the statistics equal counts that are made here from the same records", asy
   assert.ok(empty > 0 && added > 0);
 });
 
-test("only a recorded role is given as an owner, and no person, rating or score is named", async () => {
+test("GeFi is the maintainer, only a recorded role is given as an owner, and no person, rating or score is named", async () => {
   // Every version file that has an owner field, read again. Its folder has one more folder with such files.
   const folder = "platform/services/quant-engine/declarations/";
   const recorded = readdirSync(new URL(folder, repository), { recursive: true }).map(String).filter((name) => name.endsWith(".json")).flatMap((name) => {
@@ -1021,12 +1021,18 @@ test("only a recorded role is given as an owner, and no person, rating or score 
     const { people } = await measuredModel(row.experimentId);
     const roles = OWNER_ROLES[row.experimentId] ?? [];
     assert.deepEqual(people.sentences, [
-      ...roles.map(({ role, version }) => `The version file of ${version} names a role as its owner: ${role}. It names no person.`), roles.length > 0 ? "The evidence register assigns no owner." : NO_OWNER, NO_CONTRIBUTORS,
+      MAINTAINER, MAINTAINER_MEANS, ...roles.map(({ role, version }) => `The version file of ${version} names a role as its owner: ${role}. It names no person.`), NO_REGISTER_OWNER, NO_CONTRIBUTORS,
     ], row.experimentId);
     for (const { version } of roles) assert.ok(row.declaredVersions.some((item) => item.version === version), version);
   }
-  assert.deepEqual([NO_OWNER, NO_CONTRIBUTORS], ["No owner is assigned.", "No contributor is named. There are no ratings, and none are collected."]);
-  assert.match(modelPeople("GF-M01", { ...rowOf("GF-M01"), owner: "somebody" }).sentences[0], /^The evidence register records an owner/);
+  // The maintainer stands on the pages. The register itself still names nobody.
+  assert.ok(register.models.every(({ owner }) => owner === "unassigned"));
+  assert.deepEqual([MAINTAINER, MAINTAINER_MEANS, NO_REGISTER_OWNER], ["Maintainer: GeFi.", "GeFi keeps this page and its record. No person is named, and this is no approval of the model.", "The evidence register assigns no owner."]);
+  assert.deepEqual([NO_CONTRIBUTORS], ["No contributor is named. There are no ratings, and none are collected."]);
+  assert.match(modelPeople("GF-M01", { ...rowOf("GF-M01"), owner: "somebody" }).sentences[2], /^The evidence register records an owner/);
+  // A register that could not be read does not say that nobody is assigned.
+  const unread = modelPeople("GF-M01", null).sentences;
+  assert.ok(unread.includes(REGISTER_OWNER_UNREAD) && !unread.includes(NO_REGISTER_OWNER) && unread[0] === MAINTAINER);
 });
 
 /* ---------- what a page receives ---------- */

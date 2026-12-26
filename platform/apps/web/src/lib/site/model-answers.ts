@@ -5,8 +5,9 @@
  *
  * Server only, like the page view. A browser component imports the type alone.
  */
+import type { ExampleState } from "./model-example-questions.ts";
 import { measureGlance } from "./model-measure.ts";
-import { partAnchor, partTitle, withoutReferences, type ModelPartId } from "./model-page-parts.ts";
+import { partAnchor, partTitle, viewAnchor, withoutReferences, type ModelPartId } from "./model-page-parts.ts";
 import { INTENDED, fieldUnit, modelActions, type ModelPageView } from "./model-page-view.ts";
 import { entryName, otherVersionNote, plainText, type FieldSide, type ModelRecord, type RecordedText } from "./model-record.ts";
 
@@ -32,6 +33,21 @@ const recorded = (record: ModelRecord, items: readonly RecordedText[]): readonly
 function sideOf(side: FieldSide, sentence: string | null): Pick<ModelAnswer, "texts" | "lines"> {
   if (side.state === "absent") return { texts: present([sentence, side.sentence]), lines: [] };
   return { texts: present([sentence, side.sentence]), lines: side.main.map((field) => ({ name: field.label, text: fieldUnit(field, side) })) };
+}
+
+/** The label of the example question. The nine fixed questions below it have no author's name, because their answers are copied. */
+export const EXAMPLE_LABEL = "Example question, written by GeFi";
+export const EXAMPLE_NOTE = "This question is an example that shows what the model is meant for, and no AI answers it.";
+/** How far the record answers the example question, in words. An icon only repeats them. */
+export const EXAMPLE_STATES: Readonly<Record<ExampleState, string>> = Object.freeze({
+  answered: "The record answers this", partly: "The record answers a part of this", not_yet: "The record does not answer this yet",
+});
+/** Where a reader finds what the example answer speaks of: the parts, then the chart views. A view stands inside "Charts", so that part is not named beside it. */
+export function exampleLinks({ asked, views }: Pick<ModelPageView, "asked" | "views">): readonly ModelAnswer["link"][] {
+  return [
+    ...asked.parts.filter((id) => id !== "charts" || asked.views.length === 0).map(to),
+    ...views.filter(({ id }) => asked.views.includes(id)).map(({ id, title }) => ({ label: `Chart: ${title}`, href: `#${viewAnchor(id)}` })),
+  ];
 }
 
 /** What is missing for "who checked it": no record of a model names a person who did. */

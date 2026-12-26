@@ -28,7 +28,7 @@ const USE_CASES_PATH = "platform/apps/web/src/lib/site/use-cases.ts";
 /** Sentences the page prints when a part is not recorded. */
 export const ABSENT = Object.freeze({
   version: "No version of this model is declared.",
-  question: "No question is recorded for this model yet.",
+  question: "No research question is recorded for this model yet.",
   outputs: "No output is recorded for this model.",
   inputs: "No input is recorded for this model.",
   outputNames: "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",

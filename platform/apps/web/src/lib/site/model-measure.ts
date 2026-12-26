@@ -47,7 +47,11 @@ export const ABSENT_MEASURE: Readonly<Record<MeasureKind, string>> = Object.free
   speed: "The time for one calculation has not been measured for this model.",
 });
 export const NO_TEST = "No test with a recorded outcome exists for this model.";
-export const NO_OWNER = "No owner is assigned.";
+/** GeFi keeps the pages of the 92 models. This is a fact about the pages; the evidence register has its own entry for an owner. */
+export const MAINTAINER = "Maintainer: GeFi.";
+export const MAINTAINER_MEANS = "GeFi keeps this page and its record. No person is named, and this is no approval of the model.";
+export const NO_REGISTER_OWNER = "The evidence register assigns no owner.";
+export const REGISTER_OWNER_UNREAD = "The evidence register could not be read, so this page cannot say whether it assigns an owner.";
 export const NO_CONTRIBUTORS = "No contributor is named. There are no ratings, and none are collected.";
 
 /* ---------- the shape of a measure file ---------- */
@@ -702,13 +706,14 @@ export function modelStatistics(file: ModelMeasures | null, row: RegisterRow | n
 }
 
 export type OwnerRole = MeasureSource & Readonly<{ role: string; version: string; place: string }>;
+export const ownerRoleSentence = ({ role, version }: Pick<OwnerRole, "role" | "version">): string => `The version file of ${version} names a role as its owner: ${role}. It names no person.`;
 export type ModelPeople = Readonly<{
   /** Roles that a version file names as owner. A role is a job, not a person. */
   roles: readonly OwnerRole[];
   sentences: readonly string[];
 }>;
 
-/** The owner role where a version file records one, then the plain facts that nobody is named and nothing has been rated. */
+/** The maintainer, the owner role where a version file records one, what the evidence register says, and the plain facts that nobody is named and nothing has been rated. */
 export function modelPeople(model: string, row: RegisterRow | null): ModelPeople {
   const roles = OWNER_ROLES[model] ?? [];
   const owner = (row as Readonly<Record<string, unknown>> | null)?.owner;
@@ -716,8 +721,9 @@ export function modelPeople(model: string, row: RegisterRow | null): ModelPeople
   return {
     roles,
     sentences: [
-      ...roles.map(({ role, version }) => `The version file of ${version} names a role as its owner: ${role}. It names no person.`),
-      ...(assigned ? ["The evidence register records an owner for this model."] : roles.length > 0 ? ["The evidence register assigns no owner."] : [NO_OWNER]),
+      MAINTAINER, MAINTAINER_MEANS,
+      ...roles.map(ownerRoleSentence),
+      row === null ? REGISTER_OWNER_UNREAD : assigned ? "The evidence register records an owner for this model." : NO_REGISTER_OWNER,
       NO_CONTRIBUTORS,
     ],
   };

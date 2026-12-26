@@ -13,6 +13,7 @@
 import { SAMPLE_EVALUATION } from "../m8/model-results.ts";
 import { registerRecordFor, type RegisterRecord } from "../m8/model-register-record.ts";
 import { findEntry, type InventoryEntry } from "./inventory.ts";
+import { exampleQuestionFor, type ExampleQuestion } from "./model-example-questions.ts";
 import type { ChartView } from "./model-chart.ts";
 import { loadModelCharts, noChartReason } from "./model-charts/index.ts";
 import { MODEL_EVIDENCE_REGISTER, modelEvidenceFor, type ChipTone, type ModelEvidence, type RegisterFile } from "./model-evidence.ts";
@@ -130,7 +131,7 @@ export type EvidenceAnswer = Readonly<{
 /** The one main link of the page. `kind` names the rule that chose it. */
 export type MainLink = Readonly<{ kind: "calculator" | "sample" | "results" | "example" | "method" | "missing"; label: string; href: string }>;
 
-export const NO_QUESTION = "No question is recorded for this model yet.";
+export const NO_QUESTION = "No research question is recorded for this model yet.";
 export const INTENDED = "This summary from the research write-up describes intended behaviour, not something you can use today.";
 export const USE_UNKNOWN = "We could not read whether this model can be used, so it is shown as not available.";
 
@@ -268,6 +269,8 @@ export type ModelPageView = Readonly<{
   summaryNote: string | null;
   /** Whether the summary stands on the first screen, beside a question that was not written for readers of this site. */
   summaryFirst: boolean;
+  /** The example question that GeFi wrote for this model, and what the record says to it. */
+  asked: ExampleQuestion;
   outputs: OutputAnswer;
   use: UseAnswer;
   answer: EvidenceAnswer;
@@ -309,7 +312,7 @@ export async function loadModelPage(key: string, address: ModelAddress, source: 
     chartOnly: unlisted.filter(({ name, outcome }, at) => unlisted.findIndex((other) => other.name === name && other.outcome === outcome) === at),
     noViews: recorded.length > 0 ? null : noChartReason(record.id) ?? "No chart: no recorded rows were found for this model.",
     lead, summary: shown, summaryNote: shown !== null && record.id === "GF-M01" ? `This summary is out of date where it speaks of accuracy studies. ${answer.tests}` : null, summaryFirst: needsSummary(record, summary),
-    outputs: outputsOf(record), use: usabilityOf(loaded), answer, main: mainLinkOf(loaded),
+    asked: exampleQuestionFor(record.id), outputs: outputsOf(record), use: usabilityOf(loaded), answer, main: mainLinkOf(loaded),
     other: address === "public" ? { label: "Open this model in the workspace", href: `/models/${record.slug}` }
       : { label: "Open the public page of this model", href: `/explore/models/${entry.slug}` },
   };

@@ -3,10 +3,10 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { ASSISTANT_STATE } from "../m8/assistant-permissions.ts";
 import { INVENTORY } from "./inventory.ts";
-import { ALLOWED_USE_TOO, NO_CHECKER, NO_DATA, modelAnswers } from "./model-answers.ts";
+import { ALLOWED_USE_TOO, EXAMPLE_NOTE, NO_CHECKER, NO_DATA, modelAnswers } from "./model-answers.ts";
 import { openingChoice, periodsOf, scalesOf, selectRows } from "./model-chart.ts";
 import { askForChart, exampleRequests, proposeView, stem } from "./model-chart-request.ts";
-import { measureGlance } from "./model-measure.ts";
+import { MAINTAINER, MAINTAINER_MEANS, NO_CONTRIBUTORS, NO_REGISTER_OWNER, measureGlance } from "./model-measure.ts";
 import { MODEL_PARTS, partAnchor, withoutReferences } from "./model-page-parts.ts";
 import { INTENDED, fieldUnit, loadModelPage, modelActions } from "./model-page-view.ts";
 import { entryName, otherVersionNote, plainText } from "./model-record.ts";
@@ -191,6 +191,9 @@ test("every fixed answer stands word for word in the record, the measures or the
       for (const { name } of lines) assert.ok(name === null || known.has(withoutReferences(name)), `${at} ${id}: ${name}`);
       assert.ok(parts.has(link.href), `${at} ${id}`);
     }
+    // The maintainer is GeFi, and the register entry without an owner stays in the answer.
+    const { texts: people } = answers.find(({ id }) => id === "people");
+    for (const sentence of [MAINTAINER, MAINTAINER_MEANS, NO_REGISTER_OWNER, NO_CONTRIBUTORS, NO_CHECKER]) assert.ok(people.includes(sentence), `${at}: ${sentence}`);
     // Failed and inconclusive tests stand beside the closed question, and each is named in the answer.
     const tested = answers.find(({ id }) => id === "tested");
     assert.equal(tested.open, answer.tests, at);
@@ -215,6 +218,7 @@ test("the outdated summary of GF-M01 is in no answer of the workspace, and no qu
   const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
   const panel = read("../../components/site/model-page/ask-panel.tsx"), request = read("../../components/site/model-page/chart-request.tsx");
   assert.ok(panel.includes("From this model’s record. Not an AI answer.") && panel.includes("{ASSISTANT_STATE}"));
+  assert.ok(panel.includes("{EXAMPLE_NOTE}") && EXAMPLE_NOTE.endsWith("and no AI answers it."));
   assert.match(ASSISTANT_STATE, /^AI assistance is off\./);
   assert.ok(request.includes("This is a word matcher, not an AI."));
   for (const text of [panel, request]) assert.deepEqual((text.match(/(?:\w+[ ,]+){0,2}\bAI\b/g) ?? []).filter((found) => !/\bnot an AI|Not an AI/.test(found)), []);

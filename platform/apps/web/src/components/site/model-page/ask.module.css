@@ -23,6 +23,12 @@
 
 /* ---------- questions about this model ---------- */
 
+.example { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px 18px; border: 1px solid var(--mp-ln); border-radius: 8px; background: var(--mp-soft); }
+.example h3 { margin-top: 0; }
+.example ul { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; padding: 0; list-style: none; }
+/* Room between two links that both go over several lines. */
+.example li > a { padding-block: 6px; }
+
 .questions { display: grid; grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid var(--mp-ln); }
 .questions > div { border-top: 1px solid var(--mp-ln); }
 .question[open] { padding-bottom: 14px; }
@@ -66,6 +72,7 @@
 /* On a phone the box is closed until a reader opens it, and the seven choices are one menu. */
 @media (max-width: 700px) {
   .roles { padding: 14px 16px; }
+  .example { padding: 14px; }
   .choices { display: none; }
   .menu { display: block; }
   .request { padding: 0; border: 0; }

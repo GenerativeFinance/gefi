@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useId, type ReactNode } from "react";
 import type { ChipTone } from "@/lib/site/model-evidence";
+import type { ExampleState } from "@/lib/site/model-example-questions";
 import { TONE_ICONS, VALUE_LENGTH, partAnchor, partTitle, shortValue, type ModelPartId } from "@/lib/site/model-page-parts";
 import styles from "./model-page.module.css";
 
@@ -16,11 +17,16 @@ export function Part({ id, children }: { id: ModelPartId; children: ReactNode })
 /** An outcome or an evidence label. The words say it; the icon, the border and the colour repeat it. "absent" is the look of a missing outcome. */
 export function Outcome({ tone, children }: { tone: ChipTone; children: ReactNode }) {
   return <span className={styles.outcome} data-tone={tone}>
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={TONE_ICONS[tone]} />
-    </svg>
+    <Icon path={TONE_ICONS[tone]} />
     <span>{children}</span>
   </span>;
+}
+const Icon = ({ path }: { path: string }) => <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>;
+
+const STATE_ICONS: Readonly<Record<ExampleState, string>> = { answered: TONE_ICONS.passed, partly: `${TONE_ICONS.not_run}M8 2.5v11`, not_yet: TONE_ICONS.not_run };
+/** How far the record answers the example question. It looks like an outcome but has no colour, because it says nothing about a test. */
+export function AnswerState({ state, children }: { state: ExampleState; children: ReactNode }) {
+  return <span className={styles.outcome} data-answer-found={state}><Icon path={STATE_ICONS[state]} /><span>{children}</span></span>;
 }
 
 /**

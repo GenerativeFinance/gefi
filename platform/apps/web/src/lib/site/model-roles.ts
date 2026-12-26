@@ -36,8 +36,8 @@ export const ROLES: readonly RoleView[] = Object.freeze([
     questions: ["give", "get", "tested", "accuracy"],
   },
   {
-    id: "institution", label: "Institution", focus: "where it would run, who is responsible, and the evidence with its limits.",
-    key: [["deployment", "Where it could run and what must be decided first."], ["people", "Who is named as responsible, and who is not."], ["tests", "Every recorded test with its outcome."],
+    id: "institution", label: "Institution", focus: "where it would run, who maintains it, and the evidence with its limits.",
+    key: [["deployment", "Where it could run and what must be decided first."], ["people", "Who maintains this page, and that no person is named."], ["tests", "Every recorded test with its outcome."],
       ["measured", "The figures behind the tests."], ["limits", "The limits that a reviewer must know."]],
     questions: ["data", "people", "tested", "run"],
   },
@@ -54,8 +54,8 @@ export const ROLES: readonly RoleView[] = Object.freeze([
     questions: ["give", "get", "run", "data"],
   },
   {
-    id: "lawyer", label: "Lawyer", focus: "limits, allowed and forbidden use, where data would go, and who is responsible.",
-    key: [["limits", "Every recorded limit, word for word."], ["use", "The allowed and the forbidden use on record."], ["deployment", "What must be decided before real data may be used."], ["people", "Who is named as responsible, and who is not."]],
+    id: "lawyer", label: "Lawyer", focus: "limits, allowed and forbidden use, where data would go, and who maintains it.",
+    key: [["limits", "Every recorded limit, word for word."], ["use", "The allowed and the forbidden use on record."], ["deployment", "What must be decided before real data may be used."], ["people", "Who maintains this page, and that no person is named."]],
     questions: ["not-for", "data", "people", "run"],
   },
 ]);

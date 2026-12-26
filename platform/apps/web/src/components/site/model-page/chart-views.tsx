@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { readerHasFocus } from "@/components/m8/focus-on-mount";
 import { openingChoice, type ChartChoice } from "@/lib/site/model-chart";
 import type { ChartProposal } from "@/lib/site/model-chart-request";
+import { viewAnchor as anchor } from "@/lib/site/model-page-parts";
 import { ChartFigure, type ChartEntry } from "./chart-figure";
 import { ChartRequest } from "./chart-request";
 import styles from "./chart.module.css";
@@ -10,7 +11,6 @@ import { Outcome } from "./pieces";
 
 /** Below this width of the part the list of views is one menu, and a crowded drawing gives way to its table. `chart.module.css` holds the same width. */
 const NARROW = 480;
-const anchor = (id: string) => `view-${id}`;
 
 /**
  * The ready views of a model: a list, or a menu on a phone, and the one view that is chosen. An address that ends with

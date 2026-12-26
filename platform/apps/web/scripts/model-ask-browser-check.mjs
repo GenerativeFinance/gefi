@@ -1,7 +1,7 @@
 // "Ask for a chart", "Questions about this model" and "Reading this as" on both addresses of a model page. A request is
 // proposed in the words of the chart controls and drawn only after the button; a refusal leaves the chart as it is; what
 // is typed goes nowhere. The answers are the recorded ones and open without scripts. A role moves whole parts, so every
-// text, every figure and an open chart stay, and the keyboard goes in the order that the eye sees.
+// text, every figure and an open chart stay. The example question stands first, open, with its author and its state in words, and the keyboard goes in the order that the eye sees.
 // Needs a built site: WEB_TEST_URL=http://127.0.0.1:3000 CHROMIUM_EXECUTABLE_PATH=... node scripts/model-ask-browser-check.mjs
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
@@ -10,7 +10,9 @@ import "./ts-extension-hook.mjs";
 
 const { ASSISTANT_STATE } = await import("../src/lib/m8/assistant-permissions.ts");
 const { INVENTORY } = await import("../src/lib/site/inventory.ts");
-const { modelAnswers } = await import("../src/lib/site/model-answers.ts");
+const { EXAMPLE_LABEL, EXAMPLE_NOTE, EXAMPLE_STATES, exampleLinks, modelAnswers } = await import("../src/lib/site/model-answers.ts");
+const { EXAMPLE_MODELS, exampleQuestionFor } = await import("../src/lib/site/model-example-questions.ts");
+const { MAINTAINER, NO_REGISTER_OWNER } = await import("../src/lib/site/model-measure.ts");
 const { askForChart, exampleRequests } = await import("../src/lib/site/model-chart-request.ts");
 const { MODEL_PARTS, partAnchor, withoutReferences } = await import("../src/lib/site/model-page-parts.ts");
 const { loadModelPage } = await import("../src/lib/site/model-page-view.ts");
@@ -43,6 +45,18 @@ const small = (selector) => [...document.querySelectorAll(selector)].flatMap((ro
   const height = el.getBoundingClientRect().height;
   return [...(own && parseFloat(getComputedStyle(el).fontSize) < 12 ? [`text: ${el.textContent}`] : []), ...(el.matches("button, input, select, summary") && height < 43.5 ? [`${height}px: ${el.textContent}`] : [])];
 }));
+/** The example question as a reader sees it: the whole box, whether it is the first item of its part, and links that are lower than a finger. */
+const exampleOf = (page) => page.locator("[data-example-question]").evaluate((box) => ({
+  text: box.innerText, first: box.closest("[data-part=questions]").querySelector("h2").nextElementSibling === box, state: box.dataset.exampleQuestion, closed: box.closest("details") !== null || !box.checkVisibility(),
+  icon: box.querySelectorAll("[data-answer-found] svg").length, links: [...box.querySelectorAll("a")].map((link) => [link.textContent, link.getAttribute("href")]),
+  low: [...box.querySelectorAll("a")].filter((link) => link.getBoundingClientRect().height < 43.5).length, others: document.querySelectorAll("[data-example-question]").length,
+}));
+function checkExample(shown, view, at) {
+  const { question, state, says } = view.asked;
+  assert.equal(plain(shown.text), plain([EXAMPLE_LABEL, question, EXAMPLE_STATES[state], says, ...exampleLinks(view).map(({ label }) => label), EXAMPLE_NOTE].join(" ")), at);
+  assert.deepEqual([shown.first, shown.closed, shown.state, shown.icon, shown.low, shown.others], [true, false, state, 1, 0, 1], at);
+  assert.deepEqual(shown.links, exampleLinks(view).map(({ label, href }) => [label, href]), at);
+}
 /** What the open figure shows and which controls are pressed. */
 const chartOf = (page) => page.locator("[data-view]:visible").evaluate((figure) => ({
   view: figure.dataset.view, show: figure.dataset.show, pressed: [...figure.querySelectorAll('button[aria-pressed="true"]')].map((button) => button.textContent),
@@ -130,6 +144,7 @@ try {
       assert.deepEqual(await textsOf(page), texts, `${at} ${role.id}: every word stays`);
       assert.deepEqual(await chartOf(page), kept, `${at} ${role.id}: the open chart keeps its settings`);
       assert.equal(await open.evaluate((item) => item.open), true, at);
+      checkExample(await exampleOf(page), view, `${at} ${role.id}`);
       assert.equal(new URL(page.url()).searchParams.get("as"), role.key.length > 0 ? role.id : null, at);
       assert.ok(plain(await choices.getByRole("status").innerText()).startsWith(`Reading as ${role.label}: `), at);
       // The key parts, each with a word and its reason. The order in the page is the order on the screen and in the list of links.
@@ -155,6 +170,14 @@ try {
     await open.locator("summary").click();
     if (out) await page.locator("[data-part=questions]").screenshot({ path: `${out}/model-ask-questions-${id.toLowerCase()}-${address}-${width}.png` });
 
+    // Each link of the example question leads to its heading, from the keyboard. A link to a view opens that view.
+    for (const { href } of exampleLinks(view)) {
+      await page.locator(`[data-example-question] a[href="${href}"]`).focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction((hash) => location.hash === hash && document.activeElement?.id === hash.slice(1), href);
+      if (href.startsWith("#view-")) assert.equal((await chartOf(page)).view, href.slice("#view-".length), `${at} ${href}`);
+    }
+
     // The address keeps the choice through a reload, also with a part, and an unknown value is Everyone.
     const lawyer = ROLES.find(({ id: name }) => name === "lawyer");
     await page.goto(`${base}${path}?as=lawyer#${partAnchor("limits")}`, { waitUntil: "networkidle" });
@@ -176,11 +199,18 @@ try {
   let opened = 0;
   for (const { sourceSlug } of INVENTORY) for (const address of ["public", "workspace"]) {
     const view = await loadModelPage(sourceSlug, address), path = pathOf(view), part = page.locator("[data-part=questions]");
-    await page.goto(base + path);
+    const html = await (await page.goto(base + path)).text();
     await page.waitForFunction(() => Object.keys(document.querySelector("[data-reading-as] button")).some((key) => key.startsWith("__react")));
     const words = plain(await part.evaluate((item) => item.textContent));
     for (const { question, open, texts, lines } of modelAnswers(view)) for (const text of [question, open, ...texts, ...lines.map((line) => line.text)]) assert.ok(text === null || words.includes(plain(withoutReferences(text))), `${path}: ${text}`);
     assert.ok(words.includes("From this model’s record. Not an AI answer.") && words.includes(ASSISTANT_STATE), path);
+    // The page carries the example question of its own model and of no other, and GeFi stands as its maintainer.
+    checkExample(await exampleOf(page), view, path);
+    assert.deepEqual(EXAMPLE_MODELS.filter((id) => html.includes(exampleQuestionFor(id).question)), [view.record.id], path);
+    for (const place of ["[data-part=people]", '[data-glance="Contributors and ratings"]', '[data-question="people"]']) {
+      const said = plain(await page.locator(place).evaluate((item) => item.textContent));
+      assert.ok(said.includes(MAINTAINER) && said.includes("this is no approval") && said.includes(NO_REGISTER_OWNER), `${path} ${place}`);
+    }
     assert.equal(await part.locator("#assistant-heading").count(), address === "workspace" ? 1 : 0, path);
     assert.equal(await page.locator("[data-state='model-assistant.off']").count(), address === "workspace" ? 1 : 0, path);
     if (address === "public") assert.equal(await part.locator(`a[href="/models/${view.record.slug}#assistant-heading"]`).count(), 1, path);
@@ -201,6 +231,7 @@ try {
     await still.goto(`${base}${pathOf(view)}?as=lawyer`);
     assert.deepEqual(await partsOf(still), orderOf(ROLES[0], (await partsOf(still)).includes("own")));
     assert.equal(await still.locator("[data-reading-as]:visible, [data-ask-chart]:visible").count(), 0);
+    checkExample(await exampleOf(still), view, `${pathOf(view)} without scripts`);
     const accuracy = still.locator('[data-question="accuracy"]');
     await accuracy.locator("summary").click();
     assert.ok(plain(await accuracy.innerText()).includes(plain(modelAnswers(view).find(({ id: name }) => name === "accuracy").texts[0])));
