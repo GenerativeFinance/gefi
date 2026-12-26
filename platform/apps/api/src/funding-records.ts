@@ -139,7 +139,9 @@ export function createFundingRecords(repository: Repository, principal: Verified
     const decisions = [...new Map(rowsOf<ReviewRecord>(rows, "review").filter(entry => entry.row.sequence > current.row.sequence).map(entry => [entry.row.actorId, entry])).values()].sort((a, b) => a.row.sequence - b.row.sequence);
     const review = decisions.find(entry => entry.record.decision === "reject") ?? decisions.at(-1);
     const { application, fundingGap } = current.record, currentRunDigests = approvedCashDigests(tx.state, organizationId, projectId);
-    const unshareable = await unshareableSources(tx.state, organizationId, projectId, fundingGap, tx.now);
+    // The numbers must be the ones GeFi calculated from stored results (#1568). A digest alone would only show that they agree with themselves.
+    const calculated = tx.state.fundingGaps.some(row => row.organizationId === organizationId && row.projectId === projectId && row.calculationSha256 === fundingGap.calculationSha256 && row.result !== null && canonical(row.result) === canonical(fundingGap));
+    const unshareable = [...await unshareableSources(tx.state, organizationId, projectId, fundingGap, tx.now), ...(calculated ? [] : ["gap_not_calculated_here"])];
     if (!notice || !review) {
       const reasons = [...unshareable, ...(await previewApplication(application)).problems, ...await gapProblems(application, fundingGap, currentRunDigests)];
       return { current, result: { exported: false as const, reasons: [...reasons, ...(notice ? [] : ["notice_not_checked"]), ...(review ? [] : ["not_approved"])].sort() } };

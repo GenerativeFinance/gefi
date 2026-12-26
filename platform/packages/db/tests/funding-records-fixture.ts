@@ -31,6 +31,16 @@ export async function provision(admin: postgres.Sql) {
     }
   }
   await approveCash(admin, [gap.sources.dated.artifactSha256, gap.sources.monthly.artifactSha256]);
+  await storeGap(admin, gap);
+}
+
+/** The committed calculation as a stored one, without the real runs behind it. funding-gaps.test.ts covers the calculation from real runs. */
+export async function storeGap(admin: postgres.Sql, result: { calculationSha256: string }, projectId = PROJECT) {
+  await admin.begin(async sql => {
+    await sql`set local session_replication_role = replica`;
+    await sql`insert into domain_funding_gaps(id, organization_id, project_id, calculation_sha256, dated_run_id, plan_run_id, request, result, actor_id, idempotency_key, input_hash, created_at)
+      values (gen_random_uuid(), ${ORG}, ${projectId}, ${result.calculationSha256}, gen_random_uuid(), gen_random_uuid(), '{}', ${JSON.stringify(result)}::text::jsonb, ${personId(ORG, "finance")}, ${`gap-${projectId}`}, ${hash("c")}, now())`;
+  });
 }
 
 /** Approved cash reviews with only the run and manifest rows behind them: foreign keys are off for these rows only.

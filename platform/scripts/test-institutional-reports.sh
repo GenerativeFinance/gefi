@@ -42,6 +42,10 @@ TEST_REPORT_RESTORED_URL=postgresql:///gefi_reports_restored \
 TEST_SCHEDULE_DATABASE_URL=postgresql:///gefi_schedules \
   run_suite postgres-institutional-schedules tests/institutional-schedules.test.ts
 
+"$pg_bin/createdb" gefi_gaps
+TEST_GAP_DATABASE_URL=postgresql:///gefi_gaps \
+  run_suite postgres-funding-gaps tests/funding-gaps.test.ts
+
 "$pg_bin/createdb" gefi_journey
 export TEST_JOURNEY_DATABASE_URL=postgresql:///gefi_journey
 export TEST_JOURNEY_HANDOFF="$fixture/journey.json"

@@ -1228,6 +1228,27 @@ export const domainControlRecords = pgTable("domain_control_records", {
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
 ]);
 
+/** Funding gaps calculated from stored cash results (#1568). Its rules are triggers in the migration. */
+export const domainFundingGaps = pgTable("domain_funding_gaps", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  calculationSha256: text("calculation_sha256").notNull(),
+  datedRunId: uuid("dated_run_id").notNull().references(() => domainCashRuns.id),
+  planRunId: uuid("plan_run_id").notNull().references(() => domainCashRuns.id),
+  request: jsonb("request"),
+  result: jsonb("result"),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_funding_gap_once").on(table.organizationId, table.projectId, table.calculationSha256),
+  unique("domain_funding_gap_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_funding_gap_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
 /** Who may export audit events, and what each export froze (#1557). Its rules are triggers in the migration. */
 export const domainAuditExportRecords = pgTable("domain_audit_export_records", {
   id: uuid("id").primaryKey(),

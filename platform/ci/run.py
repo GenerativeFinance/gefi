@@ -99,6 +99,7 @@ POSTGRES_FIXTURES = {
         "postgres-institutional-reports": "tests/institutional-reports.test.ts",
         "postgres-institutional-reports-restore": "tests/institutional-reports-restore.test.ts",
         "postgres-institutional-schedules": "tests/institutional-schedules.test.ts",
+        "postgres-funding-gaps": "tests/funding-gaps.test.ts",
         "postgres-institutional-journey": "tests/institutional-journey.test.ts",
         "postgres-institutional-journey-restore": "tests/institutional-journey-restore.test.ts",
     },
@@ -205,6 +206,13 @@ POSTGRES_LIVE_CASES = {
         "an adaptive follow-up stays exploratory until a separate reviewer approves a fresh cohort; retirement keeps its reason",
         "the database itself refuses a second reservation, a skipped exposure and any rewrite",
         "agrees with the SQLite reference on the same sequence of calls",
+    )),
+    "postgres-funding-gaps": tuple("funding gaps from stored cash results on PostgreSQL " + case for case in (
+        "calculates from the approved results alone, and Python agrees to the digest",
+        "agrees with Python on generated schedules, and on which ones it refuses",
+        "refuses a result that is not approved, belongs elsewhere, or uses data from after the cutoff",
+        "lets a funding package cite only a gap that GeFi calculated",
+        "stops reading a gap when a review, the source bytes or the data right changes",
     )),
     "postgres-audit-exports": tuple("audit exports on PostgreSQL " + case for case in (
         "exports 251 events once each while new ones arrive, and a saved copy verifies on its own",

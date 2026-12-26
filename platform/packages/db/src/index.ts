@@ -142,6 +142,7 @@ export type MemoryStore = {
   controlRecords: ControlRecordRow[];
   datasetUploadRecords: DatasetUploadRecordRow[];
   auditExportRecords: AuditExportRecordRow[];
+  fundingGaps: FundingGapRow[];
   modelActivations: ModelActivationRow[];
   modelActivationRevocations: ModelActivationRevocationRow[];
   modelUseThresholds: ModelUseThresholdRow[];
@@ -235,6 +236,7 @@ export function createMemoryStore(): MemoryStore {
   controlRecords: [],
   datasetUploadRecords: [],
   auditExportRecords: [],
+  fundingGaps: [],
   modelActivations: [],
   modelActivationRevocations: [],
   modelUseThresholds: [],
@@ -441,6 +443,11 @@ export type CashRunRow = {
   createdAt: Date;
 };
 
+/** One funding gap that the API calculated from two stored cash results (#1568). The content is null only after retention deleted it. */
+export type FundingGapRow = {
+  id: string; organizationId: string; projectId: string; calculationSha256: string; datedRunId: string; planRunId: string;
+  request: unknown; result: unknown; actorId: string; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
 /** One application's funding history (#1569-#1573). `record` is null only after retention deleted the content. */
 export type FundingRecordRow = {
   id: string; organizationId: string; projectId: string; applicationId: string; sequence: number;
