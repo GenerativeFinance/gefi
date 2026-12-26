@@ -197,3 +197,14 @@ test("record links name files whose digest the register records", () => {
     }
   }
 });
+
+test("every registered experiment links the protocol version that ran, with the digest the register records", () => {
+  const experiments = committed.models.filter((m) => m.experiment);
+  assert.ok(experiments.some((m) => m.experiment.protocolVersion === "v2"));
+  for (const model of experiments) {
+    const item = modelEvidenceFor(model.slug).items.find((i) => i.kind === "experiment");
+    const path = item.record.label.replace(/^platform\//, "");
+    assert.equal(sha256(path), model.experiment.protocolSha256, model.experimentId);
+    assert.ok(item.record.href.endsWith(item.record.label), model.experimentId);
+  }
+});

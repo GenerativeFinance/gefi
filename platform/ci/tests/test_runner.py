@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from unittest.mock import patch
 import contextlib
@@ -317,7 +319,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(next(c for c in assess(stamped, jobs, "candidate", "same-source", attempt="2")
                               if c["name"] == "python")["producer_status"], "producer_unknown")
 
-    def test_a_foreign_run_is_neither_current_nor_reused_even_at_the_same_revision(self):
+    def test_a_report_of_another_or_an_unknown_run_is_refused_even_at_the_same_revision(self):
         from aggregate import produced
 
         jobs = {lane: {"result": "success"} for lane in PR_LANES}
@@ -329,10 +331,24 @@ class RunnerTests(unittest.TestCase):
                 producer["run_attempt"] = attempt
                 entries = assess(reports, jobs, "candidate", "same-source", attempt="2", run_id="102")
                 check = next(c for c in entries if c["name"] == "financial")
-                self.assertEqual(check["status"], "passed")
+                self.assertEqual((check["status"], check["reason"]), ("failed", "foreign_run"))
+                self.assertEqual(check["first_failure"]["message"], "foreign_run (job success)")
                 self.assertEqual(check["producer_status"], "foreign_run")
                 self.assertIsNone(check["reused_from_attempt"])
                 self.assertEqual(produced(check), f" [run 101, attempt {attempt}, foreign]")
+        # Every lane of this run passes, also from its earlier attempt; one that does not say where it came from fails.
+        for lane, report in reports.items():
+            report["producer"] = {**producer, "run_id": "102", "run_attempt": "1", "job": lane}
+        self.assertEqual({c["status"] for c in assess(reports, jobs, "candidate", "same-source", attempt="2", run_id="102")}, {"passed"})
+        for remove in (lambda r: r.pop("producer"), lambda r: r["producer"].pop("run_id"), lambda r: r["producer"].update(run_id=None)):
+            changed = json.loads(json.dumps(reports))
+            remove(changed["python"])
+            entries = {c["name"]: c for c in assess(changed, jobs, "candidate", "same-source", attempt="2", run_id="102")}
+            self.assertEqual((entries["python"]["status"], entries["python"]["reason"]), ("failed", "producer_unknown"))
+            self.assertEqual([n for n, c in entries.items() if c["status"] == "failed"], ["python"])
+        # A failure of the lane itself is still named first.
+        reports["rust"].update(revision="other", producer={**producer, "run_id": "9"})
+        self.assertEqual(next(c for c in assess(reports, jobs, "candidate", "same-source", attempt="2", run_id="102") if c["name"] == "rust")["reason"], "report_stale")
 
     def test_required_summary_lists_the_producing_attempt_per_lane(self):
         from aggregate import produced
@@ -405,6 +421,57 @@ class RunnerTests(unittest.TestCase):
             run.python_tests()
             checks = {check["name"]: check for check in report.call_args.args[1]}
             self.assertEqual(checks["python-privacy-accountant-tests"]["status"], "blocked")
+
+    def test_python_suites_run_two_at_a_time_and_report_in_table_order(self):
+        both = threading.Barrier(2, timeout=30)
+        lock, running, most, started = threading.Lock(), 0, 0, []
+
+        def suite(folder, pattern, *extra, python=None, log=None):
+            nonlocal running, most
+            with lock:
+                running, most = running + 1, max(most, running + 1)
+                started.append((folder, pattern))
+                first = len(started) <= 2
+            if first:
+                both.wait()  # Times out unless a second suite starts while this one runs.
+            failed = pattern in ("test_mechanism_path.py", "test_lp_treasury_declaration.py")
+            if failed:
+                log.append(f"FAIL: test_a ({Path(pattern).stem}.T.test_a)\nAssertionError: 1 != 2\n")
+            with lock:
+                running -= 1
+            return (1, run.counts(1, 0, 1)) if failed else (0, run.counts(1, 1))
+
+        with patch.object(run, "run_python_suite", side_effect=suite), patch.object(run, "write_report", return_value=1) as report:
+            self.assertEqual(run.python_tests(), 1)
+        checks = report.call_args.args[1]
+        self.assertEqual(most, 2)
+        names = [check["name"] for check in checks]
+        self.assertEqual(names[:3], ["python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests"])
+        self.assertEqual(names[-2:], ["python-privacy-accountant-tests", "python-privacy-mechanism-tests"])
+        self.assertEqual([check["name"] for check in checks if check["status"] == "failed"],
+                         ["python-fl-mechanism-tests", "python-lp-treasury-declaration-tests"])
+
+    def test_output_of_suites_running_together_is_not_interleaved(self):
+        lines = []
+
+        class Slow(io.TextIOBase):
+            """Like a pipe: one long write reaches it in pieces, and another thread can run between them."""
+
+            def write(self, text):
+                for line in text.splitlines():
+                    lines.append(line)
+                    time.sleep(0.001)
+                return len(text)
+
+        script = "import sys\nfor n in range(50): print(sys.argv[1])"
+        with contextlib.redirect_stdout(Slow()):
+            workers = [threading.Thread(target=run.execute, args=([sys.executable, "-c", script, letter],)) for letter in "abc"]
+            for worker in workers:
+                worker.start()
+            for worker in workers:
+                worker.join()
+        self.assertEqual(len(lines), 150)
+        self.assertEqual(sum(one != two for one, two in zip(lines, lines[1:])), 2)
 
     def test_quant_declaration_modules_have_exactly_one_counted_group(self):
         engine = run.ROOT / "services/quant-engine"
@@ -480,7 +547,8 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(run.financial_report(path, "candidate"), (False, {}))
 
     def test_python_exclusion_routes_tests_and_import_errors_to_the_owning_suite(self):
-        with tempfile.TemporaryDirectory() as directory:
+        # The nested suites echo their own unittest output, which must not read as this suite's results.
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
             folder = Path(directory)
             (folder / "test_m61_counted.py").write_text("import unittest\nclass T(unittest.TestCase):\n    def test_a(self): pass\n")
             (folder / "test_other.py").write_text("import unittest\nclass T(unittest.TestCase):\n    def test_a(self): pass\n    def test_b(self): pass\n")

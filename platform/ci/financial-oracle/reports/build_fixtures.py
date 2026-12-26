@@ -68,10 +68,11 @@ def input_binding(name: str, vintage_id: str) -> dict:
             "available_at": v["available_at"], "sha256": o.digest(FROZEN[f"{name}@{vintage_id}"])}
 
 
-def evidence_record(evidence_id: str, status: str, input_digest: str) -> dict:
+def evidence_record(evidence_id: str, status: str, report: dict, **stale) -> dict:
     kind, covers = EVIDENCE[evidence_id]
     record = {"evidence_id": evidence_id, "kind": kind, "status": status, "covers": covers,
-              "report_input_digest": input_digest, "data_scope": "public_synthetic"}
+              "report_input_digest": report["input_digest"], "report_basis_digest": o.basis_digest(report),
+              "data_scope": "public_synthetic", **stale}
     return {"record": record, "sha256": o.digest(record)}
 
 
@@ -100,18 +101,19 @@ def base(vintages=None, cutoff=CUTOFF, published=PUBLISHED) -> dict:
                         for a, v in sorted(CHOSEN_ASSUMPTIONS.items())],
         "lines": [{"line_id": k, "value": published[k], "inputs": spec[k]["inputs"], "assumptions": spec[k]["assumptions"]}
                   for k in sorted(spec)],
-        "evidence": [{"evidence_id": e, "status": "passed", "sha256": evidence_record(e, "passed", input_digest)["sha256"],
-                      "covers": EVIDENCE[e][1]} for e in sorted(EVIDENCE)],
         "governance": {"author": "synthetic-analyst-a", "reviewer": "synthetic-reviewer-b", "decision": "approved",
-                       "reviewed_at": "2026-10-06T10:00:00Z", "reviewed_report_sha256": ""},
+                       "reviewed_at": cutoff.replace("T00", "T10"), "reviewed_report_sha256": ""},
         "data_scope": "public_synthetic",
     }
+    store = {e: evidence_record(e, "passed", report) for e in EVIDENCE}
+    report["evidence"] = [{"evidence_id": e, "status": "passed", "sha256": store[e]["sha256"], "covers": EVIDENCE[e][1]}
+                          for e in sorted(EVIDENCE)]
     bundle = {
         "contract": o.CONTRACT, "report": report, "frozen_inputs": copy.deepcopy(FROZEN), "vintage_registry": copy.deepcopy(VINTAGES),
         "assumption_registry": {a: {v: {"value": val, "sha256": o.digest(val)} for v, val in vs.items()} for a, vs in ASSUMPTIONS.items()},
         "model_registry": {o.MODEL_ID: {o.MODEL_VERSION: {"declaration_sha256": o.digest(o.declaration()),
                                                           "source_revision": REVISION}}},
-        "evidence_store": {e: evidence_record(e, "passed", input_digest) for e in EVIDENCE},
+        "evidence_store": store,
     }
     return seal(bundle)
 
@@ -129,7 +131,7 @@ def assumption(bundle, aid):
 
 
 def set_evidence_status(bundle, evidence_id, status, report_status=None):
-    rec = evidence_record(evidence_id, status, bundle["report"]["input_digest"])
+    rec = evidence_record(evidence_id, status, bundle["report"])
     bundle["evidence_store"][evidence_id] = rec
     item = evidence(bundle, evidence_id)
     item["status"], item["sha256"] = report_status or status, rec["sha256"]
@@ -188,16 +190,16 @@ def build() -> list:
     case("evidence-status-unknown", lambda b: evidence(b, "synthetic-ev-stress-0001").__setitem__("status", "ok"))
 
     def old_evidence(b):
-        rec = evidence_record("synthetic-ev-recompute-0001", "passed", o.digest("previous input set"))
+        rec = evidence_record("synthetic-ev-recompute-0001", "passed", b["report"], report_input_digest=o.digest("previous input set"))
         b["evidence_store"]["synthetic-ev-recompute-0001"] = rec
         evidence(b, "synthetic-ev-recompute-0001")["sha256"] = rec["sha256"]
     case("evidence-from-previous-inputs", old_evidence)
     case("evidence-record-tampered", lambda b: b["evidence_store"]["synthetic-ev-stress-0001"]["record"].__setitem__("covers", []))
     # Refresh all fixture bindings so these failures test the financial or
     # governance invariant rather than detecting a simple digest mismatch.
-    def replace_forecast(b, field, value):
-        binding = next(i for i in b["report"]["inputs"] if i["name"] == "flow_forecast")
-        payload = b["frozen_inputs"][f"flow_forecast@{binding['vintage_id']}"]
+    def replace_input(b, name, field, value):
+        binding = next(i for i in b["report"]["inputs"] if i["name"] == name)
+        payload = b["frozen_inputs"][f"{name}@{binding['vintage_id']}"]
         payload[field] = value
         binding["sha256"] = o.digest(payload)
         b["report"]["input_digest"] = o.input_set_digest(b["report"]["inputs"])
@@ -210,8 +212,8 @@ def build() -> list:
         b["report"]["evidence"] = [item]
 
     case("model-source-revision-mismatch", lambda b: b["report"]["model"].__setitem__("source_revision", "6" * 40))
-    case("forecast-mixed-currency", lambda b: replace_forecast(b, "currency", "EUR"))
-    case("forecast-unmatched-period", lambda b: replace_forecast(b, "receipts_minor", [4000000] * 12 + [1]))
+    case("forecast-mixed-currency", lambda b: replace_input(b, "flow_forecast", "currency", "EUR"))
+    case("forecast-unmatched-period", lambda b: replace_input(b, "flow_forecast", "receipts_minor", [4000000] * 12 + [1]))
     case("evidence-coverage-overstated", evidence_overstates_coverage)
     case("reviewer-missing", lambda b: b["report"]["governance"].__setitem__("reviewer", ""))
     case("self-review", lambda b: b["report"]["governance"].__setitem__("reviewer", "synthetic-analyst-a"))
@@ -223,6 +225,31 @@ def build() -> list:
     case("review-rejected", lambda b: b["report"]["governance"].__setitem__("decision", "changes_requested"))
     case("duplicate-input-binding", lambda b: b["report"]["inputs"].append(copy.deepcopy(b["report"]["inputs"][0])))
     case("cutoff-before-period-end", lambda b: b["report"].__setitem__("cutoff", "2026-09-15T00:00:00Z"))
+    # Version 2: the basis of the evidence, the entity, real dates, value domains and the review.
+    def rebind(b, aid, value, refresh=True):
+        """Register and use a new assumption version; `refresh` also reissues the evidence."""
+        b["assumption_registry"][aid]["9.0.0"] = {"value": value, "sha256": o.digest(value)}
+        assumption(b, aid).update(version="9.0.0", value=value, sha256=o.digest(value))
+        if refresh:
+            for evidence_id in EVIDENCE:
+                set_evidence_status(b, evidence_id, "passed")
+
+    def evidence_for_old_rate(b):
+        rebind(b, "discount-rate-annual", "0", refresh=False)
+        line(b, "pv_net_flows_minor")["value"] = "-60500000"  # at 0% the net flows simply add up
+
+    case("evidence-from-previous-assumption", evidence_for_old_rate)
+    case("input-from-other-entity", lambda b: replace_input(b, "cash_ledger", "entity", "synthetic-fund-b"))
+    case("cutoff-not-a-real-time", lambda b: b["report"].__setitem__("cutoff", "2026-99-99T99:99:99Z"))
+    case("cutoff-trailing-newline", lambda b: b["report"].__setitem__("cutoff", CUTOFF + "\n"))
+    case("period-not-a-real-date", lambda b: b["report"]["period"].__setitem__("start", "2026-02-31"))
+    case("ambiguous-input-vintage", lambda b: b["vintage_registry"]["cash_ledger"].append(
+        {**b["vintage_registry"]["cash_ledger"][1], "vintage_id": "2026-09-30-other"}))
+    case("discount-rate-below-minus-one", lambda b: rebind(b, "discount-rate-annual", "-12"))
+    case("haircut-above-one", lambda b: rebind(b, "haircut-schedule", {"govt": "0.02", "equity": "9", "credit": "0.10"}))
+    case("negative-opening-cash", lambda b: replace_input(b, "cash_ledger", "opening_cash_minor", -5500000))
+    case("self-review-respelled", lambda b: b["report"]["governance"].__setitem__("reviewer", "synthetic-analyst-a "))
+    case("review-before-cutoff", lambda b: b["report"]["governance"].__setitem__("reviewed_at", "1999-01-01T00:00:00Z"))
     case("unsupported-contract", lambda b: b.__setitem__("contract", "gefi.oracle.report-binding.v0"))
     return cases
 

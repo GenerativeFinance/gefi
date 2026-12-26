@@ -1,0 +1,129 @@
+"""Run the GF-M experiments under their newest registered protocol version (#1835).
+
+    python evaluation/gfm_protocol_versions.py OUTPUT_DIR [GF-M19 | GF-M88@v1 ...]
+
+``gfm_protocols/GF-M88.json`` is v1. A later version is ``v2.GF-M88.json`` beside it, and is what runs here; ``@v1``
+selects an earlier one, to replay evidence made under it. A later version types the randomness and executes everything
+else of the version it supersedes unchanged.
+
+This selects the protocol; gfm_experiments.py still executes and measures it. That file stays byte-identical because its
+digest is part of the measurement identity of every result already retained, and reproducing one compares the digest.
+Run directly, it knows only v1.
+"""
+import contextlib
+import json
+import sys
+from pathlib import Path
+
+import gfm_experiments as gfm
+
+PROTOCOLS = gfm.PROTOCOLS
+
+
+def randomness_in(value):
+    """The seeds and generators under every `seed`, `seeds` or `rng` key, at any depth."""
+    seeds, generators, pending = set(), set(), [value]
+    while pending:
+        node = pending.pop()
+        if isinstance(node, list):
+            pending += node
+        elif isinstance(node, dict):
+            for key, child in node.items():
+                if key in ('seed', 'seeds'):
+                    seeds.update(str(seed) for seed in (child if isinstance(child, list) else [child]))
+                elif key == 'rng':
+                    generators.add(str(child))
+                else:
+                    pending.append(child)
+    return seeds, generators
+
+
+def check_randomness(experiment, declared, value):
+    """The typed declaration names exactly the seeds and generator in `value`; a deterministic protocol has none."""
+    seeded = declared['kind'] == 'seeded'
+    expected = ({str(seed) for seed in declared['seeds']}, {declared['generator']}) if seeded else (set(), set())
+    if randomness_in(value) != expected:
+        raise RuntimeError(f'{experiment}: declared randomness differs from the seeds and generator the population uses')
+
+
+def revise(experiment, version, previous, previous_name, previous_sha, document):
+    """The superseded protocol with this revision's version, registration and typed randomness (#1835).
+
+    The rules of ci/gfm-protocol-revision.mts, which also holds the document to the closed schema."""
+    supersedes = document['catalogueRevision']['supersedes']
+    if (document['experimentId'], document['version']) != (experiment, version) or supersedes != {
+            'path': f'evaluation/gfm_protocols/{previous_name}', 'version': previous['version'], 'sha256': previous_sha}:
+        raise RuntimeError(f'{experiment}: protocol {version} does not supersede the registered {previous["version"]}')
+    criteria = [{k: v for k, v in c.items() if k not in ('basis', 'rationale')} for c in document['criteria']]
+    metrics = [(m['metricId'], m['unit']) for m in previous['criteria'] + previous['descriptiveMetrics']]
+    if criteria != previous['criteria'] or [(m['id'], m['unit']) for m in document['metrics']] != metrics:
+        raise RuntimeError(f'{experiment}: protocol {version} changes the criteria or metrics of {previous["version"]}')
+    randomness = document['environment']['randomness']
+    check_randomness(experiment, randomness, previous['population'])
+    return {**previous, 'version': version, 'registeredAt': document['registeredAt'][:10],
+            'registeredBy': document['registeredBy'], 'randomness': randomness}
+
+
+def load_protocol(experiment, version=None):
+    """The newest registered version, or the one named, and the digest of its own file."""
+    path = PROTOCOLS / f'{experiment}.json'
+    protocol, digest, number = json.loads(path.read_text()), gfm.sha256(path.read_bytes()), 1
+    while protocol['version'] != version:
+        number += 1
+        later = PROTOCOLS / f'v{number}.{experiment}.json'
+        if not later.is_file():
+            if version is not None:
+                raise RuntimeError(f'{experiment}: no registered protocol {version}')
+            break
+        protocol = revise(experiment, f'v{number}', protocol, path.name, digest, json.loads(later.read_text()))
+        path, digest = later, gfm.sha256(later.read_bytes())
+    return protocol, digest
+
+
+@contextlib.contextmanager
+def executing(**replacements):
+    """Hand gfm_experiments.run_experiment a selected protocol and a recording runner, then restore its own."""
+    saved = {name: getattr(gfm, name) for name in replacements}
+    try:
+        for name, value in replacements.items():
+            setattr(gfm, name, value)
+        yield
+    finally:
+        for name, value in saved.items():
+            setattr(gfm, name, value)
+
+
+def run_experiment(experiment, version=None):
+    selected = load_protocol(experiment, version)
+    runners = []
+
+    class Recorded(gfm.Runner):
+        def __init__(self, spec):
+            super().__init__(spec)
+            runners.append(self)
+
+    with executing(load_protocol=lambda _: selected, Runner=Recorded):
+        report = gfm.run_experiment(experiment)
+    if 'randomness' in selected[0]:
+        # Bound to what was executed, not only to the registered text: every input the model was given.
+        check_randomness(experiment, selected[0]['randomness'], [data for run in runners for data, _, _ in run.calls])
+    return report
+
+
+def main(argv):
+    if not argv:
+        print(__doc__, file=sys.stderr)
+        return 2
+    output = Path(argv[0])
+    output.mkdir(parents=True, exist_ok=True)
+    for selection in argv[1:] or gfm.experiments():
+        experiment, _, version = selection.partition('@')
+        report = run_experiment(experiment, version or None)
+        (output / f'{experiment}.json').write_text(json.dumps(report, indent=2) + '\n')
+        print(f"{experiment}: {report['status']} {report['criterionOutcomes']}")
+    # A failed or inconclusive outcome is evidence to admit, not a runner error.
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

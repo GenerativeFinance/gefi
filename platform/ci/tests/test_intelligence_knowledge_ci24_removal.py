@@ -19,7 +19,7 @@ from intelligence.knowledge.ci24 import CONTROLS, ROOT
 WORKFLOW = ".github/workflows/platform-ci.yml"
 CODE = "platform/ci/intelligence/"
 # control: [(file, guard, replacement, fixtures that must fail)]. A tuple of guards lists equivalent spellings: exactly
-# one must be in the source. #1740 rewrites the streaming check, and either PR may merge first.
+# one must be in the source. #1994 rewrites the streaming and checkpoint checks, and either PR may merge first.
 REMOVALS = {
     "redirect_credentials": [
         (CODE + "collector.py", "elif host not in policy.download_hosts:", "elif False:", {"negative"}),
@@ -32,11 +32,16 @@ REMOVALS = {
     "decompression": [(CODE + "bounded_archive.py", "if written > ratio_cap:", "if False:", {"negative"})],
     "redaction": [(CODE + "redaction.py", "if redactor.scan(json.dumps(clean, ensure_ascii=False)) or redactor.scan(json.dumps(clean)):",
                    "if False:", {"negative"})],
-    "checkpoints": [(CODE + "backfill.py", 'if seal(value)["checkpoint_sha256"] != value["checkpoint_sha256"]:', "if False:", {"negative"})],
+    "checkpoints": [(CODE + "backfill.py", ('if seal(value)["checkpoint_sha256"] != value["checkpoint_sha256"]:',
+                                            'if sealed["checkpoint_sha256"] != value["checkpoint_sha256"]:'),
+                     "if False:", {"negative"})],
     "jsonl": [(CODE + "strict_jsonl.py", "object_pairs_hook=_no_duplicates, ", "", {"negative"})],
     "attribution": [(CODE + "bundle.py", "if theirs.get(field) != attribution.get(field):", "if False:", {"negative"})],
     "sidecar_isolation": [(WORKFLOW, "pattern: platform-{typescript,python,rust,contracts,changes,containers,financial}",
-                           "pattern: platform-*", {"positive"})],
+                           "pattern: platform-*", {"positive", "negative"}),
+                          (CODE + "isolation.py", "        elif not pattern or not below_verdicts:", "        elif False:", {"negative"}),
+                          (CODE + "isolation.py", 'if any(name.startswith("platform-intelligence") for name in names):', "if False:",
+                           {"negative"})],
     "assertion_conflicts": [(CODE + "assertions.py", "if value in observed:", "if False:", {"negative"})],
     "fixture_semantics": [(CODE + "adapters/financial.py", "for name in sorted(present - admitted):", "for name in ():", {"negative"})],
     "patch_binding": [
