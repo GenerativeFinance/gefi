@@ -19,7 +19,8 @@ let pieces = 0;
 const relay = http.createServer((request, response) => {
   const headers = { ...request.headers, host: target.host };
   delete headers["accept-encoding"];
-  const upstream = http.request(new URL(request.url, target), { method: request.method, headers }, async answer => {
+  // The server is fixed: only the path comes from the browser, so no address can lead the relay elsewhere.
+  const upstream = http.request({ hostname: target.hostname, port: target.port, path: request.url, method: request.method, headers }, async answer => {
     const pageData = (answer.headers["content-type"] ?? "").includes("text/x-component");
     const answerHeaders = { ...answer.headers };
     if (pageData) delete answerHeaders["content-length"];
