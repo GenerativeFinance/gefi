@@ -198,6 +198,8 @@ try {
       assert.deepEqual([address.get("baseline"), address.get("comparison"), address.get("runtime")], ["constant-burn", "delayed-collection", "python"]);
       assert.equal(await fits(), true, label + " overflows at " + width);
     };
+    // The page can show its content a moment after it has loaded.
+    await lead.waitFor();
     assert.ok((await need.boundingBox()).y > (await assumptions.boundingBox()).y, "the reference sits below the comparison");
     assert.equal(
       await lead.innerText(),

@@ -26,8 +26,6 @@
 .cards dd { margin: 0; overflow-wrap: anywhere; }
 .search { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
 .search label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; flex: 1 1 220px; min-width: 0; }
-.chart { display: flex; flex-direction: column; gap: 8px; }
-.chart svg { width: 100%; height: auto; max-height: 260px; display: block; }
 .gate { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px dashed var(--ln2); border-radius: var(--r); background: var(--bg); }
 .gate dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 6px 12px; margin: 0; font-size: 13px; }
 .gate dd { margin: 0; overflow-wrap: anywhere; }

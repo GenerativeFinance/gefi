@@ -4,8 +4,10 @@ import { DeveloperViewLinks } from "@/components/m8/developer-view-links";
 import { demoResearchAvailability, MODELS } from "@/lib/m8/model-workspace";
 export const metadata = {"title": "Atlas cash-flow & runway \u2014 GeFi"};
 import Link from "next/link";
+import { RunShell } from "@/components/m8/run-shell";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
+import { resultAxes } from "@/lib/m8/result-kind";
 
 // Design source: M8 canvas · D03-Builder
 export default async function ModelBuilderPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
@@ -19,7 +21,7 @@ export default async function ModelBuilderPage({searchParams}: {searchParams: Pr
       : selected?.project === "PRJ-016" ? "Synthetic Ledger Study"
       : selected?.project === "PRJ-014" ? "Atlas Runway Plan" : undefined;
     return (
-      <Shell project={project} active="builder" crumbs={["Northwind Analytics", "Models", "Model selection"]}>
+      <Shell project={project} active="builder" crumbs={["Northwind Analytics", "Models", "Model selection"]} axes={resultAxes("No saved run opened", "None")}>
         <h1>Model selection</h1>
         {selected && <p className="sm">{demoResearchAvailability(selected.capability)}</p>}
         <FinancialJourney view="builder" modelId={modelId} source={source} />
@@ -27,7 +29,7 @@ export default async function ModelBuilderPage({searchParams}: {searchParams: Pr
     );
   }
   return (
-    <Shell project="Atlas Runway Plan" active="builder" crumbs={["Atlas Runway Plan", "Models", "MDL-0007", "Build"]}>
+    <RunShell runId={value("run")} compareId={value("compare")} project="Atlas Runway Plan" active="builder" crumbs={["Atlas Runway Plan", "Models", "MDL-0007", "Build"]}>
 <div className="ph">
 <div><div className="row"><span className="chip inf"><Icon name="build" size={12} />Deterministic · Cash flow / runway</span><span className="tag">MDL-0007</span><span className="chip">v1.3 · fixed demo graph</span>{selected && <span className="chip">{demoResearchAvailability(selected.capability)}</span>}<span className="mu2 xs">review not recorded for local runs</span></div>
 <h1 style={{marginTop: "8px"}}>Atlas cash-flow & runway</h1><p>Monthly USD plan, Jan 2027 – Dec 2028 (24 periods). Owner Ana Ribeiro · purpose: board runway review.</p></div>
@@ -69,6 +71,6 @@ export default async function ModelBuilderPage({searchParams}: {searchParams: Pr
 
 </details>
       <DeveloperViewLinks screens={["build"]} />
-    </Shell>
+    </RunShell>
   );
 }

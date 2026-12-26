@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
+import { chartLabelFaults } from "./chart-labels.mjs";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3604";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-paper-portfolio-g04";
@@ -30,6 +31,12 @@ const active = () => page.evaluate(() => ({ tag: document.activeElement?.tagName
 async function basics(where) {
   assert.equal(await page.locator("h1").count(), 1, `${where}: one h1`);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${where}: no page-level horizontal scroll`);
+  assert.deepEqual(await page.evaluate(chartLabelFaults), [], `${where}: chart labels at 12 px or more, none on another`);
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("#workspace-main tbody th")].filter(cell => {
+    const text = document.createRange();
+    text.selectNodeContents(cell);
+    return !cell.textContent.includes(" ") && new Set([...text.getClientRects()].map(box => Math.round(box.top))).size > 1;
+  }).map(cell => cell.textContent)), [], `${where}: an ID that names a table row stays on one line`);
 }
 async function open(path) {
   await page.goto(base + path, { waitUntil: "load" });

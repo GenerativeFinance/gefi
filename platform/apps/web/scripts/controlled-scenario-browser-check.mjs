@@ -113,6 +113,8 @@ try {
     async function withheld(message) {
       const notice = panel.getByRole("alert").filter({ hasText: message });
       await notice.waitFor();
+      // The notice takes focus once the page is live; a key pressed before that would be lost.
+      await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "alert");
       assert.equal(await chart.count(), 0);
       assert.equal(await monthly.count(), 0);
       assert.equal(await exactPaths.count(), 0);

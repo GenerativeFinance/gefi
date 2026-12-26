@@ -145,6 +145,8 @@
 :where(.app) .crumbs li+li:before{content:'/';padding-right:6px;color:var(--mu2)}
 .app :is(h1,h2,h3,section,main){scroll-margin-block:16px}
 .app :is(th,td){overflow-wrap:anywhere}
+/* On screen a cell is never narrower than its longest word, so an amount, an ID or a label stays whole and the table scrolls in its own region. */
+@media screen{.app :is(th,td):not(.any),.app :is(th,td) .btn{overflow-wrap:break-word}}
 .app caption{text-align:left;padding:10px 12px}
 .app .tw:focus-visible{outline:2px solid var(--prit);outline-offset:2px}
 .app .main{overflow-x:visible;overflow-wrap:anywhere}
@@ -249,6 +251,15 @@
 :where(.app) .market-filter-grid select{width:100%;min-width:0}
 :where(.app) .market-filters>.btn{align-self:flex-start}
 
+/* Recorded reference studies on a page about the reader's own run: a rule, a heading and one sentence mark where they start. */
+.app .refs{display:flex;flex-direction:column;gap:16px;min-width:0;margin-top:12px;padding-top:24px;border-top:2px solid var(--ln2)}
+.app .refs>.ph h2{font-size:18px;font-weight:600;letter-spacing:-.01em}
+/* "On this page": the sections of a long page as links, a closed list on a phone. */
+.app .toc ul{display:flex;flex-wrap:wrap;gap:0 20px;margin:0;padding:0;list-style:none}
+.app .toc a{display:inline-flex;align-items:center;min-height:44px}
+.app .toc details{display:none}
+@media(max-width:700px){.app .toc{padding-block:0}.app .toc-wide{display:none}.app .toc details{display:block}.app .toc summary{min-height:44px;padding-block:13px}.app .toc ul{flex-direction:column}}
+
 /* Keep the current project and primary task ahead of expanded status on phones. */
 .app .scope-mobile{display:none}
 @media(max-width:700px){.app .scope-wide{display:none}.app .scope-mobile{display:block;background:var(--s1)}.app .scope-mobile details>summary{padding:10px 14px;font-size:12px;color:var(--tx)}.app .scope-mobile details[open]>summary{margin-bottom:0}.app .scope-mobile .axes{padding-inline:14px}.app .scope-mobile .prototype-boundary{padding-inline:14px}}
@@ -302,6 +313,8 @@
 @media(max-width:360px){.app .acs-table{display:none}.app .acs-tiles{display:grid}}
 
 @media print { .app .no-print { display: none !important; } }
+/* A chart drawn for a wide screen shrinks to the sheet, so that none of it is cut off. */
+@media print { .app .tw > svg[role=img] { max-width: 100%; height: auto; } }
 /* G02-S13 Print beside the local report: only that report is printed (the class is set while printing). */
 @media print {
   html.print-local-report .app :not([data-testid=local-report]):not([data-testid=local-report] *):not(:has([data-testid=local-report])) { display: none !important; }
@@ -317,7 +330,8 @@
   html.print-local-report [data-testid=local-report] .tbl :is(th, td) { padding: 3.5pt 6pt; }
   html.print-local-report [data-testid=local-report] thead { display: table-header-group; }
   html.print-local-report [data-testid=local-report] :is(tr, .kpi, svg) { break-inside: avoid; }
-  html.print-local-report [data-testid=local-report] svg[role=img] { max-height: 60mm; }
+  html.print-local-report [data-testid=local-report] svg[role=img] { width: 100%; height: auto; max-height: 50mm; }
+  html.print-local-report [data-testid=local-report] svg text { font-size: 14px; }
   html.print-local-report [data-testid=local-report] :is(h2, h3, caption) { break-after: avoid; }
   /* The foot of every sheet names the figures: synthetic only for the untouched sample runs. */
   html.print-local-report [data-testid=local-report][data-figures=entered] { page: local-report-entered; }

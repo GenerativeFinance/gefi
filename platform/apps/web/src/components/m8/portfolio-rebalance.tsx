@@ -70,7 +70,7 @@ export function PortfolioRebalance({ keep, onSnapshotChange, initialCondition = 
 
   return (
     <section className="card col pf" id="pf-rebalance" aria-labelledby="pf-title">
-      <h2 className="b" id="pf-title">PF-01 · paper rebalance proposal</h2>
+      <h2 className="b" id="pf-title" tabIndex={-1}>PF-01 · paper rebalance proposal</h2>
       <dl className="kvs sm">
         <dt>Account</dt><dd>PF-01 paper portfolio (fixture)</dd>
         <dt>Mode</dt><dd><b>Paper · simulated.</b> Live orders are unavailable: no broker or account is connected.</dd>

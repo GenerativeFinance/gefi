@@ -1,7 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Shell, type Axis } from "@/components/m8/shell";
+import { Shell } from "@/components/m8/shell";
 import { RenewableResultView } from "@/components/m8/renewable-result-view";
 import { FocusHeading } from "@/components/m8/focus-heading";
 import { ResultKindLabel } from "@/components/m8/result-kind-label";
@@ -11,7 +11,7 @@ import { initialRuns, journeyQuery, signedUsd, summarizeRun } from "@/lib/m8/mod
 import { RUNWAY_METHOD_HREF, WORKED_EXAMPLE } from "@/lib/m8/learning-context";
 import { registerRecordFor } from "@/lib/m8/model-register-record";
 import { DEFAULT_RUN, SAMPLE_EVALUATION, persistedRunHref, resolveModelResults, type ResultsQuery } from "@/lib/m8/model-results";
-import { AUTHORIZED_VS_LOCAL, RESULT_KINDS } from "@/lib/m8/result-kind";
+import { AUTHORIZED_VS_LOCAL, RESULT_KINDS, resultAxes as axes } from "@/lib/m8/result-kind";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -36,11 +36,6 @@ export async function generateMetadata(props: Props) {
 }
 
 const demoHref = `/models/builder?${journeyQuery(DEFAULT_RUN)}`;
-const axes = (data: string, compute: string): Axis[] => [
-  { icon: "db", label: "Data", value: data },
-  { icon: "cpu", label: "Compute", value: compute },
-  { icon: "flag", label: "Environment", value: "Research" },
-];
 
 function NextActions({ links }: { links: { href: string; label: string }[] }) {
   return <nav aria-label="Next actions" className="row">
@@ -66,7 +61,7 @@ export default async function ModelResults(props: Props) {
   const crumbs = ["Models", definition.name, "Results"];
 
   if (result.view === "recorded") return <Shell active="registry" project="All demo projects" crumbs={["Models", "Renewable Project Modeler", "Recorded results"]}
-    axes={[{ icon: "db", label: "Data", value: "Public synthetic fixtures" }, { icon: "cpu", label: "Compute", value: "Recorded outputs" }, { icon: "flag", label: "Environment", value: "Research" }]}>
+    axes={[{ icon: "db", label: "Data", value: "Public synthetic fixtures" }, { icon: "cpu", label: "Compute", value: "Recorded outputs" }, { icon: "shield", label: "Verification", value: "No proof" }, { icon: "flag", label: "Environment", value: "Research" }]}>
     <div className="ph"><div><h1>Renewable project results</h1><p>Review modeled energy, signed electricity cash and financing limits against their exact recorded case.</p></div></div>
     <Suspense fallback={<p role="status">Loading and checking the selected public evidence…</p>}><RenewableResultView /></Suspense>
   </Shell>;

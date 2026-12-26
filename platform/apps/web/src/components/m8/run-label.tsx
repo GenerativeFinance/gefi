@@ -4,7 +4,7 @@ import { CopyId } from "./g10-copy-id";
 
 /** G10-S02: a run calculated in this tab goes by its name; a demo fixture keeps its short ID. */
 export function RunLabel({ run }: { run: RunSnapshot }) {
-  return <span className={run.origin === "local_session" ? undefined : "mono"} style={{ overflowWrap: "anywhere" }}>{runName(run)}</span>;
+  return <span className={run.origin === "local_session" ? undefined : "mono"} style={{ overflowWrap: "break-word" }}>{runName(run)}</span>;
 }
 
 /** The exact ID with Copy ID, shown once where the page identifies the run. The button is not printed. */

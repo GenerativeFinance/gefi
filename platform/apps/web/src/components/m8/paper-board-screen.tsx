@@ -5,10 +5,12 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { axisLabels, axisTicks } from "@/lib/m8/chart-axis";
 import {
   chartValue, countMessage, filterRows, hrefFor, pickState, resolveState, splitRow, stateTone, validateFields,
   type BoardChart, type BoardRow, type BoardScreen, type BoardTable,
 } from "@/lib/m8/paper-portfolio-board";
+import { ChartKey, useChartWidth, ValueLines } from "./chart-parts";
 import styles from "./paper-board.module.css";
 
 export type BoardNavItem = { key: string; label: string; href: string };
@@ -126,7 +128,7 @@ export function PaperBoardScreen({
     {formSlot !== undefined ? formSlot : (screen.fields && <BoardForm screen={screen} H={H} onSubmit={onSubmit} onSaved={next => choose(next)} />)}
 
     {tableSlot !== undefined ? tableSlot : (rows && screen.cols && <section className="col" aria-labelledby={`${id}-tbl`}>
-      <H className={styles.sr} id={`${id}-tbl`}>{tableLabel}</H>
+      <H className="sr-only" id={`${id}-tbl`}>{tableLabel}</H>
       {screen.search && <div className={styles.search}>
         <label>{screen.search}<input ref={searchRef} className="btn" type="search" value={query}
           onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === "Escape") setQuery(""); }} /></label>
@@ -167,13 +169,13 @@ function HSub({ level, className, children }: { level: "h2" | "h3"; className?: 
 export function BoardTableView({ cols, rows, label, minW, caption }: { cols: string[]; rows: BoardRow[]; label: string; minW?: string; caption?: string }) {
   return <div className="tw" role="region" aria-label={label} tabIndex={0}>
     <table className="tbl" style={{ minWidth: minW ?? 640 }}>
-      <caption className={styles.sr}>{caption ?? label}</caption>
+      <caption className="sr-only">{caption ?? label}</caption>
       <thead><tr>{cols.map(c => <th key={c} scope="col">{c}</th>)}{rows.some(r => splitRow(r).meta.act) && <th scope="col">Open</th>}</tr></thead>
       <tbody>{rows.map((r, i) => {
         const { head, cells, meta } = splitRow(r);
         const name = head.split(" · ")[0];
-        return <tr key={`${head}-${i}`}><th scope="row" style={{ whiteSpace: "normal", minWidth: 120 }}>{head}</th>{cells.map((c, k) => <td key={k} className="num">{c}</td>)}
-          {rows.some(x => splitRow(x).meta.act) && <td>{meta.act && meta.to ? <Link className={`btn s ${styles.rowAct}`} href={hrefFor(meta.to, meta.st, meta.ctx)}>{meta.act} for {name}</Link> : null}</td>}
+        return <tr key={`${head}-${i}`}><th scope="row" style={{ whiteSpace: head.includes(" ") ? "normal" : "nowrap", minWidth: 120 }}>{head}</th>{cells.map((c, k) => <td key={k} className="num">{c}</td>)}
+          {rows.some(x => splitRow(x).meta.act) && <td>{meta.act && meta.to ? <Link className={`btn s ${styles.rowAct}`} style={{ whiteSpace: name.includes(" ") ? "normal" : "nowrap" }} href={hrefFor(meta.to, meta.st, meta.ctx)}>{meta.act} for {name}</Link> : null}</td>}
         </tr>;
       })}</tbody>
     </table>
@@ -193,28 +195,44 @@ function ChartWithTable({ chart, H }: { chart: BoardChart; H: "h2" | "h3" }) {
   const [table, setTable] = useState(false);
   // At 320 px the design replaces the chart with its exact-values table by default; a button still shows the chart.
   useEffect(() => { if (window.matchMedia("(max-width: 320px)").matches) setTable(true); }, []);
-  const all = chart.series.flatMap(s => s.values).filter((v): v is number => v !== null);
-  const max = Math.max(0, ...all), min = Math.min(0, ...all), span = (max - min) || 1;
-  const W = 640, Hh = 200, pad = 24, groupW = (W - pad * 2) / chart.labels.length, barW = Math.min(28, (groupW - 8) / chart.series.length);
-  const y = (v: number) => pad + (max - v) / span * (Hh - pad * 2);
-  const colors = ["var(--prit)", "var(--inf)", "var(--sim)"];
+  const all = chart.series.flatMap(s => s.values);
+  const ticks = axisTicks(all.filter((v): v is number => v !== null));
+  const T = 10, B = 200, L = Math.ceil(14 + 7.3 * Math.max(...axisLabels(ticks, chart.suffix).map(t => t.length)));
+  // Labels too close to stand side by side take two lines in turn, so a phone shows every bar without scrolling.
+  const wide = 4 + 3.6 * Math.max(...chart.labels.slice(1).map((label, i) => label.length + chart.labels[i].length));
+  const [region, W] = useChartWidth(L + 6 + Math.max(wide / 2, 6 + 8 * chart.series.length) * chart.labels.length);
+  const band = (W - L - 6) / chart.labels.length, barW = Math.min(24, (band - 6) / chart.series.length);
+  const second = band < wide ? 16 : 0;
+  const y = (v: number) => B - (v - ticks[0]) / (ticks.at(-1)! - ticks[0] || 1) * (B - T);
+  // Each series has its own fill as well as its own colour: solid, hatched, open.
+  const marks = [{ fill: "var(--prit)" }, { fill: `url(#${id}-hatch)`, stroke: "var(--inf)" }, { fill: "none", stroke: "var(--sim)", strokeWidth: 2 }];
+  const outline = { stroke: "currentColor", strokeWidth: 2 };
+  const marked = chart.mark === undefined ? null : chart.series[0].values[chart.mark];
   const alt = `${chart.title}. ${chart.series.map(s => `${s.name}: ${s.values.map((v, i) => `${chart.labels[i]} ${chartValue(chart, v)}`).join(", ")}`).join(". ")}. The exact values table carries every figure.`;
-  return <section className={`card ${styles.chart}`} aria-labelledby={id}>
-    <H className="b" id={id}>{chart.title}</H>
-    <button type="button" className="btn s" aria-expanded={table} aria-controls={`${id}-t`} onClick={() => setTable(t => !t)}>{table ? "Show the chart" : "Exact values table"}</button>
-    {!table && <svg viewBox={`0 0 ${W} ${Hh + 20}`} role="img" aria-label={alt}>
-      <line x1={pad} x2={W - pad} y1={y(0)} y2={y(0)} stroke="currentColor" strokeOpacity=".4" />
-      {chart.labels.map((label, i) => <g key={label}>
-        {chart.series.map((s, k) => {
-          const v = s.values[i], x = pad + i * groupW + 4 + k * barW;
-          if (v === null) return <text key={k} x={x + barW / 2} y={y(0) - 4} fontSize="12" textAnchor="middle" fill="currentColor">?</text>;
-          return <rect key={k} x={x} width={barW - 2} y={Math.min(y(v), y(0))} height={Math.max(1, Math.abs(y(v) - y(0)))} fill={colors[k % 3]}
-            fillOpacity={v < 0 ? 0.55 : 1} stroke={chart.mark === i && k === 0 ? "currentColor" : "none"} strokeWidth="2" />;
-        })}
-        <text x={pad + i * groupW + groupW / 2} y={Hh + 14} fontSize="12" textAnchor="middle" fill="currentColor">{label}</text>
-      </g>)}
-    </svg>}
-    {!table && <p className="xs mu">{chart.series.length > 1 ? chart.series.map((s, k) => `${["1st", "2nd", "3rd"][k]} bar = ${s.name}`).join(" · ") : `Bar = ${chart.series[0].name}`} · faded bars are below zero · “?” = missing value, never zero</p>}
+  return <section className="card col" aria-labelledby={id}>
+    <div className="row"><H className="b" id={id}>{chart.title}</H><span className="sp" />
+      <button type="button" className="btn s" aria-expanded={table} aria-controls={`${id}-t`} onClick={() => setTable(t => !t)}>{table ? "Show the chart" : "Exact values table"}</button></div>
+    <p className="sm mu">Unit: {chart.unit} · {chart.period} · Source: PF-01 demo fixtures</p>
+    <div ref={region} className="tw" role="region" tabIndex={0} aria-label={`${chart.title}, chart`} hidden={table} style={{ maxWidth: 860 }}>
+      <svg viewBox={`0 0 ${W} ${226 + second}`} width={W} height={226 + second} style={{ display: "block" }} role="img" aria-label={alt}>
+        <defs><pattern id={`${id}-hatch`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="var(--inf)" /></pattern></defs>
+        <ValueLines ticks={ticks} unit={chart.suffix} y={y} left={L} right={W - 6} />
+        {chart.labels.map((label, i) => <g key={label}>
+          {chart.series.map((s, k) => {
+            const v = s.values[i], x = L + (i + 0.5) * band + (k - chart.series.length / 2) * barW;
+            if (v === null) return <text key={k} x={x + barW / 2} y={y(0) - 4} fontSize="12" textAnchor="middle" fill="currentColor">?</text>;
+            return <rect key={k} x={x + 1} width={barW - 2} y={Math.min(y(v), y(0))} height={Math.max(1, Math.abs(y(v) - y(0)))}
+              {...marks[k % 3]} {...(i === chart.mark && k === 0 && outline)} />;
+          })}
+          <text x={L + (i + 0.5) * band} y={218 + (i % 2) * second} fontSize="12" textAnchor="middle" fill="currentColor">{label}</text>
+        </g>)}
+      </svg>
+    </div>
+    {!table && <ChartKey items={[
+      ...chart.series.map((s, k) => ({ id: s.name, mark: <rect x="6" y="1" width="12" height="10" {...marks[k % 3]} />, text: s.name })),
+      ...(marked === null ? [] : [{ id: "outlined", mark: <rect x="6" y="1" width="12" height="10" {...marks[0]} {...outline} />, text: `Outlined: ${chart.labels[chart.mark!]}, ${chartValue(chart, marked)}` }]),
+      ...(all.includes(null) ? [{ id: "missing", mark: <text x="12" y="11" fontSize="12" textAnchor="middle" fill="currentColor">?</text>, text: "Missing value, never zero" }] : []),
+    ]} />}
     <div id={`${id}-t`} hidden={!table}>
       <BoardTableView cols={[chart.period ?? "Period", ...chart.series.map(s => `${s.name}${chart.unit ? ` (${chart.unit})` : ""}`)]}
         rows={chart.labels.map((l, i) => [l, ...chart.series.map(s => chartValue(chart, s.values[i]))])} label={`${chart.title}, exact values`} minW="320px" />

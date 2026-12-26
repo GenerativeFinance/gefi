@@ -106,7 +106,10 @@ try {
     await growthField.press("Enter");
     await page.waitForURL(/run=LOCAL-RUN-/);
     const runId = new URL(page.url()).searchParams.get("run");
+    // The header's data label follows the runs this tab holds: here the reader's own run, after the reload below only the sample.
+    const dataLabel = () => page.locator(".scope-wide .ax").first().textContent();
     const closing = await page.getByTestId("selected-closing").textContent();
+    assert.equal(await dataLabel(), "DataCalculated in this tab · not saved");
     // 3% per month gives the same closing cash as calculating with the canonical 0.03.
     assert.equal(closing.trim(), "−927,715");
     await page
@@ -126,6 +129,7 @@ try {
     await region.getByRole("button", { name: "Swap base and comparison" }).click();
     await page.waitForURL((url) => url.searchParams.get("run") === "RUN-2291" && url.searchParams.get("compare") === runId);
     await region.getByTestId("comparison-signed").getByText("USD +2,124,028", { exact: true }).waitFor();
+    assert.equal(await dataLabel(), "DataCalculated in this tab · not saved");
     await region.getByRole("button", { name: "Swap base and comparison" }).click();
     await page.waitForURL((url) => url.searchParams.get("run") === runId && url.searchParams.get("compare") === "RUN-2291");
     await region.getByTestId("comparison-signed").getByText("USD −2,124,028", { exact: true }).waitFor();
@@ -285,6 +289,7 @@ try {
     await page.waitForURL((url) => url.searchParams.get("run") === "RUN-2291" && url.searchParams.get("compare") === runId);
     await page.reload();
     await region.getByText(`Comparison run ${runId} is not available`, { exact: false }).first().waitFor();
+    assert.equal(await dataLabel(), "DataDemo fixture");
     const reviewLink = region.getByRole("link", { name: "Review packet", exact: true });
     assert.equal(new URL(await reviewLink.getAttribute("href"), base).searchParams.get("compare"), runId);
     await reviewLink.click();

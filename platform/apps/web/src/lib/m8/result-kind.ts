@@ -3,6 +3,7 @@
  * exactly one of these five labels, in words, beside its title and in the context bar. Pure data and
  * rules; no React, so the public site, workspace and tests read the same table.
  */
+import type { Axis } from "@/components/m8/shell";
 import type { RunSnapshot } from "./model-workspace.ts";
 
 export type ResultKind = "historical_study" | "research_specification" | "demo_fixture" | "browser_local" | "authorized_run";
@@ -90,6 +91,19 @@ const PRIVACY_RANK: Readonly<Record<ComparableKind, number>> = { demo_fixture: 0
 export function comparisonResultKind(a: ComparableKind, b: ComparableKind): ComparableKind {
   return PRIVACY_RANK[a] >= PRIVACY_RANK[b] ? a : b;
 }
+
+/** The four header labels of a page about runway runs, in the words of the results pages. */
+export const resultAxes = (data: string, compute: string): Axis[] => [
+  { icon: "db", label: "Data", value: data },
+  { icon: "cpu", label: "Compute", value: compute },
+  { icon: "shield", label: "Verification", value: "Not integrated" },
+  { icon: "flag", label: "Environment", value: "Research" },
+];
+
+/** Header labels for the runs a page shows, the more private label of the two; a page that cannot open its run shows no result. */
+export const runAxes = (run?: Pick<RunSnapshot, "origin">, compare = run): Axis[] => run && compare
+  ? resultAxes(RESULT_KINDS[comparisonResultKind(runResultKind(run), runResultKind(compare))].chipText, "Local calculation")
+  : resultAxes("Run not resolved", "None");
 
 /** Rows for “How an authorized run differs from a browser-local run”: behaviour, browser-local, authorized. */
 export const AUTHORIZED_VS_LOCAL: readonly (readonly [string, string, string])[] = [
