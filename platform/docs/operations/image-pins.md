@@ -51,6 +51,10 @@ Workflow service containers are test-only database containers, which #1286 puts 
 
 Pinning them changes workflows, which goes through S02 and #970.
 
+## The PostgreSQL 17 test image
+
+`Platform / TypeScript` fetches `postgres:17` once, by digest, with `platform/ci/fetch-postgres-image.sh`. It tries Docker Hub, then the AWS mirror of Docker's official images, three times each. The digest makes both sources return the same bytes. On 24 December 2026 both served it for the `17` tag. Refresh it with the monthly pins: resolve the tag as above and change the digest in the script. That change starts `postgres-image-fallback.yml`, which blocks Docker Hub on a hosted runner, fetches the image from the mirror, checks its digest and starts it.
+
 ## SBOM and scan policy (prepared, not wired)
 
 ### SBOM

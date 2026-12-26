@@ -1,0 +1,652 @@
+{
+ "input": {
+  "payment": {
+   "paymentId": "pay-1",
+   "sourceNode": "US-BANK",
+   "destinationNode": "JP-BANK",
+   "sourceCurrency": "USD",
+   "destinationCurrency": "JPY",
+   "amountMinor": "1000000",
+   "referenceRate": "150",
+   "requestTime": "2026-03-02T09:00:00Z",
+   "deadline": null
+  },
+  "currencies": {
+   "USD": 2,
+   "EUR": 2,
+   "JPY": 0
+  },
+  "hops": [
+   {
+    "hopId": "H1",
+    "provider": "prov-H1",
+    "fromNode": "US-BANK",
+    "toNode": "JP-BANK",
+    "fromCurrency": "USD",
+    "toCurrency": "JPY",
+    "fxQuote": {
+     "quoteId": "Q1",
+     "baseCurrency": "USD",
+     "quoteCurrency": "JPY",
+     "rate": "149.5",
+     "quotedAt": "2026-03-02T08:55:00Z",
+     "expiresAt": "2026-03-02T09:30:00Z"
+    },
+    "cutoffTime": "16:00",
+    "settlementMinutes": 30,
+    "complianceEligible": true,
+    "sanctionsCleared": true,
+    "available": true,
+    "maxAmountMinor": null,
+    "feeSchedule": {
+     "scheduleId": "s-H1",
+     "scheduleVersion": "v1",
+     "sourceId": "synthetic",
+     "effectiveFrom": "2026-01-01T00:00:00Z",
+     "effectiveTo": "2027-01-01T00:00:00Z",
+     "tiers": [
+      {
+       "lowerMinor": "1",
+       "upperMinor": "500000",
+       "fixedFeeMinor": "2500",
+       "percentageFee": "0.001"
+      },
+      {
+       "lowerMinor": "500001",
+       "upperMinor": null,
+       "fixedFeeMinor": "0",
+       "percentageFee": "0"
+      }
+     ]
+    }
+   },
+   {
+    "hopId": "H2",
+    "provider": "prov-H2",
+    "fromNode": "US-BANK",
+    "toNode": "HUB",
+    "fromCurrency": "USD",
+    "toCurrency": "EUR",
+    "fxQuote": {
+     "quoteId": "Q2",
+     "baseCurrency": "EUR",
+     "quoteCurrency": "USD",
+     "rate": "1.25",
+     "quotedAt": "2026-03-02T08:55:00Z",
+     "expiresAt": "2026-03-02T10:00:00Z"
+    },
+    "cutoffTime": "17:00",
+    "settlementMinutes": 60,
+    "complianceEligible": true,
+    "sanctionsCleared": true,
+    "available": true,
+    "maxAmountMinor": null,
+    "feeSchedule": {
+     "scheduleId": "s-H2",
+     "scheduleVersion": "v1",
+     "sourceId": "synthetic",
+     "effectiveFrom": "2026-01-01T00:00:00Z",
+     "effectiveTo": "2027-01-01T00:00:00Z",
+     "tiers": [
+      {
+       "lowerMinor": "1",
+       "upperMinor": "500000",
+       "fixedFeeMinor": "500",
+       "percentageFee": "0"
+      },
+      {
+       "lowerMinor": "500001",
+       "upperMinor": null,
+       "fixedFeeMinor": "0",
+       "percentageFee": "0.01"
+      }
+     ]
+    }
+   },
+   {
+    "hopId": "H3",
+    "provider": "prov-H3",
+    "fromNode": "HUB",
+    "toNode": "JP-BANK",
+    "fromCurrency": "EUR",
+    "toCurrency": "JPY",
+    "fxQuote": {
+     "quoteId": "Q3",
+     "baseCurrency": "EUR",
+     "quoteCurrency": "JPY",
+     "rate": "187.5",
+     "quotedAt": "2026-03-02T08:50:00Z",
+     "expiresAt": "2026-03-02T12:00:00Z"
+    },
+    "cutoffTime": "15:00",
+    "settlementMinutes": 120,
+    "complianceEligible": true,
+    "sanctionsCleared": true,
+    "available": true,
+    "maxAmountMinor": null,
+    "feeSchedule": {
+     "scheduleId": "s-H3",
+     "scheduleVersion": "v1",
+     "sourceId": "synthetic",
+     "effectiveFrom": "2026-01-01T00:00:00Z",
+     "effectiveTo": "2027-01-01T00:00:00Z",
+     "tiers": [
+      {
+       "lowerMinor": "1",
+       "upperMinor": null,
+       "fixedFeeMinor": "0",
+       "percentageFee": "0.0005"
+      }
+     ]
+    }
+   },
+   {
+    "hopId": "H4",
+    "provider": "prov-H4",
+    "fromNode": "US-BANK",
+    "toNode": "HUB",
+    "fromCurrency": "USD",
+    "toCurrency": "EUR",
+    "fxQuote": {
+     "quoteId": "Q4",
+     "baseCurrency": "USD",
+     "quoteCurrency": "EUR",
+     "rate": "0.81",
+     "quotedAt": "2026-03-02T08:55:00Z",
+     "expiresAt": "2026-03-02T09:00:00Z"
+    },
+    "cutoffTime": "16:00",
+    "settlementMinutes": 60,
+    "complianceEligible": true,
+    "sanctionsCleared": false,
+    "available": true,
+    "maxAmountMinor": null,
+    "feeSchedule": null
+   },
+   {
+    "hopId": "H5",
+    "provider": "prov-H5",
+    "fromNode": "HUB",
+    "toNode": "US-BANK",
+    "fromCurrency": "EUR",
+    "toCurrency": "USD",
+    "fxQuote": {
+     "quoteId": "Q5",
+     "baseCurrency": "EUR",
+     "quoteCurrency": "USD",
+     "rate": "1.2",
+     "quotedAt": "2026-03-02T08:55:00Z",
+     "expiresAt": "2026-03-02T12:00:00Z"
+    },
+    "cutoffTime": "16:00",
+    "settlementMinutes": 60,
+    "complianceEligible": true,
+    "sanctionsCleared": true,
+    "available": true,
+    "maxAmountMinor": null,
+    "feeSchedule": {
+     "scheduleId": "s-H5",
+     "scheduleVersion": "v1",
+     "sourceId": "synthetic",
+     "effectiveFrom": "2026-01-01T00:00:00Z",
+     "effectiveTo": "2027-01-01T00:00:00Z",
+     "tiers": [
+      {
+       "lowerMinor": "1",
+       "upperMinor": null,
+       "fixedFeeMinor": "0",
+       "percentageFee": "0"
+      }
+     ]
+    }
+   }
+  ],
+  "search": {
+   "maxHops": 3,
+   "maxPaths": 50
+  },
+  "objective": "min_cost",
+  "requestedAssurance": "none"
+ },
+ "output": {
+  "model": "GF-M14",
+  "modelVersion": "payment-router-fee-tiers-1.0.0",
+  "configurationSha256": "fdb4cf5c3b47e3a77505ab9953ff04f666ce84c4e51aef5b2f974e5a334708e7",
+  "experimentStatus": "not_run",
+  "assurance": "unsupported_complete_workload",
+  "sourceIdentityStatus": "caller_declared_not_registry_verified",
+  "computationStatus": "computed_provisional",
+  "paymentInitiation": "not_supported_recommendation_only",
+  "feeModel": "versioned_tier_schedule_ceil",
+  "baseProducerVersion": "payment-router-1.0.0",
+  "units": {
+   "amounts": "integer minor units of the stated currency",
+   "fees": "integer minor units of the hop fromCurrency; tier bounds in the same units",
+   "fxRate": "quoteCurrency major units per 1 baseCurrency major unit (exact decimal)",
+   "cost": "destination-currency minor units, exact ratio: referenceLanded - landed",
+   "times": "UTC instants YYYY-MM-DDTHH:MM:SSZ; cut-offs HH:MM UTC",
+   "latency": "integer minutes",
+   "rates": "exact {numerator, denominator} ratios"
+  },
+  "rules": {
+   "enumeration": "depth-first over hops sorted by hopId from sourceNode; simple paths only (no repeated node); hop.fromCurrency must equal the running currency (sourceCurrency first); a candidate ends at destinationNode in destinationCurrency; at most maxHops hops; stop after maxPaths candidates (searchExhaustive=false if more existed)",
+   "fee": "tier = the schedule tier whose [lowerMinor, upperMinor] (inclusive; upperMinor null = unbounded) contains amountIn; fee = fixedFeeMinor + ceil(percentageFee * amountIn); net = amountIn - fee; net <= 0 -> fees_exceed_amount",
+   "conversion": "same currency: out = net; otherwise effective = rate if baseCurrency == fromCurrency else 1/rate; exact = net * effective * 10^(toDigits - fromDigits); out = floor(exact); residual = exact - out",
+   "quoteValidity": "quotes with quotedAt > requestTime are withheld (point in time); a quote is expired when hop start time >= expiresAt",
+   "timing": "hop starts at the previous arrival (requestTime first); start later than that UTC day cut-off -> missed_cutoff (no next-day rollover); arrival = start + settlementMinutes",
+   "eligibility": "available=false -> hop_unavailable; complianceEligible=false -> ineligible_compliance; sanctionsCleared=false -> ineligible_sanctions; amountIn > maxAmountMinor -> insufficient_liquidity",
+   "deadline": "final arrival > declared deadline -> misses_deadline",
+   "feasibility": "a route is feasible only with no rejection reason; all reasons on every hop are listed",
+   "cost": "referenceLanded = amountMinor * referenceRate * 10^(destDigits - sourceDigits); cost = referenceLanded - landed",
+   "ranking": "min_cost: (cost, arrival, hops, routeId); earliest_arrival: (arrival, cost, hops, routeId)",
+   "noRoute": "no feasible candidate -> result 'no_feasible_route', recommendedRoute null",
+   "feeSchedule": "feeSchedule null -> no_fee_schedule; hop start outside [effectiveFrom, effectiveTo) -> fee_schedule_not_effective; amountIn outside every tier -> amount_outside_fee_schedule; any of these stops the amount, like a missing FX quote"
+  },
+  "paymentId": "pay-1",
+  "objective": "min_cost",
+  "sourceCurrency": "USD",
+  "destinationCurrency": "JPY",
+  "amountMinor": "1000000",
+  "requestTime": "2026-03-02T09:00:00Z",
+  "deadline": null,
+  "search": {
+   "maxHops": 3,
+   "maxPaths": 50,
+   "candidatesEvaluated": 3,
+   "searchExhaustive": true
+  },
+  "withheldQuotes": {
+   "count": 0,
+   "quoteIds": []
+  },
+  "result": "route_recommended",
+  "recommendedRoute": {
+   "routeId": "H1",
+   "hopCount": 1,
+   "hops": [
+    {
+     "hopId": "H1",
+     "provider": "prov-H1",
+     "fromNode": "US-BANK",
+     "toNode": "JP-BANK",
+     "fromCurrency": "USD",
+     "toCurrency": "JPY",
+     "startTime": "2026-03-02T09:00:00Z",
+     "cutoffTime": "16:00",
+     "amountInMinor": "1000000",
+     "feeMinor": "0",
+     "netMinor": "1000000",
+     "amountOutMinor": "1495000",
+     "fxRoundingResidualMinor": {
+      "numerator": "0",
+      "denominator": "1"
+     },
+     "quote": {
+      "quoteId": "Q1",
+      "baseCurrency": "USD",
+      "quoteCurrency": "JPY",
+      "rate": "149.5",
+      "effectiveRate": {
+       "numerator": "299",
+       "denominator": "2"
+      },
+      "quotedAt": "2026-03-02T08:55:00Z",
+      "expiresAt": "2026-03-02T09:30:00Z"
+     },
+     "feeTier": {
+      "scheduleId": "s-H1",
+      "scheduleVersion": "v1",
+      "sourceId": "synthetic",
+      "effectiveFrom": "2026-01-01T00:00:00Z",
+      "effectiveTo": "2027-01-01T00:00:00Z",
+      "tierIndex": 1,
+      "lowerMinor": "500001",
+      "upperMinor": null,
+      "fixedFeeMinor": "0",
+      "percentageFee": "0",
+      "percentageFeeExactMinor": {
+       "numerator": "0",
+       "denominator": "1"
+      }
+     },
+     "arrivalTime": "2026-03-02T09:30:00Z",
+     "rejectionReasons": []
+    }
+   ],
+   "departureTime": "2026-03-02T09:00:00Z",
+   "arrivalTime": "2026-03-02T09:30:00Z",
+   "elapsedMinutes": 30,
+   "landedAmountMinor": "1495000",
+   "referenceLandedMinor": {
+    "numerator": "1500000",
+    "denominator": "1"
+   },
+   "totalCostDestinationMinor": {
+    "numerator": "5000",
+    "denominator": "1"
+   },
+   "feesByCurrency": {
+    "USD": "0"
+   },
+   "quoteExpiries": [
+    {
+     "hopId": "H1",
+     "quoteId": "Q1",
+     "expiresAt": "2026-03-02T09:30:00Z"
+    }
+   ],
+   "earliestQuoteExpiry": "2026-03-02T09:30:00Z",
+   "rank": 1
+  },
+  "feasibleRoutes": [
+   {
+    "routeId": "H1",
+    "hopCount": 1,
+    "hops": [
+     {
+      "hopId": "H1",
+      "provider": "prov-H1",
+      "fromNode": "US-BANK",
+      "toNode": "JP-BANK",
+      "fromCurrency": "USD",
+      "toCurrency": "JPY",
+      "startTime": "2026-03-02T09:00:00Z",
+      "cutoffTime": "16:00",
+      "amountInMinor": "1000000",
+      "feeMinor": "0",
+      "netMinor": "1000000",
+      "amountOutMinor": "1495000",
+      "fxRoundingResidualMinor": {
+       "numerator": "0",
+       "denominator": "1"
+      },
+      "quote": {
+       "quoteId": "Q1",
+       "baseCurrency": "USD",
+       "quoteCurrency": "JPY",
+       "rate": "149.5",
+       "effectiveRate": {
+        "numerator": "299",
+        "denominator": "2"
+       },
+       "quotedAt": "2026-03-02T08:55:00Z",
+       "expiresAt": "2026-03-02T09:30:00Z"
+      },
+      "feeTier": {
+       "scheduleId": "s-H1",
+       "scheduleVersion": "v1",
+       "sourceId": "synthetic",
+       "effectiveFrom": "2026-01-01T00:00:00Z",
+       "effectiveTo": "2027-01-01T00:00:00Z",
+       "tierIndex": 1,
+       "lowerMinor": "500001",
+       "upperMinor": null,
+       "fixedFeeMinor": "0",
+       "percentageFee": "0",
+       "percentageFeeExactMinor": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "arrivalTime": "2026-03-02T09:30:00Z",
+      "rejectionReasons": []
+     }
+    ],
+    "departureTime": "2026-03-02T09:00:00Z",
+    "arrivalTime": "2026-03-02T09:30:00Z",
+    "elapsedMinutes": 30,
+    "landedAmountMinor": "1495000",
+    "referenceLandedMinor": {
+     "numerator": "1500000",
+     "denominator": "1"
+    },
+    "totalCostDestinationMinor": {
+     "numerator": "5000",
+     "denominator": "1"
+    },
+    "feesByCurrency": {
+     "USD": "0"
+    },
+    "quoteExpiries": [
+     {
+      "hopId": "H1",
+      "quoteId": "Q1",
+      "expiresAt": "2026-03-02T09:30:00Z"
+     }
+    ],
+    "earliestQuoteExpiry": "2026-03-02T09:30:00Z",
+    "rank": 1
+   },
+   {
+    "routeId": "H2>H3",
+    "hopCount": 2,
+    "hops": [
+     {
+      "hopId": "H2",
+      "provider": "prov-H2",
+      "fromNode": "US-BANK",
+      "toNode": "HUB",
+      "fromCurrency": "USD",
+      "toCurrency": "EUR",
+      "startTime": "2026-03-02T09:00:00Z",
+      "cutoffTime": "17:00",
+      "amountInMinor": "1000000",
+      "feeMinor": "10000",
+      "netMinor": "990000",
+      "amountOutMinor": "792000",
+      "fxRoundingResidualMinor": {
+       "numerator": "0",
+       "denominator": "1"
+      },
+      "quote": {
+       "quoteId": "Q2",
+       "baseCurrency": "EUR",
+       "quoteCurrency": "USD",
+       "rate": "1.25",
+       "effectiveRate": {
+        "numerator": "4",
+        "denominator": "5"
+       },
+       "quotedAt": "2026-03-02T08:55:00Z",
+       "expiresAt": "2026-03-02T10:00:00Z"
+      },
+      "feeTier": {
+       "scheduleId": "s-H2",
+       "scheduleVersion": "v1",
+       "sourceId": "synthetic",
+       "effectiveFrom": "2026-01-01T00:00:00Z",
+       "effectiveTo": "2027-01-01T00:00:00Z",
+       "tierIndex": 1,
+       "lowerMinor": "500001",
+       "upperMinor": null,
+       "fixedFeeMinor": "0",
+       "percentageFee": "0.01",
+       "percentageFeeExactMinor": {
+        "numerator": "10000",
+        "denominator": "1"
+       }
+      },
+      "arrivalTime": "2026-03-02T10:00:00Z",
+      "rejectionReasons": []
+     },
+     {
+      "hopId": "H3",
+      "provider": "prov-H3",
+      "fromNode": "HUB",
+      "toNode": "JP-BANK",
+      "fromCurrency": "EUR",
+      "toCurrency": "JPY",
+      "startTime": "2026-03-02T10:00:00Z",
+      "cutoffTime": "15:00",
+      "amountInMinor": "792000",
+      "feeMinor": "396",
+      "netMinor": "791604",
+      "amountOutMinor": "1484257",
+      "fxRoundingResidualMinor": {
+       "numerator": "1",
+       "denominator": "2"
+      },
+      "quote": {
+       "quoteId": "Q3",
+       "baseCurrency": "EUR",
+       "quoteCurrency": "JPY",
+       "rate": "187.5",
+       "effectiveRate": {
+        "numerator": "375",
+        "denominator": "2"
+       },
+       "quotedAt": "2026-03-02T08:50:00Z",
+       "expiresAt": "2026-03-02T12:00:00Z"
+      },
+      "feeTier": {
+       "scheduleId": "s-H3",
+       "scheduleVersion": "v1",
+       "sourceId": "synthetic",
+       "effectiveFrom": "2026-01-01T00:00:00Z",
+       "effectiveTo": "2027-01-01T00:00:00Z",
+       "tierIndex": 0,
+       "lowerMinor": "1",
+       "upperMinor": null,
+       "fixedFeeMinor": "0",
+       "percentageFee": "0.0005",
+       "percentageFeeExactMinor": {
+        "numerator": "396",
+        "denominator": "1"
+       }
+      },
+      "arrivalTime": "2026-03-02T12:00:00Z",
+      "rejectionReasons": []
+     }
+    ],
+    "departureTime": "2026-03-02T09:00:00Z",
+    "arrivalTime": "2026-03-02T12:00:00Z",
+    "elapsedMinutes": 180,
+    "landedAmountMinor": "1484257",
+    "referenceLandedMinor": {
+     "numerator": "1500000",
+     "denominator": "1"
+    },
+    "totalCostDestinationMinor": {
+     "numerator": "15743",
+     "denominator": "1"
+    },
+    "feesByCurrency": {
+     "EUR": "396",
+     "USD": "10000"
+    },
+    "quoteExpiries": [
+     {
+      "hopId": "H2",
+      "quoteId": "Q2",
+      "expiresAt": "2026-03-02T10:00:00Z"
+     },
+     {
+      "hopId": "H3",
+      "quoteId": "Q3",
+      "expiresAt": "2026-03-02T12:00:00Z"
+     }
+    ],
+    "earliestQuoteExpiry": "2026-03-02T10:00:00Z",
+    "rank": 2
+   }
+  ],
+  "rejectedRoutes": [
+   {
+    "routeId": "H4>H3",
+    "hopCount": 2,
+    "hops": [
+     {
+      "hopId": "H4",
+      "provider": "prov-H4",
+      "fromNode": "US-BANK",
+      "toNode": "HUB",
+      "fromCurrency": "USD",
+      "toCurrency": "EUR",
+      "startTime": "2026-03-02T09:00:00Z",
+      "cutoffTime": "16:00",
+      "amountInMinor": "1000000",
+      "feeMinor": null,
+      "netMinor": null,
+      "amountOutMinor": null,
+      "fxRoundingResidualMinor": null,
+      "quote": {
+       "quoteId": "Q4",
+       "baseCurrency": "USD",
+       "quoteCurrency": "EUR",
+       "rate": "0.81",
+       "effectiveRate": {
+        "numerator": "81",
+        "denominator": "100"
+       },
+       "quotedAt": "2026-03-02T08:55:00Z",
+       "expiresAt": "2026-03-02T09:00:00Z"
+      },
+      "feeTier": null,
+      "arrivalTime": "2026-03-02T10:00:00Z",
+      "rejectionReasons": [
+       "ineligible_sanctions",
+       "expired_quote",
+       "no_fee_schedule"
+      ]
+     },
+     {
+      "hopId": "H3",
+      "provider": "prov-H3",
+      "fromNode": "HUB",
+      "toNode": "JP-BANK",
+      "fromCurrency": "EUR",
+      "toCurrency": "JPY",
+      "startTime": "2026-03-02T10:00:00Z",
+      "cutoffTime": "15:00",
+      "amountInMinor": null,
+      "feeMinor": null,
+      "netMinor": null,
+      "amountOutMinor": null,
+      "fxRoundingResidualMinor": null,
+      "quote": {
+       "quoteId": "Q3",
+       "baseCurrency": "EUR",
+       "quoteCurrency": "JPY",
+       "rate": "187.5",
+       "effectiveRate": {
+        "numerator": "375",
+        "denominator": "2"
+       },
+       "quotedAt": "2026-03-02T08:50:00Z",
+       "expiresAt": "2026-03-02T12:00:00Z"
+      },
+      "feeTier": null,
+      "arrivalTime": "2026-03-02T12:00:00Z",
+      "rejectionReasons": []
+     }
+    ],
+    "departureTime": "2026-03-02T09:00:00Z",
+    "arrivalTime": "2026-03-02T12:00:00Z",
+    "elapsedMinutes": 180,
+    "rejectionReasons": [
+     {
+      "hopId": "H4",
+      "reason": "ineligible_sanctions"
+     },
+     {
+      "hopId": "H4",
+      "reason": "expired_quote"
+     },
+     {
+      "hopId": "H4",
+      "reason": "no_fee_schedule"
+     }
+    ]
+   }
+  ],
+  "limitations": [
+   "Recommendation only: no payment is authorised, initiated or transmitted.",
+   "Quotes, fees, liquidity, cut-offs and eligibility flags are caller-declared and not verified.",
+   "No sanctions screening is performed; sanctionsCleared is an input flag.",
+   "Missed cut-offs are rejected, not rolled to the next business day; no holiday calendars.",
+   "Settlement latency is a declared constant per hop; no delay prediction or guarantee.",
+   "Fee schedules, tiers and effective dates are caller-declared; no provider schedule is authenticated or approved.",
+   "Tier choice depends only on the amount entering the hop; no volume aggregation across payments or periods."
+  ]
+ }
+}
