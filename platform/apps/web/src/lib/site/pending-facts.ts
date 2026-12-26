@@ -51,6 +51,24 @@ export const PENDING_FACTS = {
     meanwhile: "Reloading does not delete owner-stored records. Retention periods and deletion scope, including audit history, are not reported by the current interface.",
     page: "/legal",
   },
+  "personal-processor": {
+    item: "My workspace processing providers and regions",
+    owner: "privacy",
+    meanwhile: "My workspace takes synthetic figures only. Do not enter real company figures.",
+    page: "/privacy",
+  },
+  "personal-training": {
+    item: "Training-use terms for runs and report drafts saved to My workspace",
+    owner: "privacy",
+    meanwhile: "Training use is not confirmed. My workspace takes synthetic figures only.",
+    page: "/privacy",
+  },
+  "personal-retention": {
+    item: "How long My workspace keeps saved runs and drafts, and what deletion removes",
+    owner: "privacy",
+    meanwhile: "Saved runs and drafts stay until they are removed. To keep nothing on a service, use the calculator without saving.",
+    page: "/privacy",
+  },
   "contact-processor": {
     item: "Web hosting and form service providers, and their processing regions, for contact requests",
     owner: "privacy",

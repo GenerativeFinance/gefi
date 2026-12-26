@@ -25,8 +25,21 @@ const ACTIVITIES: { id: string; name: string; heading: ReactNode; status: ReactN
   {
     id: "runway", name: "Runway example", heading: "Runway example",
     status: <span className="st run"><SiteIcon name="check" size={12} />Available</span>,
-    answers: { data: "The six numbers you type, or the sample values", where: "In your browser tab", who: "Only you", training: "No. It never reaches us", kept: "Nothing after reload. Close the tab to delete", export: "The download holds your inputs, 24 monthly rows and the explanation. You choose who gets it" },
+    answers: { data: "The six numbers you type, or the sample values", where: "In your browser tab. Saving a run to My workspace is a separate activity", who: "Only you", training: "No. It never reaches us unless you save it", kept: "Nothing after reload, unless you choose Keep in this browser. Close the tab to delete the rest", export: "The download holds your inputs, 24 monthly rows and the explanation. You choose who gets it" },
     action: <Link className="btn" href="/explore/models/cash-flow-runway#try">Try the runway example</Link>,
+  },
+  {
+    id: "personal", name: "My workspace", heading: "My workspace",
+    status: <span className="st spec">Only where this site offers it</span>,
+    answers: {
+      data: "The six numbers of a run you choose to save, and the result calculated from them. A saved report draft holds your choices and no figure. Synthetic figures only for now",
+      where: <>The workspace service of this site stores them. Providers and regions: <PendingFact id="personal-processor" /></>,
+      who: "Only you can open them, after signing in. My workspace has no members, and an organization’s administrators cannot open it. This describes who can open it, not a separate system",
+      training: <PendingFact id="personal-training" />,
+      kept: <>Saved runs and drafts stay after you reload or sign out. Retention and deletion terms: <PendingFact id="personal-retention" /></>,
+      export: "Nothing is shared or sent. You print a private report from your browser, and you choose who gets it",
+    },
+    action: <Link className="btn" href="/workspace/personal">Open My workspace</Link>,
   },
   {
     id: "contact", name: "Contact or access request", heading: "Contact or access request",
@@ -64,7 +77,7 @@ const ACTIVITIES: { id: string; name: string; heading: ReactNode; status: ReactN
     id: "accounts", name: "Public registration and connections", heading: "Public registration and connections",
     status: <span className="st spec"><SiteIcon name="clock" size={12} />Not available yet</span>,
     answers: { data: "No self-service registration or external data connection is offered here", where: "—", who: "—", training: <>Published terms: <PendingFact id="privacy-policy" /></>, kept: "—", export: "—" },
-    action: <p className="xs mu">Local file analysis and provisioned owner-service readers are separate activities. This public page does not create an account or connect a dataset.</p>,
+    action: <p className="xs mu">Local file analysis, My workspace and provisioned owner-service readers are separate activities. This public page does not create an account or connect a dataset.</p>,
   },
 ];
 
@@ -79,12 +92,12 @@ export default function PrivacyPage() {
 <div className="a read">
 <p className="eyebrow">Privacy overview</p>
 <h1 className="h1" style={{fontSize: "52px", marginTop: "10px"}}>What happens to your data</h1>
-<p className="lead" style={{marginTop: "16px"}}>It depends on the activity. Local examples, contact requests and owner-authorized records have different data and storage rules. The full privacy policy isn’t published yet; <Link href="/legal#open-items">see what’s still open</Link> and who confirms it.</p>
+<p className="lead" style={{marginTop: "16px"}}>It depends on the activity. Local examples, runs saved to My workspace, contact requests and owner-authorized records have different data and storage rules. The full privacy policy isn’t published yet; <Link href="/legal#open-items">see what’s still open</Link> and who confirms it.</p>
 </div>
 <aside className="b card" aria-labelledby="short">
 <h2 id="short" className="b" style={{fontSize: "17px"}}>The short version</h2>
 <ul className="sm" style={{listStyle: "none", padding: "0", marginTop: "12px", display: "flex", flexDirection: "column", gap: "10px"}}>
-<li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="lock" size={16} /><span>The runway example runs in your browser. We never receive those numbers.</span></li>
+<li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="lock" size={16} /><span>The runway example runs in your browser. We never receive those numbers unless you save a run to My workspace, where this site offers it.</span></li>
 <li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="msg" size={16} /><span>A contact request goes to GeFi’s web server, which forwards it only when delivery is configured. The form reports failure or unavailability and keeps your text.</span></li>
 <li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="upload" size={16} /><span>Owner-authorized cash review uses a separate service with retained records and current-access checks. It does not share the local example’s storage rules.</span></li>
 </ul>
@@ -123,7 +136,7 @@ export default function PrivacyPage() {
 <div>
 <h2 id="ret" className="h3">Logs and history aren’t the same thing</h2>
 <p style={{marginTop: "10px"}}>Your <b>history</b> is what you can see and reopen, such as past runs or reports. A <b>log</b> is our internal record that something happened, kept for security and audit.</p>
-<p style={{marginTop: "10px"}}>The public runway example has no saved service-side run history. Owner-authorized cash review retains records separately. Whether deletion removes visible history, audit records or service copies depends on terms that are not reported here (<PendingFact id="log-retention" />).</p>
+<p style={{marginTop: "10px"}}>The public runway example has no saved service-side run history unless you save a run to My workspace. Owner-authorized cash review retains records separately. Whether deletion removes visible history, audit records or service copies depends on terms that are not reported here (<PendingFact id="log-retention" />).</p>
 </div>
 <div className="card" style={{background: "#FAFBFF"}}>
 <p className="b sm">Example, once accounts exist <span className="st spec" style={{marginLeft: "6px"}}>Proposed</span></p>

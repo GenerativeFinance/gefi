@@ -3,6 +3,9 @@
 // scrolls sideways. Run against a production server: WEB_TEST_URL=http://localhost:3235.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import "./ts-extension-hook.mjs";
+
+const { RECORDED_REFERENCES } = await import("../src/lib/m8/model-results.ts");
 
 const base = process.env.WEB_TEST_URL || "http://localhost:3235";
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
@@ -131,6 +134,20 @@ try {
     assert.equal(await page.getByRole("link", { name: "Open authorized models" }).getAttribute("href"), "/workspace/models");
     await reflows(page);
     row.registry = "columns, named actions";
+    // Every recorded address leads to its heading, with the profile or scenario it names. The answers do not depend on the width.
+    if (width === 1440) {
+      for (const [slug, reference] of Object.entries(RECORDED_REFERENCES)) {
+        // Another heading of the page that is already open gives no new answer.
+        response = await page.goto(base + reference.href);
+        if (response) assert.equal(response.status(), 200, `${slug}: ${reference.href}`);
+        const { hash } = new URL(reference.href, base);
+        if (!hash) continue;
+        const target = page.locator(`[id="${hash.slice(1)}"]`);
+        await target.waitFor();
+        assert.equal(await target.count(), 1, `${slug}: one target for ${hash}`);
+      }
+      row.recorded = `${Object.keys(RECORDED_REFERENCES).length} addresses, each with its heading`;
+    }
     results.push(row);
     await page.close();
   }

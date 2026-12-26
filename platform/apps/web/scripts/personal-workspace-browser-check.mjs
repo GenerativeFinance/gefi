@@ -496,7 +496,16 @@ try {
     assert.ok(await hasFocus(full.getByRole("heading")), "the Create button went away with focus, so the refusal has it");
     owner.state.workspaceLimit = room;
     await page.goto(`${base}/workspace/personal`);
-    await page.getByTestId("personal-first-visit").getByRole("button", { name: "Create My workspace" }).click();
+    const firstVisit = page.getByTestId("personal-first-visit"), createButton = firstVisit.getByRole("button", { name: "Create My workspace" });
+    await createButton.waitFor();
+    // The store fails once: nothing is called created, the page keeps its button, and choosing it again works.
+    const people = owner.state.people.size;
+    owner.setMode("store_failed");
+    await createButton.click();
+    await firstVisit.getByRole("alert").filter({ hasText: "My workspace was not created: the workspace service could not store it just now. You can choose Create again." }).waitFor();
+    assert.equal(owner.state.people.size, people);
+    owner.setMode("on");
+    await createButton.click();
     await page.getByTestId("personal-runs-empty").waitFor();
     assert.equal(await page.getByTestId("personal-runs").getByRole("link", { name: /RUN-/ }).count(), 0);
     for (const address of ["/workspace/personal?run=RUN-0001&v=1", "/workspace/personal?run=RUN-0001&v=2", "/workspace/personal?run=RUN-0777&v=1", "/workspace/personal?run=someone&v=1"]) {
@@ -738,7 +747,7 @@ try {
     const words = await text(page);
     assert.equal(words.split("Sign-in is temporarily unavailable. Try the sample or request access.").length, 2);
     assert.equal(words.match(/unavailable/gi).length, 1);
-    for (const part of ["Your saved runs and the reports you build from them", "Only you", "Synthetic figures only for now"]) assert.ok(words.includes(part), part);
+    for (const part of ["Your saved runs and the reports you build from them, where this site offers it", "Only you", "Synthetic figures only for now", "No sign-in service is connected to this site today."]) assert.ok(words.includes(part), part);
     assert.equal(await page.locator('main a[href*="/api/auth/"], main form').count(), 0, "no sign-in is offered that cannot work");
     for (const [name, href] of [["Try the sample", "/explore/models/cash-flow-runway"], ["Request access", "/contact?topic=access"], ["Open organization access", "/workspace/access"]])
       assert.equal(await page.locator("main").getByRole("link", { name, exact: true }).getAttribute("href"), href);

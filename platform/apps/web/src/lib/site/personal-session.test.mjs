@@ -91,8 +91,9 @@ test("a member gets an organisation browser session as before, and the personal 
 test("a person without a membership gets a personal session and the same private cookie", async (t) => {
   const services = fakeServices(t, { personal: true });
   const { response, location, session } = await signIn(services, person);
-  // Without a listed return address the landing page is today's.
-  assert.equal(location, ACCESS);
+  // Without a listed return address this person goes to My workspace: the access page knows organization sessions only and
+  // would say "signed out".
+  assert.equal(location, WORKSPACE);
   assert.deepEqual(services.apiCalls, ["POST /v1/browser-sessions", "POST /v1/personal/sessions"]);
   const set = cookies(response);
   assert.match(set["__Host-gefi-google-flow"], /Max-Age=0/);
@@ -181,7 +182,8 @@ test("return after sign-in: anything else falls back to the usual page, and next
   for (const query of queries) {
     const identity = n++ % 2 ? member : person;
     const { flow, location, session } = await signIn(services, identity, query);
-    assert.equal(location, ACCESS, query);
+    // The usual page of that kind of session: the organization's access page, or the person's own space.
+    assert.equal(location, identity === member ? ACCESS : WORKSPACE, query);
     assert.ok(session, query);
     assert.equal(flow.target.searchParams.has("next"), false, query);
     assert.equal(flow.target.searchParams.get("redirect_uri"), origin + callbackPath, query);
@@ -205,7 +207,8 @@ test("the return address is bound to the sealed flow: a callback cannot add or c
     const fresh = await begin();
     services.identity = { ...person, nonce: fresh.nonce };
     const response = await finishGoogle(new Request(`${origin}${callbackPath}?${new URLSearchParams({ code: "fixture-code", state: fresh.state, ...extra })}`, { headers: { Cookie: fresh.flow } }), env);
-    assert.equal(response.headers.get("location"), ACCESS);
+    // The usual page of a personal session, not the save step named in the callback's query.
+    assert.equal(response.headers.get("location"), WORKSPACE);
   }
   // A flow cookie that was changed does not unseal.
   const listed = await begin(`?next=${encodeURIComponent(SAVE)}`);
@@ -388,23 +391,24 @@ test("signed out, both ways in are said, and a provider's button is shown only w
     const { html, text, links, headings } = await signInPage(t, { offered });
     assert.deepEqual(headings, HEADINGS);
     // What the private space is for, who can open it, and which figures it takes, before anybody signs in.
-    for (const line of ["Your saved runs and the reports you build from them", "Only you", "Synthetic figures only for now"]) assert.equal(count(text, `\n${line}\n`), 1, line);
-    // The lead says what signing in is for. It does not say that this deployment offers a private space.
-    assert.equal(count(text, "Signing in is for two things: a private space for your saved runs and reports, and your organization’s projects."), 1);
-    // The one button signs members in too. Their card says so, and only where that button is on the page.
-    assert.equal(count(text, "\nUse Continue with Google on this page\n"), offered ? 1 : 0);
+    for (const line of ["Your saved runs and the reports you build from them, where this site offers it", "Only you", "Synthetic figures only for now"]) assert.equal(count(text, `\n${line}\n`), 1, line);
+    // The lead says what signing in is for, and that a private space is not offered on every site.
+    assert.equal(count(text, "Signing in is for two things: a private space for your saved runs and reports, where this site offers it, and your organization’s projects."), 1);
     assert.deepEqual(links.filter(([, href]) => href === "/workspace/access").length, 1);
     assert.deepEqual(links.filter(([, href]) => href.startsWith("/contact")), [["Request access", "/contact?topic=access"]], "one way to ask for access");
     assert.equal(/href="[^"]*"[^>]*>\s*<\/a>/.test(html), false, "no empty link");
     const google = links.filter(([name, href]) => /google/i.test(name + href));
     if (offered) {
-      assert.deepEqual(google, [["Continue with Google", "/api/auth/google/start"]]);
+      // Each card signs in to the place it names: My workspace, or the organization's access page.
+      assert.deepEqual(google, [["Continue with Google", "/api/auth/google/start?next=%2Fworkspace%2Fpersonal"], ["Sign in as a member with Google", "/api/auth/google/start"]]);
       assert.equal(/unavailable/i.test(text), false);
       assert.equal(links.some(([name]) => name === "Try the sample"), false);
     } else {
       assert.deepEqual(google, [], "nothing on the page starts a sign-in that cannot work");
       assert.equal(/google/i.test(text), false);
       assert.equal(count(text, SENTENCE), 1);
+      // "Temporarily" is not the whole truth: the page also says that this site has no sign-in service.
+      assert.equal(count(text, "No sign-in service is connected to this site today."), 1);
       assert.equal(text.match(/unavailable/gi).length, 1, "sign-in being off is said once");
       assert.deepEqual(links.filter(([name]) => name === "Try the sample"), [["Try the sample", "/explore/models/cash-flow-runway"]]);
     }
@@ -429,7 +433,7 @@ test("each known sign-in error is announced with its own sentence, and an unknow
   const messages = {
     google: "Google sign-in could not be completed. Please try again.",
     mfa: "This workspace requires multi-factor sign-in. Turn on 2-Step Verification for your Google account, then sign in again.",
-    access: "This Google account does not have access to a workspace here. Ask your organization's administrator, or request access below.",
+    access: "You are not signed in, and nothing was saved. This Google account is not a member of an organization here, and My workspace could not be opened for it. This site may not offer My workspace yet. Ask your organization's administrator, or request access below.",
     "sign-out": "You are signed out of this browser, but the session could not be ended on the server. It expires within an hour.",
   };
   for (const [error, message] of Object.entries(messages)) {

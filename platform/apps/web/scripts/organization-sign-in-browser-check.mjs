@@ -44,7 +44,7 @@ try {
     // Nobody has to type an address to learn that it cannot be used: the panel and its ways on come first.
     const field = page.getByRole("textbox", { name: "Work email" });
     const notConnected = page.getByRole("heading", { name: "Organization sign-in is not connected yet" });
-    const waysOn = [["Open the demo workspace", "/home"], ["Request access", "/contact?topic=access"], ["Sign in to My workspace with Google", "/sign-in?next=/workspace/personal"]];
+    const waysOn = [["Open the demo workspace", "/home"], ["Request access", "/contact?topic=access"], ["Open My workspace", "/workspace/personal"]];
     const checkWaysOn = async (when) => {
       assert.equal(await notConnected.count(), 1, `${width}: ${when}: one panel`);
       assert.ok(await notConnected.isVisible(), `${width}: ${when}: the panel is shown`);

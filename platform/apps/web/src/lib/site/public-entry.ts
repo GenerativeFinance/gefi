@@ -49,9 +49,9 @@ export const ENTRY_CARDS: readonly EntryCard[] = [
     id: "personal",
     label: "My workspace · Only you",
     heading: "Save your runs and build reports from them",
-    needs: "A Google account, where this site offers My workspace. If it does not yet, you are told so and nothing is saved",
+    needs: "A Google account, where this site offers My workspace. If it does not yet, its page says so and nothing is saved",
     keeps: "The runs and report drafts you choose to save. Only you can open them. Synthetic data only for now: no real company figures",
-    action: { href: PERSONAL_SIGN_IN_HREF, label: "Sign in to My workspace" },
+    action: { href: PERSONAL_HREF, label: "Open My workspace" },
   },
   {
     id: "access",
@@ -71,17 +71,8 @@ export const ENTRY_CARDS: readonly EntryCard[] = [
   },
 ];
 
-/** The two places a person signs in to. Wherever both are offered they are shown with equal rank. */
-export const SIGN_IN_PLACES = {
-  personal: {
-    heading: "My workspace · Only you",
-    text: "Where this site offers it, save your runs and build reports from them. Only you can open them. Synthetic data only. Do not enter real company figures.",
-  },
-  organization: {
-    heading: "Your organization’s projects",
-    text: "Open the projects you share with colleagues. Your organization decides who can open each one.",
-  },
-} as const;
+/** What My workspace is, for a person who cannot open a project of an organization (the access page's "Ways in"). */
+export const MY_WORKSPACE_ENTRY = "My workspace is a private space for one person, where this site offers it. Save your runs and build reports from them. Only you can open them. Synthetic data only. Do not enter real company figures.";
 
 /** "unchecked": the check has not answered, or answered something that supports no claim (403, 503, network error). */
 export type EntryState = "firstvisit" | "returned" | "expired" | "offline" | "unchecked";

@@ -61,12 +61,13 @@ export function OrganizationSignIn({ returnPath }: { returnPath: string }) {
         <div className="flex flex-wrap gap-3">
           <Link className={`${action} border-cyan-400 text-cyan-300`} href="/home">Open the demo workspace</Link>
           <Link className={`${action} border-slate-500 text-cyan-300`} href="/contact?topic=access">Request access</Link>
-          <Link className={`${action} border-slate-500 text-cyan-300`} href="/sign-in?next=/workspace/personal">Sign in to My workspace with Google</Link>
+          <Link className={`${action} border-slate-500 text-cyan-300`} href="/workspace/personal">Open My workspace</Link>
         </div>
         <p className="text-sm text-slate-300">
-          My workspace is a private space that only you can open, and it needs no organization. The sign-in page says
-          whether you can sign in today. If your organization gave you a GeFi account,{" "}
-          <Link style={{ textDecoration: "underline" }} href="/sign-in">sign in with it</Link> there.
+          Where this site offers it, My workspace is a private space that only you can open, and it needs no
+          organization. Its page says whether it is offered here. If your organization gave you a GeFi account,{" "}
+          <Link style={{ textDecoration: "underline" }} href="/sign-in">sign in with it</Link> on the sign-in page, where
+          sign-in is available.
         </p>
       </section>
 

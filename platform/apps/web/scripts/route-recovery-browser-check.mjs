@@ -102,7 +102,9 @@ try {
     await home.focus();
     await page.keyboard.press("Enter");
     await page.waitForURL(`${base}/home`);
-    assert.equal(await page.locator("[data-recovery]").count(), 0);
+    // Home shows at once: neither the failure nor a loading status stands there first. The message names the one it saw.
+    assert.deepEqual(await page.locator("[data-recovery]").evaluateAll((list) => list.map((node) => node.dataset.recovery)), []);
+    assert.equal(await page.getByRole("heading", { level: 1 }).textContent(), "Home");
 
     // 6. The #999 not-found page stays distinct from the error boundary.
     const missing = await page.goto(`${base}/models/no-such-model-${stamp}`);

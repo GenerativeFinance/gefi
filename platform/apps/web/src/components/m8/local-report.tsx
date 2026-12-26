@@ -8,7 +8,7 @@ import { formatAssumptionValue, MODELS, resultSentence, summarizeRun, type RunSn
 import { comparisonReport } from "@/lib/m8/report-comparison";
 import { comparisonResultKind, runResultKind } from "@/lib/m8/result-kind";
 import { MODEL_SCOPE_LIMITATION } from "@/lib/m8/review-packet";
-import { runName } from "@/lib/m8/run-name";
+import { hasEnteredFigures, isEntered, runName } from "@/lib/m8/run-name";
 import { calculationWarnings } from "@/lib/m8/run-warnings";
 import { ComparisonReportPreview } from "./comparison-report-preview";
 import stack from "./comparison-report.module.css";
@@ -65,6 +65,7 @@ export function LocalReport({ run, compare, tiles, drafted, withheld, download }
   const comparison = other ? comparisonReport(run, other) : undefined;
   const warnings = calculationWarnings(run);
   const kind = runResultKind(run);
+  const entered = hasEnteredFigures(run, other);
   const prepare = () => {
     flushSync(() => setDate(today()));
     preparePrint(`Cash runway report · ${name} · ${today()}`);
@@ -77,11 +78,11 @@ export function LocalReport({ run, compare, tiles, drafted, withheld, download }
     return () => window.removeEventListener("beforeprint", beforePrint);
   });
   return (
-    <section className={`card col ${styles.report}`} aria-labelledby="local-report-h" data-testid="local-report">
+    <section className={`card col ${styles.report}`} aria-labelledby="local-report-h" data-testid="local-report" data-figures={entered ? "entered" : "sample"}>
       <div className="row">
         <span className="sm mu">Local evidence report · <RunLabel run={run} /></span>
         <ResultKindLabel kind={other ? comparisonResultKind(kind, runResultKind(other)) : kind} />
-        <span className="chip sim">Synthetic demo data</span>
+        {entered ? <span className="chip wa">Entered figures · not verified</span> : <span className="chip sim">Synthetic demo data</span>}
       </div>
       <h2 className={`b ${styles.title}`} id="local-report-h" tabIndex={-1}>How many months will our cash last?</h2>
       <p className={styles.result} data-testid="report-pinned">
@@ -135,8 +136,8 @@ export function LocalReport({ run, compare, tiles, drafted, withheld, download }
                   <tr key={a.id}>
                     <th scope="row" style={{ whiteSpace: "normal" }}>{a.id} · {a.name}</th>
                     <td data-label="Value">{formatAssumptionValue(a)}</td>
-                    <td data-label="Demo source · owner">{a.source.startsWith("User-defined demo override")
-                      ? `Typed in this session, not verified. The sample value is ${formatAssumptionValue(sample)}.`
+                    <td data-label="Demo source · owner">{isEntered(a)
+                      ? `Not the sample value: entered or loaded in this browser, not verified. The sample value is ${formatAssumptionValue(sample)}.`
                       : `${a.source} · ${a.owner}`}</td>
                   </tr>
                 );
@@ -207,7 +208,9 @@ export function LocalReport({ run, compare, tiles, drafted, withheld, download }
         </div>
       </section>
       <p className="sm mu">
-        Synthetic demo data, calculated in this browser tab. No reviewer, approval or verification is recorded.
+        {entered
+          ? "This report holds figures that are not the sample values. They were entered or loaded in this browser and are not verified. It is calculated in this browser tab."
+          : "Synthetic demo data, calculated in this browser tab."} No reviewer, approval or verification is recorded.
         This model checks the math. It does not predict future performance.
       </p>
       {/* Service status and developer links are not report content, so they are left out of a printed page. */}

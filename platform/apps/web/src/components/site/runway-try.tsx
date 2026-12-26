@@ -347,7 +347,7 @@ export function RunwayTry() {
           )}
           <p className="prov" style={{ marginBottom: 12 }}>
             <SiteIcon name="info" />
-            <span>Figures you type stay in this browser unless you save them to My workspace. It takes synthetic data only, so do not enter real company figures if you plan to save.</span>
+            <span>Figures you type stay in this browser unless you save them to My workspace, a private space for one person, where this site offers it. It takes synthetic data only, so do not enter real company figures if you plan to save.</span>
           </p>
           <p className="sm mu" id="try-number-format" style={{ marginBottom: 12 }}>
             Use a period for decimals, whatever your browser language. For USD, type 5400000 or 5,400,000.

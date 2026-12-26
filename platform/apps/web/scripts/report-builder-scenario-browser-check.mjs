@@ -35,12 +35,20 @@ try {
     await page.goto(base + "/reports?run=RUN-2291&compare=RUN-2292");
     await rb.scrollIntoViewIfNeeded();
 
-    // The template is chosen already and cites the pair selected above, in order. Choosing it with the keyboard restarts it.
+    // The template is chosen already and cites the pair selected above, in order.
     assert.equal(await scenarioRadio.isChecked(), true);
     assert.match(await text(scenarioRadio.locator("xpath=..")), /RUN-2291 against RUN-2292, the runs selected above/);
+    const sources = rb.getByTestId("rb-sources");
+    // Another type and back, by keyboard: a new draft each time, without the old purpose, and with the selected pair again.
+    const evidenceRadio = rb.getByRole("radio", { name: /^Model evidence report/ });
+    await rb.getByLabel("Purpose (required)").fill("Written for the first draft");
+    await press(evidenceRadio, "Space");
+    assert.equal(await evidenceRadio.isChecked(), true);
+    assert.equal(await sources.locator('[data-source="RUN-2291"]').count(), 0, "a model evidence report cites no run of the pair");
+    assert.equal(await rb.getByLabel("Purpose (required)").inputValue(), "");
     await press(scenarioRadio, "Space");
     assert.equal(await scenarioRadio.isChecked(), true);
-    const sources = rb.getByTestId("rb-sources");
+    assert.equal(await rb.getByLabel("Purpose (required)").inputValue(), "");
     assert.match(await text(sources.locator('[data-source="RUN-2291"]')), /Base RUN-2291 · Cash-flow run · Baseline scenario \(MDL-0007 v1\.3 · ASM-0007 v4 · demo fixture\)/);
     assert.match(await text(sources.locator('[data-source="RUN-2292"]')), /Comparison RUN-2292 · Cash-flow run · Downside \(user-defined\) scenario \(MDL-0007 v1\.3 · ASM-0007 v4 \+ A-03 override · demo fixture\)/);
     assert.equal(await sources.getByRole("checkbox").count(), 0, "cited runs are fixed by the page selection");
@@ -90,7 +98,7 @@ try {
     assert.match(json.period, /^Jan 2027–Dec 2028 \(24 periods\) · /);
     await page.reload();
     await rb.scrollIntoViewIfNeeded();
-    await press(scenarioRadio, "Space");
+    assert.equal(await scenarioRadio.isChecked(), true);
     await rb.getByLabel("Purpose (required)").fill("Brief the credit committee on downside runway");
     await press(rb.getByRole("button", { name: "Generate preview" }));
     await rb.getByTestId("rb-preview").waitFor();
@@ -136,7 +144,7 @@ try {
     // A run that is not in this tab blocks generation and names the reload limit.
     await page.goto(base + "/reports?run=RUN-2291&compare=RUN-9999");
     await rb.scrollIntoViewIfNeeded();
-    await press(scenarioRadio, "Space");
+    assert.equal(await scenarioRadio.isChecked(), true);
     assert.match(await text(rb.getByTestId("rb-sources").locator('[data-source="RUN-9999"]')), /Comparison RUN-9999 · Cash-flow run · Run not found Missing/);
     await rb.getByLabel("Purpose (required)").fill("Missing run");
     await press(rb.getByRole("button", { name: "Generate preview" }));
@@ -147,7 +155,7 @@ try {
     // The same run on both sides blocks with the comparison's own reason.
     await page.goto(base + "/reports?run=RUN-2291&compare=RUN-2291");
     await rb.scrollIntoViewIfNeeded();
-    await press(scenarioRadio, "Space");
+    assert.equal(await scenarioRadio.isChecked(), true);
     await rb.getByLabel("Purpose (required)").fill("Same run");
     await press(rb.getByRole("button", { name: "Generate preview" }));
     assert.match(await text(rb.getByTestId("rb-issues")), /Base and comparison are both RUN-2291\. A comparison report needs two different runs\./);

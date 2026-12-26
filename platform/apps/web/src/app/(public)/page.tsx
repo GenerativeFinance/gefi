@@ -107,8 +107,8 @@ export default function HomePage() {
 </div>
 <aside className="b card" aria-labelledby="pv">
 <p className="eyebrow">Your data in this example</p>
-<h2 id="pv" className="h3" style={{marginTop: "8px"}}>Nothing leaves your browser</h2>
-<p className="sm mu" style={{marginTop: "8px"}}>The runway example calculates in this tab. Your inputs aren’t sent to GeFi, aren’t stored and disappear when you reload, unless you choose to save them. A download contains only the inputs, the 24 monthly rows and the explanation.</p>
+<h2 id="pv" className="h3" style={{marginTop: "8px"}}>Nothing leaves your browser unless you save it</h2>
+<p className="sm mu" style={{marginTop: "8px"}}>The runway example calculates in this tab. Your inputs aren’t sent to GeFi and disappear when you reload, unless you choose to keep them in this browser or, where this site offers it, to save them to My workspace. A download contains only the inputs, the 24 monthly rows and the explanation.</p>
 <Link className="btn" href="/privacy" style={{marginTop: "16px"}}>What happens to my data</Link>
 </aside>
 </div>

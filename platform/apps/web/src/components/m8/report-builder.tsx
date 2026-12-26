@@ -170,7 +170,7 @@ export function ReportBuilder({ runId = "RUN-2291", compareId }: { runId?: strin
       </div>
       <p className="sm mu">
         Start from who the report is for and what it may cite. Sources are pinned to the versions shown. Nothing is sent,
-        scheduled or published. This builder has no saved report to retrieve from GeFi. Its JSON is a local file; all figures are synthetic demo data.
+        scheduled or published. This builder has no saved report to retrieve from GeFi. Its JSON is a local file. The sample runs hold synthetic demo data; figures you entered are not verified.
       </p>
       {runOf(runId) && <p className="sm">
         For one run with its six inputs, monthly figures and chart, print <Link href="#local-report-h">the report of {nameOf(runId)}</Link> instead.

@@ -94,12 +94,12 @@ try {
       await page.emulateMedia({ media: "print" });
       assert.ok(await localReport.isVisible(), "the local report is printed");
       const printed = (await localReport.innerText()).replace(/\s+/g, " ").trim();
-      assert.match(printed, /^Local evidence report · Custom 3% growth .*Synthetic demo data How many months will our cash last\? Cash lasts 20 full months\..* Prepared for/);
+      assert.match(printed, /^Local evidence report · Custom 3% growth .*Entered figures · not verified How many months will our cash last\? Cash lasts 20 full months\..* Prepared for/);
       assert.equal(printed.split(runId).length, 2, "the exact ID is printed once");
       assert.equal(await localReport.getByLabel(/^Prepared for/).inputValue(), "Test reader");
       // The six inputs, the chart of this run and all 24 months, with nothing cut off by a scroll box.
       assert.equal(await localReport.getByTestId("report-inputs").locator("tbody tr").count(), 6);
-      assert.match(printed, /A-03 · Revenue growth 3% per month Typed in this session, not verified\. The sample value is 6% per month\./);
+      assert.match(printed, /A-03 · Revenue growth 3% per month Not the sample value: entered or loaded in this browser, not verified\. The sample value is 6% per month\./);
       assert.match(await localReport.getByRole("img").getAttribute("aria-label"), /This run Custom 3% growth closes Dec 2028 at −927,715 USD, first below zero Sep 2028/);
       const months = localReport.getByTestId("report-months");
       assert.equal(await months.locator("tbody tr").count(), 24);
@@ -115,7 +115,8 @@ try {
       await page.pdf({ path: pdf, format: "A4" });
       const sheets = execFileSync("pdftotext", ["-layout", pdf, "-"], { encoding: "utf8" }).split("\f").map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
       for (const [i, sheet] of sheets.entries()) {
-        assert.match(sheet, /Synthetic demo data · not reviewed/, `sheet ${i + 1} keeps the synthetic label`);
+        assert.match(sheet, /Entered figures · not verified · not reviewed/, `sheet ${i + 1} says whose figures these are`);
+        assert.doesNotMatch(sheet, /Synthetic demo data/, `sheet ${i + 1}: entered figures are not called synthetic`);
         assert.match(sheet, new RegExp(`Page ${i + 1} of ${sheets.length}$`));
         assert.doesNotMatch(sheet, /Preview JSON export|Copy ID|How is this|Authorized report version|Superseded/);
       }
@@ -143,7 +144,7 @@ try {
       const sheets = execFileSync("pdftotext", ["-layout", pdf, "-"], { encoding: "utf8" }).split("\f").map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
       assert.match(sheets[0], /^Local evidence report · Custom 3% growth .*How many months will our cash last\?/);
       for (const [i, sheet] of sheets.entries()) {
-        assert.match(sheet, new RegExp(`Synthetic demo data · not reviewed.*Page ${i + 1} of ${sheets.length}$`));
+        assert.match(sheet, new RegExp(`Entered figures · not verified · not reviewed.*Page ${i + 1} of ${sheets.length}$`));
         assert.doesNotMatch(sheet, /Preview JSON export|Copy ID|Reopen a downloaded report|Build a report|Workspace navigation/);
       }
       assert.match(sheets.join(" "), /Dec 2028 .*−927,715/);

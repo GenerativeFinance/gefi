@@ -30,10 +30,10 @@ try {
     assert.equal(await cards.count(), 5);
     for (let i = 0; i < 5; i++) assert.equal(await cards.nth(i).getByRole("link").count(), 1, `card ${i} has one action`);
     assert.match(await section.innerText(), /You are not signed in to an organization\./);
-    // One person's private space has its own way in: sign-in first, then My workspace.
+    // One person's private space has its own way in: its own page, which says whether this site offers it before any sign-in.
     const personal = section.locator('[data-entry-card="personal"]');
     assert.match(await personal.innerText(), /My workspace · Only you/i);
-    assert.equal(await personal.getByRole("link").getAttribute("href"), "/sign-in?next=/workspace/personal");
+    assert.equal(await personal.getByRole("link").getAttribute("href"), "/workspace/personal");
     const footer = page.getByRole("contentinfo");
     assert.equal(await footer.getByRole("link", { name: "Sign in", exact: true }).getAttribute("href"), "/sign-in");
     assert.equal(await footer.getByRole("link", { name: "My workspace", exact: true }).getAttribute("href"), "/workspace/personal");

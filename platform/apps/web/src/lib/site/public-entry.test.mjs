@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ENTRY_CARDS, ENTRY_STATE_COPY, SIGN_IN_PLACES, entryHeaderLink, entryState } from "./public-entry.ts";
+import { ENTRY_CARDS, ENTRY_STATE_COPY, MY_WORKSPACE_ENTRY, entryHeaderLink, entryState } from "./public-entry.ts";
 
 // G01-S01: the public home says only what the access check's HTTP status supports.
 
@@ -41,7 +41,7 @@ test("the header leads to the sign-in page; a current or ended organization sess
 test("five entry cards, each with one action and what it needs and keeps", () => {
   assert.deepEqual(ENTRY_CARDS.map((c) => c.label), ["Available now", "Fictional records", "My workspace · Only you", "Needs access", "Contact form"]);
   assert.deepEqual(ENTRY_CARDS.map((c) => c.action.href),
-    ["/explore/models/cash-flow-runway#try", "/home", "/sign-in?next=/workspace/personal", "/workspace/access", "/contact?topic=access"]);
+    ["/explore/models/cash-flow-runway#try", "/home", "/workspace/personal", "/workspace/access", "/contact?topic=access"]);
   for (const card of ENTRY_CARDS) {
     assert.ok(card.needs.length > 5 && card.keeps.length > 5, card.id);
     assert.equal(typeof card.action.label, "string");
@@ -50,15 +50,15 @@ test("five entry cards, each with one action and what it needs and keeps", () =>
 
 test("the My workspace card stays true where it is not offered, and asks for no real figures", () => {
   const card = ENTRY_CARDS.find((c) => c.id === "personal");
-  assert.match(card.needs, /Google account, where this site offers My workspace\. If it does not yet, you are told so and nothing is saved/);
+  assert.match(card.needs, /Google account, where this site offers My workspace\. If it does not yet, its page says so and nothing is saved/);
+  // That page says it before anybody signs in, so the card does not send people to Google first.
+  assert.deepEqual(card.action, { href: "/workspace/personal", label: "Open My workspace" });
   assert.match(card.keeps, /^The runs and report drafts you choose to save\. Only you can open them\. Synthetic data only for now: no real company figures$/);
 });
 
-test("the two sign-in places keep their limits: private to one person, synthetic data only, access by the organization", () => {
-  assert.equal(SIGN_IN_PLACES.personal.heading, "My workspace · Only you");
-  assert.match(SIGN_IN_PLACES.personal.text, /^Where this site offers it, /);
-  assert.ok(SIGN_IN_PLACES.personal.text.endsWith("Synthetic data only. Do not enter real company figures."));
-  assert.match(SIGN_IN_PLACES.organization.text, /Your organization decides who can open each one\./);
+test("the access page's sentence about My workspace keeps its limits: one person, not on every site, synthetic data only", () => {
+  assert.match(MY_WORKSPACE_ENTRY, /^My workspace is a private space for one person, where this site offers it\./);
+  assert.match(MY_WORKSPACE_ENTRY, /Only you can open them\. Synthetic data only\. Do not enter real company figures\.$/);
 });
 
 test("state copy is product copy with the spec's actions", () => {

@@ -29,10 +29,9 @@ export function WorkspaceOverview() {
   const local = runs.filter((run) => run.origin === "local_session").reverse();
   const resume = local.at(0);
   // Runs made in this tab come first, newest first; the sample runs follow. A run goes by its changed inputs, as on the
-  // other pages. Runs with the same name also get their number.
-  const names = local.map((run) => runName(run));
+  // other pages.
   const listed = [
-    ...local.map((run, index) => ({ run, name: names.filter((name) => name === names[index]).length > 1 ? `${names[index]} · run ${local.length - index}` : names[index] })),
+    ...local.map((run) => ({ run, name: runName(run) })),
     ...runs.filter((run) => run.origin !== "local_session").map((run) => ({ run, name: run.scenario })),
   ];
   const offline = useBrowserOffline();
@@ -67,7 +66,7 @@ export function WorkspaceOverview() {
                 <dt>Project</dt><dd>{PROJECT.id} · {PROJECT.name} · local sample</dd>
                 <dt>Run</dt>
                 <dd>
-                  <b>{listed[0].name}</b> <RunId run={resume} />
+                  <b>{runName(resume)}</b> <RunId run={resume} />
                 </dd>
                 <dt>Model version</dt>
                 <dd>

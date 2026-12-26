@@ -33,7 +33,8 @@ const recorded = (href: string, what: string): RecordedReference =>
  * Research definitions with recorded results that can be read on this site, by the page that shows them. They stay
  * research specifications (no run, no run history), but no answer about them may say that nothing exists. All of them
  * use synthetic data. Add an entry only after checking that the page shows recorded output of that exact model; the
- * unit test checks that every page and heading exists. The purchase review href matches purchaseReviewHref.
+ * unit test checks that every page exists, and model-results-browser-check.mjs opens each address and looks for its
+ * heading there. The purchase review href matches purchaseReviewHref.
  */
 export const RECORDED_REFERENCES: Readonly<Record<string, RecordedReference>> = {
   "portfolio-optimiser": recorded("/portfolio#pf-model-transition", "portfolio proposals"),

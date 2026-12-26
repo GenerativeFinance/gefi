@@ -9,7 +9,9 @@ const SESSION_COOKIE = "__Host-gefi-session";
 const SESSION_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const FLOW_SECONDS = 600;
 const SESSION_SECONDS = 3600;
-const AFTER_SIGN_IN = "/workspace/access";
+/** Where a sign-in without a listed return address goes: a member to the organization's access page, and a person whose
+ * only session is a personal one to My workspace, because the access page would call that person signed out. */
+const AFTER_SIGN_IN = { member: "/workspace/access", personal: "/workspace/personal" };
 /** The only places a sign-in may return to instead (#1256): My workspace, and its save step for a draft kept in the
  * browser. Exact strings; nothing is parsed, joined or decoded, so no other address can be reached through `next`. */
 const RETURN_PATHS: readonly string[] = ["/workspace/personal", "/workspace/personal?step=save"];
@@ -225,7 +227,7 @@ export async function finishGoogle(request: Request, env: Env = process.env, iss
     if (!(seconds > 0)) return reject();
     const session = await seal(personal ? { id, token, email: payload.email, kind: "personal" } : { id, token, email: payload.email }, config, "session", seconds);
     if (session.length > 3800) return reject();
-    return redirect(allowedReturn(next) ?? AFTER_SIGN_IN, cookie(FLOW_COOKIE, "", 0), cookie(SESSION_COOKIE, session, seconds));
+    return redirect(allowedReturn(next) ?? AFTER_SIGN_IN[personal ? "personal" : "member"], cookie(FLOW_COOKIE, "", 0), cookie(SESSION_COOKIE, session, seconds));
   } catch {
     return reject();
   }

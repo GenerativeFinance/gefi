@@ -95,6 +95,8 @@ test("definitions with recorded reference outputs do not resolve to the plain no
   assert.equal(resultsLinkFor("credit-oracle"), RESULTS_LINK.sample);
 });
 
+// The heading is looked up in all sources together, so this does not prove that it stands on the page of the address.
+// scripts/model-results-browser-check.mjs opens each address and does.
 test("every recorded address names a page and a heading that exist on this site", () => {
   const web = new URL("../../../", import.meta.url);
   const source = ["src/app", "src/components"].flatMap((folder) => readdirSync(new URL(folder, web), { recursive: true })

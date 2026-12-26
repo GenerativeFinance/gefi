@@ -48,7 +48,7 @@ import { comparisonResultKind, RESULT_KINDS, runResultKind } from "@/lib/m8/resu
 import { ResultKindLabel } from "./result-kind-label";
 import { FocusHeading } from "./focus-heading";
 import { MonthEndCashChart } from "./month-end-cash-chart";
-import { citation, runName, withRunNames } from "@/lib/m8/run-name";
+import { citation, isEntered, runName, withRunNames } from "@/lib/m8/run-name";
 import { RunId, RunLabel } from "./run-label";
 import { RunChecksTable } from "./run-checks-table";
 import {
@@ -177,8 +177,11 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
   }, [runId, comparison, runs]);
   const model = MODELS.find((model) => model.id === modelId);
   const run = runs.find((run) => run.id === runId);
+  // Links on /reports lead to the report. Without one they reach the state that says why, and the way on.
+  const instead = (state: ReactNode) =>
+    view === "reports" ? <div id="local-report-h" tabIndex={-1}>{state}</div> : state;
   if (source !== "demo")
-    return (
+    return instead(
       <StatePanel
         title="Persisted workspace unavailable"
         tone="warning"
@@ -189,10 +192,10 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
       >
         No fixture fallback was applied. Authenticated durable models,
         assumptions and run artifacts are not connected.
-      </StatePanel>
+      </StatePanel>,
     );
   if (!model)
-    return (
+    return instead(
       <StatePanel
         title="The model in the address is not in the demo registry"
         tone="error"
@@ -200,10 +203,10 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
       >
         This page opens demo models only, and the model ID in the address is
         not one of them. It does not mean you were refused access.
-      </StatePanel>
+      </StatePanel>,
     );
   if (model.capability !== "local_fixture")
-    return (
+    return instead(
       <StatePanel
         title={`${model.name} is unavailable`}
         tone="warning"
@@ -211,10 +214,10 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
       >
         {model.id} v{model.version}: {model.reason}. This selection has not
         opened the cash-flow model instead.
-      </StatePanel>
+      </StatePanel>,
     );
   if (!run)
-    return (
+    return instead(
       <AvailableRunChooser
         title={`Run ${runId} is not available in this session`}
         explanation={
@@ -237,7 +240,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
         hrefFor={(id) =>
           `${VIEW_PATH[view]}?${journeyQuery(id, id !== comparison && runs.some((item) => item.id === comparison) ? comparison : undefined)}#financial-run`
         }
-      />
+      />,
     );
   const summary = summarizeRun(run);
   const name = runName(run);
@@ -850,8 +853,8 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                       <td className="nw">{formatAssumptionValue(a)}</td>
                       <td>{change ? `${change.baseline} → ${change.value}` : "No"}</td>
                       <td>
-                        {a.source.startsWith("User-defined demo override")
-                          ? "Typed in this session"
+                        {isEntered(a)
+                          ? "Entered or loaded in this browser, not verified"
                           : `${a.source} · ${a.owner}`}
                       </td>
                     </tr>
@@ -1189,7 +1192,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
               {comparisonWithheld ? (
                 <p className="sm" data-testid="comparison-withheld">{comparisonWithheld}</p>
               ) : (
-                <ComparisonLine delta={delta!} base={run} comparison={compare} />
+                <ComparisonLine delta={delta!} base={run} comparison={compare} noted={view === "reports"} />
               )}
               <div className="row">
                 <Link className="sm" href={`${href("scenarios")}#comparison-table`}>
@@ -1417,7 +1420,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
   );
 }
 
-/** One line per run in a select or list. A session revision keeps two runs with similar names apart. */
+/** One line per run in a select or list: its name and the version of its inputs. */
 const optionLabel = (run: RunSnapshot) =>
   run.origin === "local_session"
     ? `${runName(run)} · ${run.assumptionVersion}`
@@ -1427,10 +1430,13 @@ function ComparisonLine({
   delta,
   base,
   comparison,
+  noted = false,
 }: {
   delta: ReturnType<typeof comparisonSummary>;
   base: RunSnapshot;
   comparison: RunSnapshot;
+  /** The page already states how the difference is rounded, so the note is not repeated here. */
+  noted?: boolean;
 }) {
   // #108: state what was checked rather than asserting that the runs match.
   const checks = compatibilityChecks(base, comparison);
@@ -1445,7 +1451,7 @@ function ComparisonLine({
         <span data-testid="comparison-checked">{checked}</span> No difference is shown.
       </StatePanel>
     );
-  const rounding = roundingNote(base, comparison);
+  const rounding = noted ? null : roundingNote(base, comparison);
   return (
     <>
       <p className="sm" data-testid="comparison-delta">

@@ -11,7 +11,7 @@ export const metadata = { title: "Sign in — GeFi" };
 const ERRORS: Record<string, string> = {
   google: "Google sign-in could not be completed. Please try again.",
   mfa: "This workspace requires multi-factor sign-in. Turn on 2-Step Verification for your Google account, then sign in again.",
-  access: "This Google account does not have access to a workspace here. Ask your organization's administrator, or request access below.",
+  access: "You are not signed in, and nothing was saved. This Google account is not a member of an organization here, and My workspace could not be opened for it. This site may not offer My workspace yet. Ask your organization's administrator, or request access below.",
   "sign-out": "You are signed out of this browser, but the session could not be ended on the server. It expires within an hour.",
 };
 
@@ -55,7 +55,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
           </>
         ) : (
           <>
-            <p className="lead" style={{ marginTop: "10px", maxWidth: "760px" }}>Signing in is for two things: a private space for your saved runs and reports, and your organization’s projects.</p>
+            <p className="lead" style={{ marginTop: "10px", maxWidth: "760px" }}>Signing in is for two things: a private space for your saved runs and reports, where this site offers it, and your organization’s projects.</p>
             {error && <p className="prov err" role="alert" style={{ marginTop: "20px", maxWidth: "760px", fontSize: "15px" }}><SiteIcon name="warn" /><span>{error}</span></p>}
             <SignInChoices enabled={enabled} next={next} />
           </>

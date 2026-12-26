@@ -38,6 +38,10 @@ const ready = async page => {
   await page.getByRole("tablist", { name: /^States of /, includeHidden: true }).first().waitFor({ state: "attached" });
   await page.waitForFunction(() => { const tab = document.querySelector('[role="tab"]'); return !!tab && Object.keys(tab).some(k => k.startsWith("__react")); });
 };
+// The address without its fragment is this page: every such link needs its target here.
+const deadLinks = page => page.evaluate(() => [...document.querySelectorAll("main a[href*='#']")]
+  .filter(a => a.href.split("#")[0] === location.href.split("#")[0] && a.hash.length > 1 && !document.getElementById(decodeURIComponent(a.hash.slice(1))))
+  .map(a => `${a.textContent.trim()} → ${a.hash}`));
 const watch = page => {
   page.on("pageerror", e => errors.push(`${page.url()}: ${e.message}`));
   page.on("request", r => { if (r.method() !== "GET" && r.method() !== "HEAD" && !/\/_next\/|__nextjs/.test(r.url())) writes.push(`${r.method()} ${r.url()}`); });
@@ -53,7 +57,10 @@ try {
       assert.equal(response.status(), 200, path);
       // Pages behind loading.tsx stream in after the load event: wait for the board's state tabs.
       await ready(page);
-      if (key === "reports") await openReferences(page);
+      if (key === "reports") {
+        await openReferences(page);
+        assert.deepEqual(await deadLinks(page), [], `${path} has no link to a missing place`);
+      }
       await page.getByRole("heading", { level: 1, name: H1[key] }).waitFor();
       assert.equal(await page.locator("h1").count(), 1, `${path} one h1`);
       assert.equal((await page.locator("h1").textContent()).trim(), H1[key], `${path} h1`);
@@ -86,6 +93,16 @@ try {
 
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
   const page = await context.newPage(); watch(page);
+
+  // Reports without a report: the run is gone, or the model or source cannot be opened. Links to the report reach the reason.
+  for (const address of ["/reports?run=RUN-9999", "/reports?model=MDL-9999", "/reports?source=persisted"]) {
+    await page.goto(base + address); await ready(page);
+    await openReferences(page);
+    assert.equal(await page.getByTestId("local-report").count(), 0, address);
+    assert.deepEqual(await deadLinks(page), [], `${address} has no link to a missing place`);
+    await page.getByRole("link", { name: "Go to the report for the selected run" }).first().click();
+    await page.waitForFunction(() => { const { top, bottom } = document.getElementById("local-report-h").getBoundingClientRect(); return bottom > 0 && top < innerHeight; });
+  }
 
   // 2 · Saved reports: tiles add up, only rows that allow it have an action, search, Escape, type toggle.
   await page.goto(base + "/reports/saved"); await ready(page);
