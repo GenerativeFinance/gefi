@@ -144,6 +144,8 @@ export const PERSONAL_ERRORS = {
   unchanged_inputs: 409,
   notice_required: 409,
   run_limit_reached: 409,
+  /** The request names another workspace than the signed-in person's: someone else signed in with this browser. Nothing was read or changed. */
+  workspace_changed: 409,
 } as const;
 export type PersonalErrorCode = keyof typeof PERSONAL_ERRORS;
 export const PersonalErrorCode = z.enum(Object.keys(PERSONAL_ERRORS) as [PersonalErrorCode, ...PersonalErrorCode[]]);

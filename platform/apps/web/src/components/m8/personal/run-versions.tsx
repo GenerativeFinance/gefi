@@ -2,17 +2,19 @@
 
 // My workspace (#1256): one saved run. Its versions, the stored inputs and the service's result with the check that
 // the service got the same result when it calculated again, the four independent labels, the difference from the
-// version before, and "Change an input", which saves a new version and never rewrites an earlier one.
+// version before, "Change an input", which saves a new version and never rewrites an earlier one, and "Erase this run".
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ASM_0007_V4, runCashFlow } from "@/lib/m8/fixtures";
 import { readRunwayInput } from "@/lib/m8/model-workspace";
 import {
-  INPUT_LABELS, NOTICE_TEXT, PERSONAL_ROUTE, RUN_LABELS, firstNegativeText, inputRows, readRun, readRunVersion, runHref, runwayText,
-  sameResult, saveRun, savedAtText, savedLabel, usdAmount, versionDifference, type Refusal, type RunVersionView, type SixInputs,
+  INPUT_LABELS, NOTICE_TEXT, PERSONAL_ROUTE, RUN_LABELS, SAVE_UNSURE, firstNegativeText, inputRows, isPageRefusal, readRun, readRunVersion, runHref, runwayText,
+  sameResult, saveProblem, saveRun, savedAtText, savedLabel, usdAmount, versionDifference, type Fetcher, type Refusal, type RunVersionView, type SixInputs,
 } from "@/lib/m8/personal-workspace";
+import type { RunErasure } from "@/lib/m8/personal-erasure";
 import { reportHref } from "@/lib/m8/personal-report";
+import { EraseRun, ErasedRun, type Busy } from "./erase-run";
 import css from "./personal.module.css";
 
 const IDS = ["A-01", "A-02", "A-03", "A-04", "A-05", "A-06"] as const;
@@ -80,21 +82,21 @@ function CashChart({ record }: { record: RunVersionView }) {
   );
 }
 
-function ChangeForm({ latest, onSaved, onRefusal }: { latest: RunVersionView; onSaved: (record: RunVersionView) => void; onRefusal: (refusal: Refusal) => void }) {
+function ChangeForm({ asks, latest, busy, setBusy, onSaved, onRefusal }: {
+  asks: Fetcher; latest: RunVersionView; busy: Busy; setBusy: (busy: Busy) => void; onSaved: (record: RunVersionView) => void; onRefusal: (refusal: Refusal, said: string) => void;
+}) {
   const [text, setText] = useState<Record<InputId, string>>(() => Object.fromEntries(IDS.map((id) => [id, fieldText(id, latest.inputs[id])])) as Record<InputId, string>);
   const [errors, setErrors] = useState<Partial<Record<InputId, string>>>({});
   const [consent, setConsent] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  // True when the service gave no readable answer: the page then says "not confirmed", never "not saved".
-  const [unknown, setUnknown] = useState(false);
+  // True once an answer was lost: that save may have been stored, so from then on nothing here reads "not saved".
+  const [unsure, setUnsure] = useState(false);
   const tick = useRef<HTMLInputElement>(null);
   const next = `v${latest.version + 1}`;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    setUnknown(false);
     const found: Partial<Record<InputId, string>> = {};
     const inputs = {} as Record<InputId, number>;
     for (const id of IDS) {
@@ -107,24 +109,24 @@ function ChangeForm({ latest, onSaved, onRefusal }: { latest: RunVersionView; on
     setErrors(found);
     const firstBad = IDS.find((id) => found[id]);
     if (firstBad) {
-      setProblem("Correct the marked inputs. Nothing was sent and nothing was saved.");
+      setProblem(saveProblem("Correct the marked inputs. Nothing was sent and nothing was saved.", unsure));
       event.currentTarget.querySelector<HTMLInputElement>(`#personal-change-${firstBad}`)?.focus();
       return;
     }
-    if (IDS.every((id) => inputs[id] === latest.inputs[id])) return setProblem(`These inputs equal ${latest.displayId} v${latest.version}. Change at least one input to make ${next}. Nothing was sent.`);
+    if (IDS.every((id) => inputs[id] === latest.inputs[id])) return setProblem(saveProblem(`These inputs equal ${latest.displayId} v${latest.version}. Change at least one input to make ${next}. Nothing was sent.`, unsure));
     if (!consent) {
-      setProblem("Tick the box to confirm the copy. Nothing was sent and nothing was saved.");
+      setProblem(saveProblem("Tick the box to confirm the copy. Nothing was sent and nothing was saved.", unsure));
       tick.current?.focus();
       return;
     }
-    setBusy(true);
+    setBusy("save");
     setProblem(null);
-    const outcome = await saveRun(inputs as SixInputs, consent, { runId: latest.displayId, version: latest.version });
-    setBusy(false);
+    const outcome = await saveRun(inputs as SixInputs, consent, { runId: latest.displayId, version: latest.version }, undefined, asks);
+    setBusy(null);
     if (outcome.kind === "ok") return onSaved(outcome.data);
-    if (outcome.kind === "signed_out" || outcome.kind === "not_offered" || outcome.kind === "first_visit") return onRefusal(outcome);
-    setUnknown(outcome.kind === "unconfirmed");
-    setProblem(outcome.kind === "not_found" ? "The workspace service did not find this run. Nothing was saved." : outcome.reason);
+    if (isPageRefusal(outcome)) return onRefusal(outcome, unsure ? SAVE_UNSURE : `${latest.displayId} ${next} was not saved.`);
+    if (outcome.kind === "unconfirmed") setUnsure(true);
+    setProblem(saveProblem(outcome.kind === "not_found" ? "The workspace service did not find this run. Nothing was saved." : outcome.reason, unsure));
   }
 
   return (
@@ -153,9 +155,9 @@ function ChangeForm({ latest, onSaved, onRefusal }: { latest: RunVersionView; on
         <span>Copy these six inputs to My workspace as {latest.displayId} {next}. They are synthetic, not real company figures.</span>
       </label>
       <div className={css.row}>
-        <button type="submit" className={`${css.button} ${css.primary}`} aria-disabled={busy}>{busy ? "Saving…" : `Save as ${next}`}</button>
+        <button type="submit" className={`${css.button} ${css.primary}`} aria-disabled={busy !== null}>{busy === "save" ? "Saving…" : `Save as ${next}`}</button>
       </div>
-      {problem && <p className={`${css.message} ${css.bad}`} role="alert" data-testid="personal-change-problem"><b>{unknown ? "Not confirmed." : "Not saved."}</b> {problem}</p>}
+      {problem && <p className={`${css.message} ${css.bad}`} role="alert" data-testid="personal-change-problem"><b>{unsure ? "Not confirmed." : "Not saved."}</b> {problem}</p>}
     </form>
   );
 }
@@ -164,13 +166,15 @@ function Missing({ runId }: { runId: string | null }) {
   return (
     <section className={css.panel} aria-labelledby="personal-missing" data-testid="personal-run-missing">
       <h2 id="personal-missing" className={css.h2}>This run is not in your workspace</h2>
-      <p>{runId ? <>My workspace has no saved run <span className={css.mono}>{runId}</span> with this version for the person signed in.</> : "This address does not name a saved run."} Nothing is shown.</p>
+      <p>{runId ? <>My workspace has no saved run <span className={css.mono}>{runId}</span> with this version for the person signed in. A run you erased is not shown either.</> : "This address does not name a saved run."} Nothing is shown.</p>
       <div className={css.row}><Link className={`${css.button} ${css.primary}`} href={PERSONAL_ROUTE}>All saved runs</Link></div>
     </section>
   );
 }
 
-export function RunVersions({ runId, version, onRefusal }: { runId: string | null; version: number | null; onRefusal: (refusal: Refusal) => void }) {
+export function RunVersions({ asks, runId, version, onErased, onRefusal }: {
+  asks: Fetcher; runId: string | null; version: number | null; onErased: () => void; onRefusal: (refusal: Refusal, said?: string) => void;
+}) {
   const router = useRouter();
   // What was read, with the address it was read for: an answer for another run or version is never shown.
   const [held, setHeld] = useState<{ key: string; state: State }>({ key: "", state: null });
@@ -178,16 +182,19 @@ export function RunVersions({ runId, version, onRefusal }: { runId: string | nul
   const key = `${runId}/${version}/${attempt}`;
   const state = held.key === key ? held.state : null;
   const [justSaved, setJustSaved] = useState<RunVersionView | null>(null);
+  const [erased, setErased] = useState<RunErasure | null>(null);
+  // Saving a version and erasing the run never overlap. A version saved after the erasure would keep its figures while the page says that every version was erased.
+  const [busy, setBusy] = useState<Busy>(null);
 
   useEffect(() => {
     if (!runId) return;
     const controller = new AbortController();
     const setState = (next: State) => setHeld({ key, state: next });
     void (async () => {
-      const list = await readRun(runId, controller.signal);
+      const list = await readRun(runId, controller.signal, asks);
       if (controller.signal.aborted) return;
-      if (list.kind === "signed_out" || list.kind === "not_offered") return onRefusal(list);
-      if (list.kind === "not_found" || list.kind === "first_visit") return setState({ kind: "missing" });
+      if (isPageRefusal(list)) return onRefusal(list);
+      if (list.kind === "not_found") return setState({ kind: "missing" });
       if (list.kind !== "ok") return setState({ kind: "problem", reason: list.reason });
       const versions = [...list.data.runs].sort((a, b) => a.version - b.version);
       if (versions.some((row, i) => row.displayId !== runId || (i > 0 && row.version === versions[i - 1].version)))
@@ -195,18 +202,19 @@ export function RunVersions({ runId, version, onRefusal }: { runId: string | nul
       const wanted = version ?? versions.at(-1)?.version;
       if (wanted === undefined || !versions.some((row) => row.version === wanted)) return setState({ kind: "missing" });
       // The one version on screen is read by itself, so the "calculated again" check is from this moment.
-      const one = await readRunVersion(runId, wanted, controller.signal);
+      const one = await readRunVersion(runId, wanted, controller.signal, asks);
       if (controller.signal.aborted) return;
-      if (one.kind === "signed_out" || one.kind === "not_offered") return onRefusal(one);
-      if (one.kind === "not_found" || one.kind === "first_visit") return setState({ kind: "missing" });
+      if (isPageRefusal(one)) return onRefusal(one);
+      if (one.kind === "not_found") return setState({ kind: "missing" });
       if (one.kind !== "ok") return setState({ kind: "problem", reason: one.reason });
       if (one.data.displayId !== runId || one.data.version !== wanted) return setState({ kind: "problem", reason: "The service returned another record than the one asked for. Nothing is shown." });
       setState({ kind: "loaded", data: { versions, record: one.data } });
     })();
     return () => controller.abort();
-  }, [runId, version, key, onRefusal]);
+  }, [asks, runId, version, key, onRefusal]);
 
   if (!runId) return <Missing runId={null} />;
+  if (erased?.displayId === runId) return <ErasedRun record={erased} />;
   const current = state?.kind === "loaded" ? state.data : null;
   if (state?.kind === "missing") return <Missing runId={runId} />;
   if (state?.kind === "problem") return (
@@ -316,7 +324,7 @@ export function RunVersions({ runId, version, onRefusal }: { runId: string | nul
       </section>
 
       {record.version === latest.version
-        ? <ChangeForm key={record.recordId} latest={record} onRefusal={onRefusal} onSaved={(made) => {
+        ? <ChangeForm key={record.recordId} asks={asks} latest={record} busy={busy} setBusy={setBusy} onRefusal={onRefusal} onSaved={(made) => {
             setJustSaved(made);
             // The address names the new version; the earlier one keeps its own address.
             router.push(runHref(made.displayId, made.version));
@@ -328,6 +336,7 @@ export function RunVersions({ runId, version, onRefusal }: { runId: string | nul
             <div className={css.row}><Link className={css.link} href={runHref(latest.displayId, latest.version)}>Open the latest version, v{latest.version}</Link></div>
           </section>
         )}
+      <EraseRun asks={asks} versions={versions} busy={busy} setBusy={setBusy} onErased={(record) => { setErased(record); onErased(); }} onRefusal={onRefusal} />
     </>
   );
 }

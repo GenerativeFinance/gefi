@@ -1445,7 +1445,7 @@ describe.skipIf(!url)("stored private reports and erasing a run against PostgreS
   };
   const draft = (runId: string, version: number, contents: unknown[] = ["answer", "limits"], extra: Record<string, unknown> = {}) =>
     ({ source: { runId, version }, contents, audience: "only_you", ...extra });
-  const CHECKS = { checks: [...FOUR_CHECKS] }, ERASE = { erase: "figures_of_every_version" };
+  const CHECKS = { checks: [...FOUR_CHECKS] }, ERASE = { erase: "figures_of_every_version", latestVersion: 2 };
   const P = "github|125621", Q = "github|125622";
   /** Every personal row of one person, read by the fixture superuser. */
   const rowsOfPerson = async (subject: string) => JSON.stringify([
@@ -1677,11 +1677,16 @@ describe.skipIf(!url)("stored private reports and erasing a run against PostgreS
 
   it("erasing the run removes its figures, keeps ids and digests, and blocks the export with the reason; nothing of Q changes", async () => {
     const ofQ = await rowsOfPerson(Q);
-    for (const body of [{}, { erase: "figures" }, { ...ERASE, version: 1 }, { confirm: true }]) {
+    for (const body of [{}, { ...ERASE, erase: "figures" }, { erase: ERASE.erase }, { ...ERASE, version: 1 }, { confirm: true }]) {
       const answer = await call("POST", "/v1/personal/runs/RUN-0001/erasure", "Bearer gho_P", body);
       expect([answer.status, answer.json], JSON.stringify(body)).toEqual([400, { error: "invalid_request" }]);
     }
     expect((await call("POST", "/v1/personal/runs/RUN-0002/erasure", "Bearer gho_P", ERASE)).json).toEqual({ error: "not_found" });
+    // P's page was opened before version 2 was saved, or it is still open while Q has signed in: nothing is erased.
+    expect((await call("POST", "/v1/personal/runs/RUN-0001/erasure", "Bearer gho_P", { ...ERASE, latestVersion: 1 })).json).toEqual({ error: "version_conflict" });
+    const other = await call("POST", `/v1/personal/runs/RUN-0001/erasure?workspace=${workspaceP}`, "Bearer gho_Q", ERASE);
+    expect([other.status, other.json]).toEqual([409, { error: "workspace_changed" }]);
+    expect(await rowsOfPerson(Q)).toBe(ofQ);
     expect((await admin`select count(*)::int as n from personal_runs where identity_subject = ${P} and (erased_at is not null or inputs is null)`)[0]!.n).toBe(0);
     expect((await call("GET", "/v1/personal/reports/RPT-0001/versions/1/export", "Bearer gho_P")).status).toBe(200);
 
@@ -1747,7 +1752,7 @@ describe.skipIf(!url)("stored private reports and erasing a run against PostgreS
       expect([version.status, version.json]).toEqual([503, { error: "personal_store_failed" }]);
       const check = await call("POST", "/v1/personal/reports/RPT-0001/versions/2/self-check", "Bearer gho_Q", CHECKS);
       expect([check.status, check.json]).toEqual([503, { error: "personal_store_failed" }]);
-      const erasure = await call("POST", "/v1/personal/runs/RUN-0001/erasure", "Bearer gho_Q", ERASE);
+      const erasure = await call("POST", "/v1/personal/runs/RUN-0001/erasure", "Bearer gho_Q", { ...ERASE, latestVersion: 1 });
       expect([erasure.status, erasure.json]).toEqual([503, { error: "personal_store_failed" }]);
       expect([await rowsOfPerson(P), await rowsOfPerson(Q), (await admin`select count(*)::int as n from audit_events where organization_id = ${REPORT_ORG}`)[0]!.n]).toEqual(before);
       // Reading writes no event and still works; the unchecked version is still unchecked and the run still holds its figures.
@@ -1761,7 +1766,7 @@ describe.skipIf(!url)("stored private reports and erasing a run against PostgreS
     expect((await call("POST", "/v1/personal/reports/RPT-0001/versions/2/self-check", "Bearer gho_Q", CHECKS)).status).toBe(201);
     const saved = await call("POST", "/v1/personal/reports", "Bearer gho_P", draft("RUN-0002", 1));
     expect([saved.status, saved.json.displayId, saved.json.version]).toEqual([201, "RPT-0002", 1]);
-    expect((await call("POST", "/v1/personal/runs/RUN-0001/erasure", "Bearer gho_Q", ERASE)).status).toBe(200);
+    expect((await call("POST", "/v1/personal/runs/RUN-0001/erasure", "Bearer gho_Q", { ...ERASE, latestVersion: 1 })).status).toBe(200);
     expect((await verifyAuditChains(url!)).ok).toBe(true);
   });
 

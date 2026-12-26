@@ -23,7 +23,7 @@ const save = (inputs: Record<string, number> = SIX, basedOn?: { runId: string; v
   dataClass: "synthetic", noticeVersion: NOTICE_VERSION, consent: { copies: "six_inputs", destination: "my_workspace" }, ...(basedOn ? { basedOn } : {}) });
 const draft = (runId: string, version: number, contents: unknown[] = ["answer", "limits"], extra: Record<string, unknown> = {}) =>
   ({ source: { runId, version }, contents, audience: "only_you", ...extra });
-const CHECKS = { checks: [...SELF_CHECK_IDS] }, ERASE = { erase: "figures_of_every_version" };
+const CHECKS = { checks: [...SELF_CHECK_IDS] }, ERASE = { erase: "figures_of_every_version", latestVersion: 2 };
 /** The text without record ids and digests: their random digits can hold any short number, such as a person's account number. */
 const withoutIds = (text: string) => text.replace(/\b(?:[0-9a-f]{64}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\b/g, "id");
 /** None of these values is in the text. A bare number is looked for outside the ids and digests. */
@@ -532,9 +532,14 @@ describe("erasing a run", () => {
     await call("POST", "/v1/personal/reports/RPT-0001/versions", "Bearer gho_A", { ...draft("RUN-0001", 1), basedOn: 1 });
     expect((await call("GET", "/v1/personal/reports/RPT-0001/versions/1/export", "Bearer gho_A")).status).toBe(200);
     // The request names what is erased and can choose nothing else.
-    for (const body of [{}, { erase: "figures" }, { ...ERASE, version: 1 }, { ...ERASE, keep: "inputs" }, { confirm: true }, null, "figures_of_every_version"]) {
+    for (const body of [{}, { ...ERASE, erase: "figures" }, { erase: ERASE.erase }, { ...ERASE, version: 1 }, { ...ERASE, keep: "inputs" }, { confirm: true }, null, "figures_of_every_version"]) {
       const answer = await call("POST", "/v1/personal/runs/RUN-0001/erasure", "Bearer gho_A", body);
       expect([answer.status, answer.json], JSON.stringify(body)).toEqual([400, { error: "invalid_request" }]);
+    }
+    // It names the latest version the person was shown. A run with another latest version is left as it is.
+    for (const latestVersion of [1, 3]) {
+      const answer = await call("POST", "/v1/personal/runs/RUN-0001/erasure", "Bearer gho_A", { ...ERASE, latestVersion });
+      expect([answer.status, answer.json], `latest version ${latestVersion}`).toEqual([409, { error: "version_conflict" }]);
     }
     for (const id of ["RUN-0002", "RUN-1", v1.recordId, "RPT-0001"])
       expect((await call("POST", `/v1/personal/runs/${id}/erasure`, "Bearer gho_A", ERASE)).json, id).toEqual({ error: "not_found" });
@@ -583,7 +588,10 @@ describe("erasing a run", () => {
     expect(state.auditEvents.filter(event => event.kind === "personal_run.erased")).toHaveLength(2);
     // The run routes (S3) let a new version follow an erased one.
     expect(saveRun(state, { idempotencyKey: key(), body: save({ ...SIX, "A-01": 5 }, { runId: "RUN-0001", version: 2 }) }).status).toBe(201);
-    const answer = eraseRun(state, "RUN-0001", { body: ERASE }, { now: later });
+    // A page that shows two versions does not erase the third unseen.
+    expect(eraseRun(state, "RUN-0001", { body: ERASE }, { now: later })).toEqual({ status: 409, body: { error: "version_conflict" } });
+    expect(state.runs.map(row => row.inputs === null)).toEqual([true, true, false]);
+    const answer = eraseRun(state, "RUN-0001", { body: { ...ERASE, latestVersion: 3 } }, { now: later });
     if (answer.status !== 200) throw new Error("expected the erasure");
     expect(answer.body.versions.map(version => [version.version, version.erasedAt])).toEqual([[1, first.toISOString()], [2, first.toISOString()], [3, later.toISOString()]]);
     expect(state.auditEvents.filter(event => event.kind === "personal_run.erased").map(event => event.payload.version)).toEqual([1, 2, 3]);

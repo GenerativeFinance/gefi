@@ -166,7 +166,7 @@ test("a draft is called saved only from a record the service returned that holds
 test("every refusal is a plain state with its reason, and none of them reads as saved", async () => {
   const choice = { runId: "RUN-0001", version: 2, contents: ["answer", "limits"] };
   const expected = [
-    [[401, { error: "session_required" }], "signed_out"], [[401, { error: "unauthorized" }], "signed_out"],
+    [[401, { error: "session_required" }], "signed_out"], [[401, { error: "unauthorized" }], "signed_out"], [[409, { error: "workspace_changed" }], "changed"],
     [[404, { error: "not_found" }], "not_found"],
     [[403, { error: "personal_workspace_not_offered" }], "not_offered"], [[503, { error: "personal_workspace_unavailable" }], "not_offered"],
     [[409, { error: "authenticated_mode_required" }], "not_offered"], [[403, { error: "verified_email_required" }], "not_offered"], [[404, "Not Found"], "not_offered"],
@@ -260,7 +260,7 @@ test("drafts are offered only after the service returned a list this page could 
   assert.equal(service.state.requests.at(-1).path, "/v1/personal/reports");
 
   // Everything else leaves the report step without drafts.
-  for (const [scripted, kind] of [[[401, { error: "session_required" }], "signed_out"], [[404, { error: "not_found" }], "not_found"], [[404, "Not Found"], "not_offered"],
+  for (const [scripted, kind] of [[[401, { error: "session_required" }], "signed_out"], [[409, { error: "workspace_changed" }], "changed"], [[404, { error: "not_found" }], "not_found"], [[404, "Not Found"], "not_offered"],
     [[403, { error: "personal_workspace_not_offered" }], "not_offered"], [[503, { error: "personal_workspace_unavailable" }], "not_offered"],
     [[409, { error: "authenticated_mode_required" }], "not_offered"], [[500, "oops"], "unconfirmed"],
     // A 200 this page cannot read as a list of drafts: a figure, another audience, a run list, no list.
@@ -325,6 +325,9 @@ test("reopening reads the draft again and selects its latest version, or selects
   service.state.signedIn = false;
   assert.deepEqual(await reopenDraft("RPT-0001", RUNS, undefined, service.fetcher), { kind: "signed_out" });
   service.state.signedIn = true;
+  // Another account signed in since: the draft of that number would be another person's, so nothing is reopened.
+  service.state.next.push([409, { error: "workspace_changed" }]);
+  assert.deepEqual(await reopenDraft("RPT-0001", RUNS, undefined, service.fetcher), { kind: "changed" });
   // Records of another draft, versions out of order, or no version: nothing is reopened.
   const [v1, v2] = versions.data;
   for (const reports of [[], [v2, v1], [v1, v1], [v2], [v1, { ...v2, displayId: "RPT-0002" }]]) {
@@ -475,9 +478,8 @@ test("the page keeps its not-stored words by default, offers no text field for a
   // clipped by it and made the whole page scroll sideways at 320 px.
   assert.match(panel, /<button [^>]*aria-label=\{`Reopen \$\{draft\.displayId\}`\}/);
   assert.doesNotMatch(panel, /sr-only/);
-  // The panel makes no request of its own; the client is the only place a request is made.
-  assert.doesNotMatch(panel, /\bfetch\(/);
-  assert.equal((client.match(/\bfetch\(/g) ?? []).length, 1);
+  // Neither the panel nor the client can reach the service by itself: both use the requests of the open workspace they are given.
+  assert.doesNotMatch(panel + client, /\bfetch\(|browserFetch|forWorkspace/);
 
   // The client names three addresses, each of them a route the API registers, and none of the routes this page does not use.
   assert.deepEqual([...client.matchAll(/[`"](\/reports[^`"]*)[`"]/g)].map((match) => match[1]).sort(),

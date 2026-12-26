@@ -454,6 +454,39 @@ describe("the guard of /v1/personal", () => {
     expect(withoutIds(JSON.stringify(store.audit))).not.toMatch(/github\||9001|9002|250000|A-01|@/);
   });
 
+  it("a request that names a workspace is answered only for the person it belongs to, so a page left open by one person changes nothing of the next", async () => {
+    on();
+    const { call, store } = setup();
+    const idOf = async (authorization: string) => WorkspaceView.parse((await call("POST", "/v1/personal/workspace", authorization, { noticeVersion: NOTICE_VERSION })).json).workspaceId;
+    const a = await idOf("Bearer gho_A"), names = (id: string) => `?workspace=${id}`;
+    // A's page is still open while B, who has no workspace yet, signs in; then B makes one and saves a run with the same number.
+    const requests: [string, string, unknown][] = [["GET", "/v1/personal/workspace", undefined], ["GET", "/v1/personal/runs", undefined], ["GET", "/v1/personal/runs/RUN-0001", undefined],
+      ["GET", "/v1/personal/runs/RUN-0001/versions/1", undefined], ["POST", "/v1/personal/workspace", { noticeVersion: NOTICE_VERSION }], ["POST", "/v1/personal/runs", save()],
+      ["POST", "/v1/personal/runs", save({ ...SIX, "A-01": 7 }, { runId: "RUN-0001", version: 1 })], ["GET", "/v1/personal/reports", undefined],
+      ["POST", "/v1/personal/runs/RUN-0001/erasure", { erase: "figures_of_every_version", latestVersion: 1 }], ["GET", "/v1/personal/unknown", undefined]];
+    const refusedFor = async (id: string, label: string) => {
+      const before = JSON.stringify([store.person("github|9002"), store.audit]);
+      for (const [method, path, body] of requests) {
+        const answer = await call(method, path + names(id), "Bearer gho_B", body);
+        expect([answer.status, answer.json], `${label}: ${method} ${path}`).toEqual([409, { error: "workspace_changed" }]);
+        PersonalError.parse(answer.json);
+      }
+      expect(JSON.stringify([store.person("github|9002"), store.audit]), label).toBe(before);
+    };
+    await refusedFor(a, "B has no workspace");
+    const b = await idOf("Bearer gho_B");
+    expect((await call("POST", "/v1/personal/runs" + names(b), "Bearer gho_B", save())).status).toBe(201);
+    await refusedFor(a, "B has a workspace");
+    for (const id of ["", "none", b.toUpperCase(), `${a}&workspace=${b}`]) await refusedFor(id, `named ${id || "nothing"}`);
+    // Named rightly, or not named at all, every request is answered as before.
+    for (const query of ["", names(b), "?x=1"]) {
+      expect(RunList.parse((await call("GET", "/v1/personal/runs" + query, "Bearer gho_B")).json).runs.map(run => [run.displayId, run.version]), query).toEqual([["RUN-0001", 1]]);
+      expect((await call("GET", "/v1/personal/unknown" + query, "Bearer gho_B")).json, query).toEqual({ error: "not_found" });
+    }
+    // Who is asking is settled first: a signed-out caller learns nothing about an id.
+    for (const id of [a, b, "none"]) expect((await call("GET", "/v1/personal/runs" + names(id))).json).toEqual({ error: "unauthorized" });
+  });
+
   it("a person without a membership is still refused on the organisation's routes", async () => {
     on();
     const { call } = setup();

@@ -2,14 +2,14 @@
 // proxy. A draft is a record of choices: the saved run version it cites and the fixed parts of the report. This file
 // sends no figure, no title and no text, and it calls a draft saved only from a record the service returned, this file
 // could read and that holds exactly what was sent. Every refusal is mapped to a plain state; none of them reads as
-// saved. The service's self-check, export and run-erasure routes are not used by this page.
+// saved. The service's self-check and export routes are not used by this page.
 // Owner's answers of 25 Dec 2026, which counsel has not reviewed: reports are stored for "Only you" only (answer 4),
 // and a report for a project audience stays unavailable (answer 7).
 import {
   CreateReportRequest, NewReportVersionRequest, REPORT_VERSION_LIMIT, ReportList, ReportVersionView, STORED_REPORT_AUDIENCE, reportContents,
 } from "@gefi/schemas/domain/personal-report";
 import { reopenChoices, sameChoices, type Reopened, type Selection } from "./personal-report.ts";
-import { PERSONAL_API, personalKeys, personalOutcome, type Outcome, type PersonalKeys, type Refusal, type RunVersionView } from "./personal-workspace.ts";
+import { PERSONAL_API, personalKeys, personalOutcome, type Fetcher, type Outcome, type PersonalKeys, type Refusal, type RunVersionView } from "./personal-workspace.ts";
 
 export type StoredDraft = ReportVersionView;
 /** What a draft holds, as the page chose it. Nothing in it is typed by hand. */
@@ -17,7 +17,6 @@ export type DraftChoice = { runId: string; version: number; contents: readonly s
 /** The stored draft a save continues: its number and the version the page read last. */
 export type DraftTarget = { reportId: string; basedOn: number };
 
-type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 type DraftKind = "read" | "write";
 
 /** Said where drafts can be kept. A draft holds choices and no figure; the preview and the file stay in the browser. */
@@ -97,13 +96,11 @@ async function post<T>(path: string, payload: unknown, shape: Shape<T>, keys: Pe
   }
 }
 
-const browserFetch: Fetcher = (input, init) => fetch(input, init);
-
 /**
  * The latest version of each stored draft, newest first. Only an "ok" outcome means that this deployment keeps drafts:
  * a service without these routes, or without a workspace for this person, answers as for an unknown record.
  */
-export function listDrafts(signal?: AbortSignal, fetcher: Fetcher = browserFetch) {
+export function listDrafts(signal: AbortSignal | undefined, fetcher: Fetcher) {
   return get("/reports", ReportList, fetcher, signal);
 }
 
@@ -111,7 +108,7 @@ export function listDrafts(signal?: AbortSignal, fetcher: Fetcher = browserFetch
 export const draftsUnread = (refusal: Refusal) => refusal.kind === "unconfirmed" || (refusal.kind === "not_offered" && refusal.status === 503);
 
 /** Every version of one stored draft, oldest first, read from the service now. Anything but that draft's own versions is not shown. */
-export async function readDraft(reportId: string, signal?: AbortSignal, fetcher: Fetcher = browserFetch): Promise<Outcome<StoredDraft[]>> {
+export async function readDraft(reportId: string, signal: AbortSignal | undefined, fetcher: Fetcher): Promise<Outcome<StoredDraft[]>> {
   const outcome = await get(`/reports/${encodeURIComponent(reportId)}`, ReportList, fetcher, signal);
   if (outcome.kind !== "ok") return outcome;
   const rows = outcome.data.reports;
@@ -132,8 +129,8 @@ export function draftRequest(choice: DraftChoice, basedOn?: number) {
  * based on; anything else is a refusal with its reason, or unconfirmed.
  */
 export async function saveDraft(
-  choice: DraftChoice, target: DraftTarget | null = null,
-  keys: PersonalKeys = personalKeys(), fetcher: Fetcher = browserFetch, signal?: AbortSignal,
+  choice: DraftChoice, target: DraftTarget | null,
+  keys: PersonalKeys = personalKeys(), fetcher: Fetcher, signal?: AbortSignal,
 ): Promise<Outcome<StoredDraft>> {
   const request = draftRequest(choice, target?.basedOn);
   if (!request.success) return { kind: "refused", status: 0, code: "choices_out_of_range", reason: "These choices are not something a draft can hold. Nothing was sent and nothing was saved." };
@@ -157,6 +154,7 @@ export function draftProblem(action: "save" | "reopen", refusal: Refusal): strin
   if (refusal.kind === "refused" || refusal.kind === "unconfirmed") return refusal.reason;
   if (refusal.kind === "not_offered") return `${refusal.reason} ${nothing}`;
   if (refusal.kind === "signed_out") return `You are signed out. ${nothing}`;
+  if (refusal.kind === "changed") return `Another account is signed in now. ${nothing}`;
   return action === "save"
     ? "The service did not find this run version, or this draft, in your workspace. Nothing was saved."
     : "The service did not find this draft in your workspace. Nothing was reopened.";
@@ -194,6 +192,7 @@ export function savedMessage(outcome: Extract<Outcome<StoredDraft>, { kind: "ok"
 export type ReopenResult =
   | { kind: "ok"; latest: StoredDraft; choices: Extract<Reopened, { ok: true }>; text: string }
   | { kind: "signed_out" }
+  | { kind: "changed" }
   /** Nothing was selected. `latest` is set when the service returned the draft but it cannot be reopened. */
   | { kind: "problem"; latest: StoredDraft | null; text: string };
 
@@ -203,10 +202,10 @@ export type ReopenResult =
  * service's list of saved runs.
  */
 export async function reopenDraft(
-  reportId: string, runs: readonly Pick<RunVersionView, "displayId">[], signal?: AbortSignal, fetcher: Fetcher = browserFetch,
+  reportId: string, runs: readonly Pick<RunVersionView, "displayId">[], signal: AbortSignal | undefined, fetcher: Fetcher,
 ): Promise<ReopenResult> {
   const outcome = await readDraft(reportId, signal, fetcher);
-  if (outcome.kind === "signed_out") return { kind: "signed_out" };
+  if (outcome.kind === "signed_out" || outcome.kind === "changed") return outcome;
   if (outcome.kind !== "ok") return { kind: "problem", latest: null, text: draftProblem("reopen", outcome) };
   const latest = outcome.data[outcome.data.length - 1];
   const choices = reopenChoices(latest, runs);

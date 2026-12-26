@@ -11,7 +11,7 @@ may be entered anywhere. The owner answered the eight questions below on 25 Dec 
 | Storage: `packages/db/drizzle/0060_personal_workspace.sql`, `0061_personal_reports.sql` | Built. Five tables under forced row-level security: an organization request reads none of them, and a row can be written only for its own person. Both numbers are working numbers and change at the final rebase |
 | API routes under `/v1/personal`: `apps/api/src/personal/` | Built. Workspace, saved runs and versions, sessions, report drafts, the owner's own check, export, erasing a run |
 | Cookie sign-in for a person without an organization: `apps/web/src/lib/google-session.ts` | Built and tested with a simulated Google and a simulated owner API. Never run against Google |
-| Pages: `/workspace/personal`, `/sign-in` | Built. Erasing a run is in the API and has no button on the page yet |
+| Pages: `/workspace/personal`, `/sign-in` | Built. "Erase this run" is at the end of a saved run. The API's own check and export of a report draft have no button: the page makes its file in the browser |
 
 A screen says that saving is not offered only when the deployment answered so. When the service did not answer, it says that
 My workspace could not be checked and offers to check again. It never shows "Saved to My workspace" without a server record.
@@ -27,8 +27,14 @@ A person who signs in and belongs to no organization gets one workspace, named "
 - **Report drafts.** A stored draft records choices: the saved run version it cites, that version's result digest and the parts of
   the report. It holds no figure and no text. The document is rebuilt from the cited run for each export, and an export is refused
   until the owner has recorded their own checks for exactly that version. That is not an independent review, and the document says so.
-- **Erasing a run.** The six inputs and the result are removed from every version of the run. Its ids, numbers and digests stay, and a
-  report that cites it can no longer be exported.
+- **Erasing a run.** The six inputs and the result are removed from every version of the run. Its ids, numbers, digests and times stay,
+  and a report that cites it can no longer be exported. The page says so before the choice. It also says what an erasure does not
+  reach: files a person downloaded or printed, a result kept in the browser, another tab that still shows the run, and database
+  backups made earlier. Erased versions still count toward the 200 saved versions of a workspace. The request names the latest
+  version the person was shown; when a later one exists, nothing is erased.
+- **Two people, one browser.** Run and report numbers start again for each person, so `RUN-0001` is another run for each of them. A
+  page adds `?workspace=<workspace id>` to its requests. When someone else has signed in meanwhile, the request is refused and
+  nothing is read, saved or erased. A caller that leaves it out is answered for whoever is signed in.
 - **What it does not hold.** No email, no free text, no file, no dataset, no model other than the example.
 - **What it is not.** It is not a demo role and not a hidden project of an organization.
 
@@ -90,10 +96,11 @@ belongs in the #1287 review.
 | `session_required`, `session_revoked` | 401 | Sign in again |
 | `not_found` | 404 | Unknown record. Another person's record gives the same answer |
 | `idempotency_conflict` | 409 | The same key was used with another request |
-| `version_conflict` | 409 | The save was based on a version that is no longer the latest |
+| `version_conflict` | 409 | The request names a version that is no longer the latest. Nothing was saved or erased |
 | `unchanged_inputs` | 409 | The inputs equal the latest version |
 | `notice_required` | 409 | The notice version is out of date |
 | `run_limit_reached` | 409 | 200 versions are kept per workspace |
+| `workspace_changed` | 409 | The request names another workspace than the signed-in person's. Nothing was read, saved or erased |
 | `invalid_request`, `idempotency_key_required` | 400 | The request could not be read. Nothing was stored |
 | `payload_too_large` | 413 | The request is over 16 KiB. Nothing was stored |
 | `verified_email_required` | 403 | The identity provider has not verified the account's email address |
@@ -139,6 +146,13 @@ Given by the owner on 25 Dec 2026. Counsel has not reviewed any of them.
 - **Sessions are not in the audit chain.** Opening and ending a personal session writes no audit event.
 - **Shared audit chain.** Events for personal saves, report drafts and erasing a run (ids, versions and digests only; no inputs, no
   identity, no email) go into the deployment's audit chain and appear in that organization's exported chain.
+- **Backups.** A database backup made before an erasure still holds the figures until that backup is deleted. How long backups are kept
+  belongs to the retention decision (#1253).
+- **Digests outlive an erasure.** They are plain SHA-256 values of the six inputs, the result and the request. The figures cannot be
+  read from them, but a guess can be checked: whoever knows five of the six inputs finds the last one by trying. Review this before
+  the customer-data gate (#1287) lets anything but synthetic figures in.
+- **A page open in another tab.** It keeps showing a run that was erased meanwhile until it is loaded again, and a new version can still
+  be saved from it. That version holds figures under the erased run's number, and the list shows it. Erasing the run again removes them.
 - **Exit packages.** An organization export must list the five personal tables as withheld, or the export stops.
 - **"Built" is not "live".** Until the owner sets the secrets, a staging owner API and the switch, none of this is reachable on
   gefi.io.

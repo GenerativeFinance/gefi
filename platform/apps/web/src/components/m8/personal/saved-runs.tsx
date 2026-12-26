@@ -5,26 +5,26 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  CALCULATOR_HREF, listRuns, runHref, runwayText, savedAtText, usdAmount, type Outcome, type Refusal, type RunVersionView, type WorkspaceView,
+  CALCULATOR_HREF, isPageRefusal, listRuns, runHref, runwayText, savedAtText, usdAmount, type Fetcher, type Outcome, type Refusal, type RunVersionView, type WorkspaceView,
 } from "@/lib/m8/personal-workspace";
 import { reportHref } from "@/lib/m8/personal-report";
 import css from "./personal.module.css";
 
 type Runs = { runs: RunVersionView[] };
 
-export function SavedRuns({ workspace, onRefusal }: { workspace: WorkspaceView; onRefusal: (refusal: Refusal) => void }) {
+export function SavedRuns({ asks, workspace, erasures, onRefusal }: { asks: Fetcher; workspace: WorkspaceView; erasures: number; onRefusal: (refusal: Refusal) => void }) {
   const [state, setState] = useState<Outcome<Runs> | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    void listRuns(controller.signal).then((outcome) => {
+    void listRuns(controller.signal, asks).then((outcome) => {
       if (controller.signal.aborted) return;
-      // Signed out, or saving no longer offered: the whole page changes state and this list is dropped.
-      if (outcome.kind === "signed_out" || outcome.kind === "not_offered") return onRefusal(outcome);
+      // Signed out, another account, or saving no longer offered: the whole page changes state and this list is dropped.
+      if (isPageRefusal(outcome)) return onRefusal(outcome);
       setState(outcome);
     });
     return () => controller.abort();
-  }, [attempt, onRefusal]);
+  }, [asks, attempt, erasures, onRefusal]);
   const retry = () => { setState(null); setAttempt((n) => n + 1); };
 
   return (
@@ -41,7 +41,7 @@ export function SavedRuns({ workspace, onRefusal }: { workspace: WorkspaceView; 
       )}
       {state?.kind === "ok" && state.data.runs.length === 0 && (
         <>
-          <p data-testid="personal-runs-empty">No saved runs yet. Calculate the runway example, then choose Save to My workspace.</p>
+          <p data-testid="personal-runs-empty">No saved runs. Calculate the runway example, then choose Save to My workspace.</p>
           <div className={css.row}><Link className={`${css.button} ${css.primary}`} href={CALCULATOR_HREF}>Open the runway calculator</Link></div>
         </>
       )}

@@ -122,7 +122,7 @@ describe("personal workspace contract", () => {
 
   it("lists every refusal with its status", () => {
     expect(PERSONAL_ERRORS).toEqual({ authenticated_mode_required: 409, personal_workspace_unavailable: 503, personal_store_failed: 503, personal_workspace_not_offered: 403, workspace_limit_reached: 403,
-      session_required: 401, session_revoked: 401, not_found: 404, idempotency_conflict: 409, version_conflict: 409, unchanged_inputs: 409, notice_required: 409, run_limit_reached: 409 });
+      session_required: 401, session_revoked: 401, not_found: 404, idempotency_conflict: 409, version_conflict: 409, unchanged_inputs: 409, notice_required: 409, run_limit_reached: 409, workspace_changed: 409 });
     expect(accepts(PersonalError, { error: "personal_workspace_not_offered" })).toBe(true);
     expect(accepts(PersonalError, { error: "saved" })).toBe(false);
     expect(accepts(PersonalError, { error: "not_found", detail: "RUN-0001" })).toBe(false);

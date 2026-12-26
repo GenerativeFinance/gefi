@@ -17,10 +17,11 @@
 .mono { font-family: var(--font-jbm), "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 /* A figure in a sentence and a run name in the list stay on one line. A minus sign left at the end of the line above would read as a positive amount. */
 .whole { white-space: nowrap; }
+.message, .said:not(:empty) { border: 1px solid #7180AC; border-radius: 8px; padding: 10px 14px; background: #181D33; overflow-wrap: anywhere; }
+/* After .panel and .message, whose own border would win otherwise. */
 .ok { border-color: #4ADE80; }
 .warn { border-color: #FBBF24; }
 .bad { border-color: #F87171; }
-.message, .said:not(:empty) { border: 1px solid #7180AC; border-radius: 8px; padding: 10px 14px; background: #181D33; overflow-wrap: anywhere; }
 /* The status line stays in the page while it is empty, so a screen reader hears its first words. It takes no room then. */
 .said:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .button {
@@ -30,6 +31,7 @@
 .button:hover { border-color: #B3AAFF; }
 .button[aria-disabled="true"], .button:disabled { opacity: 0.6; cursor: not-allowed; }
 .primary { border-color: #6D5BFF; background: #6D5BFF; color: #FFFFFF; font-weight: 600; }
+.danger, .danger:hover { border-color: #F87171; }
 .link { display: inline-flex; align-items: center; min-height: 44px; color: #B3AAFF; text-decoration: underline; overflow-wrap: anywhere; }
 .inline { color: #B3AAFF; text-decoration: underline; }
 .root a:focus-visible, .root button:focus-visible, .root input:focus-visible, .root summary:focus-visible, .scroll:focus-visible {
@@ -61,6 +63,7 @@
 .chart svg { display: block; width: 100%; height: auto; }
 .details summary { padding: 10px 0; cursor: pointer; color: #B3AAFF; }
 .details[open] summary { margin-bottom: 8px; }
+.stack { display: grid; gap: 12px; }
 @media (max-width: 480px) {
   .facts { grid-template-columns: minmax(0, 1fr); }
   .facts dd { margin-bottom: 6px; }

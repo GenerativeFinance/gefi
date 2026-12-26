@@ -20,6 +20,11 @@ import { createReport, eraseRun, exportReport, listReports, readReport, saveRepo
 export const PERSONAL_PREFIX = "/v1/personal";
 /** The same header as the organisation routes (browser-sessions.ts). */
 const SESSION_HEADER = "x-gefi-session";
+/**
+ * `?workspace=<id>`: the workspace the caller has on screen. Two people can use one browser, and RUN-0001 is another run
+ * for each of them. A request that names a workspace is answered only for the person it belongs to.
+ */
+const EXPECTED_WORKSPACE = "workspace";
 const BODY_LIMIT_BYTES = 16 * 1024;
 /** The three-part form of a browser's identity token, as `verifiedIdentity` accepts it. A `gho_` token is not one. */
 const IDENTITY_TOKEN = /^Bearer [a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$/;
@@ -98,6 +103,8 @@ export function registerPersonalRoutes(app: Hono<AppEnv>, { repository, tenantId
       await personal(tenantId, { subject: identity.subject, sessionId: sessionId ?? null }, async state => {
         const session = opening ? null : checkPersonalSession(state, { sessionId, githubToken: authorization.startsWith("Bearer gho_") });
         if (session) throw new Refused(session.status, session.body.error);
+        const expected = c.req.query(EXPECTED_WORKSPACE);
+        if (expected !== undefined && expected !== state.workspace?.id) throw new Refused(409, "workspace_changed");
         states.set(c, state);
         await next();
         // Hono turns a thrown handler error into a response. Propagate it so the transaction rolls back.

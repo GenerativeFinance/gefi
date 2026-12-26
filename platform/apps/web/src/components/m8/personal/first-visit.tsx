@@ -1,19 +1,18 @@
 "use client";
 
-// My workspace (#1256): the states before a workspace is open. Checking, signed out, not offered on this
-// deployment, not answered, and the first visit, where the person makes "My workspace" themselves. None of them
+// My workspace (#1256): the states before a workspace is open. Checking, signed out, another account signed in, not
+// offered on this deployment, not answered, and the first visit, where the person makes "My workspace" themselves. None of them
 // shows anything private, and none of them says saved.
 import Link from "next/link";
 import { useState, type RefObject } from "react";
 import {
-  NOTICE_TEXT, REPORT_SOURCE_TEXT, askingAgainCanHelp, calculatorHref, closedReason, closedRefusal, closedTitle, createWorkspace, signInHref,
+  NOTICE_TEXT, PERSONAL_ROUTE, REPORT_SOURCE_TEXT, SAVE_UNSURE, askingAgainCanHelp, calculatorHref, closedReason, closedRefusal, closedTitle, createWorkspace, isPageRefusal, signInHref,
   type ClosedRefusal, type Outcome, type PersonalView, type Refusal, type WorkspaceView,
 } from "@/lib/m8/personal-workspace";
 import css from "./personal.module.css";
 
 const MODELS_HREF = "/explore/models";
 type HeadingRef = RefObject<HTMLHeadingElement | null>;
-const UNSURE = "Your last save was not confirmed, so the run may already be there.";
 
 /** What the page knows before a workspace is open, and what a person can do about it. */
 export type GateProps = {
@@ -22,7 +21,7 @@ export type GateProps = {
   offered: boolean;
   /** "Check again" is waiting for its answer. The answer before it stays on the page until then. */
   busy: boolean;
-  /** What "Check again" has to say in this view, or "". */
+  /** What "Check again", or a request that was just refused, has to say in this view, or "". */
   said: string;
   onCreated: (workspace: WorkspaceView) => void;
   onRefusal: (refusal: Refusal) => void;
@@ -38,6 +37,7 @@ export function Gate({ access, offered, busy, said, onCreated, onRefusal, onRetr
     <>
       {access === null && <Checking draftId={draftId} />}
       {access?.kind === "signed_out" && <SignedOut view={view} draftId={draftId} unsure={unsure} title={panelTitle} />}
+      {access?.kind === "changed" && <OtherAccount draftId={draftId} title={panelTitle} />}
       {access?.kind === "first_visit" && <FirstVisit view={view} onCreated={onCreated} onRefusal={onRefusal} />}
       {refusal && <Unavailable refusal={refusal} view={view} draftId={draftId} unsure={unsure} offered={offered} busy={busy} onRetry={onRetry} title={panelTitle} />}
       <p className={css.said} role="status" data-testid="personal-checked-again">{said}</p>
@@ -68,7 +68,7 @@ function SignedOut({ view, draftId, unsure, title }: { view: PersonalView; draft
   return (
     <section className={css.panel} aria-labelledby="personal-signed-out" data-testid="personal-signed-out">
       <h2 id="personal-signed-out" ref={title} tabIndex={-1} className={css.h2}>You are signed out</h2>
-      <p>My workspace belongs to one signed-in person. Sign in to open it. {unsure ? UNSURE : view === "save" ? "Nothing has been saved." : "Nothing private is shown until you do."}</p>
+      <p>My workspace belongs to one signed-in person. Sign in to open it. {unsure ? SAVE_UNSURE : view === "save" ? "Nothing has been saved." : "Nothing private is shown until you do."}</p>
       {draftId && <p>Your calculation is still in this tab. After signing in you come back to this step.</p>}
       {view === "report" && <p>{REPORT_SOURCE_TEXT} After signing in you come back to your saved runs. Choose Make a private report there.</p>}
       {view === "run" && <p>After signing in you come back to your saved runs. Open the run from that list.</p>}
@@ -81,6 +81,26 @@ function SignedOut({ view, draftId, unsure, title }: { view: PersonalView; draft
         If the sign-in page says that sign-in is unavailable, nothing can be saved here for now. The calculator works without an account:
         choose <b>Download result (JSON)</b> or <b>Keep in this browser</b> there to keep a result.
       </p>
+    </section>
+  );
+}
+
+/**
+ * Another account signed in with this browser while the page was open. A full page load starts the page again for that
+ * account, so nothing of the earlier one stays in memory.
+ */
+function OtherAccount({ draftId, title }: { draftId: string | null; title: HeadingRef }) {
+  return (
+    <section className={`${css.panel} ${css.warn}`} aria-labelledby="personal-other-account" data-testid="personal-other-account">
+      <h2 id="personal-other-account" ref={title} tabIndex={-1} className={css.h2}>Another account is signed in now</h2>
+      <p>This page was opened for a different account, so its records are no longer shown. The last request was refused and changed nothing.</p>
+      {draftId && <p>Your calculation is still in this tab.</p>}
+      <div className={css.row}>
+        <button type="button" className={`${css.button} ${css.primary}`} onClick={() => window.location.assign(PERSONAL_ROUTE)}>Open My workspace</button>
+        <Link className={css.link} href={calculatorHref(draftId)}>Back to the calculator</Link>
+        <Link className={css.link} href={MODELS_HREF}>Browse models</Link>
+      </div>
+      <p className={css.muted}>To return to the earlier workspace, sign out and sign in with that account again.</p>
     </section>
   );
 }
@@ -117,7 +137,7 @@ function Unavailable({ refusal, view, draftId, unsure, offered, busy, onRetry, t
       {changed && <p>My workspace was offered earlier in this visit, so this has just changed and may change back.</p>}
       {view === "report"
         ? <p>{REPORT_SOURCE_TEXT} None can be shown until My workspace is available.</p>
-        : <p>{unsure ? `Your calculation is still in this tab. ${UNSURE}` : draftId ? "Your calculation is still in this tab, unsaved. Nothing was copied." : "This page copied nothing. No saved run is shown."}</p>}
+        : <p>{unsure ? `Your calculation is still in this tab. ${SAVE_UNSURE}` : draftId ? "Your calculation is still in this tab, unsaved. Nothing was copied." : view === "save" ? "This page copied nothing. No saved run is shown." : "No saved run is shown."}</p>}
       <WhatNow view={view} draftId={draftId} />
       <div className={css.row}>
         <Link className={`${css.button} ${css.primary}`} href={calculatorHref(draftId)}>Back to the calculator</Link>
@@ -146,7 +166,7 @@ function FirstVisit({ view, onCreated, onRefusal }: { view: PersonalView; onCrea
     const outcome = await createWorkspace();
     setBusy(false);
     if (outcome.kind === "ok") return onCreated(outcome.data);
-    if (outcome.kind === "signed_out" || outcome.kind === "not_offered") return onRefusal(outcome);
+    if (isPageRefusal(outcome)) return onRefusal(outcome);
     if (outcome.kind === "unconfirmed") return setProblem("My workspace was not confirmed as created: the request was cut off or the answer could not be read. Choosing Create again is safe, because there is one workspace for each person.");
     const code = outcome.kind === "refused" ? outcome.code : "";
     setProblem(code === "notice_required"

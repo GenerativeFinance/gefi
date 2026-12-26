@@ -13,6 +13,7 @@
 // the calculator and the models. 8 a service that does not answer: the title agrees with the reason, "Check again"
 // keeps focus and says what it found; it is not offered where the answer is a standing one. 9 the sign-in page a
 // signed-out person is sent to, where no provider is configured: both ways in, one sentence, and the way back.
+// 10 erasing a run removes the figures of every version and nothing else, and no failure reads as erased.
 // Private report (?view=report): with two versions saved, v1 is picked from the list (no text field for an id),
 // previewed, the owner's checks are ticked and the JSON is downloaded; its source ids and figures equal v1. Choosing
 // v2 afterwards blocks the download until it is previewed again. The report is never stored: no write is sent.
@@ -47,6 +48,8 @@ const next = spawn(process.execPath, [createRequire(import.meta.url).resolve("ne
 });
 let log = "";
 for (const stream of [next.stdout, next.stderr]) stream.on("data", (chunk) => (log += chunk));
+// Also when this check stops at an error: a website left on the port would answer the next run with an owner that is gone.
+process.once("exit", () => next.kill("SIGTERM"));
 
 const PROXIED = /\/api\/control\//;
 const SAVED = /Saved to My workspace/;
@@ -646,10 +649,10 @@ try {
     await calculateAndChooseSave(page, "4", /22 months/);
     const form = page.getByTestId("personal-consent"), state = page.getByTestId("personal-save-state");
     const save = async () => { await form.getByRole("checkbox").check(); await form.getByRole("button", { name: "Save to My workspace" }).click(); };
-    const UNSURE = "Your last save was not confirmed, so the run may already be there.";
+    const UNSURE = "Your last save was not confirmed, so it may already be there.";
     await form.waitFor();
     assert.equal(rowsOf("simulated-subject-b").length, 0);
-    await page.route(/\/v1\/personal\/runs$/, async (route) => {
+    await page.route(/\/v1\/personal\/runs\?/, async (route) => {
       await route.fetch({ headers: { ...route.request().headers(), authorization: "Bearer person-b" } });
       await route.abort();
     }, { times: 1 });
@@ -657,6 +660,9 @@ try {
     await page.getByTestId("personal-save-problem").getByText("Not confirmed.").waitFor();
     assert.equal(await state.innerText(), "In this tab · save not confirmed");
     assert.equal(rowsOf("simulated-subject-b").length, 1, "the service had stored it");
+    await form.getByRole("checkbox").uncheck();
+    await form.getByRole("button", { name: "Save to My workspace" }).click();
+    await page.getByTestId("personal-save-problem").getByText(`Not confirmed. Tick the box to confirm the copy. ${UNSURE}`).waitFor();
     await page.screenshot({ path: join(evidence, "save-not-confirmed-1440.png"), fullPage: true });
     for (const [refuse, allow, panel] of [
       [() => owner.setMode("off"), () => owner.setMode("on"), "personal-unavailable"],
@@ -823,14 +829,233 @@ try {
   }
   report.steps.push("9 sign-in page without a provider: both ways in as equal cards, one sentence, 44 px links, back to the calculation; 1440, 390 and 320 px");
 
+  // 9b. One browser, two accounts. Person A's page stays open while person B signs in from another tab, and both have a
+  // RUN-0001. Nothing A's page sends reaches B's records, and the page stops showing A's as soon as it finds out.
+  {
+    let who;
+    const { context, page } = await session(null);
+    await context.route(PROXIED, (route) => route.continue({ headers: { ...route.request().headers(), ...(who ? { authorization: `Bearer ${who}` } : {}) } }));
+    const records = () => ["a", "b"].map((id) => JSON.stringify(rowsOf(`simulated-subject-${id}`))), before = records();
+    const other = page.getByTestId("personal-other-account"), run = page.getByTestId("personal-run"), step = page.getByTestId("personal-erase");
+    const FIGURES = /[$][\d,]+|\d+\+? months|RUN-0001 v/;
+    const openAsA = async (query = "run=RUN-0001&v=2") => {
+      who = "person-a";
+      await page.goto(`${base}/workspace/personal?${query}`);
+      await (query.includes("report") ? page.locator('[data-testid="personal-report-preview-button"][aria-disabled="false"]') : run).waitFor();
+      await page.waitForLoadState("networkidle");
+    };
+    /** What the browser reports when a person comes back to this tab. */
+    const comeBack = () => page.evaluate(() => void document.dispatchEvent(new Event("visibilitychange")));
+    const cleared = async (about, said = "") => {
+      await other.waitFor();
+      assert.equal(await page.getByTestId("personal-workspace").getAttribute("data-access"), "changed", about);
+      assert.doesNotMatch(await other.innerText(), FIGURES, about);
+      for (const view of ["personal-run", "personal-runs", "personal-erase", "personal-change", "personal-report"]) assert.equal(await page.getByTestId(view).count(), 0, `${about}: ${view}`);
+      assert.equal(await page.getByTestId("personal-checked-again").innerText(), said, about);
+      assert.deepEqual(records(), before, `${about}: nobody's runs changed`);
+    };
+
+    await openAsA();
+    await step.getByText("See what is removed, then erase").click();
+    await step.getByRole("checkbox").check();
+    who = "person-b";
+    await step.getByRole("button", { name: "Erase RUN-0001" }).click();
+    await cleared("erase", "RUN-0001 was not erased.");
+    assert.ok(await hasFocus(other.getByRole("heading", { name: "Another account is signed in now" })), "focus is on what happened");
+    await checkFrame(page, "run");
+    await page.screenshot({ path: join(evidence, "other-account-1440.png"), fullPage: true });
+
+    await openAsA();
+    const change = page.getByTestId("personal-change");
+    await change.getByLabel("Revenue growth (% a month)").fill("7");
+    await change.getByRole("checkbox").check();
+    who = "person-b";
+    await change.getByRole("button", { name: "Save as v3" }).click();
+    await cleared("save a version", "RUN-0001 v3 was not saved.");
+
+    // Coming back to the tab is enough. A lost answer, or the same person coming back, changes nothing on the page.
+    for (const query of ["run=RUN-0001&v=2", "view=report&run=RUN-0001&v=1"]) {
+      await openAsA(query);
+      const shown = page.getByTestId("personal-workspace"), words = await shown.innerText();
+      for (const lost of [false, true]) {
+        if (lost) await page.route(/\/personal\/workspace\?/, (route) => route.abort(), { times: 1 });
+        const answered = page.waitForEvent(lost ? "requestfailed" : "requestfinished", (request) => request.url().includes("/personal/workspace?"));
+        await comeBack();
+        await answered;
+        assert.equal(await shown.innerText(), words, `${query}: ${lost ? "a lost answer" : "the same person"} changes nothing`);
+      }
+      who = "person-b";
+      await comeBack();
+      await cleared(query);
+    }
+    await openAsA();
+    who = null;
+    await page.evaluate(() => void window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+    await page.getByTestId("personal-signed-out").waitFor();
+    assert.equal(await run.count(), 0, "signed out in another tab, then back from the browser's page cache");
+
+    // The way on starts the page again for the account that is signed in now.
+    for (const width of [390, 320, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await openAsA();
+      who = "person-b";
+      await comeBack();
+      await cleared(`at ${width}`);
+      await fits(page, "another account");
+      await tall(page, "another account");
+      if (width !== 1440) await page.screenshot({ path: join(evidence, `other-account-${width}.png`), fullPage: true });
+    }
+    await other.getByRole("button", { name: "Open My workspace" }).click();
+    await page.waitForURL(`${base}/workspace/personal`);
+    await page.getByTestId("personal-runs").getByRole("link", { name: /RUN-0001/ }).waitFor();
+    assert.match(await page.getByTestId("personal-runs").innerText(), /22 months/, "the list is person B's");
+    assert.deepEqual(records(), before);
+    await context.close();
+    report.steps.push("9b two simulated accounts in one browser: a page left open by A erases and saves nothing for B, and stops showing A's run on the first refusal or when the tab is opened again");
+  }
+
+  // 10. Erasing a run: what goes and what stays is read first, then a tick and a press. Every version loses its figures at once.
+  {
+    const { context, page } = await session("person-a");
+    const FIGURES = /[$][\d,]+|\d months/, erasures = () => owner.state.requests.filter((r) => r.path.endsWith("/erasure")).length, earlier = erasures();
+    const step = page.getByTestId("personal-erase"), problem = page.getByTestId("personal-erase-problem"), done = page.getByTestId("personal-erased");
+    const save = async () => {
+      const draft = await calculateAndChooseSave(page, "3", /months/);
+      assert.match(await draft.innerText(), /3% a month/);
+      const form = page.getByTestId("personal-consent");
+      // Said before the save: the ids and digests of a run outlive its figures.
+      assert.match(await form.innerText(), /Removing it later\s+Open the saved run and go to “Erase this run” at its end\. Its figures are removed; its number, record IDs, digests \(fingerprints of the figures\) and times stay\./);
+      await form.getByRole("checkbox").check();
+      await form.getByRole("button", { name: "Save to My workspace" }).click();
+      const saved = page.getByTestId("personal-saved");
+      await saved.waitFor();
+      return saved.getByRole("heading").innerText();
+    };
+    assert.equal(await save(), "Saved to My workspace · RUN-0002 v1");
+    await page.getByRole("link", { name: "Open RUN-0002 v1" }).click();
+    await step.waitFor();
+    assert.equal(await step.getByRole("checkbox").isVisible(), false, "the step is closed until it is asked for");
+    const summary = step.getByText("See what is removed, then erase"), change = page.getByTestId("personal-change");
+    await summary.click();
+    const words = await step.innerText();
+    for (const part of ["Removes the figures of RUN-0002 v1 from My workspace. This cannot be undone.", "Removed", "Kept", "Report drafts", "Not reached"]) assert.ok(words.includes(part), part);
+    const tick = step.getByRole("checkbox", { name: "Erase the figures of RUN-0002 v1. I know that this cannot be undone." }), erase = step.getByRole("button", { name: "Erase RUN-0002" });
+    const says = async (words) => { await problem.getByText(words).waitFor(); assert.equal(await problem.innerText(), words); };
+    await erase.click();
+    await says("Not erased. Tick the box to confirm. Nothing was sent and nothing was erased.");
+    assert.ok(await hasFocus(tick), "focus is on the tick");
+    // While a new version is being saved the run cannot be erased: that version would keep its figures.
+    let endSave;
+    await page.route(/\/personal\/runs\?/, (route) => { endSave = () => route.abort(); }, { times: 1 });
+    await change.getByLabel("Revenue growth (% a month)").fill("5");
+    await change.getByRole("checkbox").check();
+    await change.getByRole("button", { name: "Save as v2" }).click();
+    await change.getByRole("button", { name: "Saving…" }).waitFor();
+    await tick.check();
+    assert.equal(await erase.getAttribute("aria-disabled"), "true", "one request at a time");
+    await tick.press("Enter");
+    await endSave();
+    await page.getByTestId("personal-change-problem").getByText("Not confirmed.").waitFor();
+    assert.equal(erasures(), earlier);
+    // The lost save may have been stored, so from here on this form does not say that nothing was saved.
+    await change.getByRole("checkbox").uncheck();
+    await change.getByRole("button", { name: "Save as v2" }).click();
+    await page.getByTestId("personal-change-problem").getByText("Not confirmed. Tick the box to confirm the copy. Your last save was not confirmed, so it may already be there.").waitFor();
+    // Signed out in another tab: the run leaves the page, and the page says what became of it.
+    await page.route(PROXIED, (route) => route.continue());
+    await erase.click();
+    await page.getByTestId("personal-signed-out").waitFor();
+    assert.equal(await page.getByTestId("personal-checked-again").innerText(), "RUN-0002 was not erased.");
+    await page.unroute(PROXIED);
+    await page.reload();
+    await summary.click();
+    // The store fails, then the answer is lost: neither reads as erased, and the run is still there.
+    await tick.check();
+    owner.setMode("store_failed");
+    await erase.click();
+    await says("Not erased. The workspace service could not do this just now. Nothing was erased. You can try again.");
+    await summary.click();
+    assert.ok(await problem.isVisible(), "closing the step does not hide the answer");
+    await summary.click();
+    owner.setMode("on");
+    await page.route(/\/erasure\?/, (route) => route.abort(), { times: 1 });
+    await erase.click();
+    await says("Not confirmed. The request was cut off or the answer could not be read. The figures may or may not be removed. Trying again is safe: a repeat changes nothing.");
+    assert.equal(await done.count(), 0);
+    assert.ok(rowsOf("simulated-subject-a").every((row) => row.inputs && !row.erasedAt));
+    assert.equal(await problem.evaluate((node) => getComputedStyle(node).borderTopColor), "rgb(248, 113, 113)", "a problem has the problem border, beside its words");
+    await page.screenshot({ path: join(evidence, "erase-1440.png"), fullPage: true });
+    // The lost try may have erased the run, so from here on nothing says that it was not erased.
+    await tick.uncheck();
+    await erase.click();
+    await says("Not confirmed. Tick the box to confirm. An earlier try to erase RUN-0002 was not confirmed, so its figures may already be removed.");
+    // By keyboard, from the tick that has focus now: Space ticks, Tab reaches the button, Enter erases.
+    await page.keyboard.press("Space");
+    assert.equal(await tick.isChecked(), true);
+    await page.keyboard.press("Tab");
+    assert.ok(await hasFocus(erase), "Tab reaches Erase");
+    await page.keyboard.press("Enter");
+    await done.waitFor();
+    assert.ok(await hasFocus(done.getByRole("heading", { name: "RUN-0002 was erased" })), "focus is on what happened");
+    assert.match(await done.innerText(), /v1: erased 25 Dec 2026, \d\d:\d\d UTC \(the service’s time\)/);
+    assert.doesNotMatch(await page.getByTestId("personal-workspace").innerText(), FIGURES, "no figure of the run is left on the page");
+    assert.deepEqual(rowsOf("simulated-subject-a").map((row) => [row.runNumber, row.version, row.inputs === null, row.summary === null]), [[1, 1, false, false], [1, 2, false, false], [2, 1, true, true]]);
+    await page.screenshot({ path: join(evidence, "erased-1440.png"), fullPage: true });
+    // The list and the address of the run no longer show it. The same six inputs can be saved again at the first try.
+    await done.getByRole("link", { name: "All saved runs" }).click();
+    await page.getByTestId("personal-runs").getByRole("link", { name: /RUN-0001/ }).waitFor();
+    assert.equal(await page.getByTestId("personal-runs").getByText("RUN-0002").count(), 0);
+    await page.goto(`${base}/workspace/personal?run=RUN-0002&v=1`);
+    assert.match(await page.getByTestId("personal-run-missing").innerText(), /A run you erased is not shown either\./);
+    assert.equal(await save(), "Saved to My workspace · RUN-0003 v1");
+    // Gone to the list before the answer arrives: the list is read again then, and keeps no figure of that run.
+    const asked = new Promise((resolve) => void page.route(/\/erasure\?/, resolve));
+    await page.getByRole("link", { name: "Open RUN-0003 v1" }).click();
+    await summary.click();
+    await step.getByRole("checkbox").check();
+    await step.getByRole("button", { name: "Erase RUN-0003" }).click();
+    const held = await asked;
+    await page.getByRole("link", { name: "All saved runs" }).click();
+    const row = page.getByTestId("personal-runs").getByRole("link", { name: /RUN-0003/ });
+    await row.waitFor();
+    await held.fallback();
+    await row.waitFor({ state: "detached" });
+    assert.equal(await save(), "Saved to My workspace · RUN-0004 v1");
+    await context.close();
+
+    // Both versions of one run on a phone, from the page of the older one.
+    for (const [width, run, covered, versions] of [[390, "RUN-0001", "RUN-0001 v1 and v2", 2], [320, "RUN-0004", "RUN-0004 v1", 1]]) {
+      const phone = await session("person-a", width);
+      await phone.page.goto(`${base}/workspace/personal?run=${run}&v=1`);
+      const part = phone.page.getByTestId("personal-erase"), after = phone.page.getByTestId("personal-erased");
+      await part.getByText("See what is removed, then erase").click();
+      await part.getByRole("checkbox", { name: `Erase the figures of ${covered}. I know that this cannot be undone.` }).check();
+      await fits(phone.page, "erase step");
+      await tall(phone.page, "erase step");
+      await phone.page.screenshot({ path: join(evidence, `erase-${width}.png`), fullPage: true });
+      await part.getByRole("button", { name: `Erase ${run}` }).click();
+      await after.getByText("What My workspace keeps").click();
+      assert.equal(await after.locator("li").count(), versions);
+      await fits(phone.page, "erased");
+      await tall(phone.page, "erased");
+      await phone.page.screenshot({ path: join(evidence, `erased-${width}.png`), fullPage: true });
+      await phone.context.close();
+    }
+    assert.ok(rowsOf("simulated-subject-a").every((row) => row.erasedAt && !row.inputs && !row.summary && row.inputDigest && row.resultDigest), "ids and digests stay");
+    report.steps.push("10 a run is erased after a tick, by keyboard and on phones, and never while a version is being saved; no failure reads as erased, and after a lost answer none reads as not erased; its ids and digests stay; the same inputs can be saved again");
+  }
+
   assert.deepEqual(errors, []);
   // Every personal request carried a request key on a write, and no request named a figure in its address.
   for (const request of owner.state.requests) {
     assert.doesNotMatch(request.path, /[?&=]|\d{5,}/, request.path);
-    if (request.method === "POST") assert.match(request.idempotencyKey ?? "", /^[0-9a-f-]{36}$/, `${request.path} carried a request key`);
+    // Erasing needs no key: a repeat changes nothing.
+    if (request.method === "POST" && !request.path.endsWith("/erasure")) assert.match(request.idempotencyKey ?? "", /^[0-9a-f-]{36}$/, `${request.path} carried a request key`);
+    // An open view names its workspace. Only finding out which one is open, and making it, cannot.
+    if (request.path !== "/v1/personal/workspace") assert.match(request.workspace ?? "", /^[0-9a-f-]{36}$/, `${request.method} ${request.path} named the workspace`);
   }
   report.requests = owner.state.requests.length;
-  report.savedVersions = rowsOf("simulated-subject-a").map((row) => `RUN-${String(row.runNumber).padStart(4, "0")} v${row.version}`);
+  report.savedVersions = rowsOf("simulated-subject-a").map((row) => `RUN-${String(row.runNumber).padStart(4, "0")} v${row.version}${row.erasedAt ? " (erased)" : ""}`);
   writeFileSync(join(evidence, "report.json"), JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report));
   console.log("Identity in this check is simulated and the owner API is a fake. It does not show that any deployment offers My workspace.");

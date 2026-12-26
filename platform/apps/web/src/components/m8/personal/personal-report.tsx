@@ -17,14 +17,14 @@ import {
   type ContentId, type PersonalReport as Report, type Preview, type SelfCheckId,
 } from "@/lib/m8/personal-report";
 import {
-  CALCULATOR_HREF, PERSONAL_ROUTE, listRuns, readRun, readRunVersion, runHref, runwayText, savedAtText, usdAmount,
-  type Refusal, type RunVersionView,
+  CALCULATOR_HREF, PERSONAL_ROUTE, isPageRefusal, listRuns, readRun, readRunVersion, runHref, runwayText, savedAtText, usdAmount,
+  type Fetcher, type Refusal, type RunVersionView,
 } from "@/lib/m8/personal-workspace";
 import css from "./personal.module.css";
 import { DRAFTS_UNREAD_TEXT } from "@/lib/m8/personal-stored-report";
 import { StoredDraftsPanel, useStoredDrafts } from "./stored-drafts";
 
-type Props = { address: { runId: string; version: number | null } | null; onRefusal: (refusal: Refusal) => void };
+type Props = { asks: Fetcher; address: { runId: string; version: number | null } | null; erasures: number; onRefusal: (refusal: Refusal) => void };
 type Listed = { kind: "ok"; runs: RunVersionView[] } | { kind: "problem"; reason: string } | null;
 
 // Printing shows the previewed report alone, dark text on white. The controls are left out of the print.
@@ -143,7 +143,7 @@ function ReportBody({ report }: { report: Report }) {
   );
 }
 
-export function PersonalReport({ address, onRefusal }: Props) {
+export function PersonalReport({ asks, address, erasures, onRefusal }: Props) {
   const [listed, setListed] = useState<Listed>(null);
   const [listAttempt, setListAttempt] = useState(0);
   // null until the person chooses: until then the address may preselect, when the service's lists hold what it names.
@@ -161,18 +161,18 @@ export function PersonalReport({ address, onRefusal }: Props) {
   // A preview retired by a later choice is not shown, so there is no heading then and focus stays on that choice.
   useLayoutEffect(() => reviewHeading.current?.focus(), [preview]);
   // Drafts kept in My workspace. `drafts.on` is true only once the service returned the list of drafts.
-  const drafts = useStoredDrafts(onRefusal);
+  const drafts = useStoredDrafts(asks, onRefusal);
 
   useEffect(() => {
     const controller = new AbortController();
-    void listRuns(controller.signal).then((outcome) => {
+    void listRuns(controller.signal, asks).then((outcome) => {
       if (controller.signal.aborted) return;
-      if (outcome.kind === "signed_out" || outcome.kind === "not_offered") return onRefusal(outcome);
+      if (isPageRefusal(outcome)) return onRefusal(outcome);
       if (outcome.kind === "ok") return setListed({ kind: "ok", runs: outcome.data.runs });
       setListed({ kind: "problem", reason: outcome.kind === "unconfirmed" || outcome.kind === "refused" ? outcome.reason : "The workspace service did not find your saved runs." });
     });
     return () => controller.abort();
-  }, [listAttempt, onRefusal]);
+  }, [asks, listAttempt, erasures, onRefusal]);
 
   const runs = listed?.kind === "ok" ? listed.runs : [];
   const fromAddress = pick ? null : preselected(address, runs);
@@ -183,9 +183,9 @@ export function PersonalReport({ address, onRefusal }: Props) {
   useEffect(() => {
     if (!chosenRun) return;
     const controller = new AbortController();
-    void readRun(chosenRun, controller.signal).then((outcome) => {
+    void readRun(chosenRun, controller.signal, asks).then((outcome) => {
       if (controller.signal.aborted) return;
-      if (outcome.kind === "signed_out" || outcome.kind === "not_offered") return onRefusal(outcome);
+      if (isPageRefusal(outcome)) return onRefusal(outcome);
       const set = (state: Listed) => setHeld({ key: versionsKey, state });
       if (outcome.kind !== "ok") return set({ kind: "problem", reason: outcome.kind === "unconfirmed" || outcome.kind === "refused" ? outcome.reason : "The workspace service did not find this run." });
       const rows = [...outcome.data.runs].sort((a, b) => a.version - b.version);
@@ -194,7 +194,7 @@ export function PersonalReport({ address, onRefusal }: Props) {
       set({ kind: "ok", runs: rows });
     });
     return () => controller.abort();
-  }, [chosenRun, versionsKey, onRefusal]);
+  }, [asks, chosenRun, versionsKey, onRefusal]);
 
   const versionState = chosenRun && held.key === versionsKey ? held.state : null;
   const versions = versionState?.kind === "ok" ? versionState.runs : [];
@@ -227,9 +227,9 @@ export function PersonalReport({ address, onRefusal }: Props) {
     setBusy(true);
     setBlocked(null);
     // The version is read again now, so the report is rebuilt from the saved run and the "calculated again" check is from this moment.
-    const fresh = await readRunVersion(at.runId, at.version);
+    const fresh = await readRunVersion(at.runId, at.version, undefined, asks);
     setBusy(false);
-    if (fresh.kind === "signed_out" || fresh.kind === "not_offered") return onRefusal(fresh);
+    if (isPageRefusal(fresh)) return onRefusal(fresh);
     const refuse = (reason: string) => { setPreview(null); setTicked([]); setBlocked({ key: at.key, reason }); };
     if (fresh.kind !== "ok") return refuse(fresh.kind === "unconfirmed" || fresh.kind === "refused" ? `${fresh.reason} No report was made.` : "The workspace service did not find this version. No report was made.");
     const record = fresh.data;
@@ -304,7 +304,7 @@ export function PersonalReport({ address, onRefusal }: Props) {
 
         {runs.length === 0 ? (
           <>
-            <p data-testid="personal-report-empty">You have no saved run yet, so there is nothing to make a report from. Calculate the runway example, then choose Save to My workspace.</p>
+            <p data-testid="personal-report-empty">You have no saved run, so there is nothing to make a report from. Calculate the runway example, then choose Save to My workspace.</p>
             <div className={css.row}><Link className={`${css.button} ${css.primary}`} href={CALCULATOR_HREF}>Open the runway calculator</Link></div>
           </>
         ) : (
