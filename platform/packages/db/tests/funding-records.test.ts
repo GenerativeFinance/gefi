@@ -91,6 +91,14 @@ describe.skipIf(!url)("funding records on PostgreSQL", () => {
     await admin`update domain_project_grants set revoked_at = now() where user_id = ${personId(ORG, "cash")}`;
     expect(await reasons("lapsed")).toEqual([`gap_source_not_current:${gap.sources.dated.runId}`, `gap_source_not_current:${gap.sources.monthly.runId}`]);
     await admin`update domain_project_grants set revoked_at = null where user_id = ${personId(ORG, "cash")}`;
+    // A recalled model: the cash service stops the run when its policy is revoked, and so does the export.
+    const [{ model_id: recalled }] = await admin`select model_id from domain_cash_runs where manifest_id = (select manifest_id from domain_cash_reviews where artifact_sha256 = ${gap.sources.dated.artifactSha256})` as unknown as [{ model_id: string }];
+    const recall = (change: string) => admin.begin(async sql => { await sql`set local session_replication_role = replica`; await sql.unsafe(`update domain_cash_policies set ${change} where model_id = '${recalled}'`); });
+    for (const [change, back] of [["revoked_at = now()", "revoked_at = null"], ["minor_digits = 3", "minor_digits = 2"]] as const) {
+      await recall(change);
+      expect(await reasons("lapsed")).toEqual([`gap_source_not_current:${gap.sources.dated.runId}`]);
+      await recall(back);
+    }
     // The cash service would not count these people either: another role, or no right to read models.
     for (const [lose, back] of [["update memberships set role = 'support'", "update memberships set role = 'analyst'"], ["update domain_project_grants set permissions = array_remove(permissions, 'models:read')", "update domain_project_grants set permissions = array_append(permissions, 'models:read')"]]) {
       await admin.unsafe(`${lose} where user_id = '${personId(ORG, "cash")}'`);
@@ -110,7 +118,7 @@ describe.skipIf(!url)("funding records on PostgreSQL", () => {
     const { runId, artifactSha256 } = gap.sources.dated, [stored] = await admin`select m.id, m.manifest from domain_run_manifests m join domain_cash_reviews r on r.manifest_id = m.id where r.artifact_sha256 = ${artifactSha256}`;
     const { manifestId, body } = await buildManifest({ ...stored!.manifest.body, datasets: [{ datasetId: "ledger", snapshotId: "snapshot-1", snapshotDigest: hash("a"), schemaDigest: hash("b"), policyDigest: hash("c") }] });
     const put = (id: string, manifest: unknown) => admin.begin(async sql => { await sql`set local session_replication_role = replica`;
-      await sql`update domain_run_manifests set id = ${id}, manifest = ${JSON.stringify(manifest)}::text::jsonb where id in (${stored!.id}, ${manifestId})`; await sql`update domain_cash_runs set manifest_id = ${id} where manifest_id in (${stored!.id}, ${manifestId})`; });
+      await sql`update domain_run_manifests set id = ${id}, manifest = ${JSON.stringify(manifest)}::text::jsonb where id in (${stored!.id}, ${manifestId})`; await sql`update domain_cash_runs set manifest_id = ${id} where manifest_id in (${stored!.id}, ${manifestId})`; await sql`update domain_cash_reviews set manifest_id = ${id} where manifest_id in (${stored!.id}, ${manifestId})`; });
     await put(manifestId, { manifestId, body });
     expect(await reasons("lapsed")).toEqual([`gap_source_not_shareable:${runId}`]);
     await put(stored!.id, stored!.manifest);
