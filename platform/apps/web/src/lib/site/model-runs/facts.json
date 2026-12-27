@@ -11,7 +11,7 @@
   {"path":"platform/services/quant-engine/tests/reference_studies/stat-arb-deterministic-2026-12-04-observed.json","sha256":"87f9027c27d4c77dc665a5942da63b7665f46cedbb838a537a6ec3bcad246473"},
   {"path":"platform/services/quant-engine/STAT-ARB-CAUSAL-HANDOFF.md","sha256":"fe4440ea63d5b62e109424a7a63da1f0412fbf6e42056093bbd37c036f841b1c"},
   {"path":"platform/services/quant-engine/tests/reference_studies/monte-carlo-2026-12-04-observed.json","sha256":"f255fe2186123c01b36be3bac80deab85c39ec635d6464f33f061f691707eb27"},
-  {"path":"platform/apps/api/src/valuation-producer.ts","sha256":"6d37da7c41e1c1fe952e1803066eab99dcebe52bfd0dea6863662367182a71e2"},
+  {"path":"platform/apps/api/src/valuation-producer.ts","sha256":"a362264ebc44c171bc8ca62d808bad36ca7dbc27f4097303373e6ac57c6df658"},
   {"path":"platform/docs/security/gate-reviews/README.md","sha256":"223f46d4fd03da1ea75b4e63a36e75c1ebf33c635621d30a7ad98ae437e2911c"},
   {"path":"platform/evaluation/gfm_protocols/GF-M38.json","sha256":"cb5bed4661843a3e166e74e7eaff12f29a9a488bcd932a0b73752f1da72882f1"},
   {"path":"platform/apps/web/src/lib/site/runway-keep.ts","sha256":"732ba300c87fd99cac5708bb1f1fe8d3091e6a1e5772423ad662dbbe09b7b331"},
@@ -100,6 +100,11 @@
    "version": {"text":"portfolio-optimiser-1.0.0","source":10,"place":"line 147"}
   },
   {
+   "model": "GF-M07",
+   "id": {"text":"liquidity-stress-1_0_0","source":10,"place":"line 151"},
+   "version": {"text":"liquidity-stress-1.0.0","source":10,"place":"line 154"}
+  },
+  {
    "model": "GF-M19",
    "id": {"text":"liquidation-1_0_0","source":10,"place":"line 30"},
    "version": {"text":"liquidation-1.0.0","source":10,"place":"line 32"}
@@ -126,13 +131,13 @@
   },
   {
    "model": "GF-M25",
-   "id": {"text":"spin-off-1_0_0","source":10,"place":"line 251"},
-   "version": {"text":"spin-off-1.0.0","source":10,"place":"line 252"}
+   "id": {"text":"spin-off-1_0_0","source":10,"place":"line 258"},
+   "version": {"text":"spin-off-1.0.0","source":10,"place":"line 259"}
   },
   {
    "model": "GF-M26",
-   "id": {"text":"carve-out-1_0_0","source":10,"place":"line 257"},
-   "version": {"text":"carve-out-1.0.0","source":10,"place":"line 258"}
+   "id": {"text":"carve-out-1_0_0","source":10,"place":"line 264"},
+   "version": {"text":"carve-out-1.0.0","source":10,"place":"line 265"}
   },
   {
    "model": "GF-M27",
@@ -141,8 +146,8 @@
   },
   {
    "model": "GF-M28",
-   "id": {"text":"purchase-allocation-1_0_0","source":10,"place":"line 214"},
-   "version": {"text":"purchase-allocation-1.0.0","source":10,"place":"line 217"}
+   "id": {"text":"purchase-allocation-1_0_0","source":10,"place":"line 221"},
+   "version": {"text":"purchase-allocation-1.0.0","source":10,"place":"line 224"}
   },
   {
    "model": "GF-M29",
@@ -156,13 +161,13 @@
   },
   {
    "model": "GF-M31",
-   "id": {"text":"startup-1_0_0","source":10,"place":"line 263"},
-   "version": {"text":"startup-1.0.0","source":10,"place":"line 266"}
+   "id": {"text":"startup-1_0_0","source":10,"place":"line 270"},
+   "version": {"text":"startup-1.0.0","source":10,"place":"line 273"}
   },
   {
    "model": "GF-M32",
-   "id": {"text":"vc-valuation-1_0_0","source":10,"place":"line 270"},
-   "version": {"text":"vc-valuation-1.0.0","source":10,"place":"line 272"}
+   "id": {"text":"vc-valuation-1_0_0","source":10,"place":"line 277"},
+   "version": {"text":"vc-valuation-1.0.0","source":10,"place":"line 279"}
   },
   {
    "model": "GF-M33",
@@ -171,43 +176,43 @@
   },
   {
    "model": "GF-M34",
-   "id": {"text":"cap-table-1_0_0","source":10,"place":"line 165"},
-   "version": {"text":"cap-table-1.0.0","source":10,"place":"line 168"}
+   "id": {"text":"cap-table-1_0_0","source":10,"place":"line 172"},
+   "version": {"text":"cap-table-1.0.0","source":10,"place":"line 175"}
   },
   {
    "model": "GF-M35",
-   "id": {"text":"waterfall-1_0_0","source":10,"place":"line 186"},
-   "version": {"text":"waterfall-1.0.0","source":10,"place":"line 189"}
+   "id": {"text":"waterfall-1_0_0","source":10,"place":"line 193"},
+   "version": {"text":"waterfall-1.0.0","source":10,"place":"line 196"}
   },
   {
    "model": "GF-M36",
-   "id": {"text":"conversion-1_0_0","source":10,"place":"line 193"},
-   "version": {"text":"conversion-1.0.0","source":10,"place":"line 196"}
+   "id": {"text":"conversion-1_0_0","source":10,"place":"line 200"},
+   "version": {"text":"conversion-1.0.0","source":10,"place":"line 203"}
   },
   {
    "model": "GF-M37",
-   "id": {"text":"follow-on-1_0_0","source":10,"place":"line 172"},
-   "version": {"text":"follow-on-1.0.0","source":10,"place":"line 175"}
+   "id": {"text":"follow-on-1_0_0","source":10,"place":"line 179"},
+   "version": {"text":"follow-on-1.0.0","source":10,"place":"line 182"}
   },
   {
    "model": "GF-M38",
-   "id": {"text":"runway-1_0_0","source":10,"place":"line 240"},
-   "version": {"text":"runway-1.0.0","source":10,"place":"line 242"}
+   "id": {"text":"runway-1_0_0","source":10,"place":"line 247"},
+   "version": {"text":"runway-1.0.0","source":10,"place":"line 249"}
   },
   {
    "model": "GF-M39",
-   "id": {"text":"fund-cash-model-1_0_0","source":10,"place":"line 246"},
-   "version": {"text":"fund-cash-model-1.0.0","source":10,"place":"line 247"}
+   "id": {"text":"fund-cash-model-1_0_0","source":10,"place":"line 253"},
+   "version": {"text":"fund-cash-model-1.0.0","source":10,"place":"line 254"}
   },
   {
    "model": "GF-M40",
-   "id": {"text":"fund-performance-1_0_1","source":10,"place":"line 158"},
-   "version": {"text":"fund-performance-1.0.1","source":10,"place":"line 161"}
+   "id": {"text":"fund-performance-1_0_1","source":10,"place":"line 165"},
+   "version": {"text":"fund-performance-1.0.1","source":10,"place":"line 168"}
   },
   {
    "model": "GF-M41",
-   "id": {"text":"capital-budgeting-1_0_1","source":10,"place":"line 179"},
-   "version": {"text":"capital-budgeting-1.0.1","source":10,"place":"line 182"}
+   "id": {"text":"capital-budgeting-1_0_1","source":10,"place":"line 186"},
+   "version": {"text":"capital-budgeting-1.0.1","source":10,"place":"line 189"}
   },
   {
    "model": "GF-M42",
@@ -241,8 +246,8 @@
   },
   {
    "model": "GF-M49",
-   "id": {"text":"working-capital-1_0_0","source":10,"place":"line 221"},
-   "version": {"text":"working-capital-1.0.0","source":10,"place":"line 224"}
+   "id": {"text":"working-capital-1_0_0","source":10,"place":"line 228"},
+   "version": {"text":"working-capital-1.0.0","source":10,"place":"line 231"}
   },
   {
    "model": "GF-M61",
@@ -256,8 +261,8 @@
   },
   {
    "model": "GF-M70",
-   "id": {"text":"risk-parity-1_0_1","source":10,"place":"line 151"},
-   "version": {"text":"risk-parity-1.0.1","source":10,"place":"line 154"}
+   "id": {"text":"risk-parity-1_0_1","source":10,"place":"line 158"},
+   "version": {"text":"risk-parity-1.0.1","source":10,"place":"line 161"}
   },
   {
    "model": "GF-M82",
@@ -266,23 +271,23 @@
   },
   {
    "model": "GF-M83",
-   "id": {"text":"deposit-behavior-1_0_0","source":10,"place":"line 228"},
-   "version": {"text":"deposit-behavior-1.0.0","source":10,"place":"line 230"}
+   "id": {"text":"deposit-behavior-1_0_0","source":10,"place":"line 235"},
+   "version": {"text":"deposit-behavior-1.0.0","source":10,"place":"line 237"}
   },
   {
    "model": "GF-M86",
-   "id": {"text":"depeg-monitor-1_0_0","source":10,"place":"line 200"},
-   "version": {"text":"depeg-monitor-1.0.0","source":10,"place":"line 203"}
+   "id": {"text":"depeg-monitor-1_0_0","source":10,"place":"line 207"},
+   "version": {"text":"depeg-monitor-1.0.0","source":10,"place":"line 210"}
   },
   {
    "model": "GF-M89",
-   "id": {"text":"quote-iv-black76-1_0_0","source":10,"place":"line 207"},
-   "version": {"text":"quote-iv-black76-1.0.0","source":10,"place":"line 210"}
+   "id": {"text":"quote-iv-black76-1_0_0","source":10,"place":"line 214"},
+   "version": {"text":"quote-iv-black76-1.0.0","source":10,"place":"line 217"}
   },
   {
    "model": "GF-M90",
-   "id": {"text":"lp-treasury-1_0_0","source":10,"place":"line 234"},
-   "version": {"text":"lp-treasury-1.0.0","source":10,"place":"line 236"}
+   "id": {"text":"lp-treasury-1_0_0","source":10,"place":"line 241"},
+   "version": {"text":"lp-treasury-1.0.0","source":10,"place":"line 243"}
   }
  ],
  "first": [
