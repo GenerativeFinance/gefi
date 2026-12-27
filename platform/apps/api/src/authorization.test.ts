@@ -43,6 +43,15 @@ describe("route policy",()=>{
    for(const path of ["","/u"])expect(["viewer","reviewer","support"].map(role=>may(role,"GET",path)),path).toEqual([true,true,false]);
    for(const [method,path] of [["DELETE","/u"],["PUT",""],["POST","/u"],["GET","/u/observations"],["POST","/u/validations/x"],["GET","s"]] as const)expect(may("owner",method,path),`${method} ${path}`).toBe(false);
   });
+ it("lets analysts work on backtests, reviewers review them, readers read, and no one reach a neighbouring path",()=>{
+   const may=(role:string,method:string,path:string)=>{try{authorizeRoute({...principal,role} as Principal,method,`/v1/projects/p1/backtests${path}`);return true;}catch{return false;}};
+   const work=["/previews","/studies/s/versions","/studies/s/versions/1/runs"],review="/studies/s/versions/1/reviews";
+   expect(work.map(path=>may("analyst","POST",path))).toEqual([true,true,true]);
+   expect([...work,review].map(path=>may("viewer","POST",path))).toEqual([false,false,false,false]);
+   expect([...work,review].map(path=>may("reviewer","POST",path))).toEqual([false,false,false,true]);
+   for(const path of ["","/runs/k","/studies/s/versions/1"])expect([may("viewer","GET",path),may("support","GET",path)]).toEqual([true,false]);
+   for(const [method,path] of [["DELETE",""],["PUT","/runs/k"],["POST","/runs/k"],["POST","/studies/s/versions/1"],["GET","/studies/s"],["GET","s"]] as const)expect(may("owner",method,path),`${method} ${path}`).toBe(false);
+  });
  it("lets a reviewer replay a stored valuation run and start nothing else (#1265)",()=>{
    const runs="/v1/projects/p/model-registry/vc-valuation-1_0_0/runs",replays=`${runs}/run/replays`;
    const may=(role:string,method:string,path:string)=>{try{authorizeRoute({...principal,role},method,path);return true;}catch(error){expect(error).toMatchObject({status:403});return false;}};

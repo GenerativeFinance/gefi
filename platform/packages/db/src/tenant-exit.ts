@@ -75,6 +75,7 @@ export const EXIT_TABLES: Record<string, Rule> = {
   domain_valuation_replays: { section: "runs" },
   domain_approved_runs: { section: "runs" },
   domain_approved_run_outcomes: { section: "runs", key: ["run_id"] },
+  domain_backtest_inputs: { section: "runs", key: ["project_id", "input_sha256"] },
   domain_experiment_plans: { section: "runs" },
   domain_experiment_results: { section: "runs" },
   artifacts: { section: "runs" },

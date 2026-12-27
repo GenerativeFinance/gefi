@@ -212,7 +212,8 @@ describe.skipIf(!url || !!restoreUrl)("browser sessions against PostgreSQL", () 
     it("refuses every run-creating route until this session accepts the notice, and writes nothing", async () => {
       expect(runs()).toEqual(expect.arrayContaining(["POST /v1/models/:modelId/calculations", "POST /v1/models/:modelId/validations", "POST /v1/financial/cash-runs",
         "POST /v1/ai/tools/project_cash", "POST /v1/financial/cash-runs/:id/replays", "POST /v1/projects/:projectId/model-registry/:versionId/runs",
-        "POST /v1/generative/attempts", "POST /v1/federation/rounds", "POST /v1/federation/rounds/:roundId/aggregate"]));
+        "POST /v1/generative/attempts", "POST /v1/federation/rounds", "POST /v1/federation/rounds/:roundId/aggregate",
+        "POST /v1/projects/:projectId/backtests/previews", "POST /v1/projects/:projectId/backtests/comparisons"]));
       const session = await open(OWNER), before = await written();
       for (const route of runs()) {
         const [method, path] = route.split(" ") as [string, string];

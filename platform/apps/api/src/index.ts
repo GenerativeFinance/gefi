@@ -1,5 +1,6 @@
 import {registerGroundedRoutes,type GroundedOptions} from "./generative/routes.js";
 import { registerModelUseRoutes } from "./model-use-routes.js";
+import { type BacktestOptions, registerBacktestRoutes } from "./backtest-routes.js";
 import { registerProjectModelRoutes } from "./project-model-routes.js";
 import { registerProjectEvidenceRoutes } from "./project-evidence-routes.js";
 import { registerEvidenceReviewRoutes } from "./evidence-review-routes.js";
@@ -35,7 +36,7 @@ import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { receiveBody } from "./request-body.js";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
-import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isModelUseRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isEvidenceReviewRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationReplayRoute, isValuationRunRoute, isAuditExportRoute, isControlRoute, isDatasetUploadRoute, isFundingRoute, isReportRoute, type ApiSecurity, type Principal, type VerifiedIdentity, isJobRoute, spendRouteRoles } from "./authorization.js";
+import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isBacktestRoute, isModelUseRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isEvidenceReviewRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationReplayRoute, isValuationRunRoute, isAuditExportRoute, isControlRoute, isDatasetUploadRoute, isFundingRoute, isReportRoute, type ApiSecurity, type Principal, type VerifiedIdentity, isJobRoute, spendRouteRoles } from "./authorization.js";
 import { isQuotaRoute } from "./request-quota.js";
 import { Hono, type Context } from "hono";
 import { Id, canonical } from "@gefi/schemas/domain/common";
@@ -108,6 +109,7 @@ export function createApp(
   valuations?: ValuationProducers,
   mode?: RuntimeMode,
   spending?: SpendingOptions,
+  backtests?: BacktestOptions,
 ) {
   const repository = "transaction" in source ? source : memoryRepository(source);
   tenantId = tenantId?.toLowerCase() ?? null;
@@ -189,7 +191,7 @@ export function createApp(
         if (c.req.path === AGENT_PATH) { delegated = true; return; } // It opens no transaction of its own: each tool call does.
         c.set("store", store);
         c.set("tenantId", tenantId);
-        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isModelUseRoute(c.req.method,c.req.path)||isModelVersionRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||spendRouteRoles(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||isValuationReplayRoute(c.req.method,c.req.path)||isEvidenceReviewRoute(c.req.method,c.req.path)||isReportRoute(c.req.method,c.req.path)||isControlRoute(c.req.method,c.req.path)||isFundingRoute(c.req.method,c.req.path)||isDatasetUploadRoute(c.req.method,c.req.path)||isAuditExportRoute(c.req.method,c.req.path)||isJobRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
+        if(managedAcceptance||isBacktestRoute(c.req.method,c.req.path)||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isModelUseRoute(c.req.method,c.req.path)||isModelVersionRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||spendRouteRoles(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||isValuationReplayRoute(c.req.method,c.req.path)||isEvidenceReviewRoute(c.req.method,c.req.path)||isReportRoute(c.req.method,c.req.path)||isControlRoute(c.req.method,c.req.path)||isFundingRoute(c.req.method,c.req.path)||isDatasetUploadRoute(c.req.method,c.req.path)||isAuditExportRoute(c.req.method,c.req.path)||isJobRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
@@ -420,6 +422,7 @@ export function createApp(
   registerProjectModelRoutes(app, repository, cash, bundles, valuations);
   registerModelVersionRoutes(app, repository, valuations);
   registerModelUseRoutes(app, repository);
+  registerBacktestRoutes(app, repository, backtests);
   // Before the generic project evidence route, which would otherwise match this path.
   registerJobObservationRoutes(app, repository);
   registerJobRoutes(app, repository);

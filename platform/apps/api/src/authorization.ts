@@ -204,6 +204,14 @@ export function isModelUseRoute(method: string, path: string) {
   return method === "GET" ? /^(?:|\/[^/]+)$/.test(rest)
     : method === "POST" && /^(?:|\/thresholds|\/releases\/[^/]+\/issue|\/[^/]+\/(?:observations|releases|validations|reinstatements|suspensions|remediations|dissents|presentations))$/.test(rest);
 }
+/** #1548: the project backtest routes. Project permissions decide the rest inside each transaction. */
+export function isBacktestRoute(method: string, path: string) {
+  const under = /^\/v1\/projects\/[^/]+\/backtests(\/.*)?$/.exec(path);
+  if (!under) return false;
+  const rest = under[1] ?? "";
+  return method === "GET" ? /^(?:|\/runs\/[^/]+|\/studies\/[^/]+\/versions\/[^/]+)$/.test(rest)
+    : method === "POST" && /^\/(?:previews|comparisons|studies\/[^/]+\/versions(?:\/[^/]+\/(?:reviews|runs))?)$/.test(rest);
+}
 
 /** Project creation, archiving and grants (#1276). These run in the administration transaction, not the ordinary one. */
 export function isProjectAdministrationRoute(method: string, path: string) {
@@ -260,6 +268,11 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   if (isModelUseRoute(method, path)) {
     const anyReader = method === "GET" || /\/(?:presentations|dissents)$/.test(path), decides = /\/(?:validations|reinstatements)$/.test(path);
     if (principal.role !== "support" && (anyReader || ["owner", "admin", "analyst", "developer"].includes(principal.role) || decides && principal.role === "reviewer")) return;
+    throw new AccessError(403, "permission_denied");
+  }
+  if (isBacktestRoute(method, path)) {
+    const reads = method === "GET" || path.endsWith("/comparisons"), reviews = path.endsWith("/reviews");
+    if (principal.role !== "support" && (reads || ["owner", "admin", "analyst", "developer"].includes(principal.role) || reviews && principal.role === "reviewer")) return;
     throw new AccessError(403, "permission_denied");
   }
   if (isControlRoute(method, path) || isFundingRoute(method, path) || isDatasetUploadRoute(method, path) || isAuditExportRoute(method, path)) {

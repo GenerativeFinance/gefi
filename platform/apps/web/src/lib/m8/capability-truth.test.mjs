@@ -27,7 +27,7 @@ test("each route said to read the owner API mounts the named reader", () => {
   const reads = CAPABILITY_TRUTH.find((r) => r.capability === "Owner API reads");
   assert.deepEqual(reads.routes, OWNER_API_READERS.map((r) => r.route));
   const words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one", "Twenty-two", "Twenty-three", "Twenty-four"];
-  assert.equal(reads.status, `${words[OWNER_API_READERS.length]} routes`);
+  assert.equal(reads.status, `${words[OWNER_API_READERS.length] ?? OWNER_API_READERS.length} routes`);
 });
 
 // #1288: one inventory (CAPABILITIES in capability-register.ts, #112) decides which routes reach the owner API;

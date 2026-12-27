@@ -123,6 +123,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Run an owner API on PostgreSQL with migration 0050 and provision browser sign-in (#61). Thresholds, uses, observations and releases are registered through the API only.",
   },
   {
+    id: "project-backtests",
+    operation: "Save, preview, review, run, reopen and compare strategy backtests on synthetic prices under current project grants",
+    route: "/workspace/backtests",
+    endpoint: "GET /api/workspace/access → owner /v1/auth/me + /v1/projects · /api/control/v1/projects/:projectId/backtests/**",
+    evidence: "scripts/project-backtests-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "Set GEFI_BACKTEST_PYTHON on an owner API with migration 0076 and provision browser sign-in (#61); until then the API answers that backtests are unavailable.",
+  },
+  {
     id: "run-record",
     operation: "Open one stored run with its twelve evidence items, verify its stored output, ask for a new run or an exact replay, and compare two runs",
     route: "/workspace/runs",
