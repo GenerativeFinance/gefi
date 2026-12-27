@@ -190,6 +190,14 @@
    "test": null
   },
   {
+   "route": "/workspace",
+   "action": "Accept the synthetic-data notice (staging only, on every workspace page)",
+   "call": "POST /v1/browser-sessions/current/acknowledgements",
+   "permission": "any open browser session",
+   "source": "browser session",
+   "test": "pilot-shell-browser-check.mjs"
+  },
+  {
    "route": "/workspace/access",
    "action": "List the projects the person can open",
    "call": "GET /v1/projects",
@@ -308,6 +316,14 @@
    "permission": "models:read + runs:read + runs:write",
    "source": "domain_run_manifests, domain_run_attempts, domain_run_outputs",
    "test": "runway-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/models",
+   "action": "Run GF-M39 on typed assumptions and download the result",
+   "call": "POST /v1/projects/:projectId/model-registry/:versionId/runs",
+   "permission": "models:read + runs:read + runs:write",
+   "source": "domain_run_manifests, domain_run_attempts, domain_run_outputs",
+   "test": "fund-cash-reconciliation-browser-check.mjs"
   },
   {
    "route": "/workspace/datasets",
@@ -532,6 +548,14 @@
    "permission": "replay:read + replay:run + runs:write",
    "source": "domain_cash_replays",
    "test": "cash-replay-browser-check.mjs"
+  },
+  {
+   "route": "/reviews/cash",
+   "action": "Calculate the current input version",
+   "call": "POST /v1/financial/cash-runs",
+   "permission": "runs:write + runs:read + evidence:write + evidence:read + models:read",
+   "source": "domain_cash_runs, artifacts",
+   "test": null
   },
   {
    "route": "/reviews/record",
