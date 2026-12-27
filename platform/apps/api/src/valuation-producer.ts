@@ -141,6 +141,20 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "bdc22677980e60326fae9dc87c3fd46032faabc989bc86ed6115cbf0877e9475",
     dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "sparse_dated_returns"],
   },
+  "portfolio-optimiser-1_0_0": {
+    // GF-M02 finds the best weights under supplied limits. It forecasts no return and no risk.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-portfolio-optimiser", module: "portfolio_optimiser", tag: "portfolio-optimiser-1.0.0",
+    declarationDigest: "a2a8ce4a69d68be76dff768f99252f3e0e04e382a226d99f5a7a00d0c9b33466",
+    dependencies: ["portfolio_math", "reference_common"],
+  },
+  "risk-parity-1_0_1": {
+    // GF-M70 finds the weights that match supplied shares of the risk. It places no order and borrows nothing.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-risk-parity-allocator", module: "risk_parity", tag: "risk-parity-1.0.1",
+    declarationDigest: "62b2d670ce54f263e156db100bbbc4cf7d9182c1c5f00f48c50d9dafc57ab17e",
+    dependencies: ["portfolio_math", "portfolio_optimiser", "reference_common"],
+  },
   "fund-performance-1_0_1": {
     // GF-M40 1.0.1 keeps its rate as text, so that the stated residual holds. It is not fund-performance-1.0.0.
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
@@ -285,6 +299,9 @@ const moduleHashes: Record<string, string> = {
   vc_valuation: "9da59aef0cb1cd99f89cbb0e894e8a52cf41cacff189fe75d05d7bcc87e06017",
   growth_equity: "4242d56e7b11b3cd481e3c66a440baa698fd2aee034b03d63a3eb711e3c695a3",
   vc_portfolio: "0807d67ce6a7a6db3c3935e51c8c152bbed3fddd7b77999a3c179a15a00f5393",
+  portfolio_math: "c4e6a30f885ef5b8a05f5504730c5af1666bee880b0ca8c6ad8dfd0555fc51fc",
+  portfolio_optimiser: "129680e6fb75180270c2426a5394f5647df3b2ef79d624240dd97366b0bb01e3",
+  risk_parity: "673ebe12a7a8e1ee2548ce1bd29b045480f00cc29d3a730d8b0bdcf996983bf8",
   fund_performance_101: "a0a77e55ccd81ca59c83fd6a8dda88875510af5a026ece67af813444a348a2da",
   fund_performance: "2eee47c886329768bcdac977e013fc7247edfd988ff0cb28a0a2030c1634dd23",
   sparse_dated_returns: "776166804f53bac8a74d2ab81c6e87eb08f637432917f325b25d6b13eb956e31",
