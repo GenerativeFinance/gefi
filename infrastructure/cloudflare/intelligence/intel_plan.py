@@ -44,6 +44,8 @@ PLAN_SCHEMA = "gefi.intel-infra.plan.v1"
 COMPATIBILITY_DATE = "2026-12-01"
 ACCOUNT_PLACEHOLDER = "REPLACE_WITH_INTEL_ACCOUNT_ID"
 QUEUE_CONSUMER = {"max_batch_size": 10, "max_batch_timeout": 30, "max_retries": 3}
+WORKER_DIR = "workers"
+WORKER_CONTRACTS = ("isolation.v1.json", "limits.v1.json")  # the Workers bundle these from the folder above theirs
 NOT_DEPLOYABLE = ("Rendered by intel_plan.py for review only. Every ID is a REPLACE_WITH_INTEL_* placeholder and "
                   "INTEL_KILL_SWITCH is engaged. Provisioning needs the pending approvals listed in the plan.")
 PLACEHOLDER_ANY_RE = re.compile(r"REPLACE_WITH_INTEL_[A-Z0-9_]+", re.IGNORECASE)
@@ -56,7 +58,7 @@ def render_worker(worker, isolation, kill_switch):
     config = {
         "//": NOT_DEPLOYABLE,
         "name": worker["name"],
-        "main": "src/index.ts",
+        "main": f"{WORKER_DIR}/{worker['id']}.ts",
         "account_id": ACCOUNT_PLACEHOLDER,
         "compatibility_date": COMPATIBILITY_DATE,
         "workers_dev": False,
@@ -152,6 +154,14 @@ def approvals(limits):
          "detail": "The platform gate register (#1281) records this system's rows before any data enters."},
         {"id": "usage-evidence-source", "status": "pending",
          "detail": "A usage-evidence producer exists; until then the gate halts with usage_missing."},
+        {"id": "ingest-key-custody", "status": "pending",
+         "detail": "Who creates, holds and rotates INTEL_INGEST_KEYS (#1618). The v1 contracts name no such secret, so a v2 must "
+                   "add it for the collector and the indexer; until then both refuse with keyring_invalid."},
+        {"id": "access-verification-values", "status": "pending",
+         "detail": "INTEL_ACCESS_ISSUER, INTEL_ACCESS_AUDIENCE, INTEL_ACCESS_KEYS and INTEL_PROJECT for the reader, and who updates "
+                   "the keys when Access rotates them (#1606). They are public values; without them the reader refuses everyone."},
+        {"id": "processing-runtime", "status": "pending",
+         "detail": "Where the Python parser and redaction (#1616, #1617) run. Until then the collector has no processing step."},
     ]
 
 
@@ -252,7 +262,8 @@ def rendered_safeguards(rendered, inv, switch_var="INTEL_KILL_SWITCH"):
 
 
 def build_plan(root=infra.REPO, source_sha=None, paths=None):
-    """(plan dict, rendered configs, findings). The plan always reads ready_to_apply false."""
+    """(plan dict, {file name: bytes}, findings). The files are the rendered configs and the Worker sources they name.
+    The plan always reads ready_to_apply false."""
     paths = paths or {}
     root = Path(root)
     report, (isolation, idents, limits), inv = limits_mod.checked_snapshot(
@@ -265,12 +276,18 @@ def build_plan(root=infra.REPO, source_sha=None, paths=None):
     pipeline_findings, pipeline_files = _pipeline_snapshot(root)
     findings += pipeline_findings
     source = _pipeline_attribution(root, report["source"], pipeline_files)
-    rendered, steps, pending = {}, [], []
+    rendered, steps, pending, sources = {}, [], [], {}
     if not report["findings"]:
         rendered = {w["id"]: render_worker(w, isolation, limits["kill_switch"]) for w in isolation["workers"]}
         findings += rendered_safeguards(rendered, inv, limits["kill_switch"]["variable"])
+        sources, missing = worker_sources(root, isolation["workers"])
+        findings += missing
         steps = operator_steps(isolation, idents)
         pending = approvals(limits)
+    source_files = [{"path": f"{infra.INTEL_DIR}/{name}", "sha256": infra.sha256(data)} for name, data in sorted(sources.items())]
+    unattributed = infra.file_attribution_reasons(root, source["sha"], source_files, "worker source") if source_files else []
+    if unattributed:
+        source = {**source, "attribution": "unverified", "reason": "; ".join(filter(None, [source["reason"], *unattributed]))}
     if findings:
         result = "refused"
     elif source["attribution"] != "verified":
@@ -287,6 +304,7 @@ def build_plan(root=infra.REPO, source_sha=None, paths=None):
         "tools": report["tools"],
         "production_inventory": report["production_inventory"],
         "pipeline_inputs": pipeline_files,
+        "worker_sources": source_files,
         "rendered": {wid: {"file": f"{wid}.wrangler.json", "sha256": infra.sha256(canonical(cfg))}
                      for wid, cfg in sorted(rendered.items())},
         "steps": steps,
@@ -294,7 +312,20 @@ def build_plan(root=infra.REPO, source_sha=None, paths=None):
         "findings": sorted(findings, key=lambda x: (x["path"], x["code"], x["detail"])),
     }
     plan["plan_sha256"] = infra.sha256(canonical(plan))
-    return plan, rendered, plan["findings"]
+    return plan, {**{f"{wid}.wrangler.json": canonical(cfg) for wid, cfg in rendered.items()}, **sources}, plan["findings"]
+
+
+def worker_sources(root, workers):
+    """({path below this folder: bytes}, findings): every file a rendered config needs, read once."""
+    folder, out, files = Path(root) / infra.INTEL_DIR, [], {}
+    for path in sorted((folder / WORKER_DIR).glob("*.ts")):
+        if not path.name.endswith(".test.ts"):
+            files[f"{WORKER_DIR}/{path.name}"] = path.read_bytes()
+    files.update({name: (folder / name).read_bytes() for name in WORKER_CONTRACTS if (folder / name).is_file()})
+    for name in [*(f"{WORKER_DIR}/{worker['id']}.ts" for worker in workers), *WORKER_CONTRACTS]:
+        if name not in files:
+            out.append(infra.finding("worker_source_missing", f"{infra.INTEL_DIR}/{name}", "a rendered config needs this file"))
+    return files, out
 
 
 def canonical(obj) -> bytes:
@@ -322,7 +353,7 @@ def main(argv=None):
         plan_cmd.add_argument(f"--{key}", type=Path)
     args = parser.parse_args(argv)
     paths = {k: getattr(args, k) for k in ("isolation", "identities", "limits", "fixtures") if getattr(args, k)}
-    plan, rendered, findings = build_plan(args.root, args.source_sha, paths)
+    plan, files, findings = build_plan(args.root, args.source_sha, paths)
     if args.out is not None:
         problem = check_out_dir(args.out, args.root)
         if problem:
@@ -331,8 +362,9 @@ def main(argv=None):
             plan["plan_sha256"] = infra.sha256(canonical(plan))
         elif plan["result"] == "planned":
             args.out.mkdir(parents=True, exist_ok=True)
-            for wid, cfg in rendered.items():
-                (args.out / f"{wid}.wrangler.json").write_bytes(canonical(cfg))
+            (args.out / WORKER_DIR).mkdir()
+            for name, data in files.items():
+                (args.out / name).write_bytes(data)
             (args.out / "plan.json").write_bytes(canonical(plan))
     sys.stdout.write(canonical(plan).decode())
     return {"planned": 0, "refused": 1, "inconclusive": 3}[plan["result"]]
