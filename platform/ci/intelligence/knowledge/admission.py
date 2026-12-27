@@ -107,7 +107,10 @@ class Candidate:
 class Ledger:
     """SQLite reference. One connection per worker; a trusted principal is required at every transition."""
 
-    def __init__(self, database: str, evidence: Callable[[str, str], Evidence | None]):
+    def __init__(self, database: str, evidence: Callable[[str, str], Evidence | None], *,
+                 minimum_head: tuple[int, str] | None = None):
+        """`minimum_head` is the last `head()` recorded outside this file. A copy restored from before it has forgotten
+        later revocations and would admit revoked text again, so it is refused (`ledger_rollback`)."""
         self.db = sqlite3.connect(database, isolation_level=None)
         self.evidence = evidence
         self.db.executescript("""
@@ -135,6 +138,18 @@ class Ledger:
               WHEN EXISTS (SELECT 1 FROM knowledge_events WHERE sequence = NEW.sequence)
               BEGIN SELECT RAISE(ABORT, 'immutable knowledge event'); END;
         """)
+        if minimum_head is not None and self._head_at(minimum_head[0]) != tuple(minimum_head):
+            self.db.close()
+            raise Refused("ledger_rollback")
+
+    def _head_at(self, sequence) -> tuple[int, str]:
+        rows = self.db.execute("SELECT sequence, project, id, revision, candidate_sha256, state, actor, review_sha256"
+                               " FROM knowledge_events WHERE sequence <= ? ORDER BY sequence", (sequence,)).fetchall()
+        return rows[-1][0] if rows else 0, canonical.digest([list(row) for row in rows])
+
+    def head(self) -> tuple[int, str]:
+        """The last event and the digest of every event up to it, to keep outside this file."""
+        return self._head_at(2**63 - 1)
 
     def close(self):
         self.db.close()
