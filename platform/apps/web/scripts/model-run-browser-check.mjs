@@ -58,7 +58,7 @@ const EXAMPLES = [
   { id: "strategy-joint-lots-1_0_0", experiment: "GF-M75", declaration: "strategy-joint-lots-1.0.0" },
   { id: "paper-book-execution-1_0_0", experiment: "GF-M73", declaration: "paper-book-execution-1.0.0" },
   { id: "pairs-financing-ledger-1_1_0", experiment: "GF-M58", declaration: "pairs-financing-ledger-1.1.0" },
-  { id: "stat-arb-causal-1_0_0", experiment: "GF-M57", declaration: "stat-arb-causal-1.0.0" },
+  { id: "stat-arb-causal-1_0_0", experiment: "GF-M57", declaration: "stat-arb-causal-1.0.0", rounded: true },
   { id: "merger-arbitrage-spread-1_0_0", experiment: "GF-M61", declaration: "merger-arbitrage-spread-1.0.0" },
   { id: "avellaneda-stoikov-replay-1_0_0", experiment: "GF-M65", declaration: "avellaneda-stoikov-replay-1.0.0" },
   { id: "deposit-behavior-1_0_0", experiment: "GF-M83", study: "deposit-behavior-2026-12-04" },
@@ -66,7 +66,7 @@ const EXAMPLES = [
   { id: "quote-iv-black76-1_0_0", experiment: "GF-M89", declaration: "quote-iv-black76-1.0.0", rounded: true },
   { id: "lp-treasury-1_0_0", experiment: "GF-M90", study: "treasury-2026-12-03" },
 ];
-/** Numbers to 11 decimals and no digest of them: the last digits of GF-M89 differ between computers. */
+/** Numbers to 11 decimals and no digest of them: the last digits of GF-M89 differ between computers, and those of GF-M57 between Python 3.11 and 3.12. */
 const near = value => JSON.parse(JSON.stringify(value, (key, item) => key === "artifactSha256" ? undefined : typeof item === "number" ? Math.round(item * 1e11) / 1e11 : item));
 const report = [], writes = [];
 let next, browser, server;
