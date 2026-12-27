@@ -171,8 +171,8 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
     expect(manifest.tables.filter(row => tables.includes(row.name)).map(row => [row.name, row.rows])).toEqual(tables.map(name => [name, 1]));
     // The seeded dataset terms cannot be read, so nothing is assumed about them.
     const heldBack = (table: string, column: string, name = id(1, 1000 + tables.indexOf(table))) => expect.objectContaining({ table, id: name, column });
-    expect(manifest.withheldValues).toEqual([heldBack("domain_dataset_snapshots", "body"), heldBack("domain_dataset_upload_records", "record"),
-      heldBack("domain_dataset_upload_objects", "bytes", `${id(1, 9)}/ORG1:domain_dataset_upload_objects.name`)]);
+    expect(manifest.withheldValues).toEqual([heldBack("domain_dataset_snapshots", "body"), 
+      heldBack("domain_dataset_upload_objects", "bytes", `${id(1, 9)}/ORG1:domain_dataset_upload_objects.name`), heldBack("domain_dataset_upload_records", "record")]);
     const text = everything(folder);
     expect(text).not.toContain("ORG2");
     expect(text).not.toContain(HEX);
@@ -219,7 +219,7 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
     });
     const { folder, manifest } = await leave(), text = everything(folder);
     for (const [table, column] of quoting) {
-      expect(manifest.withheldValues).toContainEqual(expect.objectContaining({ table, column, reason: "The current terms of dataset private do not permit it." }));
+      expect(manifest.withheldValues).toContainEqual(expect.objectContaining({ table, column, reason: "The current terms of dataset private do not permit it, or its file was withdrawn." }));
       expect(text).not.toContain(`ORG1:${table}.${column}"`);
     }
   });

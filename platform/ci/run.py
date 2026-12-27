@@ -320,14 +320,17 @@ POSTGRES_LIVE_CASES = {
         "calculates on authorized data, and a report waits for its reviewers",
         "carries the same run into a funding application that a second person approves",
         "does not let permission to calculate become permission to send a result out",
+        "takes the institution's own ledger file through quarantine into a reviewed report, and lets no copy leave",
         "stops the application when the call closes, its deadline passes or a reviewer leaves",
         "records an opening once when the server dies before it answers and the request is sent again",
         "stops the report, the copy and the application on one recorded error, and carries the correction through",
         "exports once for a person to submit, and records what the funder said without changing cash",
+        "gives an auditor the record of the case without a name or an amount, and stops when the grant is revoked",
         "stops new deliveries when the data provider withdraws, keeps the history, and hands it to the restore test",
     )),
     "postgres-institutional-journey-restore": (
-        "the institution's case after a database restore keeps the report, the application, the award and the audit events, and still refuses both deliveries",),
+        "the institution's case after a database restore keeps the report, the application, the award and the audit events, and still refuses both deliveries",
+        "the institution's case after a database restore lets the institution leave with the same package from either database, without the figures its provider withdrew"),
     "postgres-control-records": tuple("control records on PostgreSQL " + case for case in (
         "keeps unknown, excluded and in-scope obligations apart and leaves partial evidence unresolved",
         "turns a failed test into a case that closes only after an independent retest",

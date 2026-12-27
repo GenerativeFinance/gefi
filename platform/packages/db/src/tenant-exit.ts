@@ -196,6 +196,7 @@ export type ExitManifest = {
 
 const sha = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 const quoted = (name: string) => `"${name.replaceAll('"', '""')}"`;
+const order = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const exists = (path: string) => stat(path).then(() => true, () => false);
 
 type Sql = postgres.TransactionSql;
@@ -239,7 +240,7 @@ async function restricted(sql: Sql, organizationId: string, cutoff: string) {
   const values = new Map<string, WithheldValue>();
   const hold = (table: string, id: string, column: string, datasets: string[], alternative: string) =>
     values.set(`${table}:${id}`, { table, id, column, alternative,
-      reason: `The current terms of dataset ${[...new Set(datasets)].sort().join(", ")} do not permit it.` });
+      reason: `The current terms of dataset ${[...new Set(datasets)].sort().join(", ")} do not permit it, or its file was withdrawn.` });
 
   for (const row of await sql<{ id: string; project: string; dataset: string | null }[]>`select id, project_id as project, body->>'datasetId' as dataset
     from domain_dataset_snapshots where organization_id = ${organizationId}`) {
@@ -254,11 +255,14 @@ async function restricted(sql: Sql, organizationId: string, cutoff: string) {
     union all select 'domain_dataset_upload_objects', o.upload_id::text || '/' || o.name, 'bytes', coalesce(f.project, ''), f.dataset from domain_dataset_upload_objects o left join files f using (upload_id) where o.organization_id = ${organizationId}`) {
     if (blocked(row.project, row.dataset ?? "", "raw_records")) hold(row.table, row.id, row.column, [row.dataset ?? "unknown"], row.column === "bytes" ? "sha256 in the same row, checked against the data owner's copy." : "record_digest in the same row.");
   }
+  // A withdrawn file no longer supports anything made from it, whatever the terms of its dataset say.
+  const withdrawn = new Set((await sql<{ project: string; snapshot: string }[]>`select project_id as project, 'upload-' || upload_id::text as snapshot
+    from domain_dataset_upload_records where organization_id = ${organizationId} and kind = 'withdrawn'`).map(row => JSON.stringify([row.project, row.snapshot])));
   const manifests = new Map<string, string[]>();
   const projects = new Map<string, Set<string>>();
-  for (const row of await sql<{ id: string; project: string; datasets: { datasetId: string }[] }[]>`select id, project_id as project,
+  for (const row of await sql<{ id: string; project: string; datasets: { datasetId: string; snapshotId?: string }[] }[]>`select id, project_id as project,
       coalesce(manifest->'body'->'datasets', '[]'::jsonb) as datasets from domain_run_manifests where organization_id = ${organizationId}`) {
-    const names = row.datasets.map(item => item.datasetId).filter(name => blocked(row.project, name, "derived_artifact"));
+    const names = row.datasets.filter(item => blocked(row.project, item.datasetId, "derived_artifact") || withdrawn.has(JSON.stringify([row.project, item.snapshotId]))).map(item => item.datasetId);
     if (!names.length) continue;
     manifests.set(row.id, names);
     projects.set(row.project, new Set([...(projects.get(row.project) ?? []), ...names]));
@@ -373,7 +377,7 @@ export async function exportTenant(options: { url: string; organizationId: strin
       }
       const [{ migrations }] = await sql<{ migrations: number }[]>`select count(*)::int as migrations from drizzle.__drizzle_migrations`;
       return { schema: EXIT_SCHEMA, organizationId, cutoff: organization.cutoff, migrations, auditHead: auditHead && { ...auditHead }, tables,
-        withheldValues: [...held.values()], openAtCutoff, notInThisPackage: [...OUTSIDE] };
+        withheldValues: [...held.values()].sort((a, b) => order(a.table, b.table) || order(a.id, b.id)), openAtCutoff, notInThisPackage: [...OUTSIDE] };
     }) as Omit<ExitManifest, "files">;
     const files = { [EXIT_READER]: await readFile(readerSource, "utf8"), "README.md": guide(manifest) };
     for (const [name, text] of Object.entries(files)) await writeFile(join(folder, name), text, { mode: 0o600 });

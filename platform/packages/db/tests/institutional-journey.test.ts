@@ -13,9 +13,13 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
+import { verifyExport } from "../../schemas/src/domain/audit-export.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
 import { DATABASE_ROLES } from "../src/row-level-security.js";
-import { approvedRun, fundingOver, id, INTERNAL, openApp, ORG, PROJECT, provision, withdrawLedger, type Call, type Person } from "./institutional-reports-fixture.js";
+import { scenarioInputs } from "./cash-journey-fixture.js";
+import { dataset, grantFor, ledger, policy, profile, sha as digestOf } from "./dataset-uploads-fixture.js";
+import { approvedRun, fundingOver, id, INTERNAL, openApp, ORG, PROJECT, provision, subject, withdrawLedger, type Call, type Person } from "./institutional-reports-fixture.js";
 
 const url = process.env.TEST_JOURNEY_DATABASE_URL, FAR = "2098-01-01T00:00:00Z";
 const reports = `/v1/projects/${PROJECT}/reports`, sha = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -30,9 +34,9 @@ describe.skipIf(!url)("one institution's case on stored records", () => {
   const request = (run: Run) => ({ audience: "board", runId: run.runId, cashReviewId: run.cashReviewId, reviewerIds: [id("chair"), id("risk")], approvalsRequired: 2, dissent: "blocks" });
   const decide = (person: Person, subjectDigest: string) => call(person, "POST", `${reports}/${reportId}/decisions`, { kind: "decide", subjectDigest, decision: "approve", rationale: "Agrees with the run", conditions: [] });
   const periodsOf = async (run: Run, projectId = PROJECT): Promise<Period[]> => { const got = await call("finance", "GET", `/v1/financial/cash-runs/${run.runId}/artifact`); expect([projectId, got.status]).toEqual([projectId, 200]); return got.body.result.periods; };
-  async function prepare(run: Run, applicationId: string, projectId = PROJECT) {
+  async function prepare(run: Run, applicationId: string, projectId = PROJECT, cutoff = "2026-01-05", start = "2026-02-01") {
     // The first 13 weeks from February, calculated by the API from the approved run itself. The run is its own monthly plan here.
-    const made = await call("finance", "POST", `/v1/projects/${projectId}/funding/gaps`, { datedRunId: run.runId, planRunId: run.runId, entityId: projectId, cutoff: "2026-01-05", start: "2026-02-01", reserveMinor: "900000",
+    const made = await call("finance", "POST", `/v1/projects/${projectId}/funding/gaps`, { datedRunId: run.runId, planRunId: run.runId, entityId: projectId, cutoff, start, reserveMinor: "900000",
       restrictedOpeningMinor: "0", restrictedOpeningSource: "fictional-bank-letter", datedReceipts: [], planReceipts: [], contributions: [] });
     expect(made).toMatchObject({ status: 201, body: { planIsIndependent: false } });
     const { gap } = made.body, minor = gap.base.minimumTimelyContributionMinor as string;
@@ -89,6 +93,52 @@ describe.skipIf(!url)("one institution's case on stored records", () => {
     await checkNotice("internal-notice", {}, "internal-grant", INTERNAL);
     await approvePackage(packageDigest, "internal-approval", "internal-grant", INTERNAL);
     expect(await exporting("internal-export", "internal-grant", INTERNAL)).toEqual([`gap_source_not_shareable:${run.runId}`]);
+  });
+
+  it("takes the institution's own ledger file through quarantine into a reviewed report, and lets no copy leave", async () => {
+    const root = `/v1/projects/${INTERNAL}`, uploads = `${root}/dataset-uploads`, provider = "fixture", scope = { tenantId: ORG, projectId: INTERNAL };
+    // The production register, not the test one: a member's own file may be calculated on, and nothing made from it may be passed on (#1257).
+    const datasets = createProvisionedDatasetRepository(repository, { organizationId: ORG, subject: subject("finance") });
+    await datasets.register(dataset(ORG, { id: "cash-ledger", scope, providerId: provider }));
+    const terms = (version: number, change: object = {}) => datasets.policy(policy(version, { id: `cash-ledger-${version}`, datasetId: "cash-ledger", scope, providerId: provider, ...change }));
+    await terms(1);
+    await admin`update domain_project_grants set permissions = permissions || '{datasets:read}' where project_id = ${INTERNAL} and user_id = ${id("risk")}`;
+    // The file becomes available here today, so the run and the funding need may only look forward from tomorrow.
+    const day = (time: number) => new Date(time).toISOString().slice(0, 10), now = new Date(), month = (offset: number, date = 1) => day(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset, date));
+    const bytes = ledger("Own", [`E1,invoice,${month(-1, 2)},Acme NOTE,INV-1,USD,"1,200.00",`, `E2,receipt,${month(-1, 10)},Acme NOTE,INV-1,USD,"1,200.00",`, `E3,disbursement,${month(-1, 28)},Fictional Rent,,USD,"1,500.00",`]);
+    const granted = await call("finance", "POST", uploads, grantFor(bytes, { datasetId: "cash-ledger" })), upload = `${uploads}/${granted.body.id}`;
+    expect(granted.status).toBe(201);
+    const policyFor = (snapshot: string) => admin`update domain_cash_policies set snapshot_ids = ARRAY[${snapshot}] where project_id = ${INTERNAL}`;
+    expect((await call("finance", "POST", `${upload}/parts/1`, bytes)).status).toBe(201);
+    expect((await call("finance", "POST", `${upload}/completion`, {})).body.state).toBe("queued");
+    // 10,300.00 less a net 300.00 leaves the 10,000.00 the run opens with. The test compares the two: no service does yet.
+    const control = { rows: 3, currencies: { USD: { openingCash: "1030000", openingReceivable: "0", closingCash: scenarioInputs.base!.openingCashMinor, closingReceivable: "0" } } };
+    expect((await call("finance", "POST", `${upload}/checks`, { profile, control })).body).toMatchObject({ state: "reconciled", check: { exceptions: [], refused: null } });
+    const snapshot = `upload-${granted.body.id}`, decision = { decision: "admit", sha256: digestOf(bytes), reason: "Agrees with the bank statement" };
+    await expect(policyFor(snapshot)).rejects.toThrow("cash policy does not match"); // Still in quarantine, so there is no snapshot to calculate on.
+    expect((await call("finance", "POST", `${upload}/reviews`, decision)).status).not.toBeLessThan(400); // Not by the person who sent it.
+    expect((await call("risk", "POST", `${upload}/reviews`, decision)).body).toMatchObject({ state: "admitted", snapshot: { id: snapshot, use: "permitted" } });
+    await policyFor(snapshot);
+    const run = await approvedRun(call, "base", "own-file-base", true, INTERNAL, month(1));
+    const [{ datasets: used }] = await admin`select m.manifest->'body'->'datasets' as datasets from domain_cash_runs r join domain_run_manifests m on m.id = r.manifest_id where r.id = ${run.runId}` as unknown as [{ datasets: object[] }];
+    expect(used).toEqual([expect.objectContaining({ datasetId: "cash-ledger", snapshotId: snapshot })]);
+    const made = (await call("finance", "POST", `${root}/reports`, request(run))).body, report = `${root}/reports/${made.reportId}`;
+    for (const person of ["chair", "risk"] as const) await call(person, "POST", `${report}/decisions`, { kind: "decide", subjectDigest: made.subjectDigest, decision: "approve", rationale: "Agrees with the run", conditions: [] });
+    expect((await call("reader", "GET", report)).body).toMatchObject({ status: "released", source: { artifactSha256: run.sha256 } });
+    expect((await call("finance", "POST", `${report}/copies`, { recipientId: id("board"), purpose: "board-meeting", expiresAt: FAR, allowedFigureIds: ["opening"], minimumContributors: 5 })).body).toEqual({ error: "report_redistribution_not_permitted" });
+    const { packageDigest } = await prepare(run, "own-file-grant", INTERNAL, day(now.getTime() + 86_400_000), month(2));
+    await checkNotice("own-file-notice", {}, "own-file-grant", INTERNAL);
+    await approvePackage(packageDigest, "own-file-approval", "own-file-grant", INTERNAL);
+    expect(await exporting("own-file-export", "own-file-grant", INTERNAL)).toEqual([`gap_source_not_shareable:${run.runId}`]);
+    // Wider terms than the register allows do not help: the next file is refused before a byte arrives.
+    await terms(2, { permittedUses: ["derived_artifact", "marketplace_redistribution"], permittedOutputs: ["derived_artifact", "aggregate_metrics"] });
+    expect((await call("finance", "POST", uploads, grantFor(ledger("Next"), { datasetId: "cash-ledger" }))).body).toEqual({ error: "dataset_policy_exceeds_source" });
+    await terms(3);
+    // Withdrawing the file stops the result, the report and the rows made from it.
+    expect((await call("finance", "POST", `${upload}/withdrawal`, { reason: "Sent in error" })).body.state).toBe("withdrawn");
+    expect((await call("reader", "GET", report)).body).toMatchObject({ status: "not_released", blocked: expect.arrayContaining(["source_rights_lapsed"]) });
+    expect((await call("finance", "GET", `/v1/financial/cash-runs/${run.runId}/artifact`)).status).not.toBe(200);
+    expect((await call("finance", "GET", `${upload}/rows`)).status).not.toBe(200);
   });
 
   it("stops the application when the call closes, its deadline passes or a reviewer leaves", async () => {
@@ -171,6 +221,21 @@ describe.skipIf(!url)("one institution's case on stored records", () => {
     expect(await funding("chair").recordObligation(PROJECT, "grant-1", "accepted", { id: "e2", kind: "review", obligationId: "o1", decision: "accept", reason: "Read" }))
       .toMatchObject({ stage: "awarded", obligations: [{ obligationId: "o1", state: "met" }], cashAvailableChangeMinor: "0" });
     expect((await call("finance", "GET", `/v1/financial/cash-runs/${corrected.runId}/artifact`)).body.result.periods.at(-1)).toEqual((await periodsOf(corrected)).at(-1));
+  });
+
+  it("gives an auditor the record of the case without a name or an amount, and stops when the grant is revoked", async () => {
+    const grant = { auditorId: id("audit"), policyRevision: "policy-1", from: new Date(Date.now() - 86_400_000).toISOString(), until: new Date(Date.now() + 30 * 86_400_000).toISOString(), pageLimit: 100, reason: "Synthetic annual review" };
+    const types = (await admin`select distinct subject_type from audit_events where organization_id = ${ORG} and subject_id in (${reportId}, 'grant-1')`).map(row => row.subject_type as string);
+    const { id: grantId } = (await call("finance", "POST", "/v1/audit-exports/grants", { ...grant, subjectTypes: types })).body;
+    const made = await call("audit", "POST", "/v1/audit-exports", { grantId, filter: { from: null, until: null, actorRoles: null, kinds: null, subjectTypes: null, results: null } }), rows: { kind: string }[] = [];
+    expect(made.status).toBe(201);
+    for (let after: number | null = 0; after !== null;) { const page = await call("audit", "POST", `/v1/audit-exports/${made.body.id}/pages`, { after, limit: 100 }); expect(page.status).toBe(200); rows.push(...page.body.rows); after = page.body.next; }
+    expect(await verifyExport(made.body.manifest, rows, made.body.manifestDigest)).toEqual({ ok: true, problems: [], coverage: "authorized_subset" });
+    const stored = await admin`select kind from audit_events where organization_id = ${ORG} and subject_type in ${admin(types)}`;
+    expect(rows.map(row => row.kind).sort()).toEqual(stored.map(row => row.kind as string).sort());
+    for (const hidden of [reportId, id("chair"), "140000", "overstated"]) expect(JSON.stringify(rows)).not.toContain(hidden);
+    await call("finance", "POST", `/v1/audit-exports/grants/${grantId}/revocation`, { reason: "Review finished" });
+    expect((await call("audit", "POST", `/v1/audit-exports/${made.body.id}/pages`, { after: 0, limit: 100 })).status).not.toBe(200);
   });
 
   it("stops new deliveries when the data provider withdraws, keeps the history, and hands it to the restore test", async () => {

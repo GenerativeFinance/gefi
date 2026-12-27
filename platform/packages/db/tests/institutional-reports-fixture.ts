@@ -22,7 +22,7 @@ const PEOPLE = {
 export type Person = keyof typeof PEOPLE;
 const names = Object.keys(PEOPLE) as Person[];
 export const id = (person: Person) => `15510000-0000-4000-8000-0000000000${(names.indexOf(person) + 16).toString(16)}`;
-const subject = (person: Person) => `github|${7000 + names.indexOf(person)}`;
+export const subject = (person: Person) => `github|${7000 + names.indexOf(person)}`;
 const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev", audience: "report-fixture", verifyIdentity: async request => {
   const person = names.find(name => request.headers.get("authorization") === `Bearer gho_${name}`), iat = Math.floor(Date.now() / 1000);
   return person ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject(person), aud: "report-fixture", iat, exp: iat + 60 } } : { active: false };
@@ -33,7 +33,7 @@ export async function openApp(repository: Repository) {
   if (!cash) throw new Error("report_fixture_python_required");
   const app = createApp(repository, ORG, security, undefined, undefined, undefined, undefined, cash);
   const call = async (person: Person, method: "GET" | "POST", path: string, body?: unknown, key: string = crypto.randomUUID()) => {
-    const response = await app.request(path, { method, headers: { authorization: `Bearer gho_${person}`, "content-type": "application/json", "Idempotency-Key": key }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    const response = await app.request(path, { method, headers: { authorization: `Bearer gho_${person}`, "content-type": body instanceof Uint8Array ? "application/octet-stream" : "application/json", "Idempotency-Key": key }, ...(body === undefined ? {} : { body: body instanceof Uint8Array ? Buffer.from(body) : JSON.stringify(body) }) });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a test reads arbitrary response fields
     return { status: response.status, body: await response.json() as any };
   };

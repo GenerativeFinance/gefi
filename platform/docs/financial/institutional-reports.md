@@ -19,6 +19,16 @@ Synthetic data only. Counsel review of the data policy is still outstanding (#12
 correction, submission record, award, withdrawal of the data and a database restore. Every step, funding included, goes through the HTTP routes. GeFi stores
 no dated 13-week run either, so the test sets the days inside each month.
 
+The same case also covers (#1579):
+
+- the institution's own ledger file: quarantine, check, admission by a second person, a run on that snapshot, a reviewed report, and withdrawal of the file;
+- an audit export to an auditor, checked against the stored events and on its own;
+- the exit package from the original and from the restored database, with the same rows and digests.
+
+**Own data stays inside.** The source register does not let results from a member's own file be passed on. So a report on such a run can be released in the project, but no copy and no funding package leaves. Only [#1257](https://github.com/GenerativeFinance/gefi/issues/1257) can change that. The copies and the funding package in this case use a repository-owned fixture source.
+
+**Not enforced.** No service compares the opening cash of a run with the closing cash of the file it names. The test does.
+
 ## Month-end reports (#1554)
 
 A schedule names the audience, reviewers, readers, their figures, the due time and time zone, holidays and the oldest data allowed. Every change is a new version.
