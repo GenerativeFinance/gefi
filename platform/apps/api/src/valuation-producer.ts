@@ -138,14 +138,14 @@ const catalogue: Record<string, CatalogueSpec> = {
     // GF-M86 compares supplied quotes with a reference value. It reads no market and sends no alert.
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
     definitionId: "model-stablecoin-depeg-monitor", module: "depeg_monitor", tag: "depeg-monitor-1.0.0",
-    declarationDigest: "0f18107021c0814b0cfb8ce5a370c2c184df0ecd3f0840efd81806b0387547fe",
+    declarationDigest: "deaace1267d7575dcea45987671ce9f737bd42afbc50aed8ffc3852fffb91cec",
     dependencies: ["reference_common"],
   },
   "quote-iv-black76-1_0_0": {
     // GF-M89's volatility of each supplied option price. The term curve that builds on it is a separate program.
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
     definitionId: "model-volatility-surface-service", module: "quote_iv", tag: "quote-iv-black76-1.0.0",
-    declarationDigest: "b341786f026afa908307805c3ba2347720cb91b85150a8186463a3dc2a301ca6",
+    declarationDigest: "b7916f7e4788f3f2d22da3ce19ca84adbed987ae3f334bebe3e865d107435818",
     dependencies: ["reference_common"],
   },
   "purchase-allocation-1_0_0": {

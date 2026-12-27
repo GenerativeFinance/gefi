@@ -131,6 +131,7 @@ def declaration():
             "prices": "Bid, ask and reference value are decimal strings in the quote currency or the peg currency for one coin.",
             "depth": "bidDepth and askDepth are amounts in the quote currency. minDepthPeg and the depth results are in the peg currency.",
             "deviation": "Deviation and dispersion are in basis points of the reference value: an exact ratio, and a decimal with two places.",
+            "counts": "Whole numbers: count of venues, and count of quotes.",
             "time": "Moments are UTC with whole seconds. Ages are in seconds, and the reserve age is in days."},
         "horizon": "One moment, asOf. The result describes the supplied quotes at that moment and forecasts nothing.",
         "rounding": "Ratios are exact. Posted decimals round half to even: the price to 8 places, basis points to 2, and depth to reportingMinorDigits. Alert limits are compared with the exact ratio.",

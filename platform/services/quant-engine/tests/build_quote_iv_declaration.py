@@ -97,6 +97,7 @@ def declaration():
             "prices": "Bid, ask, forward and strike are decimal strings in the currency for one unit of the underlying. Results are unrounded binary64 numbers in the same unit.",
             "volatility": "Volatility is a decimal for one year: 0.2 means 20% a year.",
             "vega": "Vega is the change of the price for a change of 1.00 in volatility.",
+            "counts": "Whole numbers: count of quotes, and count of solver steps.",
             "time": "yearFraction is the days from valuationDate to expiryDate divided by 365, to 12 decimals."},
         "horizon": "One valuation date. Each quote is solved on its own expiry of at most 50 years. Nothing is forecast.",
         "rounding": "No value is rounded. minorDigits is only for display. A volatility is accepted when the price and the bracket both reach their tolerance.",

@@ -3541,7 +3541,7 @@
     {"path":"pegHistory[0].referenceValue","label":"Reference value","kind":"money","unit":"units.prices","words":"decimal strings in the quote currency or the peg currency for one coin"},
     {"path":"policy.warnBps","label":"Distance for a warning, in basis points","kind":"number"},
     {"path":"policy.alertBps","label":"Distance for an alert, in basis points","kind":"number"},
-    {"path":"policy.minVenues","label":"Fewest venues that are needed","kind":"count"},
+    {"path":"policy.minVenues","label":"Fewest venues that are needed","kind":"count","unit":"units.counts","words":"count of venues"},
     {"path":"policy.maxQuoteAgeSeconds","label":"Oldest price that is accepted, in seconds","kind":"number"},
     {"path":"asOf","label":"Moment of the check","kind":"timestamp"}
    ],
@@ -3564,8 +3564,8 @@
      {"path":"quotes[0].ask","label":"Price to buy at the first venue","kind":"money","unit":"units.prices","words":"decimal strings in the quote currency or the peg currency for one coin"}
     ],
     "outputs": [
-     {"path":"eligibleVenueCount","label":"Venues with a usable price","kind":"count"},
-     {"path":"retainedVenueCount","label":"Venues in the middle price","kind":"count"},
+     {"path":"eligibleVenueCount","label":"Venues with a usable price","kind":"count","unit":"units.counts","words":"count of venues"},
+     {"path":"retainedVenueCount","label":"Venues in the middle price","kind":"count","unit":"units.counts","words":"count of venues"},
      {"path":"crossVenueDispersionBpsPosted","label":"Largest gap between the venues used","kind":"basis_points","unit":"units.deviation","words":"Deviation and dispersion are in basis points of the reference value"},
      {"path":"reserve.status","label":"State of the reserve document","kind":"status"}
     ],
@@ -3717,7 +3717,7 @@
     "input": "cases[independent-atm-call].input",
     "output": "cases[independent-atm-call].observed",
     "working": ["cases[independent-atm-call].reference"],
-    "outputs": [{"path":"acceptedCount","label":"Prices that were accepted","kind":"count"},{"path":"quotes[0].solver.iterations","label":"Tries","kind":"count"}],
+    "outputs": [{"path":"acceptedCount","label":"Prices that were accepted","kind":"count","unit":"units.counts","words":"count of quotes"},{"path":"quotes[0].solver.iterations","label":"Tries","kind":"count","unit":"units.counts","words":"count of solver steps"}],
     "origin": {"at":"scope"}
    },
    "limits": [
