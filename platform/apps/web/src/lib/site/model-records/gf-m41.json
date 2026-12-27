@@ -85,7 +85,7 @@
    {"field":1,"label":"Value today of project A","place":"projects[0].npvMinor","value":"24"},
    {"field":2,"place":"projects[0].payback.periodIndex","value":"2"},
    {"field":3,"place":"projects[0].profitabilityIndex","value":"150/121"},
-   {"label":"Value today before rounding","kind":"minor_units","unit":{"text":"Money is a whole number of minor units of one currency, written as text. minorDigits is 2 for dollars and cents.","place":"units.money"},"place":"projects[0].npvExactMinor","value":"2900/121"}
+   {"label":"Value today before rounding","kind":"minor_units","unit":{"text":"npvExactMinor and selectedNpvExactMinor are exact fractions in minor units. npvMinor is the same value in whole minor units.","place":"units.exactMoney"},"place":"projects[0].npvExactMinor","value":"2900/121"}
   ],
   "version": {"state":"recorded","text":"capital-budgeting-1.0.1","source":3,"place":"cases[two-period-exact-npv].observed.modelVersion"},
   "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":3,"place":"scope","madeUp":true},

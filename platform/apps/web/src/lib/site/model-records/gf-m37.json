@@ -22,7 +22,7 @@
   "state": "declared",
   "main": [
    {"path":"selectedChoices[].choice","label":"Choice for each company","kind":"status","unit":null},
-   {"path":"objectiveExactMinor","label":"Weighted gain of the choice, after its cost","kind":"minor_units","unit":{"text":"Money is a whole number of minor units of one currency, written as text. minorDigits is 2 for dollars and cents.","place":"units.money"}},
+   {"path":"objectiveExactMinor","label":"Weighted gain of the choice, after its cost","kind":"minor_units","unit":{"text":"Fields with ExactMinor in the name are exact fractions in minor units.","place":"units.exactMoney"}},
    {"path":"remainingReserveMinor","label":"Reserve that is left","kind":"minor_units","unit":{"text":"Money is a whole number of minor units of one currency, written as text. minorDigits is 2 for dollars and cents.","place":"units.money"}},
    {"path":"comparisons[].options","label":"Every choice side by side","kind":"rows","unit":null}
   ],
