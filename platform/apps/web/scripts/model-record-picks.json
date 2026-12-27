@@ -116,7 +116,13 @@
    }
   },
   "GF-M04": {
-   "version": {"file":"yield-curve-1.0.0.json","chosenBy":"only"},
+   "version": {
+    "file": "yield-curve-1.0.0.json",
+    "chosenBy": "hand",
+    "reason": "Two versions were declared when this record was built. The recorded study of made-up curves used the way this one reads a curve and works out implied rates, and the written plan of a check on made-up curves names it. The other version, yield-curve-forecast-1.0.0, forecasts a later curve from earlier ones. Its file says that no study was run on it.",
+    "measuredIn": ["platform/evaluation/protocols/gfm04-publication-qualification-v1.json"],
+    "others": ["yield-curve-forecast-1.0.0.json"]
+   },
    "question": [
     {"kind":"research","file":"_research/yield-curve-forecasting-evidence.md","quote":"The target for GF-M04 is the future zero-coupon spot yield at a fixed residual maturity, with a timestamped geography and curve-construction methodology."}
    ],

@@ -276,6 +276,13 @@ def dpkg_packages(files, links=()):
     return sorted(packages, key=lambda p: (p["name"], p["architecture"]))
 
 
+def stated_distribution(files):
+    """The ID the image states in os-release, such as `debian` or `ubuntu`; None without one."""
+    text = files.get("usr/lib/os-release", files.get("etc/os-release", b"")).decode("utf-8", "replace")
+    found = re.search(r"""^ID=(["']?)([a-z0-9._-]+)\1\s*$""", text, re.M)
+    return found and found.group(2)
+
+
 PYTHON_RECORD = re.compile(r"((?:.+/)?(?:site|dist)-packages)/([^/]+)\.dist-info/RECORD")
 PYTHON_TEXT = re.compile(r"licenses/.+|(?:LICEN[CS]E|COPYING|NOTICE)[^/]*", re.IGNORECASE)
 
@@ -751,6 +758,8 @@ def build(layout, source_revision, image_name, dockerfile, repository="https://g
                "layers": [{"digest": l["digest"], "diffId": l["diffId"], "mediaType": l["mediaType"]} for l in bound["layers"]],
                "rootfsSha256": sha(archive), "rootfsBytes": len(archive), "regularFiles": len(files),
                "excluded": [{"path": p, "kind": k} for p, k in sorted(excluded.items())]}
+    if stated_distribution(files):
+        binding["distribution"] = stated_distribution(files)
     if context is not None:
         binding["firstPartyContext"] = {"path": context_label(context),
                                         "copies": [{"sources": s, "destination": d, "intoDirectory": i} for s, d, i in copies]}
