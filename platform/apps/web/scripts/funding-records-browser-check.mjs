@@ -89,6 +89,9 @@ try {
   await form.getByRole("button", { name: "Save the application" }).click();
   await said(finance, "Saved as a draft.");
   const selected = page => page.getByRole("article", { name: "Selected application" }), makes = page => part(page, "Prepare").getByRole("button", { name: "Make the file for the funder" });
+  // The address names the open application, so a reload opens it again.
+  assert.equal(new URL(finance.url()).searchParams.get("application"), "pilot");
+  await finance.reload(); await selected(finance).waitFor();
   const view = selected(finance).getByRole("group", { name: "What the funder would get" });
   assert.match(await view.innerText(), /Other project costs[\s\S]*400\.00/);
   assert.doesNotMatch(await view.innerText(), /Salary|Supplier/);
