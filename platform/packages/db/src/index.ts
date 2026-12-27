@@ -144,6 +144,7 @@ export type MemoryStore = {
   datasetUploadRecords: DatasetUploadRecordRow[];
   auditExportRecords: AuditExportRecordRow[];
   fundingGaps: FundingGapRow[];
+  grantRecords: GrantRecordRow[];
   datedViews: DatedViewRow[];
   accessElevations: AccessElevationRow[];
   cashDataChanges: CashDataChangeRow[];
@@ -242,6 +243,7 @@ export function createMemoryStore(): MemoryStore {
   datasetUploadRecords: [],
   auditExportRecords: [],
   fundingGaps: [],
+  grantRecords: [],
   datedViews: [],
   accessElevations: [],
   cashDataChanges: [],
@@ -479,6 +481,11 @@ export type DatedViewRow = {
 export type FundingGapRow = {
   id: string; organizationId: string; projectId: string; calculationSha256: string; datedRunId: string; planRunId: string;
   request: unknown; result: unknown; actorId: string; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+/** One version of a project's facts, of a call, of a shortlist entry or of a saved search (#1569). */
+export type GrantRecordRow = {
+  id: string; organizationId: string; projectId: string; kind: "profile" | "call" | "entry" | "search"; subjectId: string; sequence: number;
+  record: unknown; recordDigest: string; actorId: string; idempotencyKey: string; inputHash: string; createdAt: Date;
 };
 /** One application's funding history (#1569-#1573). `record` is null only after retention deleted the content. */
 export type FundingRecordRow = {

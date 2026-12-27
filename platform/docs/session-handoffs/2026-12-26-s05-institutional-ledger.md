@@ -33,6 +33,10 @@ Each PR contains the ones above it. Use merge commits. They include main `586c28
 | #2220 | The rehearsal in the browser, and figures that leave with the data (below) | #1579, #1537 |
 | #2240 | `/data/cash-plan`: ask to use accepted files in a cash model, a second person decides, end it, and calculate a scenario. It has migration 0080 | #1536, #1537 |
 | #2245 | `/data/setup`: who may send files, a dataset, and its terms. No migration | #1536, #1537 |
+| #2252 | None. The withheld-figures matrix across reports, results, exports and funding | #1537, #1579 |
+| #2256 | `/reports`: get a report's saved files and check them | #1552, #1557 |
+| #2258 | `/admin/access`: ending a person's access also ends their right to send data | #1517 |
+| #NEW | `/funding/applications`: calls for grants compared with the project's facts and its gap, private shortlist, saved searches. It has migration 0081 | #1569 |
 
 **Files for a cash model.** Before, only an operator could allow a file, in the database, and a model's first run had no page. Now a person with `models:write` asks, and a person with `results:review` who neither asked nor sent a file decides within 7 days. Either kind of person can end it at once. When a later file replaces an earlier one, results made with the earlier file stay readable while that file is still permitted. Ending the permission, withdrawing a file or recalling the model still withholds them, and a new approval does not bring back what an end withheld. The rehearsal now does every step on a page, except the exit package and the restore, which are operator commands.
 

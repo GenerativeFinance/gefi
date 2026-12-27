@@ -258,6 +258,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Requires PostgreSQL, the owner API and the cash producer; identity is fixture bearer tokens, not a login. Only a fictional funder is accepted, and nothing is submitted.",
   },
   {
+    id: "grant-shortlist",
+    operation: "Compare calls for grants with a project's own facts and its stored funding gap, and keep a private shortlist with a decision, a person responsible and an open question for each call",
+    route: "/funding/applications",
+    endpoint: "/api/control/v1/projects/:projectId/funding/grants/**",
+    evidence: "scripts/grant-shortlist-browser-check.mjs",
+    environment: "local Next.js + owner API on PostgreSQL",
+    operatorAction: "Requires PostgreSQL, the owner API and the cash producer; identity is fixture bearer tokens, not a login. Calls are typed in by a person, only a fictional funder is accepted, and no funder is contacted.",
+  },
+  {
     id: "control-register",
     operation: "Record which made-up obligations apply, the controls and evidence that answer them, independent tests, time-limited exceptions and cases, and let a reader see part of it",
     route: "/governance/controls",

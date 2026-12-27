@@ -8,6 +8,7 @@ import { listProjects, type ProjectRow } from "@/lib/m8/projects";
 import { FundingApplication } from "./funding-application";
 import { ApplicationForm } from "./funding-application-form";
 import { FundingGaps } from "./funding-gaps";
+import { GrantShortlist, type Chosen } from "./grant-shortlist";
 import { StatePanel } from "./state-panel";
 
 export function FundingRecords() {
@@ -26,7 +27,7 @@ export function FundingRecords() {
 
 function ProjectFunding({ projectId, me }: { projectId: string; me: string }) {
   const base = `/v1/projects/${encodeURIComponent(projectId)}/funding`;
-  const [lists, setLists] = useState<{ gaps: z.infer<typeof gapsResponse>["gaps"]; applications: Listed[] } | null>(null), [gap, setGap] = useState<StoredGap | null>(null), [openId, setOpenId] = useState(""), [opened, setOpened] = useState(0), [error, setError] = useState(""), [message, setMessage] = useState("");
+  const [lists, setLists] = useState<{ gaps: z.infer<typeof gapsResponse>["gaps"]; applications: Listed[] } | null>(null), [gap, setGap] = useState<StoredGap | null>(null), [openId, setOpenId] = useState(""), [opened, setOpened] = useState(0), [chosen, setChosen] = useState<Chosen | null>(null), [error, setError] = useState(""), [message, setMessage] = useState("");
   const shownGap = useRef<string | null>(null);
   useEffect(() => { shownGap.current = gap?.id ?? null; }, [gap]);
   const refresh = useCallback(async () => {
@@ -39,7 +40,7 @@ function ProjectFunding({ projectId, me }: { projectId: string; me: string }) {
       return;
     }
     // The reader may have lost access, so nothing already shown stays.
-    setLists(null); setGap(null); setOpenId(""); setError(!gaps.ok ? gaps.error : !applications.ok ? applications.error : "");
+    setLists(null); setGap(null); setOpenId(""); setChosen(null); setError(!gaps.ok ? gaps.error : !applications.ok ? applications.error : "");
   }, [base]);
   useEffect(() => { void refresh(); }, [refresh]);
   const source = gap?.gap.sources.dated;
@@ -48,10 +49,11 @@ function ProjectFunding({ projectId, me }: { projectId: string; me: string }) {
     <p role="status" className="sm">{message}</p>
     {lists && <>
       <FundingGaps base={base} gaps={lists.gaps} gap={gap} onGap={setGap} onChanged={refresh} onError={code => { setError(code); setMessage(""); }} />
+      <GrantShortlist base={base} gap={gap} onError={code => { setError(code); setMessage(""); }} onMessage={setMessage} onLost={() => void refresh()} onPrepare={call => { setChosen(call); document.getElementById("applications")?.scrollIntoView(); }} />
       <section className="card col" aria-labelledby="applications" style={{ minWidth: 0 }}><h2 className="b" id="applications">Applications</h2>
         {lists.applications.length ? <ul className="sm col" aria-label="Applications">{lists.applications.map(row => <li key={row.applicationId}><button type="button" className="btn s wrap" aria-pressed={openId === row.applicationId} onClick={() => { setOpenId(row.applicationId); setOpened(opened + 1); setError(""); setMessage(""); void refresh(); }}>{row.applicationId}</button> {STAGE[row.stage] ?? row.stage}</li>)}</ul> : <p className="sm mu">No application yet.</p>}
-        {gap && source ? !me ? <p className="sm">Your role cannot start an application here.</p> : <details><summary className="sm b">Start an application from the open calculation</summary><ApplicationForm key={gap.id} base={base} projectId={projectId} me={me} cited={{ raw: gap.raw, sha256: gap.gap.calculationSha256, currency: source.currency, digits: source.minorDigits }} onError={setError}
-          onSaved={async saved => { setMessage("Saved as a draft."); setOpenId(saved.applicationId); await refresh(); }} /></details> : <p className="sm">Open a calculation above to start an application from it.</p>}
+        {gap && source ? !me ? <p className="sm">Your role cannot start an application here.</p> : <details open={chosen !== null || undefined}><summary className="sm b">Start an application from the open calculation</summary><ApplicationForm key={`${gap.id} ${chosen?.id} ${chosen?.revision}`} start={chosen ?? undefined} base={base} projectId={projectId} me={me} cited={{ raw: gap.raw, sha256: gap.gap.calculationSha256, currency: source.currency, digits: source.minorDigits }} onError={setError}
+          onSaved={async saved => { setMessage("Saved as a draft."); setOpenId(saved.applicationId); await refresh(); }} /></details> : <p className="sm">Open a calculation above to start an application from it.{chosen ? ` The call ${chosen.id} is chosen.` : ""}</p>}
       </section>
       {openId && <FundingApplication key={`${openId} ${opened}`} base={base} projectId={projectId} applicationId={openId} onChanged={refresh} onError={setError} onMessage={setMessage} />}
     </>}

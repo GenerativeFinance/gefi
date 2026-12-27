@@ -159,9 +159,9 @@ export function readGrantEligibility(raw: unknown = observed) {
 
 /** Shown as plain text with a reason, never as a control. */
 export const ELIGIBILITY_UNAVAILABLE_ACTIONS = [
-  { name: "Save a shortlist or a search", reason: "Unavailable. Nothing stores a shortlist, and no route gives a person access to a project's shortlist." },
-  { name: "Assign a question, add a note, record a decision or set a due date", reason: "Unavailable. No storage or project access route exists for any of these." },
-  { name: "Compare a call with the project's funding gap", reason: "Unavailable. The funding requirement model is only partly merged and how the two link is not decided." },
+  { name: "Save a shortlist or a search", reason: "Unavailable. This page shows an example. A project keeps its own under Funding needs and applications." },
+  { name: "Assign a question, add a note, record a decision or set a due date", reason: "Unavailable. In a project it is done under Funding needs and applications." },
+  { name: "Compare a call with the project's funding gap", reason: "Unavailable. A project compares its calls with a stored calculation under Funding needs and applications." },
   { name: "Convert between currencies", reason: "Unavailable. No exchange-rate policy is decided, so another currency stays unknown." },
   { name: "Apply", reason: "Unavailable. This page submits nothing and contacts no funder." },
 ] as const;

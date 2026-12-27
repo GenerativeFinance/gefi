@@ -111,6 +111,7 @@ POSTGRES_FIXTURES = {
         "postgres-dataset-setup": "tests/dataset-setup.test.ts",
         "postgres-withheld-figures": "tests/withheld-figures.test.ts",
         "postgres-funding-gaps": "tests/funding-gaps.test.ts",
+        "postgres-grant-shortlist": "tests/grant-shortlist.test.ts",
         "postgres-institutional-journey": "tests/institutional-journey.test.ts",
         "postgres-institutional-journey-restore": "tests/institutional-journey-restore.test.ts",
     },
@@ -233,6 +234,15 @@ POSTGRES_LIVE_CASES = {
         "refuses a result that is not approved, belongs elsewhere, or uses data from after the cutoff",
         "lets a funding package cite only a gap that GeFi calculated",
         "stops reading a gap when a review, the source bytes or the data right changes",
+    )),
+    "postgres-grant-shortlist": tuple("private grant shortlist on PostgreSQL " + case for case in (
+        "compares the calls a person read with the project's own facts, by deadline",
+        "agrees with the Python reference on the four conditions they share",
+        "lets a person prepare only for an open call without an unmet condition",
+        "marks a decision as outdated when the notice or the project's facts change",
+        "keeps the list from other projects and institutions, and refuses writes that skip the service",
+        "sets each call beside the stored gap, until the data behind the gap may not be used",
+        "stops when a stored version was altered",
     )),
     "postgres-audit-exports": tuple("audit exports on PostgreSQL " + case for case in (
         "exports 251 events once each while new ones arrive, and a saved copy verifies on its own",
