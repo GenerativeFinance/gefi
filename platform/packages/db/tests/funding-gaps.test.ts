@@ -119,8 +119,12 @@ describe.skipIf(!url)("funding gaps from stored cash results on PostgreSQL", () 
   });
 
   it("stops reading a gap when a review, the source bytes or the data right changes", async () => {
-    const { id: gapId } = (await calculate()).body, read = async () => { const got = await call("reader", "GET", `${gaps}/${gapId}`); return got.status === 200 ? "read" : got.body.error; };
-    expect(await read()).toBe("read");
+    // Another reserve than the tests above use, so that this key is stored with the answer.
+    const asked = { reserveMinor: "650000" };
+    const { id: gapId, gap } = (await calculate(asked, "repeated")).body, read = async () => { const got = await call("reader", "GET", `${gaps}/${gapId}`); return got.status === 200 ? "read" : got.body.error; };
+    // Repeating the request is a read too, with its key or as a new request, so it follows the same rules.
+    const repeat = async (key?: string) => { const got = await calculate(asked, key); return got.status === 201 ? got.body.id : got.body.error; };
+    expect([await read(), await repeat("repeated"), await repeat()]).toEqual(["read", gapId, gapId]);
     await admin`update domain_project_grants set revoked_at = now() where user_id = ${id("chair")} and project_id = ${PROJECT}`;
     expect(await read()).toBe("funding_gap_run_not_approved");
     await admin`update domain_project_grants set revoked_at = null where user_id = ${id("chair")} and project_id = ${PROJECT}`;
@@ -128,6 +132,7 @@ describe.skipIf(!url)("funding gaps from stored cash results on PostgreSQL", () 
     const recall = (on: boolean) => admin`update domain_cash_policies set revoked_at = case when ${on} then now() end where project_id = ${PROJECT}`;
     await recall(true);
     expect(await read()).toBe("funding_gap_run_not_approved");
+    expect(await repeat("repeated")).toBe("funding_gap_run_not_approved");
     expect(await refusal({ reserveMinor: "700000" })).toBe("funding_gap_run_not_approved");
     await recall(false);
     expect(await read()).toBe("read");
@@ -136,7 +141,8 @@ describe.skipIf(!url)("funding gaps from stored cash results on PostgreSQL", () 
     const swap = (minor: string) => flip(`update domain_funding_gaps set result = jsonb_set(result, '{base,minimumTimelyContributionMinor}', '"${minor}"') where id = '${gapId}'`);
     await swap("100");
     expect(await read()).toBe("funding_gap_source_changed");
-    await swap("140000");
+    expect([await repeat("repeated"), await repeat()]).toEqual(["funding_gap_source_changed", "funding_gap_source_changed"]);
+    await swap(gap.base.minimumTimelyContributionMinor);
     expect(await read()).toBe("read");
     // The database refuses rewriting, a result with another digest, and a gap over results nobody approved.
     const as = <T>(work: (sql: postgres.TransactionSql) => Promise<T>, org = ORG) => direct.begin(async sql => { await sql`select set_config('gefi.organization_id', ${org}, true)`; return work(sql); });
@@ -149,8 +155,9 @@ describe.skipIf(!url)("funding gaps from stored cash results on PostgreSQL", () 
     // The provider withdraws: neither an old gap nor a new one is available, and the audit log never held an amount.
     await withdrawLedger(repository);
     expect(await read()).toBe("funding_gap_data_not_permitted");
+    expect(await repeat("repeated")).toBe("funding_gap_data_not_permitted");
     expect(await refusal({ reserveMinor: "800000" })).toBe("funding_gap_data_not_permitted");
     expect((await call("reader", "GET", gaps)).body.gaps.length).toBeGreaterThan(0);
-    expect(JSON.stringify(await admin`select payload from audit_events where kind = 'funding.gap.calculated'`)).not.toMatch(/970000|140000|900000/);
+    expect(JSON.stringify(await admin`select payload from audit_events where kind = 'funding.gap.calculated'`)).not.toMatch(/970000|140000|900000|650000/);
   });
 });
