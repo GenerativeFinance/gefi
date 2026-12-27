@@ -269,7 +269,8 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     measures: () => JSON.parse(command(python, [gfmRunner, "--measures"])),
     observe() {
       const reports = join(output, "gfm-reports");
-      command(python, [gfmVersions, reports]);
+      // One command each, so the time limit of a command holds for one experiment, as its plan registers it, and not for the whole catalogue.
+      for (const { protocol } of loadProtocols(join(root, "evaluation/gfm_protocols"))) command(python, [gfmVersions, reports, protocol.experimentId]);
       return reports;
     },
   });
@@ -286,7 +287,6 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
   const replayEnvironment = await environmentIdentity(root, python);
   const replayPlans = JSON.parse(readFileSync(join(root, "ci/financial-owner-reference-plans.json"), "utf8"));
   const replayReports = join(output, "gfm-replay-reports");
-  let replayed = false;
   const gfmReplays = await replayGfmExperiments({
     runs, context, admitted: gfmExperiments,
     inputs: experimentId => ({ protocol: replayProtocols.find(({ protocol }) => protocol.experimentId === experimentId)!.bytes,
@@ -301,8 +301,8 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
         additional: producer.producer.additional.map(({ module, sha256 }) => ({ module, sha256 })) };
     },
     execute(experimentId) {
-      // One fresh execution of every experiment, into a new folder, serves all replays of this run.
-      if (!replayed) { command(python, [gfmVersions, replayReports]); replayed = true; }
+      // A fresh execution into a new folder, under its own time limit.
+      command(python, [gfmVersions, replayReports, experimentId]);
       return readFileSync(join(replayReports, `${experimentId}.json`));
     },
   });
