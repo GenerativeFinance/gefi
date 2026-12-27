@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { accessMessage, accessOutcome, formatCheckedAt, serviceHeader } from "./workspace-access-state.ts";
+import { accessMessage, accessOutcome, accessReason, formatCheckedAt, refusalCode, serviceHeader } from "./workspace-access-state.ts";
 
 test("access outcome: offline makes no request, 401 after an earlier answer is an expired session", () => {
   const online = { online: true, hadSession: false };
@@ -73,8 +73,56 @@ test("service header: current session shows the user ID as returned and the conf
 });
 
 test("header announcements never repeat the panel's status phrases", () => {
-  for (const outcome of ["checking", "current", "signed_out", "expired", "offline", "denied", "unavailable"]) {
+  for (const outcome of ["checking", "current", "signed_out", "expired", "offline", "denied", "unavailable", "mfa_required", "session_revoked", "identity_unavailable"]) {
     const { announce } = serviceHeader({ outcome, userId: "u", projectId: "alpha" }, "/workspace/access");
     assert.doesNotMatch(announce, /Checking workspace access|Sign in through your organization|Your session has ended|current browser session|Active project|service is unavailable|does not have workspace access/);
   }
+});
+
+const NAMED = [
+  [401, "mfa_required", "mfa_required"],
+  [401, "session_revoked", "session_revoked"],
+  [503, "identity_verifier_unavailable", "identity_unavailable"],
+];
+
+test("a named refusal gets its own outcome, whether or not this page had a session", () => {
+  for (const [status, code, outcome] of NAMED)
+    for (const hadSession of [true, false]) assert.equal(accessOutcome(status, { online: true, hadSession }, code), outcome);
+  assert.equal(accessOutcome(401, { online: false, hadSession: true }, "mfa_required"), "offline", "offline is still said first");
+});
+
+test("an unknown code, or a known code with another status, leaves the status to decide", () => {
+  for (const code of ["constructor", "__proto__", "unauthorized", "", null, 7, {}]) assert.equal(accessReason(401, code), null, String(code));
+  assert.equal(accessReason(200, "mfa_required"), null);
+  assert.equal(accessReason(503, "session_revoked"), null);
+  assert.equal(accessReason(401, "identity_verifier_unavailable"), null);
+  assert.equal(accessOutcome(401, { online: true, hadSession: false }, "identity_verifier_unavailable"), "signed_out");
+  assert.equal(accessOutcome(200, { online: true, hadSession: true }, "session_revoked"), "current", "a code cannot turn an accepted answer into a refusal");
+});
+
+test("the code is read from an error answer; an empty, broken or unexpected body gives none", async () => {
+  assert.equal(await refusalCode(Response.json({ error: "session_revoked" }, { status: 401 })), "session_revoked");
+  for (const body of [null, "", "not json", "null", "[]", '{"error":{"code":"mfa_required"}}'])
+    assert.equal(await refusalCode(new Response(body, { status: 401 })), null, String(body));
+});
+
+test("each named refusal has its own first sentence, a next step, and keeps the project hint", () => {
+  const plain = ["signed_out", "expired", "denied", "unavailable"].map((kind) => accessMessage({ kind, hint: null }));
+  const named = NAMED.map(([, , kind]) => accessMessage({ kind, hint: null }));
+  const first = [...plain, ...named].map((text) => text.split(". ")[0]);
+  assert.equal(new Set(first).size, first.length);
+  for (const [, , kind] of NAMED) {
+    assert.match(accessMessage({ kind, hint: null }), /sign in again|Sign in again|Check access again/);
+    assert.match(accessMessage({ kind, hint: "PRJ-014" }), /The address keeps PRJ-014 for your return\./);
+  }
+  assert.match(accessMessage({ kind: "session_revoked", hint: null }), /the service does not say which/);
+  assert.match(accessMessage({ kind: "identity_unavailable", hint: null }), /No demo user or demo data is shown/);
+});
+
+test("the header does not call a failed identity check signed out, and offers sign-in only where it can help", () => {
+  const header = (outcome) => serviceHeader({ outcome }, "/workspace/models?project=PRJ-014");
+  assert.equal(header("identity_unavailable").identity, "Session not confirmed");
+  assert.equal(header("mfa_required").identity, "Multi-factor sign-in needed");
+  for (const outcome of ["mfa_required", "session_revoked"]) assert.match(header(outcome).action.href, /^\/workspace\/access\/sign-in\?return=/);
+  assert.equal(header("identity_unavailable").action.href, "/workspace/access");
 });

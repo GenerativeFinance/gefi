@@ -9,7 +9,7 @@
 
 
 Contract-first backend workspace for the 300-series ledger tasks
-(`tasks/UI-FOLLOWUP-LEDGER.md`). Nothing under `api/` or `backend/` is
+(`tasks/archive/2026-08-claude-design-queue/UI-FOLLOWUP-LEDGER.md`). Nothing under `api/` or `backend/` is
 published to the site — both are excluded in `_config.yml`.
 
 ## Layout

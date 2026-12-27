@@ -105,6 +105,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Set GEFI_BACKTEST_PYTHON on an owner API with migration 0076 and provision browser sign-in (#61); until then the API answers that backtests are unavailable.",
   },
   {
+    id: "project-access",
+    operation: "List who in the organisation can open one project; give, change, end and remove a person's access",
+    route: "/workspace/access/project",
+    endpoint: "GET /api/control/v1/members · GET /api/control/v1/projects/:id/grants · PUT /api/control/v1/projects/:id/grants/:user · POST /api/control/v1/projects/:id/grants/:user/revocations",
+    evidence: "scripts/project-people-browser-check.mjs",
+    environment: "local Next.js + owner API on PostgreSQL",
+    operatorAction: "Requires an empty PostgreSQL database, a pinned Python runtime and admission bundles for the shared fixture; identities are fixture bearer tokens, not a login.",
+  },
+  {
     id: "run-record",
     operation: "Open one stored run with its twelve evidence items, verify its stored output, ask for a new run or an exact replay, and compare two runs",
     route: "/workspace/runs",
@@ -129,7 +138,7 @@ export const CAPABILITIES: Capability[] = [
     endpoint: "GET, POST /api/control/v1/projects/:id/evidence-reviews[/:review/decisions] · GET /api/control/v1/projects/:id/evidence-exports/:kind/:run",
     evidence: "scripts/evidence-review-browser-check.mjs",
     environment: "local Next.js + owner API on PostgreSQL",
-    operatorAction: "Requires an empty PostgreSQL database, a pinned Python runtime and the admission bundles of the financial CI lane; identities are fixture bearer tokens, not a login. Reviewer grants are seeded by the operator until project grants have a route (#1276).",
+    operatorAction: "Requires an empty PostgreSQL database, a pinned Python runtime and the admission bundles of the financial CI lane; identities are fixture bearer tokens, not a login. Reviewer grants are seeded by the fixture.",
   },
   {
     id: "governance-record",
