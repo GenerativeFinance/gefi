@@ -6,24 +6,25 @@ All data in this work is synthetic. No application was submitted, no funder cont
 
 ## Open stack, in merge order
 
-Each PR contains the ones above it. Use merge commits. They include main `8741668db`.
+Each PR contains the ones above it. Use merge commits. They include main `586c28843`.
 
-**Hosted checks, 27 December.** On the heads before these, every check passed on all six except the image scan. That scan fails on every branch, because one shared base image has a high finding with a fix. #2167 fixes it and is open. On the heads below, #2164 has finished with the same result, and each of the other five had one check still running when this was written.
+**Hosted checks, 27 December.** On the heads before these, the image scan was the only failure. #2167, now on main, fixes it. The checks of the heads below had not run yet when this was written.
 
 | PR | Head | Migration | What it adds |
 |---|---|---|---|
-| #2164 | `3cad1f3f1` | 0065 to 0068 | Joins #2126, #2131, #2135 and #2137 (funding, reports, schedules, control register) to main |
-| #2170 | `d2635b8be` | 0069 | Stored upload quarantine (#1536) |
-| #2173 | `3ff40adb6` | 0070 | Bounded audit exports (#1557) |
-| #2177 | `3293f8ae3` | 0071 | Funding gaps calculated from approved cash results (#1568) |
-| #2179 | `368eb008b` | 0072 | Dated CSV uploads and stored dated views (#1538) |
-| #2184 | `74f7d55c0` | none | Journey from an uploaded file to an audit export and the exit (#1579), with two fixes to the exit export |
+| #2164 | `7455fa282` | 0065 to 0068 | Joins #2126, #2131, #2135 and #2137 (funding, reports, schedules, control register) to main |
+| #2170 | `2ecfa7b84` | 0069 | Stored upload quarantine (#1536) |
+| #2173 | `59b6f178a` | 0070 | Bounded audit exports (#1557) |
+| #2177 | `8d0a1d237` | 0071 | Funding gaps calculated from approved cash results (#1568) |
+| #2179 | `72a1523f6` | 0072 | Dated CSV uploads and stored dated views (#1538) |
+| #2184 | `9be8a5bc0` | none | Journey from an uploaded file to an audit export and the exit (#1579), with two fixes to the exit export |
+| #2186 | `f777cc374` | 0073 | Temporary project access that a second owner or admin approves (#1517) |
 
 Numbers held by other open PRs: #2051 and #1972 use 0056 and 0057, #2130 uses 0058, #2111 uses 0060 and 0061, #2154 uses 0063 and 0064. The journal must stay in time order. If a lower number merges after this stack, its journal time must be moved later.
 
 ## Local results
 
-The last two rows are the current heads of #2164 and #2184. The earlier rows are older heads, and each suite was run again after main was merged on 27 December.
+The rows are the heads each suite last ran on. The current heads add only a merge of main, after which the CI unit tests (2,370) and the type checks pass on #2186.
 
 PostgreSQL 16 on an unprivileged user, Node 22. Hosted CI uses Node 24.
 
@@ -38,6 +39,7 @@ PostgreSQL 16 on an unprivileged user, Node 22. Hosted CI uses Node 24.
 | `c9919e080` | row-level security and routes; schemas; API | 182, 962 and 833 pass |
 | `3cad1f3f1` | funding records and routes; reports, schedules, journey, restore; API | 20, 42 and 847 pass |
 | `74f7d55c0` | funding records, routes; reports, schedules, funding gaps, journey, restore; CI unit tests | 20, 55 and 2,362 pass |
+| `f47bfc8b6` | temporary access; project, member and review suites; row-level security, routes, exit; API; reports and journey | 9, 31, 201, 847 and 55 pass |
 
 ## Defects found
 
@@ -62,7 +64,7 @@ The rows below were checked against main `8741668db` on 27 December: #61, #83, #
 | #1231 | Every sign-in state has a named test. Cases SR-01 to SR-04 cover stored cash, fund-cash and valuation runs. All on main | Check the dataset-rights part surface by surface, then an independent review |
 | #1275 | **Closed** 27 December, with hosted results | None |
 | #1276 | **Closed** 27 December, with hosted results | None |
-| #1517 | The access review is on main, but the head of #1903 has one more commit. No enterprise identity connection, group mapping, dry run or second approver for elevated access exists | Three of four criteria are not built. The identity provider is the owner's choice |
+| #1517 | The access review is on main, but the head of #1903 has one more commit. #2186 adds temporary access with a second approver | Trial run with a receipt is next. The identity connection waits for the owner's choice of provider. The owner also decides whether making someone an owner or admin needs a second person |
 | #1518 | Exit export on main. Freeze and restore check in #2154. The stack adds its tables and uploaded files | #2154 |
 
 ### Financial data
@@ -140,9 +142,9 @@ The platform treats each missing item as a refusal: only fictional funders, only
 ## Next, in order
 
 1. #2154 and other PRs that add tables must classify them for the exit export too.
-2. After #2167 merges: merge main into the stack and into this branch, then read the hosted checks.
+2. Read the hosted checks of the seven PRs and fix what they find.
 3. #1538: bind a stored view to a backtest once #2051 is on main.
 4. #1579, after #2184: a challenger run, a spending cap on a job, measured thresholds, and the freeze from #2154.
 5. #1257 (owner and counsel): may results from an institution's own uploaded data be passed on? Until then no report copy or funding package can be made from them.
 6. #1537 on AI use, then #1558, #1567, #1570 and #1540.
-7. #1517: dry-run provisioning and a second approver for elevated access. Neither needs the identity provider.
+7. #1517: a trial run and a receipt for each access change.
