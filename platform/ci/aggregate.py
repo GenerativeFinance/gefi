@@ -7,7 +7,7 @@ import os
 import lane_gate
 from native_profiles import assess_native
 from recovery_profile import assess_recovery
-from run import (CONTRIBUTION_ASSURANCE, FINANCIAL_HELPER_SUITES, FINANCIAL_LANGUAGES, POSTGRES_SUITES, RESULTS,
+from run import (CONTRIBUTION_ASSURANCE, FINANCIAL_HELPER_SUITES, FINANCIAL_LANGUAGES, POSTGRES_SUITES, RESEARCH_REFERENCE_SUITES, RESULTS,
                  contribution_study_identity, identity, valid_counts, write_report)
 
 PRODUCER_FIELDS = ("run_id", "run_attempt", "job", "created_at")
@@ -20,8 +20,9 @@ BASE_LANES = ("typescript", "python", "rust", "contracts")
 TIER_LANES = {"pr": ("financial", "containers"), "financial": ("financial",), "research": ("research",)}
 MEASURED = {
     "typescript": {"typescript-schemas", "typescript-db", "typescript-api", "typescript-calc", "typescript-ai-tools",
+                   "typescript-audit-events",
                    "web-tests", "postgres-financial-replay-consumer", "contribution-review-tests",
-                   "contribution-allocation-stability-tests", *POSTGRES_SUITES},
+                   "contribution-allocation-stability-tests", *(f"research-{name}-tests" for name in RESEARCH_REFERENCE_SUITES), *POSTGRES_SUITES},
     "python": {"python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests", "python-evaluation-tests",
                "python-relative-value-model-tests", "python-project-finance-adapter-tests", "python-quant-engine-tests", "python-fl-mechanism-tests", "python-contribution-evaluation-tests",
                 "python-secure-aggregation-transport-tests", "python-secure-aggregation-packet-tests",
@@ -261,17 +262,22 @@ def contribution_artifact_passed(path, research):
 
 def main():
     tier = os.environ.get("CI_VALIDATION_TIER", "pr")
-    reports = {}
+    reports, digests = {}, {}
     for lane in required_lanes(tier):
+        reports[lane] = digests[lane] = None
         try:
-            reports[lane] = json.loads((RESULTS / f"{lane}.json").read_text())
+            raw = (RESULTS / f"{lane}.json").read_bytes()
+            digests[lane] = hashlib.sha256(raw).hexdigest()
+            reports[lane] = json.loads(raw)
         except (OSError, ValueError):
-            reports[lane] = None
+            pass
     candidate = identity()
     revision = os.environ["GITHUB_SHA"]
     jobs = json.loads(os.environ["CI_JOB_RESULTS"])
     checks = assess(reports, jobs, revision, candidate["source_sha256"], tier, os.environ.get("GITHUB_RUN_ATTEMPT"),
                     run_id=os.environ.get("GITHUB_RUN_ID"))
+    for check in checks:  # #1220: which bytes each verdict is about; `assess-release.mts` repeats them. Diagnostic only.
+        check["report_sha256"] = digests[check["name"]]
     if tier == "pr":
         # #966: path-filtered lanes; a lane gates only once the merge contract makes it a required_lane.
         changes, lane_reports = lane_gate.load(RESULTS)

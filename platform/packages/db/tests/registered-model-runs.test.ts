@@ -68,7 +68,7 @@ if (!database) {
     beforeAll(async () => {
       if (!process.env.TEST_REGISTERED_MODEL_PYTHON) throw new Error("TEST_REGISTERED_MODEL_PYTHON is required");
       producers = (await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_REGISTERED_MODEL_PYTHON }))!;
-      const security: ApiSecurity = { mode: "authenticated", audience: "registered-models", verifyIdentity: async request =>
+      const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev", audience: "registered-models", verifyIdentity: async request =>
         request.headers.get("authorization") !== headers.Authorization ? { active: false }
           : { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "registered-models",
             iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } } };
