@@ -62,7 +62,7 @@ export function FederationExample() {
     </form>
     {!reviewed && !selectedRecord && <p className="sm mu" role="status">Review this setup to open its examples. No live federation adapter is connected to this page.</p>}
     {reviewed && <>
-      <p className="sm" role="status">All 4 of 4 hypothetical metadata records pass; quorum {reviewed.quorum} met. <b>Live execution still unavailable.</b> The canonical API has round endpoints, but this example is not bound to its owned model hash, approved roster, policy hash or attempt. Verification not integrated.</p>
+      <p className="sm" role="status">All 4 of 4 hypothetical metadata records pass; quorum {reviewed.quorum} met. <b>Live execution still unavailable.</b> The service has federation rounds, but this example is not bound to its owned model hash, approved roster, policy hash or attempt. Verification not integrated.</p>
       <label className={`sm ${styles.field}`}>Run-state example<select className="btn" value={state} onChange={event => { setState(event.target.value as ExampleState); setResult(null); setViewing(null); }}>
         {EXAMPLE_STATES.map(key => <option key={key} value={key}>{exampleFrame(key).title}</option>)}
       </select></label>

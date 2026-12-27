@@ -22,7 +22,7 @@ const CHIP: Record<CapabilityState, string> = {
 
 const MODE: Record<EvidenceMode, { title: string; tone: "info" | "warning"; body: string }> = {
   recorded: { title: "Recorded owner fields · synthetic fixture", tone: "info",
-    body: "States come from the run's recorded receipt and assurance fields, the same ones /reviews/cash reads. This fixture was not read from a live owner API." },
+    body: "States come from the run's recorded receipt and assurance fields, the same ones the cash review page reads. This fixture was not read from a live service." },
   simulated: { title: "Simulated run", tone: "warning",
     body: "The run asked for a simulation. It establishes no formal privacy or proof assurance, whatever its other fields say." },
   absent: { title: "Assurance absent from the record", tone: "warning",

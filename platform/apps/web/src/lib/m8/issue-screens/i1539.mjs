@@ -319,7 +319,7 @@ const R = (() => {
       status,
       cause,
       usable: status === "admitted",
-      run2350: status === "admitted" ? "ready" : "blocked",
+      run2350: status === "admitted" && TERMS.uses.length ? "ready" : "blocked",
       kept: st.admitted.map((a) => a.snapshot),
     };
   }
@@ -377,13 +377,14 @@ const R = (() => {
     ends: "2027-03-31T23:59:59Z",
     revoked: false,
   };
-  const TERMS = { dataset: "DS-082", uses: [] }; // no permitted use is recorded. A named use is refused; a request that names none passes, and the page says so
-  function permit(who, want, now) {
+  const TERMS = { dataset: "DS-082", uses: [] }; // no permitted use is recorded: a named use is refused, and a run is blocked (owner decision)
+  function permit(who, want, now, terms = TERMS) {
     if (who.revoked) return { refused: "identity_revoked" };
     if (ms(now) >= ms(who.ends)) return { refused: "identity_expired" };
     for (const k of ["organisation", "environment", "dataset"]) if (want[k] !== who[k]) return { refused: k + "_not_covered" };
     if (!who.rights.includes(want.right)) return { refused: "right_not_covered" };
-    return want.use === undefined || TERMS.uses.includes(want.use) ? { ok: true } : { refused: "use_not_stated" };
+    if (want.right === "create_job" && !terms.uses.length) return { refused: "uses_not_recorded" };
+    return want.use === undefined || terms.uses.includes(want.use) ? { ok: true } : { refused: "use_not_stated" };
   }
   const API = { version: "1", state: "draft", pageDefault: 25, pageMax: 50, retryLimit: 3, waitSeconds: [30, 120], noticeDays: 90 };
   function page(list, after, limit) {
@@ -402,7 +403,7 @@ const R = (() => {
   }
   const endDate = (announced, days = API.noticeDays) => new Date(ms(announced + "T00:00:00Z") + days * 864e5).toISOString().slice(0, 10);
   const versionState = (ends, day) => (ends === null ? "current" : day < ends ? "ending" : "ended"); // refused from the end date on
-  function client(st, who = IDENTITY, now = NOW, limit = 5) {
+  function client(st, who = IDENTITY, now = NOW, limit = 5, terms = TERMS) {
     const b = board(st),
       steps = [],
       want = (right) => ({ organisation: IDENTITY.organisation, environment: "sandbox", dataset: "DS-082", right }),
@@ -428,7 +429,7 @@ const R = (() => {
       add("rows", "ok", { got: g.items.length, total: got.length, next: g.next });
       after = g.next;
     } while (after !== null);
-    p = permit(who, want("create_job"), now);
+    p = permit(who, want("create_job"), now, terms);
     if (p.refused) return stop("job", p.refused);
     const body = { snapshot: b.snapshot, fingerprint: b.compare.fingerprint, kind: "reconciliation summary" },
       one = createJob([], "recon-0082-1", body);
@@ -540,7 +541,9 @@ const CAN = (w, a, st) => R.can(PP[w], a, st);
 const TRM = "Permitted uses, retention and outside sharing of DS-082 are not recorded yet (#1537).";
 // one sentence about the missing permitted use, for the contract, the practice reader and RUN-2350
 const USE =
-  "No permitted use of DS-082 is recorded. This demo does not stop a request or run that names no use. #1537 proposes to refuse a use that is not stated. What to record for DS-082, and so whether a real read or run may go on, is an open question for the owner.";
+  "No permitted use of DS-082 is recorded, so a run on it is blocked. A use that is not stated is refused too (#1537). What to record for DS-082 is still open.";
+// the step after the acceptance: this page cannot take it
+const USES = ["The permitted uses of DS-082 are recorded.", null, "uses"];
 // the approved field that really produced the rows shown; a newer approved field may not have read anything yet
 const USED = (st) => (st.resumed ? st.map : st.redo);
 // facts that stay true whatever the status is: a correction not read again, and rows with another invoice date than the file
@@ -563,12 +566,14 @@ const STEP = (st) => {
     ["A. Okafor approves the mapping.", "ao", "approve"],
     [re ? "A. Okafor reads again from page 1." : "A. Okafor resumes the reading.", "ao", "resume"],
     ["M. Haddad accepts the rows, once all match.", "mh", "admit"],
+    USES,
   ];
   const L1 = [
     ["The source corrects INV-1209.", null, "late"],
     ["A. Okafor reads again from page 1.", "ao", "again"],
     ["The institution writes a newer file.", null, "file"],
     ["M. Haddad accepts the new rows, once all match.", "mh", "admit"],
+    USES,
   ];
   const i =
       b.status === "disconnected"
@@ -587,15 +592,13 @@ const STEP = (st) => {
                   ? 1
                   : 0,
     list = L ? L1 : L0;
-  return { b, i, list, at: i >= 0 && i < 4 ? list[i] : null };
+  return { b, i, list, at: i >= 0 ? list[i] : null };
 };
 const NX = (st) => {
   const q = STEP(st);
   return q.at
-    ? "Next: " + q.at[0].replace(/^The /, "the ")
-    : q.i === 4
-      ? "RUN-2350 may use it in this demo."
-      : "Way on: the file route (#1536, proposed), or a new connection, approved and read from page 1.";
+    ? "Next: " + q.at[0].replace(/^The /, "the ") + (q.i === 4 ? " Until then RUN-2350 stays blocked." : "")
+    : "Way on: the file route (#1536, proposed), or a new connection, approved and read from page 1.";
 };
 // steps after the demo clock are simulated and never dated before the event they follow
 const WHEN_ = (st) => "15 Dec, after " + (st.file === "FILE-0046" ? "13:00" : st.late === 2 ? "12:45" : st.late === 1 ? "12:40" : "11:00");
@@ -636,8 +639,10 @@ const HEAD = (st) => {
       "Matching rows are not enough. A second person has to accept exactly these rows.",
     ],
     admitted: () => [
-      "Yes. All " + c.matched + " rows match, and M. Haddad accepted them. Its permitted uses are still open.",
-      "This answers completeness and matching only. " + TRM + " The dataset page in GeFi today accepts only snapshots with one row.",
+      "Not yet. All " + c.matched + " rows match, and M. Haddad accepted them, but no permitted use is recorded.",
+      "A run on DS-082 is blocked until its permitted uses are recorded. " +
+        TRM +
+        " The dataset page in GeFi today accepts only snapshots with one row.",
     ],
     stale: () => [
       "No longer. The source corrected INV-1209 after the acceptance.",
@@ -786,7 +791,7 @@ const LMT = (k) => {
     }[k],
     x = R.permit({ ...I, ...c[0] }, { ...w, ...c[1] }, c[2] || R.NOW);
   return x.ok
-    ? "Allowed by these limits. The snapshot must also be accepted and in use. " + USE
+    ? "Reading rows is allowed by these limits, once the snapshot is accepted. " + USE
     : "Refused. " +
         {
           identity_revoked: "The right was withdrawn.",
@@ -1282,7 +1287,7 @@ export class Screen extends ScreenLogic {
             PL(c.matched, "row") +
             ", " +
             U(c.connector.minor) +
-            ". That answers completeness and matching only. RUN-2350 may use it in this demo. Nothing was run.",
+            ". That answers completeness and matching only. RUN-2350 stays blocked until the permitted uses of DS-082 are recorded.",
           { rm: "" },
         );
       };
@@ -1447,7 +1452,7 @@ export class Screen extends ScreenLogic {
           ...ex(id, s.kp, id),
           t: a.snapshot,
           s: "Accepted by " + a.by + ", " + a.when + " UTC (simulated)",
-          st: cur ? "In use" : "Readable, no new use",
+          st: cur ? "Current, no run allowed yet" : "Readable, no new use",
           col: cur ? BLU : AMB,
           tog: () => set({ kp: s.kp === id ? "" : id }),
           d: kv([
@@ -1485,26 +1490,25 @@ export class Screen extends ScreenLogic {
           " characters. The copy stays inside the organisation."
         : "Refused. The content is not the same as " + ka.snapshot + ", so nothing is loaded.";
     // ---- runs
-    const r5 =
-      b.run2350 === "ready"
-        ? ["May use " + b.snapshot, "The rows match and are accepted. The run stays a draft. " + USE]
-        : [
-            "Blocked",
-            off
-              ? "The connection is gone"
-              : b.status === "stale"
-                ? "A correction came after the acceptance"
-                : b.status === "waiting"
-                  ? "M. Haddad has not accepted the rows"
-                  : "The rows do not match the file yet",
-          ];
+    const r5 = [
+      "Blocked",
+      off
+        ? "The connection is gone"
+        : b.status === "stale"
+          ? "A correction came after the acceptance"
+          : b.status === "waiting"
+            ? "M. Haddad has not accepted the rows"
+            : b.status === "admitted"
+              ? "The rows match and are accepted, but no permitted use of DS-082 is recorded"
+              : "The rows do not match the file yet",
+    ];
     const runs = [
       {
         a: "RUN-2350, draft, PRJ-026.",
         s: r5[0],
         d: dot(r5[1]),
-        c: b.run2350 === "ready" ? BLU : AMB,
-        col: b.run2350 === "ready" ? BLU : AMB,
+        c: AMB,
+        col: AMB,
       },
       ...["RUN-2291", "RUN-2292"].map((a) => ({
         a: a + ", PRJ-014.",
@@ -1536,7 +1540,13 @@ export class Screen extends ScreenLogic {
       },
       F0OUT = { rd: "", dcq: false, ra: "", rm: "", fd: "" };
     // ---- practice reader
-    const cx = R.client(st, s.cl === "rev" ? { ...R.IDENTITY, revoked: true } : undefined),
+    const cx = R.client(
+        st,
+        s.cl === "rev" ? { ...R.IDENTITY, revoked: true } : undefined,
+        undefined,
+        undefined,
+        s.cl === "uses" ? { uses: ["reconciliation"] } : undefined,
+      ),
       clS = cx.steps.map((x) => {
         const y = x.detail;
         return {
@@ -1548,12 +1558,14 @@ export class Screen extends ScreenLogic {
                 : "Stopped. The right of SVC-026 was withdrawn."
               : x.step === "snapshot"
                 ? x.outcome === "accepted"
-                  ? b.snapshot + " is accepted and in use."
+                  ? b.snapshot + " is accepted and current."
                   : "Stopped. " + hd[0].replace(/^(No longer|Not yet|No)\. /, "")
                 : x.step === "rows"
                   ? "Read " + PL(y.got, "row") + ", " + y.total + " so far."
                   : x.step === "job"
-                    ? y + " is created."
+                    ? x.outcome === "refused"
+                      ? "Stopped. No permitted use of DS-082 is recorded, so no job is created."
+                      : y + " is created."
                     : x.step === "job again"
                       ? "The same request again gives " + y + ". Still " + PL(cx.jobs, "job") + "."
                       : x.step === "same key, other content"
@@ -1651,7 +1663,7 @@ export class Screen extends ScreenLogic {
           c.connector.count +
           " rows, content label " +
           c.fingerprint.slice(0, 8) +
-          ". Other rows would need a new acceptance. Without it, RUN-2350 stays blocked.",
+          ". Other rows would need a new acceptance. RUN-2350 also needs recorded uses of DS-082.",
         acB: "Accept as " + b.snapshot + " (simulated)",
         aM,
         acGo,
@@ -1774,12 +1786,11 @@ export class Screen extends ScreenLogic {
           ["space", "One space added"],
         ].map(([k, t]) => ch(s.cp === k, t, () => set({ cp: k }))),
         cpT,
-        rnT: "Only RUN-2350. It " + (b.run2350 === "ready" ? "may use " + b.snapshot + " in this demo." : "is blocked."),
+        rnT: "Only RUN-2350. It is blocked.",
         runs,
         dcT: off
           ? "CON-003 is disconnected. History stays, new use has stopped."
-          : "History would stay. New use would stop" +
-            (b.run2350 === "ready" ? ", and RUN-2350 would be blocked." : ", so RUN-2350 would stay blocked."),
+          : "History would stay. New use would stop, and RUN-2350 would stay blocked.",
         keH: off ? "Kept" : "Would be kept",
         spH: off ? "Stopped" : "Would stop",
         kes: LI([
@@ -1823,7 +1834,7 @@ export class Screen extends ScreenLogic {
           ],
           [
             "Refusals",
-            "Right withdrawn, ended or not covered; a named use that is not recorded; snapshot not usable; page size outside 1 to " +
+            "Right withdrawn, ended or not covered; a job on a dataset without recorded uses; a named use that is not recorded; snapshot not usable; page size outside 1 to " +
               A_.pageMax +
               "; unknown starting invoice; same key with other content",
           ],
@@ -1853,10 +1864,15 @@ export class Screen extends ScreenLogic {
         cls: [
           ["ok", "Right is valid"],
           ["rev", "Right is withdrawn"],
+          ["uses", "What if a permitted use were recorded"],
         ].map(([k, t]) => ch(s.cl === k, t, () => set({ cl: k }))),
         clS,
         use: USE,
-        clT: cx.done ? "Practice only: the reader got the same rows as the accepted snapshot." : "Practice only: the reader got no rows.",
+        clT: cx.done
+          ? "Practice only: the reader got the same rows as the accepted snapshot."
+          : cx.steps.some((x) => x.step === "rows")
+            ? "Practice only: the reader got the rows, but no job and no result."
+            : "Practice only: the reader got no rows.",
         ntD: kv([
           ["Recipient", "One address of Northwind Analytics (demo). None is set up"],
           ["Purpose", "Say that a snapshot was accepted, or that its use has stopped"],

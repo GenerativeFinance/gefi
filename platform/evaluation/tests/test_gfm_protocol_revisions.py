@@ -1,4 +1,4 @@
-"""Later versions of a GF-M protocol (#1835): v2 types v1's randomness and executes everything else unchanged."""
+"""Later versions of a GF-M protocol (#1835): they type v1's randomness and execute everything else unchanged."""
 import json
 import shutil
 import tempfile
@@ -10,6 +10,7 @@ import gfm_experiments as gfm
 import gfm_protocol_versions as versions
 
 REVISED = ('GF-M65', 'GF-M66', 'GF-M88', 'GF-M90', 'GF-M92')
+NEWEST = {**dict.fromkeys(REVISED, 'v2'), 'GF-M88': 'v3'}
 PCG32 = 'pcg32-xsh-rr-64-32-box-muller-v1'
 WALL_CLOCK = 'simulation-runtime'
 
@@ -21,13 +22,13 @@ def comparable(report):
 
 
 class ProtocolRevisionTests(unittest.TestCase):
-    def test_v2_is_what_runs_and_measures_exactly_what_v1_does(self):
+    def test_the_newest_version_is_what_runs_and_measures_exactly_what_v1_does(self):
         self.assertEqual([e for e in gfm.experiments() if versions.load_protocol(e)[0]['version'] != 'v1'], list(REVISED))
         self.assertEqual(len(gfm.experiments()), 47)
         for experiment in REVISED:
             first, second = versions.run_experiment(experiment, 'v1'), versions.run_experiment(experiment)
-            self.assertEqual((first['experimentVersion'], second['experimentVersion']), ('v1', 'v2'), experiment)
-            for report, name in ((first, f'{experiment}.json'), (second, f'v2.{experiment}.json')):
+            self.assertEqual((first['experimentVersion'], second['experimentVersion']), ('v1', NEWEST[experiment]), experiment)
+            for report, name in ((first, f'{experiment}.json'), (second, f'{NEWEST[experiment]}.{experiment}.json')):
                 self.assertEqual(report['protocolSha256'], gfm.sha256((gfm.PROTOCOLS / name).read_bytes()), name)
             self.assertEqual(comparable(first), comparable(second), experiment)
 
@@ -38,6 +39,33 @@ class ProtocolRevisionTests(unittest.TestCase):
         self.assertEqual(versions.run_experiment('GF-M65')['experimentVersion'], 'v2')
         self.assertEqual((gfm.load_protocol, gfm.Runner), before)
         self.assertEqual(gfm.run_experiment('GF-M65')['experimentVersion'], 'v1')
+
+    def test_gf_m88_binds_its_seeds_generator_and_the_one_replay_on_stream_55(self):
+        self.assertEqual(versions.load_protocol('GF-M88')[0]['randomness'],
+                         {'kind': 'seeded', 'seeds': [42, 7, 2026], 'generator': PCG32, 'streams': [54, 55]})
+        drawn, original = [], gfm.Runner.__call__
+
+        def record(run, data, *args, **kwargs):
+            drawn.append((data.get('seed'), data.get('stream')))
+            return original(run, data, *args, **kwargs)
+        with patch.object(gfm.Runner, '__call__', record):
+            versions.run_experiment('GF-M88')
+        # Named, not drawn: 11 of the 47 are invalid inputs that the model refuses before it uses its generator.
+        self.assertEqual({pair: drawn.count(pair) for pair in drawn},
+                         {('42', '54'): 47, ('7', '54'): 5, ('2026', '54'): 5, ('42', '55'): 1})
+
+    def test_gf_m88_v2_is_unchanged_still_runs_and_is_the_only_version_that_may_omit_its_streams(self):
+        path = gfm.PROTOCOLS / 'v2.GF-M88.json'
+        self.assertEqual(versions.STREAMS_UNSTATED, {gfm.sha256(path.read_bytes())})
+        self.assertEqual(gfm.sha256(path.read_bytes()), '6a42f1e8ad59d742b4853e6b46e850af0c67e4fff62e2069922d915ed736d677')
+        second = versions.run_experiment('GF-M88', 'v2')
+        self.assertEqual((second['experimentVersion'], second['status']), ('v2', 'passed'))
+        self.assertEqual(comparable(second), comparable(versions.run_experiment('GF-M88')))
+        with self.edited('GF-M88', lambda d: None):
+            copy = versions.PROTOCOLS / 'v2.GF-M88.json'
+            copy.write_text(copy.read_text() + ' ')
+            with self.assertRaisesRegex(RuntimeError, 'declared randomness differs'):
+                versions.load_protocol('GF-M88', 'v2')
 
     def test_command_line_selects_a_version(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -53,7 +81,7 @@ class ProtocolRevisionTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         copy = Path(folder.name) / 'gfm_protocols'
         shutil.copytree(gfm.PROTOCOLS, copy)
-        path = copy / f'v2.{experiment}.json'
+        path = copy / f'{NEWEST[experiment]}.{experiment}.json'
         document = json.loads(path.read_text())
         edit(document)
         path.write_text(json.dumps(document))
@@ -66,18 +94,39 @@ class ProtocolRevisionTests(unittest.TestCase):
             ('GF-M88', randomness(seeds=[42, 7]), 'declared randomness differs'),
             ('GF-M88', randomness(seeds=[42, 7, 2027]), 'declared randomness differs'),
             ('GF-M88', randomness(generator='mt19937'), 'declared randomness differs'),
+            ('GF-M88', randomness(streams=[54]), 'declared randomness differs'),
+            ('GF-M88', randomness(streams=[54, 55, 56]), 'declared randomness differs'),
+            ('GF-M88', lambda d: d['environment']['randomness'].pop('streams'), 'declared randomness differs'),
             ('GF-M88', lambda d: d['environment'].update(randomness={'kind': 'deterministic'}), 'declared randomness differs'),
             ('GF-M90', lambda d: d['environment'].update(randomness={'kind': 'seeded', 'seeds': [1], 'generator': PCG32}), 'declared randomness differs'),
+            ('GF-M88', randomness(streams=[54, 55, 55]), 'repeats a value'),
+            ('GF-M88', randomness(seeds=[42, 42, 7, 2026]), 'repeats a value'),
+            ('GF-M88', randomness(seeds=['42', '7', '2026']), 'malformed'),
+            ('GF-M88', randomness(seeds=[-42, 7, 2026]), 'malformed'),
+            ('GF-M88', randomness(seeds=[True, 7, 2026]), 'malformed'),
+            ('GF-M88', randomness(streams=[-54, 55]), 'malformed'),
+            ('GF-M88', randomness(streams=[True, 55]), 'malformed'),
+            ('GF-M88', randomness(note='x'), 'malformed'),
+            ('GF-M90', randomness(streams=[54]), 'malformed'),
+            ('GF-M88', lambda d: d['data']['priorAccess'].update(kind='not_viewed'), 'already executed'),
             ('GF-M88', lambda d: d['criteria'][0].update(threshold=26), 'changes the criteria'),
             ('GF-M88', lambda d: d['metrics'].pop(), 'changes the criteria or metrics'),
-            ('GF-M88', lambda d: d.update(version='v3'), 'does not supersede'),
+            ('GF-M88', lambda d: d.update(version='v4'), 'does not supersede'),
             ('GF-M88', lambda d: d['catalogueRevision']['supersedes'].update(sha256='0' * 64), 'does not supersede'),
         ]
         for experiment, edit, message in cases:
             with self.edited(experiment, edit), self.assertRaisesRegex(RuntimeError, message):
                 versions.load_protocol(experiment)
 
-    def test_a_seed_or_generator_used_at_execution_but_not_declared_is_refused(self):
+    def test_a_gap_in_the_versions_and_an_empty_selection_are_refused(self):
+        with self.edited('GF-M88', lambda d: None):
+            (versions.PROTOCOLS / 'v5.GF-M88.json').write_text('{}')
+            with self.assertRaisesRegex(RuntimeError, 'version is missing'):
+                versions.load_protocol('GF-M88')
+        with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(RuntimeError, 'no registered protocol'):
+            versions.main([folder, 'GF-M65@'])
+
+    def test_a_seed_generator_or_stream_used_at_execution_but_not_declared_is_refused(self):
         """The registered grid agrees here; only the inputs handed to the model do not."""
         real = gfm.measure_for('GF-M88')
 
@@ -90,7 +139,7 @@ class ProtocolRevisionTests(unittest.TestCase):
         identity = patch.object(gfm, 'measurement_identity', lambda _: {})
         with identity, with_input({}):
             self.assertEqual(versions.run_experiment('GF-M88')['status'], 'passed')
-        for changes in ({'seed': '99'}, {'rng': 'mt19937'}):
+        for changes in ({'seed': '99'}, {'rng': 'mt19937'}, {'stream': '56'}):
             with identity, with_input(changes), self.assertRaisesRegex(RuntimeError, 'declared randomness differs'):
                 versions.run_experiment('GF-M88')
             with identity, with_input(changes):

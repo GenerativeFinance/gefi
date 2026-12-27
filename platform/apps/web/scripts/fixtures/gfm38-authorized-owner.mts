@@ -16,7 +16,7 @@ if (!producers?.get("runway-1_0_0")) throw new Error("fixture producer unavailab
 
 const repo = postgresRepository(database);
 const security: ApiSecurity = {
-  mode: "authenticated",
+  mode: "authenticated", identityEnvironment: "dev",
   audience: "runway-test",
   verifyIdentity: async (request) => {
     if (request.headers.get("authorization") !== "Bearer gho_runwayFixture") return { active: false };

@@ -19,6 +19,7 @@ other than `REPLACE_WITH_INTEL_*` placeholders, and no secret value.
 | `shutdown-fixtures.v1.json` | #1608 | 34 gate cases with hand-written expected decisions |
 | `LIMITS.md` | #1608 | Budget, caps, retention, gate and runbook, with their limits |
 | `intel_plan.py` | #1607 | Dry-run planner: rendered wrangler configs, ordered operator steps, pending approvals, safeguards. No apply path |
+| `workers/`, `WORKERS.md` | #1605, #1618, #1619 | Worker source: gate, egress list, envelope checks, collector, indexer and reader |
 | `PLAN.md` | #1607 | Plan format, safeguards, rollback and limits |
 
 ## Ownership

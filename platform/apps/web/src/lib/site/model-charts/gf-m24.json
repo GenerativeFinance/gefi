@@ -1,0 +1,280 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M24",
+  "slug": "mbo-model",
+  "views": [
+    {
+      "id": "sale-money",
+      "title": "How the money of a later sale is shared between investors and managers",
+      "shows": "For each made-up purchase of a company by its own managers, how much of the later sale goes to the investors, to the shares of the managers and to their bonus.",
+      "doesNotShow": "It does not show a forecast, because the profits and the sale price are assumptions.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested purchase",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/mbo-2026-12-04-observed.json",
+          "sha256": "e8ec8fa9ffaec0c944cf53ea9f76c6c4fa24e7197bb1835817787da64c98ff49"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/mbo-1.1.0.json",
+          "sha256": "ff7739a33a3e83b1e30c5856a25d3ece45b09c9e8d944b6b7b675ad35c4a14d8"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 9,
+          "kept": 9,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "investors",
+          "label": "Investors",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.stakeholderPayouts.sponsor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "managers",
+          "label": "Shares of the managers",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.stakeholderPayouts.managementCommon",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "bonus",
+          "label": "Bonus of the managers",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.stakeholderPayouts.managementIncentive",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped purchase or a refused input pays nobody, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with an earlier version of the model than the one that is declared today.",
+        "because": [
+          {
+            "text": "mbo-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "mbo-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"no-incentive-rollover","name":"No bonus for the managers","at":[0],"values":["184","46","0"],"cells":[]},
+        {"order":"half-vested-incentive","name":"Half of the bonus earned","at":[1],"values":["179","45","6"],"cells":[]},
+        {"order":"fully-vested-incentive","name":"Whole bonus earned","at":[2],"values":["174","43","13"],"cells":[]},
+        {"order":"management-cash-and-rollover","name":"Whole bonus earned, managers put in more money","at":[3],"values":["130","87","13"],"cells":[]},
+        {"order":"hurdle-neighbour","name":"Sale only just above the bonus limit","at":[4],"values":["184","46","0"],"cells":[]},
+        {"order":"insolvent-exit","name":"Nothing left for the owners","at":[5],"values":["0","0","0"],"cells":[]},
+        {"order":"blocked-entry","name":"Stopped: too little money to buy the company","at":[6],"values":[null,null,null],"cells":[]},
+        {"order":"rollover-unreconciled","name":"Input refused: shares of the owners do not add up","at":[7],"values":[null,null,null],"cells":[]},
+        {"order":"unsupported-allocation-policy","name":"Input refused: unknown rule for sharing the money","at":[8],"values":[null,null,null],"cells":[]}
+      ]
+    },
+    {
+      "id": "money-back",
+      "title": "How many times investors and managers get their money back",
+      "shows": "For each made-up purchase, how many times each side gets back the money and the old shares it put in, where one means just the same amount.",
+      "doesNotShow": "It does not show the risk that each side takes.",
+      "form": "bars",
+      "unit": "times the money put in",
+      "units": [
+        {
+          "label": "times the money put in",
+          "stated": []
+        },
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested purchase",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/mbo-2026-12-04-observed.json",
+          "sha256": "e8ec8fa9ffaec0c944cf53ea9f76c6c4fa24e7197bb1835817787da64c98ff49"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/mbo-1.1.0.json",
+          "sha256": "ff7739a33a3e83b1e30c5856a25d3ece45b09c9e8d944b6b7b675ad35c4a14d8"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 9,
+          "kept": 9,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "investors",
+          "label": "Investors",
+          "role": "result",
+          "unit": "times the money put in",
+          "list": 0,
+          "field": "observed.returnMetrics.sponsor.moic",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "managers",
+          "label": "Managers",
+          "role": "result",
+          "unit": "times the money put in",
+          "list": 0,
+          "field": "observed.returnMetrics.management.moic",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "investors-in",
+          "label": "Put in by the investors",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.returnMetrics.sponsor.economicInvestmentIncludingRolloverMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "managers-in",
+          "label": "Put in by the managers",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.returnMetrics.management.economicInvestmentIncludingRolloverMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped purchase or a refused input has no result, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with an earlier version of the model than the one that is declared today.",
+        "because": [
+          {
+            "text": "mbo-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "mbo-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"no-incentive-rollover","name":"No bonus for the managers","at":[0],"values":["23/10","23/10"],"cells":["80","20"]},
+        {"order":"half-vested-incentive","name":"Half of the bonus earned","at":[1],"values":["179/80","51/20"],"cells":["80","20"]},
+        {"order":"fully-vested-incentive","name":"Whole bonus earned","at":[2],"values":["87/40","14/5"],"cells":["80","20"]},
+        {"order":"management-cash-and-rollover","name":"Whole bonus earned, managers put in more money","at":[3],"values":["13/6","5/2"],"cells":["60","40"]},
+        {"order":"hurdle-neighbour","name":"Sale only just above the bonus limit","at":[4],"values":["23/10","23/10"],"cells":["80","20"]},
+        {"order":"insolvent-exit","name":"Nothing left for the owners","at":[5],"values":["0/1","0/1"],"cells":["80","20"]},
+        {"order":"blocked-entry","name":"Stopped: too little money to buy the company","at":[6],"values":[null,null],"cells":[null,null]},
+        {"order":"rollover-unreconciled","name":"Input refused: shares of the owners do not add up","at":[7],"values":[null,null],"cells":[null,null]},
+        {"order":"unsupported-allocation-policy","name":"Input refused: unknown rule for sharing the money","at":[8],"values":[null,null],"cells":[null,null]}
+      ]
+    }
+  ]
+}

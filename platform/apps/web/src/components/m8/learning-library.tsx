@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { LEARNING_DOCS, searchLearningDocs } from "@/lib/m8/learning-content";
+import { LEARNING_DOCS, PUBLISHED_METHODS, searchLearningDocs, searchPublishedMethods, searchTerms } from "@/lib/m8/learning-content";
 import { RESOURCE_GUIDES, searchResourceGuides } from "@/lib/site/resource-guides";
 import { ReferencePathStep } from "./learning-paths";
 
@@ -78,26 +78,32 @@ export function LearningLibrary({ documentId }: { documentId?: string }) {
 
 export function ResourcesSearch() {
   const offline = useBrowserOffline();
-  const [query, setQuery] = useState("");
+  const [text, setText] = useState("");
+  const query = searchTerms(text).join(" ");
   const search = useRef<HTMLInputElement>(null);
   const references = searchLearningDocs(query);
   const guides = searchResourceGuides(query);
-  const total = references.length + guides.length;
+  const methods = searchPublishedMethods(query);
+  const articles = [
+    ...guides.map(guide => ({ href: `/resources/guides/${guide.slug}`, title: guide.title, kind: guide.kind, appliesTo: guide.appliesTo })),
+    ...methods,
+  ];
+  const total = references.length + articles.length;
   return <section className="wrap" aria-labelledby="reference-search-heading" style={{ marginTop: 24, marginBottom: 32 }}>
     <h2 id="reference-search-heading" className="h3">Search published resources</h2>
-    <p className="sm mu">{RESOURCE_GUIDES.length} published finance guides and {LEARNING_DOCS.length} engineering references are searchable. Draft and in-preparation articles are excluded.</p>
+    <p className="sm mu">{RESOURCE_GUIDES.length} published finance guides, {PUBLISHED_METHODS.length} methods and {LEARNING_DOCS.length} engineering references are searchable. A published method does not mean its model can be run. Draft and in-preparation articles are excluded.</p>
     {offline && <p role="status">Your browser reports offline. Search the loaded index now; reconnect to open another page.</p>}
     <label className="sm" style={{ display: "grid", gap: 8 }}>Search guides, methods and references
-      <input ref={search} type="search" className="btn" style={{ minWidth: 0, width: "100%", boxSizing: "border-box", textAlign: "left" }} value={query} onChange={e => setQuery(e.target.value)} />
+      <input ref={search} type="search" className="btn" style={{ minWidth: 0, width: "100%", boxSizing: "border-box", textAlign: "left" }} value={text} onChange={e => setText(e.target.value)} />
     </label>
     <p className="sm" role="status">{total} published resource{total === 1 ? "" : "s"} found</p>
-    {query && <button className="btn" onClick={() => { setQuery(""); search.current?.focus(); }} type="button">Clear resource search</button>}
+    {text && <button className="btn" onClick={() => { setText(""); search.current?.focus(); }} type="button">Clear resource search</button>}
     {total ? <div className="g2" style={{ marginTop: 18, alignItems: "start" }}>
       <div>
-        <h3 className="b sm">Finance guides and methods ({guides.length})</h3>
-        {guides.length ? <ul className="sm" style={{ marginTop: 10, display: "grid", gap: 8 }}>
-          {guides.map(guide => <li key={guide.slug}>{offline ? <span>{guide.title} · unavailable while offline</span> : <Link href={`/resources/guides/${guide.slug}`}>{guide.title}</Link>} · {guide.kind} · {guide.appliesTo}</li>)}
-        </ul> : <p className="sm mu" style={{ marginTop: 10 }}>No matching guides.</p>}
+        <h3 className="b sm">Finance guides and methods ({articles.length})</h3>
+        {articles.length ? <ul className="sm" style={{ marginTop: 10, display: "grid", gap: 8 }}>
+          {articles.map(article => <li key={article.href}>{offline ? <span>{article.title} · unavailable while offline</span> : <Link href={article.href}>{article.title}</Link>} · {article.kind} · {article.appliesTo}</li>)}
+        </ul> : <p className="sm mu" style={{ marginTop: 10 }}>No matching guides or methods.</p>}
       </div>
       <div>
         <h3 className="b sm">Engineering references ({references.length})</h3>
@@ -105,6 +111,6 @@ export function ResourcesSearch() {
           {references.map(doc => <li key={doc.id}>{offline ? <span>{doc.title} · unavailable while offline</span> : <Link href={`/learn?doc=${doc.id}#learning-reference-heading`}>{doc.title}</Link>} · {doc.contract}</li>)}
         </ul> : <p className="sm mu" style={{ marginTop: 10 }}>No matching references.</p>}
       </div>
-    </div> : <p>No published resources match this search. Try runway, scenarios, validation or evidence, or clear the search.</p>}
+    </div> : <p>No published resources match this search. Try runway, shortfall, scenarios or evidence, or clear the search.</p>}
   </section>;
 }
