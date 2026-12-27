@@ -1,0 +1,262 @@
+{
+  "experimentId": "GF-M39",
+  "experimentVersion": "v1",
+  "issue": 151,
+  "modelDefinitionId": "model-fund-cash-flow-modeler",
+  "protocolSha256": "50c05faf2f0429546d0256a4f354d933cf574b4c4af186842fb251715cb8036a",
+  "population": {
+    "study": "fund-cash-plan-2026-12-27",
+    "inputSha256": "db9ef9ab5a4a39da612c4bafc2a8ce6589a8bcdce465a37d2898acc343e3defd",
+    "referenceCases": 7,
+    "modelExecutions": 177
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m39.py from the declared conventions of fund-cash-model-1.0.0: a call is shared by what each investor has not yet been called for, a payment by original commitments, whole minor units go to the largest remainders and then by id; what an investor pays is its share times its rate of payment, rounded half to even; balances are running totals; fees are days over 365; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 50,
+      "description": "Every hand-derived check of the frozen fund-cash-plan-2026-12-27 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "state-mismatch-count",
+      "metricId": "state-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed executions whose plan status, largest gap, lowest or last balance or first gap date differs from the recomputation, or a case of the grid outside the refusal list that returns an error"
+    },
+    {
+      "id": "cash-table-mismatch-count",
+      "metricId": "cash-table-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Fields of the cash table that differ from the running totals of the plan"
+    },
+    {
+      "id": "investor-mismatch-count",
+      "metricId": "investor-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Calls, payments, distributions, open calls, unfunded or recallable amounts of one investor in one period that differ from the recomputation, or shares that do not add up to the total"
+    },
+    {
+      "id": "fee-mismatch-count",
+      "metricId": "fee-mismatch-count",
+      "unit": "periods",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Fees whose exact amount, posted amount or rounding difference differs"
+    },
+    {
+      "id": "return-mismatch-count",
+      "metricId": "return-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Multiples, states, reasons, dated flows or the bridge of the net asset value that differ from the exact recomputation, or a yearly rate at which the present value of the flows does not change sign within 1e-10"
+    },
+    {
+      "id": "list-order-dependence-count",
+      "metricId": "list-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which listing the investors and the investments in reverse order changes a result"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "criterionOutcomes": {
+    "reference-check-agreement": "passed",
+    "state-mismatch-count": "passed",
+    "cash-table-mismatch-count": "passed",
+    "investor-mismatch-count": "passed",
+    "fee-mismatch-count": "passed",
+    "return-mismatch-count": "passed",
+    "list-order-dependence-count": "passed",
+    "controlled-refusal-mismatch-count": "failed",
+    "reexecution-mismatch-count": "passed"
+  },
+  "measurement": {
+    "module": "gfm_measures/gf_m39.py",
+    "sha256": "4da14830a1e8f22bfac5e24f28a0218a1b13cfc86348ee0a4dd55b851cfd83cb",
+    "dependencies": [
+      {
+        "module": "gfm_experiments.py",
+        "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+      },
+      {
+        "module": "gfm_measures/__init__.py",
+        "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+      },
+      {
+        "module": "gfm_measures/dated_rates.py",
+        "sha256": "10e28f63c283cb0df7a6047c035ae7c8ab2de1f63e0426522de156d49ba3d3ec"
+      },
+      {
+        "module": "gfm_s03.py",
+        "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+      },
+      {
+        "module": "gfm_s03_banking.py",
+        "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+      },
+      {
+        "module": "gfm_s03_common.py",
+        "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+      },
+      {
+        "module": "gfm_s03_grounding.py",
+        "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+      },
+      {
+        "module": "gfm_s03_project.py",
+        "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+      },
+      {
+        "module": "gfm_s03_transactions.py",
+        "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+      },
+      {
+        "module": "gfm_s03_venture.py",
+        "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+      }
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "value": 50.0,
+      "unit": "checks",
+      "denominator": 50,
+      "interval": null
+    },
+    {
+      "id": "state-mismatch-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 149,
+      "interval": null
+    },
+    {
+      "id": "cash-table-mismatch-count",
+      "value": 0.0,
+      "unit": "fields",
+      "denominator": 12200,
+      "interval": null
+    },
+    {
+      "id": "investor-mismatch-count",
+      "value": 0.0,
+      "unit": "fields",
+      "denominator": 15188,
+      "interval": null
+    },
+    {
+      "id": "fee-mismatch-count",
+      "value": 0.0,
+      "unit": "periods",
+      "denominator": 488,
+      "interval": null
+    },
+    {
+      "id": "return-mismatch-count",
+      "value": 0.0,
+      "unit": "fields",
+      "denominator": 4172,
+      "interval": null
+    },
+    {
+      "id": "list-order-dependence-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 72,
+      "interval": null
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "value": 1.0,
+      "unit": "executions",
+      "denominator": 26,
+      "interval": null
+    },
+    {
+      "id": "computed-executions",
+      "value": 149.0,
+      "unit": "executions",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "unfunded-count",
+      "value": 57.0,
+      "unit": "executions",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "unique-rate-count",
+      "value": 194.0,
+      "unit": "returns",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "forecast-error",
+      "value": null,
+      "unit": "ratio",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 177,
+      "interval": null
+    }
+  ],
+  "unavailableMetrics": {
+    "forecast-error": {
+      "source": "protocol",
+      "reason": "unavailable: no permitted record of a realised fund is part of this study"
+    }
+  },
+  "status": "failed",
+  "computation": "failed",
+  "proof": "not_run",
+  "proofScope": "unsupported_complete_workload",
+  "privacy": "not_run",
+  "environment": {
+    "python": "3.12.3",
+    "implementation": "CPython"
+  },
+  "limitations": [
+    "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+    "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+    "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+    "Passing invariants is not evidence of predictive accuracy or investment utility."
+  ]
+}
