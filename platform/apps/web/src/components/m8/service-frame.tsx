@@ -24,6 +24,7 @@ const PAGES: Record<string, string> = {
   "/workspace/access": "Authorized workspace",
   "/workspace/access/settings": "Project name and archive",
   "/workspace/models": "Authorized models",
+  "/workspace/model-uses": "Models in use",
   "/workspace/runs": "Run record",
   "/workspace/access/project": "Project access",
   "/workspace/access/people": "Organisation people",
