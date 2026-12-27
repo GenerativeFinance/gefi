@@ -1,0 +1,467 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M35",
+  "slug": "waterfall-distribution",
+  "views": [
+    {
+      "id": "payback-or-convert",
+      "title": "Who gets what at each sale price, when investors take their money back or share the price",
+      "shows": "For a made-up company, the money that founders and investors get at each sale price, when investors choose the better of their money back and an equal share.",
+      "doesNotShow": "It does not show prices between the recorded ones, where the split can change, so the straight line between two prices is only a drawing aid.",
+      "form": "line",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD integer minor units after slice-1 largest-remainder rounding",
+              "source": "reference",
+              "place": "cases[0].observed.units.payoutMinor"
+            },
+            {
+              "text": "USD integer minor units (10^-2 USD)",
+              "source": "reference",
+              "place": "cases[0].observed.units.proceeds"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Sale price",
+        "kind": "size",
+        "unit": "US cents",
+        "from": "field",
+        "field": "proceedsMinor",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/waterfall-grid-2026-12-04-observed.json",
+          "sha256": "46e67eb6710d34dc063e80c375f729882c7f6647eea6befdb7fa64742961f7f8"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.points",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "common",
+          "label": "Founders and staff with common shares",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "classes[0].payoutMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "preferred",
+          "label": "Investors with preferred shares",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "classes[1].payoutMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"0","at":[0],"values":["0","0"],"cells":[]},
+        {"order":"100","at":[1],"values":["0","100"],"cells":[]},
+        {"order":"200","at":[2],"values":["100","100"],"cells":[]},
+        {"order":"300","at":[3],"values":["150","150"],"cells":[]},
+        {"order":"400","at":[4],"values":["200","200"],"cells":[]}
+      ]
+    },
+    {
+      "id": "payback-and-share",
+      "title": "Who gets what at each sale price, when investors take their money back and also share the rest",
+      "shows": "For a made-up company, the money that founders and investors get at each sale price, when investors first take their money back and then share the rest up to a limit.",
+      "doesNotShow": "It does not show prices between the recorded ones, where the split can change, so the straight line between two prices is only a drawing aid.",
+      "form": "line",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD integer minor units after slice-1 largest-remainder rounding",
+              "source": "reference",
+              "place": "cases[0].observed.units.payoutMinor"
+            },
+            {
+              "text": "USD integer minor units (10^-2 USD)",
+              "source": "reference",
+              "place": "cases[0].observed.units.proceeds"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Sale price",
+        "kind": "size",
+        "unit": "US cents",
+        "from": "field",
+        "field": "proceedsMinor",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/waterfall-grid-2026-12-04-observed.json",
+          "sha256": "46e67eb6710d34dc063e80c375f729882c7f6647eea6befdb7fa64742961f7f8"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[2].observed.points",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "common",
+          "label": "Founders and staff with common shares",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "classes[0].payoutMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "preferred",
+          "label": "Investors with preferred shares",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "classes[1].payoutMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"0","at":[0],"values":["0","0"],"cells":[]},
+        {"order":"200","at":[1],"values":["50","150"],"cells":[]},
+        {"order":"400","at":[2],"values":["150","250"],"cells":[]},
+        {"order":"600","at":[3],"values":["300","300"],"cells":[]},
+        {"order":"800","at":[4],"values":["400","400"],"cells":[]},
+        {"order":"1000","at":[5],"values":["500","500"],"cells":[]}
+      ]
+    },
+    {
+      "id": "two-investor-classes",
+      "title": "Who gets what at each sale price, when groups of investors rank equally",
+      "shows": "For a made-up company, the money that founders and each group of investors get at each sale price, when these groups are paid back side by side before anyone else.",
+      "doesNotShow": "It does not show prices between the recorded ones, where the split can change, so the straight line between two prices is only a drawing aid.",
+      "form": "line",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD integer minor units after slice-1 largest-remainder rounding",
+              "source": "reference",
+              "place": "cases[0].observed.units.payoutMinor"
+            },
+            {
+              "text": "USD integer minor units (10^-2 USD)",
+              "source": "reference",
+              "place": "cases[0].observed.units.proceeds"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Sale price",
+        "kind": "size",
+        "unit": "US cents",
+        "from": "field",
+        "field": "proceedsMinor",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/waterfall-grid-2026-12-04-observed.json",
+          "sha256": "46e67eb6710d34dc063e80c375f729882c7f6647eea6befdb7fa64742961f7f8"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[3].observed.points",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "common",
+          "label": "Founders and staff with common shares",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "classes[2].payoutMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "a",
+          "label": "First group of investors",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "classes[0].payoutMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "b",
+          "label": "Second group of investors",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "classes[1].payoutMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"0","at":[0],"values":["0","0","0"],"cells":[]},
+        {"order":"200","at":[1],"values":["0","50","150"],"cells":[]},
+        {"order":"400","at":[2],"values":["0","100","300"],"cells":[]},
+        {"order":"600","at":[3],"values":["200","100","300"],"cells":[]}
+      ]
+    },
+    {
+      "id": "price-of-change-by-case",
+      "title": "Sale price at which the split changes, by tested case",
+      "shows": "For each made-up company, the sale prices at which the way to split the money changes, such as the price at which the investors have their money back.",
+      "doesNotShow": "It does not show how much each side gets, which the other views show for some of these cases.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD integer minor units after slice-1 largest-remainder rounding",
+              "source": "reference",
+              "place": "cases[0].observed.units.payoutMinor"
+            },
+            {
+              "text": "USD integer minor units (10^-2 USD)",
+              "source": "reference",
+              "place": "cases[0].observed.units.proceeds"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/waterfall-grid-2026-12-04-observed.json",
+          "sha256": "46e67eb6710d34dc063e80c375f729882c7f6647eea6befdb7fa64742961f7f8"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "first-after",
+          "label": "First change, price just after it",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.breakpoints[0].bracket.hiMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "second-after",
+          "label": "Second change, price just after it",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.breakpoints[1].bracket.hiMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "third-after",
+          "label": "Third change, price just after it",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.breakpoints[2].bracket.hiMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "first-before",
+          "label": "First change, price just before it",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.breakpoints[0].bracket.loMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "second-before",
+          "label": "Second change, price just before it",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.breakpoints[1].bracket.loMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "third-before",
+          "label": "Third change, price just before it",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.breakpoints[2].bracket.loMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "search",
+          "label": "How the search for the first change ended",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.breakpoints[0].searchStatus",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A price is missing where the split does not change so often at the tested prices, and where the input or the request was refused.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"nonparticipating-1x-conversion","name":"Money back or an equal share","at":[0],"values":["100","201",null],"cells":["99","200",null,"located_one_minor_unit"]},
+        {"order":"non-integer-conversion-threshold","name":"Money back or a smaller share","at":[1],"values":["100","243",null],"cells":["99","242",null,"located_one_minor_unit"]},
+        {"order":"participating-cap-3x-then-convert","name":"Money back and a share of the rest, up to a limit","at":[2],"values":["100","500","601"],"cells":["99","499","600","located_one_minor_unit"]},
+        {"order":"equal-ranking-split","name":"Groups of investors that rank equally","at":[3],"values":["400",null,null],"cells":["399",null,null,"located_one_minor_unit"]},
+        {"order":"insufficient-below-preference","name":"Every tested price too low to pay the first investors back","at":[4],"values":[null,null,null],"cells":[null,null,null,null]},
+        {"order":"bisection-limit-unresolved","name":"Search ended early, prices found only roughly","at":[5],"values":["100","250",null],"cells":["50","200",null,"bisection_limit_reached"]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[6],"values":[null,null,null],"cells":[null,null,null,null]},
+        {"order":"invalid-grid-too-many-points","name":"Input refused: too many prices asked for","at":[7],"values":[null,null,null],"cells":[null,null,null,null]}
+      ]
+    }
+  ]
+}

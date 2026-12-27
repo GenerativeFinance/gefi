@@ -1053,8 +1053,8 @@ function View({ v }: { v: Values }) {
                               </div>
                             ))}
                             <p style={st.smallMuted}>
-                              An open dispute changes no figure. Only an upheld dispute gives a credit. A cancelled run and a run without
-                              proof are different cases: they were never charged.
+                              An open dispute changes no figure. Only an upheld dispute gives a credit. Two cases are different: a run
+                              cancelled before it started used nothing, and a run without proof is not charged yet.
                             </p>
                           </div>
                         ) : null}
@@ -1505,9 +1505,6 @@ function View({ v }: { v: Values }) {
                   <button type="button" aria-pressed={v.smP} onClick={v.smF} style={st.choice}>
                     {v.smT}
                   </button>
-                  <button type="button" aria-pressed={v.flP} onClick={v.flF} style={st.choice}>
-                    {v.flT}
-                  </button>
                 </div>
                 {v.smO ? (
                   <div
@@ -1620,39 +1617,6 @@ function View({ v }: { v: Values }) {
                       }}
                     >
                       {v.kpT}
-                    </p>
-                  </div>
-                ) : null}
-                {v.flO ? (
-                  <div
-                    style={{
-                      border: "1px dashed var(--control-border)",
-                      borderRadius: "8px",
-                      padding: "12px",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "10px",
-                      minWidth: "0",
-                    }}
-                  >
-                    <h4 style={st.h14}>What if failed runs were charged?</h4>
-                    <p
-                      id="fl1576"
-                      tabIndex={-1}
-                      role="status"
-                      style={{
-                        margin: "0",
-                        fontSize: "13px",
-                        lineHeight: "1.5",
-                        color: "var(--tx)",
-                        fontWeight: "400",
-                        overflowWrap: "anywhere",
-                      }}
-                    >
-                      {v.flX}
-                    </p>
-                    <p style={st.smallMuted}>
-                      The two proposals disagree on this. The package rule here says not charged. The owner of GeFi has to decide.
                     </p>
                   </div>
                 ) : null}
@@ -1982,7 +1946,8 @@ function View({ v }: { v: Values }) {
                           <span style={st.muted}>
                             Worked out on this page from the invented runs you can see here. The event and charging rules follow open pull
                             request #2047, revision 421e80bd3, checked on 24 Dec 2026. A copy of the rules agreed with it in 6,000 random
-                            cases. That code is proposed, tested on its own, and not part of the running product.
+                            cases, before the charge for failed and cancelled runs was changed here. That code is proposed, tested on its
+                            own, and not part of the running product.
                           </span>
                         </li>
                         <li style={st.logEntry}>
@@ -1991,19 +1956,21 @@ function View({ v }: { v: Values }) {
                           None yet
                           <br />
                           <span style={st.muted}>
-                            The idea comes from #1933, which sits inside open pull request #1864, revision 018c8e758. Proposed code, not on
-                            main.
+                            The idea comes from #1933, on main since 25 Dec 2026 with #1864, revision 018c8e758. Tested on its
+                            own. Nothing in the running product calls it.
                           </span>
                         </li>
                         <li style={st.logEntry}>
-                          <strong>Where this page differs from the proposed code</strong>
+                          <strong>Where this page differs from that code</strong>
                           <br />
                           None yet
                           <br />
                           <span style={st.muted}>
                             #2047 has one fixed price for each job and counts the allowance in jobs. Here a run is charged at its settled
-                            cost and the allowance is money. #1933 lets every settled cost use the budget, also of a failed run. Who may
-                            decide a dispute is new here.
+                            cost and the allowance is money. #2047 does not charge a failed or cancelled run. #1933 lets every settled cost
+                            use the budget, also of a failed run. This page follows the owner’s decision: what the run used up to the stop
+                            counts. The decision names measured compute. Whether other cost lines, such as storage, count too is not
+                            stated. This page counts every settled cost. Who may decide a dispute is new here.
                           </span>
                         </li>
                         <li style={st.logEntry}>

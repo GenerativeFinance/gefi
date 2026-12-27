@@ -116,6 +116,8 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   named("(public)/publications/[id]/[revision]/page.tsx", 111, 2025, 1534),
   near("(public)/resources/model-guides/page.tsx", "/resources", 111, 2023, 1533),
   near("(public)/resources/model-guides/[version]/page.tsx", "/resources", 111, 2023, 1533),
+  near("(services)/workspace/personal/page.tsx", "/workspace", 97, 2111, 1256), // My workspace: proposed personal scope, not offered by any deployment
+  near("(services)/workspace/access/settings/page.tsx", "/workspace/access", 95, 2111, 1276),
 ];
 
 /**
@@ -139,6 +141,8 @@ const G07_PR = 1591;
 
 /** Templates proposed by open PRs (9–10 December 2026). Each may or may not exist on a given revision. */
 export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
+  near("(workspace)/data/uploads/page.tsx", "/data", 100, 2205, 1536),
+  near("(workspace)/reports/institutional/page.tsx", "/reports", 108, 2048, 1551),
   near("(public)/sign-in/page.tsx", "/", 328, 1205),
   near("(services)/workspace/access/sign-in/page.tsx", "/workspace/access", 95, 1416),
   named("(workspace)/(evidence-missing)/evidence/[...missing]/page.tsx", 101, 1416),

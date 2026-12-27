@@ -44,8 +44,8 @@ describe("request quota", () => {
   });
 
   it("counts changes and never the session routes", () => {
-    expect([["POST", "/v1/models"], ["PUT", "/v1/projects/p/name"], ["DELETE", "/v1/x"], ["POST", "/v1/browser-sessions-other"]].every(([method, path]) => isQuotaRoute(method!, path!))).toBe(true);
-    expect([["GET", "/v1/models"], ["HEAD", "/v1/models"], ["POST", "/v1/browser-sessions"], ["POST", "/v1/browser-sessions/current/revocations"], ["POST", "/v1/users/u/browser-sessions/revocations"]].some(([method, path]) => isQuotaRoute(method!, path!))).toBe(false);
+    expect([["POST", "/v1/models"], ["PUT", "/v1/projects/p/name"], ["DELETE", "/v1/x"], ["POST", "/v1/browser-sessions-other"], ["POST", "/v1/personal/runs"], ["POST", "/v1/personal/runs/RUN-0001/erasure"]].every(([method, path]) => isQuotaRoute(method!, path!))).toBe(true);
+    expect([["GET", "/v1/models"], ["HEAD", "/v1/models"], ["POST", "/v1/browser-sessions"], ["POST", "/v1/browser-sessions/current/revocations"], ["POST", "/v1/users/u/browser-sessions/revocations"], ["POST", "/v1/personal/sessions"], ["POST", "/v1/personal/sessions/current/revocations"]].some(([method, path]) => isQuotaRoute(method!, path!))).toBe(false);
   });
 
   it("answers a burst with 429, does none of the refused work and leaves another institution usable", async () => {

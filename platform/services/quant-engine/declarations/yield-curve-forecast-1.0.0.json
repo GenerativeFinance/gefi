@@ -1,0 +1,777 @@
+{
+ "declaration": "model-version-declaration",
+ "modelDefinitionId": "model-yield-curve-forecaster",
+ "experimentId": "GF-M04",
+ "issue": 117,
+ "producer": {
+  "version": "yield-curve-forecast-1.0.0",
+  "modelVersionId": "yield-curve-forecast-1_0_0",
+  "module": "gefi_quant.yield_curve_forecast",
+  "entry": "gefi_quant.yield_curve_forecast.curve_forecast",
+  "path": "services/quant-engine/gefi_quant/yield_curve_forecast.py",
+  "sha256": "83c8aff1b7de56824599d7c2f9459193cfa31abe08505ef7915147497388b29c",
+  "dependencies": [
+   {
+    "path": "services/quant-engine/gefi_quant/__init__.py",
+    "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/cash.py",
+    "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/forecast_common.py",
+    "sha256": "ef8438dcbc7be2adc02c7bb952f5ee4d3058a35b41af9f8ef7192551f1590fb9"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/reference_common.py",
+    "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+   },
+   {
+    "path": "services/quant-engine/gefi_quant/yield_curve.py",
+    "sha256": "355c986481bc9c4d4b0c06c85b0a213cdb26ea548884485e57288f9cfde23c8f"
+   }
+  ]
+ },
+ "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+ "dataRequirement": "none",
+ "capability": "deterministic",
+ "units": {
+  "rates": "Input zero rates are decimal strings in percent or basis points (curve unit). Output rates and factors are in percent.",
+  "changes": "changeFromOriginBp and originFitResidualBp are in basis points.",
+  "discountFactors": "Dimensionless, under the curves' own compounding.",
+  "tenors": "Integer months; the year fraction is months/12."
+ },
+ "horizon": "1 to 120 months after the last curve's period. 3 to 240 consecutive monthly curves, all published at or before informationCutoff.",
+ "rounding": "Rates are exact rationals; discount factors and exponentials use a 40-digit Decimal context. Rates, factors and basis points are rounded half-even to 12 decimals, discount factors to 18.",
+ "missingValues": "Every input field is required and no missing curve or tenor is filled. The band is null when too few earlier forecasts have matured. A forward-implied rate that would need extrapolation is null.",
+ "refusals": {
+  "typed": "NumericalError codes added to yield-curve-1.0.0: CURVE_CONVENTION_CHANGE, NON_CONSECUTIVE_PERIODS, CURVE_AVAILABILITY_ORDER, CURVE_AFTER_CUTOFF, INSUFFICIENT_HISTORY, FORECAST_OUT_OF_DOMAIN (outside -20 % to 100 %, never clipped), DATE_RANGE.",
+  "assurance": "proof_required returns a blocked result."
+ },
+ "permittedUse": [
+  "Research forecasts from synthetic or permitted curve histories."
+ ],
+ "prohibitedUses": [
+  "Presenting the band as a guaranteed or calibrated probability.",
+  "Presenting a forward-implied rate as the forecast.",
+  "Pricing, trading or advice on the basis of a result.",
+  "Use in a production or automated workflow without separate authorization."
+ ],
+ "limitations": [
+  "The forecast includes the Nelson-Siegel fit residual, reported per tenor as originFitResidualBp. With unchanged factors the forecast is the fitted curve, not the last curve.",
+  "Each factor is forecast on its own; joint movements and arbitrage limits are not modelled.",
+  "An AR(1) estimated from few pairs can be explosive. Only the input rate domain bounds it.",
+  "The band assumes earlier errors are exchangeable with the next one. Its coverage has not been measured on real curves.",
+  "Curve provenance and rights are declared by the caller and not verified.",
+  "No GF-M04 study was run on this version, and nothing shows that it beats an unchanged curve."
+ ],
+ "evidence": {
+  "experimentStatus": "not_run",
+  "tests": [
+   "services/quant-engine/tests/test_yield_curve_forecast.py",
+   "evaluation/tests/test_yield_curve_forecast_declaration.py"
+  ]
+ },
+ "inputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "curves",
+   "informationCutoff",
+   "horizonMonths",
+   "lambdaPerMonth",
+   "minHistory",
+   "intervalLevel",
+   "requestedAssurance"
+  ],
+  "properties": {
+   "curves": {
+    "type": "array",
+    "minItems": 3,
+    "maxItems": 240,
+    "items": {
+     "additionalProperties": false,
+     "properties": {
+      "asOf": {
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+       "type": "string"
+      },
+      "compounding": {
+       "enum": [
+        "annual",
+        "semiannual",
+        "continuous",
+        "simple"
+       ]
+      },
+      "constructionVersion": {
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+       "type": "string"
+      },
+      "curveId": {
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+       "type": "string"
+      },
+      "geography": {
+       "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+       "type": "string"
+      },
+      "period": {
+       "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+       "type": "string"
+      },
+      "points": {
+       "items": {
+        "additionalProperties": false,
+        "properties": {
+         "rate": {
+          "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,18})?$",
+          "type": "string"
+         },
+         "tenorMonths": {
+          "maximum": 600,
+          "minimum": 1,
+          "type": "integer"
+         }
+        },
+        "required": [
+         "tenorMonths",
+         "rate"
+        ],
+        "type": "object"
+       },
+       "maxItems": 60,
+       "minItems": 4,
+       "type": "array"
+      },
+      "regime": {
+       "enum": [
+        "calm",
+        "stressed",
+        "unlabelled"
+       ]
+      },
+      "unit": {
+       "enum": [
+        "percent",
+        "bp"
+       ]
+      }
+     },
+     "required": [
+      "curveId",
+      "geography",
+      "asOf",
+      "period",
+      "constructionVersion",
+      "compounding",
+      "unit",
+      "regime",
+      "points"
+     ],
+     "type": "object"
+    }
+   },
+   "informationCutoff": {
+    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+    "type": "string"
+   },
+   "horizonMonths": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 120
+   },
+   "lambdaPerMonth": {
+    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,18})?$",
+    "type": "string"
+   },
+   "minHistory": {
+    "type": "integer",
+    "minimum": 2,
+    "maximum": 240
+   },
+   "intervalLevel": {
+    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,18})?$",
+    "type": "string"
+   },
+   "requestedAssurance": {
+    "enum": [
+     "none",
+     "proof_required"
+    ]
+   }
+  }
+ },
+ "outputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+   {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "model",
+     "modelVersion",
+     "configurationSha256",
+     "experimentStatus",
+     "assurance",
+     "sourceIdentityStatus",
+     "computationStatus",
+     "geography",
+     "constructionVersion",
+     "compounding",
+     "dayCount",
+     "originCurveId",
+     "originPeriod",
+     "originPublishedAt",
+     "targetPeriod",
+     "horizonMonths",
+     "historyCurves",
+     "factors",
+     "interval",
+     "points",
+     "comparisons",
+     "permittedUse"
+    ],
+    "properties": {
+     "model": {
+      "const": "GF-M04"
+     },
+     "modelVersion": {
+      "const": "yield-curve-forecast-1.0.0"
+     },
+     "configurationSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+     },
+     "experimentStatus": {
+      "const": "not_run"
+     },
+     "assurance": {
+      "const": "unsupported_complete_workload"
+     },
+     "sourceIdentityStatus": {
+      "const": "caller_declared_not_registry_verified"
+     },
+     "computationStatus": {
+      "const": "computed_provisional"
+     },
+     "geography": {
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+      "type": "string"
+     },
+     "constructionVersion": {
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+      "type": "string"
+     },
+     "compounding": {
+      "enum": [
+       "annual",
+       "semiannual",
+       "continuous",
+       "simple"
+      ]
+     },
+     "dayCount": {
+      "const": "months/12"
+     },
+     "originCurveId": {
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+      "type": "string"
+     },
+     "originPeriod": {
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+      "type": "string"
+     },
+     "originPublishedAt": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "type": "string"
+     },
+     "targetPeriod": {
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+      "type": "string"
+     },
+     "horizonMonths": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 120
+     },
+     "historyCurves": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 240
+     },
+     "factors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "level",
+       "slope",
+       "curvature"
+      ],
+      "properties": {
+       "level": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "forecastPercent",
+         "method"
+        ],
+        "properties": {
+         "forecastPercent": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+         },
+         "method": {
+          "enum": [
+           "direct_ar1",
+           "random_walk"
+          ]
+         }
+        }
+       },
+       "slope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "forecastPercent",
+         "method"
+        ],
+        "properties": {
+         "forecastPercent": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+         },
+         "method": {
+          "enum": [
+           "direct_ar1",
+           "random_walk"
+          ]
+         }
+        }
+       },
+       "curvature": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "forecastPercent",
+         "method"
+        ],
+        "properties": {
+         "forecastPercent": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+         },
+         "method": {
+          "enum": [
+           "direct_ar1",
+           "random_walk"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "interval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "level",
+       "maturedErrors",
+       "status"
+      ],
+      "properties": {
+       "level": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+       },
+       "maturedErrors": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 238
+       },
+       "status": {
+        "const": "available"
+       }
+      }
+     },
+     "points": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 60,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "tenorMonths",
+        "forecastRatePercent",
+        "forecastDiscountFactor",
+        "intervalLowPercent",
+        "intervalHighPercent",
+        "changeFromOriginBp",
+        "originFitResidualBp",
+        "unchangedRatePercent",
+        "forwardImpliedRatePercent"
+       ],
+       "properties": {
+        "tenorMonths": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 600
+        },
+        "forecastRatePercent": {
+         "type": "string",
+         "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+        },
+        "forecastDiscountFactor": {
+         "type": "string",
+         "pattern": "^(0|[1-9][0-9]*)\\.[0-9]{18}$"
+        },
+        "intervalLowPercent": {
+         "type": "string",
+         "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+        },
+        "intervalHighPercent": {
+         "type": "string",
+         "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+        },
+        "changeFromOriginBp": {
+         "type": "string",
+         "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+        },
+        "originFitResidualBp": {
+         "type": "string",
+         "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+        },
+        "unchangedRatePercent": {
+         "type": "string",
+         "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+        },
+        "forwardImpliedRatePercent": {
+         "anyOf": [
+          {
+           "type": "string",
+           "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "comparisons": {
+      "const": "unchanged_and_forward_implied_are_comparisons_not_forecasts"
+     },
+     "permittedUse": {
+      "const": "caller_supplied_curve_history_research_forecast"
+     }
+    }
+   },
+   {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "model",
+     "modelVersion",
+     "configurationSha256",
+     "experimentStatus",
+     "assurance",
+     "sourceIdentityStatus",
+     "computationStatus",
+     "geography",
+     "constructionVersion",
+     "compounding",
+     "dayCount",
+     "originCurveId",
+     "originPeriod",
+     "originPublishedAt",
+     "targetPeriod",
+     "horizonMonths",
+     "historyCurves",
+     "factors",
+     "interval",
+     "points",
+     "comparisons",
+     "permittedUse"
+    ],
+    "properties": {
+     "model": {
+      "const": "GF-M04"
+     },
+     "modelVersion": {
+      "const": "yield-curve-forecast-1.0.0"
+     },
+     "configurationSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+     },
+     "experimentStatus": {
+      "const": "not_run"
+     },
+     "assurance": {
+      "const": "unsupported_complete_workload"
+     },
+     "sourceIdentityStatus": {
+      "const": "caller_declared_not_registry_verified"
+     },
+     "computationStatus": {
+      "const": "computed_provisional"
+     },
+     "geography": {
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+      "type": "string"
+     },
+     "constructionVersion": {
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+      "type": "string"
+     },
+     "compounding": {
+      "enum": [
+       "annual",
+       "semiannual",
+       "continuous",
+       "simple"
+      ]
+     },
+     "dayCount": {
+      "const": "months/12"
+     },
+     "originCurveId": {
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+      "type": "string"
+     },
+     "originPeriod": {
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+      "type": "string"
+     },
+     "originPublishedAt": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "type": "string"
+     },
+     "targetPeriod": {
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+      "type": "string"
+     },
+     "horizonMonths": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 120
+     },
+     "historyCurves": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 240
+     },
+     "factors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "level",
+       "slope",
+       "curvature"
+      ],
+      "properties": {
+       "level": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "forecastPercent",
+         "method"
+        ],
+        "properties": {
+         "forecastPercent": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+         },
+         "method": {
+          "enum": [
+           "direct_ar1",
+           "random_walk"
+          ]
+         }
+        }
+       },
+       "slope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "forecastPercent",
+         "method"
+        ],
+        "properties": {
+         "forecastPercent": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+         },
+         "method": {
+          "enum": [
+           "direct_ar1",
+           "random_walk"
+          ]
+         }
+        }
+       },
+       "curvature": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "forecastPercent",
+         "method"
+        ],
+        "properties": {
+         "forecastPercent": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+         },
+         "method": {
+          "enum": [
+           "direct_ar1",
+           "random_walk"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "interval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "level",
+       "maturedErrors",
+       "status"
+      ],
+      "properties": {
+       "level": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+       },
+       "maturedErrors": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 238
+       },
+       "status": {
+        "const": "insufficient_matured_errors"
+       }
+      }
+     },
+     "points": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 60,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "tenorMonths",
+        "forecastRatePercent",
+        "forecastDiscountFactor",
+        "intervalLowPercent",
+        "intervalHighPercent",
+        "changeFromOriginBp",
+        "originFitResidualBp",
+        "unchangedRatePercent",
+        "forwardImpliedRatePercent"
+       ],
+       "properties": {
+        "tenorMonths": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 600
+        },
+        "forecastRatePercent": {
+         "type": "string",
+         "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+        },
+        "forecastDiscountFactor": {
+         "type": "string",
+         "pattern": "^(0|[1-9][0-9]*)\\.[0-9]{18}$"
+        },
+        "intervalLowPercent": {
+         "type": "null"
+        },
+        "intervalHighPercent": {
+         "type": "null"
+        },
+        "changeFromOriginBp": {
+         "type": "string",
+         "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+        },
+        "originFitResidualBp": {
+         "type": "string",
+         "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+        },
+        "unchangedRatePercent": {
+         "type": "string",
+         "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+        },
+        "forwardImpliedRatePercent": {
+         "anyOf": [
+          {
+           "type": "string",
+           "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{12}$"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "comparisons": {
+      "const": "unchanged_and_forward_implied_are_comparisons_not_forecasts"
+     },
+     "permittedUse": {
+      "const": "caller_supplied_curve_history_research_forecast"
+     }
+    }
+   },
+   {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "model",
+     "modelVersion",
+     "configurationSha256",
+     "experimentStatus",
+     "assurance",
+     "sourceIdentityStatus",
+     "computationStatus",
+     "code"
+    ],
+    "properties": {
+     "model": {
+      "const": "GF-M04"
+     },
+     "modelVersion": {
+      "const": "yield-curve-forecast-1.0.0"
+     },
+     "configurationSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+     },
+     "experimentStatus": {
+      "const": "not_run"
+     },
+     "assurance": {
+      "const": "unsupported_complete_workload"
+     },
+     "sourceIdentityStatus": {
+      "const": "caller_declared_not_registry_verified"
+     },
+     "computationStatus": {
+      "const": "blocked"
+     },
+     "code": {
+      "const": "UNSUPPORTED_CAPABILITY"
+     }
+    }
+   }
+  ]
+ }
+}

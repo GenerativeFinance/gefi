@@ -28,6 +28,15 @@ const PUBLIC: Record<string, string> = {
 };
 /** For a verified identity without a membership: anonymous 401, another tenant's invitation 404 (member-administration.test.ts). */
 const IDENTITY = ["POST /v1/invitations/acceptances"];
+/** My workspace (#1256): for a verified identity, with or without a membership. Guarded by the module's own middleware
+ * (apps/api/src/personal/routes.ts): anonymous 401, and 403 for everyone unless the deployment switches it on. Two-identity
+ * isolation is proven in personal-workspace.test.ts. */
+const PERSONAL = ["GET /v1/personal/workspace", "POST /v1/personal/workspace", "POST /v1/personal/runs", "GET /v1/personal/runs",
+  "GET /v1/personal/runs/:runId", "GET /v1/personal/runs/:runId/versions/:version",
+  "POST /v1/personal/sessions", "POST /v1/personal/sessions/current/revocations",
+  "POST /v1/personal/reports", "GET /v1/personal/reports", "GET /v1/personal/reports/:reportId", "POST /v1/personal/reports/:reportId/versions",
+  "POST /v1/personal/reports/:reportId/versions/:version/self-check", "GET /v1/personal/reports/:reportId/versions/:version/export",
+  "POST /v1/personal/runs/:runId/erasure"];
 /** Tenant-protected: anonymous 401, another tenant 403, never another tenant's identifiers. */
 const TENANT = [
   "POST /v1/browser-sessions", "POST /v1/browser-sessions/current/revocations", "GET /v1/browser-sessions/current", "POST /v1/browser-sessions/current/acknowledgements", "POST /v1/users/:userId/browser-sessions/revocations",
@@ -47,6 +56,21 @@ const TENANT = [
   "GET /v1/financial/cash-runs/:id/reviews/:reviewId", "POST /v1/financial/cash-runs/:id/reviews/:reviewId/decisions",
   "GET /v1/financial/cash-runs/:id/reviews/:reviewId/export", "GET /v1/financial/cash-runs/:id/explanations/first-shortfall",
   "GET /v1/financial/cash-runs/:id/artifact",
+  "GET /v1/projects/:projectId/reports", "POST /v1/projects/:projectId/reports", "GET /v1/projects/:projectId/reports/:reportId",
+  "GET /v1/projects/:projectId/reports/:reportId/files", "POST /v1/projects/:projectId/reports/:reportId/decisions",
+  "POST /v1/projects/:projectId/reports/:reportId/revisions", "POST /v1/projects/:projectId/reports/:reportId/withdrawal",
+  "POST /v1/projects/:projectId/reports/:reportId/copies", "GET /v1/projects/:projectId/reports/:reportId/copies/:copyId",
+  "POST /v1/projects/:projectId/reports/:reportId/copies/:copyId/decisions", "POST /v1/projects/:projectId/reports/:reportId/copies/:copyId/revocation",
+  "GET /v1/projects/:projectId/run-impacts/:runId", "POST /v1/projects/:projectId/run-impacts/:runId/holds", "POST /v1/projects/:projectId/run-impacts/:runId/releases",
+  "POST /v1/projects/:projectId/reports/:reportId/questions", "GET /v1/report-questions", "GET /v1/projects/:projectId/report-schedules", "POST /v1/projects/:projectId/report-schedules", "POST /v1/projects/:projectId/report-schedules/:scheduleId/versions",
+  "POST /v1/projects/:projectId/report-schedules/:scheduleId/periods", "POST /v1/projects/:projectId/report-schedules/:scheduleId/due-periods", 
+  "GET /v1/projects/:projectId/dated-views", "GET /v1/projects/:projectId/dated-views/:viewId", "GET /v1/projects/:projectId/dated-views/:viewId/input", "POST /v1/projects/:projectId/dated-views",
+  "GET /v1/projects/:projectId/funding/gaps", "GET /v1/projects/:projectId/funding/gaps/:gapId", "POST /v1/projects/:projectId/funding/gaps",
+  "GET /v1/audit-exports", "POST /v1/audit-exports", "POST /v1/audit-exports/grants", "POST /v1/audit-exports/grants/:grantId/revocation", "POST /v1/audit-exports/protections", "POST /v1/audit-exports/:exportId/pages",
+  "GET /v1/projects/:projectId/dataset-uploads", "GET /v1/projects/:projectId/dataset-uploads/:uploadId/rows", "POST /v1/projects/:projectId/dataset-uploads", "POST /v1/projects/:projectId/dataset-uploads/:uploadId/parts/:number", "POST /v1/projects/:projectId/dataset-uploads/:uploadId/completion", "POST /v1/projects/:projectId/dataset-uploads/:uploadId/checks", "POST /v1/projects/:projectId/dataset-uploads/:uploadId/reviews", "POST /v1/projects/:projectId/dataset-uploads/:uploadId/withdrawal", "POST /v1/projects/:projectId/dataset-uploads/expirations",
+  "GET /v1/projects/:projectId/control-register", "GET /v1/projects/:projectId/control-register/audit", "POST /v1/projects/:projectId/control-register/obligations", "POST /v1/projects/:projectId/control-register/controls", "POST /v1/projects/:projectId/control-register/controls/:controlId/evidence", "POST /v1/projects/:projectId/control-register/controls/:controlId/evidence-withdrawals", "POST /v1/projects/:projectId/control-register/controls/:controlId/tests", "POST /v1/projects/:projectId/control-register/controls/:controlId/exceptions", "POST /v1/projects/:projectId/control-register/controls/:controlId/case-steps", "POST /v1/projects/:projectId/control-register/readers/:userId",
+  "GET /v1/projects/:projectId/funding/shortlist", "GET /v1/projects/:projectId/funding/applications/:applicationId", "GET /v1/projects/:projectId/funding/applications/:applicationId/audit", "GET /v1/projects/:projectId/funding/applications/:applicationId/review-copy", "POST /v1/projects/:projectId/funding/applications", "POST /v1/projects/:projectId/funding/applications/:applicationId/notices", "POST /v1/projects/:projectId/funding/applications/:applicationId/reviews", "POST /v1/projects/:projectId/funding/applications/:applicationId/exports", "POST /v1/projects/:projectId/funding/applications/:applicationId/withdrawal", "POST /v1/projects/:projectId/funding/applications/:applicationId/submissions", "POST /v1/projects/:projectId/funding/applications/:applicationId/obligations", "POST /v1/projects/:projectId/funding/applications/:applicationId/obligation-events",
+  "POST /v1/projects/:projectId/report-schedules/:scheduleId/periods/:period/copies", "GET /v1/report-copies", "POST /v1/report-copies/:copyId/openings", "POST /v1/report-copies/:copyId/acknowledgment",
   "GET /v1/financial/cash-runs/:id/historical", "POST /v1/financial/cash-runs/:id/replays",
   "GET /v1/financial/cash-runs/:id/replays/:replayId",
   "GET /v1/projects", "GET /v1/projects/:projectId/:resource/:resourceId/:view?",
@@ -57,7 +81,7 @@ const TENANT = [
   "POST /v1/projects/:projectId/model-evidence/admission-bundles",
   "GET /v1/projects/:projectId/approved-model-versions", "POST /v1/projects/:projectId/model-registry/:versionId",
   "POST /v1/projects/:projectId/model-registry/:versionId/runs",
-  "GET /v1/projects/:projectId/model-registry/:versionId/runs",
+  "GET /v1/projects/:projectId/model-registry/:versionId/runs", "GET /v1/projects/:projectId/model-registry/:versionId/contract",
   "POST /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays",
   "GET /v1/projects/:projectId/model-registry/:versionId/runs/:runId/replays/:replayId",
   "POST /v1/projects/:projectId/evidence-reviews", "GET /v1/projects/:projectId/evidence-reviews",
@@ -69,6 +93,7 @@ const TENANT = [
   "GET /v1/invitations", "POST /v1/invitations", "POST /v1/invitations/:invitationId/revocations",
   "POST /v1/projects", "POST /v1/projects/:projectId/archive", "GET /v1/projects/:projectId/grants",
   "PUT /v1/projects/:projectId/grants/:userId", "POST /v1/projects/:projectId/grants/:userId/revocations", "POST /v1/access-reviews",
+  "GET /v1/access-changes", "POST /v1/access-changes", "POST /v1/access-changes/trials", "GET /v1/access-elevations", "POST /v1/access-elevations", "POST /v1/access-elevations/:elevationId/decisions", "POST /v1/access-elevations/:elevationId/end",
   "POST /v1/ai/tools/:tool", "GET /v1/ai/changes/:changeId", "POST /v1/ai/changes/:changeId/:action", "GET /v1/artifacts/:artifactId",
   "POST /v1/federation/rounds", "GET /v1/federation/rounds/:roundId", "POST /v1/federation/rounds/:roundId/updates",
   "POST /v1/federation/rounds/:roundId/aggregate", "POST /v1/federation/rounds/:roundId/proofs/verify",
@@ -131,7 +156,7 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
   it("classifies every registered route exactly once", () => {
     const registered = [...new Set((app as unknown as { routes: { method: string; path: string }[] }).routes
       .filter((route) => route.method !== "ALL").map((route) => `${route.method} ${route.path}`))].sort();
-    const classified = [...Object.keys(PUBLIC), ...IDENTITY, ...TENANT].sort();
+    const classified = [...Object.keys(PUBLIC), ...IDENTITY, ...PERSONAL, ...TENANT].sort();
     expect(new Set(classified).size).toBe(classified.length);
     expect(registered.filter((route) => !classified.includes(route)), "registered but unclassified").toEqual([]);
     expect(classified.filter((route) => !registered.includes(route)), "classified but not registered").toEqual([]);
@@ -144,6 +169,26 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
       for (const authorization of ["Bearer gho_A", "Bearer gho_B"]) {
         const response = await app.request(path, { method, headers: { authorization, "content-type": "application/json", "x-organization-id": orgB }, body: JSON.stringify(body) });
         expect([response.status, await response.json()]).toEqual([404, { error: "not_found" }]);
+      }
+    });
+  }
+
+  for (const route of PERSONAL) {
+    it(`${route}: off unless the deployment switches it on, and anonymous is refused when it is on`, async () => {
+      const [method, path] = route.split(" ") as [string, string], switched = process.env.GEFI_PERSONAL_WORKSPACES;
+      try {
+        delete process.env.GEFI_PERSONAL_WORKSPACES;
+        for (const authorization of [undefined, "Bearer gho_A", "Bearer gho_B"]) {
+          const off = await call(method, concrete(path, "A"), authorization ? { authorization } : {});
+          expect([off.status, off.text]).toEqual([403, JSON.stringify({ error: "personal_workspace_not_offered" })]);
+        }
+        process.env.GEFI_PERSONAL_WORKSPACES = "synthetic";
+        for (const headers of [{}, { "x-organization-id": orgA, "x-role": "owner" }, { authorization: "Bearer not-a-token" }] as Record<string, string>[]) {
+          const anonymous = await call(method, concrete(path, "A"), headers);
+          expect([anonymous.status, anonymous.text]).toEqual([401, JSON.stringify({ error: "unauthorized" })]);
+        }
+      } finally {
+        if (switched === undefined) delete process.env.GEFI_PERSONAL_WORKSPACES; else process.env.GEFI_PERSONAL_WORKSPACES = switched;
       }
     });
   }
