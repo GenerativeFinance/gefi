@@ -471,7 +471,8 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
             return { reason: "valuation_producer_response_invalid", exitCode: 0 };
           }
           try {
-            const output: unknown = JSON.parse(result.stdout);
+            // Python writes a zero amount with a minus sign as -0.0. It is the same number, and a stored record holds only one zero.
+            const output: unknown = JSON.parse(result.stdout, (_, value: unknown) => Object.is(value, -0) ? 0 : value);
             await contract?.output(output, input);
             if (outputSchema && !outputSchema.safeParse(output).success) return { reason: "valuation_producer_response_invalid", exitCode: 0 };
             return { output, exitCode: 0 };

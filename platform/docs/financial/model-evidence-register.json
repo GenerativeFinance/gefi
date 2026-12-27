@@ -11,21 +11,21 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 57,
-    "experimentPassed": 56,
+    "withExperiment": 58,
+    "experimentPassed": 57,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
-    "referenceStudiesOnly": 10,
+    "referenceStudiesOnly": 9,
     "noAdmittedEvidence": 25,
-    "declaredVersions": 163,
+    "declaredVersions": 164,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 6,
     "studyOutcomeDisagreementPairs": 7,
-    "modelsWithRoutedApiVersion": 39,
+    "modelsWithRoutedApiVersion": 40,
     "ownersAssigned": 0
   },
   "models": [
@@ -3671,15 +3671,29 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "reference_studies_only",
-      "experiment": null,
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "4d5fd8a57108b0755bc7e7e1a721a1ea2e3314842f2fb49e90586d5442c82c91",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
       "referenceStudies": [
+        {
+          "studyId": "fixed-income-arb-101-2026-12-27",
+          "status": "passed"
+        },
         {
           "studyId": "fixed-income-arb-2026-12-04",
           "status": "passed"
         }
       ],
       "referencePlans": [
+        "fixed-income-arb-101-2026-12-27",
         "fixed-income-arb-2026-12-04"
       ],
       "declaredVersions": [
@@ -3687,7 +3701,14 @@
           "version": "fixed-income-arb-1.0.0",
           "file": "fixed-income-arb-1.0.0.json",
           "sha256": "f825ae3f5d4a53dc0ab6f5e6ea9073db2123a0987277702b61c0067456b0e1a6",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
+          "version": "fixed-income-arb-1.0.1",
+          "file": "fixed-income-arb-1.0.1.json",
+          "sha256": "c8e020a8a83de07c18f4246e1e4753b3a7c550f3bd27f6a450fa7ef012a61924",
+          "relation": "admitted_version",
           "importClosure": "complete"
         }
       ],
@@ -3706,7 +3727,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "fixed-income-arb-1_0_1"
+      ],
       "issue": 172,
       "owner": "unassigned"
     },
