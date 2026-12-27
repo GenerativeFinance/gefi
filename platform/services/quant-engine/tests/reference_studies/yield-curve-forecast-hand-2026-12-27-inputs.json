@@ -1,0 +1,2123 @@
+{
+ "profile": "yield-curve-forecast-hand-2026-12-27",
+ "module": "yield_curve_forecast",
+ "entry": "curve_forecast",
+ "cases": [
+  {
+   "id": "a_level_that_rises_by_one",
+   "input": {
+    "curves": [
+     {
+      "curveId": "curve-1",
+      "geography": "XX",
+      "asOf": "2024-02-05T00:00:00Z",
+      "period": "2024-01",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "1"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-2",
+      "geography": "XX",
+      "asOf": "2024-03-05T00:00:00Z",
+      "period": "2024-02",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "2"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-3",
+      "geography": "XX",
+      "asOf": "2024-04-05T00:00:00Z",
+      "period": "2024-03",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "3"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-4",
+      "geography": "XX",
+      "asOf": "2024-05-05T00:00:00Z",
+      "period": "2024-04",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "4"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-5",
+      "geography": "XX",
+      "asOf": "2024-06-05T00:00:00Z",
+      "period": "2024-05",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "5"
+       }
+      ]
+     }
+    ],
+    "informationCutoff": "2024-06-05T00:00:00Z",
+    "horizonMonths": 1,
+    "lambdaPerMonth": "0.1",
+    "minHistory": 2,
+    "intervalLevel": "0.5",
+    "requestedAssurance": "none"
+   },
+   "reference": "Flat curves of 1% to 5%. Each level is the one before plus 1, so the next is 6%. Earlier forecasts: 2 instead of 3, 3 instead of 4 (no line through fewer than three pairs), 5 instead of 5. The second smallest of the misses 0, 1, 1 is 1. The discount factor is 1 / 1.06.",
+   "checks": [
+    {
+     "path": "targetPeriod",
+     "expected": "2024-06"
+    },
+    {
+     "path": "factors.level.forecastPercent",
+     "expected": "6.000000000000"
+    },
+    {
+     "path": "factors.level.method",
+     "expected": "direct_ar1"
+    },
+    {
+     "path": "factors.slope.method",
+     "expected": "random_walk"
+    },
+    {
+     "path": "points.0.forecastRatePercent",
+     "expected": "6.000000000000"
+    },
+    {
+     "path": "points.3.forecastRatePercent",
+     "expected": "6.000000000000"
+    },
+    {
+     "path": "points.0.intervalLowPercent",
+     "expected": "5.000000000000"
+    },
+    {
+     "path": "points.0.intervalHighPercent",
+     "expected": "7.000000000000"
+    },
+    {
+     "path": "points.0.changeFromOriginBp",
+     "expected": "100.000000000000"
+    },
+    {
+     "path": "points.0.forecastDiscountFactor",
+     "expected": "0.943396226415094340"
+    },
+    {
+     "path": "points.1.unchangedRatePercent",
+     "expected": "5.000000000000"
+    },
+    {
+     "path": "points.0.forwardImpliedRatePercent",
+     "expected": "5.000000000000"
+    },
+    {
+     "path": "points.3.forwardImpliedRatePercent",
+     "expected": null
+    },
+    {
+     "path": "interval.maturedErrors",
+     "expected": 3
+    }
+   ]
+  },
+  {
+   "id": "a_level_that_halves",
+   "input": {
+    "curves": [
+     {
+      "curveId": "curve-1",
+      "geography": "XX",
+      "asOf": "2024-02-05T00:00:00Z",
+      "period": "2024-01",
+      "constructionVersion": "typed-in",
+      "compounding": "semiannual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "8"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "8"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "8"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "8"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-2",
+      "geography": "XX",
+      "asOf": "2024-03-05T00:00:00Z",
+      "period": "2024-02",
+      "constructionVersion": "typed-in",
+      "compounding": "semiannual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "4"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-3",
+      "geography": "XX",
+      "asOf": "2024-04-05T00:00:00Z",
+      "period": "2024-03",
+      "constructionVersion": "typed-in",
+      "compounding": "semiannual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "2"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-4",
+      "geography": "XX",
+      "asOf": "2024-05-05T00:00:00Z",
+      "period": "2024-04",
+      "constructionVersion": "typed-in",
+      "compounding": "semiannual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "1"
+       }
+      ]
+     }
+    ],
+    "informationCutoff": "2024-05-05T00:00:00Z",
+    "horizonMonths": 1,
+    "lambdaPerMonth": "0.1",
+    "minHistory": 4,
+    "intervalLevel": "0.5",
+    "requestedAssurance": "none"
+   },
+   "reference": "Each level is half of the one before, so the next is 0.5%. With interest twice a year the factor for one year is 1 / 1.0025^2. No earlier forecast had four curves, so there is no band.",
+   "checks": [
+    {
+     "path": "points.0.forecastRatePercent",
+     "expected": "0.500000000000"
+    },
+    {
+     "path": "points.0.forecastDiscountFactor",
+     "expected": "0.995018687694728267"
+    },
+    {
+     "path": "points.0.intervalLowPercent",
+     "expected": null
+    },
+    {
+     "path": "points.0.intervalHighPercent",
+     "expected": null
+    },
+    {
+     "path": "interval.maturedErrors",
+     "expected": 0
+    },
+    {
+     "path": "interval.status",
+     "expected": "insufficient_matured_errors"
+    },
+    {
+     "path": "points.2.changeFromOriginBp",
+     "expected": "-50.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "two_months_ahead_over_the_new_year",
+   "input": {
+    "curves": [
+     {
+      "curveId": "curve-1",
+      "geography": "XX",
+      "asOf": "2024-07-05T00:00:00Z",
+      "period": "2024-06",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "1"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-2",
+      "geography": "XX",
+      "asOf": "2024-08-05T00:00:00Z",
+      "period": "2024-07",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "2"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-3",
+      "geography": "XX",
+      "asOf": "2024-09-05T00:00:00Z",
+      "period": "2024-08",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "3"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-4",
+      "geography": "XX",
+      "asOf": "2024-10-05T00:00:00Z",
+      "period": "2024-09",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "4"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-5",
+      "geography": "XX",
+      "asOf": "2024-11-05T00:00:00Z",
+      "period": "2024-10",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "5"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-6",
+      "geography": "XX",
+      "asOf": "2024-12-05T00:00:00Z",
+      "period": "2024-11",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "6"
+       }
+      ]
+     }
+    ],
+    "informationCutoff": "2024-12-05T00:00:00Z",
+    "horizonMonths": 2,
+    "lambdaPerMonth": "0.1",
+    "minHistory": 4,
+    "intervalLevel": "0.5",
+    "requestedAssurance": "none"
+   },
+   "reference": "The level two months later is the level plus 2, so 6% becomes 8%. The one earlier forecast stood at 4% with two pairs only, said 4% and missed 6% by 2. The last curve is for November 2024.",
+   "checks": [
+    {
+     "path": "originPeriod",
+     "expected": "2024-11"
+    },
+    {
+     "path": "targetPeriod",
+     "expected": "2025-01"
+    },
+    {
+     "path": "points.1.forecastRatePercent",
+     "expected": "8.000000000000"
+    },
+    {
+     "path": "points.1.intervalLowPercent",
+     "expected": "6.000000000000"
+    },
+    {
+     "path": "points.1.intervalHighPercent",
+     "expected": "10.000000000000"
+    },
+    {
+     "path": "interval.maturedErrors",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "too_few_curves_for_a_line",
+   "input": {
+    "curves": [
+     {
+      "curveId": "curve-1",
+      "geography": "XX",
+      "asOf": "2024-02-05T00:00:00Z",
+      "period": "2024-01",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "3"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-2",
+      "geography": "XX",
+      "asOf": "2024-03-05T00:00:00Z",
+      "period": "2024-02",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "7"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "7"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "7"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "7"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-3",
+      "geography": "XX",
+      "asOf": "2024-04-05T00:00:00Z",
+      "period": "2024-03",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "4"
+       }
+      ]
+     }
+    ],
+    "informationCutoff": "2024-04-05T00:00:00Z",
+    "horizonMonths": 1,
+    "lambdaPerMonth": "0.1",
+    "minHistory": 2,
+    "intervalLevel": "0.5",
+    "requestedAssurance": "none"
+   },
+   "reference": "Two pairs are not enough for a line, so the last level stays. The one miss before it was 7 instead of 4: with two curves the forecast was 7, so the band is 4 plus and minus 3.",
+   "checks": [
+    {
+     "path": "factors.level.method",
+     "expected": "random_walk"
+    },
+    {
+     "path": "points.0.forecastRatePercent",
+     "expected": "4.000000000000"
+    },
+    {
+     "path": "points.0.intervalLowPercent",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "points.0.intervalHighPercent",
+     "expected": "7.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "a_rate_below_zero_that_stands_still",
+   "input": {
+    "curves": [
+     {
+      "curveId": "curve-1",
+      "geography": "XX",
+      "asOf": "2024-02-05T00:00:00Z",
+      "period": "2024-01",
+      "constructionVersion": "typed-in",
+      "compounding": "continuous",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "-1"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "-1"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "-1"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "-1"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-2",
+      "geography": "XX",
+      "asOf": "2024-03-05T00:00:00Z",
+      "period": "2024-02",
+      "constructionVersion": "typed-in",
+      "compounding": "continuous",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "-1"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "-1"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "-1"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "-1"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-3",
+      "geography": "XX",
+      "asOf": "2024-04-05T00:00:00Z",
+      "period": "2024-03",
+      "constructionVersion": "typed-in",
+      "compounding": "continuous",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "-1"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "-1"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "-1"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "-1"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-4",
+      "geography": "XX",
+      "asOf": "2024-05-05T00:00:00Z",
+      "period": "2024-04",
+      "constructionVersion": "typed-in",
+      "compounding": "continuous",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "-1"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "-1"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "-1"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "-1"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-5",
+      "geography": "XX",
+      "asOf": "2024-06-05T00:00:00Z",
+      "period": "2024-05",
+      "constructionVersion": "typed-in",
+      "compounding": "continuous",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "-1"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "-1"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "-1"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "-1"
+       }
+      ]
+     }
+    ],
+    "informationCutoff": "2024-06-05T00:00:00Z",
+    "horizonMonths": 1,
+    "lambdaPerMonth": "0.1",
+    "minHistory": 2,
+    "intervalLevel": "0.5",
+    "requestedAssurance": "none"
+   },
+   "reference": "Nothing moves, so the forecast is the last curve and every earlier miss is 0. The factor for one year is e^0.01.",
+   "checks": [
+    {
+     "path": "points.0.forecastRatePercent",
+     "expected": "-1.000000000000"
+    },
+    {
+     "path": "points.0.intervalLowPercent",
+     "expected": "-1.000000000000"
+    },
+    {
+     "path": "points.0.intervalHighPercent",
+     "expected": "-1.000000000000"
+    },
+    {
+     "path": "points.0.forecastDiscountFactor",
+     "expected": "1.010050167084168058"
+    },
+    {
+     "path": "factors.level.method",
+     "expected": "random_walk"
+    },
+    {
+     "path": "points.0.forwardImpliedRatePercent",
+     "expected": "-1.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "simple_interest_and_basis_points",
+   "input": {
+    "curves": [
+     {
+      "curveId": "curve-1",
+      "geography": "XX",
+      "asOf": "2024-02-05T00:00:00Z",
+      "period": "2024-01",
+      "constructionVersion": "typed-in",
+      "compounding": "simple",
+      "unit": "bp",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "1000"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "1000"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "1000"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "1000"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-2",
+      "geography": "XX",
+      "asOf": "2024-03-05T00:00:00Z",
+      "period": "2024-02",
+      "constructionVersion": "typed-in",
+      "compounding": "simple",
+      "unit": "bp",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "1000"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "1000"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "1000"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "1000"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-3",
+      "geography": "XX",
+      "asOf": "2024-04-05T00:00:00Z",
+      "period": "2024-03",
+      "constructionVersion": "typed-in",
+      "compounding": "simple",
+      "unit": "bp",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "1000"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "1000"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "1000"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "1000"
+       }
+      ]
+     }
+    ],
+    "informationCutoff": "2024-04-05T00:00:00Z",
+    "horizonMonths": 12,
+    "lambdaPerMonth": "0.1",
+    "minHistory": 2,
+    "intervalLevel": "0.5",
+    "requestedAssurance": "none"
+   },
+   "reference": "1,000 basis points are 10%. With simple interest one year grows by 1.1 and two years by 1.2, so the second year alone earns 1.2 / 1.1 - 1.",
+   "checks": [
+    {
+     "path": "points.0.forecastRatePercent",
+     "expected": "10.000000000000"
+    },
+    {
+     "path": "points.0.forecastDiscountFactor",
+     "expected": "0.909090909090909091"
+    },
+    {
+     "path": "points.0.forwardImpliedRatePercent",
+     "expected": "9.090909090909"
+    },
+    {
+     "path": "points.3.forecastDiscountFactor",
+     "expected": "0.500000000000000000"
+    },
+    {
+     "path": "interval.maturedErrors",
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "rates_that_the_last_curve_implies",
+   "input": {
+    "curves": [
+     {
+      "curveId": "curve-1",
+      "geography": "XX",
+      "asOf": "2024-02-05T00:00:00Z",
+      "period": "2024-01",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 36,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 48,
+        "rate": "6"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-2",
+      "geography": "XX",
+      "asOf": "2024-03-05T00:00:00Z",
+      "period": "2024-02",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 36,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 48,
+        "rate": "6"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-3",
+      "geography": "XX",
+      "asOf": "2024-04-05T00:00:00Z",
+      "period": "2024-03",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 36,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 48,
+        "rate": "6"
+       }
+      ]
+     }
+    ],
+    "informationCutoff": "2024-04-05T00:00:00Z",
+    "horizonMonths": 12,
+    "lambdaPerMonth": "0.1",
+    "minHistory": 2,
+    "intervalLevel": "0.5",
+    "requestedAssurance": "none"
+   },
+   "reference": "One year at 4% and two years at 6%: the second year alone earns 1.06^2 / 1.04 - 1. The curve does not move, so the forecast is the fitted curve and its miss against the last curve is the miss of the fit.",
+   "checks": [
+    {
+     "path": "points.0.forwardImpliedRatePercent",
+     "expected": "8.038461538462"
+    },
+    {
+     "path": "points.3.forwardImpliedRatePercent",
+     "expected": null
+    },
+    {
+     "path": "points.0.unchangedRatePercent",
+     "expected": "4.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "a_start_before_the_first_term",
+   "input": {
+    "curves": [
+     {
+      "curveId": "curve-1",
+      "geography": "XX",
+      "asOf": "2024-02-05T00:00:00Z",
+      "period": "2024-01",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 36,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 48,
+        "rate": "6"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-2",
+      "geography": "XX",
+      "asOf": "2024-03-05T00:00:00Z",
+      "period": "2024-02",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 36,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 48,
+        "rate": "6"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-3",
+      "geography": "XX",
+      "asOf": "2024-04-05T00:00:00Z",
+      "period": "2024-03",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 36,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 48,
+        "rate": "6"
+       }
+      ]
+     }
+    ],
+    "informationCutoff": "2024-04-05T00:00:00Z",
+    "horizonMonths": 6,
+    "lambdaPerMonth": "0.1",
+    "minHistory": 2,
+    "intervalLevel": "0.5",
+    "requestedAssurance": "none"
+   },
+   "reference": "Half a year is before the first term, so it earns 4% a year. The factor for 18 months lies halfway in logarithms between one and two years, 1.04^-0.5 / 1.06. So the year that starts after six months earns 6%.",
+   "checks": [
+    {
+     "path": "points.0.forwardImpliedRatePercent",
+     "expected": "6.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "slope_and_curvature_each_with_its_own_line",
+   "input": {
+    "curves": [
+     {
+      "curveId": "curve-1",
+      "geography": "XX",
+      "asOf": "2024-02-05T00:00:00Z",
+      "period": "2024-01",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "-3.377561309091023200"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "-1.742790589528626035"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "-0.166253541303888940"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "0.416664106578186113"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-2",
+      "geography": "XX",
+      "asOf": "2024-03-05T00:00:00Z",
+      "period": "2024-02",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "0.514079207523562124"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "1.348978620669017700"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "1.826310202166111984"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "1.916648746047302793"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-3",
+      "geography": "XX",
+      "asOf": "2024-04-05T00:00:00Z",
+      "period": "2024-03",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "3.241043410658484275"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "3.683012791941171854"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "3.486366863028335029"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "3.249967742885145027"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-4",
+      "geography": "XX",
+      "asOf": "2024-05-05T00:00:00Z",
+      "period": "2024-04",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "5.385669457053574840"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "5.638179443750581218"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "4.980169982586669133"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "4.499953918407350038"
+       }
+      ]
+     }
+    ],
+    "informationCutoff": "2024-05-05T00:00:00Z",
+    "horizonMonths": 1,
+    "lambdaPerMonth": "0.1",
+    "minHistory": 4,
+    "intervalLevel": "0.5",
+    "requestedAssurance": "none"
+   },
+   "reference": "The curves have the levels 1, 2, 3, 4, the slopes -8, -4, -2, -1 and the curvatures 1, 3, 5, 7. The next values are 5, -0.5 and 9. The rate for a term of m months is level + slope * (1 - e^-x) / x + curvature * ((1 - e^-x) / x - e^-x) with x = 0.1 * m. The curves fit exactly.",
+   "checks": [
+    {
+     "path": "factors.level.forecastPercent",
+     "expected": "5.000000000000"
+    },
+    {
+     "path": "factors.slope.forecastPercent",
+     "expected": "-0.500000000000"
+    },
+    {
+     "path": "factors.curvature.forecastPercent",
+     "expected": "9.000000000000"
+    },
+    {
+     "path": "factors.curvature.method",
+     "expected": "direct_ar1"
+    },
+    {
+     "path": "points.0.forecastRatePercent",
+     "expected": "7.239126425079"
+    },
+    {
+     "path": "points.1.forecastRatePercent",
+     "expected": "7.403912335829"
+    },
+    {
+     "path": "points.3.forecastRatePercent",
+     "expected": "5.708273683272"
+    },
+    {
+     "path": "points.0.originFitResidualBp",
+     "expected": "0.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "a_forecast_above_all_allowed_rates_rejected",
+   "input": {
+    "curves": [
+     {
+      "curveId": "curve-1",
+      "geography": "XX",
+      "asOf": "2024-02-05T00:00:00Z",
+      "period": "2024-01",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "2"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-2",
+      "geography": "XX",
+      "asOf": "2024-03-05T00:00:00Z",
+      "period": "2024-02",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "6"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "6"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-3",
+      "geography": "XX",
+      "asOf": "2024-04-05T00:00:00Z",
+      "period": "2024-03",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "18"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "18"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "18"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "18"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-4",
+      "geography": "XX",
+      "asOf": "2024-05-05T00:00:00Z",
+      "period": "2024-04",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "54"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "54"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "54"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "54"
+       }
+      ]
+     }
+    ],
+    "informationCutoff": "2024-05-05T00:00:00Z",
+    "horizonMonths": 1,
+    "lambdaPerMonth": "0.1",
+    "minHistory": 2,
+    "intervalLevel": "0.5",
+    "requestedAssurance": "none"
+   },
+   "reference": "Each level is three times the one before: 162% is above 100%.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "FORECAST_OUT_OF_DOMAIN"
+    }
+   ]
+  },
+  {
+   "id": "a_curve_from_after_the_cutoff_rejected",
+   "input": {
+    "curves": [
+     {
+      "curveId": "curve-1",
+      "geography": "XX",
+      "asOf": "2024-02-05T00:00:00Z",
+      "period": "2024-01",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "1"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-2",
+      "geography": "XX",
+      "asOf": "2024-03-05T00:00:00Z",
+      "period": "2024-02",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "2"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-3",
+      "geography": "XX",
+      "asOf": "2024-04-05T00:00:00Z",
+      "period": "2024-03",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "3"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-4",
+      "geography": "XX",
+      "asOf": "2024-05-05T00:00:00Z",
+      "period": "2024-04",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "4"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-5",
+      "geography": "XX",
+      "asOf": "2024-06-05T00:00:00Z",
+      "period": "2024-05",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "5"
+       }
+      ]
+     }
+    ],
+    "informationCutoff": "2024-06-04T00:00:00Z",
+    "horizonMonths": 1,
+    "lambdaPerMonth": "0.1",
+    "minHistory": 2,
+    "intervalLevel": "0.5",
+    "requestedAssurance": "none"
+   },
+   "reference": "The last curve was published on 5 June.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "CURVE_AFTER_CUTOFF"
+    }
+   ]
+  },
+  {
+   "id": "a_missing_month_rejected",
+   "input": {
+    "curves": [
+     {
+      "curveId": "curve-1",
+      "geography": "XX",
+      "asOf": "2024-02-05T00:00:00Z",
+      "period": "2024-01",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "1"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-2",
+      "geography": "XX",
+      "asOf": "2024-03-05T00:00:00Z",
+      "period": "2024-02",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "2"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-4",
+      "geography": "XX",
+      "asOf": "2024-05-05T00:00:00Z",
+      "period": "2024-04",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "4"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-5",
+      "geography": "XX",
+      "asOf": "2024-06-05T00:00:00Z",
+      "period": "2024-05",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "5"
+       }
+      ]
+     }
+    ],
+    "informationCutoff": "2024-06-05T00:00:00Z",
+    "horizonMonths": 1,
+    "lambdaPerMonth": "0.1",
+    "minHistory": 2,
+    "intervalLevel": "0.5",
+    "requestedAssurance": "none"
+   },
+   "reference": "March is missing.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "NON_CONSECUTIVE_PERIODS"
+    }
+   ]
+  },
+  {
+   "id": "fewer_curves_than_asked_rejected",
+   "input": {
+    "curves": [
+     {
+      "curveId": "curve-1",
+      "geography": "XX",
+      "asOf": "2024-02-05T00:00:00Z",
+      "period": "2024-01",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "1"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-2",
+      "geography": "XX",
+      "asOf": "2024-03-05T00:00:00Z",
+      "period": "2024-02",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "2"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-3",
+      "geography": "XX",
+      "asOf": "2024-04-05T00:00:00Z",
+      "period": "2024-03",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "3"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-4",
+      "geography": "XX",
+      "asOf": "2024-05-05T00:00:00Z",
+      "period": "2024-04",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "4"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-5",
+      "geography": "XX",
+      "asOf": "2024-06-05T00:00:00Z",
+      "period": "2024-05",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "5"
+       }
+      ]
+     }
+    ],
+    "informationCutoff": "2024-06-05T00:00:00Z",
+    "horizonMonths": 1,
+    "lambdaPerMonth": "0.1",
+    "minHistory": 6,
+    "intervalLevel": "0.5",
+    "requestedAssurance": "none"
+   },
+   "reference": "Five curves, and at least six are asked for.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "INSUFFICIENT_HISTORY"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "curves": [
+     {
+      "curveId": "curve-1",
+      "geography": "XX",
+      "asOf": "2024-02-05T00:00:00Z",
+      "period": "2024-01",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "1"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "1"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-2",
+      "geography": "XX",
+      "asOf": "2024-03-05T00:00:00Z",
+      "period": "2024-02",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "2"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "2"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-3",
+      "geography": "XX",
+      "asOf": "2024-04-05T00:00:00Z",
+      "period": "2024-03",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "3"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "3"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-4",
+      "geography": "XX",
+      "asOf": "2024-05-05T00:00:00Z",
+      "period": "2024-04",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "4"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "4"
+       }
+      ]
+     },
+     {
+      "curveId": "curve-5",
+      "geography": "XX",
+      "asOf": "2024-06-05T00:00:00Z",
+      "period": "2024-05",
+      "constructionVersion": "typed-in",
+      "compounding": "annual",
+      "unit": "percent",
+      "regime": "unlabelled",
+      "points": [
+       {
+        "tenorMonths": 12,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 24,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 60,
+        "rate": "5"
+       },
+       {
+        "tenorMonths": 120,
+        "rate": "5"
+       }
+      ]
+     }
+    ],
+    "informationCutoff": "2024-06-05T00:00:00Z",
+    "horizonMonths": 1,
+    "lambdaPerMonth": "0.1",
+    "minHistory": 2,
+    "intervalLevel": "0.5",
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "No proof exists for this calculation.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}
