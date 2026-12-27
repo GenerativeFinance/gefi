@@ -69,6 +69,8 @@ const MODELS: Model[] = [
     blocked: { input: cases => cases.find(entry => entry.id === "venue-outage")!.input, reason: "insufficient_coverage" } },
   { experiment: "GF-M89", versionId: "quote-iv-black76-1_0_0", tag: "quote-iv-black76-1.0.0", study: "quote-iv-2026-12-03", passes: "computed_provisional", stops: "inconclusive", rounded: true,
     blocked: { input: cases => cases.find(entry => entry.id === "bounded-nonconvergence")!.input, reason: "unavailable_no_identifiable_quotes" } },
+  // It has no result that stops halfway: contracts that cannot be converted are refused.
+  { experiment: "GF-M36", versionId: "conversion-1_0_0", tag: "conversion-1.0.0", study: "conversion-s04-2026-12-04" },
 ];
 /** Every number to 11 decimals, so that two computers agree on it. */
 const rounded = (value: unknown): unknown => typeof value === "number" ? Math.round(value * 1e11) / 1e11 + 0 : Array.isArray(value) ? value.map(rounded)
@@ -233,6 +235,9 @@ if (!database) {
     }, 120_000);
     it("GF-M89 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[17]!)).toEqual({ passed: 15, blocked: 17, refused: 0 });
+    }, 120_000);
+    it("GF-M36 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[18]!)).toEqual({ passed: 4, blocked: 0, refused: 3 });
     }, 120_000);
   });
 }

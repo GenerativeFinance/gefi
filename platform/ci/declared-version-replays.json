@@ -129,6 +129,13 @@
    "test": "evaluation/tests/test_gfm05_source_vintage.py::CommoditySourceVintageTests.test_all_registered_probes_and_retained_observations_reproduce"
   },
   {
+   "version": "conversion-1.0.0",
+   "entry": "gefi_quant.conversion.convert_instruments",
+   "evidence": "services/quant-engine/tests/reference_studies/conversion-s04-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_conversion_declaration.py::ConversionDeclaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "convertible-arb-1.0.0",
    "entry": "gefi_quant.convertible_arb.convertible_arb",
    "evidence": "services/quant-engine/tests/reference_studies/convertible-arb-2026-12-04-observed.json",

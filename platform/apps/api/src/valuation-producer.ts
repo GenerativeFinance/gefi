@@ -134,6 +134,13 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "35b2c4304fd38d133432766e61f14fae5be5ab8c9c1a28a71eb6243a2cab37a0",
     dependencies: ["reference_common"],
   },
+  "conversion-1_0_0": {
+    // GF-M36 converts supplied SAFE and note terms in one round. It reads no contract and issues no share.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-safe-note-conversion", module: "conversion", entry: "convert_instruments", tag: "conversion-1.0.0",
+    declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
+    dependencies: ["cap_table", "debt", "discounting"],
+  },
   "depeg-monitor-1_0_0": {
     // GF-M86 compares supplied quotes with a reference value. It reads no market and sends no alert.
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
@@ -245,6 +252,7 @@ const moduleHashes: Record<string, string> = {
   lbo: "0957d99edc0a90d1d4517414d3b85d8cc3df1e1c9614c75e242bafd4f5edfaba",
   merger_arbitrage: "a96cb754061c74bc4c28a9cd22bb14271a2b27e35de4ea4e84a4ef66d8891b34",
   market_making: "a22e489e1b8b76232d9cc239a8cb2c8510e523d9703b4e037e689dac7983e77d",
+  conversion: "1b13872c453abd506ca30e48e2914b6ffb308f7e03e2a9e6def8ebc1a5752f9b",
   depeg_monitor: "6f37a6cbf1c047f72a7695a35c088298e963440b99643c0e16040b64c66173c5",
   quote_iv: "3a65656b655dafc16584633dcc8e3b5f64811e8643d40fb5eb25f7d2e022b877",
   deposit_behavior: "420918ba557ae8975e4991c8756c6e1a416a1aeffc8cdb4f497cd15ff26cb51a",
