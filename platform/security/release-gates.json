@@ -165,13 +165,14 @@
         966
       ],
       "evidence": [
-        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/scripts/audit-dependencies.mjs#L69",
-        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/ci/image_sbom.py",
-        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/ci/image_scan_policy.py",
-        "https://github.com/GenerativeFinance/gefi/blob/f6d2c1396e9969a7a8aab752fad4e84ceb0ea415/platform/docs/operations/image-pins.md"
+        "https://github.com/GenerativeFinance/gefi/blob/6c4009ec48b2c0f09abd3c816b86b2d8a9b18494/platform/scripts/audit-dependencies.mjs#L69",
+        "https://github.com/GenerativeFinance/gefi/blob/6c4009ec48b2c0f09abd3c816b86b2d8a9b18494/platform/ci/image_sbom.py",
+        "https://github.com/GenerativeFinance/gefi/blob/6c4009ec48b2c0f09abd3c816b86b2d8a9b18494/platform/ci/image_scan_policy.py",
+        "https://github.com/GenerativeFinance/gefi/blob/6c4009ec48b2c0f09abd3c816b86b2d8a9b18494/platform/docs/operations/image-pins.md",
+        "https://github.com/GenerativeFinance/gefi/actions/runs/52079931950"
       ],
       "result": "not_run",
-      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. On main at f6d2c139: JavaScript and Ruby audits block high and critical advisories, and base images are pinned by digest. The SBOM converter and scan policy are tested, but no workflow calls them. CI has no secret scan and no Python or Rust advisory scan."
+      "reason": "Not yet assessed. This register records no result until a reviewer attaches evidence for the exact candidate. On main at 6c4009ec: JavaScript and Ruby audits block high and critical advisories, and base images are pinned by digest. Each build of the four images makes an SBOM and a scan bound to the image digest; the linked run found no critical or high finding. That job is not part of the required check. CI has no secret scan and no Python or Rust advisory scan."
     },
     {
       "id": "P0-audit-integrity-operator-access",
