@@ -2,9 +2,10 @@
 // states what the results cannot say: which cash is restricted and what each one-off receipt is. The amounts and dates come only from storage.
 import { createHash, randomUUID } from "node:crypto";
 import { appendAuditEvent } from "@gefi/audit-events";
-import type { FundingGapRow, MemoryStore, Repository } from "@gefi/db";
+import type { FinancingComparisonRow, FundingGapRow, MemoryStore, Repository } from "@gefi/db";
 import { canonical, digest, type Admission } from "@gefi/schemas/domain/common";
 import { verifyManifest } from "@gefi/schemas/domain/manifests";
+import { financingComparison, FinancingOptions, type FinancingComparison, type FinancingOption } from "@gefi/schemas/domain/financing-comparison";
 import { gapConfig, GapRefusal, GapRequest, projectFundingGap, type ProjectFundingGap } from "@gefi/schemas/domain/project-funding-gap";
 import { CashFlowArtifactV1 } from "@gefi/schemas/financial-cash-v1";
 import { z } from "zod";
@@ -46,8 +47,10 @@ export function createFundingGaps(repository: Repository, principal: VerifiedDom
   }
   async function calculate(tx: Tx, projectId: string, request: GapRequest) {
     const dated = await source(tx, projectId, request.datedRunId, request.cutoff), plan = request.planRunId === request.datedRunId ? dated : await source(tx, projectId, request.planRunId, request.cutoff);
-    try { return await projectFundingGap(gapConfig(request, dated, plan)); }
-    catch (error) { if (error instanceof GapRefusal) throw new Error(`funding_gap_${error.code.toLowerCase()}`); throw error; }
+    return answered(() => projectFundingGap(gapConfig(request, dated, plan)));
+  }
+  async function answered<T>(work: () => Promise<T>) {
+    try { return await work(); } catch (error) { if (error instanceof GapRefusal) throw new Error(`funding_gap_${error.code.toLowerCase()}`); throw error; }
   }
   const own = (state: MemoryStore, projectId: string) => state.fundingGaps.filter(row => row.organizationId === organizationId && row.projectId === projectId);
   function view(row: FundingGapRow) {
@@ -55,6 +58,22 @@ export function createFundingGaps(repository: Repository, principal: VerifiedDom
     return { id: row.id, calculationSha256: row.calculationSha256, request: row.request as GapRequest, gap: row.result as ProjectFundingGap, calculatedBy: row.actorId, calculatedAt: row.createdAt.toISOString(),
       /** With one result as both schedules, the monthly comparison only shows that the result agrees with itself. */
       planIsIndependent: row.datedRunId !== row.planRunId };
+  }
+
+  /** The stored gap, if storage still gives the same one: both results approved, and their data permitted now. */
+  async function currentGap(tx: Tx, projectId: string, gapId: string) {
+    const row = own(tx.state, projectId).find(r => r.id === z.uuid().parse(gapId));
+    if (!row) throw new AccessError(404, "not_found");
+    const stored = view(row);
+    if (canonical(await calculate(tx, projectId, stored.request)) !== canonical(stored.gap)) throw new Error("funding_gap_source_changed");
+    return stored;
+  }
+  /** A comparison quotes the gap's balances, so it is shown only while the gap is, and only if the same terms still give it. */
+  async function comparisonView(row: FinancingComparisonRow, gap: ProjectFundingGap) {
+    if (row.result === null) throw new Error("funding_content_deleted");
+    const options = row.request as FinancingOption[], comparison = row.result as FinancingComparison;
+    if (canonical(await financingComparison(gap, options)) !== canonical(comparison)) throw new Error("funding_gap_source_changed");
+    return { id: row.id, options, comparison, madeBy: row.actorId, madeAt: row.createdAt.toISOString() };
   }
 
   return {
@@ -75,12 +94,28 @@ export function createFundingGaps(repository: Repository, principal: VerifiedDom
       });
     },
     /** Calculate again from storage. Both results must still be approved and permitted, and the answer must be the stored one. */
-    inspect: (projectId: string, gapId: string) => run(projectId, READ, async tx => {
-      const row = own(tx.state, projectId).find(r => r.id === z.uuid().parse(gapId));
-      if (!row) throw new AccessError(404, "not_found");
-      const stored = view(row);
-      if (canonical(await calculate(tx, projectId, stored.request)) !== canonical(stored.gap)) throw new Error("funding_gap_source_changed");
-      return stored;
+    inspect: (projectId: string, gapId: string) => run(projectId, READ, tx => currentGap(tx, projectId, gapId)),
+    /** Ways to close one gap, with their costs. The terms are a person's entries. The gap itself and its figures stay as they are. */
+    compare(projectId: string, gapId: string, key: string, raw: unknown) {
+      const { options } = z.strictObject({ options: FinancingOptions }).parse(raw);
+      Key.parse(key);
+      return run(projectId, WRITE, async tx => {
+        const { gap } = await currentGap(tx, projectId, gapId), inputHash = await digest("financing-comparison-request-v1", { projectId, gapId, options }), rows = tx.state.financingComparisons.filter(row => row.organizationId === organizationId);
+        const prior = rows.find(row => row.actorId === tx.actor.userId && row.idempotencyKey === key);
+        if (prior && prior.inputHash !== inputHash) throw new Error("idempotency_conflict");
+        if (prior) return comparisonView(prior, gap);
+        const result = await answered(() => financingComparison(gap, options)), same = rows.find(row => row.projectId === projectId && row.comparisonSha256 === result.comparisonSha256);
+        if (same) return comparisonView(same, gap);
+        if (rows.filter(row => row.projectId === projectId && row.gapId === gapId).length >= 50) throw new Error("funding_gap_too_many_comparisons");
+        const row: FinancingComparisonRow = { id: randomUUID(), organizationId, projectId, gapId, comparisonSha256: result.comparisonSha256, request: options, result, actorId: tx.actor.userId, idempotencyKey: key, inputHash, createdAt: tx.now };
+        tx.state.financingComparisons.push(row);
+        appendAuditEvent(tx.state, { organizationId, actorId: tx.actor.userId, kind: "funding.financing.compared", subjectType: "funding_gap", subjectId: gapId, payload: { projectId, comparisonSha256: row.comparisonSha256, gapSha256: gap.calculationSha256 }, createdAt: tx.now });
+        return comparisonView(row, gap);
+      });
+    },
+    comparisons: (projectId: string, gapId: string) => run(projectId, READ, async tx => {
+      const { gap } = await currentGap(tx, projectId, gapId), rows = tx.state.financingComparisons.filter(row => row.organizationId === organizationId && row.projectId === projectId && row.gapId === gapId);
+      return { comparisons: await Promise.all(rows.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()).map(row => comparisonView(row, gap))) };
     }),
     /** Digests and people only, so a list never shows amounts whose data may no longer be used. */
     list: (projectId: string) => run(projectId, READ, async tx => ({ gaps: own(tx.state, projectId).map(({ id, calculationSha256, datedRunId, planRunId, actorId, createdAt }) => ({ id, calculationSha256, datedRunId, planRunId, calculatedBy: actorId, calculatedAt: createdAt.toISOString() })) })),

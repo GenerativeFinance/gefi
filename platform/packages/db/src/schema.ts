@@ -1270,6 +1270,26 @@ export const domainFundingGaps = pgTable("domain_funding_gaps", {
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
 ]);
 
+/** Ways to close a stored funding gap, compared by the API (#1568). Its rules are triggers in the migration. */
+export const domainFinancingComparisons = pgTable("domain_financing_comparisons", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  gapId: uuid("gap_id").notNull().references(() => domainFundingGaps.id),
+  comparisonSha256: text("comparison_sha256").notNull(),
+  request: jsonb("request"),
+  result: jsonb("result"),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_financing_comparison_once").on(table.organizationId, table.projectId, table.comparisonSha256),
+  unique("domain_financing_comparison_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_financing_comparison_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
 /** A project's facts, the calls it read, its private shortlist and saved searches (#1569). Its rules are triggers in the migration. */
 export const domainGrantRecords = pgTable("domain_grant_records", {
   id: uuid("id").primaryKey(),

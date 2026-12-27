@@ -8,11 +8,11 @@ export const FUNDING_GAP_VERSION = "project-funding-gap-reference-1.0.0", GAP_DA
 export class GapRefusal extends Error { constructor(readonly code: string, readonly field: string) { super(`${code}: ${field}`); } }
 const refuse = (code: string, field: string): never => { throw new GapRefusal(code, field); };
 
-const Minor = z.string().regex(/^(?:0|[1-9][0-9]{0,18})$/), Day = z.iso.date(), Currency = z.string().regex(/^[A-Z]{3}$/);
+export const Minor = z.string().regex(/^(?:0|[1-9][0-9]{0,18})$/), Day = z.iso.date(), Currency = z.string().regex(/^[A-Z]{3}$/);
 const Restriction = z.enum(["unrestricted", "restricted"]), Instrument = z.enum(["operating", "grant", "credit", "equity", "other"]);
 const ReceiptState = z.enum(["settled", "scheduled", "conditional", "hypothetical", "unawarded"]);
 /** Python also allows dots and colons here. */
-const Name = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/), Order = z.number().int().min(1).max(10_000);
+export const Name = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/), Order = z.number().int().min(1).max(10_000);
 const Source = z.strictObject({ projectId: Name, entityId: Name, scenarioId: Name, cutoff: Day, currency: Currency, minorDigits: z.number().int().min(0).max(6), runId: Name, artifactSha256: Digest });
 const Event = z.strictObject({ id: Name, date: Day, order: Order, kind: z.enum(["payment", "receipt"]), state: z.enum(["due", ...ReceiptState.options]), restriction: Restriction, instrument: Instrument, amountMinor: Minor, sourceRef: Name });
 const Contribution = z.strictObject({ id: Name, date: Day, order: Order, instrument: Instrument, amountMinor: Minor, sourceRef: Name });
@@ -20,11 +20,11 @@ const Slice = z.strictObject({ start: Day, endExclusive: Day, receiptsMinor: Min
 export const GapConfig = z.strictObject({ datedSource: Source, monthlySource: Source, start: Day, openingSpendableMinor: Minor, reserveMinor: Minor,
   events: z.array(Event).max(10_000), monthlySlices: z.array(Slice).max(5), contributionScenarios: z.array(Contribution).max(12).default([]) });
 export type GapConfig = z.input<typeof GapConfig>;
-type Entry = z.infer<typeof Event> & { cashDeltaMinor: string };
+export type Entry = z.infer<typeof Event> & { cashDeltaMinor: string };
 
 const I64 = 2n ** 63n - 1n;
-const checked = (value: bigint) => value > I64 || value < -I64 - 1n ? refuse("AMOUNT_RANGE", "amountMinor") : value;
-const addDays = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+export const checked = (value: bigint) => value > I64 || value < -I64 - 1n ? refuse("AMOUNT_RANGE", "amountMinor") : value;
+export const addDays = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 const nextMonth = (date: string) => { const [y, m] = date.split("-").map(Number) as [number, number]; return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10); };
 
 function entry(event: z.infer<typeof Event>, start: string, end: string): Entry {
@@ -60,7 +60,7 @@ function reconcile(plan: readonly z.infer<typeof Slice>[], entries: readonly Ent
   if (position !== end) refuse("MONTHLY_OVERLAP_COVERAGE", "monthlySlices");
   return rows;
 }
-function ladder(entries: readonly Entry[], opening: bigint, reserve: bigint, start: string) {
+export function ladder(entries: readonly Entry[], opening: bigint, reserve: bigint, start: string) {
   let closing = opening, minimum = opening, minimumAt: { date: string; order: number; eventId: string | null } = { date: start, order: 0, eventId: null };
   let breach = opening < reserve ? { ...minimumAt, shortfallMinor: (reserve - opening).toString() } : null;
   const steps = entries.map(row => {

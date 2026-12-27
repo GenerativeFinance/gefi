@@ -12,7 +12,7 @@ const codes = (text, ...patterns) => patterns.flatMap((pattern) => [...text.matc
 test("every refusal and reason of the service has a sentence", () => {
   const shortlist = codes(source("packages/schemas/src/domain/grant-shortlist.ts"), /"(grant_[a-z_]+)"/g);
   assert.equal(new Set(shortlist).size, 3);
-  const found = [...shortlist, ...codes(api, /new Error\("([a-z_]+)"\)/g, /AccessError\(\d+, "([a-z_]+)"\)/g, /error: "([a-z_]+)"/g), ...codes(gaps, /refuse\("([A-Z_]+)"/g).map((code) => `funding_gap_${code.toLowerCase()}`),
+  const found = [...shortlist, ...codes(api, /new Error\("([a-z_]+)"\)/g, /AccessError\(\d+, "([a-z_]+)"\)/g, /error: "([a-z_]+)"/g), ...codes(gaps + source("packages/schemas/src/domain/financing-comparison.ts"), /refuse\("([A-Z_]+)"/g).map((code) => `funding_gap_${code.toLowerCase()}`),
     ...codes(workflow.slice(workflow.indexOf("Application package (#1571)")), /push\("([a-z_]+)"\)/g, /push\(`([a-z_]+):/g, /no\("([a-z_]+)"\)/g), ...codes(lifecycle, /push\("([a-z_]+)"\)/g, /push\(`([a-z_]+):/g, /no\("([a-z_]+)"\)/g, /return \["([a-z_]+)"\]/g)];
   assert.ok(found.length > 90, `${found.length} codes found`);
   for (const code of new Set(found)) assert.ok(!explainFunding(code).includes("The service answered"), code);

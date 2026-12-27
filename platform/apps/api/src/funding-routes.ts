@@ -46,6 +46,8 @@ export function registerFundingRoutes(app: Hono<AppEnv>, repository: Repository,
 
   app.get(`${funding}/gaps`, c => run(c, service => service.gaps.list(p(c, "projectId"))));
   app.get(`${funding}/gaps/:gapId`, c => run(c, service => service.gaps.inspect(p(c, "projectId"), p(c, "gapId"))));
+  app.get(`${funding}/gaps/:gapId/comparisons`, c => run(c, service => service.gaps.comparisons(p(c, "projectId"), p(c, "gapId"))));
+  app.post(`${funding}/gaps/:gapId/comparisons`, limit, c => run(c, async (service, key) => service.gaps.compare(p(c, "projectId"), p(c, "gapId"), keyed(key), await body(c)), 201));
   app.post(`${funding}/gaps`, limit, c => run(c, async (service, key) => service.gaps.calculate(p(c, "projectId"), keyed(key), await body(c)), 201));
   app.get(`${funding}/grants`, c => run(c, service => service.grants.read(p(c, "projectId"))));
   app.get(`${funding}/grants/comparisons/:gapId`, c => run(c, service => service.grants.compare(p(c, "projectId"), p(c, "gapId"))));

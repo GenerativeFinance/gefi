@@ -41,6 +41,7 @@ Each PR contains the ones above it. Use merge commits. They include main `586c28
 | #2277 | `/governance/controls`: requests for evidence with a person and a day, all evidence in order, and the register as a file. It has migration 0083 | #1555 |
 | #2278 | The rehearsal with funding and governance, and [the evidence for each workflow](../evidence/institutional/README.md) | #1579 |
 | #2283 | `/funding/sponsored`: offers from a brief, claims, work for a stored version, independent decisions, disputes and documents about money. It has migration 0084 | #1570 |
+| #PRNO | `/funding/applications`: a grant, a credit and new shares compared against a stored gap. It has migration 0085 | #1568 |
 
 **Files for a cash model.** Before, only an operator could allow a file, in the database, and a model's first run had no page. Now a person with `models:write` asks, and a person with `results:review` who neither asked nor sent a file decides within 7 days. Either kind of person can end it at once. When a later file replaces an earlier one, results made with the earlier file stay readable while that file is still permitted. Ending the permission, withdrawing a file or recalling the model still withholds them, and a new approval does not bring back what an end withheld. The rehearsal now does every step on a page, except the exit package and the restore, which are operator commands.
 
@@ -131,7 +132,7 @@ The rows below were checked against main `8741668db` on 27 December: #61, #83, #
 |---|---|---|
 | #1566 | Tested rule on main. The service accepts only fictional funders | The home jurisdiction and counsel (#1254) |
 | #1567 | Notice checks in #2164 | Import and change tracking of official notices |
-| #1568 | #2177, with a screen in #2214 | Fees, repayment, debt limits and dilution; GF-M42 to GF-M44 |
+| #1568 | #2177, with a screen in #2214. Fees, repayment, a debt limit and dilution are in #PRNO | GF-M42 to GF-M44, after their models qualify (#154 to #156) |
 | #1569, #1571, #1572 | Stored, served and tested in #2164 | The screen is in #2214. Independent review |
 | #1573 | Award terms, receipts, costs, reports and files are stored, served and on a screen | Independent review. The unspent amount is entered in the cash schedule by hand |
 | #1570 | Offers, claims, work, decisions, disputes and amounts are stored, served and on a screen | Independent review |
