@@ -6,6 +6,8 @@ import { registerProjectNameRoutes } from "./project-names.js";
 import { registerProjectRoutes } from "./project-routes.js";
 import { registerModelVersionRoutes } from "./model-version-routes.js";
 import { registerProjectGrantRoutes } from "./project-grant-routes.js";
+import { registerAccessChangeRoutes } from "./access-changes.js";
+import { registerAccessElevationRoutes } from "./access-elevations.js";
 import { registerAccessReviewRoutes } from "./access-review.js";
 import { registerMemberRoutes } from "./member-routes.js";
 import { isPersonalRoute, registerPersonalRoutes } from "./personal/routes.js";
@@ -15,6 +17,11 @@ import { checkBrowserSession, registerBrowserSessionRoutes } from "./browser-ses
 import type { RuntimeMode } from "./runtime-config.js";
 import { registerPilotNoticeRoutes, requirePilotNotice } from "./pilot-notice.js";
 import { registerCashRoutes } from "./cash-routes.js";
+import { registerReportRoutes } from "./report-routes.js";
+import { registerControlRoutes } from "./control-routes.js";
+import { registerFundingRoutes } from "./funding-routes.js";
+import { registerAuditExportRoutes } from "./audit-export-routes.js";
+import { registerDatasetUploadRoutes } from "./dataset-upload-routes.js";
 import type { CashRunOptions } from "./cash-runs.js";
 import type { AdmissionBundleOptions } from "./admission-bundle-adoption.js";
 import type { ValuationProducers } from "./valuation-producer.js";
@@ -24,7 +31,7 @@ import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
-import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isEvidenceReviewRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isJobRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationReplayRoute, isValuationRunRoute, type ApiSecurity, type Principal, type VerifiedIdentity } from "./authorization.js";
+import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isEvidenceReviewRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationReplayRoute, isValuationRunRoute, isAuditExportRoute, isControlRoute, isDatasetUploadRoute, isFundingRoute, isReportRoute, type ApiSecurity, type Principal, type VerifiedIdentity, isJobRoute } from "./authorization.js";
 import { isQuotaRoute } from "./request-quota.js";
 import { Hono, type Context } from "hono";
 import { Id, canonical } from "@gefi/schemas/domain/common";
@@ -173,7 +180,7 @@ export function createApp(
         if (staging) requirePilotNotice(store, c.req);
         c.set("store", store);
         c.set("tenantId", tenantId);
-        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isModelVersionRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||isJobRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||isValuationReplayRoute(c.req.method,c.req.path)||isEvidenceReviewRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
+        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isModelVersionRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||isValuationReplayRoute(c.req.method,c.req.path)||isEvidenceReviewRoute(c.req.method,c.req.path)||isReportRoute(c.req.method,c.req.path)||isControlRoute(c.req.method,c.req.path)||isFundingRoute(c.req.method,c.req.path)||isDatasetUploadRoute(c.req.method,c.req.path)||isAuditExportRoute(c.req.method,c.req.path)||isJobRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
@@ -188,7 +195,7 @@ export function createApp(
         return;
       }
       const code = (error as { code?: string }).code;
-      if (code === "GF001") { c.res = c.json({ error: "organization_frozen" }, 409); return; } // #1518: migration 0064
+      if (code === "GF001") { c.res = c.json({ error: "organization_frozen" }, 409); return; } // #1518: migration 0079
       if (code === "23505") { c.res = c.json({ error: "conflict" }, 409); return; }
       if (code === "23503" || code === "23514") { c.res = c.json({ error: "ownership_or_constraint_violation" }, 409); return; }
       throw error;
@@ -388,6 +395,11 @@ export function createApp(
   registerGroundedRoutes(app,repository,tenantId,grounded);
   registerGovernanceRoutes(app,repository,tenantId,governance);
   registerCashRoutes(app, repository, tenantId, cash);
+  registerReportRoutes(app, repository, tenantId, cash);
+  registerControlRoutes(app, repository, tenantId);
+  registerFundingRoutes(app, repository, tenantId);
+  registerDatasetUploadRoutes(app, repository, tenantId);
+  registerAuditExportRoutes(app, repository, tenantId);
   registerProjectModelRoutes(app, repository, cash, bundles, valuations);
   registerModelVersionRoutes(app, repository, valuations);
   // Before the generic project evidence route, which would otherwise match this path.
@@ -399,6 +411,8 @@ export function createApp(
   registerProjectNameRoutes(app);
   registerProjectRoutes(app);
   registerProjectGrantRoutes(app);
+  registerAccessElevationRoutes(app);
+  registerAccessChangeRoutes(app);
   registerAccessReviewRoutes(app);
   registerMemberRoutes(app);
   registerPersonalRoutes(app, { repository, tenantId, security, demo });

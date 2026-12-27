@@ -47,3 +47,25 @@ CREATE TRIGGER gefi_refuse_new_access AFTER UPDATE ON "domain_dataset_provider_g
 --> statement-breakpoint
 CREATE TRIGGER gefi_refuse_new_access AFTER UPDATE ON "domain_projects" FOR EACH ROW
   WHEN (NEW.archived_at IS NULL AND OLD.archived_at IS NOT NULL) EXECUTE FUNCTION gefi_refuse_new_work();
+--> statement-breakpoint
+-- These tables record beginnings and endings in one history. Only a record that starts work, shares something or gives access is
+-- refused. A review, withdrawal, revocation, pause or end stays possible.
+CREATE TRIGGER gefi_refuse_new_work AFTER INSERT ON "domain_access_elevations" FOR EACH ROW
+  WHEN (NEW.kind IN ('requested', 'approved')) EXECUTE FUNCTION gefi_refuse_new_work();
+--> statement-breakpoint
+CREATE TRIGGER gefi_refuse_new_work AFTER INSERT ON "domain_control_records" FOR EACH ROW
+  WHEN (NEW.kind = 'grant' AND NEW.outcome = 'granted') EXECUTE FUNCTION gefi_refuse_new_work();
+--> statement-breakpoint
+CREATE TRIGGER gefi_refuse_new_work AFTER INSERT ON "domain_dataset_upload_records" FOR EACH ROW
+  WHEN (NEW.kind = 'grant') EXECUTE FUNCTION gefi_refuse_new_work();
+--> statement-breakpoint
+CREATE TRIGGER gefi_refuse_new_work AFTER INSERT ON "domain_dated_views" FOR EACH ROW EXECUTE FUNCTION gefi_refuse_new_work();
+--> statement-breakpoint
+CREATE TRIGGER gefi_refuse_new_work AFTER INSERT ON "domain_funding_gaps" FOR EACH ROW EXECUTE FUNCTION gefi_refuse_new_work();
+--> statement-breakpoint
+CREATE TRIGGER gefi_refuse_new_work AFTER INSERT ON "domain_funding_records" FOR EACH ROW
+  WHEN (NEW.kind = 'package') EXECUTE FUNCTION gefi_refuse_new_work();
+--> statement-breakpoint
+CREATE TRIGGER gefi_refuse_new_work AFTER INSERT ON "domain_report_records" FOR EACH ROW
+  WHEN (NEW.kind IN ('issue', 'copy', 'occurrence') OR (NEW.kind = 'copy_review' AND NEW.outcome = 'approve')
+    OR (NEW.kind = 'schedule' AND NEW.record #>> '{terms,paused}' IS DISTINCT FROM 'true')) EXECUTE FUNCTION gefi_refuse_new_work();

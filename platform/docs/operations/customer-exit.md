@@ -12,10 +12,10 @@ EXIT_DATABASE_URL=postgres://<operator>@<host>/<database> \
 
 It records the cutoff on the organisation and in its audit history. A change that is already being written is finished first, so each one is either before the cutoff or refused. Repeating the command keeps the first cutoff.
 
-- **Refused after the cutoff** (`organization_frozen`): new projects, models, jobs, runs, dataset snapshots, federation rounds, proposed changes, payments, members, invitations and grants. A changed role, a wider or longer grant and the return of a removed person or grant are refused too. Migration `0064` holds the list, and the database enforces it for every program.
-- **Still possible:** reading, finishing or cancelling accepted work, recording a payment that was already started, revoking access, and the export.
+- **Refused after the cutoff** (`organization_frozen`): new projects, models, jobs, runs, dataset snapshots, federation rounds, proposed changes, payments, members, invitations and grants, and also dataset uploads, dated views, funding gaps, funding packages, reports and copies of them. Temporary access cannot be asked for or approved. A changed role, a wider or longer grant and the return of a removed person or grant are refused too. Migration `0079` holds the list, and the database enforces it for every program.
+- **Still possible:** reading, finishing or cancelling accepted work, recording a payment that was already started, revoking or ending access, withdrawing a report, pausing a report schedule, and the export.
 - **Not finished:** a proposed change that would create a model and was not applied before the cutoff.
-- **Not covered:** experiment plans, holdout studies, dataset registrations and versions of existing model definitions.
+- **Not covered:** experiment plans, holdout studies, dataset registrations, versions of existing model definitions, and new entries in the control register.
 
 A request cannot set or lift a freeze: the API's database role is refused. Before you export, wait until the open work has ended, or cancel it. The package lists what is still open.
 
@@ -48,7 +48,8 @@ If you add a table, add a line for it to `EXIT_TABLES`, with a `key` when it has
 
 Held back:
 
-- a dataset snapshot, or a result made from a dataset, when the dataset's current terms do not permit it. Terms that are missing or unreadable count as no permission;
+- a dataset snapshot, an uploaded file with its records, or a result made from a dataset, when the dataset's current terms do not permit it or the file was withdrawn. Terms that are missing or unreadable count as no permission;
+- the content of every report and funding record in a project where such a result exists, because a record can repeat its figures;
 - email addresses and sign-in identities, until [#1257](https://github.com/GenerativeFinance/gefi/issues/1257) decides;
 - the sealed labels of a holdout study, because reading them counts as a use of the holdout. The digest is in the study row;
 - sign-in sessions, records from the payment provider and single federation contributions.

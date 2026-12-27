@@ -18,6 +18,8 @@ import { changedPackage, readPackage as read, sha } from "./exit-package-fixture
 const url = process.env.TEST_TENANT_EXIT_DATABASE_URL;
 const migrationsFolder = fileURLToPath(new URL("../drizzle", import.meta.url));
 const id = (org: number, n: number) => `15180000-000${org}-4000-8000-${String(n).padStart(12, "0")}`;
+/** The uploaded bytes of the leaving organisation, as PostgreSQL writes them in JSON. */
+const HEX = Buffer.from("ORG1:domain_dataset_upload_objects.bytes").toString("hex");
 const LEAVING = id(1, 1), STAYING = id(2, 1);
 
 describe.skipIf(!url)("exit package from PostgreSQL", () => {
@@ -160,8 +162,8 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
       await sql`insert into memberships(id, organization_id, user_id, role) values (${id(1, 3)}, ${LEAVING}, ${user}, 'owner') on conflict (id) do update set role = excluded.role`;
       await project(STAYING, "allowed");
       const guarded = await sql`select tgrelid::regclass::text as name from pg_trigger where tgname = 'gefi_refuse_new_work' order by 1`;
-      expect(guarded.map(row => row.name)).toEqual(["billing_operations", "domain_dataset_provider_grants", "domain_dataset_snapshots", "domain_jobs", "domain_project_grants", "domain_projects",
-        "domain_run_manifests", "memberships", "models", "organization_invitations", "tool_changes", "training_rounds"]);
+      expect(guarded.map(row => row.name)).toEqual(["billing_operations", "domain_access_elevations", "domain_control_records", "domain_dataset_provider_grants", "domain_dataset_snapshots",
+        "domain_dataset_upload_records", "domain_dated_views", "domain_funding_gaps", "domain_funding_records", "domain_jobs", "domain_project_grants", "domain_projects", "domain_report_records", "domain_run_manifests", "memberships", "models", "organization_invitations", "tool_changes", "training_rounds"]);
       // Access that ended cannot be given back or widened, and can still be narrowed and taken away.
       await sql`set session_replication_role = replica`; // It was given before the cutoff.
       await sql`insert into domain_project_grants(organization_id, project_id, user_id, permissions, expires_at) values (${LEAVING}, 'before', ${user}, array['runs:read','jobs:read'], '2027-06-01')`;
@@ -232,6 +234,8 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
           if (table === "budget_reservations" && column === "status" || table === "privacy_releases" && column === "state") return "reserved";
           if (table === "domain_jobs" && column === "body") return tx.json({ mark: `ORG${org}:${table}.${column}`, stage: "training" });
           if (table === "domain_holdout_events" && column === "event") return "reserved";
+          if (table === "domain_dataset_upload_records" && column === "kind") return "grant";
+          if (type === "bytea") return Buffer.from(`ORG${org}:${table}.${column}`);
           if (type === "uuid") return id(org, 9);
           if (type === "jsonb") return tx.json({ mark: `ORG${org}:${table}.${column}` });
           if (type === "_text") return [`ORG${org}:${table}.${column}`];
@@ -248,13 +252,16 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
     const { folder, manifest } = await leave();
     expect(manifest.tables.filter(row => tables.includes(row.name)).map(row => [row.name, row.rows])).toEqual(tables.map(name => [name, 1]));
     // The seeded dataset terms cannot be read, so nothing is assumed about them.
-    // Neither are they about stored bytes that no receipt refers to.
-    expect(manifest.withheldValues).toEqual([expect.objectContaining({ table: "domain_dataset_snapshots", id: id(1, 1000 + tables.indexOf("domain_dataset_snapshots")), column: "body" }),
-      expect.objectContaining({ table: "domain_run_output_objects", id: "ORG1:domain_run_output_objects.key", column: "bytes" })]);
+    const heldBack = (table: string, column: string, name = id(1, 1000 + tables.indexOf(table))) => expect.objectContaining({ table, id: name, column });
+    expect(manifest.withheldValues).toEqual([heldBack("domain_dataset_snapshots", "body"),
+      heldBack("domain_dataset_upload_objects", "bytes", `${id(1, 9)}/ORG1:domain_dataset_upload_objects.name`), heldBack("domain_dataset_upload_records", "record"),
+      // Stored bytes that no receipt refers to: nothing is assumed about them either.
+      heldBack("domain_run_output_objects", "bytes", "ORG1:domain_run_output_objects.key")]);
     const text = everything(folder);
     expect(text).not.toContain("ORG2");
+    expect(text).not.toContain(HEX);
     expect(text).not.toContain(id(2, 1).slice(0, 14));
-    const unmarked = ({ table, column }: { table: string; column: string }) => column === "id" || ["tool_changes.state", "domain_holdout_events.event", "budget_reservations.status", "privacy_releases.state"].includes(`${table}.${column}`);
+    const unmarked = ({ table, column }: { table: string; column: string }) => column === "id" || ["tool_changes.state", "domain_holdout_events.event", "domain_dataset_upload_records.kind", "budget_reservations.status", "privacy_releases.state"].includes(`${table}.${column}`);
     // Every marked value is in the package, except those the manifest says were held back.
     const missing = columns.filter(row => tables.includes(row.table) && ["text", "jsonb", "_text"].includes(row.type) && !unmarked(row) && !text.includes(`ORG1:${row.table}.${row.column}"`));
     const declared = columns.filter(row => {
@@ -263,7 +270,7 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
     }).filter(row => tables.includes(row.table) && ["text", "jsonb", "_text"].includes(row.type) && !unmarked(row));
     expect(missing).toEqual(declared);
     expect(manifest.openAtCutoff.map(row => row.item)).toEqual(["unfinished job", "unfinished federation operation", "unfinished federation effect",
-      "unfinished payment operation", "subscription not cancelled", "proposed or approved change", "cash review without a decision", "evidence review without a decision",
+      "unfinished payment operation", "subscription not cancelled", "proposed or approved change", "unfinished upload", "cash review without a decision", "evidence review without a decision",
       "governance review without a decision", "model release not settled", "holdout evaluation not closed", "privacy budget still reserved", "privacy release still reserved or possible", "member",
       "project grant in force", "data provider grant in force", "transport grant in force", "verifier admission in force", "browser session in force"]);
     for (const { ids } of manifest.openAtCutoff) for (const found of ids) if (!/^\d+$/.test(found)) expect(found).toContain(id(1, 1).slice(0, 14));
@@ -278,13 +285,74 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
         update governance_events set kind = 'decision.recorded', review_id = (select id from governance_reviews r where r.organization_id = governance_events.organization_id);
         update domain_model_use_release_outcomes set release_id = (select id from domain_model_use_releases r where r.organization_id = domain_model_use_release_outcomes.organization_id);
         update domain_holdout_events set event = 'retired';
-        update budget_reservations set status = 'released'; update privacy_releases set state = 'cancelled';
+        update domain_dataset_upload_records set kind = 'withdrawn'; update budget_reservations set status = 'released'; update privacy_releases set state = 'cancelled';
         update domain_project_grants set revoked_at = now(); update domain_dataset_provider_grants set expires_at = now() - interval '1 second';
         update transport_dispatch_grants set expires_at = now() - interval '1 second'; update browser_sessions set revoked_at = now();
         update verifier_revocations set admission_id = (select id from verifier_admissions a where a.organization_id = verifier_revocations.organization_id)`);
     });
     expect((await leave()).manifest.openAtCutoff).toEqual([{ item: "member", table: "memberships", ids: [id(1, 3)] }]);
+  });
 
+  // Uses the rows of the test above, whose dataset terms cannot be read.
+  // Copies of the rows of the test above. Only the freeze's own trigger runs, so that each table's other rules do not answer first.
+  it("refuses a record that starts work or gives access after the cutoff, and accepts one that ends it", async () => {
+    const paused = (value: boolean) => ({ kind: "schedule", record: { terms: { paused: value } } });
+    const cases: [string, object[], object[]][] = [
+      ["domain_access_elevations", [{ kind: "requested" }, { kind: "approved" }], [{ kind: "declined" }, { kind: "ended" }]],
+      ["domain_control_records", [{ kind: "grant", outcome: "granted" }], [{ kind: "grant", outcome: "revoked" }, { kind: "case_step", outcome: "close" }]],
+      ["domain_dataset_upload_records", [{ kind: "grant" }], [{ kind: "completed" }, { kind: "withdrawn" }]],
+      ["domain_dated_views", [{}], []],
+      ["domain_funding_gaps", [{}], []],
+      ["domain_funding_records", [{ kind: "package" }], [{ kind: "withdrawal" }, { kind: "obligation" }]],
+      ["domain_report_records", [{ kind: "issue" }, { kind: "copy" }, { kind: "occurrence" }, { kind: "copy_review", outcome: "approve" }, paused(false), { kind: "schedule", record: null }],
+        [{ kind: "copy_review", outcome: "reject" }, { kind: "revocation" }, { kind: "withdrawal" }, paused(true)]],
+    ];
+    await expect(sql.begin(async tx => {
+      const insert = (table: string, change: object, organization: string) => tx.savepoint(async inner => {
+        const fresh = { id: crypto.randomUUID(), sequence: 99, idempotency_key: "late", elevation_id: crypto.randomUUID(), upload_id: crypto.randomUUID(), copy_id: crypto.randomUUID(), calculation_sha256: "late", outcome: "late" };
+        const rows = await inner.unsafe(`insert into ${table} select (jsonb_populate_record(t, $1::text::jsonb)).* from ${table} t where organization_id = $2 limit 1 returning id`, [JSON.stringify({ ...fresh, ...change }), organization]);
+        expect(rows).toHaveLength(1);
+        await inner.unsafe(`delete from ${table} where id = $1`, [fresh.id]);
+      });
+      for (const [table] of cases) await tx.unsafe(`alter table ${table} disable trigger all; alter table ${table} enable trigger gefi_refuse_new_work`);
+      await tx`update organizations set frozen_at = now() where id = ${LEAVING}`;
+      for (const [table, refused, accepted] of cases) {
+        for (const change of refused) await expect(insert(table, change, LEAVING), `${table} ${JSON.stringify(change)}`).rejects.toMatchObject({ code: "GF001", message: "organization_frozen" });
+        for (const change of accepted) await insert(table, change, LEAVING);
+        for (const change of refused) await insert(table, change, STAYING);
+      }
+      throw new Error("undo");
+    })).rejects.toThrow("undo");
+  });
+
+  it("holds back every record that can repeat a figure whose data may not leave", async () => {
+    const quoting = [["domain_report_records", "record"], ["domain_funding_records", "record"], ["domain_funding_gaps", "result"]] as const;
+    await sql.begin(async tx => {
+      await tx`set local session_replication_role = replica`;
+      await tx`update domain_run_manifests set project_id = 'held', manifest = '{"body":{"datasets":[{"datasetId":"private"}]}}'`;
+      for (const [table] of quoting) await tx`update ${tx(table)} set project_id = 'held'`;
+    });
+    const { folder, manifest } = await leave(), text = everything(folder);
+    for (const [table, column] of quoting) {
+      expect(manifest.withheldValues).toContainEqual(expect.objectContaining({ table, column, reason: "The current terms of dataset private do not permit it, or its file was withdrawn." }));
+      expect(text).not.toContain(`ORG1:${table}.${column}"`);
+    }
+  });
+
+  it("hands over an uploaded file once its terms permit the raw records", async () => {
+    const terms = { schemaVersion: "gefi.domain.v1", id: "open-1", datasetId: "open", scope: { tenantId: LEAVING, projectId: "open" }, providerId: "fixture", version: 1, validFrom: "2000-01-01T00:00:00Z", expiresAt: "2099-01-01T00:00:00Z",
+      retentionUntil: "2099-01-01T00:00:00Z", revoked: false, permittedUses: ["derived_artifact"], permittedOutputs: ["derived_artifact", "raw_records"], existingArtifactAction: "quarantine" };
+    await sql.begin(async tx => {
+      await tx`set local session_replication_role = replica`;
+      await tx`update domain_dataset_policies set project_id = 'open', policy = ${JSON.stringify(terms)}::text::jsonb where organization_id = ${LEAVING}`;
+      await tx`update domain_dataset_upload_records set kind = 'grant', project_id = 'open', record = '{"datasetId":"open"}' where organization_id = ${LEAVING}`;
+    });
+    const { folder, manifest } = await leave();
+    expect(manifest.withheldValues.filter(value => value.table.startsWith("domain_dataset_upload"))).toEqual([]);
+    expect(everything(folder)).toContain(HEX);
+  });
+
+  it("holds back a value in more rows than one read of the cursor", async () => {
     // More rows than one read of the cursor, each with a value to hold back.
     await sql.begin(async tx => {
       await tx`set local session_replication_role = replica`;
