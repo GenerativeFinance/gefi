@@ -1,5 +1,6 @@
 export * from "./schema";
 export * from "./repository";
+export * from "./operator-report";
 export * from "./tenant-client";
 export * from "./migration-state";
 export * from "./personal-store";
