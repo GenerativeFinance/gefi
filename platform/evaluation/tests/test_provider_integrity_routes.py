@@ -351,6 +351,11 @@ class GFM63(Route):
                 'identity': 'substitute-feed', 'marker': at}
 
 
+class GFM63PointInTime(GFM63):
+    # The same questions, put to the replay that chooses its quotes by availability first.
+    inner_class = leakage.GFM63PointInTime
+
+
 # GF-M54 ---------------------------------------------------------------------------------------------------------
 class GFM54(Route):
     inner_class = leakage.GFM54
@@ -848,8 +853,8 @@ class PaperPortfolio(Route):
                 'identity': 'substitute-snapshot', 'marker': None}
 
 
-ADAPTERS = (GFM01Direct, GFM01Calendar, GFM01Factor, GFM68Prepared, GFM68Direct, GFM67, GFM04, GFM05, GFM63, GFM54, GFM52, GFM53,
-            GFM55, GFM51, GFM02, GFM61, GFM01NamedReplay, GFM04CurveInputs, GFM09, Int08Regression, CreditVintages,
+ADAPTERS = (GFM01Direct, GFM01Calendar, GFM01Factor, GFM68Prepared, GFM68Direct, GFM67, GFM04, GFM05, GFM63, GFM63PointInTime, GFM54, GFM52,
+            GFM53, GFM55, GFM51, GFM02, GFM61, GFM01NamedReplay, GFM04CurveInputs, GFM09, Int08Regression, CreditVintages,
             MarketReplayWindows, OptionFrames, FundedPaper, PaperPortfolio)
 
 
@@ -888,6 +893,11 @@ TABLE = {
         'control': CONTROL, 'stale': AGE, 'currency_geography': NA,
         # The later row replaces the earlier one in the quote book.
         'conflicting_providers': owner(U, 'Q1'),
+        'altered_history': NA, 'missing_observation': FLAGGED, 'provider_fallback': SOURCE},
+    'GF-M63 point-in-time replay': {
+        # A year-old quote precedes its own trading date, and two quotes available at the same time have no order.
+        'control': CONTROL, 'stale': refused('quote_available_before_its_trading_date'), 'currency_geography': NA,
+        'conflicting_providers': refused('two_quotes_for_one_contract_became_available_together'),
         'altered_history': NA, 'missing_observation': FLAGGED, 'provider_fallback': SOURCE},
     'GF-M54 purged replay': {
         'control': CONTROL, 'stale': refused('shifted_source'), 'currency_geography': NA,
@@ -954,7 +964,8 @@ EXPOSURE = {
     'GF-M01 direct nowcast': (None, False), 'GF-M01 release calendar': (None, False), 'GF-M01 factor bridge': (None, False),
     'GF-M68 prepared (point-in-time) route': (False, False), 'GF-M68 direct screen': (None, None),
     'GF-M67 ranking walk-forward': (True, False), 'GF-M04 ECB vintages': (None, True), 'GF-M05 source vintage': (True, True),
-    'GF-M63 calendar rule replay': (False, False), 'GF-M54 purged replay': (True, None), 'GF-M52 nested replay': (False, False),
+    'GF-M63 calendar rule replay': (False, False), 'GF-M63 point-in-time replay': (False, False),
+    'GF-M54 purged replay': (True, None), 'GF-M52 nested replay': (False, False),
     'GF-M53 event replay': (False, False), 'GF-M55 release replay': (False, False), 'GF-M51 trend experiment': (None, None),
     'GF-M02 portfolio experiment': (None, None), 'GF-M61 merger availability': (None, False),
     'GF-M01 named replay baseline': (None, True), 'GF-M04 curve inputs': (None, True), 'GF-M09 vendor incident replay': (True, True),
