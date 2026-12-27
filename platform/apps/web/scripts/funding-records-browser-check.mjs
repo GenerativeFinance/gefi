@@ -91,9 +91,9 @@ try {
   await said(finance, "Saved as a draft.");
   const firstDraft = (await sent).postDataJSON();
   const selected = page => page.getByRole("article", { name: "Selected application" }), makes = page => part(page, "Prepare").getByRole("button", { name: "Make the file for the funder" });
-  // The address names the open application, so a reload opens it again.
+  // The address names the open application, so a new visit opens it again.
   assert.equal(new URL(finance.url()).searchParams.get("application"), "pilot");
-  await finance.reload(); await selected(finance).waitFor();
+  const again = await as("finance"); await again.goto(finance.url()); await selected(again).waitFor(); await again.context().close();
   const view = selected(finance).getByRole("group", { name: "What the funder would get" });
   assert.match(await view.innerText(), /Other project costs[\s\S]*400\.00/);
   assert.doesNotMatch(await view.innerText(), /Salary|Supplier/);
@@ -183,12 +183,14 @@ try {
   // A second draft is dropped with a reason. It stays on record as withdrawn, can no longer be corrected or filed, and the first is untouched.
   const spare = JSON.parse(JSON.stringify(firstDraft).replaceAll('"pilot"', '"spare"'));
   assert.equal((await api("finance", `/v1/projects/${project}/funding/applications`, spare)).status, 201);
-  await finance.goto(`${base}/funding/applications?project=${project}&application=spare`);
-  await selected(finance).getByText("Drop this application", { exact: true }).click();
-  await selected(finance).getByLabel("Reason", { exact: true }).fill("The call was cancelled");
-  await selected(finance).getByRole("button", { name: "Withdraw for good" }).click();
-  await said(finance, "Withdrawn.");
-  await part(finance, "Prepare").waitFor({ state: "detached" });
+  const link = await as("finance");
+  await link.goto(`${base}/funding/applications?project=${project}&application=spare`);
+  await selected(link).getByText("Drop this application", { exact: true }).click();
+  await selected(link).getByLabel("Reason", { exact: true }).fill("The call was cancelled");
+  await selected(link).getByRole("button", { name: "Withdraw for good" }).click();
+  await said(link, "Withdrawn.");
+  await part(link, "Prepare").waitFor({ state: "detached" });
+  await link.context().close();
   assert.equal((await api("finance", `/v1/projects/${project}/funding/applications/spare`)).body.stage, "withdrawn");
   assert.equal((await state()).stage, "awarded");
 
