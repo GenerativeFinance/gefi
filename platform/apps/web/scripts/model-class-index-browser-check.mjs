@@ -21,7 +21,14 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(base + "/evaluation/model-classes");
+    // The index is reached from /evaluation by keyboard, as the first link of the recorded references.
+    await page.goto(base + "/evaluation");
+    const references = page.getByRole("navigation", { name: "Recorded evaluation references" }).getByRole("link");
+    assert.equal(await references.first().innerText(), "Find recorded studies by model class");
+    await references.first().focus();
+    await page.keyboard.press("Enter");
+    await page.waitForURL((url) => url.pathname === "/evaluation/model-classes");
+    await page.getByRole("heading", { level: 1, name: "Evaluation evidence by model class" }).waitFor();
     const index = page.getByTestId("model-class-index");
     await index.getByRole("heading", { name: "Recorded studies by model class" }).waitFor();
     for (const [id, studies] of Object.entries(EXPECTED)) {

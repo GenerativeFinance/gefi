@@ -554,13 +554,13 @@ Month-end cash, Jan–Dec 2028, USD (USD, Month). The chart always has an "Exact
 - **Kind:** Gated decision concept
 - **Issues:** #96 #112 #100 #994
 - **Lede:** Payouts are not available. This page says what has to be decided first, who decides, and what you can use in the meantime.
-- **Gated decision:** Payouts to data providers — Not available: needs an owner decision on whether GeFi pays providers at all, and a payment contract before any amount can be shown. No amount is owed, accrued or paid today.
+- **Gated decision:** Payouts to data providers — Not available: the owner decided on 24 December 2026 that GeFi does not hold or move money and pays no creator rewards. Counsel has not reviewed this. Anything else would need a new decision by the owner. No amount is owed, accrued or paid today.
 
 #### States
 
 | State ID | Label | Message | Primary action |
 |---|---|---|---|
-| `G10-S10.held` | Held | Not available until a decision is made — There is no payout to request. “Request payout” is switched off: pressing it does nothing and nothing is sent. | See how unavailable differs from zero → `G10-S13` |
+| `G10-S10.held` | Held | Not available: GeFi moves no money — There is no payout to request. “Request payout” is switched off: pressing it does nothing and nothing is sent. | See how unavailable differs from zero → `G10-S13` |
 | `G10-S10.nozero` | Unavailable, not zero | “Unavailable” does not mean nothing is owed — No rate exists, so no amount can be calculated in either direction. The page shows “Unavailable — no rate agreed”, not 0.00. | See the metric states → `G10-S13` |
 | `G10-S10.viewonly` | Not your decision | You can read this, not decide it — The decision belongs to the GeFi owner. Your role lets you read the options and what applies meanwhile. | See your current role → `G10-S06` |
 
