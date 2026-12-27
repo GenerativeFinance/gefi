@@ -1,0 +1,82 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M05",
+ "slug": "commodities-flow-nowcast",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm05-missing-quantity/development-attempt-1.json","sha256":"93dc4319278df65037f5e9b614f72d491ef4c9fe7f4ff645f4e0a0289646ac68"},
+  {"path":"platform/evaluation/results/gfm05-missing-quantity/final-attempt-1.json","sha256":"b11da262d7a363285aead0c6e20c562d4d9047987bfb999ec58dcfe0b611bcfc"},
+  {"path":"platform/evaluation/protocols/gfm05-missing-quantity-v1.json","sha256":"4fa98b754fb4bb2a1e7bc2fc81892e88d26488ed58ce9fa0cd94c25a9158e94a"}
+ ],
+ "measures": [
+  {
+   "kind": "accuracy",
+   "id": "missing-quantity-forecast",
+   "title": "Error of the estimated weekly quantity when some reports are missing",
+   "meaning": "How far a whole spread of possible results lies from the result that occurred, averaged over all cases.",
+   "better": {"side":"lower","because":"Zero would mean that every forecast put all its weight on the result that occurred."},
+   "test": {
+    "id": "gfm05-missing-quantity",
+    "name": "Test on made-up port weeks that were held back",
+    "protocol": null,
+    "outcome": {"text":"passed","source":1,"place":"status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"passed","source":0,"place":"status"}],
+    "note": null
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Public synthetic source, no AIS, satellite, customs credentials, market data, or price-related modeling.","source":2,"place":"limitations[0]"}},
+   "units": [{"label":"barrels","stated":[{"text":"barrels","source":1,"place":"contract.metrics[1].unit"}]}],
+   "rows": [
+    {
+     "label": "All held-back port weeks",
+     "figures": [
+      {"role":"model","label":"Estimate from ports of the same size","value":"655.7149658203125","unit":"barrels","range":null,"source":1,"place":"summary.conditional.crpsBarrels","missing":null},
+      {"role":"baseline","label":"Only the reported quantities","value":"7751.125","unit":"barrels","range":null,"source":1,"place":"summary.observedOnly.crpsBarrels","missing":null},
+      {
+       "role": "difference",
+       "label": "Model minus comparison (below zero: the model did better)",
+       "value": "-7095.4100341796875",
+       "unit": "barrels",
+       "range": {"low":"-7861.390640258789","high":"-6323.582824707031","place":"contract.metrics[1].interval"},
+       "source": 1,
+       "place": "contract.metrics[1].value",
+       "missing": null
+      },
+      {"role":"other","label":"Reported quantities scaled up by the number of ships","value":"1111.2708333333333","unit":"barrels","range":null,"source":1,"place":"summary.countScaled.crpsBarrels","missing":null},
+      {"role":"other","label":"Estimate from ports of every size","value":"3116.4532521565757","unit":"barrels","range":null,"source":1,"place":"summary.pooled.crpsBarrels","missing":null}
+     ],
+     "about": [],
+     "outcome": {"text":"passed","source":1,"place":"contract.criterionOutcomes[\"paired-crps-difference\"]"},
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The sum of the reports that had arrived, with nothing added for the missing ones.",
+    "facts": [
+     {"label":"Rule in the record (lt: the whole range has to lie below the limit)","text":"lt","source":1,"place":"contract.criteria[1].operator"},
+     {"label":"Limit for the difference","text":"0","source":1,"place":"contract.criteria[1].threshold"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [{"label":"Port weeks compared","text":"48","source":1,"place":"contract.metrics[1].denominator"},{"label":"Weeks","text":"24","source":2,"place":"data.final.weeks"}]
+   },
+   "range": {
+    "state": "recorded",
+    "text": "The range comes from drawing the weeks again many times.",
+    "facts": [{"label":"Level of the range","text":"0.95","source":1,"place":"pairedCrps.level"},{"label":"Times drawn","text":"1000","source":1,"place":"pairedCrps.replications"}]
+   },
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07","source":2,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [
+    {"text":"Known complete counts, cross-port exchangeability within declared size classes and reporting position independent of quantity are simulation assumptions. Real missing/unknown coverage remains unavailable.","source":2,"place":"limitations[1]"}
+   ],
+   "notMeasured": []
+  }
+ ],
+ "unread": [],
+ "attempts": [{"study":"gfm05-missing-quantity","trial":true,"text":"passed","source":0,"place":"status"}],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": ["The records also look at grain export figures of the United States Department of Agriculture (USDA) and at ship data of the United States ocean agency (NOAA). Their values are not shown, because their use has not been cleared. No error of the model was measured against them."]
+}

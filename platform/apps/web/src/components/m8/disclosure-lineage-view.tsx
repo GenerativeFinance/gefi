@@ -1,4 +1,5 @@
 'use client';
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import { useEffect, useState, useRef } from 'react';
 import { bytesSha, disclosureArchivePin, disclosureCase, disclosureReadinessFixture, disclosureReviewReadiness, evidenceWaitingSelection, readDisclosureArchive, type DisclosureArchive } from '@/lib/m8/disclosure-lineage';
 
@@ -63,7 +64,7 @@ export function DisclosureLineageView({ selected }: {
     }
     return <div className="col" style={{ gap: 16, minWidth: 0 }}>
   <div className="call"><p>Public synthetic reference · retained API component observations. No tenant document, professional review or delivered filing. The language provider and production disclosure workflow remain unavailable.</p></div>
-  <form action="/reports/disclosure-lineage" className="row" style={{ flexWrap: 'wrap' }}><label>Retained revision or failure <select name="case" defaultValue={selected ?? ''} key={selected}><option value="reviewed-original">Reviewed original</option><option value="corrected-draft">Correction awaiting review</option><option value="corrected-reviewed">Correction independently reviewed</option><option value="revision-draft">New source selection awaiting review</option><option value={evidenceWaitingSelection}>Draft missing risk evidence</option><option value="held">Held export</option><option value="unavailable">Delivery backend unavailable</option></select></label><button className="btn p">Inspect reference</button></form>
+  <form action="/reports/disclosure-lineage" className="row" style={{ flexWrap: 'wrap' }}><label>Retained revision or failure <select name="case" defaultValue={selected ?? ''}><option value="reviewed-original">Reviewed original</option><option value="corrected-draft">Correction awaiting review</option><option value="corrected-reviewed">Correction independently reviewed</option><option value="revision-draft">New source selection awaiting review</option><option value={evidenceWaitingSelection}>Draft missing risk evidence</option><option value="held">Held export</option><option value="unavailable">Delivery backend unavailable</option></select></label><button className="btn p">Inspect reference</button><FieldsFollowPage values={{ case: selected ?? '' }} /></form>
   {selected === null ? <p role="alert">Unknown or repeated selection. No revision or package shown. <a href="/reports/disclosure-lineage">Reset selection</a></p> : waitingFixture ? <section className="card col" aria-label="Disclosure lineage result" style={{ minWidth: 0 }}>
     <h2>Draft missing risk evidence</h2>
     <DraftReadiness draft={waitingFixture.draft} />

@@ -1,0 +1,237 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M72",
+  "slug": "transformer-sentiment-alpha",
+  "views": [
+    {
+      "id": "score-by-company",
+      "title": "What the news says about five companies, and what is bought or sold",
+      "shows": "For five made-up companies, the average score of the news, where the model buys after good news, sells after bad news and leaves doubtful news alone.",
+      "doesNotShow": "It does not show how the news was read, because the scores are given to the model.",
+      "form": "bars",
+      "unit": "news score, from -1 to 1",
+      "units": [
+        {
+          "label": "news score, from -1 to 1",
+          "stated": [
+            {
+              "text": "equal-weighted mean of cluster-representative scores in [-1,1]",
+              "source": "reference",
+              "place": "cases[0].observed.base.units.signal"
+            }
+          ]
+        },
+        {
+          "label": "share of the money, below zero when sold",
+          "stated": [
+            {
+              "text": "fraction of capital, signed (short < 0)",
+              "source": "reference",
+              "place": "cases[0].observed.units.weight"
+            }
+          ]
+        },
+        {
+          "label": "return as a share of the money",
+          "stated": [
+            {
+              "text": "grossReturn - cost, fraction of capital",
+              "source": "reference",
+              "place": "cases[0].observed.units.netReturn"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Company",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "issuerId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/sentiment-outcomes-2026-12-04-observed.json",
+          "sha256": "d34ca88faf31e6116dfbe76705d26823de73c3d01741e80b9ad50dc2fb23cea6"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.positions",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "score",
+          "label": "News score",
+          "role": "result",
+          "unit": "news score, from -1 to 1",
+          "list": 0,
+          "field": "signalExact",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "position",
+          "label": "Bought or sold",
+          "role": "result",
+          "unit": "share of the money, below zero when sold",
+          "list": 0,
+          "field": "weightExact",
+          "value": "fraction"
+        },
+        {
+          "id": "return",
+          "label": "Return of the share in the days after",
+          "role": "actual",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "forwardReturnExact",
+          "value": "fraction"
+        },
+        {
+          "id": "part",
+          "label": "Part of the total result",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "contributionExact",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A company without news has no score, and one that is left alone adds nothing to the result.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"AAA","name":"Company A","at":[0],"values":["4/5"],"cells":["1/2","1/20","1/40"]},
+        {"order":"BBB","name":"Company B","at":[1],"values":["-2/5"],"cells":["-1/2","-1/50","1/100"]},
+        {"order":"CCC","name":"Company C, news contradicts itself","at":[2],"values":["1/5"],"cells":["0/1","3/100",null]},
+        {"order":"DDD","name":"Company D, news too old","at":[3],"values":["1/10"],"cells":["0/1","1/100",null]},
+        {"order":"EEE","name":"Company E, no news","at":[4],"values":[null],"cells":["0/1","1/25",null]}
+      ]
+    },
+    {
+      "id": "result-by-case",
+      "title": "Result of acting on the news, by tested case",
+      "shows": "For each made-up case, the gain or loss before and after the costs of trading.",
+      "doesNotShow": "It does not show that news can predict prices, because the later returns are made up too.",
+      "form": "bars",
+      "unit": "return as a share of the money",
+      "units": [
+        {
+          "label": "return as a share of the money",
+          "stated": [
+            {
+              "text": "grossReturn - cost, fraction of capital",
+              "source": "reference",
+              "place": "cases[0].observed.units.netReturn"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/sentiment-outcomes-2026-12-04-observed.json",
+          "sha256": "d34ca88faf31e6116dfbe76705d26823de73c3d01741e80b9ad50dc2fb23cea6"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Before costs",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "observed.netOutcome.grossReturnExact",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "After costs",
+          "role": "result",
+          "unit": "return as a share of the money",
+          "list": 0,
+          "field": "observed.netOutcome.netReturnExact",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "Without all later returns the model gives no result, and a refused input is not calculated.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"sign_exclude_flagged_flat_book","name":"Doubtful news left alone","at":[0],"values":["7/200","17/500"],"cells":[]},
+        {"order":"sign_with_previous_positions","name":"Doubtful news left alone, shares already held","at":[1],"values":["7/200","139/4000"],"cells":[]},
+        {"order":"sign_include_flagged_cap_2","name":"Doubtful news used, twice the money at work","at":[2],"values":["11/200","53/1000"],"cells":[]},
+        {"order":"rank_include_demeaned","name":"Companies ranked by their news","at":[3],"values":["23/800","107/4000"],"cells":[]},
+        {"order":"all_flagged_excluded_flat","name":"All news too old, everything sold","at":[4],"values":["0/1","-1/2500"],"cells":[]},
+        {"order":"missing_return_unavailable","name":"Stopped: one later return is missing","at":[5],"values":[null,null],"cells":[]},
+        {"order":"look_ahead_window","name":"Input refused: return starts before the decision","at":[6],"values":[null,null],"cells":[]}
+      ]
+    }
+  ]
+}

@@ -22,7 +22,7 @@ export function ScenarioTailView({ runs, onInspect }: { runs: readonly TailRun[]
   const mark = (item: TailPath, tail: ReturnType<typeof closingTail>) =>
     item.closingMinor < tail.p5 ? "below p5" : item.closingMinor > tail.p95 ? "above p95" : "within p5–p95";
   return <section className="col" aria-labelledby="scenario-tail-title" data-testid="scenario-tail">
-    <h3 className="b" id="scenario-tail-title">Tails · June 2025 closing cash across every recorded path</h3>
+    <h4 className="b" id="scenario-tail-title">Tails · June 2025 closing cash across every recorded path</h4>
     <p className="sm">Each condition&apos;s 40 recorded paths, sorted by closing cash. These are exact recorded values, not resampled or extrapolated. The invented history is deliberately regular, so a narrow spread is a property of this fixture, not evidence of low risk.</p>
     <ul className="col sm" aria-label="Tail summary">
       {tails.map(({ run, tail }) => <li key={run.label}>

@@ -1009,7 +1009,7 @@ function View({ v }: { v: Values }) {
                 <section style={st.panel}>
                   <div style={st.rowBetween}>
                     <h3 style={st.h15}>Can the only owner be removed?</h3>
-                    <span style={st.pill}>Proposed rule, #2054</span>
+                    <span style={st.pill}>Rule on main, #2054. Simulated here</span>
                   </div>
                   <p
                     id="ow_1517"
@@ -1815,7 +1815,9 @@ function View({ v }: { v: Values }) {
                           <br />
                           last_owner_required, email_in_use
                           <br />
-                          <span style={st.muted}>Open pull request #2054 at d946d8cc4, checked on 24 Dec 2026. Not on main.</span>
+                          <span style={st.muted}>
+                            On main since 25 Dec 2026, #2054 (member-routes.ts). This page does not call it.
+                          </span>
                         </li>
                         <li style={st.logEntry}>
                           <strong>Findings: not used, ends soon, outside reviewer without an end</strong>
@@ -1823,8 +1825,8 @@ function View({ v }: { v: Values }) {
                           dormantAfterDays, expiringWithinDays
                           <br />
                           <span style={st.muted}>
-                            Open pull request #2016 at 9ad2a38a9, checked on 24 Dec 2026. Not on main. Ended access, service accounts,
-                            groups and the only owner are added here.
+                            #2016 at 9ad2a38a9, checked on 24 Dec 2026. Merged into the branch of open pull request #1903, not
+                            into main. Ended access, service accounts, groups and the only owner are added here.
                           </span>
                         </li>
                         <li style={st.logEntry}>
@@ -1832,7 +1834,9 @@ function View({ v }: { v: Values }) {
                           <br />
                           grant_expiry_in_past
                           <br />
-                          <span style={st.muted}>Open draft pull request #1903 at e6750c35a, checked on 24 Dec 2026. Not on main.</span>
+                          <span style={st.muted}>
+                            On main since 25 Dec 2026, merged with #2054 (project-grant-routes.ts). This page does not call it.
+                          </span>
                         </li>
                         <li style={st.logEntry}>
                           <strong>Before and after, receipt, confirmation, group rules, higher access, decisions, evidence</strong>

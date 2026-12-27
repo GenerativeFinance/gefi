@@ -14,7 +14,7 @@ import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import {
-  DATABASE_ROLES, RLS_DERIVED_TENANT_TABLES, RLS_GLOBAL_TABLES, RLS_POLICY_NAME, RLS_PROVISIONING_ONLY_TABLES, RLS_TEMPORARY_EXCEPTIONS,
+  DATABASE_ROLES, RLS_DERIVED_TENANT_TABLES, RLS_GLOBAL_TABLES, RLS_PERSONAL_TABLES, RLS_POLICY_NAME, RLS_PROVISIONING_ONLY_TABLES, RLS_TEMPORARY_EXCEPTIONS,
 } from "../src/row-level-security";
 import { deployDatabase } from "../src/deploy-database";
 
@@ -40,17 +40,47 @@ const withUser = (base: string, user: string, database?: string) => {
 };
 const databaseName = (base: string) => new URL(base).pathname.slice(1);
 
+/** The organisation of the transaction, as PostgreSQL prints it in a policy. */
+const TENANT = "(NULLIF(current_setting('gefi.organization_id'::text, true), ''::text))::uuid";
+/** The person of a personal request (#1256), printed the same way. Unset in every organisation request. */
+const PERSON = "NULLIF(current_setting('gefi.personal_subject'::text, true), ''::text)";
+type Policy = { name: string; cmd: string; permissive: string; using: string | null; check: string | null };
+/**
+ * True when the tenant policy is the only one that lets rows through, and its expression ties each row to the
+ * transaction's organisation. PostgreSQL joins permissive policies with OR, so a second one would widen access.
+ */
+function confined(table: string, hasOrg: boolean, policies: Policy[]) {
+  const permissive = policies.filter(policy => policy.permissive === "PERMISSIVE"), [policy] = permissive;
+  if (permissive.length !== 1 || policy!.name !== RLS_POLICY_NAME || policy!.cmd !== "ALL") return false;
+  if ((RLS_PERSONAL_TABLES as readonly string[]).includes(table)) {
+    // Stricter than a tenant table: the organisation and the person, word for word, and a written row is always checked.
+    const plain = (expression: string | null) => (expression ?? "").replace(/\s+/g, " ");
+    const own = `((organization_id = ${TENANT}) AND (identity_subject = ${PERSON}))`;
+    const read = table === "personal_workspaces" ? `((organization_id = ${TENANT}) AND (${PERSON} IS NOT NULL))` : own;
+    return hasOrg && plain(policy!.using) === read && plain(policy!.check) === own;
+  }
+  const holds = (expression: string | null) => {
+    const text = (expression ?? "").replace(/\s+/g, " ");
+    if (hasOrg) return text === `(organization_id = ${TENANT})`;
+    if (table === "organizations") return text === `(id = ${TENANT})`;
+    // Reached through a parent row: one EXISTS over this table's own key, with no OR that could let other rows in.
+    return text.startsWith("(EXISTS ( SELECT 1 FROM ") && text.includes(`= ${table}.`) && text.endsWith(`(m.organization_id = ${TENANT}))))`) && !/ OR /i.test(text);
+  };
+  return holds(policy!.using) && (policy!.check === null || holds(policy!.check));
+}
+
 /** Tables that should carry forced RLS but do not, read from the catalogue. */
 async function unprotectedTables(sql: postgres.Sql) {
-  const rows = await sql<{ table: string; hasOrg: boolean; rls: boolean; forced: boolean; policies: string[] }[]>`
+  const rows = await sql<{ table: string; hasOrg: boolean; rls: boolean; forced: boolean; policies: Policy[] }[]>`
     select c.relname as table,
            exists(select 1 from information_schema.columns k where k.table_schema='public' and k.table_name=c.relname and k.column_name='organization_id') as "hasOrg",
            c.relrowsecurity as rls, c.relforcerowsecurity as forced,
-           coalesce((select array_agg(p.policyname::text) from pg_policies p where p.schemaname='public' and p.tablename=c.relname), '{}') as policies
+           coalesce((select jsonb_agg(jsonb_build_object('name', p.policyname, 'cmd', p.cmd, 'permissive', p.permissive, 'using', p.qual, 'check', p.with_check))
+             from pg_policies p where p.schemaname='public' and p.tablename=c.relname), '[]') as policies
     from pg_class c join pg_namespace n on n.oid=c.relnamespace
     where n.nspname='public' and c.relkind in ('r','p') order by c.relname`;
   const exempt = new Set<string>([...RLS_TEMPORARY_EXCEPTIONS, ...Object.keys(RLS_GLOBAL_TABLES)]);
-  return rows.filter(row => !exempt.has(row.table) && !(row.rls && row.forced && row.policies.includes(RLS_POLICY_NAME)))
+  return rows.filter(row => !exempt.has(row.table) && !(row.rls && row.forced && confined(row.table, row.hasOrg, row.policies)))
     .map(row => `${row.table}${row.hasOrg ? "" : " (no organization_id and not listed as global)"}`);
 }
 
@@ -243,7 +273,7 @@ if (url) describe("forced row-level security through the restricted application 
     expect(await unprotectedTables(admin)).toEqual([]);
     const counted = await admin`select count(*)::int as n from pg_class c join pg_namespace n on n.oid=c.relnamespace
       where n.nspname='public' and c.relforcerowsecurity`;
-    expect(counted[0]!.n).toBe(89);
+    expect(counted[0]!.n).toBe(104);
   });
 
   it("the catalogue test fails for a table added without a policy", async () => {
@@ -254,6 +284,31 @@ if (url) describe("forced row-level security through the restricted application 
         "rls_probe_unlisted (no organization_id and not listed as global)", "rls_probe_unprotected",
       ]);
     } finally { await admin`drop table rls_probe_unprotected, rls_probe_unlisted`; }
+  });
+
+  it.each([
+    ["a tenant policy that lets every row through", `create policy ${RLS_POLICY_NAME} on rls_probe using (true)`],
+    ["a tenant policy that checks no written row", `create policy ${RLS_POLICY_NAME} on rls_probe using (organization_id = nullif(current_setting('gefi.organization_id', true), '')::uuid) with check (true)`],
+    ["a second policy that widens the first", `create policy ${RLS_POLICY_NAME} on rls_probe using (organization_id = nullif(current_setting('gefi.organization_id', true), '')::uuid); create policy wide on rls_probe using (true)`],
+  ])("the catalogue test fails for %s", async (_name, policies) => {
+    await admin`create table rls_probe (id uuid primary key, organization_id uuid not null)`;
+    try {
+      await admin.unsafe(`alter table rls_probe enable row level security; alter table rls_probe force row level security; ${policies}`);
+      expect(await unprotectedTables(admin)).toEqual(["rls_probe"]);
+    } finally { await admin`drop table rls_probe`; }
+  });
+
+  it.each([
+    ["does not ask for the person", `alter policy ${RLS_POLICY_NAME} on personal_runs using (organization_id = nullif(current_setting('gefi.organization_id', true), '')::uuid)`],
+    ["lets a row be written for anyone", `alter policy ${RLS_POLICY_NAME} on personal_runs with check (organization_id = nullif(current_setting('gefi.organization_id', true), '')::uuid)`],
+    ["is joined by a second one", "create policy wide on personal_runs using (true)"],
+  ])("the catalogue test fails for a personal table whose policy %s", async (_name, change) => {
+    const undone = new Error("undone");
+    await expect(admin.begin(async sql => {
+      await sql.unsafe(change);
+      expect(await unprotectedTables(sql as unknown as postgres.Sql)).toEqual(["personal_runs"]);
+      throw undone;
+    })).rejects.toBe(undone);
   });
 
   it("no table is a temporary exception; the fifteen without organization_id derive their tenant", async () => {

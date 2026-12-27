@@ -15,7 +15,7 @@ const url = process.env.TEST_BILLING_DATABASE_URL, restore = process.env.RESTORE
 const org = randomUUID(), other = randomUUID(), adminId = randomUUID(), viewerId = randomUUID();
 const secret = 'fixture-only-webhook-secret-not-live';
 let db: ReturnType<typeof postgres>, repo: ReturnType<typeof postgresRepository>;
-const security: ApiSecurity = { mode: 'authenticated', audience: 'billing-fixture', verifyIdentity: async (request) => { const viewer = request.headers.get('authorization')?.endsWith('viewer'), now = Math.floor(Date.now() / 1000); return { active: true, credential_type: 'user', claims: { iss: 'https://github.com', sub: `github|${viewer ? 202 : 201}`, aud: 'billing-fixture', iat: now - 1, exp: now + 120 } }; } };
+const security: ApiSecurity = { mode: 'authenticated', identityEnvironment: 'dev', audience: 'billing-fixture', verifyIdentity: async (request) => { const viewer = request.headers.get('authorization')?.endsWith('viewer'), now = Math.floor(Date.now() / 1000); return { active: true, credential_type: 'user', claims: { iss: 'https://github.com', sub: `github|${viewer ? 202 : 201}`, aud: 'billing-fixture', iat: now - 1, exp: now + 120 } }; } };
 class ProviderFixture implements BillingProvider {
     sessions = new Map<string, {
         sessionId: string;

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent, type RefObject } from "rea
 import { PF_01, usd } from "@/lib/m8/fixtures";
 import type { LocalDraftKind } from "@/lib/m8/module-workflows";
 import {
-  CURRENCY, DATA_CONDITIONS, PRICE_DATE_LABEL, holdingsFor, proposalId, proposeRebalance, simulateOrders,
+  CURRENCY, DATA_CONDITIONS, PRICE_DATE_LABEL, holdingsFor, parseReserve, proposalId, proposeRebalance, shortfallMessage, simulateOrders,
   type Blocked, type DataCondition, type Proposal, type SimulatedReceipt,
 } from "@/lib/m8/paper-rebalance";
 
@@ -48,7 +48,7 @@ export function PortfolioRebalance({ keep, onSnapshotChange, initialCondition = 
   const proposal = result?.ok ? result : null;
   const feeError = blocked?.fieldErrors.find(e => e.field === "fee")?.message;
   const reserveError = blocked?.fieldErrors.find(e => e.field === "reserve")?.message
-    ?? (blocked?.cashShortfall ? `Ending cash would be ${CURRENCY} ${usd(blocked.cashShortfall.endCash, 2)}, below the ${CURRENCY} ${usd(blocked.cashShortfall.reserve, 2)} you asked to keep.` : undefined);
+    ?? (blocked?.cashShortfall ? shortfallMessage(blocked.cashShortfall) : undefined);
 
   /** Any input change discards the earlier proposal and review; an issued simulated receipt stays as a labelled record. */
   function invalidate() {
@@ -65,11 +65,12 @@ export function PortfolioRebalance({ keep, onSnapshotChange, initialCondition = 
     setFocusTarget(next.ok ? "preview" : next.fieldErrors.some(e => e.field === "fee") ? "fee"
       : next.fieldErrors.length || next.cashShortfall ? "reserve" : "blocked");
   }
+  const reserveReading = parseReserve(reserve);
   const priceDate = condition === "complete" ? PRICE_DATE_LABEL : `${PRICE_DATE_LABEL} fixture (demo condition)`;
 
   return (
     <section className="card col pf" id="pf-rebalance" aria-labelledby="pf-title">
-      <h2 className="b" id="pf-title">PF-01 · paper rebalance proposal</h2>
+      <h2 className="b" id="pf-title" tabIndex={-1}>PF-01 · paper rebalance proposal</h2>
       <dl className="kvs sm">
         <dt>Account</dt><dd>PF-01 paper portfolio (fixture)</dd>
         <dt>Mode</dt><dd><b>Paper · simulated.</b> Live orders are unavailable: no broker or account is connected.</dd>
@@ -96,13 +97,14 @@ export function PortfolioRebalance({ keep, onSnapshotChange, initialCondition = 
         <div className="col">
           <label className="sm" htmlFor="pf-reserve">Cash to keep after the rebalance ({CURRENCY})</label>
           <input ref={reserveInput} id="pf-reserve" name="reserve" className="btn" inputMode="decimal" value={reserve}
-            aria-invalid={!!reserveError} aria-describedby="pf-reserve-help"
+            aria-invalid={!!reserveError} aria-describedby={`pf-reserve-help${reserveReading.ok ? " pf-reserve-reading" : ""}`}
             onChange={event => { setReserve(event.target.value); invalidate(); }} />
           <p id="pf-reserve-help" className={`xs ${reserveError ? "bad-t" : "mu"}`}>
-            {reserveError
-              ? <>{reserveError} Buys {usd(blocked?.cashShortfall?.buys ?? 0, 2)} − sells {usd(blocked?.cashShortfall?.sells ?? 0, 2)} + fees {usd(blocked?.cashShortfall?.fees ?? 0, 2)} would leave too little of the {usd(PF_01.cash, 2)} starting cash. Lower this amount to continue; the proposal does not shrink orders to fit.</>
-              : "Insufficient cash blocks the proposal instead of trimming orders. 0 means any non-negative ending cash."}
+            {blocked?.cashShortfall
+              ? <>{reserveError} Buys {usd(blocked.cashShortfall.buys, 2)} − sells {usd(blocked.cashShortfall.sells, 2)} + fees {usd(blocked.cashShortfall.fees, 2)} would leave too little of the {usd(PF_01.cash, 2)} starting cash. Lower this amount to continue; the proposal does not shrink orders to fit.</>
+              : reserveError ?? "Insufficient cash blocks the proposal instead of trimming orders. 0 means any non-negative ending cash. Use a period for decimals, and commas only to group digits in threes."}
           </p>
+          {reserveReading.ok && <p id="pf-reserve-reading" className="xs">Read as {CURRENCY} {usd(reserveReading.usd, 2)}</p>}
         </div>
         <label className="col sm">
           Price and holdings snapshot
