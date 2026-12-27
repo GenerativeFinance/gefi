@@ -67,7 +67,7 @@ try {
     await nav.getByRole("link", { name: "Assumptions & graph" }).click();
     await page.getByLabel(/· A-03/).fill("abc");
     await page.getByRole("button", { name: "Calculate local snapshot" }).click();
-    await page.getByText(/Enter a percentage as a number/).first().waitFor();
+    await page.getByText(/Enter a percentage such as 3 or 2\.5/).first().waitFor();
     assert.equal(new URL(page.url()).searchParams.get("run"), "RUN-2292", "a refused calculation keeps the run");
     await nav.getByRole("link", { name: "Review packet" }).click();
     await input.waitFor();

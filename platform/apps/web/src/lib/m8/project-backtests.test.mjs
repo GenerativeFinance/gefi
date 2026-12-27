@@ -31,6 +31,7 @@ test("refusals keep their reason, and other failures say nothing about what exis
   assert.match((await asked(400, { error: "input_refused", detail: { code: "FIELD_INVALID", field: "plan.costs.feeBps" } })).text, /Check “Fee”/);
   assert.match(reasonText("FIELD_INVALID", "bars.AAA.3.mid"), /bars\.AAA\.3\.mid/);
   assert.match((await asked(429, { error: "backtest_busy" })).text, /Try again/);
+  assert.match((await asked(429, { error: "too_many_requests" })).text, /Wait a minute/);
   assert.match(reasonText("SOMETHING_NEW"), /SOMETHING_NEW/);
   for (const [status, body, kind] of [[401, {}, "signed_out"], [403, {}, "denied"], [404, { error: "not_found" }, "not_found"], [503, { error: "backtests_unavailable" }, "unavailable"], [502, "<html>", "unavailable"], [200, { decisions: 1 }, "malformed"], [200, "text", "malformed"]])
     assert.deepEqual(await asked(status, body), { kind });

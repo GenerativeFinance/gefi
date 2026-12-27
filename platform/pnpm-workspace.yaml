@@ -12,3 +12,7 @@ overrides:
   "gel>shell-quote": "^1.11.0"
   # The Pages adapter's minifier pins Terser before the sourcemap disclosure fix.
   "@node-minify/terser@10.5.0>terser": "5.51.3"
+
+patchedDependencies:
+  # A transaction whose connection was lost must not write again; see packages/db/tests/connection-loss.test.ts.
+  "postgres@3.4.10": "packages/db/patches/postgres@3.4.10.patch"

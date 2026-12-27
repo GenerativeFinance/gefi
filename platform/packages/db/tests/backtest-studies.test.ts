@@ -31,7 +31,7 @@ if (url) describe("project backtests over HTTP", () => {
     repository = postgresRepository(target.toString()); client = postgresTenantClient(target.toString());
   };
   const appOf = (organizationId: string, producer: BacktestProducer) => {
-    const security: ApiSecurity = { mode: "authenticated", audience: "backtests-test", verifyIdentity: async request => {
+    const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev", audience: "backtests-test", verifyIdentity: async request => {
       const n = /^Bearer gho_backtests(\d+)$/.exec(request.headers.get("authorization") ?? "")?.[1], now = Math.floor(Date.now() / 1000);
       return n ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: `github|1548${n}`, aud: "backtests-test", iat: now - 1, exp: now + 60 } } : { active: false };
     } };

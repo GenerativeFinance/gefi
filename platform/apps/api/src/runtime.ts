@@ -15,6 +15,7 @@ import { createGenuineVerifier, registerVerifierAdmissionBroker, type NumericVer
 import { createApp } from "./index.js";
 import { releaseExecutorFromEnvironment } from "./node-release-executor.js";
 import { createReadiness } from "./readiness.js";
+import { createRequestQuota } from "./request-quota.js";
 import { readRuntimeConfig, requireSupportedRuntime } from "./runtime-config.js";
 import { groundedOptionsFromEnvironment } from "./generative/runtime.js";
 
@@ -78,7 +79,8 @@ export function createRuntime(
     governanceAdapter = { ...governanceAdapter, deploy: releaseExecutor };
   }
   const grounded = groundedOptionsFromEnvironment(env, repository);
-  const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations, config.mode, backtests);
+  const limited = security?.mode === "authenticated" ? { ...security, quota: security.quota ?? createRequestQuota() } : security;
+  const app = createApp(repository, tenantId, limited, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations, config.mode, backtests);
   if (jobs) {
     if (!tenantId) throw new Error("Job workers require authenticated PostgreSQL");
     if (numericVerifier && jobs.credentials.some(worker => worker.token === numericVerifier.serviceToken ||

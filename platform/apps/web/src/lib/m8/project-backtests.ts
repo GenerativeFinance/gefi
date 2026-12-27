@@ -71,6 +71,7 @@ const REASONS: Record<string, string> = {
   BUDGET_EXCEEDED: "The strategy would place more orders than you allowed.", FAST_NOT_BELOW_SLOW: "The fast window must be shorter than the slow one.",
   STRATEGY_INVALID: "Check the quantity and holding period.", PLAN_INVALID: "Check the cut-off (written like 2027-12-31T00:00:00Z), participation and block length.", CALENDAR_MISMATCH: "Every asset needs the same dates, in order.",
   SETUP_DIFFERS: "These runs used different costs, dates, benchmarks or sizes, so their results cannot be compared.", RUNTIME_DIFFERS: "These runs were calculated by different software, so they cannot be compared.",
+  too_many_requests: "You have made many changes in a short time. Wait a minute, then try again. Your entries are kept.",
   backtest_busy: "Several previews are running already. Try again in a moment.", NUMBER_INVALID: "One of the amounts is not a plain number.",
   COMPARISON_INVALID: "Choose exactly two strategies, and run both on every feed.", RUN_INCOMPLETE: "One of these runs is incomplete.", RUN_NOT_FINISHED: "One of these runs has no result.",
 };
