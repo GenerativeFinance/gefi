@@ -93,6 +93,50 @@ export function currentDatasetUse(state: MemoryStore, scope: Scope, snapshotId: 
   return useSnapshot(state, scope, snapshotFor(state, scope, snapshotId), use, output, now);
 }
 
+/** The dataset, and its policy in force. Null when no policy was ever recorded. */
+export function currentDatasetPolicy(state: MemoryStore, scope: Scope, datasetId: string) {
+  const dataset = datasetFor(state, scope, datasetId), row = currentPolicy(state, scope, dataset.id);
+  if (!row) return { dataset, policy: null };
+  const body = DataPolicy.parse(row.policy);
+  if (domainDigest("data-policy", body) !== row.policyDigest) throw new Error("dataset_policy_integrity_failed");
+  return { dataset, policy: { body, policyDigest: row.policyDigest } };
+}
+export const datasetSchemaDigest = (dataset: Dataset) => domainDigest("data-schema", dataset.fields);
+
+/** The snapshot that admitting one uploaded file creates (#1536). */
+export const uploadSnapshotId = (uploadId: string) => `upload-${uploadId}`;
+const fileWithdrawn = (state: MemoryStore, scope: Scope, snapshotId: string) => state.datasetUploadRecords.some(row =>
+  row.kind === "withdrawn" && row.organizationId === scope.tenantId && row.projectId === scope.projectId && uploadSnapshotId(row.uploadId) === snapshotId);
+
+/** The source-terms register that admission uses unless a test passes its own. */
+export const sourceRegister = (sources?: DatasetServices["sources"]) => sources ?? productionRegister();
+
+/** Store one snapshot with its source binding (#1252). The caller has already checked who may provide this dataset. */
+export function storeSnapshot(state: MemoryStore, body: Snapshot["body"], source: unknown, by: { actorId: string; at: Date }, sources?: DatasetServices["sources"]): Snapshot {
+  const { scope } = body, dataset = datasetFor(state, scope, body.datasetId), policy = currentPolicy(state, scope, dataset.id);
+  const common = { organizationId: scope.tenantId, projectId: scope.projectId, createdAt: by.at };
+  if (!policy || body.providerId !== dataset.providerId || body.policyDigest !== policy.policyDigest ||
+    body.schemaDigest !== datasetSchemaDigest(dataset)) throw new Error("snapshot_binding_mismatch");
+  const id = scopedDomainId(scope.projectId, body.id);
+  if (state.datasetSnapshots.some(row => row.id === id)) throw new Error("snapshot_exists");
+  if (body.parentSnapshotId) {
+    const parent = snapshotFor(state, scope, body.parentSnapshotId);
+    if (parent.body.datasetId !== body.datasetId || Date.parse(parent.body.asOf) >= Date.parse(body.asOf)) {
+      throw new Error("invalid_correction_lineage");
+    }
+  }
+  const binding = admitSnapshotSource(sourceRegister(sources), source, DataPolicy.parse(policy.policy), by.at);
+  const snapshotDigest = domainDigest("dataset-snapshot", body);
+  const datasetId = scopedDomainId(scope.projectId, body.datasetId);
+  state.datasetSnapshots.push({ ...common, id, datasetId,
+    policyDigest: body.policyDigest, parentSnapshotId: body.parentSnapshotId && scopedDomainId(scope.projectId, body.parentSnapshotId),
+    body, snapshotDigest });
+  state.datasetSnapshotSources.push({ ...common, id, datasetId, sourceId: binding.sourceId, termsVersion: binding.termsVersion,
+    retrievedAt: new Date(binding.retrieval.retrievedAt), retrievedBy: binding.retrieval.retrievedBy, locator: binding.retrieval.locator,
+    retrievedSha256: binding.retrieval.sha256, recordedBy: by.actorId });
+  return immutable({ snapshotDigest, body });
+}
+
 function useSnapshot(state: MemoryStore, scope: Scope, snapshot: Snapshot, use: Use, output: Output, now: Date) {
   const dataset = datasetFor(state, scope, snapshot.body.datasetId);
   const current = currentPolicy(state, scope, dataset.id);
@@ -104,6 +148,7 @@ function useSnapshot(state: MemoryStore, scope: Scope, snapshot: Snapshot, use: 
     return { status: "blocked" as const, existingArtifactAction: decision.existingArtifactAction,
       reason: "rights_expired_revoked_or_incompatible" };
   }
+  if (fileWithdrawn(state, scope, snapshot.body.id)) return { status: "blocked" as const, reason: "source_file_withdrawn" };
   if (snapshot.body.quality.some(check => check.status !== "passed")) return { status: "blocked" as const, reason: "quality_not_accepted" };
   if (dataset.storageBoundary === "participant_local" && output === "raw_records") {
     return { status: "blocked" as const, reason: "raw_data_stays_local" };
@@ -243,27 +288,7 @@ export function createDatasetRepository(repository: Repository, principal: Verif
         authorize(access, scope, "datasets:write");
         const dataset = datasetFor(state, scope, body.datasetId);
         assertProvider(state, access, actor, dataset);
-        const policy = currentPolicy(state, scope, dataset.id);
-        if (!policy || body.providerId !== dataset.providerId || body.policyDigest !== policy.policyDigest ||
-          body.schemaDigest !== domainDigest("data-schema", dataset.fields)) throw new Error("snapshot_binding_mismatch");
-        const id = scopedDomainId(scope.projectId, body.id);
-        if (state.datasetSnapshots.some(row => row.id === id)) throw new Error("snapshot_exists");
-        if (body.parentSnapshotId) {
-          const parent = snapshotFor(state, scope, body.parentSnapshotId);
-          if (parent.body.datasetId !== body.datasetId || Date.parse(parent.body.asOf) >= Date.parse(body.asOf)) {
-            throw new Error("invalid_correction_lineage");
-          }
-        }
-        const binding = admitSnapshotSource(services.sources ?? productionRegister(), source, DataPolicy.parse(policy.policy), now());
-        const snapshotDigest = domainDigest("dataset-snapshot", body);
-        const datasetId = scopedDomainId(scope.projectId, body.datasetId);
-        state.datasetSnapshots.push({ ...common(scope), id, datasetId,
-          policyDigest: body.policyDigest, parentSnapshotId: body.parentSnapshotId && scopedDomainId(scope.projectId, body.parentSnapshotId),
-          body, snapshotDigest });
-        state.datasetSnapshotSources.push({ ...common(scope), id, datasetId, sourceId: binding.sourceId, termsVersion: binding.termsVersion,
-          retrievedAt: new Date(binding.retrieval.retrievedAt), retrievedBy: binding.retrieval.retrievedBy, locator: binding.retrieval.locator,
-          retrievedSha256: binding.retrieval.sha256, recordedBy: actor.userId });
-        return immutable({ snapshotDigest, body });
+        return storeSnapshot(state, body, source, { actorId: actor.userId, at: now() }, services.sources);
       }, body.scope.projectId);
     },
     resolve(scope: Scope, snapshotId: string) {
