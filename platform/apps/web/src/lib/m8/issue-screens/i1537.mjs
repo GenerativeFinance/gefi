@@ -1216,7 +1216,10 @@ const ADVICE = (S, r, q, kp, tot, drafted) => {
           : q.still
             ? A("yes", "nothing can start. The assistant stays off until #1574 is decided.")
             : S.r !== "in"
-              ? A("yes", "M. Haddad still has to approve the exact copy CPY-0006 on #1553, and issuing is held. Nothing is sent from here.")
+              ? A(
+                  "yes",
+                  "A. Okafor has to approve this share: the person, the purpose and an end date. No approval is recorded. M. Haddad also has to approve the exact copy CPY-0006 on #1553. Nothing is sent from here.",
+                )
               : S.op === "historical_replay"
                 ? A("yes", NM[S.pe] + " can look at the runs of PRJ-014. This page starts nothing.")
                 : A("yes", "no other permission is missing for this use inside GeFi. This page starts nothing.");
@@ -1250,7 +1253,7 @@ const ADVICE = (S, r, q, kp, tot, drafted) => {
         ) +
         " alone does not help."
       : "",
-    other = tot ? " A different question is allowed: one total from DS-052 for S. Brandt. That question has " + DIFF(S) + "." : "";
+    other = tot ? " The terms allow a different question: one total from DS-052 for S. Brandt. That question has " + DIFF(S) + "." : "";
   if (past)
     return go(
       A(
@@ -1302,6 +1305,9 @@ const ADVICE = (S, r, q, kp, tot, drafted) => {
   );
 };
 const YW = (x) => (x.yes ? "Permitted" : "Refused");
+// owner decision: a yes from the terms does not share a total. The data owner approves each share, and none is approved here
+const OUTU = (u) => P.USES[u].recipientId !== null,
+  SHN = "share not approved";
 const QT = {
   backtest: "Month-end cash of DS-031 v3, to test a model inside",
   board_rows: "Invoice lines of DS-031 v3, as a file for the board",
@@ -1466,22 +1472,30 @@ export class Screen extends ScreenLogic {
       q0 = od ? VIEW({ ...s, day: TODAY }, REQ({ ...s, day: TODAY })) : null,
       on_ = od ? "On " + WD(s.day) + ", " : "",
       cap = (t) => (od ? on_ + low(t) : t);
-    const hA = !q ? "No answer yet." : cap(q.still ? "Yes by the terms, but it is off." : q.yes ? "Yes." : "No."),
-      hC = !q ? FGC : q.still || (od && q.yes && !q0.yes) ? AMB : q.yes ? BLU : RED;
+    const out_ = !!q && q.yes && s.r !== "in";
+    const hA = !q ? "No answer yet." : cap(
+          q.still
+            ? "Yes by the terms, but it is off."
+            : out_
+              ? "Yes by the terms, but this share is not approved."
+              : q.yes
+                ? "Yes."
+                : "No.",
+        ),
+      hC = !q ? FGC : q.still || out_ || (od && q.yes && !q0.yes) ? AMB : q.yes ? BLU : RED;
     const hT = !s.v
       ? "Choose a dataset version first."
       : !q
         ? "The day of use is not a date this page can use."
         : what +
-          (past ? " could" : " may") +
+          (past || out_ ? " could" : " may") +
           (q.yes ? " " : " not ") +
           (s.r === "in" ? OPW[s.op] : RDW[s.r]) +
           ", for " +
           PUW[s.pu] +
           "." +
-          (od ? " Today the answer is " + (q0.yes ? "yes." : "no.") : "");
-    const brIn = VIEW(s, P.ask("backtest", { evaluatedAt: c.now, operation: "derived_statistics", purpose: "board_reporting" })).yes,
-      out_ = q && q.yes && s.r !== "in";
+          (od ? " Today the answer is " + (q0.yes ? (s.r === "in" ? "yes." : "yes by the terms.") : "no.") : "");
+    const brIn = VIEW(s, P.ask("backtest", { evaluatedAt: c.now, operation: "derived_statistics", purpose: "board_reporting" })).yes;
     const hP = !s.v
       ? "Nothing is allowed until a version, a purpose and a reader are chosen and the terms say yes."
       : !q
@@ -1491,7 +1505,9 @@ export class Screen extends ScreenLogic {
             ? (q.term.includes(" and ") ? " The terms that say no are " : " The term that says no is ") + q.term + "."
             : "") +
           (q.still ? " The assistant is still off: no provider and no data class is approved, see #1574." : "") +
-          (out_ ? " The demo terms would allow it. This is not an approval to share." : "") +
+          (out_
+            ? " The demo terms would allow it. That alone shares nothing. A. Okafor, who decides about DS-052, has to approve each share: the person, the purpose and an end date."
+            : "") +
           (od && q.yes && !q0.yes ? " Today: " + low(q0.why) : "") +
           (s.r === "Board" && s.v === "ds31"
             ? " A file for the board leaves GeFi, so the terms treat it as outside use." +
@@ -1671,7 +1687,7 @@ export class Screen extends ScreenLogic {
       );
     });
     // ---- three answers, all answers
-    const cw = (x) => (x.still ? AMB : x.yes ? BLU : RED);
+    const cw = (x, u) => (x.still || (x.yes && u && OUTU(u)) ? AMB : x.yes ? BLU : RED);
     const tri = [
       ["backtest", "Test a model inside"],
       ["board_rows", "Send invoice lines to the board"],
@@ -1681,11 +1697,11 @@ export class Screen extends ScreenLogic {
         w = KEPT(s, u);
       return {
         t,
-        a: YW(x),
-        c: cw(x),
+        a: YW(x) + (x.yes && OUTU(u) ? " by the terms" : ""),
+        c: cw(x, u),
         al: "Open this question: " + t,
         go: open(u),
-        w: QT[u] + ". " + x.why.split(" One unreadable")[0],
+        w: QT[u] + ". " + x.why.split(" One unreadable")[0] + (x.yes && OUTU(u) ? " The share itself is not approved." : ""),
         d1: P.USES[u].decision + ", version " + w.l.version + (w.flag ? ". " + STW[w.st] : "") + (/^TRM/.test(x.term) ? ", " + x.term : ""),
         d2: x.end ? "Last day " + ENDW(x.end) + ", " + LEFT(x.end, c.now) : "Last day not known",
         d3: "Asked by R. Lindqvist. Terms: " + x.own,
@@ -1693,7 +1709,7 @@ export class Screen extends ScreenLogic {
     });
     const tx = live("total"),
       triN =
-        "The allowed total has another source, DS-052, and one named reader. " +
+        "The total has another source, DS-052, and one named reader. " +
         (tx.yes
           ? "The demo terms would allow it. This is not an approval to share."
           : s.fault && ASKD(OK_({ ...s, ...QS("total") })).outcome !== "permitted"
@@ -1709,10 +1725,10 @@ export class Screen extends ScreenLogic {
       return {
         a: P.USES[u].decision + ", version " + w.l.version + (w.flag ? ". " + STW[w.st] : ""),
         b: QT[u],
-        c: YW(x) + (x.still ? ", still off (#1574)" : ""),
+        c: YW(x) + (x.still ? ", still off (#1574)" : x.yes && OUTU(u) ? " by the terms, " + SHN : ""),
         d: x.term,
         e: x.own,
-        col: cw(x),
+        col: cw(x, u),
       };
     });
     // ---- fields
@@ -1729,7 +1745,7 @@ export class Screen extends ScreenLogic {
         ].map(([to, pu, w]) => [VIEW(s, P.ask("total", { evaluatedAt: c.now, recipientId: to, purpose: pu, outputs: [n] })), w]),
         y = a.filter((x) => x[0].yes);
       return y.length
-        ? { t: "Yes, to " + LST(y.map((x) => x[1])) + " only", col: BLU }
+        ? { t: "By the terms, to " + LST(y.map((x) => x[1])) + " only. A. Okafor has to approve each share", col: AMB }
         : {
             t:
               "No, " +
@@ -2125,6 +2141,7 @@ export class Screen extends ScreenLogic {
             : "No version chosen"
           : (dec || "Trial, no number") +
             (q.still ? ", but the assistant is off" : "") +
+            (out_ ? ", " + SHN : "") +
             (od ? ". Today: " + low(YW(q0)) : ", " + sim + HM(r.evaluatedAt)),
         k2: !q ? "None yet" : q.tw,
         k2s: !q
@@ -2213,7 +2230,8 @@ export class Screen extends ScreenLogic {
         alN: String(all.length),
         all,
         sfD: kv([
-          ["Answer now", YW(tx) + (tx.yes ? " by the demo terms. Not an approval to share" : ". " + tx.why)],
+          ["Answer now", YW(tx) + (tx.yes ? " by the demo terms. The approval of the share is missing" : ". " + tx.why)],
+          ["Approval of this share", "Missing. For every share of a total, A. Okafor names one person, one purpose and an end date"],
           ["Reader", "S. Brandt, Harbour Advisory (demo)"],
           ["Purpose", "Committee due diligence"],
           ["Content", "One figure: the 13-week net cash change. No lines. The other seven figures of CPY-0006 were not asked here"],
@@ -2221,7 +2239,7 @@ export class Screen extends ScreenLogic {
           ["Kept how long", "The terms do not say. Open, see #1253"],
           ["Taking it back", "A new terms revision stops later use. It cannot recall a copy somebody already saved"],
           ["Receipt", "Decision number, version and demo fingerprint"],
-          ["Availability", "Decision only. CPY-0006 waits for M. Haddad, and issuing is held"],
+          ["Availability", "Decision only. CPY-0006 waits for the approval of the share and for M. Haddad, and issuing is held"],
         ]),
         res,
         path,
@@ -2239,7 +2257,7 @@ export class Screen extends ScreenLogic {
         trm,
         ...tg("rt", "all terms and rights"),
         rts,
-        rtN: "What is not stated is refused. The assistant may read DS-031 v3 by its terms, but it is still off, see #1574. Every yes covers the roles analyst and reviewer. For DS-031 v3, calculating and making totals also cover the treasurer and owner, who runs the board cash report on finished #1554.",
+        rtN: "What is not stated is refused. A run on a dataset is blocked until its permitted uses are recorded. The assistant may read DS-031 v3 by its terms, but it is still off, see #1574. Every yes covers the roles analyst and reviewer. For DS-031 v3, calculating and making totals also cover the treasurer and owner, who runs the board cash report on finished #1554.",
         rvT,
         tl,
         rvA: !s.rev && !s.fault,

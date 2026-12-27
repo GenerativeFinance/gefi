@@ -1,0 +1,324 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M69",
+  "slug": "value-low-vol-screener",
+  "views": [
+    {
+      "id": "cheapness",
+      "title": "How cheap four companies are, measured by their book value",
+      "shows": "For four made-up companies, the value in their books divided by their value on the market, where a longer bar means a cheaper share.",
+      "doesNotShow": "It does not show whether a cheap share is a good one.",
+      "form": "bars",
+      "unit": "book value divided by market value",
+      "units": [
+        {
+          "label": "book value divided by market value",
+          "stated": [
+            {
+              "text": "dimensionless exact ratio",
+              "source": "reference",
+              "place": "cases[0].observed.base.units.bookToPrice"
+            }
+          ]
+        },
+        {
+          "label": "days",
+          "stated": [
+            {
+              "text": "calendar days before asOf",
+              "source": "reference",
+              "place": "cases[0].observed.units.priceAgeDays"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Company",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/value-low-vol-analysis-2026-12-04-observed.json",
+          "sha256": "20d71516e2cb9af47fc943f90817b3c504b8b82d0396f63f7cd282fd1e65bae7"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.base.securities",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[0].observed.securities",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "book",
+          "label": "Book value for each unit of market value",
+          "role": "result",
+          "unit": "book value divided by market value",
+          "list": 0,
+          "field": "bookToPrice",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "age",
+          "label": "Age of the last price",
+          "role": "result",
+          "unit": "days",
+          "list": 1,
+          "field": "priceAgeDays",
+          "value": "decimal"
+        },
+        {
+          "id": "price",
+          "label": "Check of the price",
+          "role": "result",
+          "unit": null,
+          "list": 1,
+          "field": "priceStatus",
+          "value": "text"
+        },
+        {
+          "id": "result",
+          "label": "Which tests the share passes",
+          "role": "result",
+          "unit": null,
+          "list": 1,
+          "field": "agreement",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A company whose books show no value above zero has no such number.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic-chars-v1",
+          "source": "reference",
+          "place": "cases[0].observed.characteristicsSource.sourceId"
+        }
+      },
+      "rows": [
+        {"order":"X","name":"Company X","at":[0,0],"values":["3/100"],"cells":["0","fresh","value_only"]},
+        {"order":"Y","name":"Company Y","at":[1,1],"values":["1/100"],"cells":["0","fresh","low_vol_only"]},
+        {"order":"Z","name":"Company Z","at":[2,2],"values":[null],"cells":["0","fresh","not_comparable"]},
+        {"order":"W","name":"Company W","at":[3,3],"values":["1/20"],"cells":["11","stale_price","removed_stale_price"]}
+      ]
+    },
+    {
+      "id": "ups-and-downs",
+      "title": "How strongly the prices of the four shares go up and down",
+      "shows": "For the same made-up companies, the size of the yearly ups and downs of the share price, where a shorter bar means a calmer share.",
+      "doesNotShow": "It does not show future ups and downs, because it is measured from a few past prices.",
+      "form": "bars",
+      "unit": "percent per year",
+      "units": [
+        {
+          "label": "percent per year",
+          "stated": [
+            {
+              "text": "annualised decimal and percent",
+              "source": "reference",
+              "place": "cases[0].observed.base.units.volatility"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Company",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/value-low-vol-analysis-2026-12-04-observed.json",
+          "sha256": "20d71516e2cb9af47fc943f90817b3c504b8b82d0396f63f7cd282fd1e65bae7"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.base.securities",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "swing",
+          "label": "Yearly ups and downs",
+          "role": "result",
+          "unit": "percent per year",
+          "list": 0,
+          "field": "realisedVolatility.percent",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic-chars-v1",
+          "source": "reference",
+          "place": "cases[0].observed.characteristicsSource.sourceId"
+        }
+      },
+      "rows": [
+        {"order":"X","name":"Company X","at":[0],"values":["123.56325349178165"],"cells":[]},
+        {"order":"Y","name":"Company Y","at":[1],"values":["18.239257729798926"],"cells":[]},
+        {"order":"Z","name":"Company Z","at":[2],"values":["36.29881541749695"],"cells":[]},
+        {"order":"W","name":"Company W","at":[3],"values":["1.8321143733954146"],"cells":[]}
+      ]
+    },
+    {
+      "id": "chosen-by-case",
+      "title": "How many companies pass each test, by tested case",
+      "shows": "For each made-up case, how many companies are chosen as cheap and how many are chosen as calm with the usual price history.",
+      "doesNotShow": "It does not show what the chosen shares earned later.",
+      "form": "bars",
+      "unit": "companies",
+      "units": [
+        {
+          "label": "companies",
+          "stated": []
+        },
+        {
+          "label": "share of those chosen at least once",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/value-low-vol-analysis-2026-12-04-observed.json",
+          "sha256": "20d71516e2cb9af47fc943f90817b3c504b8b82d0396f63f7cd282fd1e65bae7"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "cheap",
+          "label": "Chosen as cheap",
+          "role": "result",
+          "unit": "companies",
+          "list": 0,
+          "field": "observed.screens.value.selected",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "calm",
+          "label": "Chosen as calm",
+          "role": "result",
+          "unit": "companies",
+          "list": 0,
+          "field": "observed.screens.lowVolatility.selected",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "same",
+          "label": "Calm companies chosen both times",
+          "role": "result",
+          "unit": "share of those chosen at least once",
+          "list": 0,
+          "field": "observed.lookbackSensitivity[0].lowVolatility.overlap",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "Only a case that is checked again with another price history has a share of companies chosen both times, and a refused input or request has no result at all.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic-chars-v1",
+          "source": "reference",
+          "place": "cases[0].observed.characteristicsSource.sourceId"
+        }
+      },
+      "rows": [
+        {"order":"stale_name_removed_exposures","name":"One price too old, company left out","at":[0],"values":["1","2"],"cells":[null]},
+        {"order":"age_equal_to_limit_retained","name":"Price just young enough","at":[1],"values":["2","2"],"cells":[null]},
+        {"order":"lookback_two_reorders_low_vol","name":"Checked again with a shorter price history","at":[2],"values":["1","2"],"cells":["1/3"]},
+        {"order":"weekly_variant_nothing_eligible","name":"Checked again with weekly prices, too few to choose any company","at":[3],"values":["1","2"],"cells":["0/1"]},
+        {"order":"characteristics_after_screen_as_of","name":"Input refused: facts dated after the decision","at":[4],"values":[null,null],"cells":[null]},
+        {"order":"proof_required_blocked","name":"Request refused: a proof was asked for","at":[5],"values":[null,null],"cells":[null]}
+      ]
+    }
+  ]
+}

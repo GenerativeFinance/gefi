@@ -93,11 +93,14 @@ try {
     assert.equal(await output.getByRole("row").count(), 8, "header, six months and total");
     const toggle = page.getByRole("button", { name: "Exact values table" });
     const startsAsTable = width < 360;
-    assert.equal(await toggle.getAttribute("aria-pressed"), String(startsAsTable));
+    // On a narrow phone the page changes from the chart to the table once it is ready.
+    const pressed = async (value) => page.waitForFunction(([el, want]) => el.getAttribute("aria-pressed") === want, [await toggle.elementHandle(), String(value)]);
+    await toggle.evaluate(async (el) => { while (!Object.keys(el).some((key) => key.startsWith("__react"))) await new Promise(requestAnimationFrame); });
+    await pressed(startsAsTable);
     assert.equal(await page.getByRole("img", { name: /Billed revenue of issued invoices in USD/ }).count(), startsAsTable ? 0 : 1);
     await toggle.focus();
     await page.keyboard.press("Enter");
-    assert.equal(await toggle.getAttribute("aria-pressed"), String(!startsAsTable));
+    await pressed(!startsAsTable);
     assert.equal(await toggle.evaluate((el) => el === document.activeElement), true, "focus stays on the toggle");
     await noSidewaysScroll(page, `${width} aggregate preview`);
 

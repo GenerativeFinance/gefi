@@ -39,10 +39,10 @@ export function ExactValues({ chart }: { chart: G10Chart }) {
     <ul className={styles.legend} aria-label="Runs shown">
       {chart.series.map((series, index) => <li key={series.name}><span aria-hidden="true" style={{ background: COLOURS[index] }} />{series.name}</li>)}
     </ul>
-    {view === "chart" ? <svg className={styles.chart} viewBox={`0 0 ${W} ${H}`} role="img" tabIndex={0} aria-labelledby={`${id}-title`} aria-describedby={`${id}-reading`} data-g10-chart>
+    {view === "chart" ? <div className={styles.region} role="region" tabIndex={0} aria-label="Chart, scrolls if needed"><svg className={styles.chart} style={{ minWidth: W }} viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-title`} aria-describedby={`${id}-reading`} data-g10-chart>
       {[max, 0, min].filter((v, i, all) => all.indexOf(v) === i).map((value) => <g key={value}>
         <line x1={LEFT} x2={W - RIGHT} y1={y(value)} y2={y(value)} stroke={value === 0 ? "#A3AAC2" : "#262C45"} strokeWidth={value === 0 ? 1.5 : 1} />
-        <text x={LEFT - 6} y={y(value) + 4} textAnchor="end" fontSize="11" fill="#A3AAC2">{wholeDollars(value, { plus: true })}</text>
+        <text x={LEFT - 6} y={y(value) + 4} textAnchor="end" fontSize="12" fill="#A3AAC2">{wholeDollars(value, { plus: true })}</text>
       </g>)}
       {chart.labels.map((label, m) => {
         const x0 = LEFT + m * group + group * 0.11;
@@ -55,10 +55,10 @@ export function ExactValues({ chart }: { chart: G10Chart }) {
             return <rect key={series.name} x={x} y={top} width={Math.max(bar - 1, 1)} height={height} fill={COLOURS[s]} data-series={series.name} data-value={value} />;
           })}
           {chart.mark === m && chart.series[0]?.values[m] != null && <circle cx={x0 + bar / 2} cy={y(chart.series[0].values[m]!)} r={Math.max(bar, 7)} fill="none" stroke="#F1F3FC" strokeWidth="2" data-mark={label} />}
-          <text x={LEFT + m * group + group / 2} y={H - 12} textAnchor="middle" fontSize="11" fill="#A3AAC2">{short(label)}</text>
+          <text x={LEFT + m * group + group / 2} y={H - 12} textAnchor="middle" fontSize="12" fill="#A3AAC2">{short(label)}</text>
         </g>;
       })}
-    </svg> : <div className={styles.region} role="region" tabIndex={0} aria-label="Exact values table, scrolls if needed">
+    </svg></div> : <div className={styles.region} role="region" tabIndex={0} aria-label="Exact values table, scrolls if needed">
       <table data-g10-values>
         <caption>{chart.title} · {chart.unit} · {chart.labels[0]} to {chart.labels[chart.labels.length - 1]}</caption>
         <thead><tr><th scope="col">{chart.period}</th>{chart.series.map((series) => <th key={series.name} scope="col" className={styles.num}>{series.name}</th>)}</tr></thead>

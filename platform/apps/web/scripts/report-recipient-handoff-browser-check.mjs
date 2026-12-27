@@ -35,6 +35,7 @@ try {
     };
     const status = async () => (await handoff.innerText()).replace(/\s+/g, " ");
 
+    await builder.getByRole("radio", { name: /Model evidence report/ }).check();
     await builder.getByRole("radio", { name: /^Named recipients/ }).check();
     assert.match(await status(), /Intended recipients None selected/);
     assert.match(await status(), /Authorized report version Unavailable.*Delivery Unavailable/);

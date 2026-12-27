@@ -116,7 +116,7 @@ try {
     await page.keyboard.insertText("invalid");
     await page.keyboard.press("Enter");
     const status = page.locator("#try-status");
-    // The first invalid field takes focus; the error summary (role alert) links to each field that needs attention.
+    // The error summary (role alert) links to each field that needs attention.
     const errorSummary = page.getByRole("alert").filter({ hasText: "Nothing was calculated." });
     await errorSummary.waitFor();
     // Focus goes to the first field that needs attention; the summary is announced as an alert.
@@ -130,7 +130,7 @@ try {
     await page.keyboard.press("Control+a");
     await page.keyboard.insertText("2");
     await page.keyboard.press("Enter");
-    await status.getByText("Calculated in this tab · not saved").waitFor();
+    await status.getByText("In this tab · unsaved").waitFor();
     const firstShortfall = "cash falls below zero in Aug 2028 (−258,662 USD).";
     await page.locator("#try").getByText(firstShortfall, { exact: false }).waitFor();
     await page.locator("#try").getByText("19 months", { exact: true }).waitFor();
