@@ -41,7 +41,7 @@ try {
     await at(page, "inputs-invalid").waitFor();
     await page.waitForFunction(() => document.activeElement?.id === "valuation-errors");
     assert.equal(await page.locator("#valuation-errors li").count(), 7);
-    await page.locator("#valuation-errors a").first().click();
+    await pressKey(page, page.locator("#valuation-errors a").first());
     assert.equal(await page.evaluate(() => document.activeElement?.id), "investment");
     assert.ok(!analyst.seen.some((request) => request.method === "POST"));
 
