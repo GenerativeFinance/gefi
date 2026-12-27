@@ -1,0 +1,297 @@
+{
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "closingDate": "2025-01-01",
+    "waterfallVersion": "sequential_pay_oc_ic_turbo_v1",
+    "dayCountConvention": "actual_365_fixed",
+    "fees": {
+      "servicingFeePpmAnnual": 0,
+      "trusteeFeeMinorPerPeriod": "0"
+    },
+    "reserve": {
+      "openingMinor": "0",
+      "targetMinor": "0"
+    },
+    "tranches": [
+      {
+        "id": "senior",
+        "priority": 1,
+        "openingBalanceMinor": "70000",
+        "couponPpmAnnual": 50000
+      },
+      {
+        "id": "junior",
+        "priority": 2,
+        "openingBalanceMinor": "15000",
+        "couponPpmAnnual": 100000
+      }
+    ],
+    "triggers": [
+      {
+        "id": "cover",
+        "kind": "overcollateralization",
+        "trancheId": "junior",
+        "thresholdPpm": 1000000
+      }
+    ],
+    "requestedAssurance": "none",
+    "pool": {
+      "kind": "explicit_schedule",
+      "openingBalanceMinor": "100000",
+      "periods": [
+        {
+          "date": "2026-01-01",
+          "interestMinor": "8000",
+          "scheduledPrincipalMinor": "0",
+          "prepaymentMinor": "0",
+          "defaultMinor": "20000",
+          "recoveries": []
+        },
+        {
+          "date": "2027-01-01",
+          "interestMinor": "6400",
+          "scheduledPrincipalMinor": "80000",
+          "prepaymentMinor": "0",
+          "defaultMinor": "0",
+          "recoveries": []
+        }
+      ]
+    }
+  },
+  "output": {
+    "model": "GF-M50",
+    "modelVersion": "securitization-1.2.0",
+    "configurationSha256": "d92e61d3f0cfb6b06a9fc9699cbe9c072de33849c8ace6cbb4d1f6a1552f0872",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "currency": "USD",
+    "minorDigits": 2,
+    "waterfallVersion": "sequential_pay_oc_ic_turbo_v1",
+    "dayCountConvention": "actual_365_fixed",
+    "poolModel": "explicit_schedule",
+    "poolAssumptionStatus": "caller_supplied_not_fitted",
+    "poolSummary": {
+      "openingBalanceMinor": "100000",
+      "endingBalanceMinor": "0",
+      "recoveredDefaultsMinor": "0",
+      "unrecoveredDefaultsMinor": "20000",
+      "recoveriesBeyondHorizonMinor": "0"
+    },
+    "periods": [
+      {
+        "index": 0,
+        "date": "2026-01-01",
+        "days": 365,
+        "principalMode": "sequential",
+        "pool": {
+          "openingBalanceMinor": "100000",
+          "endingBalanceMinor": "80000",
+          "interestMinor": "8000",
+          "scheduledPrincipalMinor": "0",
+          "prepaymentMinor": "0",
+          "defaultMinor": "20000",
+          "recoveryMinor": "0"
+        },
+        "feesDueMinor": "0",
+        "feesPaidMinor": "0",
+        "feeArrearsMinor": "0",
+        "triggerTests": [
+          {
+            "id": "cover",
+            "kind": "overcollateralization",
+            "trancheId": "junior",
+            "thresholdPpm": "1000000",
+            "numeratorMinor": "80000",
+            "denominatorMinor": "85000",
+            "ratio": {
+              "numerator": "16",
+              "denominator": "17"
+            },
+            "state": "failed"
+          }
+        ],
+        "diversion": {
+          "cause": "cover",
+          "trancheId": "junior",
+          "divertedToPrincipalMinor": "3000"
+        },
+        "reserve": {
+          "drawMinor": "0",
+          "depositMinor": "0",
+          "releaseMinor": "0",
+          "closingMinor": "0"
+        },
+        "tranches": [
+          {
+            "trancheId": "senior",
+            "openingBalanceMinor": "70000",
+            "interestDueMinor": "3500",
+            "interestPaidMinor": "3500",
+            "principalPaidMinor": "3000",
+            "writedownMinor": "0",
+            "arrearsPaidMinor": "0",
+            "writedownReimbursedMinor": "0",
+            "closingBalanceMinor": "67000",
+            "interestArrearsMinor": "0",
+            "creditEnhancement": {
+              "numerator": "13",
+              "denominator": "80"
+            }
+          },
+          {
+            "trancheId": "junior",
+            "openingBalanceMinor": "15000",
+            "interestDueMinor": "1500",
+            "interestPaidMinor": "1500",
+            "principalPaidMinor": "0",
+            "writedownMinor": "2000",
+            "arrearsPaidMinor": "0",
+            "writedownReimbursedMinor": "0",
+            "closingBalanceMinor": "13000",
+            "interestArrearsMinor": "0",
+            "creditEnhancement": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "residualMinor": "0",
+        "conservationResidualMinor": "0"
+      },
+      {
+        "index": 1,
+        "date": "2027-01-01",
+        "days": 365,
+        "principalMode": "sequential",
+        "pool": {
+          "openingBalanceMinor": "80000",
+          "endingBalanceMinor": "0",
+          "interestMinor": "6400",
+          "scheduledPrincipalMinor": "80000",
+          "prepaymentMinor": "0",
+          "defaultMinor": "0",
+          "recoveryMinor": "0"
+        },
+        "feesDueMinor": "0",
+        "feesPaidMinor": "0",
+        "feeArrearsMinor": "0",
+        "triggerTests": [
+          {
+            "id": "cover",
+            "kind": "overcollateralization",
+            "trancheId": "junior",
+            "thresholdPpm": "1000000",
+            "numeratorMinor": "80000",
+            "denominatorMinor": "80000",
+            "ratio": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "state": "passed"
+          }
+        ],
+        "diversion": null,
+        "reserve": {
+          "drawMinor": "0",
+          "depositMinor": "0",
+          "releaseMinor": "0",
+          "closingMinor": "0"
+        },
+        "tranches": [
+          {
+            "trancheId": "senior",
+            "openingBalanceMinor": "67000",
+            "interestDueMinor": "3350",
+            "interestPaidMinor": "3350",
+            "principalPaidMinor": "67000",
+            "writedownMinor": "0",
+            "arrearsPaidMinor": "0",
+            "writedownReimbursedMinor": "0",
+            "closingBalanceMinor": "0",
+            "interestArrearsMinor": "0",
+            "creditEnhancement": null
+          },
+          {
+            "trancheId": "junior",
+            "openingBalanceMinor": "13000",
+            "interestDueMinor": "1300",
+            "interestPaidMinor": "1300",
+            "principalPaidMinor": "13000",
+            "writedownMinor": "0",
+            "arrearsPaidMinor": "0",
+            "writedownReimbursedMinor": "1750",
+            "closingBalanceMinor": "0",
+            "interestArrearsMinor": "0",
+            "creditEnhancement": null
+          }
+        ],
+        "residualMinor": "0",
+        "conservationResidualMinor": "0"
+      }
+    ],
+    "tranches": [
+      {
+        "trancheId": "senior",
+        "promisedCouponPpmAnnual": "50000",
+        "openingBalanceMinor": "70000",
+        "interestPaidMinor": "6850",
+        "principalPaidMinor": "70000",
+        "writedownMinor": "0",
+        "closingBalanceMinor": "0",
+        "interestShortfallMinor": "0",
+        "writedownReimbursedMinor": "0",
+        "principalShortfallMinor": "0",
+        "weightedAverageLifeYears": {
+          "numerator": "137",
+          "denominator": "70"
+        },
+        "cashMultiple": {
+          "numerator": "1537",
+          "denominator": "1400"
+        },
+        "realisedYield": {
+          "status": "unavailable",
+          "reason": "PURCHASE_PRICE_REQUIRED"
+        }
+      },
+      {
+        "trancheId": "junior",
+        "promisedCouponPpmAnnual": "100000",
+        "openingBalanceMinor": "15000",
+        "interestPaidMinor": "2800",
+        "principalPaidMinor": "13000",
+        "writedownMinor": "2000",
+        "closingBalanceMinor": "0",
+        "interestShortfallMinor": "0",
+        "writedownReimbursedMinor": "1750",
+        "principalShortfallMinor": "250",
+        "weightedAverageLifeYears": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "cashMultiple": {
+          "numerator": "117",
+          "denominator": "100"
+        },
+        "realisedYield": {
+          "status": "unavailable",
+          "reason": "PURCHASE_PRICE_REQUIRED"
+        }
+      }
+    ],
+    "residualTotalMinor": "0",
+    "firstDiversion": {
+      "date": "2026-01-01",
+      "cause": "cover"
+    },
+    "feeArrearsMinor": "0",
+    "limitations": [
+      "Loss and timing are conditional on the supplied pool path and this waterfall version.",
+      "Excess interest that no failed test holds back leaves the deal before a loss of the same date is written down.",
+      "Promised coupon is not realised yield; no price or default model is fitted."
+    ]
+  }
+}
