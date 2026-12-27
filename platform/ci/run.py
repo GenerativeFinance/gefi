@@ -29,6 +29,7 @@ RESULTS = ROOT / "ci-results"
 POSTGRES_FIXTURES = {
     "test-persistence.sh": {
         "postgres-persistence": "src/repository.test.ts",
+        "postgres-connection-limits": "src/connection-limits.test.ts",
         "postgres-authorization": "tests/authorization.test.ts",
         "postgres-route-authorization": "tests/route-authorization.test.ts",
         "postgres-browser-sessions": "tests/browser-sessions.test.ts",

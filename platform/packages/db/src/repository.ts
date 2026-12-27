@@ -1,4 +1,5 @@
 import postgres from "postgres";
+import { connectionLimits, type ConnectionLimits } from "./connection-limits";
 import { createMemoryStore, type MemoryStore } from "./index";
 import { personalUnitOfWork, type PersonalUnitOfWork } from "./personal-repository";
 
@@ -118,8 +119,8 @@ export function tenantTurns() {
 }
 export type TenantTurns = ReturnType<typeof tenantTurns>;
 
-export function postgresRepository(connectionString: string): Repository {
-  const client = postgres(connectionString, { max: 10, transform: { column: postgres.camel.column } });
+export function postgresRepository(connectionString: string, limits?: ConnectionLimits): Repository {
+  const client = postgres(connectionString, { max: 10, connection: connectionLimits(limits), transform: { column: postgres.camel.column } });
   const turn = tenantTurns();
   const unitOfWork = (writable: ReadonlySet<Key>) =>
     async <T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser, objects: UploadObjects) => Promise<T>): Promise<T> => {
