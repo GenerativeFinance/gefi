@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { mainField, mainResults, mainText, readRunSummary } from "./model-run-summary.ts";
+
+const load = path => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+const register = load("../../../../../docs/financial/model-evidence-register.json").models;
+const producers = readFileSync(new URL("../../../../api/src/valuation-producer.ts", import.meta.url), "utf8");
+const runnable = [...producers.matchAll(/^ {2}"([a-z0-9-]+-\d+_\d+_\d+)": \{[\s\S]*?tag: "([^"]+)"/gm)].map(match => match[2]);
+const files = record => ({ "GF-M01": async () => ({ default: record }) });
+const record = { version: { version: "x-1.0.0" }, outputs: { main: [{ path: "a.valueMinor", label: "Value", kind: "minor_units" }] }, method: { give: "g", does: "d", get: "e" } };
+
+test("every version the API can run has a summary, and none is shown for another version", async () => {
+  assert.ok(runnable.length >= 25);
+  for (const version of runnable) {
+    const { experimentId } = register.find(model => model.declaredVersions.some(item => item.version === version));
+    const summary = await readRunSummary(experimentId, version);
+    assert.ok(summary && summary.main.length > 0 && summary.method.does, version);
+    assert.equal(await readRunSummary(experimentId, `${version}-other`), null);
+  }
+  assert.equal(await readRunSummary("GF-M999", "x-1.0.0"), null);
+  assert.equal(await readRunSummary("constructor", "x-1.0.0"), null);
+});
+
+test("a record that is missing or has another shape gives no summary", async () => {
+  assert.equal((await readRunSummary("GF-M01", "x-1.0.0", files(record))).main[0].label, "Value");
+  assert.equal(await readRunSummary("GF-M01", "x-1.0.0", files({ ...record, outputs: { state: "absent" } })), null);
+  assert.equal(await readRunSummary("GF-M01", "x-1.0.0", { "GF-M01": async () => { throw new Error("gone"); } }), null);
+});
+
+test("names the main results of a computed and of a stopped buyout", async () => {
+  const summary = await readRunSummary("GF-M23", "lbo-1.0.0");
+  const cases = load("../../../../../services/quant-engine/tests/reference_studies/lbo-2026-12-04-observed.json").cases;
+  const of = id => mainResults(summary, cases.find(item => item.id === id).observed);
+  assert.deepEqual(of("sweep-and-exit").map(item => [item.path, item.value]).filter(([path]) => path !== "irr.annualRate"), [
+    ["equityProceedsMinor", "230"], ["solvencyStatus", "covered"], ["moic", { numerator: "23", denominator: "10" }], ["debtServiceCoverage", [{ numerator: "3", denominator: "1" }]]]);
+  assert.equal(of("insolvent-exit").find(item => item.path === "solvencyStatus").value, "insolvent");
+  // Without funding the model gives null. That is shown as no value, not left out.
+  assert.deepEqual(of("unfunded-entry").map(item => [item.path, item.value]), [["equityProceedsMinor", null], ["irr.annualRate", null]]);
+});
+
+test("a main result reads in full: percent for a rate, every value of a list, and no value as such", () => {
+  const usd = { currency: "USD", minorDigits: 2 }, half = { numerator: "1", denominator: "2" };
+  assert.equal(mainText({ name: "annualRate", kind: "rate", value: "0.32287565553288156" }, usd), "0.32287565553288156 (about 32.2876%)");
+  assert.equal(mainText({ name: "annualRate", kind: "rate", value: null }, usd), "No value");
+  assert.equal(mainText({ name: "debtServiceCoverage", kind: "ratio", value: [half, { numerator: "3", denominator: "1" }, null] }, usd), "1/2 (about 0.5) · 3 · No value");
+  assert.equal(mainText({ name: "amortizationByMonthMinor", kind: "minor_units", value: ["100", "-5"] }, usd), "1.00 USD · −0.05 USD");
+  assert.equal(mainText({ name: "proForma", kind: "minor_units", value: half }, usd), "1/2 (about 0.5) minor units");
+  assert.equal(mainText({ name: "solvencyStatus", kind: "status", value: "covered" }, usd), "Covered");
+});
+
+test("rows and groups are no single result, and a table starts with its main field", () => {
+  const summary = { main: [{ path: "rows", label: "Rows" }, { path: "rows[].cashMinor", label: "Cash" }, { path: "group", label: "Group" }, { path: "none", label: "None" }], method: record.method };
+  assert.deepEqual(mainResults(summary, { rows: [{ cashMinor: "1" }], group: { a: 1 } }), []);
+  const fields = ["openingMinor", "cashMinor"].map(name => ({ name, kind: "integer", unit: "currency_minor" }));
+  assert.equal(mainField(summary, { path: "rows[]", fields }), "cashMinor");
+  assert.equal(mainField(summary, { path: "other[]", fields }), null);
+  assert.equal(mainField(null, { path: "rows[]", fields }), null);
+  assert.deepEqual(mainResults(null, { valueMinor: "1" }), []);
+});

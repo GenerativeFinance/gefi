@@ -939,6 +939,7 @@
    "version": {"file":"lbo-1.0.0.json","chosenBy":"admitted"},
    "outputs": [
     {"path":"equityProceedsMinor","label":"Money left for the owners at the exit","kind":"minor_units","unit":"units.money","words":"canonical integer minor-unit strings within signed 64-bit range"},
+    {"path":"solvencyStatus","label":"Whether the lenders and the exit costs are paid in full","kind":"status"},
     {"path":"moic","label":"Money back for each unit invested","kind":"ratio","unit":"units.returns","words":"moic is an exact fraction."},
     {"path":"irr.annualRate","label":"Return for a year","kind":"rate","unit":"units.returns","words":"irr.annualRate is a decimal annual rate on ACT/365F"},
     {"path":"debtServiceCoverage","label":"Cash flow divided by debt service, for each period","kind":"ratio","unit":"rounding","words":"moic and debtServiceCoverage are exact fractions."}

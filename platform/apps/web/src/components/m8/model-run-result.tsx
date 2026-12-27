@@ -4,6 +4,7 @@ import { resultSeries, type FieldUnit, type ResultTable } from "@gefi/schemas/do
 import { useId, useState } from "react";
 import { humanize, inputChanges } from "@/lib/m8/model-run-form";
 import { factDifferences, moneyOfRun, readable, reasonText, resultFacts, tableCsv, tableRows, type Money, type ShownRun } from "@/lib/m8/model-run";
+import { mainField, mainResults, mainText, type RunSummary } from "@/lib/m8/model-run-summary";
 import { MAX_LINES, ModelRunChart, type ChartLine } from "./model-run-chart";
 
 export const runButton = "min-h-11 rounded-md border border-slate-500 px-3 py-2 text-sm hover:border-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 disabled:opacity-60";
@@ -41,12 +42,12 @@ function linesOf(table: ResultTable, field: string, run: ShownRun, label: (group
   });
 }
 
-function TableView({ table, run, other }: { table: ResultTable; run: ShownRun; other: ShownRun | null }) {
+function TableView({ table, run, other, first }: { table: ResultTable; run: ShownRun; other: ShownRun | null; first: string | null }) {
   const id = useId(), money = moneyOfRun(run), rows = tableRows(table, run.output), parents = rows.some(row => row.group);
   const [all, setAll] = useState(false), [chosen, setChosen] = useState(""), [group, setGroup] = useState("");
   if (!rows.length) return <p className="text-sm">{placeText(table.path)}: this run has no rows.</p>;
   const series = resultSeries(table, run.output).filter(item => new Set(item.points.filter(point => point.plot !== null && point.x !== null).map(point => point.x)).size > 1);
-  const fields = [...new Set(series.map(item => item.field))], field = fields.includes(chosen) ? chosen : fields[0];
+  const fields = [...new Set(series.map(item => item.field))], field = [chosen, first].find(name => name && fields.includes(name)) ?? fields[0];
   const groups = [...new Set(series.filter(item => item.field === field).map(item => item.group))];
   // The two runs of a comparison share one group, so a line's colour always means the run there.
   const single = groups.length > MAX_LINES || other !== null && groups.length > 1, only = single ? groups.includes(group) ? group : groups[0]! : null;
@@ -65,7 +66,7 @@ function TableView({ table, run, other }: { table: ResultTable; run: ShownRun; o
         {single && <label className="min-w-0 text-sm">Part to draw
           <select className={runSelect} value={only!} onChange={event => setGroup(event.currentTarget.value)}>{groups.map(name => <option key={name} value={name}>{partText(name)}</option>)}</select></label>}
       </div>
-      <ModelRunChart title={`${humanize(field)} by ${humanize(table.axis!.field).toLowerCase()}`} unit={scale.text} lines={lines} />
+      <ModelRunChart title={`${humanize(field)} by ${humanize(table.axis!.field).toLowerCase()}`} unit={scale.text} lines={lines} payments={field === "amountMinor" && table.axis!.kind === "date"} />
       {open > 0 && <p className="text-xs text-slate-400">{open} open-ended row{open === 1 ? " has" : "s have"} no place on this axis and {open === 1 ? "is" : "are"} only in the table.</p>}
       {other && !comparable && <p className="text-xs text-slate-400">The compared run is in another currency, so it is not drawn here.</p>}
     </>}
@@ -88,15 +89,24 @@ function TableView({ table, run, other }: { table: ResultTable; run: ShownRun; o
   </section>;
 }
 
-export function ModelRunResult({ run, other, tables }: { run: ShownRun; other: ShownRun | null; tables: ResultTable[] }) {
+export function ModelRunResult({ run, other, tables, summary }: { run: ShownRun; other: ShownRun | null; tables: ResultTable[]; summary: RunSummary | null }) {
   if (!run.output) return null;
-  const money = moneyOfRun(run), facts = resultFacts(run.output);
+  const money = moneyOfRun(run), facts = resultFacts(run.output), main = mainResults(summary, run.output);
   return <div className="min-w-0 space-y-4">
-    {facts.length > 0 && <dl className="grid min-w-0 gap-x-6 gap-y-2 text-sm sm:grid-cols-2" data-testid="model-run-facts">
-      {facts.map(fact => <div key={fact.path} className="min-w-0 border-b border-slate-800 pb-1"><dt className="text-slate-400">{placeText(fact.path)}</dt>
-        <dd className="break-words tabular-nums">{readable(fact.name, fact.value, money)}</dd></div>)}
-    </dl>}
-    {tables.map(table => <TableView key={`${run.runId}:${table.path}`} table={table} run={run} other={other?.output ? other : null} />)}
+    {main.length > 0 && <section className="min-w-0 space-y-3" aria-labelledby="model-run-main">
+      <h5 id="model-run-main" className="font-semibold">Main results</h5>
+      <dl className="grid min-w-0 gap-3 sm:grid-cols-2" data-testid="model-run-main">
+        {main.map(item => <div key={item.path} className="flex min-w-0 flex-col-reverse justify-end rounded-md border border-slate-700 p-3"><dt className="text-sm text-slate-300">{item.label}</dt>
+          <dd className="break-words text-lg font-semibold tabular-nums">{mainText(item, money)}</dd></div>)}
+      </dl>
+    </section>}
+    {summary && <p className="break-words text-sm">{summary.method.does}</p>}
+    {facts.length > 0 && <details open={main.length === 0} className="min-w-0"><summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">All single values ({facts.length})</summary>
+      <dl className="grid min-w-0 gap-x-6 gap-y-2 text-sm sm:grid-cols-2" data-testid="model-run-facts">
+        {facts.map(fact => <div key={fact.path} className="min-w-0 border-b border-slate-800 pb-1"><dt className="text-slate-400">{placeText(fact.path)}</dt>
+          <dd className="break-words tabular-nums">{readable(fact.name, fact.value, money)}</dd></div>)}
+      </dl></details>}
+    {tables.map(table => <TableView key={`${run.runId}:${table.path}`} table={table} run={run} other={other?.output ? other : null} first={mainField(summary, table)} />)}
   </div>;
 }
 

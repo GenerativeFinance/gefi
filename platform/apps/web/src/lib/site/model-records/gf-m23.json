@@ -18,6 +18,7 @@
   "state": "declared",
   "main": [
    {"path":"equityProceedsMinor","label":"Money left for the owners at the exit","kind":"minor_units","unit":{"text":"canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"solvencyStatus","label":"Whether the lenders and the exit costs are paid in full","kind":"status","unit":null},
    {"path":"moic","label":"Money back for each unit invested","kind":"ratio","unit":{"text":"moic is an exact fraction.","place":"units.returns"}},
    {"path":"irr.annualRate","label":"Return for a year","kind":"rate","unit":{"text":"irr.annualRate is a decimal annual rate on ACT/365F","place":"units.returns"}},
    {"path":"debtServiceCoverage","label":"Cash flow divided by debt service, for each period","kind":"ratio","unit":{"text":"moic and debtServiceCoverage are exact fractions.","place":"rounding"}}
@@ -75,9 +76,10 @@
   "outputPlace": "cases[sweep-and-exit].observed",
   "outputs": [
    {"field":0,"place":"equityProceedsMinor","value":"230"},
-   {"field":1,"place":"moic","value":"23/10"},
-   {"field":2,"place":"irr.annualRate","value":"1.299999999999777"},
-   {"field":3,"place":"debtServiceCoverage","values":["3"]},
+   {"field":1,"place":"solvencyStatus","value":"covered"},
+   {"field":2,"place":"moic","value":"23/10"},
+   {"field":3,"place":"irr.annualRate","value":"1.299999999999777"},
+   {"field":4,"place":"debtServiceCoverage","values":["3"]},
    {"label":"Paid to the lenders at the exit","kind":"minor_units","unit":{"text":"canonical integer minor-unit strings within signed 64-bit range","place":"units.money"},"place":"creditorPayoutMinor","value":"160"},
    {"label":"Day of the exit","kind":"date","place":"exitDate","value":"2027-01-01"}
   ],

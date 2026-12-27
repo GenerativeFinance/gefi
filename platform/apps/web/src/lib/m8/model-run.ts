@@ -171,7 +171,7 @@ export const reasonText = (reason: string) => reason.replace(/_/g, " ").toLowerC
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const isScalar = (value: unknown) => typeof value === "string" || typeof value === "number";
 /** A ratio, alone or with the model's word on it: `{"status": "finite", "numerator": "5", "denominator": "4"}`. */
-const isFraction = (value: unknown): value is Record<"numerator" | "denominator", Json> & { status?: Json } => isRecord(value) &&
+export const isFraction = (value: unknown): value is Record<"numerator" | "denominator", Json> & { status?: Json } => isRecord(value) &&
   ["numerator", "denominator"].every(key => value[key] === null || isScalar(value[key])) &&
   Object.keys(value).every(key => ["numerator", "denominator"].includes(key) || ["status", "unit"].includes(key) && typeof value[key] === "string");
 
@@ -223,7 +223,7 @@ export function resultFacts(output: Record<string, Json>): Fact[] {
   const facts: Fact[] = [];
   const visit = (value: Json, path: string, name: string) => {
     if (isRecord(value) && !isFraction(value)) for (const [key, child] of Object.entries(value)) visit(child as Json, path ? `${path}.${key}` : key, key);
-    else if (Array.isArray(value)) { if (!value.some(isRecord)) facts.push({ path, name, value: value.map(item => exactText(item) ?? "none").join(", ") }); }
+    else if (Array.isArray(value)) { if (value.every(item => !isRecord(item) || isFraction(item))) facts.push({ path, name, value: value.map(item => exactText(item) ?? "none").join(", ") }); }
     else facts.push({ path, name, value });
   };
   visit(output, "", "");

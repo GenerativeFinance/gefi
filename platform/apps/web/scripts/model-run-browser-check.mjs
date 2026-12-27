@@ -184,6 +184,7 @@ try {
     await page.getByTestId("model-run-status").getByText(refused.observed.errorCode).waitFor();
     assert.equal(writes.length, before + 1);
     assert.equal(await page.getByTestId("model-run-facts").count(), 0);
+    assert.equal(await page.getByTestId("model-run-main").count(), 0, "a refused run names no result");
 
     await files.setInputFiles(asFile(recorded.input));
     const sensitivity = page.getByTestId("model-run-sensitivity");
