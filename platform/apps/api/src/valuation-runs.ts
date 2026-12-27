@@ -100,6 +100,13 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M58 lists every decision, trade and bar of the replayed range, in the order of the bars.
+const pairReplayInput = z.looseObject({ currency: z.string(), signal: z.looseObject({ evaluation: z.looseObject({ start: z.number(), end: z.number() }), fillDelayBars: z.number(),
+  adfCriticalValue: z.string(), controlPairs: z.array(z.looseObject({ id: z.string() })) }) });
+const pairReplayOutput = z.looseObject({ model: z.literal("GF-M58"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_only"), currency: z.string(),
+  formation: z.looseObject({ declaredCriticalValue: z.string() }), falseDiscovery: z.looseObject({ controls: z.array(z.looseObject({ id: z.string() })) }),
+  decisions: z.array(z.looseObject({ bar: z.number() })), trades: z.array(z.looseObject({ status: z.enum(["simulated_closed", "refused_borrow", "refused_exposure"]) })), rows: z.array(z.looseObject({ bar: z.number() })),
+  summary: z.looseObject({ scheduledTrades: z.number(), acceptedTrades: z.number(), refusedTrades: z.number() }) });
 // GF-M73 replays three plans at each supplied delay, sorted by delay.
 const orderReplayInput = z.looseObject({ order: z.looseObject({ side: z.string(), quantity: z.number(), currency: z.string(), minorDigits: z.number() }), book: z.array(z.unknown()),
   schedule: z.array(z.number()), latencyBuckets: z.array(z.number()), bucketDurationMs: z.number(), position: z.json() });
@@ -212,6 +219,21 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "pairs-financing-ledger-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = pairReplayOutput.parse(output), { currency, signal: { evaluation, fillDelayBars, adfCriticalValue, controlPairs } } = pairReplayInput.parse(input);
+    const { decisions, trades, rows, summary } = result, refused = trades.filter(trade => trade.status !== "simulated_closed").length;
+    if (result.modelVersion !== tag || result.currency !== currency || Number(result.formation.declaredCriticalValue) !== Number(adfCriticalValue)
+        || rows.length !== evaluation.end - evaluation.start || rows.some((row, index) => row.bar !== evaluation.start + index)
+        || decisions.some(({ bar }, index) => bar < evaluation.start || bar >= evaluation.end - fillDelayBars || (index > 0 && bar <= decisions[index - 1]!.bar))
+        || canonical(result.falseDiscovery.controls.map(({ id }) => id)) !== canonical(controlPairs.map(({ id }) => id))
+        || summary.scheduledTrades !== trades.length || summary.refusedTrades !== refused || summary.acceptedTrades !== trades.length - refused) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    // A trade that found no loan or was too large is a result: its row says so.
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "paper-book-execution-1_0_0") {
     const refusal = proofRefusal.safeParse(output);

@@ -57,7 +57,7 @@
     "amounts": "Prices, notional values, costs and results are in whole units of the named currency, such as dollars, with decimals. They are exact and are not rounded to cents.",
     "quantities": "Every trade holds one unit of y. The quantity of x is the hedge ratio at the decision, with the opposite sign.",
     "hedgeRatio": "Units of x for one unit of y, from the least-squares line y = a + b x, rounded to 12 decimals.",
-    "zScore": "The distance of y from the line, in standard deviations of the earlier residuals. It is not a probability.",
+    "zScore": "The z-score is the distance of y from the line, in standard deviations of the earlier residuals. It is not a probability.",
     "rates": "borrowPerBar and fundingPerBar are parts of the value per bar: 0.001 is 0.1 percent. costPerUnitGross is a part of the traded value.",
     "slippage": "slippageBps is in basis points of the traded value, at the entry and at the exit.",
     "bars": "Bars are counted from 0 in the order of the supplied prices. The model knows no dates.",

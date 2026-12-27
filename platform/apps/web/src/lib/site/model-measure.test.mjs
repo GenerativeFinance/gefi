@@ -659,6 +659,7 @@ const EXPLAINS = [
   ["The model does not find turning points by itself. It checks warnings that a user supplies.", /Evaluates supplied probabilities; no predictive model/],
   ["The made-up prices come from the same kind of curve that the model fits. This makes the test easier", /Same-family SVI-generated truth favors raw-SVI fitting/],
   ["The user supplies the signals.", /same supplied signals and limits/],
+  ["The test used the earlier version of the model.", /"positions":\s*"pairs-trading-1\.0\.0"/],
   ["The learned rule is another version of the model.", /"learnedPolicy": \{"learning"/],
   ["The test used another version of the model, which looks at each asset alone.", /unchanged `strategy-nonlinear-costs-1\.0\.0` producer\.|existing separable nonlinear-cost constructor/],
   ["The right labels were made with the same written rules", /declared in this protocol from the documented attribution rules/],

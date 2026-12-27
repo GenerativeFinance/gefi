@@ -2370,44 +2370,44 @@
    }
   },
   "GF-M58": {
-   "version": {
-    "file": "pairs-trading-1.0.0.json",
-    "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. This one is the calculation that looks for the trades. The other one takes the finished trades of this version and adds dated financing. The recorded study measured both.",
-    "measuredIn": ["platform/evaluation/results/gfm58-frozen-pairs/attempt-1.json"],
-    "others": ["pairs-financing-ledger-1.0.0.json"]
-   },
+   "version": {"file":"pairs-financing-ledger-1.1.0.json","chosenBy":"admitted","others":["pairs-financing-ledger-1.0.0.json","pairs-trading-1.0.0.json"]},
+   "question": [{"kind":"study","file":"platform/evaluation/gfm_protocols/GF-M58.json","at":"researchQuestion.question"}],
    "outputs": [
-    {"path":"heldOut.netPnl","label":"Result after costs","kind":"money","unit":"units.pnl","words":"grossPnl, netPnl, costs, perBarNetPnl and maxDrawdown are price units for one unit of y and the locked hedge of x"},
-    {"path":"heldOut.trades","label":"Trades in the test period","kind":"rows"},
-    {"path":"formation.hedgeRatio","label":"Units of the second asset for one unit of the first","kind":"ratio","unit":"units.hedgeRatio"},
-    {"path":"heldOut.maxDrawdown","label":"Largest fall from a high point","kind":"money","unit":"units.pnl","words":"grossPnl, netPnl, costs, perBarNetPnl and maxDrawdown are price units for one unit of y and the locked hedge of x"}
+    {"path":"summary.netPnl","label":"Result after all costs","kind":"money","unit":"units.amounts"},
+    {"path":"trades","label":"Every trade with its start, end, costs and result","kind":"rows"},
+    {"path":"summary.maxDrawdown","label":"Largest fall from a high point","kind":"money","unit":"units.amounts"}
    ],
    "inputs": [
-    {"path":"y","label":"Prices of the first asset","kind":"rows"},
-    {"path":"x","label":"Prices of the second asset","kind":"rows"},
-    {"path":"lookbackBars","label":"Bars used for each fit","kind":"duration","unit":"horizon.decisions","words":"At decision bar t the hedge is fitted on bars [t-lookbackBars, t-1]"},
-    {"path":"thresholds.entryZ","label":"Distance at which a trade starts","kind":"score","unit":"units.zScore","words":"The z-score is dimensionless: the current spread residual divided by the rolling residual sample standard deviation"},
-    {"path":"thresholds.exitZ","label":"Distance at which a trade ends","kind":"score","unit":"units.zScore","words":"The z-score is dimensionless: the current spread residual divided by the rolling residual sample standard deviation"},
-    {"path":"costPerUnitGross","label":"Cost of trading","kind":"ratio","unit":"units.costs"}
+    {"path":"signal.y","label":"Prices of the first asset","kind":"rows"},
+    {"path":"signal.x","label":"Prices of the second asset","kind":"rows"},
+    {"path":"signal.lookbackBars","label":"Bars used for each fit","kind":"duration","unit":"units.bars"},
+    {"path":"signal.thresholds.entryZ","label":"Distance at which a trade starts","kind":"score","unit":"units.zScore"},
+    {"path":"signal.thresholds.exitZ","label":"Distance at which a trade ends","kind":"score","unit":"units.zScore"},
+    {"path":"maxEntryGrossNotional","label":"Largest value of a new trade","kind":"money","unit":"units.amounts"},
+    {"path":"terms.y.borrowPerBar","label":"Loan rate of the first asset at each bar","kind":"rows"},
+    {"path":"terms.x.borrowPerBar","label":"Loan rate of the second asset at each bar","kind":"rows"}
    ],
    "method": {
-    "give": "You give prices of two assets that move together, the number of bars for each fit, the distances at which a trade starts, ends or stops, and the trading cost.",
-    "does": "At each bar the calculation fits a straight line between the two prices from earlier bars. If the gap to that line is far larger than usual, it trades against the gap, one step later. It closes the trade when the gap is small again.",
-    "get": "You get every trade with its start, end and result, the result after costs, the largest fall, and a test of whether the two prices really move together.",
+    "give": "You give prices of two assets that move together, the number of bars for each fit, the distances at which a trade starts, ends or stops, the costs, and whether each asset can be borrowed and at what rate.",
+    "does": "At each bar the calculation fits a straight line between the two prices from earlier bars. If the gap to that line is far larger than usual, it trades against the gap, one or more bars later. It then follows the trade bar by bar, with the loan, the interest and the costs, until the gap is small again, a stop is reached or the loan is called back.",
+    "get": "You get every decision and every trade with its start, end and result, the result of each bar after costs, the largest fall, and a test of whether the two prices really move together. No order is sent.",
     "rules": [
-     {"file":"platform/services/quant-engine/declarations/pairs-trading-1.0.0.json","quote":"hedgeRatio is units of x per one unit of y, from OLS y = a + b x; the spread is y - a - b x in price units of y.","at":"units.hedgeRatio"},
-     {"file":"platform/services/quant-engine/declarations/pairs-trading-1.0.0.json","quote":"The z-score is dimensionless: the current spread residual divided by the rolling residual sample standard deviation","at":"units.zScore"},
-     {"file":"platform/services/quant-engine/declarations/pairs-trading-1.0.0.json","quote":"Entries and exits fill at the close fillDelayBars (1..20) after the decision, with the decision-time hedge ratio locked for the trade.","at":"horizon.fills"}
+     {"file":"platform/services/quant-engine/declarations/pairs-financing-ledger-1.1.0.json","quote":"Units of x for one unit of y, from the least-squares line y = a + b x, rounded to 12 decimals.","at":"units.hedgeRatio"},
+     {"file":"platform/services/quant-engine/declarations/pairs-financing-ledger-1.1.0.json","quote":"The z-score is the distance of y from the line, in standard deviations of the earlier residuals.","at":"units.zScore"},
+     {"file":"platform/services/quant-engine/declarations/pairs-financing-ledger-1.1.0.json","quote":"A decision at a bar is filled 1 to 20 bars later, and the last bar closes an open trade.","at":"horizon"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/pairs-trading-1.0.0-example.json",
-    "inputs": [{"path":"fillDelayBars","label":"Bars between decision and trade","kind":"duration","unit":"inputSchema.required[6]","words":"Bars"}],
+    "file": "platform/services/quant-engine/tests/reference_studies/pairs-financing-110-2026-12-27-observed.json",
+    "input": "cases[sell_the_spread_when_it_is_too_wide].input",
+    "output": "cases[sell_the_spread_when_it_is_too_wide].observed",
+    "working": ["cases[sell_the_spread_when_it_is_too_wide].reference"],
+    "inputs": [
+     {"path":"signal.fillDelayBars","label":"Bars between decision and trade","kind":"duration","unit":"units.bars"}
+    ],
     "outputs": [
-     {"path":"heldOut.trades[0].grossPnl","label":"Result of the first trade before costs","kind":"money"},
-     {"path":"heldOut.costs","label":"Costs","kind":"money"},
-     {"path":"heldOut.trades[0].direction","label":"Direction of the first trade","kind":"status"}
+     {"path":"trades[0].grossPnl","label":"Result of the trade before costs","kind":"money"},
+     {"path":"trades[0].direction","label":"Direction of the trade","kind":"status"}
     ],
     "origin": {"at":"scope"}
    }

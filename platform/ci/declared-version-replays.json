@@ -591,6 +591,13 @@
    "test": "evaluation/tests/test_pairs_financing_declaration.py::PairsFinancingDeclarationTests.test_closed_schema_and_observed_example"
   },
   {
+   "version": "pairs-financing-ledger-1.1.0",
+   "entry": "gefi_quant.pairs_financing_110.pairs_financing",
+   "evidence": "services/quant-engine/tests/reference_studies/pairs-financing-110-2026-12-27-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_pairs_financing_110_declaration.py::PairsFinancing110Declaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "pairs-trading-1.0.0",
    "entry": "gefi_quant.pairs_trading.pairs_trading",
    "evidence": "services/quant-engine/declarations/pairs-trading-1.0.0-example.json",
