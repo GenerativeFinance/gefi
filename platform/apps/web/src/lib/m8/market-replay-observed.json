@@ -1,0 +1,219 @@
+{
+  "schema": "gefi.market-replay-view.v1",
+  "scope": "public_synthetic_reference_only",
+  "minorDigits": 2,
+  "producers": [
+    {
+      "path": "evaluation/market_replay_funding.py",
+      "sourceRevision": "c6277890eeb3fef9665f8769d13a49c91fcd0809",
+      "sha256": "e2bc88a72ef77607fb878c49ef7b1907549c65cee545c24630adeb10bf43d2ec",
+      "version": "market-replay-funding-reference-1.1.0"
+    },
+    {
+      "path": "evaluation/fx_depth_admission_reference.py",
+      "sourceRevision": "e663590b44d84c78471b84cf1804a2ccb49bbdfe",
+      "sha256": "4cbae209ed66513f77e10c1104cd4c37ec6b342059d0995d78ec882476e14cba",
+      "version": "fx-depth-admission-reference-1.0.0"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/fx_depth_ladder.py",
+      "sourceRevision": "7b953469cea1d77e9b1ed0ea04c7924b55ca49e1",
+      "sha256": "a33dbda0d141f64dcba1a05fdb406ebc2d8cd970c4416a8680e43b5ac7a56c68",
+      "version": "fx-triangular-depth-1.0.0"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/fx_triangular.py",
+      "sourceRevision": "f10f0b44a600303a52ba065844be9771d3fef732",
+      "sha256": "26385de604564d02c7e6cec439b8e0f303212dee39d46ebaa1a35599a2883abf",
+      "version": "fx-triangular-cycle-1.0.0"
+    }
+  ],
+  "plan": {
+    "path": "evaluation/fixtures/market-replay-view-v1.json",
+    "sha256": "92b1ab1097721de8d15ee43621dcfa4149946a0b80ccb811f8e3b007f1029219"
+  },
+  "cases": [
+    {
+      "id": "windows-repeat",
+      "kind": "windows",
+      "label": "A window is sent twice",
+      "input": {
+        "json": "{\n  \"plan\": {\n    \"studyId\": \"paper-fixed-clock\",\n    \"calibration\": [\n      {\n        \"windowId\": \"train\",\n        \"startMs\": 0,\n        \"endMs\": 10,\n        \"openingMode\": \"cash_only\"\n      }\n    ],\n    \"replay\": [\n      {\n        \"windowId\": \"up\",\n        \"startMs\": 10,\n        \"endMs\": 20,\n        \"openingMode\": \"cash_only\"\n      },\n      {\n        \"windowId\": \"down\",\n        \"startMs\": 20,\n        \"endMs\": 30,\n        \"openingMode\": \"carry_confirmed_positions\"\n      }\n    ]\n  },\n  \"lockedScheduleSha256\": \"d083e2d7da0ac12e96f5b91cde03c767b5e91592a8836e573d8da43279f83ac6\",\n  \"observations\": [\n    {\n      \"windowId\": \"up\",\n      \"recordingReceiptId\": \"r1\",\n      \"openingPositionReceiptId\": null,\n      \"openingEquityMinor\": \"10000\",\n      \"closingEquityMinor\": \"11000\"\n    },\n    {\n      \"windowId\": \"down\",\n      \"recordingReceiptId\": \"r2\",\n      \"openingPositionReceiptId\": \"confirmed\",\n      \"openingEquityMinor\": \"11000\",\n      \"closingEquityMinor\": \"9900\"\n    },\n    {\n      \"windowId\": \"up\",\n      \"recordingReceiptId\": \"r1\",\n      \"openingPositionReceiptId\": null,\n      \"openingEquityMinor\": \"10000\",\n      \"closingEquityMinor\": \"11000\"\n    }\n  ]\n}\n",
+        "sha256": "91c250e13b0c09f788c7de18c423ff691d90dcfd0ad6074745a33f7ae92de512"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"version\": \"market-replay-funding-reference-1.1.0\",\n    \"studyId\": \"paper-fixed-clock\",\n    \"lockedScheduleSha256\": \"d083e2d7da0ac12e96f5b91cde03c767b5e91592a8836e573d8da43279f83ac6\",\n    \"scope\": \"synthetic_window_linking\",\n    \"calibrationWindows\": [\n      \"train\"\n    ],\n    \"plannedWindows\": 2,\n    \"distinctPopulatedWindows\": 2,\n    \"receivedRows\": 3,\n    \"duplicateRows\": 1,\n    \"status\": \"complete\",\n    \"firstExhaustedWindow\": null,\n    \"linkedWindowReturnFraction\": {\n      \"numerator\": \"-1\",\n      \"denominator\": \"100\"\n    },\n    \"windows\": [\n      {\n        \"windowId\": \"up\",\n        \"startMs\": 10,\n        \"endMs\": 20,\n        \"openingMode\": \"cash_only\",\n        \"observed\": true,\n        \"recordingReceiptId\": \"r1\",\n        \"openingPositionReceiptId\": null,\n        \"status\": \"scored\",\n        \"returnFraction\": {\n          \"numerator\": \"1\",\n          \"denominator\": \"10\"\n        }\n      },\n      {\n        \"windowId\": \"down\",\n        \"startMs\": 20,\n        \"endMs\": 30,\n        \"openingMode\": \"carry_confirmed_positions\",\n        \"observed\": true,\n        \"recordingReceiptId\": \"r2\",\n        \"openingPositionReceiptId\": \"confirmed\",\n        \"status\": \"scored\",\n        \"returnFraction\": {\n          \"numerator\": \"-1\",\n          \"denominator\": \"10\"\n        }\n      }\n    ]\n  }\n}\n",
+        "sha256": "48d0962735266eb6b1e03591124d9455ae7f0be1911193b56786c54357c9e62e"
+      }
+    },
+    {
+      "id": "windows-missing",
+      "kind": "windows",
+      "label": "The first window is missing",
+      "input": {
+        "json": "{\n  \"plan\": {\n    \"studyId\": \"paper-fixed-clock\",\n    \"calibration\": [\n      {\n        \"windowId\": \"train\",\n        \"startMs\": 0,\n        \"endMs\": 10,\n        \"openingMode\": \"cash_only\"\n      }\n    ],\n    \"replay\": [\n      {\n        \"windowId\": \"up\",\n        \"startMs\": 10,\n        \"endMs\": 20,\n        \"openingMode\": \"cash_only\"\n      },\n      {\n        \"windowId\": \"down\",\n        \"startMs\": 20,\n        \"endMs\": 30,\n        \"openingMode\": \"carry_confirmed_positions\"\n      }\n    ]\n  },\n  \"lockedScheduleSha256\": \"d083e2d7da0ac12e96f5b91cde03c767b5e91592a8836e573d8da43279f83ac6\",\n  \"observations\": [\n    {\n      \"windowId\": \"down\",\n      \"recordingReceiptId\": \"r2\",\n      \"openingPositionReceiptId\": \"confirmed\",\n      \"openingEquityMinor\": \"11000\",\n      \"closingEquityMinor\": \"9900\"\n    }\n  ]\n}\n",
+        "sha256": "a56b2b5b9c4d784b819d0b3d0a6dd504f5d3227e906c3bb3af3c5c748d6631ba"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"version\": \"market-replay-funding-reference-1.1.0\",\n    \"studyId\": \"paper-fixed-clock\",\n    \"lockedScheduleSha256\": \"d083e2d7da0ac12e96f5b91cde03c767b5e91592a8836e573d8da43279f83ac6\",\n    \"scope\": \"synthetic_window_linking\",\n    \"calibrationWindows\": [\n      \"train\"\n    ],\n    \"plannedWindows\": 2,\n    \"distinctPopulatedWindows\": 1,\n    \"receivedRows\": 1,\n    \"duplicateRows\": 0,\n    \"status\": \"incomplete\",\n    \"firstExhaustedWindow\": null,\n    \"linkedWindowReturnFraction\": null,\n    \"windows\": [\n      {\n        \"windowId\": \"up\",\n        \"startMs\": 10,\n        \"endMs\": 20,\n        \"openingMode\": \"cash_only\",\n        \"observed\": false,\n        \"status\": \"missing\"\n      },\n      {\n        \"windowId\": \"down\",\n        \"startMs\": 20,\n        \"endMs\": 30,\n        \"openingMode\": \"carry_confirmed_positions\",\n        \"observed\": true,\n        \"recordingReceiptId\": \"r2\",\n        \"openingPositionReceiptId\": \"confirmed\",\n        \"status\": \"scored\",\n        \"returnFraction\": {\n          \"numerator\": \"-1\",\n          \"denominator\": \"10\"\n        }\n      }\n    ]\n  }\n}\n",
+        "sha256": "7064613fe8f4c9a938e69b80148683d0d4dbaf75fbf340bda6a2de13c1914502"
+      }
+    },
+    {
+      "id": "windows-exhausted",
+      "kind": "windows",
+      "label": "The first window ends with no money left",
+      "input": {
+        "json": "{\n  \"plan\": {\n    \"studyId\": \"paper-fixed-clock\",\n    \"calibration\": [\n      {\n        \"windowId\": \"train\",\n        \"startMs\": 0,\n        \"endMs\": 10,\n        \"openingMode\": \"cash_only\"\n      }\n    ],\n    \"replay\": [\n      {\n        \"windowId\": \"up\",\n        \"startMs\": 10,\n        \"endMs\": 20,\n        \"openingMode\": \"cash_only\"\n      },\n      {\n        \"windowId\": \"down\",\n        \"startMs\": 20,\n        \"endMs\": 30,\n        \"openingMode\": \"carry_confirmed_positions\"\n      }\n    ]\n  },\n  \"lockedScheduleSha256\": \"d083e2d7da0ac12e96f5b91cde03c767b5e91592a8836e573d8da43279f83ac6\",\n  \"observations\": [\n    {\n      \"windowId\": \"up\",\n      \"recordingReceiptId\": \"r1\",\n      \"openingPositionReceiptId\": null,\n      \"openingEquityMinor\": \"10000\",\n      \"closingEquityMinor\": \"0\"\n    },\n    {\n      \"windowId\": \"down\",\n      \"recordingReceiptId\": \"r2\",\n      \"openingPositionReceiptId\": \"confirmed\",\n      \"openingEquityMinor\": \"11000\",\n      \"closingEquityMinor\": \"9900\"\n    }\n  ]\n}\n",
+        "sha256": "757e1278232725e00f5aeca149b692efd47594ff1c1af25d749c787e656bee81"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"version\": \"market-replay-funding-reference-1.1.0\",\n    \"studyId\": \"paper-fixed-clock\",\n    \"lockedScheduleSha256\": \"d083e2d7da0ac12e96f5b91cde03c767b5e91592a8836e573d8da43279f83ac6\",\n    \"scope\": \"synthetic_window_linking\",\n    \"calibrationWindows\": [\n      \"train\"\n    ],\n    \"plannedWindows\": 2,\n    \"distinctPopulatedWindows\": 2,\n    \"receivedRows\": 2,\n    \"duplicateRows\": 0,\n    \"status\": \"equity_exhausted\",\n    \"firstExhaustedWindow\": \"up\",\n    \"linkedWindowReturnFraction\": null,\n    \"windows\": [\n      {\n        \"windowId\": \"up\",\n        \"startMs\": 10,\n        \"endMs\": 20,\n        \"openingMode\": \"cash_only\",\n        \"observed\": true,\n        \"recordingReceiptId\": \"r1\",\n        \"openingPositionReceiptId\": null,\n        \"status\": \"equity_exhausted\",\n        \"equityMinor\": \"0\",\n        \"shortfallMinor\": \"0\"\n      },\n      {\n        \"windowId\": \"down\",\n        \"startMs\": 20,\n        \"endMs\": 30,\n        \"openingMode\": \"carry_confirmed_positions\",\n        \"observed\": true,\n        \"status\": \"excluded_after_equity_exhaustion\"\n      }\n    ]\n  }\n}\n",
+        "sha256": "0265f28028ad5200b1049250920fa57222bf8130e4402099ae35a4f070188223"
+      }
+    },
+    {
+      "id": "windows-carried-gap",
+      "kind": "windows",
+      "label": "The carried amount does not match the last close",
+      "input": {
+        "json": "{\n  \"plan\": {\n    \"studyId\": \"paper-fixed-clock\",\n    \"calibration\": [\n      {\n        \"windowId\": \"train\",\n        \"startMs\": 0,\n        \"endMs\": 10,\n        \"openingMode\": \"cash_only\"\n      }\n    ],\n    \"replay\": [\n      {\n        \"windowId\": \"up\",\n        \"startMs\": 10,\n        \"endMs\": 20,\n        \"openingMode\": \"cash_only\"\n      },\n      {\n        \"windowId\": \"down\",\n        \"startMs\": 20,\n        \"endMs\": 30,\n        \"openingMode\": \"carry_confirmed_positions\"\n      }\n    ]\n  },\n  \"lockedScheduleSha256\": \"d083e2d7da0ac12e96f5b91cde03c767b5e91592a8836e573d8da43279f83ac6\",\n  \"observations\": [\n    {\n      \"windowId\": \"up\",\n      \"recordingReceiptId\": \"r1\",\n      \"openingPositionReceiptId\": null,\n      \"openingEquityMinor\": \"10000\",\n      \"closingEquityMinor\": \"11000\"\n    },\n    {\n      \"windowId\": \"down\",\n      \"recordingReceiptId\": \"r2\",\n      \"openingPositionReceiptId\": \"confirmed\",\n      \"openingEquityMinor\": \"5500\",\n      \"closingEquityMinor\": \"6050\"\n    }\n  ]\n}\n",
+        "sha256": "35ff38498627640b39b5927c3a0e3b0a9125a07124d8ca71e5ad623ee7660014"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"version\": \"market-replay-funding-reference-1.1.0\",\n    \"studyId\": \"paper-fixed-clock\",\n    \"lockedScheduleSha256\": \"d083e2d7da0ac12e96f5b91cde03c767b5e91592a8836e573d8da43279f83ac6\",\n    \"scope\": \"synthetic_window_linking\",\n    \"calibrationWindows\": [\n      \"train\"\n    ],\n    \"plannedWindows\": 2,\n    \"distinctPopulatedWindows\": 2,\n    \"receivedRows\": 2,\n    \"duplicateRows\": 0,\n    \"status\": \"carried_equity_unexplained\",\n    \"firstExhaustedWindow\": null,\n    \"linkedWindowReturnFraction\": null,\n    \"windows\": [\n      {\n        \"windowId\": \"up\",\n        \"startMs\": 10,\n        \"endMs\": 20,\n        \"openingMode\": \"cash_only\",\n        \"observed\": true,\n        \"recordingReceiptId\": \"r1\",\n        \"openingPositionReceiptId\": null,\n        \"status\": \"scored\",\n        \"returnFraction\": {\n          \"numerator\": \"1\",\n          \"denominator\": \"10\"\n        }\n      },\n      {\n        \"windowId\": \"down\",\n        \"startMs\": 20,\n        \"endMs\": 30,\n        \"openingMode\": \"carry_confirmed_positions\",\n        \"observed\": true,\n        \"recordingReceiptId\": \"r2\",\n        \"openingPositionReceiptId\": \"confirmed\",\n        \"carriedEquityGapMinor\": \"-5500\",\n        \"status\": \"scored\",\n        \"returnFraction\": {\n          \"numerator\": \"1\",\n          \"denominator\": \"10\"\n        }\n      }\n    ]\n  }\n}\n",
+        "sha256": "710cb5f454062ee98f5561a2c0cd07a78c4f9cb84700457c634ed1ae126ef780"
+      }
+    },
+    {
+      "id": "windows-conflict",
+      "kind": "windows",
+      "label": "A repeat arrives with a different close",
+      "input": {
+        "json": "{\n  \"plan\": {\n    \"studyId\": \"paper-fixed-clock\",\n    \"calibration\": [\n      {\n        \"windowId\": \"train\",\n        \"startMs\": 0,\n        \"endMs\": 10,\n        \"openingMode\": \"cash_only\"\n      }\n    ],\n    \"replay\": [\n      {\n        \"windowId\": \"up\",\n        \"startMs\": 10,\n        \"endMs\": 20,\n        \"openingMode\": \"cash_only\"\n      },\n      {\n        \"windowId\": \"down\",\n        \"startMs\": 20,\n        \"endMs\": 30,\n        \"openingMode\": \"carry_confirmed_positions\"\n      }\n    ]\n  },\n  \"lockedScheduleSha256\": \"d083e2d7da0ac12e96f5b91cde03c767b5e91592a8836e573d8da43279f83ac6\",\n  \"observations\": [\n    {\n      \"windowId\": \"up\",\n      \"recordingReceiptId\": \"r1\",\n      \"openingPositionReceiptId\": null,\n      \"openingEquityMinor\": \"10000\",\n      \"closingEquityMinor\": \"11000\"\n    },\n    {\n      \"windowId\": \"down\",\n      \"recordingReceiptId\": \"r2\",\n      \"openingPositionReceiptId\": \"confirmed\",\n      \"openingEquityMinor\": \"11000\",\n      \"closingEquityMinor\": \"9900\"\n    },\n    {\n      \"windowId\": \"up\",\n      \"recordingReceiptId\": \"r1\",\n      \"openingPositionReceiptId\": null,\n      \"openingEquityMinor\": \"10000\",\n      \"closingEquityMinor\": \"11001\"\n    }\n  ]\n}\n",
+        "sha256": "491acdacb5dbc2415fc598200012d67e72984888b6020b1640e29b8a233ad399"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"refused\",\n  \"code\": \"REPLAY_OBSERVATION_CONFLICT\",\n  \"field\": \"observations.2\"\n}\n",
+        "sha256": "05527818a518bcedd2e6a9a6c892cb7ed63c3bc3917776e5766311aa98accddd"
+      }
+    },
+    {
+      "id": "windows-plan-changed",
+      "kind": "windows",
+      "label": "The plan changed after it was locked",
+      "input": {
+        "json": "{\n  \"plan\": {\n    \"studyId\": \"paper-fixed-clock\",\n    \"calibration\": [\n      {\n        \"windowId\": \"train\",\n        \"startMs\": 0,\n        \"endMs\": 11,\n        \"openingMode\": \"cash_only\"\n      }\n    ],\n    \"replay\": [\n      {\n        \"windowId\": \"up\",\n        \"startMs\": 10,\n        \"endMs\": 20,\n        \"openingMode\": \"cash_only\"\n      },\n      {\n        \"windowId\": \"down\",\n        \"startMs\": 20,\n        \"endMs\": 30,\n        \"openingMode\": \"carry_confirmed_positions\"\n      }\n    ]\n  },\n  \"lockedScheduleSha256\": \"d083e2d7da0ac12e96f5b91cde03c767b5e91592a8836e573d8da43279f83ac6\",\n  \"observations\": [\n    {\n      \"windowId\": \"up\",\n      \"recordingReceiptId\": \"r1\",\n      \"openingPositionReceiptId\": null,\n      \"openingEquityMinor\": \"10000\",\n      \"closingEquityMinor\": \"11000\"\n    },\n    {\n      \"windowId\": \"down\",\n      \"recordingReceiptId\": \"r2\",\n      \"openingPositionReceiptId\": \"confirmed\",\n      \"openingEquityMinor\": \"11000\",\n      \"closingEquityMinor\": \"9900\"\n    }\n  ]\n}\n",
+        "sha256": "8c9e4fe282e56ca85cdce610bb3600e39ce874fe7e61477c36b51f0699e0766f"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"refused\",\n  \"code\": \"REPLAY_SCHEDULE_CHANGED\",\n  \"field\": \"lockedScheduleSha256\"\n}\n",
+        "sha256": "2651eb4c53e5b14dab101b0bfbbc1da1e2f9ba3c3f0e1641182e8e00464b3bb3"
+      }
+    },
+    {
+      "id": "funding-fee",
+      "kind": "funding",
+      "label": "Cash covers 999 of 1,000 shares after the fee",
+      "input": {
+        "json": "{\n  \"availableCashMinor\": \"10000000\",\n  \"askMinor\": \"10000\",\n  \"feeBps\": \"10\",\n  \"lotShares\": 1,\n  \"requestedShares\": 1000,\n  \"displayedAskShares\": 2000\n}\n",
+        "sha256": "7c35e1baee5a42c53c0e54412a48e9b8681fda97367cbfed22d638d5bfdf018f"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"requestedShares\": 1000,\n    \"fundedShares\": 999,\n    \"residualShares\": 1,\n    \"fullRequestFundedAtAsk\": false,\n    \"debitMinor\": {\n      \"numerator\": \"9999990\",\n      \"denominator\": \"1\"\n    },\n    \"feeMinor\": {\n      \"numerator\": \"9990\",\n      \"denominator\": \"1\"\n    },\n    \"cashAfterMinor\": {\n      \"numerator\": \"10\",\n      \"denominator\": \"1\"\n    }\n  }\n}\n",
+        "sha256": "bb9b788bdbb548289500797c6609c375e62763e818173863013967565a30a1f8"
+      }
+    },
+    {
+      "id": "funding-lots",
+      "kind": "funding",
+      "label": "Lots of 50 with 973 shares on offer",
+      "input": {
+        "json": "{\n  \"availableCashMinor\": \"10000000\",\n  \"askMinor\": \"10000\",\n  \"feeBps\": \"10\",\n  \"lotShares\": 50,\n  \"requestedShares\": 1000,\n  \"displayedAskShares\": 973\n}\n",
+        "sha256": "f68b9f90cb951293fb9670c8ecaec05c51d58d96dfecac517fde77a2c125af26"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"requestedShares\": 1000,\n    \"fundedShares\": 950,\n    \"residualShares\": 50,\n    \"fullRequestFundedAtAsk\": false,\n    \"debitMinor\": {\n      \"numerator\": \"9509500\",\n      \"denominator\": \"1\"\n    },\n    \"feeMinor\": {\n      \"numerator\": \"9500\",\n      \"denominator\": \"1\"\n    },\n    \"cashAfterMinor\": {\n      \"numerator\": \"490500\",\n      \"denominator\": \"1\"\n    }\n  }\n}\n",
+        "sha256": "d393477dc359a2b8dee1c825d2475558a18476cf983d24f9a53366ee11fa5a6e"
+      }
+    },
+    {
+      "id": "funding-no-depth",
+      "kind": "funding",
+      "label": "No shares on offer",
+      "input": {
+        "json": "{\n  \"availableCashMinor\": \"10000000\",\n  \"askMinor\": \"10000\",\n  \"feeBps\": \"10\",\n  \"lotShares\": 50,\n  \"requestedShares\": 1000,\n  \"displayedAskShares\": 0\n}\n",
+        "sha256": "67cc10e966709922f3426dfd8fed188f59cbf1e6bcdfbb82da55dc6b2ef39440"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"requestedShares\": 1000,\n    \"fundedShares\": 0,\n    \"residualShares\": 1000,\n    \"fullRequestFundedAtAsk\": false,\n    \"debitMinor\": {\n      \"numerator\": \"0\",\n      \"denominator\": \"1\"\n    },\n    \"feeMinor\": {\n      \"numerator\": \"0\",\n      \"denominator\": \"1\"\n    },\n    \"cashAfterMinor\": {\n      \"numerator\": \"10000000\",\n      \"denominator\": \"1\"\n    }\n  }\n}\n",
+        "sha256": "60e78429cb589c136012033777408b114d7f3d802bffc846a82be48ae8aac0e3"
+      }
+    },
+    {
+      "id": "quote-fresh",
+      "kind": "quotes",
+      "label": "Quotes exactly 500 ms old",
+      "input": {
+        "json": "{\n  \"path\": [\n    \"USD\",\n    \"EUR\",\n    \"GBP\",\n    \"USD\"\n  ],\n  \"config\": {\n    \"depthInput\": {\n      \"startCurrency\": \"USD\",\n      \"notionals\": [\n        \"1000\"\n      ],\n      \"asOfTimestampMs\": 1100,\n      \"latencyMs\": 400,\n      \"maxQuoteAgeMs\": 500,\n      \"requestedAssurance\": \"none\",\n      \"books\": [\n        {\n          \"id\": \"eu-us\",\n          \"base\": \"EUR\",\n          \"quote\": \"USD\",\n          \"sourceId\": \"syn-eu-us\",\n          \"timestampMs\": 1000,\n          \"feeBps\": \"0\",\n          \"bids\": [\n            {\n              \"price\": \"1.19\",\n              \"size\": \"1000\"\n            }\n          ],\n          \"asks\": [\n            {\n              \"price\": \"1.2\",\n              \"size\": \"500\"\n            },\n            {\n              \"price\": \"1.25\",\n              \"size\": \"1000\"\n            }\n          ]\n        },\n        {\n          \"id\": \"eu-gb\",\n          \"base\": \"EUR\",\n          \"quote\": \"GBP\",\n          \"sourceId\": \"syn-eu-gb\",\n          \"timestampMs\": 1000,\n          \"feeBps\": \"0\",\n          \"bids\": [\n            {\n              \"price\": \"0.8\",\n              \"size\": \"300\"\n            },\n            {\n              \"price\": \"0.76\",\n              \"size\": \"1000\"\n            }\n          ],\n          \"asks\": [\n            {\n              \"price\": \"0.81\",\n              \"size\": \"1000\"\n            }\n          ]\n        },\n        {\n          \"id\": \"gb-us\",\n          \"base\": \"GBP\",\n          \"quote\": \"USD\",\n          \"sourceId\": \"syn-gb-us\",\n          \"timestampMs\": 1000,\n          \"feeBps\": \"0\",\n          \"bids\": [\n            {\n              \"price\": \"1.6\",\n              \"size\": \"10000\"\n            }\n          ],\n          \"asks\": [\n            {\n              \"price\": \"1.61\",\n              \"size\": \"10000\"\n            }\n          ]\n        }\n      ]\n    },\n    \"fundedStartAmount\": \"2000\",\n    \"minimumNetBps\": \"0\",\n    \"maxBookSkewMs\": 75,\n    \"partialFillFractions\": [\n      \"1\",\n      \"1\",\n      \"1\"\n    ]\n  }\n}\n",
+        "sha256": "fa56e1054951780b129e3720c16c6eba39999649f9dd49d190a05d1cd3c4c27d"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"version\": \"fx-depth-admission-reference-1.0.0\",\n    \"scope\": \"synthetic_funded_fx_replay\",\n    \"startCurrency\": \"USD\",\n    \"requestedStartAmount\": {\n      \"numerator\": \"1000\",\n      \"denominator\": \"1\"\n    },\n    \"fundedStartAmount\": {\n      \"numerator\": \"2000\",\n      \"denominator\": \"1\"\n    },\n    \"status\": \"evaluated_paper_only\",\n    \"cycles\": [\n      {\n        \"path\": [\n          \"USD\",\n          \"EUR\",\n          \"GBP\",\n          \"USD\"\n        ],\n        \"bookSkewMs\": 0,\n        \"staleQuoteIds\": [],\n        \"depthEvaluated\": true,\n        \"status\": \"eligible_paper_quote\",\n        \"reason\": null,\n        \"fullFillStartAmount\": {\n          \"numerator\": \"25408\",\n          \"denominator\": \"25\"\n        },\n        \"netBps\": {\n          \"numerator\": \"816\",\n          \"denominator\": \"5\"\n        },\n        \"partial\": {\n          \"status\": \"valued_in_start_currency\",\n          \"amountUnit\": \"unrounded_currency_units\",\n          \"cashInStartCurrency\": {\n            \"numerator\": \"25408\",\n            \"denominator\": \"25\"\n          },\n          \"residualInventory\": {},\n          \"unmarkedCurrencies\": [],\n          \"portfolioPnlStartCurrency\": {\n            \"numerator\": \"408\",\n            \"denominator\": \"25\"\n          }\n        }\n      },\n      {\n        \"path\": [\n          \"USD\",\n          \"GBP\",\n          \"EUR\",\n          \"USD\"\n        ],\n        \"bookSkewMs\": 0,\n        \"staleQuoteIds\": [],\n        \"depthEvaluated\": false,\n        \"status\": \"blocked\",\n        \"reason\": \"PARENT_NOT_ELIGIBLE\"\n      }\n    ]\n  }\n}\n",
+        "sha256": "add130be3a5d27004634b5abaf93d28a1e06c28f90e22d8e2e0cce0395b2f290"
+      }
+    },
+    {
+      "id": "quote-stale",
+      "kind": "quotes",
+      "label": "One quote is 501 ms old",
+      "input": {
+        "json": "{\n  \"path\": [\n    \"USD\",\n    \"EUR\",\n    \"GBP\",\n    \"USD\"\n  ],\n  \"config\": {\n    \"depthInput\": {\n      \"startCurrency\": \"USD\",\n      \"notionals\": [\n        \"1000\"\n      ],\n      \"asOfTimestampMs\": 1100,\n      \"latencyMs\": 400,\n      \"maxQuoteAgeMs\": 500,\n      \"requestedAssurance\": \"none\",\n      \"books\": [\n        {\n          \"id\": \"eu-us\",\n          \"base\": \"EUR\",\n          \"quote\": \"USD\",\n          \"sourceId\": \"syn-eu-us\",\n          \"timestampMs\": 1000,\n          \"feeBps\": \"0\",\n          \"bids\": [\n            {\n              \"price\": \"1.19\",\n              \"size\": \"1000\"\n            }\n          ],\n          \"asks\": [\n            {\n              \"price\": \"1.2\",\n              \"size\": \"500\"\n            },\n            {\n              \"price\": \"1.25\",\n              \"size\": \"1000\"\n            }\n          ]\n        },\n        {\n          \"id\": \"eu-gb\",\n          \"base\": \"EUR\",\n          \"quote\": \"GBP\",\n          \"sourceId\": \"syn-eu-gb\",\n          \"timestampMs\": 1000,\n          \"feeBps\": \"0\",\n          \"bids\": [\n            {\n              \"price\": \"0.8\",\n              \"size\": \"300\"\n            },\n            {\n              \"price\": \"0.76\",\n              \"size\": \"1000\"\n            }\n          ],\n          \"asks\": [\n            {\n              \"price\": \"0.81\",\n              \"size\": \"1000\"\n            }\n          ]\n        },\n        {\n          \"id\": \"gb-us\",\n          \"base\": \"GBP\",\n          \"quote\": \"USD\",\n          \"sourceId\": \"syn-gb-us\",\n          \"timestampMs\": 999,\n          \"feeBps\": \"0\",\n          \"bids\": [\n            {\n              \"price\": \"1.6\",\n              \"size\": \"10000\"\n            }\n          ],\n          \"asks\": [\n            {\n              \"price\": \"1.61\",\n              \"size\": \"10000\"\n            }\n          ]\n        }\n      ]\n    },\n    \"fundedStartAmount\": \"2000\",\n    \"minimumNetBps\": \"0\",\n    \"maxBookSkewMs\": 75,\n    \"partialFillFractions\": [\n      \"1\",\n      \"1\",\n      \"1\"\n    ]\n  }\n}\n",
+        "sha256": "879fb6a3730317b67a9d2fc5624318953949dcf2335853a121974bb9a4f6e50b"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"version\": \"fx-depth-admission-reference-1.0.0\",\n    \"scope\": \"synthetic_funded_fx_replay\",\n    \"startCurrency\": \"USD\",\n    \"requestedStartAmount\": {\n      \"numerator\": \"1000\",\n      \"denominator\": \"1\"\n    },\n    \"fundedStartAmount\": {\n      \"numerator\": \"2000\",\n      \"denominator\": \"1\"\n    },\n    \"status\": \"evaluated_paper_only\",\n    \"cycles\": [\n      {\n        \"path\": [\n          \"USD\",\n          \"EUR\",\n          \"GBP\",\n          \"USD\"\n        ],\n        \"bookSkewMs\": 1,\n        \"staleQuoteIds\": [\n          \"gb-us\"\n        ],\n        \"depthEvaluated\": false,\n        \"status\": \"blocked\",\n        \"reason\": \"PARENT_STALE_QUOTE\"\n      },\n      {\n        \"path\": [\n          \"USD\",\n          \"GBP\",\n          \"EUR\",\n          \"USD\"\n        ],\n        \"bookSkewMs\": 1,\n        \"staleQuoteIds\": [\n          \"gb-us\"\n        ],\n        \"depthEvaluated\": false,\n        \"status\": \"blocked\",\n        \"reason\": \"PARENT_STALE_QUOTE\"\n      }\n    ]\n  }\n}\n",
+        "sha256": "8a345cea0218f963c84463a858df531d7eb4a4ffcd92a22ffdccb593b029950d"
+      }
+    },
+    {
+      "id": "quote-clock-gap",
+      "kind": "quotes",
+      "label": "Quote clocks are 80 ms apart",
+      "input": {
+        "json": "{\n  \"path\": [\n    \"USD\",\n    \"EUR\",\n    \"GBP\",\n    \"USD\"\n  ],\n  \"config\": {\n    \"depthInput\": {\n      \"startCurrency\": \"USD\",\n      \"notionals\": [\n        \"1000\"\n      ],\n      \"asOfTimestampMs\": 1100,\n      \"latencyMs\": 400,\n      \"maxQuoteAgeMs\": 500,\n      \"requestedAssurance\": \"none\",\n      \"books\": [\n        {\n          \"id\": \"eu-us\",\n          \"base\": \"EUR\",\n          \"quote\": \"USD\",\n          \"sourceId\": \"syn-eu-us\",\n          \"timestampMs\": 1000,\n          \"feeBps\": \"0\",\n          \"bids\": [\n            {\n              \"price\": \"1.19\",\n              \"size\": \"1000\"\n            }\n          ],\n          \"asks\": [\n            {\n              \"price\": \"1.2\",\n              \"size\": \"500\"\n            },\n            {\n              \"price\": \"1.25\",\n              \"size\": \"1000\"\n            }\n          ]\n        },\n        {\n          \"id\": \"eu-gb\",\n          \"base\": \"EUR\",\n          \"quote\": \"GBP\",\n          \"sourceId\": \"syn-eu-gb\",\n          \"timestampMs\": 1000,\n          \"feeBps\": \"0\",\n          \"bids\": [\n            {\n              \"price\": \"0.8\",\n              \"size\": \"300\"\n            },\n            {\n              \"price\": \"0.76\",\n              \"size\": \"1000\"\n            }\n          ],\n          \"asks\": [\n            {\n              \"price\": \"0.81\",\n              \"size\": \"1000\"\n            }\n          ]\n        },\n        {\n          \"id\": \"gb-us\",\n          \"base\": \"GBP\",\n          \"quote\": \"USD\",\n          \"sourceId\": \"syn-gb-us\",\n          \"timestampMs\": 1080,\n          \"feeBps\": \"0\",\n          \"bids\": [\n            {\n              \"price\": \"1.6\",\n              \"size\": \"10000\"\n            }\n          ],\n          \"asks\": [\n            {\n              \"price\": \"1.61\",\n              \"size\": \"10000\"\n            }\n          ]\n        }\n      ]\n    },\n    \"fundedStartAmount\": \"2000\",\n    \"minimumNetBps\": \"0\",\n    \"maxBookSkewMs\": 75,\n    \"partialFillFractions\": [\n      \"1\",\n      \"1\",\n      \"1\"\n    ]\n  }\n}\n",
+        "sha256": "6f7897c96d6ea46c33f6169933603746574a77cad263a90d2eedfa5bb6c1e5e7"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"version\": \"fx-depth-admission-reference-1.0.0\",\n    \"scope\": \"synthetic_funded_fx_replay\",\n    \"startCurrency\": \"USD\",\n    \"requestedStartAmount\": {\n      \"numerator\": \"1000\",\n      \"denominator\": \"1\"\n    },\n    \"fundedStartAmount\": {\n      \"numerator\": \"2000\",\n      \"denominator\": \"1\"\n    },\n    \"status\": \"evaluated_paper_only\",\n    \"cycles\": [\n      {\n        \"path\": [\n          \"USD\",\n          \"EUR\",\n          \"GBP\",\n          \"USD\"\n        ],\n        \"bookSkewMs\": 80,\n        \"staleQuoteIds\": [],\n        \"depthEvaluated\": false,\n        \"status\": \"blocked\",\n        \"reason\": \"BOOK_CLOCK_SKEW\"\n      },\n      {\n        \"path\": [\n          \"USD\",\n          \"GBP\",\n          \"EUR\",\n          \"USD\"\n        ],\n        \"bookSkewMs\": 80,\n        \"staleQuoteIds\": [],\n        \"depthEvaluated\": false,\n        \"status\": \"blocked\",\n        \"reason\": \"PARENT_NOT_ELIGIBLE\"\n      }\n    ]\n  }\n}\n",
+        "sha256": "0e2767933bc35ab8741eb9aa37603e6bbf936dd6bd1240ea1e7f3da8418182fe"
+      }
+    },
+    {
+      "id": "quote-too-large",
+      "kind": "quotes",
+      "label": "The request is larger than the size on offer",
+      "input": {
+        "json": "{\n  \"path\": [\n    \"USD\",\n    \"EUR\",\n    \"GBP\",\n    \"USD\"\n  ],\n  \"config\": {\n    \"depthInput\": {\n      \"startCurrency\": \"USD\",\n      \"notionals\": [\n        \"2000\"\n      ],\n      \"asOfTimestampMs\": 1100,\n      \"latencyMs\": 400,\n      \"maxQuoteAgeMs\": 500,\n      \"requestedAssurance\": \"none\",\n      \"books\": [\n        {\n          \"id\": \"eu-us\",\n          \"base\": \"EUR\",\n          \"quote\": \"USD\",\n          \"sourceId\": \"syn-eu-us\",\n          \"timestampMs\": 1000,\n          \"feeBps\": \"0\",\n          \"bids\": [\n            {\n              \"price\": \"1.19\",\n              \"size\": \"1000\"\n            }\n          ],\n          \"asks\": [\n            {\n              \"price\": \"1.2\",\n              \"size\": \"500\"\n            },\n            {\n              \"price\": \"1.25\",\n              \"size\": \"1000\"\n            }\n          ]\n        },\n        {\n          \"id\": \"eu-gb\",\n          \"base\": \"EUR\",\n          \"quote\": \"GBP\",\n          \"sourceId\": \"syn-eu-gb\",\n          \"timestampMs\": 1000,\n          \"feeBps\": \"0\",\n          \"bids\": [\n            {\n              \"price\": \"0.8\",\n              \"size\": \"300\"\n            },\n            {\n              \"price\": \"0.76\",\n              \"size\": \"1000\"\n            }\n          ],\n          \"asks\": [\n            {\n              \"price\": \"0.81\",\n              \"size\": \"1000\"\n            }\n          ]\n        },\n        {\n          \"id\": \"gb-us\",\n          \"base\": \"GBP\",\n          \"quote\": \"USD\",\n          \"sourceId\": \"syn-gb-us\",\n          \"timestampMs\": 1000,\n          \"feeBps\": \"0\",\n          \"bids\": [\n            {\n              \"price\": \"1.6\",\n              \"size\": \"10000\"\n            }\n          ],\n          \"asks\": [\n            {\n              \"price\": \"1.61\",\n              \"size\": \"10000\"\n            }\n          ]\n        }\n      ]\n    },\n    \"fundedStartAmount\": \"2000\",\n    \"minimumNetBps\": \"0\",\n    \"maxBookSkewMs\": 75,\n    \"partialFillFractions\": [\n      \"1\",\n      \"1\",\n      \"1\"\n    ]\n  }\n}\n",
+        "sha256": "b0b0e19857bd9245374772b9031ec73ebbed54f453c2a3229d58cc1175ea4f13"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"version\": \"fx-depth-admission-reference-1.0.0\",\n    \"scope\": \"synthetic_funded_fx_replay\",\n    \"startCurrency\": \"USD\",\n    \"requestedStartAmount\": {\n      \"numerator\": \"2000\",\n      \"denominator\": \"1\"\n    },\n    \"fundedStartAmount\": {\n      \"numerator\": \"2000\",\n      \"denominator\": \"1\"\n    },\n    \"status\": \"evaluated_paper_only\",\n    \"cycles\": [\n      {\n        \"path\": [\n          \"USD\",\n          \"EUR\",\n          \"GBP\",\n          \"USD\"\n        ],\n        \"bookSkewMs\": 0,\n        \"staleQuoteIds\": [],\n        \"depthEvaluated\": true,\n        \"status\": \"blocked\",\n        \"reason\": \"SIZE_EXCEEDS_DISPLAYED_DEPTH\"\n      },\n      {\n        \"path\": [\n          \"USD\",\n          \"GBP\",\n          \"EUR\",\n          \"USD\"\n        ],\n        \"bookSkewMs\": 0,\n        \"staleQuoteIds\": [],\n        \"depthEvaluated\": false,\n        \"status\": \"blocked\",\n        \"reason\": \"PARENT_NOT_ELIGIBLE\"\n      }\n    ]\n  }\n}\n",
+        "sha256": "051373ac00e8b63214e7e2ebcf73803e040e9b8b2c391def5731772320db983e"
+      }
+    },
+    {
+      "id": "quote-no-exit",
+      "kind": "quotes",
+      "label": "The last exchange is not filled",
+      "input": {
+        "json": "{\n  \"path\": [\n    \"USD\",\n    \"EUR\",\n    \"GBP\",\n    \"USD\"\n  ],\n  \"config\": {\n    \"depthInput\": {\n      \"startCurrency\": \"USD\",\n      \"notionals\": [\n        \"1000\"\n      ],\n      \"asOfTimestampMs\": 1100,\n      \"latencyMs\": 400,\n      \"maxQuoteAgeMs\": 500,\n      \"requestedAssurance\": \"none\",\n      \"books\": [\n        {\n          \"id\": \"eu-us\",\n          \"base\": \"EUR\",\n          \"quote\": \"USD\",\n          \"sourceId\": \"syn-eu-us\",\n          \"timestampMs\": 1000,\n          \"feeBps\": \"0\",\n          \"bids\": [\n            {\n              \"price\": \"1.19\",\n              \"size\": \"1000\"\n            }\n          ],\n          \"asks\": [\n            {\n              \"price\": \"1.2\",\n              \"size\": \"500\"\n            },\n            {\n              \"price\": \"1.25\",\n              \"size\": \"1000\"\n            }\n          ]\n        },\n        {\n          \"id\": \"eu-gb\",\n          \"base\": \"EUR\",\n          \"quote\": \"GBP\",\n          \"sourceId\": \"syn-eu-gb\",\n          \"timestampMs\": 1000,\n          \"feeBps\": \"0\",\n          \"bids\": [\n            {\n              \"price\": \"0.8\",\n              \"size\": \"300\"\n            },\n            {\n              \"price\": \"0.76\",\n              \"size\": \"1000\"\n            }\n          ],\n          \"asks\": [\n            {\n              \"price\": \"0.81\",\n              \"size\": \"1000\"\n            }\n          ]\n        },\n        {\n          \"id\": \"gb-us\",\n          \"base\": \"GBP\",\n          \"quote\": \"USD\",\n          \"sourceId\": \"syn-gb-us\",\n          \"timestampMs\": 1000,\n          \"feeBps\": \"0\",\n          \"bids\": [\n            {\n              \"price\": \"1.6\",\n              \"size\": \"10000\"\n            }\n          ],\n          \"asks\": [\n            {\n              \"price\": \"1.61\",\n              \"size\": \"10000\"\n            }\n          ]\n        }\n      ]\n    },\n    \"fundedStartAmount\": \"2000\",\n    \"minimumNetBps\": \"0\",\n    \"maxBookSkewMs\": 75,\n    \"partialFillFractions\": [\n      \"1\",\n      \"1\",\n      \"0\"\n    ]\n  }\n}\n",
+        "sha256": "5fcc4210899bac829629f0980b4f7cc0db9ed30df5e958ef6364b89210be3347"
+      },
+      "outcome": {
+        "json": "{\n  \"status\": \"computed\",\n  \"result\": {\n    \"version\": \"fx-depth-admission-reference-1.0.0\",\n    \"scope\": \"synthetic_funded_fx_replay\",\n    \"startCurrency\": \"USD\",\n    \"requestedStartAmount\": {\n      \"numerator\": \"1000\",\n      \"denominator\": \"1\"\n    },\n    \"fundedStartAmount\": {\n      \"numerator\": \"2000\",\n      \"denominator\": \"1\"\n    },\n    \"status\": \"evaluated_paper_only\",\n    \"cycles\": [\n      {\n        \"path\": [\n          \"USD\",\n          \"EUR\",\n          \"GBP\",\n          \"USD\"\n        ],\n        \"bookSkewMs\": 0,\n        \"staleQuoteIds\": [],\n        \"depthEvaluated\": true,\n        \"status\": \"eligible_paper_quote\",\n        \"reason\": null,\n        \"fullFillStartAmount\": {\n          \"numerator\": \"25408\",\n          \"denominator\": \"25\"\n        },\n        \"netBps\": {\n          \"numerator\": \"816\",\n          \"denominator\": \"5\"\n        },\n        \"partial\": {\n          \"status\": \"incomplete_unmarked\",\n          \"amountUnit\": \"unrounded_currency_units\",\n          \"cashInStartCurrency\": {\n            \"numerator\": \"0\",\n            \"denominator\": \"1\"\n          },\n          \"residualInventory\": {\n            \"GBP\": {\n              \"numerator\": \"3176\",\n              \"denominator\": \"5\"\n            }\n          },\n          \"unmarkedCurrencies\": [\n            \"GBP\"\n          ],\n          \"portfolioPnlStartCurrency\": null\n        }\n      },\n      {\n        \"path\": [\n          \"USD\",\n          \"GBP\",\n          \"EUR\",\n          \"USD\"\n        ],\n        \"bookSkewMs\": 0,\n        \"staleQuoteIds\": [],\n        \"depthEvaluated\": false,\n        \"status\": \"blocked\",\n        \"reason\": \"PARENT_NOT_ELIGIBLE\"\n      }\n    ]\n  }\n}\n",
+        "sha256": "8d138dc9482a994109af9681edc97a3ef7db6e50bb3d5619cec28b222b41d42d"
+      }
+    }
+  ]
+}

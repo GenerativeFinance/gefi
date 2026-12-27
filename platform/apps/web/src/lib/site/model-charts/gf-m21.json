@@ -1,0 +1,464 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M21",
+  "slug": "merger-model",
+  "views": [
+    {
+      "id": "profit-by-deal",
+      "title": "Profit and cash of the joined company, by way of paying for the purchase",
+      "shows": "For each made-up purchase of a company, the profit and the cash from daily business of the two companies together.",
+      "doesNotShow": "It does not show whether the purchase was a good idea, because the savings and the profits are assumptions.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "deals",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "deals",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested purchase",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "deals",
+          "path": "platform/services/quant-engine/tests/reference_studies/merger-2026-12-04-observed.json",
+          "sha256": "5c7958c121fda4cd23c681c4cb3a15d5429a87d8fc1ef5219f65461550ee3708"
+        }
+      ],
+      "lists": [
+        {
+          "source": "deals",
+          "place": "cases",
+          "recorded": 9,
+          "kept": 9,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "profit",
+          "label": "Profit of both companies",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.proFormaNetIncomeExactMinor",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "cash",
+          "label": "Cash from daily business",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.proFormaOperatingCashFlowExactMinor",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped purchase or a refused input has no profit, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "deals",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "deals",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"cash-deal","name":"Paid in cash and with new debt","at":[0],"values":["1207/10","1707/10"],"cells":[]},
+        {"order":"stock-deal","name":"Paid in new shares","at":[1],"values":["1347/10","1847/10"],"cells":[]},
+        {"order":"stub-period-mixed-deal","name":"Paid half in shares, bought during the year","at":[2],"values":["190729/1825","254829/1825"],"cells":[]},
+        {"order":"retained-excess-financing","name":"More money raised than needed","at":[3],"values":["1157/10","1657/10"],"cells":[]},
+        {"order":"funding-gap","name":"Stopped: too little money raised","at":[4],"values":[null,null],"cells":[]},
+        {"order":"bargain-purchase-review","name":"Stopped: price below the value of what is bought","at":[5],"values":[null,null],"cells":[]},
+        {"order":"existing-cash-exceeded","name":"Input refused: more cash used than the buyer has","at":[6],"values":[null,null],"cells":[]},
+        {"order":"unbalanced-buyer","name":"Input refused: balance sheet does not balance","at":[7],"values":[null,null],"cells":[]},
+        {"order":"noncontrolling-interest-unsupported","name":"Input refused: only a part of the company is bought","at":[8],"values":[null,null],"cells":[]}
+      ]
+    },
+    {
+      "id": "profit-after-purchase",
+      "title": "Reported profit after a purchase, month by month",
+      "shows": "For one made-up purchase, the profit that the buyer reports in each month next to the profit it would have made alone.",
+      "doesNotShow": "It does not show the profit after these months, when the extra costs of the purchase have ended.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "deals",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "deals",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Month that starts on",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "startDate",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "deals",
+          "path": "platform/services/quant-engine/tests/reference_studies/merger-2026-12-04-observed.json",
+          "sha256": "5c7958c121fda4cd23c681c4cb3a15d5429a87d8fc1ef5219f65461550ee3708"
+        },
+        {
+          "id": "forecast",
+          "path": "platform/services/quant-engine/tests/reference_studies/merger-accrual-2026-12-04-observed.json",
+          "sha256": "b36a60b8bc3a93a14f425d40eb020531b8a5a3ea0b44b89e89cfff8e23ac26e2"
+        }
+      ],
+      "lists": [
+        {
+          "source": "forecast",
+          "place": "cases[0].observed.forecast.periods",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "reported",
+          "label": "Profit of both companies as reported",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "reportedNetIncomePostedMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "alone",
+          "label": "Profit of the buyer alone",
+          "role": "comparison",
+          "unit": "US cents",
+          "list": 0,
+          "field": "standaloneBuyerNetIncomeMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "write-off",
+          "label": "Extra cost of writing off what was bought",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "incrementalPretaxAmortizationMinor",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "forecast",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "forecast",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0],"values":["-8","10","13"],"cells":[]},
+        {"order":"2026-02-01","at":[1],"values":["1","10","14"],"cells":[]},
+        {"order":"2026-03-01","at":[2],"values":["3","10","13"],"cells":[]}
+      ]
+    },
+    {
+      "id": "cash-and-debt",
+      "title": "Cash and purchase debt at the end of each month",
+      "shows": "For the same made-up purchase, the cash of the joined company and the debt taken on for the purchase at the end of each month.",
+      "doesNotShow": "It does not show the days between two month ends, so the line between two dates is only a drawing aid.",
+      "form": "line",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "deals",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "deals",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Month that ends before",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "endExclusive",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "deals",
+          "path": "platform/services/quant-engine/tests/reference_studies/merger-2026-12-04-observed.json",
+          "sha256": "5c7958c121fda4cd23c681c4cb3a15d5429a87d8fc1ef5219f65461550ee3708"
+        },
+        {
+          "id": "forecast",
+          "path": "platform/services/quant-engine/tests/reference_studies/merger-accrual-2026-12-04-observed.json",
+          "sha256": "b36a60b8bc3a93a14f425d40eb020531b8a5a3ea0b44b89e89cfff8e23ac26e2"
+        }
+      ],
+      "lists": [
+        {
+          "source": "forecast",
+          "place": "cases[0].observed.forecast.periods",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "cash",
+          "label": "Cash",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "closingCashMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "debt",
+          "label": "Debt for the purchase",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "acquisitionDebtClosingMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "forecast",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "forecast",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-02-01","at":[0],"values":["481","70"],"cells":[]},
+        {"order":"2026-03-01","at":[1],"values":["472","40"],"cells":[]},
+        {"order":"2026-04-01","at":[2],"values":["454","0"],"cells":[]}
+      ]
+    },
+    {
+      "id": "accounts-by-case",
+      "title": "What the joined company owns and owes after the last month, by tested case",
+      "shows": "For each made-up case, what the joined company owns and what it owes at the end of the last month, where both sides add up to the same amount.",
+      "doesNotShow": "It does not show accounts with a gap in them, because the model stops when the two sides do not add up.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "deals",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "deals",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "deals",
+          "path": "platform/services/quant-engine/tests/reference_studies/merger-2026-12-04-observed.json",
+          "sha256": "5c7958c121fda4cd23c681c4cb3a15d5429a87d8fc1ef5219f65461550ee3708"
+        },
+        {
+          "id": "forecast",
+          "path": "platform/services/quant-engine/tests/reference_studies/merger-accrual-2026-12-04-observed.json",
+          "sha256": "b36a60b8bc3a93a14f425d40eb020531b8a5a3ea0b44b89e89cfff8e23ac26e2"
+        }
+      ],
+      "lists": [
+        {
+          "source": "forecast",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "cash",
+          "label": "Cash",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.periods[2].closingBalanceSheet.cashMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "assets",
+          "label": "Everything else it owns",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.periods[2].closingBalanceSheet.otherAssetsMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "debt",
+          "label": "Loans",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.periods[2].closingBalanceSheet.debtMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "other",
+          "label": "Everything else it owes",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.periods[2].closingBalanceSheet.otherLiabilitiesMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "owners",
+          "label": "Part of the owners",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.periods[2].closingBalanceSheet.equityMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped case or a refused input has no accounts, because the model does not calculate them.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "forecast",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "forecast",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-three-statement-roll","name":"Forecast month by month","at":[0],"values":["454","642","220","130","746"],"cells":[]},
+        {"order":"deferred-tax-benefit-half-even","name":"Lower tax because of the write-offs","at":[1],"values":["454","642","220","124","752"],"cells":[]},
+        {"order":"payables-change-cannot-be-a-plug","name":"Stopped: the two sides do not add up","at":[2],"values":[null,null,null,null,null],"cells":[]},
+        {"order":"goodwill-impairment-policy-required","name":"Stopped: goodwill changed without a rule for it","at":[3],"values":[null,null,null,null,null],"cells":[]},
+        {"order":"new-borrowing-contract-required","name":"Stopped: new loan without its terms","at":[4],"values":[null,null,null,null,null],"cells":[]},
+        {"order":"unknown-accrual-policy","name":"Input refused: unknown accounting rule","at":[5],"values":[null,null,null,null,null],"cells":[]},
+        {"order":"undefined-asset-role","name":"Input refused: cash entered as another kind of asset","at":[6],"values":[null,null,null,null,null],"cells":[]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,458 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M83",
+  "slug": "deposit-behavior-model",
+  "views": [
+    {
+      "id": "accounts-still-open",
+      "title": "Share of deposit accounts that are still open, by number of days",
+      "shows": "The estimated share of the accounts of a made-up bank that is still open after a number of days, when an account that moves inside the bank counts as still open and when it counts as gone.",
+      "doesNotShow": "It does not show the days between two bars, and an estimate marked as beyond follow-up lies after the end of the observed time.",
+      "form": "bars",
+      "unit": "share of the accounts, from 0 to 1",
+      "units": [
+        {
+          "label": "share of the accounts, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Days after the start",
+        "kind": "step",
+        "unit": "day",
+        "from": "field",
+        "field": "day",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/deposit-behavior-2026-12-04-observed.json",
+          "sha256": "26d3014a9df01d37b99241e9bb07dd2c7c00af95a80e343de1fe9b5736007775"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.segments[0].retention.atHorizons",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[0].observed.segments[0].retentionMigrationAsExit",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "closed",
+          "label": "Only closed accounts count as gone",
+          "role": "result",
+          "unit": "share of the accounts, from 0 to 1",
+          "list": 0,
+          "field": "survival",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "moved",
+          "label": "Closed and moved accounts count as gone",
+          "role": "result",
+          "unit": "share of the accounts, from 0 to 1",
+          "list": 1,
+          "field": "survival",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "state",
+          "label": "State of the estimate",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "status",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"90","at":[0,0],"values":["1/1","1/1"],"cells":["estimated"]},
+        {"order":"180","at":[1,1],"values":["4/5","3/5"],"cells":["estimated"]},
+        {"order":"365","at":[2,2],"values":["8/15","2/5"],"cells":["beyond_follow_up"]}
+      ]
+    },
+    {
+      "id": "accounts-still-open-larger-case",
+      "title": "Share of deposit accounts that are still open, by number of days, in a larger made-up case",
+      "shows": "The same estimates for a larger group of made-up accounts, which is one of many further cases in the record.",
+      "doesNotShow": "It does not show the days between two bars, and an estimate marked as beyond follow-up lies after the end of the observed time.",
+      "form": "bars",
+      "unit": "share of the accounts, from 0 to 1",
+      "units": [
+        {
+          "label": "share of the accounts, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Days after the start",
+        "kind": "step",
+        "unit": "day",
+        "from": "field",
+        "field": "day",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "supplement",
+          "path": "platform/evaluation/results/deposit-retention-2026-12-07/references.json",
+          "sha256": "d599c0ad45046b305d15b356ed363d0128fc0d6fece6e5d0ca2978e3ba907b02"
+        }
+      ],
+      "lists": [
+        {
+          "source": "supplement",
+          "place": "cases[16].observed.segments[0].customerRetention.atHorizons",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        },
+        {
+          "source": "supplement",
+          "place": "cases[16].observed.segments[0].migrationAsExitSensitivity.atHorizons",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "closed",
+          "label": "Only closed accounts count as gone",
+          "role": "result",
+          "unit": "share of the accounts, from 0 to 1",
+          "list": 0,
+          "field": "survival",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "moved",
+          "label": "Closed and moved accounts count as gone",
+          "role": "result",
+          "unit": "share of the accounts, from 0 to 1",
+          "list": 1,
+          "field": "survival",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "state",
+          "label": "State of the estimate",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "status",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Further made-up cases, compared with a separate calculation",
+        "recorded": null,
+        "outcome": null,
+        "source": null,
+        "place": null,
+        "note": "The record of this case holds the compared numbers and names no outcome.",
+        "because": [
+          {
+            "text": "Direct raw-row scan of every risk set, event and horizon; exact Fraction equations; no grouped producer helper or produced expected values.",
+            "source": "supplement",
+            "place": "oracle"
+          },
+          {
+            "text": "0 rational/count/state equality",
+            "source": "supplement",
+            "place": "tolerance"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Unregistered authored synthetic exact numerical supplement, not predictive or confidence-interval validation.",
+          "source": "supplement",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"1","at":[0,0],"values":["1/1","1/1"],"cells":["estimated"]},
+        {"order":"10","at":[1,1],"values":["143/168","11/17"],"cells":["estimated"]},
+        {"order":"20","at":[2,2],"values":["65/84","10/17"],"cells":["estimated"]},
+        {"order":"30","at":[3,3],"values":["65/96","6/17"],"cells":["estimated"]},
+        {"order":"31","at":[4,4],"values":["65/96","6/17"],"cells":["beyond_follow_up"]}
+      ]
+    },
+    {
+      "id": "accounts-that-leave",
+      "title": "Accounts that are closed, moved or no longer observed, by day, in the larger made-up case",
+      "shows": "On which days accounts leave the made-up group and why, with the number that remains.",
+      "doesNotShow": "It does not list the days on which nothing happens.",
+      "form": "bars",
+      "unit": "accounts",
+      "units": [
+        {
+          "label": "accounts",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Days after the start",
+        "kind": "step",
+        "unit": "day",
+        "from": "field",
+        "field": "day",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "supplement",
+          "path": "platform/evaluation/results/deposit-retention-2026-12-07/references.json",
+          "sha256": "d599c0ad45046b305d15b356ed363d0128fc0d6fece6e5d0ca2978e3ba907b02"
+        }
+      ],
+      "lists": [
+        {
+          "source": "supplement",
+          "place": "cases[16].observed.segments[0].removalTable",
+          "recorded": 11,
+          "kept": 11,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "closed",
+          "label": "Closed by the customer",
+          "role": "result",
+          "unit": "accounts",
+          "list": 0,
+          "field": "customerClosures",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "moved",
+          "label": "Moved inside the bank",
+          "role": "result",
+          "unit": "accounts",
+          "list": 0,
+          "field": "internalMigrations",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "ended",
+          "label": "No longer observed",
+          "role": "result",
+          "unit": "accounts",
+          "list": 0,
+          "field": "administrativeCensors",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "left",
+          "label": "Accounts that remain after the day",
+          "role": "note",
+          "unit": "accounts",
+          "list": 0,
+          "field": "remainingAfterDay",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Further made-up cases, compared with a separate calculation",
+        "recorded": null,
+        "outcome": null,
+        "source": null,
+        "place": null,
+        "note": "The record of this case holds the compared numbers and names no outcome.",
+        "because": [
+          {
+            "text": "Direct raw-row scan of every risk set, event and horizon; exact Fraction equations; no grouped producer helper or produced expected values.",
+            "source": "supplement",
+            "place": "oracle"
+          },
+          {
+            "text": "0 rational/count/state equality",
+            "source": "supplement",
+            "place": "tolerance"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Unregistered authored synthetic exact numerical supplement, not predictive or confidence-interval validation.",
+          "source": "supplement",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2","at":[0],"values":["0","2","0"],"cells":["15"]},
+        {"order":"4","at":[1],"values":["0","1","0"],"cells":["14"]},
+        {"order":"6","at":[2],"values":["1","0","0"],"cells":["13"]},
+        {"order":"7","at":[3],"values":["0","1","0"],"cells":["12"]},
+        {"order":"10","at":[4],"values":["1","0","0"],"cells":["11"]},
+        {"order":"19","at":[5],"values":["1","0","0"],"cells":["10"]},
+        {"order":"21","at":[6],"values":["0","1","0"],"cells":["9"]},
+        {"order":"24","at":[7],"values":["0","1","0"],"cells":["8"]},
+        {"order":"25","at":[8],"values":["1","0","0"],"cells":["7"]},
+        {"order":"26","at":[9],"values":["0","1","0"],"cells":["6"]},
+        {"order":"30","at":[10],"values":["0","0","6"],"cells":["0"]}
+      ]
+    },
+    {
+      "id": "passed-on-by-case",
+      "title": "How much of a change of market interest rates the bank passes on to savers, by tested case",
+      "shows": "For each tested case, the share of a change of market interest rates that the made-up bank gives to its private customers, estimated from past changes.",
+      "doesNotShow": "It does not show the business customers, because no case has enough changes of their rates for an estimate.",
+      "form": "bars",
+      "unit": "share of a change of market rates, from 0 to 1",
+      "units": [
+        {
+          "label": "share of a change of market rates, from 0 to 1",
+          "stated": []
+        },
+        {
+          "label": "share of the accounts, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/deposit-behavior-2026-12-04-observed.json",
+          "sha256": "26d3014a9df01d37b99241e9bb07dd2c7c00af95a80e343de1fe9b5736007775"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "passed-on",
+          "label": "Share passed on to private customers",
+          "role": "result",
+          "unit": "share of a change of market rates, from 0 to 1",
+          "list": 0,
+          "field": "observed.segments[0].pricingBeta.beta",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "state",
+          "label": "State of the estimate",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.segments[0].pricingBeta.status",
+          "value": "text"
+        },
+        {
+          "id": "open",
+          "label": "Accounts of private customers still open after about half a year",
+          "role": "result",
+          "unit": "share of the accounts, from 0 to 1",
+          "list": 0,
+          "field": "observed.segments[0].retention.atHorizons[1].survival",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "The model gives no estimate when there are too few changes of rates, and a refused input or request is not calculated.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-beta-km-balances","name":"Reference case","at":[0],"values":["3/10"],"cells":["estimated","4/5"]},
+        {"order":"future-data-no-leakage","name":"Later data added, which must not count","at":[1],"values":["3/10"],"cells":["estimated","4/5"]},
+        {"order":"migration-recorded-as-closure","name":"A moved account recorded as closed","at":[2],"values":["3/10"],"cells":["estimated","3/5"]},
+        {"order":"earlier-information-cutoff","name":"Data end earlier, too few changes for an estimate","at":[3],"values":[null],"cells":["unavailable","4/5"]},
+        {"order":"surge-flag-removed","name":"Unusual deposit no longer marked as unusual","at":[4],"values":["3/10"],"cells":["estimated","4/5"]},
+        {"order":"reference-date-after-cutoff","name":"Input refused: date of the balances after the end of the data","at":[5],"values":[null],"cells":[null,null]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[6],"values":[null],"cells":[null,null]}
+      ]
+    }
+  ]
+}
