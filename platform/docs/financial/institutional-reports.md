@@ -23,7 +23,16 @@ The same case also covers (#1579):
 
 - the institution's own ledger file: quarantine, check, admission by a second person, a run on that snapshot, a reviewed report, and withdrawal of the file;
 - an audit export to an auditor, checked against the stored events and on its own;
-- the exit package from the original and from the restored database, with the same rows and digests.
+- the exit package from the original and from the restored database, with the same rows and digests;
+- a calculation that fails: it stays a recorded failure, cannot be reviewed, and the same request never turns into a success;
+- a person's request limit: the refused request leaves no row, and reading still works;
+- a recalled model: no new run, no report, no funding package. Lifting the recall brings back the same report;
+- calculation switched off and on again, with every row unchanged;
+- a second institution where the same three people work. After the whole case each of its rows is the same as before.
+
+**Recall is an operator's step.** An operator sets `revoked_at` on the model's cash policies in the database. There is no route or screen for it, and it leaves no
+audit event. A revoked model activation does not stop cash runs. **Calculation is switched off for a whole server**, not for one institution, and reports go with it.
+The request limit counts requests. The spending cap (#1523) covers queued jobs, and a cash run is not one, so no spending cap was rehearsed here.
 
 **Own data stays inside.** The source register does not let results from a member's own file be passed on. So a report on such a run can be released in the project, but no copy and no funding package leaves. Only [#1257](https://github.com/GenerativeFinance/gefi/issues/1257) can change that. The copies and the funding package in this case use a repository-owned fixture source.
 

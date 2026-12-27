@@ -17,9 +17,10 @@ import { createProvisionedDatasetRepository } from "../../../apps/api/src/projec
 import { verifyExport } from "../../schemas/src/domain/audit-export.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
 import { DATABASE_ROLES } from "../src/row-level-security.js";
-import { scenarioInputs } from "./cash-journey-fixture.js";
+import { createRequestQuota } from "../../../apps/api/src/request-quota.js";
+import { journey, scenarioInputs } from "./cash-journey-fixture.js";
 import { dataset, grantFor, ledger, policy, profile, sha as digestOf } from "./dataset-uploads-fixture.js";
-import { approvedRun, fundingOver, id, INTERNAL, openApp, ORG, PROJECT, provision, subject, withdrawLedger, type Call, type Person } from "./institutional-reports-fixture.js";
+import { approvedRun, fundingOver, id, INTERNAL, openApp, ORG, OTHER, OTHER_MODEL, PROJECT, provision, provisionOther, subject, withdrawLedger, type Call, type Person } from "./institutional-reports-fixture.js";
 
 const url = process.env.TEST_JOURNEY_DATABASE_URL, FAR = "2098-01-01T00:00:00Z";
 const reports = `/v1/projects/${PROJECT}/reports`, sha = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -28,7 +29,7 @@ type Period = { startDate: string; openingMinor: string; inflowsMinor: string; o
 
 describe.skipIf(!url)("one institution's case on stored records", () => {
   let admin: postgres.Sql, repository: Repository, second: Repository, call: Call, elsewhere: Call, base: Run, corrected: Run;
-  let reportId: string, copyId: string, firstPackage: string, secondPackage: string, need: string;
+  let reportId: string, copyId: string, firstPackage: string, secondPackage: string, need: string, otherCall: Call, otherReport: string, otherRows: Record<string, string>;
   const funding = (person: Person, api: Call = call) => fundingOver(api, person);
   const open = (person: Person = "board", key?: string, api = call) => api(person, "POST", `/v1/report-copies/${copyId}/openings`, { purpose: "board-meeting" }, key);
   const request = (run: Run) => ({ audience: "board", runId: run.runId, cashReviewId: run.cashReviewId, reviewerIds: [id("chair"), id("risk")], approvalsRequired: 2, dissent: "blocks" });
@@ -51,6 +52,18 @@ describe.skipIf(!url)("one institution's case on stored records", () => {
   const exporting = async (key: string, applicationId = "grant-1", projectId = PROJECT) => { const got = await funding("finance").exportPackage(projectId, applicationId, key); return got.exported ? got : got.reasons; };
   const count = async (kind: string, subjectId: string) => (await admin`select count(*)::int as n from audit_events where organization_id = ${ORG} and kind = ${kind} and subject_id = ${subjectId}`)[0]!.n as number;
 
+  /** A fingerprint of every row in one institution, table by table. */
+  async function rowsIn(organizationId: string) {
+    const tables = await admin`select c.table_name as name from information_schema.columns c join information_schema.tables t using (table_schema, table_name)
+      where c.table_schema = 'public' and c.column_name = 'organization_id' and t.table_type = 'BASE TABLE' order by 1`;
+    const found: Record<string, string> = {};
+    for (const { name } of tables) {
+      const [{ n, seen }] = await admin`select count(*)::int as n, md5(coalesce(string_agg(r::text, '|' order by r::text), '')) as seen from ${admin(name)} r where organization_id = ${organizationId}` as unknown as [{ n: number; seen: string }];
+      if (n) found[name] = `${n} ${seen}`;
+    }
+    return found;
+  }
+
   beforeAll(async () => {
     admin = postgres(url!, { max: 3, onnotice: () => {} });
     await migrate(drizzle(admin), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
@@ -60,6 +73,8 @@ describe.skipIf(!url)("one institution's case on stored records", () => {
     const opened = await openApp(repository);
     call = opened.call; elsewhere = (await openApp(second)).call;
     await provision(admin, repository, opened.producer);
+    await provisionOther(admin, repository, opened.producer);
+    otherCall = (await openApp(repository, { tenant: OTHER })).call;
   }, 120_000);
   afterAll(async () => { await Promise.all([repository?.close(), second?.close(), admin?.end()]); });
 
@@ -74,6 +89,19 @@ describe.skipIf(!url)("one institution's case on stored records", () => {
     expect(await open()).toEqual({ status: 404, body: { error: "report_copy_not_found" } });
     await call("chair", "POST", `${reports}/${reportId}/copies/${copyId}/decisions`, { copyDigest: copy.copyDigest, decision: "approve", rationale: "Right figures" });
     expect((await open()).body.outcome).toBe("served");
+  });
+
+  it("gives a second institution, where the same people work, a report of its own", async () => {
+    const run = await approvedRun(otherCall, "base", "other-base", true, PROJECT, undefined, OTHER_MODEL);
+    const made = (await otherCall("finance", "POST", reports, request(run))).body;
+    for (const person of ["chair", "risk"] as const) await otherCall(person, "POST", `${reports}/${made.reportId}/decisions`, { kind: "decide", subjectDigest: made.subjectDigest, decision: "approve", rationale: "Agrees with the run", conditions: [] });
+    otherReport = made.reportId;
+    expect((await otherCall("chair", "GET", `${reports}/${otherReport}`)).body.status).toBe("released");
+    // Neither institution can reach the other's report, whoever asks.
+    expect((await call("chair", "GET", `${reports}/${otherReport}`)).status).toBe(404);
+    expect((await otherCall("chair", "GET", `${reports}/${reportId}`)).status).toBe(404);
+    otherRows = await rowsIn(OTHER);
+    expect(otherRows).toMatchObject({ domain_cash_runs: expect.stringMatching(/^1 /), domain_report_records: expect.stringMatching(/^3 /) });
   });
 
   it("carries the same run into a funding application that a second person approves", async () => {
@@ -223,6 +251,55 @@ describe.skipIf(!url)("one institution's case on stored records", () => {
     expect((await call("finance", "GET", `/v1/financial/cash-runs/${corrected.runId}/artifact`)).body.result.periods.at(-1)).toEqual((await periodsOf(corrected)).at(-1));
   });
 
+  const calculate = (api: Call, key: string) => api("finance", "POST", "/v1/financial/cash-runs", { modelId: journey.model, modelVersion: 1, scenarioId: journey.scenarios.downside.id, projectId: PROJECT, proofRequired: false, input: scenarioInputs.downside }, key);
+
+  it("keeps a failed calculation as a failure that nothing can be built on", async () => {
+    const broken = (await openApp(repository, { produce: async () => ({ reason: "cash_producer_execution_failed", exitCode: 1 }) })).call;
+    const failed = await calculate(broken, "failed-run");
+    expect(failed).toMatchObject({ status: 422, body: { wire: { status: "failed", reason: "cash_producer_execution_failed" }, receipt: null, artifact: null } });
+    // The same request does not quietly become a success once the service works again. A new request does the work.
+    expect(await calculate(call, "failed-run")).toMatchObject({ status: 422, body: { runId: failed.body.runId } });
+    const review = await call("finance", "POST", `/v1/financial/cash-runs/${failed.body.runId}/reviews`, { reviewerIds: [id("chair"), id("risk")], reason: "Synthetic review" });
+    expect(review.status).not.toBe(201);
+    expect((await call("finance", "GET", `/v1/financial/cash-runs/${failed.body.runId}/artifact`)).status).toBe(404);
+    expect((await calculate(call, "after-failure")).status).toBe(200);
+  });
+
+  it("refuses work over the request limit and records none of it", async () => {
+    let time = Date.now();
+    const quota = createRequestQuota({ principal: { burst: 1, perMinute: 1 }, institution: { burst: 100, perMinute: 100 } }, () => time), limited = (await openApp(repository, { quota })).call;
+    expect((await calculate(limited, "within-limit")).status).toBe(200);
+    const before = await rowsIn(ORG);
+    expect(await calculate(limited, "over-limit")).toEqual({ status: 429, body: { error: "too_many_requests" } });
+    expect(await rowsIn(ORG)).toEqual(before);
+    expect((await limited("finance", "GET", `${reports}/${reportId}`)).body.status).toBe("released"); // Reading still works.
+    time += 60_000;
+    expect((await calculate(limited, "over-limit")).status).toBe(200);
+  });
+
+  it("stops everything made with a recalled model, and brings the same report back when the recall is lifted", async () => {
+    const { packageDigest } = await prepare(corrected, "grant-3"), seen = (await call("reader", "GET", `${reports}/${reportId}`)).body;
+    await checkNotice("recall-notice", {}, "grant-3"); await approvePackage(packageDigest, "recall-approval", "grant-3");
+    const recall = (on: boolean) => admin`update domain_cash_policies set revoked_at = case when ${on} then now() end where organization_id = ${ORG} and project_id = ${PROJECT} and model_id = ${journey.model}`;
+    await recall(true);
+    expect(await calculate(call, "recalled-run")).toMatchObject({ status: 403, body: { error: "cash_use_not_authorized" } });
+    expect((await call("reader", "GET", `${reports}/${reportId}`)).body.status).toBe("not_released");
+    expect(await exporting("while-recalled", "grant-3")).toEqual([`gap_source_not_current:${corrected.runId}`]);
+    expect((await call("finance", "GET", `/v1/financial/cash-runs/${corrected.runId}/artifact`)).status).toBe(403);
+    await recall(false);
+    expect((await call("reader", "GET", `${reports}/${reportId}`)).body).toEqual(seen);
+    expect(await exporting("recall-lifted", "grant-3")).toMatchObject({ exported: true, packageDigest });
+  });
+
+  it("switches calculation off without losing a record, and back on to the same report", async () => {
+    const seen = (await call("reader", "GET", `${reports}/${reportId}`)).body, before = await rowsIn(ORG), off = (await openApp(repository, { cashOff: true })).call;
+    expect((await calculate(off, "switched-off")).status).toBe(503);
+    expect(await off("reader", "GET", `${reports}/${reportId}`)).toEqual({ status: 503, body: { error: "report_service_unavailable" } });
+    expect((await off("finance", "GET", `/v1/projects/${INTERNAL}/dataset-uploads`)).status).toBe(200); // Other modules go on.
+    expect(await rowsIn(ORG)).toEqual(before);
+    expect((await call("reader", "GET", `${reports}/${reportId}`)).body).toEqual(seen);
+  });
+
   it("gives an auditor the record of the case without a name or an amount, and stops when the grant is revoked", async () => {
     const grant = { auditorId: id("audit"), policyRevision: "policy-1", from: new Date(Date.now() - 86_400_000).toISOString(), until: new Date(Date.now() + 30 * 86_400_000).toISOString(), pageLimit: 100, reason: "Synthetic annual review" };
     const types = (await admin`select distinct subject_type from audit_events where organization_id = ${ORG} and subject_id in (${reportId}, 'grant-1')`).map(row => row.subject_type as string);
@@ -246,6 +323,9 @@ describe.skipIf(!url)("one institution's case on stored records", () => {
     const report = (await call("chair", "GET", `${reports}/${reportId}`)).body;
     expect(report).toMatchObject({ status: "not_released", blocked: ["source_rights_lapsed"] });
     expect((await call("finance", "POST", "/v1/financial/cash-runs", {}, "after")).status).not.toBe(200);
+    // None of this case changed a row of the second institution, and its report still stands.
+    expect(await rowsIn(OTHER)).toEqual(otherRows);
+    expect((await otherCall("chair", "GET", `${reports}/${otherReport}`)).body.status).toBe("released");
     // Everything that happened stays on record, and no audit event repeats an amount or a reason.
     const events = await admin`select kind, payload::text as payload from audit_events where organization_id = ${ORG} and subject_id in (${reportId}, 'grant-1') order by created_at`;
     for (const kind of ["report.issue.recorded", "report.review.recorded", "report.opening.recorded", "funding.package.recorded", "funding.review.recorded", "funding.export.recorded", "funding.submission.recorded", "funding.obligation.recorded"]) expect(events.map(event => event.kind)).toContain(kind);

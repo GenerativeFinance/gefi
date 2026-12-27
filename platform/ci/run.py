@@ -318,6 +318,7 @@ POSTGRES_LIVE_CASES = {
     )),
     "postgres-institutional-journey": tuple("one institution's case on stored records " + case for case in (
         "calculates on authorized data, and a report waits for its reviewers",
+        "gives a second institution, where the same people work, a report of its own",
         "carries the same run into a funding application that a second person approves",
         "does not let permission to calculate become permission to send a result out",
         "takes the institution's own ledger file through quarantine into a reviewed report, and lets no copy leave",
@@ -325,6 +326,10 @@ POSTGRES_LIVE_CASES = {
         "records an opening once when the server dies before it answers and the request is sent again",
         "stops the report, the copy and the application on one recorded error, and carries the correction through",
         "exports once for a person to submit, and records what the funder said without changing cash",
+        "keeps a failed calculation as a failure that nothing can be built on",
+        "refuses work over the request limit and records none of it",
+        "stops everything made with a recalled model, and brings the same report back when the recall is lifted",
+        "switches calculation off without losing a record, and back on to the same report",
         "gives an auditor the record of the case without a name or an amount, and stops when the grant is revoked",
         "stops new deliveries when the data provider withdraws, keeps the history, and hands it to the restore test",
     )),
