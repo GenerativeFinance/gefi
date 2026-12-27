@@ -10,5 +10,7 @@ export const connectionLimits = (limits: ConnectionLimits = CONNECTION_LIMITS) =
   return { lock_timeout: limits.waitForLock, statement_timeout: limits.statement, idle_in_transaction_session_timeout: limits.idleInTransaction };
 };
 
-/** PostgreSQL gave up on the lock or the statement. The transaction was rolled back, so nothing was stored and a retry is safe. */
-export const databaseBusy = (error: unknown) => ["55P03", "57014"].includes((error as { code?: string } | null)?.code ?? "");
+/** PostgreSQL gave up on the lock or the statement, ended a deadlock, or took no connection. The transaction was rolled back or never
+ * began, so nothing was stored and a retry is safe. A connection lost at the commit is not here: nobody knows what happened to it. */
+const RETRY_SAFE = ["55P03", "57014", "40P01", "53300", "57P03", "ECONNREFUSED", "CONNECT_TIMEOUT"];
+export const databaseBusy = (error: unknown) => RETRY_SAFE.includes((error as { code?: string } | null)?.code ?? "");

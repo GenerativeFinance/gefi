@@ -168,6 +168,8 @@ export function createApp(
       const joins = isInvitationAcceptanceRoute(c.req.method, c.req.path), membership = joins || isMemberAdministrationRoute(c.req.method, c.req.path);
       if (membership && !repository.administerMembers) throw new AccessError(503, "member_administration_unavailable");
       await repository[membership ? "administerMembers" : administers ? "administer" : "transaction"]!(tenantId, async (store: MemoryStore, provision?: ProvisionInvitedUser) => {
+        // The caller left while waiting for the lock and will never read an answer, so a retry must find nothing done.
+        if (c.req.raw.signal.aborted) { c.res = c.json({ error: "client_closed_request" }, 499 as 408); throw new RequestRollback(); }
         if (joins && identity) {
           // Not a member yet, so nothing of the institution's: its own allowance must not depend on who tries a code.
           const wait = security?.mode === "authenticated" ? security.quota?.take({ userId: identity.subject, organizationId: `invitation ${identity.subject}` }) : null;

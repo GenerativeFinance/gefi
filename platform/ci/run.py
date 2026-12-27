@@ -76,6 +76,7 @@ POSTGRES_FIXTURES = {
     "test-row-level-security.sh": {
         "postgres-row-level-security": "tests/row-level-security.test.ts",
         "postgres-row-level-security-routes": "tests/route-authorization.test.ts",
+        "postgres-database-load": "tests/database-load.test.ts",
     },
     "test-run-manifests.sh": {
         "postgres-run-manifests": "tests/run-manifests.test.ts",

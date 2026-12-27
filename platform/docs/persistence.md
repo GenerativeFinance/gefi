@@ -69,6 +69,13 @@ PostgreSQL limits every API connection (`packages/db/src/connection-limits.ts`),
 | One statement | 30 seconds | `503 database_busy` with `Retry-After: 5` |
 | Pause between two statements of a transaction | 30 seconds | PostgreSQL closes the connection and frees the lock |
 
+The same 15 seconds apply to a request that waits for its organisation's turn inside one API process. The API also answers
+`503 database_busy` when PostgreSQL accepts no more connections, is not reachable, or ends a deadlock. A connection lost during the
+commit is answered with a plain `500`, because nobody knows whether it was stored: retry with the same `Idempotency-Key`. A caller who
+leaves while waiting gets nothing done.
+
+`tests/database-load.test.ts` proves this through the restricted role, with two repositories standing for two API processes.
+
 Each one rolls the transaction back, so nothing of it is stored. Migrations, restores and exports use their own connections, without
 these limits. A connection pooler must accept these settings when a connection opens, or the API cannot connect.
 

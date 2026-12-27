@@ -1,5 +1,5 @@
 import postgres from "postgres";
-import { connectionLimits, type ConnectionLimits } from "./connection-limits";
+import { CONNECTION_LIMITS, connectionLimits, type ConnectionLimits } from "./connection-limits";
 import { createMemoryStore, type MemoryStore } from "./index";
 import { personalUnitOfWork, type PersonalUnitOfWork } from "./personal-repository";
 
@@ -100,8 +100,9 @@ export const repositoryRules = { tables, appendOnly,
   operatorOnly: new Set<Key>([...projectAuthority, "users", ...memberAuthority, "billingProducts", "modelPrivacyPolicies"]) } as const;
 
 /** One turn at a time for each tenant, in the order asked. PostgreSQL lets one transaction of a tenant run at a time anyway, so a
- * second one would only hold a connection while it waits for the lock, and enough of them would leave none for other tenants. */
-export function tenantTurns() {
+ * second one would only hold a connection while it waits for the lock, and enough of them would leave none for other tenants.
+ * Waiting here ends after the same time as waiting for the lock, and with the same error, so the caller hears "try again". */
+export function tenantTurns(waitMs = CONNECTION_LIMITS.waitForLock) {
   const last = new Map<string, Promise<void>>();
   return async <T>(tenantId: string, work: () => Promise<T>): Promise<T> => {
     const tenant = tenantId.toLowerCase(), before = last.get(tenant);
@@ -109,19 +110,25 @@ export function tenantTurns() {
     const mine = new Promise<void>(resolve => { done = resolve; });
     last.set(tenant, mine);
     try {
-      await before;
+      if (before) await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(Object.assign(new Error("tenant_turn_timeout"), { code: "55P03" })), waitMs);
+        void before.then(() => { clearTimeout(timer); resolve(); });
+      });
       return await work();
     } finally {
-      done();
-      if (last.get(tenant) === mine) last.delete(tenant);
+      // One that stopped waiting passes the turn on only when it would have had it, so nobody overtakes the one at work.
+      void Promise.resolve(before).then(() => {
+        done();
+        if (last.get(tenant) === mine) last.delete(tenant);
+      });
     }
   };
 }
 export type TenantTurns = ReturnType<typeof tenantTurns>;
 
-export function postgresRepository(connectionString: string, limits?: ConnectionLimits): Repository {
+export function postgresRepository(connectionString: string, limits: ConnectionLimits = CONNECTION_LIMITS): Repository {
   const client = postgres(connectionString, { max: 10, connection: connectionLimits(limits), transform: { column: postgres.camel.column } });
-  const turn = tenantTurns();
+  const turn = tenantTurns(limits.waitForLock);
   const unitOfWork = (writable: ReadonlySet<Key>) =>
     async <T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser, objects: UploadObjects) => Promise<T>): Promise<T> => {
       if (!tenantId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) throw new Error("tenant_required");
