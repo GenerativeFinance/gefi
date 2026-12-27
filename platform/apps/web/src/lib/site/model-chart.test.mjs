@@ -241,7 +241,7 @@ test("a view says when its numbers come from another version than the newest dec
   };
   for (const { model, view, where } of everyView) assert.equal(problem(model, view), null, where);
   const listed = (wanted) => [...new Set(everyView.filter(wanted).map(({ model }) => model))].join(" ");
-  assert.equal(listed(({ view }) => inNote(view)), "GF-M07 GF-M13 GF-M15 GF-M24 GF-M25 GF-M26 GF-M32 GF-M39 GF-M40 GF-M51 GF-M52 GF-M53 GF-M56 GF-M62 GF-M73 GF-M77 GF-M79 GF-M84 GF-M88");
+  assert.equal(listed(({ view }) => inNote(view)), "GF-M07 GF-M13 GF-M15 GF-M22 GF-M24 GF-M25 GF-M26 GF-M32 GF-M39 GF-M40 GF-M51 GF-M52 GF-M53 GF-M56 GF-M62 GF-M73 GF-M77 GF-M79 GF-M84 GF-M88");
   assert.equal(listed(({ view }) => LIMIT.test(view.doesNotShow)), "GF-M07 GF-M08 GF-M09 GF-M11 GF-M12 GF-M13 GF-M26 GF-M32 GF-M51 GF-M55");
   // The records of these models do not name the tested program in at least one view. A view that loses the source with the name turns up here.
   const nameless = ({ model, view }) => {
@@ -250,7 +250,7 @@ test("a view says when its numbers come from another version than the newest dec
   };
   assert.equal(listed(nameless), "GF-M04 GF-M05 GF-M08 GF-M13 GF-M20 GF-M57 GF-M60 GF-M66 GF-M67 GF-M77 GF-M80");
   for (const { view, where } of everyView.filter((item) => inNote(item.view) && item.view.test.outcome === "passed")) {
-    assert.match(outcomeMeans(view), /ready to use\. (These cases were calculated with|The test used) (an earlier version|the part of the model)/, where);
+    assert.match(outcomeMeans(view), /ready to use\. (These cases were calculated with|The test used) (an earlier version|another version|the part of the model)/, where);
   }
   // A missing sentence, one that is not needed and one with the versions the wrong way round are found.
   const [old, current, failed] = [viewOf("GF-M40", "money-back"), viewOf("GF-M44", "energy-by-case"), viewOf("GF-M55", "result-by-date")];

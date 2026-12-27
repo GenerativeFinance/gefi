@@ -945,7 +945,7 @@ test("figures say when their test used an older version of the model or a progra
   const needed = measures.map((item) => testedNote(item)), sentences = [OLDER_VERSION_NOTE, UNDECLARED_VERSION_NOTE];
   measures.forEach(({ measure, name }, index) => assert.deepEqual(measure.notes.filter((note) => sentences.includes(note)), needed[index] ? [needed[index]] : [], name));
   for (const each of [...sentences, null]) assert.ok(needed.includes(each), String(each));
-  assert.deepEqual([...new Set(measures.filter((_, index) => needed[index] === UNDECLARED_VERSION_NOTE).map(({ file }) => file.model))], ["GF-M01", "GF-M13", "GF-M73", "GF-M88"]);
+  assert.deepEqual([...new Set(measures.filter((_, index) => needed[index] === UNDECLARED_VERSION_NOTE).map(({ file }) => file.model))], ["GF-M01", "GF-M13", "GF-M21", "GF-M22", "GF-M73", "GF-M88"]);
   assert.equal(testedVersion([{ by: "gefi_quant.a@a-1.9.0" }], ["a-1.9.0", "a-1.10.0"]), "older");
   assert.equal(testedVersion([{ by: "a-1.9.0" }, ["a-1.10.0"]], ["a-1.9.0", "a-1.10.0"]), null);
   assert.equal(testedVersion([{ by: "a-1.0.0" }], ["a-more-1.1.0"]), null);

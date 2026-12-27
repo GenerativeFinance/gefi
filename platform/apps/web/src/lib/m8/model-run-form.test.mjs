@@ -14,7 +14,7 @@ const kinds = node => [node.kind, ...(node.kind === "object" ? node.fields.flatM
   : node.kind === "list" ? kinds(node.item) : node.kind === "choice" ? node.options.flatMap(option => kinds(option.node)) : [])];
 
 test("draws a form for every published declaration, and typed fields for every version the API can run", () => {
-  assert.ok(runnable.length >= 22, `${runnable.length} runnable versions found`);
+  assert.ok(runnable.length >= 25, `${runnable.length} runnable versions found`);
   for (const tag of tags) assert.doesNotThrow(() => emptyDraft(formNode(schemaOf(tag))), tag);
   for (const tag of runnable) assert.ok(!kinds(formNode(schemaOf(tag))).includes("json"), `${tag} has a field the form cannot draw`);
 });

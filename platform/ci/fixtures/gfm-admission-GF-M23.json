@@ -1,0 +1,470 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M23",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-lbo-model",
+    "modelVersionId": "lbo-1_0_0",
+    "module": "gefi_quant.lbo",
+    "path": "services/quant-engine/gefi_quant/lbo.py",
+    "version": "lbo-1.0.0",
+    "entry": "gefi_quant.lbo.lbo",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-lbo",
+      "sha256": "0957d99edc0a90d1d4517414d3b85d8cc3df1e1c9614c75e242bafd4f5edfaba",
+      "mediaType": "text/x-python",
+      "bytes": 4968
+    }
+  },
+  "source": {
+    "revision": "72835f550adfe019ff4535e716963b2da5a428a6",
+    "digest": "6a2dfb04e872dc434c48e56cd753e9fc9845ba1b78cfc0e1f89d2d4c9c07787b"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "ba26c93a50d49d55d30037953324a424d9a6ad578f0b47480d9e9d8ca1934674",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-lbo-model",
+      "modelVersionId": "lbo-1_0_0",
+      "sourceRevision": "72835f550adfe019ff4535e716963b2da5a428a6",
+      "sourceDigest": "6a2dfb04e872dc434c48e56cd753e9fc9845ba1b78cfc0e1f89d2d4c9c07787b",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-lbo",
+        "sha256": "0957d99edc0a90d1d4517414d3b85d8cc3df1e1c9614c75e242bafd4f5edfaba",
+        "mediaType": "text/x-python",
+        "bytes": 4968
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M23",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M23",
+        "experimentVersion": "v1",
+        "protocolSha256": "ceb38822fba609155bac356a9da6339e0c61b1f553f5b54ce4622d84ce14be5a",
+        "populationInputSha256": "cc1efb3d637475dfd9f99929e8250ed5c2f2627bd022be305562f64a7f0a04f0",
+        "population": [
+          "sweep-and-exit",
+          "early-exit-stub",
+          "insolvent-exit",
+          "exit-costs-exceed-value",
+          "unfunded-entry",
+          "exit-beyond-periods",
+          "unsupported-policy"
+        ],
+        "referencePlanId": "lbo-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.lbo",
+          "path": "services/quant-engine/gefi_quant/lbo.py",
+          "version": "lbo-1.0.0",
+          "entry": "gefi_quant.lbo.lbo",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_experiments.py",
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "dependencies": [
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M23",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "ba26c93a50d49d55d30037953324a424d9a6ad578f0b47480d9e9d8ca1934674",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 34,
+        "description": "Every hand-derived check of the frozen lbo reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "negative-debt-count",
+        "metricId": "negative-debt-count",
+        "unit": "facility periods",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "facility-period closing principal below zero over computed cases and grid points"
+      },
+      {
+        "id": "exit-reconciliation-residual-max",
+        "metricId": "exit-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max |exit available - exit costs paid - creditor payout - equity proceeds - exit residual| over computed cases and grid points"
+      },
+      {
+        "id": "entry-funding-residual-max",
+        "metricId": "entry-funding-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max |sources - uses| over computed cases"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "f022961eb889b5fe7cb5a7eddebf8b154817698bf03b09678275c98ae882db5f",
+  "attempt": {
+    "id": "GF-M23-attempt-1",
+    "runId": "GF-M23",
+    "manifestId": "ba26c93a50d49d55d30037953324a424d9a6ad578f0b47480d9e9d8ca1934674",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-27T11:37:27.596Z"
+  },
+  "receipt": {
+    "id": "GF-M23-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M23",
+    "attemptId": "GF-M23-attempt-1",
+    "manifestId": "ba26c93a50d49d55d30037953324a424d9a6ad578f0b47480d9e9d8ca1934674",
+    "modelVersionId": "lbo-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M23",
+      "sha256": "15ef450efd5e034316c1b12c1e682c757cd38df4b760bc5e4cea1d61e3e48ffc",
+      "mediaType": "application/json",
+      "bytes": 5433
+    },
+    "createdAt": "2026-12-27T11:37:44.546Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M23-result-1",
+    "experimentId": "GF-M23",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M23",
+      "status": "passed",
+      "sourceRevision": "72835f550adfe019ff4535e716963b2da5a428a6"
+    },
+    "attemptId": "GF-M23-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "ba26c93a50d49d55d30037953324a424d9a6ad578f0b47480d9e9d8ca1934674",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "a03483b491b8c83627cd3e7094e25078d97f5c3e2a8128efbac87dcedbb16195",
+    "criteriaDigest": "f022961eb889b5fe7cb5a7eddebf8b154817698bf03b09678275c98ae882db5f",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 34,
+        "unit": "checks",
+        "denominator": 34,
+        "interval": null
+      },
+      {
+        "id": "negative-debt-count",
+        "value": 0,
+        "unit": "facility periods",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "exit-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "entry-funding-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "minimum-debt-service-coverage",
+        "value": 3,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "irr-sensitivity",
+        "value": 0.7999999999999977,
+        "unit": "annual rate",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "undefined-or-multiple-irr-count",
+        "value": 2,
+        "unit": "cases",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 12,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M23-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-27T11:37:27.596Z",
+    "completedAt": "2026-12-27T11:37:44.546Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M23",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M23-attempt-1",
+    "status": "passed",
+    "sourceRevision": "72835f550adfe019ff4535e716963b2da5a428a6",
+    "manifestId": "ba26c93a50d49d55d30037953324a424d9a6ad578f0b47480d9e9d8ca1934674",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "a03483b491b8c83627cd3e7094e25078d97f5c3e2a8128efbac87dcedbb16195",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 34,
+        "description": "Every hand-derived check of the frozen lbo reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "negative-debt-count",
+        "metricId": "negative-debt-count",
+        "unit": "facility periods",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "facility-period closing principal below zero over computed cases and grid points"
+      },
+      {
+        "id": "exit-reconciliation-residual-max",
+        "metricId": "exit-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max |exit available - exit costs paid - creditor payout - equity proceeds - exit residual| over computed cases and grid points"
+      },
+      {
+        "id": "entry-funding-residual-max",
+        "metricId": "entry-funding-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max |sources - uses| over computed cases"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 34,
+        "unit": "checks",
+        "denominator": 34,
+        "interval": null
+      },
+      {
+        "id": "negative-debt-count",
+        "value": 0,
+        "unit": "facility periods",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "exit-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "entry-funding-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "minimum-debt-service-coverage",
+        "value": 3,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "irr-sensitivity",
+        "value": 0.7999999999999977,
+        "unit": "annual rate",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "undefined-or-multiple-irr-count",
+        "value": 2,
+        "unit": "cases",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 12,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "15ef450efd5e034316c1b12c1e682c757cd38df4b760bc5e4cea1d61e3e48ffc"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M23.json",
+    "sha256": "15ef450efd5e034316c1b12c1e682c757cd38df4b760bc5e4cea1d61e3e48ffc",
+    "bytes": 5433,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M23\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 136,\n  \"modelDefinitionId\": \"model-lbo-model\",\n  \"protocolSha256\": \"ceb38822fba609155bac356a9da6339e0c61b1f553f5b54ce4622d84ce14be5a\",\n  \"population\": {\n    \"study\": \"lbo-2026-12-04\",\n    \"inputSha256\": \"cc1efb3d637475dfd9f99929e8250ed5c2f2627bd022be305562f64a7f0a04f0\",\n    \"referenceCases\": 7,\n    \"modelExecutions\": 12\n  },\n  \"baseline\": {\n    \"kind\": \"independent hand derivation\",\n    \"source\": \"reference text and checks of lbo-2026-12-04-inputs.json, written before the engine was run on them\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 34,\n      \"description\": \"Every hand-derived check of the frozen lbo reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"negative-debt-count\",\n      \"metricId\": \"negative-debt-count\",\n      \"unit\": \"facility periods\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"facility-period closing principal below zero over computed cases and grid points\"\n    },\n    {\n      \"id\": \"exit-reconciliation-residual-max\",\n      \"metricId\": \"exit-reconciliation-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max |exit available - exit costs paid - creditor payout - equity proceeds - exit residual| over computed cases and grid points\"\n    },\n    {\n      \"id\": \"entry-funding-residual-max\",\n      \"metricId\": \"entry-funding-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max |sources - uses| over computed cases\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"negative-debt-count\": \"passed\",\n    \"exit-reconciliation-residual-max\": \"passed\",\n    \"entry-funding-residual-max\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_experiments.py\",\n    \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 34.0,\n      \"unit\": \"checks\",\n      \"denominator\": 34,\n      \"interval\": null\n    },\n    {\n      \"id\": \"negative-debt-count\",\n      \"value\": 0.0,\n      \"unit\": \"facility periods\",\n      \"denominator\": 9,\n      \"interval\": null\n    },\n    {\n      \"id\": \"exit-reconciliation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 9,\n      \"interval\": null\n    },\n    {\n      \"id\": \"entry-funding-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 9,\n      \"interval\": null\n    },\n    {\n      \"id\": \"minimum-debt-service-coverage\",\n      \"value\": 3.0,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"irr-sensitivity\",\n      \"value\": 0.7999999999999977,\n      \"unit\": \"annual rate\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"undefined-or-multiple-irr-count\",\n      \"value\": 2.0,\n      \"unit\": \"cases\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 12,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

@@ -3,40 +3,50 @@
  "id": "GF-M23",
  "slug": "lbo-model",
  "name": "LBO Model",
- "version": {"state":"absent","sentence":"No version of this model is declared."},
+ "version": {
+  "state": "described",
+  "version": "lbo-1.0.0",
+  "file": "lbo-1.0.0.json",
+  "source": 0,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/lbo.py","entry":"gefi_quant.lbo.lbo"}
+ },
  "question": {"state":"absent","sentence":"No research question is recorded for this model yet."},
  "outputs": {
-  "state": "names_only",
-  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "state": "declared",
   "main": [
-   {"path":"equityProceedsMinor","label":"Money left for the owners at the exit","kind":"number","unit":null},
-   {"path":"moic","label":"Money back for each unit invested","kind":"number","unit":null},
-   {"path":"irr.annualRate","label":"Return for a year","kind":"number","unit":null},
-   {"path":"debtServiceCoverage","label":"Cash flow divided by debt service, for each period","kind":"number","unit":null}
+   {"path":"equityProceedsMinor","label":"Money left for the owners at the exit","kind":"minor_units","unit":{"text":"canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"moic","label":"Money back for each unit invested","kind":"ratio","unit":{"text":"moic is an exact fraction.","place":"units.returns"}},
+   {"path":"irr.annualRate","label":"Return for a year","kind":"rate","unit":{"text":"irr.annualRate is a decimal annual rate on ACT/365F","place":"units.returns"}},
+   {"path":"debtServiceCoverage","label":"Cash flow divided by debt service, for each period","kind":"ratio","unit":{"text":"moic and debtServiceCoverage are exact fractions.","place":"rounding"}}
   ],
-  "all": {"currency":"string","minorDigits":"integer","sourcesMinor":"string","usesMinor":"string","entryFundingResidualMinor":"string","debtSchedule":"object","exitDate":"string","exitAvailableMinor":"string","exitCostsPaidMinor":"string","creditorPayoutMinor":"string","unpaidCreditorMinor":"string","unpaidExitCostsMinor":"string","equityProceedsMinor":"string","exitResidualMinor":"string","solvencyStatus":"string","sponsorCashFlows":"array","moic":"object","irr":"object","debtServiceCoverage":"array","returnInterpretation":"string"},
-  "housekeeping": ["model","modelVersion","experimentStatus","assurance","computationStatus"],
+  "all": {"currency":"string","minorDigits":"integer","sourcesMinor":"string","usesMinor":"string","entryFundingResidualMinor":"string","debtSchedule":"object","exitDate":"string","exitAvailableMinor":"string","exitCostsPaidMinor":"string","creditorPayoutMinor":"string","unpaidCreditorMinor":"string","unpaidExitCostsMinor":"string","equityProceedsMinor":"null|string","solvencyStatus":"string","sponsorCashFlows":"array","moic":"null|object","irr":"null|object","debtServiceCoverage":"array"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","computationStatus","exitResidualMinor","returnInterpretation"],
   "source": 0
  },
  "inputs": {
-  "state": "names_only",
-  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "state": "declared",
   "main": [
-   {"path":"entryEnterpriseValueMinor","label":"Price of the company at the start","kind":"number","unit":null},
-   {"path":"equityInvestmentMinor","label":"Money invested by the owners","kind":"number","unit":null},
+   {"path":"entryEnterpriseValueMinor","label":"Price of the company at the start","kind":"minor_units","unit":{"text":"canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"equityInvestmentMinor","label":"Money invested by the owners","kind":"minor_units","unit":{"text":"canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
    {"path":"debt.facilities","label":"Loans","kind":"rows","unit":null},
    {"path":"debt.periods","label":"Periods with their operating cash flow","kind":"rows","unit":null},
-   {"path":"exitEnterpriseValueMinor","label":"Value of the company at the exit","kind":"number","unit":null},
-   {"path":"exitFeesMinor","label":"Costs of the exit","kind":"number","unit":null}
+   {"path":"exitEnterpriseValueMinor","label":"Value of the company at the exit","kind":"minor_units","unit":{"text":"canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}},
+   {"path":"exitFeesMinor","label":"Costs of the exit","kind":"minor_units","unit":{"text":"canonical integer minor-unit strings within signed 64-bit range","place":"units.money"}}
   ],
-  "all": {"debt":"object","entryEnterpriseValueMinor":"string","entryFeesMinor":"string","equityInvestmentMinor":"string","exitPeriodCount":"integer","exitEnterpriseValueMinor":"string","exitFeesMinor":"string","exitPrepaymentFeesMinor":"string","transactionPolicy":"string"},
-  "housekeeping": [],
+  "all": {"debt":"object","entryEnterpriseValueMinor":"string","entryFeesMinor":"string","equityInvestmentMinor":"string","exitPeriodCount":"integer","exitEnterpriseValueMinor":"string","exitFeesMinor":"string","exitPrepaymentFeesMinor":"string"},
+  "housekeeping": ["transactionPolicy"],
   "source": 0
  },
  "units": {
   "state": "recorded",
   "items": [
-   {"text":"one declared currency/minor digits, int64 canonical minor strings, up to120 contiguous actual-day periods, explicit rate/reset/day-count/draw/sweep clauses and half-even postings.","source":1,"place":"GF-M23 linked buyout slice"}
+   {"text":"One caller-supplied currency with 0-6 minor digits, as canonical integer minor-unit strings within signed 64-bit range. No FX conversion.","source":0,"place":"units.money"},
+   {"text":"Debt rates are integer parts per million per year, as in debt-1.0.0.","source":0,"place":"units.rates"},
+   {"text":"moic is an exact fraction. irr.annualRate is a decimal annual rate on ACT/365F, with its bracket.","source":0,"place":"units.returns"},
+   {"text":"one declared currency/minor digits, int64 canonical minor strings, up to120 contiguous actual-day periods, explicit rate/reset/day-count/draw/sweep clauses and half-even postings.","source":2,"place":"GF-M23 linked buyout slice"}
   ]
  },
  "method": {
@@ -45,14 +55,14 @@
   "does": "The calculation checks that the money raised equals the price and the fees. It runs the debt schedule period by period, then pays the exit costs, the lenders and at last the owners.",
   "get": "You get the money left for the owners, the multiple and the yearly return, the debt over time, and how well cash flow covers debt service.",
   "rules": [
-   {"text":"Entry is explicitly cash-free/debt-free: new opening principal + equity must equal entry enterprise value + fees + opening company cash.","source":1,"place":"GF-M23 linked buyout slice"},
-   {"text":"The reported coverage denominator is paid mandatory principal + paid interest + paid fees, excluding optional sweeps; zero service yields null.","source":1,"place":"GF-M23 linked buyout slice"},
-   {"text":"At exit supplied fees/penalties have explicit first priority, then aggregate creditors including unpaid interest/fees, then equity.","source":1,"place":"GF-M23 linked buyout slice"}
+   {"text":"Entry is explicitly cash-free/debt-free: new opening principal + equity must equal entry enterprise value + fees + opening company cash.","source":2,"place":"GF-M23 linked buyout slice"},
+   {"text":"The reported coverage denominator is paid mandatory principal + paid interest + paid fees, excluding optional sweeps; zero service yields null.","source":2,"place":"GF-M23 linked buyout slice"},
+   {"text":"At exit supplied fees/penalties have explicit first priority, then aggregate creditors including unpaid interest/fees, then equity.","source":2,"place":"GF-M23 linked buyout slice"}
   ]
  },
  "example": {
   "state": "recorded",
-  "source": 0,
+  "source": 1,
   "inputPlace": "cases[sweep-and-exit].input",
   "inputs": [
    {"field":0,"place":"entryEnterpriseValueMinor","value":"300"},
@@ -68,40 +78,67 @@
    {"field":1,"place":"moic","value":"23/10"},
    {"field":2,"place":"irr.annualRate","value":"1.299999999999777"},
    {"field":3,"place":"debtServiceCoverage","values":["3"]},
-   {"label":"Paid to the lenders at the exit","kind":"number","place":"creditorPayoutMinor","value":"160"},
+   {"label":"Paid to the lenders at the exit","kind":"minor_units","unit":{"text":"canonical integer minor-unit strings within signed 64-bit range","place":"units.money"},"place":"creditorPayoutMinor","value":"160"},
    {"label":"Day of the exit","kind":"date","place":"exitDate","value":"2027-01-01"}
   ],
-  "version": {"state":"recorded","text":"lbo-1.0.0","source":0,"place":"cases[sweep-and-exit].observed.modelVersion"},
-  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":0,"place":"scope","madeUp":true},
+  "version": {"state":"recorded","text":"lbo-1.0.0","source":1,"place":"cases[sweep-and-exit].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":1,"place":"scope","madeUp":true},
   "working": [
-   {"text":"Sources 200 + 100 = uses 300. Interest 200 x 10% x 365/365 = 20 paid from OCF 60; 40 swept -> principal 160. Exit 400 - fees 10 - creditors 160 = 230 equity; MOIC 2.3; one-year IRR 1.3; DSCR 60/20 = 3.","source":0,"place":"cases[sweep-and-exit].reference"}
+   {"text":"Sources 200 + 100 = uses 300. Interest 200 x 10% x 365/365 = 20 paid from OCF 60; 40 swept -> principal 160. Exit 400 - fees 10 - creditors 160 = 230 equity; MOIC 2.3; one-year IRR 1.3; DSCR 60/20 = 3.","source":1,"place":"cases[sweep-and-exit].reference"}
   ]
  },
- "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "period": {
+  "state": "recorded",
+  "items": [
+   {"text":"1-120 contiguous debt periods of 1-366 days. The exit is at the end of period exitPeriodCount, and later periods are ignored.","source":0,"place":"horizon"}
+  ]
+ },
  "rounding": {
   "state": "recorded",
-  "items": [{"text":"explicit rate/reset/day-count/draw/sweep clauses and half-even postings.","source":1,"place":"GF-M23 linked buyout slice"}]
+  "items": [
+   {"text":"Money is exact integers after the debt engine's own rounding. moic and debtServiceCoverage are exact fractions. The IRR is found by bisection to a bracket of 1e-12 and a residual of 1e-8 minor units.","source":0,"place":"rounding"},
+   {"text":"explicit rate/reset/day-count/draw/sweep clauses and half-even postings.","source":2,"place":"GF-M23 linked buyout slice"}
+  ]
  },
  "missingValues": {
   "state": "recorded",
   "items": [
-   {"text":"Unsupported contracts fail instead of falling back.","source":1,"place":"GF-M23 linked buyout slice"},
-   {"text":"MOIC is undefined at zero investment.","source":1,"place":"GF-M23 linked buyout slice"}
+   {"text":"Every input key is required and none defaults. When sources and uses differ (blocked_entry_funding) or the debt cannot be paid (blocked_debt_funding), proceeds and irr are null. moic is null without an equity investment, and coverage is null in a period without debt service. An IRR that does not exist carries its reason.","source":0,"place":"missingValues"},
+   {"text":"Unsupported contracts fail instead of falling back.","source":2,"place":"GF-M23 linked buyout slice"},
+   {"text":"MOIC is undefined at zero investment.","source":2,"place":"GF-M23 linked buyout slice"}
   ]
  },
- "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
- "prohibitedUse": {"state":"absent","sentence":"This model has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Follow a supplied buyout from entry funding through its debt schedule to a supplied exit value, and report exit proceeds, multiple, IRR and debt service coverage, on synthetic or permitted research data.","source":0,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Presenting synergies, financing terms or fair values as observed or expected outcomes.","source":0,"place":"prohibitedUses[0]"},
+   {"text":"Accounting, tax, fairness or transaction advice on the basis of a result.","source":0,"place":"prohibitedUses[1]"},
+   {"text":"Use in a production or automated workflow without separate authorization.","source":0,"place":"prohibitedUses[2]"}
+  ]
+ },
  "limits": {
   "state": "recorded",
   "items": [
-   {"text":"Interim sponsor contributions/dividends remain unsupported.","source":1,"place":"GF-M23 linked buyout slice"},
-   {"text":"No contractual claim-by-claim insolvency opinion is implied.","source":1,"place":"GF-M23 linked buyout slice"},
-   {"text":"Numerical reference only; full GF-M experiment not_run","source":0,"place":"limitations[0]"},
-   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":0,"place":"limitations[1]"}
+   {"text":"The exit value is supplied, not forecast. A return is a scenario result, not an expected one.","source":0,"place":"limitations[0]"},
+   {"text":"Two sponsor cash flows only: the investment and the exit proceeds. There are no dividends, follow-on equity or management fees.","source":0,"place":"limitations[1]"},
+   {"text":"Exit costs are paid before lenders. An exit that does not cover them or the debt is computed, with solvencyStatus insolvent. Read it before the return.","source":0,"place":"limitations[2]"},
+   {"text":"Debt terms have the limits of debt-1.0.0, and covenants are not evaluated. Unpaid interest or fees at entry are refused.","source":0,"place":"limitations[3]"},
+   {"text":"JSON Schema validates structure. The producer also enforces contiguous periods, facility and rate-path rules, an exit within the supplied periods, and signed 64-bit sums. It reads debt periods only up to the exit, while the schema also checks the later ones.","source":0,"place":"limitations[4]"},
+   {"text":"The registered GF-M23 v1 result covers 7 frozen synthetic cases and a perturbation grid. It is not evidence on real transactions and carries no predictive or investment meaning.","source":0,"place":"limitations[5]"},
+   {"text":"This declaration activates no registry version, catalogue availability, project grant, dataset binding or authorized execution.","source":0,"place":"limitations[6]"},
+   {"text":"Interim sponsor contributions/dividends remain unsupported.","source":2,"place":"GF-M23 linked buyout slice"},
+   {"text":"No contractual claim-by-claim insolvency opinion is implied.","source":2,"place":"GF-M23 linked buyout slice"}
   ]
  },
  "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
  "sources": [
+  {"path":"platform/services/quant-engine/declarations/lbo-1.0.0.json","sha256":"c75fdd4afb2606592fbc2e5b3e1e2aa9cfb23c62a2776b095537ced72b30c4f0"},
   {"path":"platform/services/quant-engine/tests/reference_studies/lbo-2026-12-04-observed.json","sha256":"0d5c85cb152260c52206f561d9051eed5fa64dccb184b963f24e2e3a235bbc60"},
   {"path":"platform/services/quant-engine/LBO-HANDOFF.md","sha256":"6eb0d2e092a6d64495decbf7a341dccfe3937247ccf1651a07f5c6c108790fe7"}
  ]
