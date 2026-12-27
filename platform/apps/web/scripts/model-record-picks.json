@@ -2998,9 +2998,9 @@
    "decision": {"file":"platform/services/quant-engine/OWNER-DECISIONS-2026-12-24.md","quote":"Compare fixed schedules, route (a). No training is authorized"},
    "question": [{"kind":"study","file":"platform/evaluation/gfm_protocols/GF-M73.json","at":"researchQuestion.question"}],
    "outputs": [
-    {"path":"runs[0].schedules.supplied.totalShortfallMinor","label":"Cost of your plan against the price at the start (below zero means better than that price)","kind":"minor_units","unit":"units.money","exampleLabel":"Cost of the plan without delay, against the price at the start"},
-    {"path":"runs[0].schedules.supplied.filledShares","label":"Shares that were traded","kind":"shares","unit":"units.quantity"},
-    {"path":"runs[0].schedules.supplied.unfilledShares","label":"Shares that were not traded","kind":"shares","unit":"units.quantity"}
+    {"path":"runs[0].schedules.supplied.totalShortfallMinor","label":"Cost of your plan against the price at the start, with the shares that were not traded (below zero means better than that price)","kind":"minor_units","unit":"units.money","exampleLabel":"Cost of the plan without delay, against the price at the start"},
+    {"path":"runs[0].schedules.twap.totalShortfallMinor","label":"Cost of an even split over time against the price at the start","kind":"minor_units","unit":"units.money"},
+    {"path":"runs[0].schedules.vwap.totalShortfallMinor","label":"Cost of a split by expected volume against the price at the start","kind":"minor_units","unit":"units.money"}
    ],
    "inputs": [
     {"path":"order.quantity","label":"Shares to trade","kind":"shares","unit":"units.quantity"},
