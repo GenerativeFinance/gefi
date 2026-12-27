@@ -101,6 +101,19 @@ export function isFundingRoute(method: string, path: string) {
     method === "POST" && new RegExp(`^(?:${funding}/applications|${application}/(?:notices|reviews|exports|withdrawal|submissions|obligations|obligation-events))$`).test(path);
 }
 
+/** Audit exports (#1557). The service checks who may decide and who holds a grant; the route only keeps support staff out. */
+export function isAuditExportRoute(method: string, path: string) {
+  return method === "GET" && path === "/v1/audit-exports" ||
+    method === "POST" && /^\/v1\/audit-exports(?:\/grants(?:\/[^/]+\/revocation)?|\/protections|\/[^/]+\/pages)?$/.test(path);
+}
+
+/** Uploaded files in quarantine (#1536). The service checks project grants; the route only keeps support staff out. */
+export function isDatasetUploadRoute(method: string, path: string) {
+  const uploads = /^\/v1\/projects\/[^/]+\/dataset-uploads/.source;
+  return method === "GET" && new RegExp(`${uploads}(?:/[^/]+/rows)?$`).test(path) ||
+    method === "POST" && new RegExp(`${uploads}(?:/expirations|/[^/]+/(?:parts/[^/]+|completion|checks|reviews|withdrawal))?$`).test(path);
+}
+
 /** The stored control register of one project (#1555). The service checks project grants; the route only keeps support staff out. */
 export function isControlRoute(method: string, path: string) {
   const register = /^\/v1\/projects\/[^/]+\/control-register/.source;
@@ -218,7 +231,7 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
-  if (isControlRoute(method, path) || isFundingRoute(method, path)) {
+  if (isControlRoute(method, path) || isFundingRoute(method, path) || isDatasetUploadRoute(method, path) || isAuditExportRoute(method, path)) {
     if (principal.role === "support") throw new AccessError(403, "permission_denied");
     return;
   }

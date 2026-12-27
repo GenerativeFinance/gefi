@@ -31,7 +31,7 @@ If you add a table, add a line for it to `EXIT_TABLES`, with a `key` when it has
 
 Held back:
 
-- a dataset snapshot, or a result made from a dataset, when the dataset's current terms do not permit it. Terms that are missing or unreadable count as no permission;
+- a dataset snapshot, an uploaded file with its records, or a result made from a dataset, when the dataset's current terms do not permit it. Terms that are missing or unreadable count as no permission;
 - the content of every report and funding record in a project where such a result exists, because a record can repeat its figures;
 - email addresses and sign-in identities, until [#1257](https://github.com/GenerativeFinance/gefi/issues/1257) decides;
 - the sealed labels of a holdout study, because reading them counts as a use of the holdout. The digest is in the study row;
