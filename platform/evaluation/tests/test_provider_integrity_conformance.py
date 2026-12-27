@@ -492,6 +492,8 @@ FALLBACK_EXPOSURE = {
 NOT_RUN_INVENTORY = {
     **{route: sorted(M01_PENDING) for route in ('GF-M01 direct nowcast', 'GF-M01 release calendar', 'GF-M01 factor bridge')},
     **{route: sorted(M68_PENDING) for route in ('GF-M68 prepared (point-in-time) route', 'GF-M68 direct screen')},
+    # No provider-integrity adapter yet.
+    'GF-M63 point-in-time replay': sorted(FAMILIES),
 }
 
 
