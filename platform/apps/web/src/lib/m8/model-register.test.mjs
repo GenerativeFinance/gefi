@@ -196,8 +196,10 @@ test("a missing register row is not loaded and assumes nothing", () => {
 });
 
 test("the missing records are named in order, for each kind of model", () => {
-  assert.equal(recordOf("GF-M42").evidence.headline.label, "Synthetic experiment passed");
-  assert.deepEqual(runRecords(recordOf("GF-M42")).missing, ["No API version is routed for this model."]);
+  assert.equal(recordOf("GF-M84").evidence.headline.label, "Synthetic experiment passed");
+  assert.deepEqual(runRecords(recordOf("GF-M84")).missing, ["No API version is routed for this model."]);
+  // GF-M42 has the same evidence and is routed (#154), so nothing is missing.
+  assert.deepEqual(runRecords(recordOf("GF-M42")).missing, []);
   const failed = recordOf("GF-M64");
   assert.ok(failed.evidence.pairs.length > 0);
   assert.equal(runRecords(failed).missing[0], "No passed result is recorded for this model’s own experiment. The register says: Experiment failed.");
