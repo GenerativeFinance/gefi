@@ -1101,6 +1101,13 @@
    "evidence": "services/quant-engine/declarations/yield-curve-1.0.0-example.json",
    "kind": "worked-example",
    "test": "evaluation/tests/test_yield_curve_declaration.py::YieldCurveDeclarationTests.test_worked_example_reproduces_with_declared_units"
+  },
+  {
+   "version": "yield-curve-forecast-1.0.0",
+   "entry": "gefi_quant.yield_curve_forecast.curve_forecast",
+   "evidence": "services/quant-engine/declarations/yield-curve-forecast-1.0.0-example.json",
+   "kind": "worked-example",
+   "test": "evaluation/tests/test_yield_curve_forecast_declaration.py::YieldCurveForecastDeclaration.test_the_example_replays_and_conforms"
   }
  ]
 }
