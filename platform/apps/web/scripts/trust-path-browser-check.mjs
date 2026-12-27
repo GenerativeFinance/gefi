@@ -1,7 +1,7 @@
 // #328 trust path: privacy, legal and pricing at 1440/390/320 px, plus contact delivery states.
 // CONTACT_MODE=unavailable: the app runs without CONTACT_WEBHOOK_URL.
 // CONTACT_MODE=failing: the app's CONTACT_WEBHOOK_URL points at FAILING_WEBHOOK_PORT, which this
-// script serves with HTTP 500. Only fictional details are typed; nothing is delivered anywhere.
+// script serves with HTTP 500 first, and with an accepted answer for "Try again". Only fictional details are typed; nothing is delivered anywhere.
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { chromium } from "playwright";
@@ -12,9 +12,17 @@ const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-trust-path";
 const mode = process.env.CONTACT_MODE || "unavailable";
 mkdirSync(output, { recursive: true });
 
-let webhookHits = 0;
+let webhookHits = 0, accept = false;
+const received = [];
 const webhook = mode === "failing"
-  ? createServer((req, res) => { webhookHits += 1; req.resume(); res.writeHead(500).end(); })
+  ? createServer(async (req, res) => {
+      webhookHits += 1;
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      if (!accept) return res.writeHead(500).end();
+      received.push(JSON.parse(body));
+      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ reference: "TEST-0001" }));
+    })
       .listen(Number(process.env.FAILING_WEBHOOK_PORT || 3399), "127.0.0.1")
   : null;
 
@@ -106,6 +114,16 @@ try {
   }
   assert.equal(await message.inputValue(), "Fictional test message; please ignore.");
   await page.screenshot({ path: `${output}/contact-${mode}-390.png`, fullPage: true });
+  if (mode === "failing") {
+    // The same text goes out once more. Only an accepted answer is called accepted, and the form then closes.
+    accept = true;
+    await page.getByRole("button", { name: "Try again" }).click();
+    await page.getByText("Request accepted by the contact service.").waitFor();
+    await page.getByText(/Reference TEST-0001\. This does not book a meeting/).waitFor();
+    assert.deepEqual(received, [{ topic: "privacy", name: "Test Visitor", email: "visitor@example.com", organisation: "", message: "Fictional test message; please ignore.", source: "gefi-web/contact" }]);
+    assert.equal(await page.getByRole("button", { name: /send request|try again/i }).count(), 0);
+    assert.equal(await message.isDisabled(), true);
+  }
   results.push({ contact: mode, webhookHits, textKept: true });
 
   assert.deepEqual(errors, []);
