@@ -100,6 +100,7 @@ POSTGRES_FIXTURES = {
         "postgres-funding-records": "tests/funding-records.test.ts",
         "postgres-funding-records-restart": "tests/funding-records-restart.test.ts",
         "postgres-funding-routes": "tests/funding-routes.test.ts",
+        "postgres-award-accounts": "tests/award-accounts.test.ts",
     },
     # #1551-#1553, #1556: stored institutional reports from real cash runs, then a dump restored into a new database.
     "test-institutional-reports.sh": {
@@ -234,6 +235,16 @@ POSTGRES_LIVE_CASES = {
         "refuses a result that is not approved, belongs elsewhere, or uses data from after the cutoff",
         "lets a funding package cite only a gap that GeFi calculated",
         "stops reading a gap when a review, the source bytes or the data right changes",
+    )),
+    "postgres-award-accounts": tuple("award accounts on PostgreSQL " + case for case in (
+        "gives the same bytes as the Python reference, and refuses the same records",
+        "shows what is outstanding and unspent for USD 100,000, with USD 40,000 received and USD 15,000 spent",
+        "splits one cost between awards but never charges it twice, and books one transfer once",
+        "keeps an approved report for its known recipient when an invoice is corrected, and asks for a new review",
+        "stops counting a cost whose document may no longer be used, and names an overdue milestone",
+        "stops an award's books when the funder changes the terms, until the new terms are entered",
+        "keeps the books from others, and refuses writes that skip the service",
+        "stops when a stored version was altered",
     )),
     "postgres-grant-shortlist": tuple("private grant shortlist on PostgreSQL " + case for case in (
         "compares the calls a person read with the project's own facts, by deadline",

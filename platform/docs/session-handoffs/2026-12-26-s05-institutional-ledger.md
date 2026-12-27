@@ -37,6 +37,7 @@ Each PR contains the ones above it. Use merge commits. They include main `586c28
 | #2256 | `/reports`: get a report's saved files and check them | #1552, #1557 |
 | #2258 | `/admin/access`: ending a person's access also ends their right to send data | #1517 |
 | #2270 | `/funding/applications`: calls for grants compared with the project's facts and its gap, private shortlist, saved searches. It has migration 0081 | #1569 |
+| #1573 PR | `/funding/awards`: award terms, receipts, costs split between awards, reviewed reports and their files. It has migration 0082 | #1573 |
 
 **Files for a cash model.** Before, only an operator could allow a file, in the database, and a model's first run had no page. Now a person with `models:write` asks, and a person with `results:review` who neither asked nor sent a file decides within 7 days. Either kind of person can end it at once. When a later file replaces an earlier one, results made with the earlier file stay readable while that file is still permitted. Ending the permission, withdrawing a file or recalling the model still withholds them, and a new approval does not bring back what an end withheld. The rehearsal now does every step on a page, except the exit package and the restore, which are operator commands.
 
@@ -128,7 +129,8 @@ The rows below were checked against main `8741668db` on 27 December: #61, #83, #
 | #1566 | Tested rule on main. The service accepts only fictional funders | The home jurisdiction and counsel (#1254) |
 | #1567 | Notice checks in #2164 | Import and change tracking of official notices |
 | #1568 | #2177, with a screen in #2214 | Fees, repayment, debt limits and dilution; GF-M42 to GF-M44 |
-| #1569, #1571, #1572, #1573 | Stored, served and tested in #2164 | The screen is in #2214. Independent review |
+| #1569, #1571, #1572 | Stored, served and tested in #2164 | The screen is in #2214. Independent review |
+| #1573 | Award terms, receipts, costs, reports and files are stored, served and on a screen | Independent review. The unspent amount is entered in the cash schedule by hand |
 | #1570 | Tested rule in #2164 | Stored sponsorships and bounties |
 | #1576 | #2047: an offline reference on synthetic events. The API makes none of the entitlement checks | Start condition not met: no approved pilot or test billing. The owner confirms the billable unit (a job or an attempt) |
 | #1233 | No PR runs the fixture | The owner names the component under test |

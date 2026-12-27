@@ -36,3 +36,6 @@ run_suite postgres-funding-records-restart tests/funding-records-restart.test.ts
 # The same records over HTTP, in a database of its own (the suite above leaves rows behind for the restart check).
 "$pg_bin/createdb" gefi_funding_routes
 TEST_FUNDING_DATABASE_URL=postgresql:///gefi_funding_routes run_suite postgres-funding-routes tests/funding-routes.test.ts
+# The money side of an award, compared with the Python reference.
+"$pg_bin/createdb" gefi_award_accounts
+TEST_AWARD_DATABASE_URL=postgresql:///gefi_award_accounts run_suite postgres-award-accounts tests/award-accounts.test.ts

@@ -7,13 +7,14 @@ import type { Repository } from "@gefi/db";
 import { z } from "zod";
 import type { AppEnv } from "./index.js";
 import { AccessError } from "./authorization.js";
+import { createAwardAccounts } from "./award-accounts.js";
 import { createFundingGaps } from "./funding-gaps.js";
 import { createFundingRecords } from "./funding-records.js";
 import { createGrantShortlist } from "./grant-shortlist.js";
 
 const funding = "/v1/projects/:projectId/funding", application = `${funding}/applications/:applicationId`;
-type Funding = ReturnType<typeof createFundingRecords> & { gaps: ReturnType<typeof createFundingGaps>; grants: ReturnType<typeof createGrantShortlist> };
-const RULE = /^(grant_[a-z_]+|funding_[a-z0-9_]+(?::[A-Za-z0-9_.-]+)?|project_mismatch|idempotency_conflict)$/;
+type Funding = ReturnType<typeof createFundingRecords> & { gaps: ReturnType<typeof createFundingGaps>; grants: ReturnType<typeof createGrantShortlist>; awards: ReturnType<typeof createAwardAccounts> };
+const RULE = /^(award_[a-z_]+|grant_[a-z_]+|funding_[a-z0-9_]+(?::[A-Za-z0-9_.-]+)?|project_mismatch|idempotency_conflict)$/;
 
 export function registerFundingRoutes(app: Hono<AppEnv>, repository: Repository, tenant: string | null) {
   const limit = bodyLimit({ maxSize: 256 * 1024, onError: c => c.json({ error: "funding_request_too_large" }, 413) });
@@ -25,14 +26,14 @@ export function registerFundingRoutes(app: Hono<AppEnv>, repository: Repository,
     if (principal.organizationId !== tenant) return c.json({ error: "not_found" }, 404);
     try {
       const verified = { organizationId: principal.organizationId, subject: principal.subject };
-      return c.json(await work({ ...createFundingRecords(repository, verified), gaps: createFundingGaps(repository, verified), grants: createGrantShortlist(repository, verified) }, c.req.header("idempotency-key") ?? ""), status);
+      return c.json(await work({ ...createFundingRecords(repository, verified), gaps: createFundingGaps(repository, verified), grants: createGrantShortlist(repository, verified), awards: createAwardAccounts(repository, verified) }, c.req.header("idempotency-key") ?? ""), status);
     } catch (error) {
       if (error instanceof AccessError) return c.json({ error: error.message }, error.status);
       if (error instanceof z.ZodError || error instanceof SyntaxError) return c.json({ error: "invalid_funding_request" }, 400);
       const reason = error instanceof Error ? error.message : "";
       if (reason === "not_found") return c.json({ error: reason }, 404);
       if (reason === "idempotency_key_required") return c.json({ error: reason }, 400);
-      if (reason === "funding_history_changed" || reason === "grant_history_changed" || reason === "funding_gap_source_changed") return c.json({ error: reason }, 503);
+      if (reason === "funding_history_changed" || reason === "grant_history_changed" || reason === "award_history_changed" || reason === "funding_gap_source_changed") return c.json({ error: reason }, 503);
       if (reason === "funding_content_deleted") return c.json({ error: reason }, 410);
       if (RULE.test(reason)) return c.json({ error: reason }, 409);
       return c.json({ error: "funding_unavailable" }, 503);
@@ -51,6 +52,14 @@ export function registerFundingRoutes(app: Hono<AppEnv>, repository: Repository,
   app.post(`${funding}/grants/calls`, limit, c => run(c, async (service, key) => service.grants.saveCall(p(c, "projectId"), keyed(key), await body(c)), 201));
   app.post(`${funding}/grants/decisions`, limit, c => run(c, async (service, key) => service.grants.decide(p(c, "projectId"), keyed(key), await body(c)), 201));
   app.post(`${funding}/grants/searches`, limit, c => run(c, async (service, key) => service.grants.saveSearch(p(c, "projectId"), keyed(key), await body(c)), 201));
+  app.get(`${funding}/awards`, c => run(c, service => service.awards.read(p(c, "projectId"))));
+  app.post(`${funding}/awards/terms`, limit, c => run(c, async (service, key) => service.awards.saveTerms(p(c, "projectId"), keyed(key), await body(c)), 201));
+  app.post(`${funding}/awards/receipts`, limit, c => run(c, async (service, key) => service.awards.saveReceipt(p(c, "projectId"), keyed(key), await body(c)), 201));
+  app.post(`${funding}/awards/expenses`, limit, c => run(c, async (service, key) => service.awards.saveExpense(p(c, "projectId"), keyed(key), await body(c)), 201));
+  app.post(`${funding}/awards/charges`, limit, c => run(c, async (service, key) => service.awards.saveCharge(p(c, "projectId"), keyed(key), await body(c)), 201));
+  app.post(`${funding}/awards/reports`, limit, c => run(c, async (service, key) => service.awards.saveReport(p(c, "projectId"), keyed(key), await body(c)), 201));
+  app.post(`${funding}/awards/reviews`, limit, c => run(c, async (service, key) => service.awards.review(p(c, "projectId"), keyed(key), await body(c)), 201));
+  app.post(`${funding}/awards/copies`, limit, c => run(c, async (service, key) => service.awards.copy(p(c, "projectId"), keyed(key), await body(c)), 201));
   app.get(`${funding}/shortlist`, c => run(c, service => service.shortlist(p(c, "projectId"))));
   app.get(application, c => run(c, service => service.inspect(p(c, "projectId"), p(c, "applicationId"))));
   app.get(`${application}/audit`, c => run(c, service => service.auditTrail(p(c, "projectId"), p(c, "applicationId"))));
