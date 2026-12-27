@@ -426,6 +426,7 @@ API_CONTEXT = {
     "packages/schemas/package.json": dict((n, v) for n, _, v in API_INSTALL)["app/packages/schemas/package.json"],
     "packages/schemas/src/index.ts": dict((n, v) for n, _, v in API_INSTALL)["app/packages/schemas/src/index.ts"],
     "contracts/README.md": FILLER,
+    "patches/README.md": FILLER,
     "apps/api/package.json": dict((n, v) for n, _, v in API_APP)["app/apps/api/package.json"],
     "apps/api/src/serve.ts": dict((n, v) for n, _, v in API_APP)["app/apps/api/src/serve.ts"],
 }
@@ -438,6 +439,7 @@ WEB_CONTEXT = {
     "tsconfig.base.json": FILLER,
     "packages/README.md": FILLER,
     "contracts/README.md": FILLER,
+    "patches/README.md": FILLER,
     "domain/examples/README.md": FILLER,
     f"{STUDIES}/carve-out-2026-12-04-observed.json": FILLER,
     "evaluation/fixtures/carve-out-allocation-policies-v1.json": FILLER,

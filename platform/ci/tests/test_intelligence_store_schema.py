@@ -22,7 +22,8 @@ D2 = "b" * 64
 EXPECTED_TABLES = {"projects", "batches", "artifacts", "claims", "evidence", "rights", "aliases", "receipts",
                    "intel_schema_migrations", "rights_history", "artifact_sources", "dedup_candidates",
                    "register_resources", "register_evidence", "register_versions", "register_crosswalk",
-                   "register_staging", "register_merge_proposals"}
+                   "register_staging", "register_merge_proposals",
+                   "ingest_deliveries", "ingest_nonces", "ingest_dead_letters"}
 
 
 _OPEN = []
@@ -54,13 +55,14 @@ class Migrations(unittest.TestCase):
     def test_fresh_database_gets_every_table_and_a_ledger_row(self):
         conn = mg.connect()
         self.addCleanup(conn.close)
-        self.assertEqual(mg.migrate(conn, now=NOW), [1, 2, 3, 4, 5, 6])
+        self.assertEqual(mg.migrate(conn, now=NOW), [1, 2, 3, 4, 5, 6, 7])
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         self.assertEqual(tables, EXPECTED_TABLES)
         self.assertEqual(conn.execute("SELECT version, name FROM intel_schema_migrations").fetchall(),
                          [(1, "intelligence_metadata"), (2, "rights_history_and_dedup"),
                           (3, "master_register"), (4, "register_evidence_unlinked"),
-                          (5, "register_merge_proposals"), (6, "history_cannot_be_replaced")])
+                          (5, "register_merge_proposals"), (6, "history_cannot_be_replaced"),
+                          (7, "ingest_deliveries")])
 
     def test_replay_is_a_no_op_and_two_fresh_builds_have_the_same_schema(self):
         conn = fresh()
@@ -81,7 +83,7 @@ class Migrations(unittest.TestCase):
         self.addCleanup(conn.close)
         self.assertEqual(mg.migrate(conn, mg.load()[:1], now=NOW), [1])
         seeded(conn)
-        self.assertEqual(mg.migrate(conn, now=NOW), [2, 3, 4, 5, 6])
+        self.assertEqual(mg.migrate(conn, now=NOW), [2, 3, 4, 5, 6, 7])
         self.assertEqual(mg.schema_digest(conn), mg.schema_digest(fresh()))
         self.assertEqual(md.ProjectStore(conn, "alpha").count("evidence"), 1)
 
@@ -103,13 +105,13 @@ class Migrations(unittest.TestCase):
 
     def test_a_migration_that_fails_part_way_leaves_nothing_behind(self):
         conn = fresh()
-        broken = mg.load() + [mg.Migration(7, "broken", "c" * 64,
+        broken = mg.load() + [mg.Migration(8, "broken", "c" * 64,
                                            "CREATE TABLE half_done (a INTEGER);\nINSERT INTO no_such_table VALUES (1);\n")]
         with self.assertRaises(sqlite3.OperationalError):
             mg.migrate(conn, broken, now=NOW)
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         self.assertNotIn("half_done", tables)
-        self.assertEqual(conn.execute("SELECT max(version) FROM intel_schema_migrations").fetchone()[0], 6)
+        self.assertEqual(conn.execute("SELECT max(version) FROM intel_schema_migrations").fetchone()[0], 7)
 
     def test_two_runners_on_one_file_apply_each_migration_once(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -123,13 +125,13 @@ class Migrations(unittest.TestCase):
             def stale(conn):
                 applied = real(conn)
                 mg._ledger = real
-                self.assertEqual(mg.migrate(first, now=NOW), [1, 2, 3, 4, 5, 6])
+                self.assertEqual(mg.migrate(first, now=NOW), [1, 2, 3, 4, 5, 6, 7])
                 return applied
 
             mg._ledger = stale
             self.addCleanup(setattr, mg, "_ledger", real)
             self.assertEqual(mg.migrate(second, now=NOW), [])
-            self.assertEqual(second.execute("SELECT count(*) FROM intel_schema_migrations").fetchone()[0], 6)
+            self.assertEqual(second.execute("SELECT count(*) FROM intel_schema_migrations").fetchone()[0], 7)
 
     def test_the_sql_file_has_no_transaction_statements_for_d1(self):
         for migration in mg.load():
@@ -283,6 +285,10 @@ class HistoryCannotBeReplaced(unittest.TestCase):
             w.execute("INSERT INTO register_staging VALUES ('alpha', 'b2', 'resources', 2, 'column_count', 'd', '[]')")
             w.execute("INSERT INTO register_merge_proposals VALUES ('alpha', 'RES-1', 'RES-2', 'review', 2, 'b2', 'distinct', 'a', ?)",
                       (NOW,))
+            message = "intake:" + D1
+            w.execute("INSERT INTO ingest_deliveries VALUES ('alpha', ?, 'a/b', ?, 7, ?, 9, 'k', unixepoch())", (message, "a" * 40, D1))
+            w.execute("INSERT INTO ingest_nonces VALUES ('alpha', ?, ?, 'k', unixepoch())", ("n" * 22, message))
+        self.conn.execute("INSERT INTO ingest_dead_letters VALUES ('m1', 'replay', 1, ?, unixepoch())", (D1,))
 
     def test_replacing_any_row_is_refused_and_leaves_every_row_as_it_was(self):
         tables = sorted(EXPECTED_TABLES - {"projects", "intel_schema_migrations"})
@@ -300,8 +306,10 @@ class HistoryCannotBeReplaced(unittest.TestCase):
                     "DELETE FROM claims WHERE claim_id = 'claim-1'", "UPDATE claims SET claim_id = 'claim-9'",
                     "DELETE FROM artifacts WHERE artifact_id = 'art-1'",
                     "UPDATE register_resources SET resource_id = 'RES-9' WHERE resource_id = 'RES-2'",
-                    "UPDATE register_evidence SET evidence_id = 'EV-9'"):
-            with self.subTest(sql), self.assertRaisesRegex(sqlite3.IntegrityError, "preserved|immutable|final"):
+                    "UPDATE register_evidence SET evidence_id = 'EV-9'",
+                    "DELETE FROM ingest_deliveries", "UPDATE ingest_deliveries SET run_id = 8", "DELETE FROM ingest_nonces",
+                    "UPDATE ingest_nonces SET nonce = 'x'", "DELETE FROM ingest_dead_letters", "UPDATE ingest_dead_letters SET reason = 'x'"):
+            with self.subTest(sql), self.assertRaisesRegex(sqlite3.IntegrityError, "preserved|immutable|final|kept|in_use"):
                 self.conn.execute(sql)
 
     def test_a_pending_candidate_accepts_a_decision_but_not_new_facts(self):
@@ -324,7 +332,7 @@ class HistoryCannotBeReplaced(unittest.TestCase):
             w.execute("INSERT INTO artifact_sources VALUES ('alpha', 'art-1', 'https://example.com/r', 'v1')")
             w.execute("INSERT INTO dedup_candidates VALUES ('alpha', 'art-1', 'art-2', 'similar_content', 0.9, 'same_work', 'a', ?)", (NOW,))
         rows = [conn.execute(f"SELECT * FROM {table}").fetchall() for table in ("artifact_sources", "dedup_candidates")]
-        self.assertEqual(mg.migrate(conn, now=NOW), [6])
+        self.assertEqual(mg.migrate(conn, now=NOW), [6, 7])
         self.assertEqual([conn.execute(f"SELECT * FROM {table}").fetchall() for table in ("artifact_sources", "dedup_candidates")], rows)
         self.assertEqual(mg.schema_digest(conn), mg.schema_digest(self.conn))
 

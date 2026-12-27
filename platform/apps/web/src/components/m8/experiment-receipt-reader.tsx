@@ -423,7 +423,7 @@ export function ExperimentReceiptReader({ example, fixtures = [], termExamples =
         </div>}
       </form>
       {fixtures.length > 0 && <section className="card col" aria-label="Retained HFT reader controls">
-        <h2>Inspect retained HFT diagnostics</h2>
+        <h2 id="hft-diagnostics">Inspect retained HFT diagnostics</h2>
         <p>Public synthetic transport fixtures from #815. No load generation or latency measurement runs in this reader. Changing the control clears the previous result.</p>
         <label className="col">HFT receipt control<select className="btn" value={fixtureId} onChange={e=>{clear();setFixtureId(e.target.value);}}>
           {fixtures.map(f=><option key={f.id} value={f.id}>{f.label}</option>)}

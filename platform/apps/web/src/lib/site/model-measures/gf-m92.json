@@ -1,0 +1,274 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M92",
+ "slug": "reserving-engine",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm92-truncation-intervals/development-attempt-1.json","sha256":"b294bef565b2e381edd434a601665770870cea2f381b46b0665d761c6552b1ca"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/reserving-2026-12-03-observed.json","sha256":"7129730e7c0dfb8fbca2c06e6dfcb4847341d55f5cfacfa21fab723cf3e1f221"},
+  {"path":"platform/evaluation/results/gfm92-truncation-intervals/final-attempt-1.json","sha256":"31dd3bab5156053057e985f8393440eab8be505c404ff414fe167a1ea0d622ca"},
+  {"path":"platform/evaluation/protocols/gfm92-truncation-intervals-v1.json","sha256":"a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197"},
+  {"path":"platform/evaluation/GFM-EXPERIMENTS.md","sha256":"484de0a7959016df38d8b04f56bb3b79e12d4a29aec7997fdc10fa2f069fdb3c"},
+  {"path":"platform/evaluation/gfm_protocols/GF-M92.json","sha256":"3195c02f6bdca8e7a9858655b90ce948acc785f0365539d4bff115262c4747ce"}
+ ],
+ "measures": [
+  {
+   "kind": "accuracy",
+   "id": "cost-range",
+   "title": "How often the later cost fell inside the model's range",
+   "meaning": "The share of later costs that fell inside the range that the model gave.",
+   "better": {"side":"nearer","because":"The share should be close to the level that the range is built for. A much lower share means that the range is too narrow."},
+   "test": {
+    "id": "gfm92-truncation-intervals",
+    "name": "Test on a made-up history of insurance claims",
+    "protocol": null,
+    "outcome": {"text":"failed","source":2,"place":"status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"failed","source":0,"place":"status"}],
+    "note": "The test failed: the amounts paid in the end fell inside the range of the model less often than the test asks for."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Synthetic data and declared shift only.","source":3,"place":"limits"}},
+   "units": [{"label":"share of the later costs, from 0 to 1","stated":[]}],
+   "rows": [
+    {
+     "label": "Chain ladder method, one year of claims",
+     "figures": [
+      {
+       "role": "model",
+       "label": "Share inside the model's range",
+       "value": "0.7857142857142857",
+       "unit": "share of the later costs, from 0 to 1",
+       "range": {"low":"0.524107694133997","high":"0.9242861328730683","place":"summary.chain_ladder[\"12\"].coverageWilson95"},
+       "source": 2,
+       "place": "summary.chain_ladder[\"12\"].coverage",
+       "missing": null
+      },
+      {"role":"limit","label":"Lowest share allowed","value":"0.85","unit":"share of the later costs, from 0 to 1","range":null,"source":3,"place":"criteria.minimumObservedCoveragePerMethodAndMaturity","missing":null},
+      {"role":"baseline","label":"Point forecast without a range","value":"0.0","unit":"share of the later costs, from 0 to 1","range":null,"source":2,"place":"summary.chain_ladder[\"12\"].pointOnlyCoverage","missing":null}
+     ],
+     "about": [
+      {"label":"Later costs compared","text":"14","source":2,"place":"summary.chain_ladder[\"12\"].targets"},
+      {"label":"Of these, inside the range","text":"11","source":2,"place":"summary.chain_ladder[\"12\"].covered"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Chain ladder method, two years of claims",
+     "figures": [
+      {
+       "role": "model",
+       "label": "Share inside the model's range",
+       "value": "0.5",
+       "unit": "share of the later costs, from 0 to 1",
+       "range": {"low":"0.26799202452413634","high":"0.7320079754758637","place":"summary.chain_ladder[\"24\"].coverageWilson95"},
+       "source": 2,
+       "place": "summary.chain_ladder[\"24\"].coverage",
+       "missing": null
+      },
+      {"role":"limit","label":"Lowest share allowed","value":"0.85","unit":"share of the later costs, from 0 to 1","range":null,"source":3,"place":"criteria.minimumObservedCoveragePerMethodAndMaturity","missing":null},
+      {"role":"baseline","label":"Point forecast without a range","value":"0.0","unit":"share of the later costs, from 0 to 1","range":null,"source":2,"place":"summary.chain_ladder[\"24\"].pointOnlyCoverage","missing":null}
+     ],
+     "about": [
+      {"label":"Later costs compared","text":"14","source":2,"place":"summary.chain_ladder[\"24\"].targets"},
+      {"label":"Of these, inside the range","text":"7","source":2,"place":"summary.chain_ladder[\"24\"].covered"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Chain ladder method, three years of claims",
+     "figures": [
+      {
+       "role": "model",
+       "label": "Share inside the model's range",
+       "value": "0.7142857142857143",
+       "unit": "share of the later costs, from 0 to 1",
+       "range": {"low":"0.4535091567010681","high":"0.8827862135542308","place":"summary.chain_ladder[\"36\"].coverageWilson95"},
+       "source": 2,
+       "place": "summary.chain_ladder[\"36\"].coverage",
+       "missing": null
+      },
+      {"role":"limit","label":"Lowest share allowed","value":"0.85","unit":"share of the later costs, from 0 to 1","range":null,"source":3,"place":"criteria.minimumObservedCoveragePerMethodAndMaturity","missing":null},
+      {"role":"baseline","label":"Point forecast without a range","value":"0.0","unit":"share of the later costs, from 0 to 1","range":null,"source":2,"place":"summary.chain_ladder[\"36\"].pointOnlyCoverage","missing":null}
+     ],
+     "about": [
+      {"label":"Later costs compared","text":"14","source":2,"place":"summary.chain_ladder[\"36\"].targets"},
+      {"label":"Of these, inside the range","text":"10","source":2,"place":"summary.chain_ladder[\"36\"].covered"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Bornhuetter-Ferguson method, one year of claims",
+     "figures": [
+      {
+       "role": "model",
+       "label": "Share inside the model's range",
+       "value": "0.7857142857142857",
+       "unit": "share of the later costs, from 0 to 1",
+       "range": {"low":"0.524107694133997","high":"0.9242861328730683","place":"summary.bornhuetter_ferguson[\"12\"].coverageWilson95"},
+       "source": 2,
+       "place": "summary.bornhuetter_ferguson[\"12\"].coverage",
+       "missing": null
+      },
+      {"role":"limit","label":"Lowest share allowed","value":"0.85","unit":"share of the later costs, from 0 to 1","range":null,"source":3,"place":"criteria.minimumObservedCoveragePerMethodAndMaturity","missing":null},
+      {"role":"baseline","label":"Point forecast without a range","value":"0.0","unit":"share of the later costs, from 0 to 1","range":null,"source":2,"place":"summary.bornhuetter_ferguson[\"12\"].pointOnlyCoverage","missing":null}
+     ],
+     "about": [
+      {"label":"Later costs compared","text":"14","source":2,"place":"summary.bornhuetter_ferguson[\"12\"].targets"},
+      {"label":"Of these, inside the range","text":"11","source":2,"place":"summary.bornhuetter_ferguson[\"12\"].covered"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Bornhuetter-Ferguson method, two years of claims",
+     "figures": [
+      {
+       "role": "model",
+       "label": "Share inside the model's range",
+       "value": "0.5714285714285714",
+       "unit": "share of the later costs, from 0 to 1",
+       "range": {"low":"0.3259064457965074","high":"0.7861920109552588","place":"summary.bornhuetter_ferguson[\"24\"].coverageWilson95"},
+       "source": 2,
+       "place": "summary.bornhuetter_ferguson[\"24\"].coverage",
+       "missing": null
+      },
+      {"role":"limit","label":"Lowest share allowed","value":"0.85","unit":"share of the later costs, from 0 to 1","range":null,"source":3,"place":"criteria.minimumObservedCoveragePerMethodAndMaturity","missing":null},
+      {"role":"baseline","label":"Point forecast without a range","value":"0.0","unit":"share of the later costs, from 0 to 1","range":null,"source":2,"place":"summary.bornhuetter_ferguson[\"24\"].pointOnlyCoverage","missing":null}
+     ],
+     "about": [
+      {"label":"Later costs compared","text":"14","source":2,"place":"summary.bornhuetter_ferguson[\"24\"].targets"},
+      {"label":"Of these, inside the range","text":"8","source":2,"place":"summary.bornhuetter_ferguson[\"24\"].covered"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Bornhuetter-Ferguson method, three years of claims",
+     "figures": [
+      {
+       "role": "model",
+       "label": "Share inside the model's range",
+       "value": "0.7142857142857143",
+       "unit": "share of the later costs, from 0 to 1",
+       "range": {"low":"0.4535091567010681","high":"0.8827862135542308","place":"summary.bornhuetter_ferguson[\"36\"].coverageWilson95"},
+       "source": 2,
+       "place": "summary.bornhuetter_ferguson[\"36\"].coverage",
+       "missing": null
+      },
+      {"role":"limit","label":"Lowest share allowed","value":"0.85","unit":"share of the later costs, from 0 to 1","range":null,"source":3,"place":"criteria.minimumObservedCoveragePerMethodAndMaturity","missing":null},
+      {"role":"baseline","label":"Point forecast without a range","value":"0.0","unit":"share of the later costs, from 0 to 1","range":null,"source":2,"place":"summary.bornhuetter_ferguson[\"36\"].pointOnlyCoverage","missing":null}
+     ],
+     "about": [
+      {"label":"Later costs compared","text":"14","source":2,"place":"summary.bornhuetter_ferguson[\"36\"].targets"},
+      {"label":"Of these, inside the range","text":"10","source":2,"place":"summary.bornhuetter_ferguson[\"36\"].covered"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The same forecast without a range around it.",
+    "facts": [{"label":"In the test plan","text":"Point producer without uncertainty (zero-width interval), evaluated on the same eligible final observations.","source":3,"place":"interval.baseline"}]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Later costs in each group","text":"14","source":2,"place":"summary.chain_ladder[\"12\"].targets"},
+     {"label":"Level that the range is built for, as a fraction","text":"0.90","source":3,"place":"interval.nominalCoverage"}
+    ]
+   },
+   "range": {"state":"recorded","text":"The range shows how uncertain the share is with so few cases.","facts":[{"label":"Method named in the test plan","text":"Wilson","source":3,"place":"criteria.report"}]},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [{"text":"Coverage under distribution shift is measured, not guaranteed.","source":3,"place":"limits"}],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "final-cost",
+   "title": "Error of the forecast final cost",
+   "meaning": "The sum of all misses in the forecast final cost, without their sign, divided by the true final cost.",
+   "better": {"side":"lower","because":"Zero would mean that every final cost was forecast exactly."},
+   "test": {"id":"GF-M92","name":"Fixed checks on made-up claims","protocol":"v1","outcome":{"text":"passed","source":4,"place":"GF-M92 Reserving Engine (#204): passed"},"otherAttempts":[],"note":null},
+   "data": {
+    "label": "Made-up (synthetic) data",
+    "stated": {"text":"public synthetic hand-constructed cases and a synthetic formula-generated mature triangle; no customer, market, personal or historical claims data, so backtest errors are not evidence of accuracy on real portfolios","source":5,"place":"dataRights"}
+   },
+   "units": [
+    {
+     "label": "share of the true final cost",
+     "stated": [
+      {"text":"ratio","source":4,"place":"GF-M92 Reserving Engine (#204): passed, runoff-error-paid-chain-ladder"},
+      {"text":"ratio","source":4,"place":"GF-M92 Reserving Engine (#204): passed, runoff-error-paid-bf"},
+      {"text":"ratio","source":4,"place":"GF-M92 Reserving Engine (#204): passed, runoff-error-incurred-chain-ladder"},
+      {"text":"ratio","source":4,"place":"GF-M92 Reserving Engine (#204): passed, runoff-error-incurred-bf"}
+     ]
+    }
+   ],
+   "rows": [
+    {
+     "label": "Paid claims, chain ladder method",
+     "figures": [
+      {"role":"model","label":"Error of the model","value":"0.0641481","unit":"share of the true final cost","range":null,"source":4,"place":"GF-M92 Reserving Engine (#204): passed, runoff-error-paid-chain-ladder","missing":null},
+      {"role":"detail","label":"Largest error among claims of one age, with misses up and down set off against each other","value":"0.170838","unit":"share of the true final cost","range":null,"source":4,"place":"GF-M92 Reserving Engine (#204): passed, maturity-bias-max-abs-paid-chain-ladder","missing":null}
+     ],
+     "about": [{"label":"Final costs compared","text":"15","source":4,"place":"GF-M92 Reserving Engine (#204): passed, runoff-error-paid-chain-ladder"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Paid claims, Bornhuetter-Ferguson method",
+     "figures": [
+      {"role":"model","label":"Error of the model","value":"0.0448308","unit":"share of the true final cost","range":null,"source":4,"place":"GF-M92 Reserving Engine (#204): passed, runoff-error-paid-bf","missing":null},
+      {"role":"detail","label":"Largest error among claims of one age, with misses up and down set off against each other","value":"0.0801647","unit":"share of the true final cost","range":null,"source":4,"place":"GF-M92 Reserving Engine (#204): passed, maturity-bias-max-abs-paid-bf","missing":null}
+     ],
+     "about": [{"label":"Final costs compared","text":"15","source":4,"place":"GF-M92 Reserving Engine (#204): passed, runoff-error-paid-bf"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Reported claims, chain ladder method",
+     "figures": [
+      {"role":"model","label":"Error of the model","value":"0.0182266","unit":"share of the true final cost","range":null,"source":4,"place":"GF-M92 Reserving Engine (#204): passed, runoff-error-incurred-chain-ladder","missing":null},
+      {"role":"detail","label":"Largest error among claims of one age, with misses up and down set off against each other","value":"0.0543585","unit":"share of the true final cost","range":null,"source":4,"place":"GF-M92 Reserving Engine (#204): passed, maturity-bias-max-abs-incurred-chain-ladder","missing":null}
+     ],
+     "about": [{"label":"Final costs compared","text":"15","source":4,"place":"GF-M92 Reserving Engine (#204): passed, runoff-error-incurred-chain-ladder"}],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Reported claims, Bornhuetter-Ferguson method",
+     "figures": [
+      {"role":"model","label":"Error of the model","value":"0.0154341","unit":"share of the true final cost","range":null,"source":4,"place":"GF-M92 Reserving Engine (#204): passed, runoff-error-incurred-bf","missing":null},
+      {"role":"detail","label":"Largest error among claims of one age, with misses up and down set off against each other","value":"0.0375569","unit":"share of the true final cost","range":null,"source":4,"place":"GF-M92 Reserving Engine (#204): passed, maturity-bias-max-abs-incurred-bf","missing":null}
+     ],
+     "about": [{"label":"Final costs compared","text":"15","source":4,"place":"GF-M92 Reserving Engine (#204): passed, runoff-error-incurred-bf"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method is recorded for these errors. The four rows are methods of the model itself."},
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Final costs compared in each row","text":"15","source":4,"place":"GF-M92 Reserving Engine (#204): passed, runoff-error-paid-chain-ladder"},
+     {"label":"Cases and runs","text":"11 frozen reference cases and 57 model executions in total.","source":4,"place":"GF-M92 Reserving Engine (#204): passed"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-04","source":5,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [{"text":"backtest errors are not evidence of accuracy on real portfolios","source":5,"place":"dataRights"}],
+   "notMeasured": []
+  }
+ ],
+ "unread": [],
+ "attempts": [{"study":"gfm92-truncation-intervals","trial":true,"text":"failed","source":0,"place":"status"}],
+ "testFiles": [{"id":"reserving-2026-12-03","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null}],
+ "explained": [],
+ "leftOut": []
+}

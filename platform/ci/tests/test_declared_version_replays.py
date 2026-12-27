@@ -113,17 +113,18 @@ class DeclaredVersionReplays(unittest.TestCase):
                   '    def not_a_test(self):\n        pass\n\n\n'
                   'class Shared:\n    def test_b(self):\n        pass\n\n\n'
                   'class Inherits(Shared, unittest.TestCase):\n    pass\n\n\n'
-                  'class Again(Inherits):\n    pass\n')
+                  'class Again(Inherits):\n    pass\n\n\nclass Child(Case):\n    pass\n\n\nclass FromPlain(Plain):\n    pass\n')
         folder = COLLECTED[0]
         with tempfile.TemporaryDirectory() as root, mock.patch(f'{__name__}.PLATFORM', Path(root)):
             (Path(root) / folder).mkdir(parents=True)
             for file in ('test_probe.py', 'helper_probe.py'):
                 (Path(root) / folder / file).write_text(source)
-            for collected in ('Case.test_a', 'Inherits.test_b', 'Again.test_b'):
+            for collected in ('Case.test_a', 'Inherits.test_b', 'Again.test_b', 'Child.test_a'):
                 self.assertTrue(has_method(f'{folder}test_probe.py::{collected}'))
             for uncollected in ('helper_probe.py::Case.test_a', 'test_probe.py::Case.not_a_test',
                                 'test_probe.py::Plain.test_a', 'helper_probe.py::Plain.not_a_test',
-                                'test_probe.py::Shared.test_b', 'test_probe.py::Inherits.test_a'):
+                                'test_probe.py::Shared.test_b', 'test_probe.py::Inherits.test_a',
+                                'test_probe.py::FromPlain.test_a', 'test_probe.py::Child.test_b'):
                 with self.subTest(test=uncollected):
                     self.assertFalse(has_method(folder + uncollected))
 

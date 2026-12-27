@@ -27,7 +27,7 @@ Work item OPS-02 ([#1282](https://github.com/GenerativeFinance/gefi/issues/1282)
    git grep -n -e 'to acknowledge your report' -e '1 business day' -e 'status.gefi.io' -- security.txt security.md platform/
    ```
 3. Build the web app and show that `.well-known/security.txt` is in the built `.pages` output and that `/.well-known/*` is in `_routes.json`'s `exclude` list.
-   - `package-pages.mjs` (L24-L27) adds every entry of `public/` to `exclude`, dot-folders included, because `readdir` lists them.
+   - `package-pages.mjs` (`staticAddresses`) adds every entry of `public/` to `exclude`, dot-folders included, because `readdir` lists them.
    - Verified on 24 December 2026 with a placeholder file: `build:pages` keeps the dot-folder, `_routes.json` excludes `/.well-known/*`, and the local Pages server answers `200` with `text/plain`. The deployed site still needs step 4.
 4. After the normal Pages deploy (operator action, not a session action), record:
    ```bash
