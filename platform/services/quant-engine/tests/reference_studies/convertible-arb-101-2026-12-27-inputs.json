@@ -1,0 +1,854 @@
+{
+ "profile": "convertible-arb-101-2026-12-27",
+ "module": "convertible_arb_101",
+ "entry": "convertible_arb",
+ "cases": [
+  {
+   "id": "zero_conversion_straight_bond",
+   "input": {
+    "bond": {
+     "face": "100",
+     "conversionRatio": "0",
+     "coupons": [
+      {
+       "timeYears": "1",
+       "amount": "5"
+      },
+      {
+       "timeYears": "2",
+       "amount": "5"
+      },
+      {
+       "timeYears": "3",
+       "amount": "5"
+      },
+      {
+       "timeYears": "4",
+       "amount": "5"
+      },
+      {
+       "timeYears": "5",
+       "amount": "5"
+      }
+     ],
+     "maturityYears": "5",
+     "call": null,
+     "put": null
+    },
+    "market": {
+     "spot": "80",
+     "volatility": "0.3",
+     "riskFreeRate": "0.03",
+     "creditSpread": "0.02",
+     "dividendYield": "0",
+     "marketPrice": "110"
+    },
+    "model": {
+     "steps": 200,
+     "finiteDifferenceBump": "0.05"
+    },
+    "hedge": {
+     "stockCostBps": "5",
+     "convertibleCostBps": "10"
+    },
+    "tolerances": {
+     "deltaRelative": "0.03",
+     "gammaRelative": "0.05",
+     "continuitySlack": "0.02"
+    },
+    "scenarios": [
+     {
+      "id": "jump_down",
+      "stockMove": "-0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "jump_up",
+      "stockMove": "0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "credit_widening",
+      "stockMove": "0",
+      "spreadShiftBps": "300",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "quarter_with_jump_and_widening",
+      "stockMove": "-0.3",
+      "spreadShiftBps": "200",
+      "elapsedYears": "0.25"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Conversion ratio 0: value = sum_{t=1..5} 5*exp(-.05t) + 100*exp(-.25) = 99.451610082696 at r+spread = 5%.",
+   "checks": [
+    {
+     "path": "value",
+     "expected": 99.45161008269608,
+     "absoluteTolerance": 1e-09
+    },
+    {
+     "path": "equityComponent",
+     "expected": 0.0
+    },
+    {
+     "path": "hedgeSharesPerBond",
+     "expected": 0.0
+    }
+   ]
+  },
+  {
+   "id": "zero_coupon_zero_spread_black_scholes_limit",
+   "input": {
+    "bond": {
+     "face": "100",
+     "conversionRatio": "1",
+     "coupons": [],
+     "maturityYears": "5",
+     "call": null,
+     "put": null
+    },
+    "market": {
+     "spot": "80",
+     "volatility": "0.3",
+     "riskFreeRate": "0.03",
+     "creditSpread": "0",
+     "dividendYield": "0",
+     "marketPrice": "110"
+    },
+    "model": {
+     "steps": 300,
+     "finiteDifferenceBump": "0.05"
+    },
+    "hedge": {
+     "stockCostBps": "5",
+     "convertibleCostBps": "10"
+    },
+    "tolerances": {
+     "deltaRelative": "0.03",
+     "gammaRelative": "0.05",
+     "continuitySlack": "0.02"
+    },
+    "scenarios": [
+     {
+      "id": "jump_down",
+      "stockMove": "-0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "jump_up",
+      "stockMove": "0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "credit_widening",
+      "stockMove": "0",
+      "spreadShiftBps": "300",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "quarter_with_jump_and_widening",
+      "stockMove": "-0.3",
+      "spreadShiftBps": "200",
+      "elapsedYears": "0.25"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "No coupons, no spread, no dividends: early conversion is never optimal, so value = 100*exp(-.15) + BS call(S=80, K=100, T=5, r=3%, vol=30%) = 104.972174; BS delta N(d1) = 0.589545. Tree of 300 steps: tolerance .02 value, .002 delta.",
+   "checks": [
+    {
+     "path": "value",
+     "expected": 104.97217386110894,
+     "absoluteTolerance": 0.02
+    },
+    {
+     "path": "checks.treeDelta",
+     "expected": 0.5895448146393055,
+     "absoluteTolerance": 0.002
+    },
+    {
+     "path": "checks.continuity",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "id": "conversion_worth_the_redemption_amount",
+   "input": {
+    "bond": {
+     "face": "100",
+     "conversionRatio": "1",
+     "coupons": [],
+     "maturityYears": "12",
+     "call": null,
+     "put": null
+    },
+    "market": {
+     "spot": "100",
+     "volatility": "0.35",
+     "riskFreeRate": "0",
+     "creditSpread": "0.02",
+     "dividendYield": "0",
+     "marketPrice": null
+    },
+    "model": {
+     "steps": 3,
+     "finiteDifferenceBump": "0.05"
+    },
+    "hedge": {
+     "stockCostBps": "5",
+     "convertibleCostBps": "10"
+    },
+    "tolerances": {
+     "deltaRelative": "0.03",
+     "gammaRelative": "0.05",
+     "continuitySlack": "0.02"
+    },
+    "scenarios": [
+     {
+      "id": "jump_down",
+      "stockMove": "-0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "jump_up",
+      "stockMove": "0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "credit_widening",
+      "stockMove": "0",
+      "spreadShiftBps": "300",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "quarter_with_jump_and_widening",
+      "stockMove": "-0.3",
+      "spreadShiftBps": "200",
+      "elapsedYears": "0"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Rate and dividend zero, no coupon: up factor u = exp(.35*sqrt(12/n)), probability 1/(1+u). At maturity a share price of 100 or more converts, 100 itself included, and lower ones are repaid. Averages of n = 3 and 4: equity 80.673793572398, debt 51.152981075996 at exp(-.24).",
+   "checks": [
+    {
+     "path": "equityComponent",
+     "expected": 80.6737935723984,
+     "absoluteTolerance": 1e-09
+    },
+    {
+     "path": "debtComponent",
+     "expected": 51.15298107599593,
+     "absoluteTolerance": 1e-09
+    },
+    {
+     "path": "value",
+     "expected": 131.82677464839432,
+     "absoluteTolerance": 1e-09
+    },
+    {
+     "path": "pricingResidual",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "conversion_worth_the_call_price",
+   "input": {
+    "bond": {
+     "face": "100",
+     "conversionRatio": "1",
+     "coupons": [],
+     "maturityYears": "5",
+     "call": {
+      "price": "100",
+      "fromYears": "0"
+     },
+     "put": null
+    },
+    "market": {
+     "spot": "100",
+     "volatility": "0.3",
+     "riskFreeRate": "0.03",
+     "creditSpread": "0.02",
+     "dividendYield": "0",
+     "marketPrice": "110"
+    },
+    "model": {
+     "steps": 200,
+     "finiteDifferenceBump": "0.05"
+    },
+    "hedge": {
+     "stockCostBps": "5",
+     "convertibleCostBps": "10"
+    },
+    "tolerances": {
+     "deltaRelative": "0.03",
+     "gammaRelative": "0.05",
+     "continuitySlack": "0.02"
+    },
+    "scenarios": [
+     {
+      "id": "jump_down",
+      "stockMove": "-0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "jump_up",
+      "stockMove": "0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "credit_widening",
+      "stockMove": "0",
+      "spreadShiftBps": "300",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "quarter_with_jump_and_widening",
+      "stockMove": "-0.3",
+      "spreadShiftBps": "200",
+      "elapsedYears": "0.25"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Callable at 100 now while conversion is worth 100: the holder converts, so all of the value of 100 is equity.",
+   "checks": [
+    {
+     "path": "value",
+     "expected": 100.0,
+     "absoluteTolerance": 1e-09
+    },
+    {
+     "path": "equityComponent",
+     "expected": 100.0,
+     "absoluteTolerance": 1e-09
+    },
+    {
+     "path": "debtComponent",
+     "expected": 0.0
+    }
+   ]
+  },
+  {
+   "id": "put_above_every_other_value",
+   "input": {
+    "bond": {
+     "face": "100",
+     "conversionRatio": "1",
+     "coupons": [],
+     "maturityYears": "5",
+     "call": null,
+     "put": {
+      "price": "150",
+      "fromYears": "0"
+     }
+    },
+    "market": {
+     "spot": "80",
+     "volatility": "0.3",
+     "riskFreeRate": "0.03",
+     "creditSpread": "0.02",
+     "dividendYield": "0",
+     "marketPrice": "110"
+    },
+    "model": {
+     "steps": 200,
+     "finiteDifferenceBump": "0.05"
+    },
+    "hedge": {
+     "stockCostBps": "5",
+     "convertibleCostBps": "10"
+    },
+    "tolerances": {
+     "deltaRelative": "0.03",
+     "gammaRelative": "0.05",
+     "continuitySlack": "0.02"
+    },
+    "scenarios": [
+     {
+      "id": "jump_down",
+      "stockMove": "-0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "jump_up",
+      "stockMove": "0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "credit_widening",
+      "stockMove": "0",
+      "spreadShiftBps": "300",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "quarter_with_jump_and_widening",
+      "stockMove": "-0.3",
+      "spreadShiftBps": "200",
+      "elapsedYears": "0.25"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "A holder who can sell the bond back for 150 now, against 80 on conversion, does so: 150, all of it debt.",
+   "checks": [
+    {
+     "path": "value",
+     "expected": 150.0,
+     "absoluteTolerance": 1e-09
+    },
+    {
+     "path": "debtComponent",
+     "expected": 150.0,
+     "absoluteTolerance": 1e-09
+    },
+    {
+     "path": "equityComponent",
+     "expected": 0.0
+    }
+   ]
+  },
+  {
+   "id": "share_far_above_the_bond",
+   "input": {
+    "bond": {
+     "face": "100",
+     "conversionRatio": "2",
+     "coupons": [],
+     "maturityYears": "5",
+     "call": null,
+     "put": null
+    },
+    "market": {
+     "spot": "5000",
+     "volatility": "0.3",
+     "riskFreeRate": "0.03",
+     "creditSpread": "0.02",
+     "dividendYield": "0.04",
+     "marketPrice": "10100"
+    },
+    "model": {
+     "steps": 200,
+     "finiteDifferenceBump": "0.05"
+    },
+    "hedge": {
+     "stockCostBps": "5",
+     "convertibleCostBps": "10"
+    },
+    "tolerances": {
+     "deltaRelative": "0.03",
+     "gammaRelative": "0.05",
+     "continuitySlack": "0.02"
+    },
+    "scenarios": [
+     {
+      "id": "jump_down",
+      "stockMove": "-0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "jump_up_with_widening",
+      "stockMove": "0.2",
+      "spreadShiftBps": "300",
+      "elapsedYears": "0.25"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Two shares of 5000 with a dividend of 4%: conversion now is best, value 10000 and hedge 2 shares. Opening costs 10000*10bp + 10000*5bp = 15. After -20%: bond 8000, hedge +2000, nothing left before costs. After +20%: 12000 and -2000.",
+   "checks": [
+    {
+     "path": "value",
+     "expected": 10000.0,
+     "absoluteTolerance": 1e-06
+    },
+    {
+     "path": "debtComponent",
+     "expected": 0.0
+    },
+    {
+     "path": "hedgeSharesPerBond",
+     "expected": 2.0,
+     "absoluteTolerance": 1e-09
+    },
+    {
+     "path": "pricingResidual",
+     "expected": 100.0,
+     "absoluteTolerance": 1e-06
+    },
+    {
+     "path": "scenarios.0.convertibleValue",
+     "expected": 8000.0,
+     "absoluteTolerance": 1e-06
+    },
+    {
+     "path": "scenarios.0.stockHedgePnl",
+     "expected": 2000.0,
+     "absoluteTolerance": 1e-06
+    },
+    {
+     "path": "scenarios.0.hedgedPnlBeforeCosts",
+     "expected": 0.0,
+     "absoluteTolerance": 1e-06
+    },
+    {
+     "path": "scenarios.0.hedgedPnlAfterCosts",
+     "expected": -15.0,
+     "absoluteTolerance": 1e-06
+    },
+    {
+     "path": "scenarios.1.convertibleValue",
+     "expected": 12000.0,
+     "absoluteTolerance": 1e-06
+    },
+    {
+     "path": "scenarios.1.stockHedgePnl",
+     "expected": -2000.0,
+     "absoluteTolerance": 1e-06
+    },
+    {
+     "path": "scenarios.1.hedgedPnlAfterCosts",
+     "expected": -15.0,
+     "absoluteTolerance": 1e-06
+    }
+   ]
+  },
+  {
+   "id": "scenario_at_maturity_rejected",
+   "input": {
+    "bond": {
+     "face": "100",
+     "conversionRatio": "1",
+     "coupons": [
+      {
+       "timeYears": "1",
+       "amount": "5"
+      },
+      {
+       "timeYears": "2",
+       "amount": "5"
+      },
+      {
+       "timeYears": "3",
+       "amount": "5"
+      },
+      {
+       "timeYears": "4",
+       "amount": "5"
+      },
+      {
+       "timeYears": "5",
+       "amount": "5"
+      }
+     ],
+     "maturityYears": "5",
+     "call": null,
+     "put": null
+    },
+    "market": {
+     "spot": "80",
+     "volatility": "0.3",
+     "riskFreeRate": "0.03",
+     "creditSpread": "0.02",
+     "dividendYield": "0",
+     "marketPrice": "110"
+    },
+    "model": {
+     "steps": 200,
+     "finiteDifferenceBump": "0.05"
+    },
+    "hedge": {
+     "stockCostBps": "5",
+     "convertibleCostBps": "10"
+    },
+    "tolerances": {
+     "deltaRelative": "0.03",
+     "gammaRelative": "0.05",
+     "continuitySlack": "0.02"
+    },
+    "scenarios": [
+     {
+      "id": "jump_down",
+      "stockMove": "-0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "5"
+     },
+     {
+      "id": "jump_up",
+      "stockMove": "0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "credit_widening",
+      "stockMove": "0",
+      "spreadShiftBps": "300",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "quarter_with_jump_and_widening",
+      "stockMove": "-0.3",
+      "spreadShiftBps": "200",
+      "elapsedYears": "0.25"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Repricing needs remaining life.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "ELAPSED_BEYOND_MATURITY"
+    }
+   ]
+  },
+  {
+   "id": "two_scenarios_of_one_name_rejected",
+   "input": {
+    "bond": {
+     "face": "100",
+     "conversionRatio": "1",
+     "coupons": [],
+     "maturityYears": "5",
+     "call": null,
+     "put": {
+      "price": "150",
+      "fromYears": "0"
+     }
+    },
+    "market": {
+     "spot": "80",
+     "volatility": "0.3",
+     "riskFreeRate": "0.03",
+     "creditSpread": "0.02",
+     "dividendYield": "0",
+     "marketPrice": "110"
+    },
+    "model": {
+     "steps": 200,
+     "finiteDifferenceBump": "0.05"
+    },
+    "hedge": {
+     "stockCostBps": "5",
+     "convertibleCostBps": "10"
+    },
+    "tolerances": {
+     "deltaRelative": "0.03",
+     "gammaRelative": "0.05",
+     "continuitySlack": "0.02"
+    },
+    "scenarios": [
+     {
+      "id": "jump_down",
+      "stockMove": "-0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "jump_down",
+      "stockMove": "0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "credit_widening",
+      "stockMove": "0",
+      "spreadShiftBps": "300",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "quarter_with_jump_and_widening",
+      "stockMove": "-0.3",
+      "spreadShiftBps": "200",
+      "elapsedYears": "0.25"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "A name has to point to one result.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "DUPLICATE_SCENARIO_ID"
+    }
+   ]
+  },
+  {
+   "id": "tree_above_the_size_limit_rejected",
+   "input": {
+    "bond": {
+     "face": "100",
+     "conversionRatio": "1",
+     "coupons": [],
+     "maturityYears": "5",
+     "call": null,
+     "put": {
+      "price": "150",
+      "fromYears": "0"
+     }
+    },
+    "market": {
+     "spot": "80",
+     "volatility": "0.3",
+     "riskFreeRate": "0.03",
+     "creditSpread": "0.02",
+     "dividendYield": "0",
+     "marketPrice": "110"
+    },
+    "model": {
+     "steps": 301,
+     "finiteDifferenceBump": "0.05"
+    },
+    "hedge": {
+     "stockCostBps": "5",
+     "convertibleCostBps": "10"
+    },
+    "tolerances": {
+     "deltaRelative": "0.03",
+     "gammaRelative": "0.05",
+     "continuitySlack": "0.02"
+    },
+    "scenarios": [
+     {
+      "id": "jump_down",
+      "stockMove": "-0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "jump_up",
+      "stockMove": "0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "credit_widening",
+      "stockMove": "0",
+      "spreadShiftBps": "300",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "quarter_with_jump_and_widening",
+      "stockMove": "-0.3",
+      "spreadShiftBps": "200",
+      "elapsedYears": "0.25"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "Trees of 3 to 300 steps are accepted.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "INVALID_INTEGER"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "bond": {
+     "face": "100",
+     "conversionRatio": "1",
+     "coupons": [
+      {
+       "timeYears": "1",
+       "amount": "5"
+      },
+      {
+       "timeYears": "2",
+       "amount": "5"
+      },
+      {
+       "timeYears": "3",
+       "amount": "5"
+      },
+      {
+       "timeYears": "4",
+       "amount": "5"
+      },
+      {
+       "timeYears": "5",
+       "amount": "5"
+      }
+     ],
+     "maturityYears": "5",
+     "call": null,
+     "put": null
+    },
+    "market": {
+     "spot": "80",
+     "volatility": "0.3",
+     "riskFreeRate": "0.03",
+     "creditSpread": "0.02",
+     "dividendYield": "0",
+     "marketPrice": "110"
+    },
+    "model": {
+     "steps": 200,
+     "finiteDifferenceBump": "0.05"
+    },
+    "hedge": {
+     "stockCostBps": "5",
+     "convertibleCostBps": "10"
+    },
+    "tolerances": {
+     "deltaRelative": "0.03",
+     "gammaRelative": "0.05",
+     "continuitySlack": "0.02"
+    },
+    "scenarios": [
+     {
+      "id": "jump_down",
+      "stockMove": "-0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "jump_up",
+      "stockMove": "0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "credit_widening",
+      "stockMove": "0",
+      "spreadShiftBps": "300",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "quarter_with_jump_and_widening",
+      "stockMove": "-0.3",
+      "spreadShiftBps": "200",
+      "elapsedYears": "0.25"
+     }
+    ],
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "Complete-workload proof unsupported.",
+   "checks": [
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}
