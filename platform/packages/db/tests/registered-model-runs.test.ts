@@ -187,9 +187,9 @@ if (!database) {
         }
         const { wire, output } = await outputOf(response);
         if (member.rounded) expect(rounded(output, member.rounded), id).toEqual(rounded(observed, member.rounded)); else expect(output, id).toEqual(observed);
-        // GF-M61 states no computation status. It says whether its signal is suspended.
+        // GF-M61 states no computation status. It says whether its signal is suspended. GF-M75 names the reason itself.
         const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.computationStatus ?? "computed";
-        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : state === "solver_failed" ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? state });
+        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : state === "solver_failed" ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? (member.experiment === "GF-M75" ? observed.reason : state) });
         seen[wire.status === "passed" ? "passed" : "blocked"]++;
       }
       // A result that stops for missing funds or terms is kept, and never reads as passed.
@@ -197,7 +197,7 @@ if (!database) {
         const { wire, output } = await outputOf(await run(member.blocked.input(cases))), { reason } = member.blocked;
         expect(wire).toMatchObject({ status: member.stops ?? "blocked", reason });
         expect(output).toMatchObject(member.experiment === "GF-M30" ? { priceSensitivity: [{ computationStatus: reason }] }
-          : member.experiment === "GF-M33" ? { fundingStatus: reason } : member.experiment === "GF-M61" ? { signalStatus: "suspended", spread: null } : { computationStatus: reason });
+          : member.experiment === "GF-M33" ? { fundingStatus: reason } : member.experiment === "GF-M61" ? { signalStatus: "suspended", spread: null } : member.experiment === "GF-M75" ? { computationStatus: "infeasible", reason } : { computationStatus: reason });
       }
       expect(await (await run(cases[0]!.input, true)).json()).toMatchObject({ result: { wire: { status: "blocked", reason: "UNSUPPORTED_CAPABILITY" } }, receipt: null });
       return seen;

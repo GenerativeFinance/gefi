@@ -57,6 +57,9 @@ export function mainText({ name, kind, value }: Pick<MainResult, "name" | "kind"
 export const mainFields = (summary: RunSummary | null, { path }: Pick<ResultTable, "path">) =>
   (summary?.main ?? []).filter(item => item.path.startsWith(`${path}.`)).map(item => item.path.slice(path.length + 1)).filter(name => !name.includes("[]"));
 
+/** The column that names the row, such as an asset ID. */
+const rowName = ({ fields, axis }: ResultTable) => fields.find(field => field.name === "id" || field.name === "name") ?? fields.find(field => /Id$/.test(field.name)) ?? fields.find(field => field.name === axis?.field);
+
 /** The tables without the echoed inputs, which the form holds, and with the main results first: their tables lead, and in each their columns follow the ones that name the row. */
 export function orderedTables(summary: RunSummary | null, declared: ResultTable[], output: Record<string, Json>): ResultTable[] {
   const tables = declared.filter(table => !table.path.startsWith("input."));
@@ -69,7 +72,7 @@ export function orderedTables(summary: RunSummary | null, declared: ResultTable[
       return [{ name, kind: values.some(value => plotOf(value) !== null) ? "fraction" as const : "text" as const, unit: /Minor$/.test(name) ? "currency_minor" as const : null }];
     });
     const rest = table.fields.filter(field => !main.some(item => item.name === field.name));
-    const naming = main.length ? rest.filter(field => field.name === table.axis?.field || ["id", "name", "startDate"].includes(field.name)) : [];
+    const named = rowName(table), naming = rest.filter(field => field === named || main.length > 0 && (field.name === table.axis?.field || ["id", "name", "startDate"].includes(field.name)));
     return { ...table, fields: [...naming, ...main, ...rest.filter(field => !naming.includes(field))] };
   });
 }
@@ -81,7 +84,7 @@ export type Figure = { key: string; label: string; name: string; kind: MainResul
 export function figuresOf(summary: RunSummary | null, tables: ResultTable[], output: Record<string, Json>, place: (path: string) => string): Figure[] {
   const main = mainResults(summary, output).filter(item => !Array.isArray(item.value)).map(item => ({ key: item.path, label: item.label, name: item.name, kind: item.kind, value: item.value, main: true }));
   const rows = tables.flatMap(table => mainFields(summary, table).flatMap(name => {
-    const label = summary!.main.find(item => item.path === `${table.path}.${name}`)!, id = ["id", "name", table.axis?.field].find(field => field && table.fields.some(item => item.name === field));
+    const label = summary!.main.find(item => item.path === `${table.path}.${name}`)!, id = rowName(table)?.name;
     return tableRows(table, output).slice(0, 50).map(({ group, row }, index) => {
       const row_ = `${group ? `${group} / ` : ""}${id ? exactText(row[id]) ?? index + 1 : index + 1}`;
       return { key: `${table.path}#${index}.${name}`, label: `${label.label}: ${row_}`, name: name.split(".").at(-1)!, kind: label.kind, value: (rowField(row, name) ?? null) as Json, main: true };

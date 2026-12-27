@@ -386,12 +386,13 @@ export function withDraft(draft: Draft, path: string, next: Draft | undefined): 
 }
 
 /** Short forms that finance writes in capitals. A model's field names hold them in lower case. */
-const CAPITALS = new Set(["irr", "npv", "dscr", "llcr", "cfads", "nav", "fx", "moic", "tvpi", "dpi", "rvpi", "ebitda", "ebit", "eve", "nii", "nmd", "ecl", "rwa", "var", "dv01", "ipo", "id", "lp", "gp", "roe", "roic", "wacc", "pd", "lgd", "ead"]);
+const CAPITALS = new Set(["irr", "npv", "dscr", "llcr", "cfads", "nav", "fx", "moic", "tvpi", "dpi", "rvpi", "ebitda", "ebit", "eve", "nii", "nmd", "ecl", "rwa", "var", "dv01", "ipo", "id", "lp", "gp", "roe", "roic", "wacc", "pd", "lgd", "ead", "twap", "vwap", "adf", "adv"]);
+const WRITTEN: Record<string, string> = { ids: "IDs", pnl: "P&L" };
 /** "openingCashMinor" reads "Opening cash". The unit is shown beside the field, from `unitText`. */
 export function humanize(name: string): string {
   const words = name.replace(/(Minor|Ppm|Bps)(?=$|[A-Z])/g, "").replace(/[_-]+/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").trim();
   if (!words) return name;
-  const lower = words.split(" ").map(word => /^[A-Z0-9]{2,}$/.test(word) ? word : CAPITALS.has(word.toLowerCase()) ? word.toUpperCase() : word.toLowerCase())
+  const lower = words.split(" ").map(word => /^[A-Z0-9]{2,}$/.test(word) ? word : (Object.hasOwn(WRITTEN, word.toLowerCase()) ? WRITTEN[word.toLowerCase()] : CAPITALS.has(word.toLowerCase()) ? word.toUpperCase() : word.toLowerCase()))
     .join(" ").replace(/\bexclusive$/, "(not included)");
   return lower.charAt(0).toUpperCase() + lower.slice(1);
 }
