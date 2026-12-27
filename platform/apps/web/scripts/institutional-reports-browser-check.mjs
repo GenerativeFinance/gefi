@@ -16,7 +16,7 @@ const errors = [];
 async function as(person, width = 1280) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 2 }), page = await context.newPage(); page.setDefaultTimeout(10_000);
   page.on("pageerror", error => errors.push(`${person}: ${error}`));
-  await page.route(`${base}/api/control/**`, route => route.continue({ headers: { ...route.request().headers(), authorization: `Bearer gho_${person}` } }));
+  await page.route(url => url.origin === base && /^\/api\/(control|workspace)\//.test(url.pathname), route => route.continue({ headers: { ...route.request().headers(), authorization: `Bearer gho_${person}` } }));
   await page.goto(`${base}/reports/institutional`, { waitUntil: "networkidle" });
   return page;
 }
