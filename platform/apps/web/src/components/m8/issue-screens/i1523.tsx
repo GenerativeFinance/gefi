@@ -1728,8 +1728,8 @@ function View({ v }: { v: Values }) {
                   <span style={st.pill}>Unavailable today</span>
                 </div>
                 <p style={st.text}>
-                  GeFi has no cost sheet, no stored budget and no real prices. The rules shown here are on main as code that was
-                  tested on its own. Nothing in the running product calls it.
+                  GeFi has no cost sheet, no page that sets a budget and no real prices. The rules shown here are on main as code that was
+                  tested on its own. No page and no job uses it yet.
                 </p>
                 <ul style={st.bulletList}>
                   <li>

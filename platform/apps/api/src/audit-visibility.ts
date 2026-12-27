@@ -76,6 +76,9 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
       case "billing_operation":
         // Billing readers are owner and admin only.
         return admin;
+      case "spending_budget":
+        // The same readers as GET /v1/spending-budgets.
+        return admin;
       case "project":
         // Creation, archiving and grants name members and their permissions: the administrators' view (#1276).
         return admin;

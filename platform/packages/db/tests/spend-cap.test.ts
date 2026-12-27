@@ -5,10 +5,12 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { createApp } from "../../../apps/api/src/index.js";
 import { createDurableJobs } from "../../../apps/api/src/durable-jobs.js";
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
 import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
 import { createSpendCap, type SpendCapServices } from "../../../apps/api/src/spend-cap.js";
+import { createSpendingBudgets, storedSpendServices } from "../../../apps/api/src/spend-routes.js";
 import type { RateCard } from "../../schemas/src/domain/compute-quote.js";
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import { verifyAuditChains } from "../src/audit-chain.js";
@@ -233,4 +235,151 @@ describe.skipIf(!url)("spend cap against PostgreSQL", () => {
       () => spend(stranger).quote(spec("sheet"), "backtest", expected), () => spend(stranger).summary({ ...scope, tenantId: OTHER }, "sheet"), () => spend(owner).settle(scope, "sheet")]) await expect(call()).rejects.toThrow("not_found");
     expect((await verifyAuditChains(url!)).ok).toBe(true);
   }, 30_000);
+
+  describe("stored budget and routes", () => {
+    const people = ["owner", "admin", "analyst", "developer", "viewer", "reviewer", "support"] as const;
+    type Person = typeof people[number] | "stranger" | "ungranted";
+    const subject = (person: Person) => person === "stranger" ? stranger.subject : `github|1523${person === "ungranted" ? 90 : 20 + people.indexOf(person)}`;
+    let priced = true;
+    const options = { rateCard: () => priced ? card : null, quoteValidMs: 600_000, now: () => clock };
+    const call = async (person: Person, method: string, path: string, body?: unknown, organization = ORG) => {
+      const security = { mode: "authenticated" as const, identityEnvironment: "dev", audience: "spend:test", verifyIdentity: async () => {
+        const at = Math.floor(Date.now() / 1000);
+        return { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject(person), aud: "spend:test", iat: at - 1, exp: at + 60 } };
+      } };
+      const app = createApp(repo, organization, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, options);
+      const response = await app.request(path, { method, headers: { authorization: "Bearer gho_x", "content-type": "application/json" }, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) });
+      return { status: response.status, body: await response.json() as any, cache: response.headers.get("cache-control") };
+    };
+    const at = (name: string, part = "") => `/v1/projects/spend/jobs/${name}/spending${part}`;
+    const setBudget = (person: Person, limitMinor: string, expectedLimitMinor: string | null, currency = "USD") => call(person, "PUT", `/v1/spending-budgets/${currency}`, { limitMinor, expectedLimitMinor });
+    /** The coordinator with the stored budget, as a deployment would compose it. */
+    const storedJobs = () => createDurableJobs(repo, worker, { resolveGrants: resolveProjectGrants, capacity: { cpuSlots: 100, memoryBytes: 1_000, gpuCount: 0 },
+      approveRun: createSpendCap(repo, worker, storedSpendServices(ORG, options)).approveRun, executionStopped: (_state, spec) => stopped.has(spec.id), exposureReceiptIds: () => [], now: () => clock });
+    async function approved(name: string) {
+      await attempt(name, 1);
+      const quoted = await call("analyst", "POST", at(name, "/quotes"), { job: spec(name), purpose: "backtest", expected });
+      expect(quoted.status).toBe(201);
+      expect((await call("admin", "POST", at(name, "/approvals"), { quoteDigest: quoted.body.quoteDigest, ...cap })).status).toBe(200);
+    }
+    const committed = async () => BigInt((await call("owner", "GET", "/v1/spending-budgets")).body.budgets.find((row: any) => row.currency === "USD").committedMinor);
+
+    beforeAll(async () => {
+      for (const person of [...people, "ungranted"] as const) {
+        const id = `15230000-0000-4000-8000-0000000001${person === "ungranted" ? 90 : 20 + people.indexOf(person)}`;
+        await sql`insert into users(id, email, display_name, identity_subject) values (${id}, ${id + "@example.test"}, 'Synthetic', ${subject(person)})`;
+        await sql`insert into memberships(organization_id, user_id, role) values (${ORG}, ${id}, ${person === "ungranted" ? "owner" : person})`;
+        if (person !== "ungranted") await sql`insert into domain_project_grants(organization_id, project_id, user_id, permissions) values (${ORG}, 'spend', ${id}, ${["jobs:write", "jobs:recover", "runs:read"]})`;
+      }
+    });
+    beforeEach(() => { priced = true; });
+
+    it("gives no job any funds until an owner or admin has stored a budget", async () => {
+      expect((await call("owner", "GET", "/v1/spending-budgets")).body).toEqual({ budgets: [] });
+      await approved("unbudgeted");
+      await expect(storedJobs().admit(spec("unbudgeted"))).rejects.toThrow("job_policy_unavailable");
+      expect((await setBudget("owner", "100000", null, "EUR")).status).toBe(200);
+      await expect(storedJobs().admit(spec("unbudgeted"))).rejects.toThrow("job_policy_unavailable"); // Another currency pays for nothing here.
+    }, 30_000);
+
+    it("changes a budget only from the limit the caller saw, and keeps every change", async () => {
+      expect(await setBudget("owner", "50000", "1")).toMatchObject({ status: 409, body: { error: "budget_changed" } });
+      const races = await Promise.all([setBudget("owner", "60000", null), setBudget("admin", "70000", null)]);
+      expect(races.map(race => race.status).sort()).toEqual([200, 409]);
+      const won = races.find(race => race.status === 200)!.body.limitMinor;
+      expect((await setBudget("admin", won, null)).status).toBe(200); // The same change again is a retry and adds nothing.
+      expect((await setBudget("admin", "80000", won)).body).toMatchObject({ currency: "USD", limitMinor: "80000", setBy: "15230000-0000-4000-8000-000000000121" });
+      expect((await sql`select payload from audit_events where kind = 'spend.budget_set' and subject_id = 'USD' order by sequence`).map(row => row.payload)).toEqual(
+        [{ limitMinor: won, previousMinor: null }, { limitMinor: "80000", previousMinor: won }]);
+      const listed = await call("owner", "GET", "/v1/spending-budgets");
+      expect([listed.cache, listed.body.budgets.map((row: any) => row.currency)]).toEqual(["private, no-store", ["EUR", "USD"]]);
+    }, 30_000);
+
+    it("carries a job from quote to settlement and frees what it did not use", async () => {
+      const before = await committed();
+      await approved("whole");
+      await storedJobs().admit(spec("whole"));
+      expect(await committed()).toBe(before);
+      const { fence } = await storedJobs().reserve(scope, "whole", "whole-a1");
+      expect(await committed()).toBe(before + 1500n);
+      expect(await call("developer", "POST", at("whole", "/settlement"))).toMatchObject({ status: 409, body: { error: "worker_stop_unconfirmed" } });
+      await stop("whole", fence);
+      expect(await call("developer", "POST", at("whole", "/settlement"))).toMatchObject({ status: 409, body: { error: "cost_unknown" } });
+      for (const _ of [1, 2]) expect((await call("developer", "POST", at("whole", "/costs"), cost("whole-a1", "inv-whole", "940"))).status).toBe(200);
+      expect(await call("developer", "POST", at("whole", "/costs"), cost("whole-a1", "inv-whole", "941"))).toMatchObject({ status: 409, body: { error: "cost_conflict" } });
+      for (const _ of [1, 2]) expect((await call("developer", "POST", at("whole", "/settlement"))).body).toEqual({ costMinor: "940", releasedMinor: "560", overCapMinor: "0", currency: "USD" });
+      expect(await committed()).toBe(before + 940n);
+      const euro = (await call("owner", "GET", "/v1/spending-budgets")).body.budgets.find((row: any) => row.currency === "EUR");
+      expect(euro).toMatchObject({ committedMinor: "0", availableMinor: "100000" }); // Dollars never count against euros.
+      expect((await call("viewer", "GET", at("whole"))).body).toEqual({ currency: "USD", estimateMinor: "1200", capMinor: "1500", reservedMinor: "0", costMinor: "940", adjustmentsMinor: "0" });
+      expect((await call("developer", "POST", at("whole", "/invoice-comparisons"), { lines: [{ reference: "inv-whole", currency: "USD", amountMinor: "940" }] })).body).toEqual({ matches: true, differences: [] });
+    }, 30_000);
+
+    it("stops at the stored limit when claims race, and lowering it stops only new work", async () => {
+      const names = ["stored1", "stored2", "stored3"];
+      const limit = async (value: bigint) => expect((await setBudget("owner", String(value), (await call("owner", "GET", "/v1/spending-budgets")).body.budgets.find((row: any) => row.currency === "USD").limitMinor)).status).toBe(200);
+      await limit(1_000_000n);
+      for (const name of names) { await approved(name); await storedJobs().admit(spec(name)); }
+      await limit(await committed() + 2n * 1500n + 1499n);
+      const claims = await Promise.allSettled(names.map(name => storedJobs().reserve(scope, name, `${name}-a1`)));
+      expect(claims.map(claim => claim.status).sort()).toEqual(["fulfilled", "fulfilled", "rejected"]);
+      const held = await committed();
+      await limit(0n);
+      const usd = (await call("owner", "GET", "/v1/spending-budgets")).body.budgets.find((row: any) => row.currency === "USD");
+      expect(usd).toMatchObject({ limitMinor: "0", committedMinor: String(held), availableMinor: "0" });
+      await limit(1_000_000n);
+    }, 30_000);
+
+    it("lets each role do only its own part", async () => {
+      await approved("roles");
+      const quote = { job: spec("roles"), purpose: "backtest", expected }, digest = "a".repeat(64);
+      const parts: [string, string, unknown, Person[]][] = [
+        ["GET", "/v1/spending-budgets", undefined, ["owner", "admin"]],
+        ["PUT", "/v1/spending-budgets/USD", { limitMinor: "1", expectedLimitMinor: "2" }, ["owner", "admin"]],
+        ["POST", at("roles", "/quotes"), quote, ["owner", "admin", "analyst", "developer"]],
+        ["POST", at("roles", "/approvals"), { quoteDigest: digest, ...cap }, ["owner", "admin"]],
+        ["POST", at("roles", "/costs"), cost("roles-a1", "x", "1"), ["owner", "admin", "developer"]],
+        ["POST", at("roles", "/settlement"), undefined, ["owner", "admin", "developer"]],
+        ["POST", at("roles", "/invoice-comparisons"), { lines: [] }, ["owner", "admin", "developer"]],
+        ["GET", at("roles"), undefined, ["owner", "admin", "analyst", "developer", "viewer"]],
+      ];
+      for (const [method, path, body, allowed] of parts) for (const person of people) {
+        const { status } = await call(person, method, path, body);
+        expect([method, path, person, status === 403]).toEqual([method, path, person, !allowed.includes(person)]);
+      }
+    }, 60_000);
+
+    it("checks the role again in the transaction that changes the budget", async () => {
+      // The route checked it in an earlier transaction, and the person may have lost the role since.
+      const late = createSpendingBudgets(repo, { organizationId: ORG, subject: subject("viewer") });
+      await expect(late.set("USD", { limitMinor: "9", expectedLimitMinor: null })).rejects.toThrow("budget_owner_required");
+      await expect(late.list()).rejects.toThrow("budget_owner_required");
+    });
+
+    it("shows nothing to a person without a grant or to another organisation", async () => {
+      for (const person of ["ungranted", "stranger"] as const) for (const [method, part, body] of [["GET", "", undefined], ["POST", "/quotes", { job: spec("whole"), purpose: "backtest", expected }],
+        ["POST", "/approvals", { quoteDigest: "a".repeat(64), ...cap }], ["POST", "/costs", cost("whole-a1", "y", "1")], ["POST", "/settlement", undefined], ["POST", "/invoice-comparisons", { lines: [] }]] as const) {
+        expect(await call(person, method, at("whole", part), body, person === "stranger" ? OTHER : ORG)).toMatchObject({ status: 404, body: { error: "not_found" } });
+      }
+      expect((await call("stranger", "GET", "/v1/spending-budgets", undefined, OTHER)).body).toEqual({ budgets: [] });
+      expect((await call("stranger", "GET", "/v1/spending-budgets")).status).toBe(403);
+    }, 30_000);
+
+    it("refuses malformed input, a job under another address and a missing price", async () => {
+      for (const [path, body] of [["/v1/spending-budgets/usd", { limitMinor: "1", expectedLimitMinor: null }], ["/v1/spending-budgets/USD", { limitMinor: "-1", expectedLimitMinor: null }], ["/v1/spending-budgets/USD", { limitMinor: 1, expectedLimitMinor: null }],
+        ["/v1/spending-budgets/USD", { limitMinor: "1" }], ["/v1/spending-budgets/USD", "{"]] as const) expect((await call("owner", "PUT", path, body)).status).toBe(400);
+      expect((await call("analyst", "POST", at("other", "/quotes"), { job: spec("whole"), purpose: "backtest", expected })).status).toBe(404);
+      expect((await call("developer", "POST", at("whole", "/costs"), { ...cost("whole-a1", "z", "1"), extra: true })).status).toBe(400);
+      expect((await call("owner", "PUT", "/v1/spending-budgets/USD", { limitMinor: "1", expectedLimitMinor: null, padding: "x".repeat(5_000) })).status).toBe(413);
+      priced = false;
+      expect(await call("analyst", "POST", at("unpriced", "/quotes"), { job: spec("unpriced"), purpose: "backtest", expected })).toMatchObject({ status: 503, body: { error: "rate_card_unavailable" } });
+    }, 30_000);
+
+    it("shows budget events in the audit feed to owners and admins only, and keeps the chain intact", async () => {
+      const kinds = async (person: Person) => new Set((await call(person, "GET", "/v1/audit")).body.items.map((event: any) => event.subjectType));
+      expect((await kinds("owner")).has("spending_budget")).toBe(true);
+      expect((await kinds("viewer")).has("spending_budget")).toBe(false);
+      expect((await verifyAuditChains(url!)).ok).toBe(true);
+    }, 30_000);
+  });
 });
