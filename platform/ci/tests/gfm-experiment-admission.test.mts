@@ -43,8 +43,8 @@ function fixture(experimentId = "GF-M19") {
 
 test("loads exactly the registered Session 02, 03 and 04 protocols, each from its own file, with test-only splits", () => {
   const groups = [SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, SESSION04_EXPERIMENTS, VENTURE_EXPERIMENTS, PORTFOLIO_EXPERIMENTS];
-  // Every branch's additions are kept: 6 + 8 + 27 + 6 + 7 + 8, no id in two groups, and the folder holds exactly these.
-  assert.deepEqual(groups.map(g => g.length), [6, 8, 28, 6, 7, 8]);
+  // Every branch's additions are kept: 6 + 8 + 27 + 6 + 7 + 9, no id in two groups, and the folder holds exactly these.
+  assert.deepEqual(groups.map(g => g.length), [6, 8, 27, 6, 7, 9]);
   assert.equal(new Set(groups.flat()).size, 63);
   assert.deepEqual(REGISTERED_EXPERIMENTS, groups.flat().sort());
   assert.deepEqual(protocols.map(p => p.protocol.experimentId), REGISTERED_EXPERIMENTS);
