@@ -431,6 +431,8 @@ export function institutionalReportMethods(core: ReportCore) {
     /** The exact files the panel decides on. Draft or released, the view says which. */
     readReportFiles: (principal: Principal, projectId: string, reportId: string) => inProject(principal, projectId, READ, async tx => {
       const { record } = rowsOf<IssueRecord>(await verified(tx.state, projectId, reportId), "issue").at(-1)!;
+      // The files restate every figure, so they need the same right to the data as the figures in the view.
+      if (!await core.permitted(tx.state, projectId, record.runId)) throw new Error("report_source_rights_lapsed");
       return { reportId, manifestDigest: record.manifestDigest, files: record.files };
     }),
     decideReport(principal: Principal, projectId: string, reportId: string, key: string, raw: unknown) {
