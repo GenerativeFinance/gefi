@@ -13,7 +13,7 @@ const C = ["SOC 2 Type II", "ISO 27001", "ISO 42001"]
     d: [
       ["Record", N],
       ["Would need", "An auditor, a scope, dates and a report"],
-      ["Decided by", "Company owner, with legal counsel (#1254)"],
+      ["Decided by", "Company owner, 24 Dec 2026 (#1254). Counsel has not reviewed it"],
       ["As of", "14 Dec 2026"],
     ],
     q: "GeFi is not certified to " + t + ". No audit engagement or report is recorded as of 14 December 2026.",
@@ -28,7 +28,7 @@ const C = ["SOC 2 Type II", "ISO 27001", "ISO 42001"]
       d: [
         ["Record", "No dated self-assessment reviewed by counsel"],
         ["Would need", "A reviewed self-assessment, linked from #1254"],
-        ["Decided by", "Company owner, with legal counsel (#1254)"],
+        ["Decided by", "Company owner, 24 Dec 2026 (#1254). Counsel has not reviewed it"],
         ["Before", "The page said “Self-assessed alignment”. That card was removed."],
       ],
       q: "GeFi makes no statement about GDPR or EU AI Act alignment. No reviewed self-assessment is recorded.",
