@@ -220,6 +220,8 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   }
   // Every member may connect an agent. Each tool call is authorized again as the route it stands for.
   if (method === "POST" && path === "/v1/mcp") return;
+  // Every member reads their own agent receipts; the route returns no one else's.
+  if (method === "GET" && path === "/v1/agent/receipts") return;
   if (path === "/v1/access-reviews") {
     if (method === "POST" && ["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");

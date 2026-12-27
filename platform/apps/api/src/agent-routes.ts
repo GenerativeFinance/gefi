@@ -36,6 +36,12 @@ export type AgentToolReceipt = { schema: "gefi.agent.tool-receipt.v1"; tool: str
 /** Stores one receipt as the caller's audit event and returns its id. It throws when the receipt cannot be kept. */
 export type RecordReceipt = (principal: Principal, receipt: AgentToolReceipt) => Promise<string>;
 
+export const RECEIPTS_PATH = "/v1/agent/receipts", RECEIPT_KIND = "agent.tool.called", RECEIPT_LIMIT = 100;
+const sha = z.string().regex(/^[0-9a-f]{64}$/);
+/** Only these fields leave the store: a receipt written by an older or other writer is left out rather than shown in part. */
+const StoredReceipt = z.object({ schema: z.literal("gefi.agent.tool-receipt.v1"), tool: z.string().min(1).max(64), effect: z.enum(["read", "change"]),
+  method: z.enum(["GET", "POST"]), path: z.string().min(1).max(256), httpStatus: z.number().int().min(100).max(599), inputSha256: sha, resultSha256: sha });
+
 /** The answer to the client names the error. A request body must not reach the log. */
 const silent = () => {};
 
@@ -94,6 +100,20 @@ export function registerAgentRoutes(app: Hono<AppEnv>, options: { enabled: boole
     }
     return server;
   }, { responseMode: "json", maxRequestBodySize: REQUEST_BYTES, onerror: silent, logger: { debug: silent, warn: silent } });
+
+  // The caller's own receipts, newest first. Anyone signed in may read their own; nobody reads another person's here.
+  app.get(RECEIPTS_PATH, c => {
+    c.header("Cache-Control", "private, no-store");
+    const principal = c.get("principal");
+    if (!principal) return c.json({ error: "not_found" }, 404);
+    const mine = c.get("store").auditEvents.filter(event => event.kind === RECEIPT_KIND && event.actorId === principal.userId
+      && event.organizationId === principal.organizationId.toLowerCase());
+    const items = mine.slice(-RECEIPT_LIMIT).reverse().flatMap(event => {
+      const receipt = StoredReceipt.safeParse(event.payload);
+      return receipt.success ? [{ auditId: event.id, createdAt: event.createdAt.toISOString(), ...receipt.data }] : [];
+    });
+    return c.json({ items, limit: RECEIPT_LIMIT, truncated: mine.length > RECEIPT_LIMIT });
+  });
 
   app.use(AGENT_PATH, bodyLimit({ maxSize: REQUEST_BYTES, onError: c => c.json({ error: "agent_request_too_large" }, 413) }));
   app.post(AGENT_PATH, async c => {

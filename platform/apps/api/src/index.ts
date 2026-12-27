@@ -13,7 +13,7 @@ import { registerMemberRoutes } from "./member-routes.js";
 import { isPersonalRoute, registerPersonalRoutes } from "./personal/routes.js";
 import { registerJobObservationRoutes } from "./job-observation-routes.js";
 import { registerJobRoutes } from "./job-routes.js";
-import { AGENT_PATH, registerAgentRoutes } from "./agent-routes.js";
+import { AGENT_PATH, RECEIPT_KIND, registerAgentRoutes } from "./agent-routes.js";
 import { checkBrowserSession, registerBrowserSessionRoutes } from "./browser-sessions.js";
 import type { RuntimeMode } from "./runtime-config.js";
 import { registerPilotNoticeRoutes, requirePilotNotice } from "./pilot-notice.js";
@@ -239,7 +239,7 @@ export function createApp(
     record: async (principal, receipt) => {
       const id = randomUUID();
       await repository.transaction(tenantId, async store => {
-        appendAuditEvent(store, { id, organizationId: principal.organizationId, actorId: principal.userId, kind: "agent.tool.called", subjectType: "tool_call", subjectId: id, payload: receipt });
+        appendAuditEvent(store, { id, organizationId: principal.organizationId, actorId: principal.userId, kind: RECEIPT_KIND, subjectType: "tool_call", subjectId: id, payload: receipt });
       });
       return id;
     } });

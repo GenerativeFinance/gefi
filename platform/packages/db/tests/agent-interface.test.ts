@@ -6,6 +6,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { AGENT_TOOLS } from "../../../apps/api/src/agent-routes";
+import { appendAuditEvent } from "@gefi/audit-events";
 import { createApp } from "../../../apps/api/src/index";
 import { createRequestQuota, type RequestQuota } from "../../../apps/api/src/request-quota";
 import { postgresRepository } from "../src/repository";
@@ -219,11 +220,32 @@ describe.skipIf(!url)("agent interface against PostgreSQL", () => {
     const [proposal] = await sql`select payload from audit_events where id = ${change.receipt.auditId}`;
     expect(JSON.stringify(proposal!.payload)).not.toContain("Receipted");
 
-    // A viewer may not read the feed at all (403); anyone who can sees only their own tool calls.
-    const feed = async (person: Person) => { const answer = await http(person, "GET", "/v1/audit"); expect([200, 403]).toContain(answer.status); return ((answer.body.items ?? []) as { id: string }[]).map(item => item.id); };
+    const feed = async (person: Person) => { const answer = await http(person, "GET", "/v1/audit"); expect([person, answer.status]).toEqual([person, 200]); return (answer.body.items as { id: string }[]).map(item => item.id); };
     expect(await feed("analyst")).toEqual(expect.arrayContaining([read.receipt.auditId, change.receipt.auditId]));
-    for (const person of ["owner", "viewer", "ungranted"] as const) expect(await feed(person)).not.toContain(read.receipt.auditId);
-    expect((await http("owner", "GET", "/v1/audit")).status).toBe(200); // The owner can read the feed, and still does not see it.
+    // The owner reads the whole feed, and still does not see another person's tool calls.
+    for (const person of ["owner", "ungranted"] as const) expect(await feed(person)).not.toContain(read.receipt.auditId);
+
+    // GET /v1/agent/receipts: the caller's own, newest first, the receipt fields and nothing else.
+    const mine = await http("analyst", "GET", "/v1/agent/receipts");
+    expect([mine.status, mine.body.limit, mine.body.truncated]).toEqual([200, 100, false]);
+    const listed = mine.body.items as { auditId: string }[];
+    expect(listed.slice(0, 2).map(item => item.auditId)).toEqual([change.receipt.auditId, read.receipt.auditId]);
+    expect(listed[1]).toEqual({ ...read.receipt, createdAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT/) });
+    expect(JSON.stringify(mine.body)).not.toContain("Receipted");
+    for (const person of ["owner", "ungranted", "stranger"] as const) {
+      const theirs = await http(person, "GET", "/v1/agent/receipts");
+      const shown = theirs.body.items.map((item: { auditId: string }) => item.auditId);
+      expect([person, theirs.status, listed.filter(item => shown.includes(item.auditId))]).toEqual([person, 200, []]);
+    }
+    // A person without a project grant still sees their own receipt, newest first.
+    const own = await receiptOf("ungranted", "list_projects", {});
+    expect((await http("ungranted", "GET", "/v1/agent/receipts")).body.items[0].auditId).toBe(own.receipt.auditId);
+    // An event of the same kind that is not a whole receipt is left out, never shown in part.
+    await repo.transaction(ORG, async state => { appendAuditEvent(state, { organizationId: ORG, actorId: ids.analyst, kind: "agent.tool.called", subjectType: "tool_call",
+      subjectId: randomUUID(), payload: { schema: "gefi.agent.tool-receipt.v1", tool: "list_jobs", note: "partial" } }); });
+    const after = await http("analyst", "GET", "/v1/agent/receipts");
+    expect([after.body.items.length, JSON.stringify(after.body).includes("partial")]).toEqual([listed.length, false]);
+    expect((await appFor("analyst").request("/v1/agent/receipts")).status).toBe(401);
   }, 30_000);
 
   it("withholds the result when its receipt cannot be kept, and a change is then safe to retry", async () => {
