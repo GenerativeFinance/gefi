@@ -96,10 +96,10 @@ try {
   const again = await as("finance", 320); await again.goto(finance.url()); await selected(again).waitFor();
   // So does the preparer's own list of unfinished work.
   await again.goto(`${base}/workspace/access`);
-  await again.getByRole("list", { name: "Your unfinished work" }).getByRole("link", { name: /^Finish a funding application, pilot/ }).waitFor();
+  await again.getByRole("list", { name: "Your unfinished work" }).getByRole("link", { name: /^Finish a funding application\W+pilot$/ }).waitFor();
   assert.ok(await again.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the lists fit at 320 px");
   await again.screenshot({ path: `${output}/unfinished-320.png`, fullPage: true });
-  await again.getByRole("link", { name: /^Finish a funding application, pilot/ }).click();
+  await again.getByRole("link", { name: /^Finish a funding application\W+pilot$/ }).click();
   await selected(again).waitFor(); await again.context().close();
   const view = selected(finance).getByRole("group", { name: "What the funder would get" });
   assert.match(await view.innerText(), /Other project costs[\s\S]*400\.00/);

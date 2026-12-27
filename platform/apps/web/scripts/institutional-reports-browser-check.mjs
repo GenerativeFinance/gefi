@@ -99,7 +99,7 @@ try {
   await none.getByText("No decision, question or report waits for you.").waitFor();
   await reader.route("**/api/control/v1/open-work", route => route.fulfill({ status: 503, json: { error: "unavailable" } }));
   await reader.reload();
-  await none.getByRole("alert").getByText("your decisions are missing here").waitFor();
+  await none.getByRole("alert").getByText("your decisions and unfinished work are missing here").waitFor();
   assert.equal(await none.getByText("No decision, question or report waits for you.").count(), 0);
   await reader.unroute("**/api/control/v1/open-work");
   await none.getByRole("button", { name: "Read again" }).click();
