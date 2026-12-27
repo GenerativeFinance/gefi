@@ -586,9 +586,10 @@ jobs:
         # refuses bytes from any other attempt even when their content is the same.
         env:
           SOURCE_SHA: ${{ github.sha }}
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
         run: |
           cd ci-results/financial-conformance
-          python3 ../../ci/financial_provenance.py write provenance.json "$SOURCE_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_JOB"
+          python3 ../../ci/financial_provenance.py write provenance.json "$SOURCE_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_JOB" "$CI_CHECK_RUN_ID"
           sha256sum provenance.json summary.json experiment-coverage.json gfm-experiment-*.json gfm-admissions/*.json > uploaded-sha256.txt
           cat uploaded-sha256.txt
           pnpm --filter @gefi/api exec tsx ../../ci/gfm-admission-bundle.mts \
@@ -681,13 +682,14 @@ jobs:
       - name: Verify downloaded financial evidence bytes
         env:
           SOURCE_SHA: ${{ github.sha }}
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
         run: |
           original="$PWD/ci-results/financial-conformance"
           cd "$RUNNER_TEMP/financial-conformance-download"
           cmp "$original/uploaded-sha256.txt" uploaded-sha256.txt
           cmp "$original/verified-bundles.jsonl" verified-bundles.jsonl
           sha256sum --check --strict uploaded-sha256.txt
-          python3 "$GITHUB_WORKSPACE/platform/ci/financial_provenance.py" check provenance.json "$SOURCE_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_JOB"
+          python3 "$GITHUB_WORKSPACE/platform/ci/financial_provenance.py" check provenance.json "$SOURCE_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_JOB" "$CI_CHECK_RUN_ID"
           python3 "$GITHUB_WORKSPACE/platform/ci/financial_members.py" verify . "$RUNNER_TEMP/financial-members-$GITHUB_RUN_ATTEMPT.json"
 
   genuine:

@@ -196,6 +196,13 @@ class GroupTests(unittest.TestCase):
         runner = RUNNER.replace('review_suite = "review.test.mts"', 'review_suite = "review.test.mts"; probe = "research/probe/matrix.test.mts"')
         self.assertEqual([item["path"] for item in inventory({**FILES, "ci/run.py": runner})["uncollected_research"]],
                          ["research/probe/case_test.py"])
+        # run.py starts the suites of this table through a path it builds, so only the table names them.
+        runner = RUNNER + '\nRESEARCH_REFERENCE_SUITES = {"probe": "matrix.test.mts"}\n'
+        found = inventory({**FILES, "ci/run.py": runner})
+        self.assertEqual([item["path"] for item in found["uncollected_research"]], ["research/probe/case_test.py"])
+        self.assertEqual(list(found["groups"]["research-probe-tests"]), ["research/probe/matrix.test.mts"])
+        gone = suite_inventory.compare(found, inventory({**{path: text for path, text in FILES.items() if path != "research/probe/matrix.test.mts"}, "ci/run.py": runner}))
+        self.assertIn("research-probe-tests", json.dumps(gone))
 
     def test_python_identities_equal_unittest_discovery(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -528,7 +535,7 @@ class RepositoryTests(unittest.TestCase):
         # vitest.config, a test file that does not parse) belong in the informational summary, not in a red Python lane.
         self.assertEqual([note for note in groups["notes"] if note.startswith("run.py:")], [])
         expected = (MEASURED["python"] | set(POSTGRES_SUITES) | {f"{name}-tests" for name in FINANCIAL_HELPER_SUITES}
-                    | MEASURED["rust"] | {name for name in MEASURED["typescript"] if name.startswith("typescript-")} | {"web-tests"})
+                    | MEASURED["rust"] | {name for name in MEASURED["typescript"] if name.startswith(("typescript-", "research-"))} | {"web-tests"})
         self.assertEqual(sorted(expected - {name for name, files in groups["groups"].items() if any(files.values())}), [])
         self.assertIn("ci/tests/test_suite_inventory.py", groups["groups"]["python-ci-tests"])
         self.assertIn("DifferenceTests.test_a_renamed_file_is_not_reported_as_deleted",

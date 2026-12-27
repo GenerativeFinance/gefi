@@ -75,6 +75,13 @@ selects for itself (`financial-typescript`, `financial-python`) and lists each
 `research/` test file that no measured group collects, with the manual command
 its README documents.
 
+Five research test files are on that list. The four under
+`research/cloudflare-*` are local trials that start `workerd`, and people run
+them by hand. `research/reward-dispatch/case9_holdout_refusal_test.py` is a
+read-only probe of `contribution-evaluation` for #90 that is also run by hand.
+Everything else in `research/` is started by `RESEARCH_REFERENCE_SUITES`, which
+the inventory reads as the groups `research-<name>-tests`.
+
 Data-driven cases that only exist at run time are listed only on request:
 `collect <checkout> --runtime` uses collection-only commands (`vitest list
 --json` with the lane's excludes, unittest loader enumeration) and runs no test;
