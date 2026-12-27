@@ -49,7 +49,7 @@ try {
         assert.match(await incident.textContent(), /2026-11-06-r1.*Observed 2026-11-04 · available 2026-11-06/s);
         await stale.getByText('Retained score contributions', { exact: true }).press('Enter');
         await stale.getByText('1/15', { exact: true }).waitFor();
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.getBoundingClientRect().width), 0);
         await stale.getByRole('link', { name: 'Back to triage queue' }).press('Enter');
         const closed = await openFromQueue(page, resolved);
         await closed.getByText('Resolved · simulated reviewer disposition', { exact: true }).waitFor();
