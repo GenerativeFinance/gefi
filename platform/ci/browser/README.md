@@ -1,9 +1,15 @@
 # Browser checks in CI (#1230)
 
-`platform/apps/web/scripts/` holds the web app's Playwright checks (`*-browser-check.mjs`), and no workflow runs any of
-them. This directory holds the harness and the inventory for running them. **Every part is informational.** None of it
-gates a merge, holds a credential, or runs in `pages-verify.yml`. Promotion to `Platform / Required` stays blocked: it
-is the owner's decision, and comes only after a 30-PR informational pilot through #966.
+`platform/apps/web/scripts/` holds the web app's Playwright checks (`*-browser-check.mjs`). This directory holds the
+harness and the inventory for running them. `.github/workflows/browser-ci.yml` runs steps 1 and 2 on pull requests that
+reach the web app (the paths in `selection.py`); the nightly batches of step 3 are not wired. **Every part is
+informational.** None of it gates a merge, holds a credential, or runs in `pages-verify.yml`. Promotion to
+`Platform / Required` stays blocked: it is the owner's decision, and comes only after a 30-PR informational pilot
+through #966.
+
+The workflow builds once and uses that build for both steps. It uses the Chromium already in GitHub's `ubuntu-24.04`
+image, so it downloads no browser. Google Chrome does not work: it no longer loads the extension that the 200% zoom check
+uses. It does not yet run the browser checks a pull request edits, which `selection.py pr` can name.
 
 | File | What it does |
 |---|---|
@@ -166,6 +172,30 @@ their own fixture inputs. They never see the runner's whole environment.
 
 - The evidence scan found nothing on any run.
 - Only journey states were printed before the scan.
+
+**Re-recorded** on 24 Dec 2026, main `f6d2c1396`, on the `build:pages` build. Three journeys failed, for three reasons:
+
+- `a11y-structure` opened `/community`, which has no page. Its route list came from folder names. It now uses folders
+  that hold a page, so it reads `/community/groups` instead, and it fails if a route does not answer 200.
+- `workspace-access` passed all 305 assertions, but two timeouts kept running after the event they waited for and failed
+  later, unseen. They now stop.
+- `cash-export-scope` found a real fault: a refused download does not move focus to the refusal. #1945 fixes it.
+
+With the first two fixes and #1945, every journey passes.
+
+### The runway fixture
+
+`runway-workspace` needs a stored receipt and the API that serves it. `runway-fixture.sh` prepares both and runs the
+command after it:
+
+```bash
+cd platform && ci/browser/runway-fixture.sh node ci/browser/run-journeys.mjs --require-all --evidence /tmp/journeys
+```
+
+It starts a disposable PostgreSQL 16 on loopback, runs the two phases of `runway-runs.test.ts` with a database restart
+between them, and starts `gfm38-authorized-owner.mts`, the real API with a synthetic sign-in. It needs `initdb`,
+`pg_ctl` and Python 3.12. The runner gives this journey its own `next start`, because the other journeys use an app
+with no API. Without the fixture the journey is still excluded by name, and `--require-all` fails.
 
 ## Input contract by locale (register T08): observations
 

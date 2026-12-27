@@ -41,8 +41,8 @@ export const JOURNEYS = ["runway-workspace", "workspace-access", "cash-export-sc
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const APP = resolve(HERE, "../../apps/web");
 const PRELOAD = resolve(HERE, "count-assertions.mjs");
-// Fixtures this runner does not synthesise. The journey is excluded, by name, when they are absent.
-const REQUIRES = { "runway-workspace": ["TEST_RUNWAY_EVIDENCE"] };
+// Fixtures this runner does not synthesise; runway-fixture.sh does. The journey is excluded, by name, when they are absent.
+const REQUIRES = { "runway-workspace": ["TEST_RUNWAY_EVIDENCE", "TEST_RUNWAY_API_URL"] };
 // Files the fixture inputs must point at; the runway journey reads the receipt and its companion artifact.
 const REQUIRED_FILES = { "runway-workspace": (env) => [env.TEST_RUNWAY_EVIDENCE, `${env.TEST_RUNWAY_EVIDENCE}.artifact.json`] };
 // Optional fixture inputs a journey may read when present.
@@ -71,7 +71,7 @@ async function freePort() {
 
 export function firstFailure(output) {
   const lines = output.split("\n").map((line) => line.trim()).filter(Boolean);
-  const named = lines.find((line) => /^(AssertionError|Error|TypeError|TimeoutError|locator\.|page\.)/.test(line)
+  const named = lines.find((line) => /^(AssertionError|Error|TypeError|TimeoutError|(locator|page|browser\w*|frame\w*)\.\w+:)/.test(line)
     || /\bError\b.*:/.test(line));
   return (named ?? lines.at(-1) ?? "no output").slice(0, 400);
 }
@@ -86,7 +86,7 @@ export function childEnv(parent, name, extra) {
 
 export function exclusion(name, env, exists = existsSync) {
   const missing = (REQUIRES[name] ?? []).filter((key) => !env[key]);
-  if (missing.length) return `needs ${missing.join(", ")}: a prepared fixture this runner does not create`;
+  if (missing.length) return `needs ${missing.join(", ")}: a prepared fixture (runway-fixture.sh creates it)`;
   const absent = (REQUIRED_FILES[name]?.(env) ?? []).filter((path) => !exists(path));
   if (absent.length) return `fixture file(s) missing: ${absent.length} of ${REQUIRED_FILES[name](env).length} named by ${(REQUIRES[name] ?? []).join(", ")}`;
   return null;
@@ -130,11 +130,11 @@ export function scanEvidence(root, values) {
   return hits;
 }
 
-async function startApp(apiDown) {
+async function startApp(apiUrl) {
   const port = await freePort();
   const require = createRequire(join(APP, "package.json"));
   const env = childEnv(process.env, "app", { GEFI_MODE: "demo", NEXT_TELEMETRY_DISABLED: "1" });
-  if (apiDown) env.API_INTERNAL_URL = `http://127.0.0.1:${await freePort()}`; // reserved, then closed: nothing listens
+  if (apiUrl) env.API_INTERNAL_URL = apiUrl;
   const child = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", String(port)],
     { cwd: APP, env, stdio: ["ignore", "pipe", "pipe"] });
   let log = "";
@@ -205,21 +205,29 @@ export async function main(argv = process.argv.slice(2)) {
   if (!existsSync(join(APP, ".next", "BUILD_ID"))) throw new Error("no web build: run `pnpm --filter @gefi/web build` (or build:pages) first");
   mkdirSync(evidence, { recursive: true });
   const revision = values.revision ?? process.env.GITHUB_SHA ?? "local";
-  const { child, url } = await startApp(values["api-down"]);
+  const down = values["api-down"] ? `http://127.0.0.1:${await freePort()}` : undefined; // reserved, then closed: nothing listens
+  const { child, url } = await startApp(down);
   const journeys = [];
   try {
     for (const name of selected) {
       const excluded = exclusion(name, process.env);
       const forced = force === name;
-      const run = excluded ? { code: null, assertions: 0, failedAssertions: 0, output: "", ms: 0 }
-        : await runJourney(name, url, evidence, { force: forced, timeoutMs: Number(values["timeout-minutes"]) * 60_000 });
+      // The runway journey needs an app that talks to its fixture's API; the others keep the plain one.
+      const own = name === "runway-workspace" && !excluded ? await startApp(down ?? process.env.TEST_RUNWAY_API_URL) : null;
+      const appUrl = own?.url ?? url;
+      let run = { code: null, assertions: 0, failedAssertions: 0, output: "", ms: 0 };
+      try {
+        if (!excluded) run = await runJourney(name, appUrl, evidence, { force: forced, timeoutMs: Number(values["timeout-minutes"]) * 60_000 });
+      } finally {
+        own?.child.kill("SIGTERM");
+      }
       const verdict = classify({ ...run, excluded, forced });
       if (values["api-down"] && verdict.state === "passed") {
         if (NO_CONTROL_API.has(name)) verdict.detail += "; does not use the control API (demo fixtures), so --api-down is not exercised";
         if (OWN_UPSTREAM.has(name)) verdict.detail += "; uses its own fixture upstream, which --api-down does not stop";
       }
       journeys.push({ journey: name, ...verdict, assertions: run.assertions, failedAssertions: run.failedAssertions,
-        ms: run.ms, url: OWN_UPSTREAM.has(name) ? OWN_URL : url, revision,
+        ms: run.ms, url: OWN_UPSTREAM.has(name) ? OWN_URL : appUrl, revision,
         evidence: relative(process.cwd(), join(evidence, name)) || ".", forced });
       // Only the state: a journey's own text is printed after the evidence scan.
       console.error(`${name}: ${verdict.state}`);
@@ -244,7 +252,7 @@ export async function main(argv = process.argv.slice(2)) {
   writeFileSync(join(evidence, "summary.json"), JSON.stringify(summary, null, 2));
   writeFileSync(join(evidence, "summary.md"), markdown(summary));
   if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, markdown(summary), { flag: "a" });
-  console.log(JSON.stringify({ passed: summary.passed, coverage, journeys: journeys.map(({ journey, state, assertions }) => ({ journey, state, assertions })), leaks: leaks.length }));
+  console.log(JSON.stringify({ passed: summary.passed, coverage, journeys: journeys.map(({ journey, state, assertions, detail }) => ({ journey, state, assertions, ...(state === "failed" && { detail }) })), leaks: leaks.length }));
   return summary.passed ? 0 : 1;
 }
 

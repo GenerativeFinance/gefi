@@ -1,7 +1,7 @@
 """Inventory of the web app's browser checks (#1230 step 3).
 
-`platform/apps/web/scripts/*-browser-check.mjs` holds the Playwright checks written for the design issues. No workflow
-runs them. This file keeps one row per script in `inventory.json`:
+`platform/apps/web/scripts/*-browser-check.mjs` holds the Playwright checks written for the design issues. Only the
+five journeys run in a workflow (`browser-ci.yml`). This file keeps one row per script in `inventory.json`:
 
 - derived from the source on every `--write` and verified by `--check` (and python-ci-tests):
   `package_script` (its `apps/web/package.json` name, if any), `needs` (what the script needs besides a browser) and
