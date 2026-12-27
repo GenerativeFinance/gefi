@@ -35,7 +35,7 @@ import { once } from "node:events";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
-import { join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { setTimeout as wait } from "node:timers/promises";
@@ -146,9 +146,18 @@ export function scanEvidence(root, values) {
   return hits;
 }
 
-/** A check that imports workspace TypeScript needs tsx, which the API package installs. The others run on plain Node. */
-export function loaders(source) {
-  if (!/from "(?:@gefi\/|[^"]*\.ts")/.test(source)) return ["--import", PRELOAD];
+/** Whether a check, or a script beside it that it imports, names workspace TypeScript: in an import, or in the path of one it loads later. */
+export function importsTypeScript(path, read = (file) => readFileSync(file, "utf8"), seen = new Set()) {
+  if (seen.has(path)) return false;
+  seen.add(path);
+  const source = read(path);
+  return /"@gefi\/|\.ts"/.test(source)
+    || [...source.matchAll(/from "(\.[^"]*\.mjs)"/g)].some(([, file]) => importsTypeScript(resolve(dirname(path), file), read, seen));
+}
+
+/** Such a check needs tsx, which the API package installs. The others run on plain Node. */
+export function loaders(path, read) {
+  if (!importsTypeScript(path, read)) return ["--import", PRELOAD];
   return ["--import", pathToFileURL(createRequire(resolve(APP, "../api/package.json")).resolve("tsx")).href, "--import", PRELOAD];
 }
 
@@ -183,7 +192,7 @@ function runJourney(name, url, evidence, { force, timeoutMs }) {
     GEFI_FORCE_FAILURE: force ? "1" : "0", NEXT_TELEMETRY_DISABLED: "1" });
   const started = performance.now();
   const script = join(APP, "scripts", `${name}-browser-check.mjs`);
-  const child = spawn(process.execPath, [...loaders(readFileSync(script, "utf8")), script],
+  const child = spawn(process.execPath, [...loaders(script), script],
     { cwd: APP, env, stdio: ["ignore", "pipe", "pipe"] });
   let output = "";
   child.stdout.on("data", (chunk) => { output += chunk; });

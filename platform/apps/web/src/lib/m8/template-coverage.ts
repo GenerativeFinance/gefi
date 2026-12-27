@@ -153,6 +153,7 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   near("(services)/workspace/access/people/page.tsx", "/workspace/access", 95, 2144, 1276),
   near("(services)/workspace/model-uses/page.tsx", "/workspace", 97, 2146, 1543),
   named("(workspace)/(evidence-missing)/evidence/[...missing]/page.tsx", 101, 1416),
+  named("(services)/workspace/invitation/page.tsx", 95, 1884, 1276), // G11-S35 invitation, board only
   named("(workspace)/models/[slug]/[...view]/page.tsx", 97, 2152),
   near("(workspace)/governance/vendor-cases/page.tsx", "/governance", 104, 952, 122),
   named("(workspace)/evaluation/ranking-backtest/page.tsx", 103, 949, 179),
