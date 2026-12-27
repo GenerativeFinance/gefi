@@ -1,0 +1,336 @@
+{
+ "schema": "gefi.intel-infra.ingest-vectors.v1",
+ "note": "Synthetic keys only. Expected results were written by hand; signatures were made with the openssl command.",
+ "audience": "gefi-intel-indexer",
+ "payload": "{\"repository\":\"GenerativeFinance/gefi\",\"run_id\":\"51845635569\"}\n",
+ "keys": [
+  {
+   "key_id": "synthetic-1",
+   "secret": "LFvoybw3MfDMmdfTCJv5pZbxukDM9QsQbVcY6LDY12o=",
+   "issuer": "gefi-intel-collector",
+   "project": "gefi",
+   "repository": "GenerativeFinance/gefi",
+   "not_before": 0,
+   "not_after": null,
+   "revoked": false
+  },
+  {
+   "key_id": "revoked-1",
+   "secret": "LFvoybw3MfDMmdfTCJv5pZbxukDM9QsQbVcY6LDY12o=",
+   "issuer": "gefi-intel-collector",
+   "project": "gefi",
+   "repository": "GenerativeFinance/gefi",
+   "not_before": 0,
+   "not_after": null,
+   "revoked": true
+  },
+  {
+   "key_id": "future-1",
+   "secret": "LFvoybw3MfDMmdfTCJv5pZbxukDM9QsQbVcY6LDY12o=",
+   "issuer": "gefi-intel-collector",
+   "project": "gefi",
+   "repository": "GenerativeFinance/gefi",
+   "not_before": 1798329601,
+   "not_after": null,
+   "revoked": false
+  },
+  {
+   "key_id": "past-1",
+   "secret": "LFvoybw3MfDMmdfTCJv5pZbxukDM9QsQbVcY6LDY12o=",
+   "issuer": "gefi-intel-collector",
+   "project": "gefi",
+   "repository": "GenerativeFinance/gefi",
+   "not_before": 0,
+   "not_after": 1798329600,
+   "revoked": false
+  },
+  {
+   "key_id": "ending-1",
+   "secret": "LFvoybw3MfDMmdfTCJv5pZbxukDM9QsQbVcY6LDY12o=",
+   "issuer": "gefi-intel-collector",
+   "project": "gefi",
+   "repository": "GenerativeFinance/gefi",
+   "not_before": 0,
+   "not_after": 1798329601,
+   "revoked": false
+  }
+ ],
+ "cases": [
+  {
+   "name": "a correct envelope",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "accepted"
+  },
+  {
+   "name": "spacing and field order do not matter",
+   "now": 1798329600,
+   "envelope": "{\n  \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\",\n  \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\",\n  \"expires_at\": 1798329890,\n  \"issued_at\": 1798329590,\n  \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\",\n  \"run_id\": 51845635569,\n  \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"repository\": \"GenerativeFinance/gefi\",\n  \"project\": \"gefi\",\n  \"audience\": \"gefi-intel-indexer\",\n  \"issuer\": \"gefi-intel-collector\",\n  \"key_id\": \"synthetic-1\",\n  \"contract\": \"gefi.ci-intel.ingest-envelope.v1\"\n}",
+   "expect": "accepted"
+  },
+  {
+   "name": "issued exactly at the clock-skew limit",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329660, \"expires_at\": 1798329900, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"69026402dc815652378b526b184c53a55916a4d08d6c8992a4f2a732d4a54774\"}",
+   "expect": "accepted"
+  },
+  {
+   "name": "issued one second past the clock-skew limit",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329661, \"expires_at\": 1798329900, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"4c8a98a58b3c5e9e694e7b73f49afba2cd47c16fc50dd9a9cecfe65514030f5a\"}",
+   "expect": "issued_in_future"
+  },
+  {
+   "name": "expired but inside the skew",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329300, \"expires_at\": 1798329541, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"d33d414369c56424ed6dc2dad4c03d895ef22b94385bce968fc51427198bd5db\"}",
+   "expect": "accepted"
+  },
+  {
+   "name": "expired exactly at the skew",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329300, \"expires_at\": 1798329540, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"d30f2d4868b9e83779c20a3d9ba3d1090e77e8c0fc4f9534a257b566c1233f72\"}",
+   "expect": "expired"
+  },
+  {
+   "name": "longest lifetime",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329600, \"expires_at\": 1798329900, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"4e276970dc5a7dbafe836f96663191f288fa66c3d26c6bbaeea40b4e4c89b2ad\"}",
+   "expect": "accepted"
+  },
+  {
+   "name": "lifetime one second too long",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329600, \"expires_at\": 1798329901, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"2d8507486b8f147acb8e6f92c795988277d4bcfe46783e81595d46bdec63b673\"}",
+   "expect": "lifetime_invalid"
+  },
+  {
+   "name": "expires when issued",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329600, \"expires_at\": 1798329600, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"098ff03538b9079e8afb29baa080e8d267684ed39f9f68ea63dac55e684e5294\"}",
+   "expect": "lifetime_invalid"
+  },
+  {
+   "name": "signed with another key",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"cd9dbd914293bd8e96cf3805c535697c8e45a86b925f09b3af078ee9de54f277\"}",
+   "expect": "signature_invalid"
+  },
+  {
+   "name": "revision changed after signing",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "signature_invalid"
+  },
+  {
+   "name": "run_id changed after signing",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635570, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "signature_invalid"
+  },
+  {
+   "name": "payload_digest changed after signing",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "signature_invalid"
+  },
+  {
+   "name": "issued_at changed after signing",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329591, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "signature_invalid"
+  },
+  {
+   "name": "expires_at changed after signing",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329889, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "signature_invalid"
+  },
+  {
+   "name": "nonce changed after signing",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"mmmmmmmmmmmmmmmmmmmmmm\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "signature_invalid"
+  },
+  {
+   "name": "another audience",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-reader\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"fcb8bf051ae7ec7d79e5d83ad0684cb322af5f084d93c38ff7d969951620bde5\"}",
+   "expect": "audience_mismatch"
+  },
+  {
+   "name": "another project",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"defi-scoring\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"45c09020d7351918cbf6876fec59ffe110f1e4e238e5e86458a413b75653eee1\"}",
+   "expect": "project_mismatch"
+  },
+  {
+   "name": "another repository",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/model\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"fdd40d3ee5b13d55b60b5518613a44159c2175e4900ea446c1f273e5d294dbe5\"}",
+   "expect": "repository_mismatch"
+  },
+  {
+   "name": "another issuer",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-reader\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"ae02ff7087a6983afabdd9c218fabdc70baf57955671300c765e31c502402af8\"}",
+   "expect": "issuer_mismatch"
+  },
+  {
+   "name": "unknown key",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"nobody\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"a2a5b718100f3d8b7d5c67664f741a775b46177125d011b59359a4773ce51973\"}",
+   "expect": "key_unknown"
+  },
+  {
+   "name": "revoked key",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"revoked-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"5e13a26bd4d3fb2097c036fda3613330ac3c84f5d06e1b99769ed4e459b20cbf\"}",
+   "expect": "key_revoked"
+  },
+  {
+   "name": "key not valid yet",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"future-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"6510a02f6f437f357d1af9bd5c2ff08317fd4dd3ead60bb546f2a092ac30bfc8\"}",
+   "expect": "key_not_valid_now"
+  },
+  {
+   "name": "key past its end",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"past-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"4f437e74812379bc7739e5ebbf45b5cdbbf8efb20e38c97efbfeb254a20062c0\"}",
+   "expect": "key_not_valid_now"
+  },
+  {
+   "name": "key in its last second",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"ending-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"f1278679eb8d30cddbd789c25cd39d377ab9b99daa04aea849d6f5effcb783fb\"}",
+   "expect": "accepted"
+  },
+  {
+   "name": "later contract version",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v2\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"99059b43a5fe90090a4f6deeb3f00da10bf870c07690c5d617e02f66b8d9ca81\"}",
+   "expect": "contract_unknown"
+  },
+  {
+   "name": "unknown field",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\", \"admin\": true}",
+   "expect": "field_unknown"
+  },
+  {
+   "name": "missing field",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "field_missing"
+  },
+  {
+   "name": "run id as text",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": \"51845635569\", \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "field_format"
+  },
+  {
+   "name": "run id zero",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 0, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "field_format"
+  },
+  {
+   "name": "run id as a boolean",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": true, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "field_format"
+  },
+  {
+   "name": "run id past 2^53",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 9007199254740992, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "field_format"
+  },
+  {
+   "name": "upper-case revision",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "field_format"
+  },
+  {
+   "name": "short nonce",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "field_format"
+  },
+  {
+   "name": "newline after the revision",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "field_format"
+  },
+  {
+   "name": "null issuer",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": null, \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "field_format"
+  },
+  {
+   "name": "nested issuer",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": {\"a\": 1}, \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "field_format"
+  },
+  {
+   "name": "run id with a decimal point",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569.0, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "field_format"
+  },
+  {
+   "name": "run id with an exponent",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1.79832959e9, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "field_format"
+  },
+  {
+   "name": "repeated field",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\", \"project\": \"gefi\"}",
+   "expect": "duplicate_key"
+  },
+  {
+   "name": "repeated field spelled with an escape",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\", \"pr\\u006fject\": \"gefi\"}",
+   "expect": "duplicate_key"
+  },
+  {
+   "name": "not JSON",
+   "now": 1798329600,
+   "envelope": "{",
+   "expect": "envelope_invalid"
+  },
+  {
+   "name": "a list",
+   "now": 1798329600,
+   "envelope": "[]",
+   "expect": "envelope_invalid"
+  },
+  {
+   "name": "byte order mark",
+   "now": 1798329600,
+   "envelope": "\ufeff{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "envelope_invalid"
+  },
+  {
+   "name": "over 4 KiB",
+   "now": 1798329600,
+   "envelope": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                {\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\"}",
+   "expect": "envelope_too_large"
+  },
+  {
+   "name": "a repeated field is reported before an unknown one",
+   "now": 1798329600,
+   "envelope": "{\"contract\": \"gefi.ci-intel.ingest-envelope.v1\", \"key_id\": \"synthetic-1\", \"issuer\": \"gefi-intel-collector\", \"audience\": \"gefi-intel-indexer\", \"project\": \"gefi\", \"repository\": \"GenerativeFinance/gefi\", \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"run_id\": 51845635569, \"payload_digest\": \"sha256:be735bc0928ee089ea451cb262accab5242225048a1650e7073a1478beb2538b\", \"issued_at\": 1798329590, \"expires_at\": 1798329890, \"nonce\": \"nnnnnnnnnnnnnnnnnnnnnn\", \"signature\": \"137e719bc066942df759de3c673418a2a0d842a33ee1d25c4d1d50e84db6dcd9\", \"admin\": 1, \"admin\": 2}",
+   "expect": "duplicate_key"
+  }
+ ]
+}
