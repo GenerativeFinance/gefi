@@ -28,6 +28,7 @@ const Invitation = z.object({ id: z.uuid(), email: z.string(), role: z.string(),
 const Invitations = z.object({ items: z.array(Invitation) });
 const Unmanaged = z.object({ projectsWithoutAdministrator: z.array(z.string()) });
 const Sent = Invitation.extend({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/) });
+const Ended = z.object({ revoked: z.number().int().nonnegative() });
 const Me = z.object({ userId: z.uuid(), roles: z.array(z.string()) });
 export type Member = z.infer<typeof Member>;
 export type Invitation = z.infer<typeof Invitation>;
@@ -70,6 +71,11 @@ export async function removeMember(member: Member): Promise<Done<z.infer<typeof 
   if (now.member.role !== member.role) return STALE;
   return done(await cashCall(`/v1/members/${member.userId}/removal`, Unmanaged, { method: "POST" }));
 }
+
+/** Ends every open session of the person and says how many there were. Asking twice does no harm: the second time there are none. */
+export const endSessions = async (member: Member): Promise<Done<z.infer<typeof Ended>>> => done(await cashCall(`/v1/users/${member.userId}/browser-sessions/revocations`, Ended, { method: "POST" }));
+export const endedText = (name: string, count: number) => count === 0 ? `${name} had no open session. Nothing was changed.`
+  : `${name} was signed out of ${count === 1 ? "1 session" : `${count} sessions`}. They can sign in again.`;
 
 /** The link in the answer is given once. When the answer is lost, so is the link, and only a new invitation helps. */
 export async function invite(email: string, role: RoleId): Promise<Done<z.infer<typeof Sent>>> {

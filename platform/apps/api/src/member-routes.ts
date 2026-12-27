@@ -50,15 +50,48 @@ function unmanagedProjects(state: MemoryStore, organizationId: string, now: Date
   return state.domainProjects.filter(row => row.organizationId === organizationId && !row.archivedAt && !managed.has(row.id)).map(row => row.id);
 }
 
+const audit = (state: MemoryStore, principal: Principal, kind: string, subjectType: "member" | "invitation", subjectId: string,
+  payload: Record<string, unknown>, createdAt: Date) =>
+  // No event holds an email address: audit events are never deleted.
+  appendAuditEvent(state, { organizationId: principal.organizationId, actorId: principal.userId, kind, subjectType, subjectId, payload, createdAt });
+
+/** Why a change of access was refused. */
+export type AccessRefusal = { error: string; status: 403 | 404 | 409 };
+
+export function changeRole(state: MemoryStore, principal: Principal, member: Member, role: (typeof MEMBER_ROLES)[number], now: Date): AccessRefusal | { projectsWithoutAdministrator: string[] } {
+  const previous = member.role;
+  if (exceeds(principal, role, previous)) return { error: "role_exceeds_actor", status: 403 };
+  if (role === previous) return { projectsWithoutAdministrator: [] };
+  if (lastOwner(state, member)) return { error: "last_owner_required", status: 409 };
+  const before = new Set(unmanagedProjects(state, principal.organizationId, now));
+  member.role = role;
+  const projectsWithoutAdministrator = unmanagedProjects(state, principal.organizationId, now).filter(id => !before.has(id));
+  audit(state, principal, "member.role_changed", "member", member.userId, { role, previous, projectsWithoutAdministrator }, now);
+  return { projectsWithoutAdministrator };
+}
+
+export function removeMember(state: MemoryStore, principal: Principal, member: Member, now: Date): AccessRefusal |
+  { userId: string; removedAt: string | null; sessionsRevoked: number; grantsRevoked: number; projectsWithoutAdministrator: string[] } {
+  const { organizationId } = principal, { userId, role } = member;
+  if (exceeds(principal, role)) return { error: "role_exceeds_actor", status: 403 };
+  if (lastOwner(state, member)) return { error: "last_owner_required", status: 409 };
+  const before = new Set(unmanagedProjects(state, organizationId, now));
+  Object.assign(member, { role: "removed", removedAt: now });
+  const grants = state.projectGrants.filter(row => row.organizationId === organizationId && row.userId === userId && !row.revokedAt);
+  for (const grant of grants) grant.revokedAt = now;
+  const sessionsRevoked = revokeUserSessions(state, { organizationId, userId }, "membership_removed", principal.userId);
+  // Removal is never refused for this: someone who must leave has to be able to go. An operator reassigns such a project.
+  const projectsWithoutAdministrator = unmanagedProjects(state, organizationId, now).filter(id => !before.has(id));
+  audit(state, principal, "member.removed", "member", userId, { previous: role, sessionsRevoked,
+    grantsRevoked: grants.map(row => row.projectId).sort(), projectsWithoutAdministrator }, now);
+  return { userId, removedAt: iso(now), sessionsRevoked, grantsRevoked: grants.length, projectsWithoutAdministrator };
+}
+
 export function registerMemberRoutes(app: Hono<AppEnv>) {
   const target = (c: Context<AppEnv>) => {
     const state = c.get("store"), principal = c.get("principal")!, userId = Uuid.safeParse(c.req.param("userId"));
     return userId.success ? state.memberships.find(row => row.organizationId === principal.organizationId && row.userId === userId.data) : undefined;
   };
-  const audit = (state: MemoryStore, principal: Principal, kind: string, subjectType: "member" | "invitation", subjectId: string,
-    payload: Record<string, unknown>, createdAt: Date) =>
-    // No event holds an email address: audit events are never deleted.
-    appendAuditEvent(state, { organizationId: principal.organizationId, actorId: principal.userId, kind, subjectType, subjectId, payload, createdAt });
 
   app.get("/v1/members", c => {
     const state = c.get("store"), principal = c.get("principal");
@@ -73,15 +106,9 @@ export function registerMemberRoutes(app: Hono<AppEnv>) {
     const body = RoleChange.safeParse(await c.req.json().catch(() => null)), member = target(c), now = new Date();
     if (!member) return c.json({ error: "not_found" }, 404);
     if (!body.success) return c.json({ error: "validation_failed" }, 400);
-    const { role } = body.data, previous = member.role;
-    if (exceeds(principal, role, previous)) return c.json({ error: "role_exceeds_actor" }, 403);
-    if (role === previous) return c.json({ ...memberView(state, member), projectsWithoutAdministrator: [] });
-    if (lastOwner(state, member)) return c.json({ error: "last_owner_required" }, 409);
-    const before = new Set(unmanagedProjects(state, principal.organizationId, now));
-    member.role = role;
-    const projectsWithoutAdministrator = unmanagedProjects(state, principal.organizationId, now).filter(id => !before.has(id));
-    audit(state, principal, "member.role_changed", "member", member.userId, { role, previous, projectsWithoutAdministrator }, now);
-    return c.json({ ...memberView(state, member), projectsWithoutAdministrator });
+    const result = changeRole(state, principal, member, body.data.role, now);
+    if ("error" in result) return c.json({ error: result.error }, result.status);
+    return c.json({ ...memberView(state, member), ...result });
   });
 
   app.post("/v1/members/:userId/removal", c => {
@@ -89,19 +116,8 @@ export function registerMemberRoutes(app: Hono<AppEnv>) {
     if (!principal) return c.json({ error: "authenticated_mode_required" }, 409);
     const member = target(c), now = new Date();
     if (!member) return c.json({ error: "not_found" }, 404);
-    const { organizationId } = principal, { userId, role } = member;
-    if (exceeds(principal, role)) return c.json({ error: "role_exceeds_actor" }, 403);
-    if (lastOwner(state, member)) return c.json({ error: "last_owner_required" }, 409);
-    const before = new Set(unmanagedProjects(state, organizationId, now));
-    Object.assign(member, { role: "removed", removedAt: now });
-    const grants = state.projectGrants.filter(row => row.organizationId === organizationId && row.userId === userId && !row.revokedAt);
-    for (const grant of grants) grant.revokedAt = now;
-    const sessions = revokeUserSessions(state, { organizationId, userId }, "membership_removed", principal.userId);
-    // Removal is never refused for this: someone who must leave has to be able to go. An operator reassigns such a project.
-    const projectsWithoutAdministrator = unmanagedProjects(state, organizationId, now).filter(id => !before.has(id));
-    audit(state, principal, "member.removed", "member", userId, { previous: role, sessionsRevoked: sessions,
-      grantsRevoked: grants.map(row => row.projectId).sort(), projectsWithoutAdministrator }, now);
-    return c.json({ userId, removedAt: iso(now), sessionsRevoked: sessions, grantsRevoked: grants.length, projectsWithoutAdministrator });
+    const result = removeMember(state, principal, member, now);
+    return "error" in result ? c.json({ error: result.error }, result.status) : c.json(result);
   });
 
   app.get("/v1/invitations", c => {

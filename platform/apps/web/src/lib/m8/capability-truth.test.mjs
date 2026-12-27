@@ -26,7 +26,7 @@ test("each route said to read the owner API mounts the named reader", () => {
   }
   const reads = CAPABILITY_TRUTH.find((r) => r.capability === "Owner API reads");
   assert.deepEqual(reads.routes, OWNER_API_READERS.map((r) => r.route));
-  const words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"];
+  const words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one", "Twenty-two", "Twenty-three", "Twenty-four"];
   assert.equal(reads.status, `${words[OWNER_API_READERS.length]} routes`);
 });
 
@@ -45,7 +45,7 @@ test("OWNER_API_READERS agrees with the register's owner-endpoint routes", () =>
     assert.ok(!registered.has(route), `exception ${route} now has a register row; remove the exception`);
     assert.ok(reason.length > 20, `exception ${route} states its reason`);
   }
-  assert.deepEqual(Object.keys(OWNER_API_READER_EXCEPTIONS), ["/admin"]);
+  assert.deepEqual(Object.keys(OWNER_API_READER_EXCEPTIONS), []);
 });
 
 test("the sign-in row cites the sign-in page and session module, and claims no live check", () => {

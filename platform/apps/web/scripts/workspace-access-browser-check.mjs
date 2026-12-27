@@ -27,6 +27,7 @@ const identities = {
   },
 };
 const project = `project-${"a".repeat(120)}`;
+const ALPHA_NAME = "Seed round";
 const firstProjects = ["alpha", project];
 let projects = firstProjects;
 let projectMode = "normal";
@@ -36,6 +37,13 @@ const held = Promise.withResolvers();
 const release = Promise.withResolvers();
 const disconnected = Promise.withResolvers();
 const calls = [];
+// Refusals the owner API names (#1272, #1273). `other` is a code the page does not know and must not pass on.
+const refusals = {
+  "Bearer no-second-factor": { status: 401, code: "mfa_required" },
+  "Bearer closed-session": { status: 401, code: "session_revoked" },
+  "Bearer verifier-down": { status: 503, code: "identity_verifier_unavailable" },
+  "Bearer other": { status: 401, code: "internal_reason_not_for_the_page" },
+};
 
 function json(response, status, body) {
   response.writeHead(status, { "content-type": "application/json" });
@@ -51,6 +59,8 @@ const upstream = createServer(async (request, response) => {
   });
   if (token === "Bearer expired")
     return json(response, 401, { error: "unauthorized" });
+  if (Object.hasOwn(refusals, token ?? ""))
+    return json(response, refusals[token].status, { error: refusals[token].code, detail: "private upstream detail" });
   if (token === "Bearer revoked" || token === "Bearer missing-profile")
     return json(response, 403, { error: "membership_required" });
   const identity =
@@ -64,6 +74,11 @@ const upstream = createServer(async (request, response) => {
     return json(response, 200, { ...identity, email: "private@example.test" });
   if (request.url === "/v1/projects/beta/model-registry" && projects.includes("beta"))
     return json(response, 200, registry([]));
+  // Only alpha has a stored name. A name is asked for only after the service listed the project.
+  if (/^\/v1\/projects\/[^/]+\/name$/.test(request.url)) {
+    const projectId = decodeURIComponent(request.url.split("/")[3]);
+    return projectId === "alpha" && projects.includes("alpha") ? json(response, 200, { projectId, name: ALPHA_NAME }) : json(response, 404, { error: "not_found" });
+  }
   if (request.url !== "/v1/projects")
     return json(response, 500, { error: "unexpected_path" });
   if (holdStateRead) {
@@ -216,6 +231,8 @@ try {
   const select = page.getByRole("combobox", { name: "Project" });
   const shown = (pattern) => status.filter({ hasText: pattern }).waitFor();
   const options = () => select.locator("option").allTextContents();
+  /** Names arrive after the list, so a key press or a comparison waits for the name to be shown. */
+  const named = () => select.locator("option", { hasText: ALPHA_NAME }).waitFor({ state: "attached" });
 
   const switches = [];
   token = "first";
@@ -243,7 +260,8 @@ try {
     await openProjects.press("Enter");
     await page.waitForURL(access);
     await shown(/Choose an authorized project/);
-    await select.press("a");
+    await named();
+    await select.press("s");
     await shown(/Active project alpha/);
     await history("goBack", access);
     await history("goBack", builder);
@@ -367,6 +385,37 @@ try {
       await page.getByRole("heading", { name: "Find a model by the question it answers" }).waitFor();
     }
 
+    // #95: each refusal the service names has its own message, header and next step, and keeps the project link.
+    for (const [identity, message, header, canSignIn] of [
+      ["no-second-factor", /requires multi-factor sign-in/, "Multi-factor sign-in needed", true],
+      ["closed-session", /session is no longer open.*service does not say which/, "Signed out", true],
+      ["verifier-down", /sign-in could not be checked.*nothing was decided/, "Session not confirmed", false],
+      ["other", /current browser session is required/, "Signed out", true],
+    ]) {
+      const answer = await fetch(endpoint, { headers: { authorization: `Bearer ${identity}` } });
+      const { status: expected, code } = refusals[`Bearer ${identity}`];
+      assert.equal(answer.status, expected);
+      assert.equal(await answer.text(), identity === "other" ? "" : JSON.stringify({ error: code }), "only a known code is passed on");
+      token = identity;
+      await page.goto(`${entry}?project=alpha`);
+      await shown(message);
+      await retryTo(message);
+      assert.equal(await refresh.evaluate((node) => node === document.activeElement), true);
+      await page.locator("header.top").getByText(header, { exact: true }).waitFor();
+      assert.equal(await select.isDisabled(), true);
+      assert.deepEqual(await options(), ["Select a project"]);
+      const signInAgain = page.getByRole("link", { name: "Sign in through your organization" });
+      assert.equal(await signInAgain.count(), canSignIn ? 1 : 0, `${identity} sign-in link`);
+      if (canSignIn) assert.equal(await signInAgain.getAttribute("href"), "/workspace/access/sign-in?return=%2Fworkspace%2Faccess%3Fproject%3Dalpha");
+      else await page.getByRole("alert").filter({ hasText: "Your sign-in could not be checked." }).waitFor({ state: "attached" });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${identity} does not overflow at ${width}px`);
+      if (process.env.WEB_SHOTS) await page.screenshot({ path: join(process.env.WEB_SHOTS, `${identity}-${width}.png`), fullPage: true });
+      // Recovery: once the service accepts the person, the kept link opens the same project.
+      token = "first";
+      projects = firstProjects;
+      await retryTo(/Active project alpha/);
+    }
+
     token = "first";
     projects = [];
     await page.goto(entry);
@@ -405,7 +454,7 @@ try {
     await shown(/Active project beta/);
     assert.equal(await select.inputValue(), "beta");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    assert.ok(calls.slice(start).every((call) => ["/v1/auth/me", "/v1/projects"].includes(call.path)));
+    assert.ok(calls.slice(start).every((call) => ["/v1/auth/me", "/v1/projects", ...projects.map((id) => `/v1/projects/${id}/name`)].includes(call.path)));
     await target.press("Enter");
     await page.waitForURL("**/workspace/models?project=beta");
     await page.getByRole("heading", { name: "Model versions · beta" }).waitFor();
@@ -425,7 +474,8 @@ try {
       await select.evaluate((element) => element === document.activeElement),
       true,
     );
-    await select.press("a");
+    await named();
+    await select.press("s");
     await shown(/Active project alpha/);
     assert.equal(
       await select.evaluate((element) => element === document.activeElement),
@@ -450,7 +500,8 @@ try {
   projects = ["alpha"];
   await refresh.click();
   await shown(/previous project is no longer available/);
-  assert.deepEqual(await options(), ["Select a project", "alpha"]);
+  await named();
+  assert.deepEqual(await options(), ["Select a project", `${ALPHA_NAME} · alpha`]);
   for (const [mode, message] of [
     ["missing", /service is unavailable/],
     ["wrong_organization", /service is unavailable/],
@@ -508,7 +559,8 @@ try {
   release.resolve();
   assert.equal(await page.getByText(organizationA).count(), 0);
   await page.getByText(organizationB).waitFor();
-  assert.deepEqual(await options(), ["Select a project", "alpha", "beta"]);
+  await named();
+  assert.deepEqual(await options(), ["Select a project", `${ALPHA_NAME} · alpha`, "beta"]);
   assert.equal(await select.inputValue(), "");
 
   await select.selectOption("beta");
@@ -580,7 +632,8 @@ try {
       await shown(/Choose an authorized project/);
       await page.keyboard.press("Tab");
       assert.equal(await select.evaluate((node) => node === document.activeElement), true);
-      await select.press("a");
+      await named();
+      await select.press("s");
       await shown(/Active project alpha/);
       console.log(`${path} at ${width}px: empty, pending and unavailable share a stable description; keyboard retry recovered alpha.`);
     }
@@ -597,6 +650,13 @@ try {
     assert.equal(await region.getAttribute("tabindex"), "0");
     assert.equal(await region.getByRole("link", { name: "Open models for alpha" }).getAttribute("href"), "/workspace/models?project=alpha");
     assert.equal(await region.getByRole("link").count(), 2);
+    await region.getByRole("cell", { name: ALPHA_NAME, exact: true }).waitFor();
+    assert.equal(await region.getByRole("cell", { name: "No name", exact: true }).count(), 1, "a project without a name says so");
+    await named();
+    assert.deepEqual(await options(), ["Select a project", `${ALPHA_NAME} · alpha`, project]);
+    // An analyst gets the pages of the project, without the two that only an owner or administrator can use.
+    assert.deepEqual(await page.getByRole("region", { name: "Next supported actions" }).getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+      ["/workspace/models", "/workspace/datasets", "/venture-round-pack", "/reviews/cash", "/workspace/jobs"].map((path) => `${path}?project=alpha`));
     const header = page.locator("header.top");
     await header.getByText(`Signed in · ${identities.first.userId}`, { exact: true }).waitFor();
     assert.equal(await header.getByRole("link", { name: "Project access: alpha" }).getAttribute("href"), "/workspace/access?project=alpha");
@@ -617,6 +677,35 @@ try {
     await region.getByRole("link", { name: "Open models for alpha" }).waitFor();
   }
   console.log("Project table, service header and offline snapshot passed at 1440px, 390px and 320px.");
+
+  // The home card lists the same projects by name, opens one, and offers a new check when the service does not answer.
+  await page.goto(`${base}/home`);
+  const home = page.getByTestId("home-access");
+  await home.getByRole("link", { name: `Open project ${ALPHA_NAME} · alpha`, exact: true }).waitFor();
+  assert.equal(await home.getByRole("link", { name: /^Open project/ }).count(), 2);
+  await home.getByRole("link", { name: `Open project ${ALPHA_NAME} · alpha`, exact: true }).press("Enter");
+  await page.waitForURL("**/workspace/access?project=alpha");
+  await shown(/Active project alpha/);
+  projectMode = "missing";
+  await page.goto(`${base}/home`);
+  const again = home.getByRole("button", { name: "Check access again" });
+  await again.waitFor();
+  assert.equal(await home.getByRole("link", { name: /^Open project/ }).count(), 0);
+  projectMode = "normal";
+  await again.press("Enter");
+  await home.getByRole("link", { name: `Open project ${ALPHA_NAME} · alpha`, exact: true }).waitFor();
+
+  // The dataset page: a link names the project, the address keeps a later choice, and a project outside the list is refused.
+  await page.goto(`${base}/workspace/datasets?project=alpha`);
+  await named();
+  assert.equal(await select.inputValue(), "alpha");
+  await select.selectOption("");
+  assert.equal(new URL(page.url()).searchParams.get("project"), null);
+  await select.selectOption("alpha");
+  assert.equal(new URL(page.url()).searchParams.get("project"), "alpha");
+  await page.goto(`${base}/workspace/datasets?project=not-mine`);
+  await shown(/You cannot open project not-mine now\. Choose another one\./);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
   token = "second";
   async function checkNativeZoom() {
@@ -648,7 +737,8 @@ try {
     );
     const zoomSelect = zoomPage.getByRole("combobox", { name: "Project" });
     await zoomSelect.focus();
-    await zoomSelect.press("a");
+    await zoomSelect.locator("option", { hasText: ALPHA_NAME }).waitFor({ state: "attached" });
+    await zoomSelect.press("s");
     await zoomPage
       .getByRole("status")
       .filter({ hasText: "Active project alpha" })

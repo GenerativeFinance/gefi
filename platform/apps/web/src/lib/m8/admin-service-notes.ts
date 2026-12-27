@@ -1,26 +1,27 @@
 // Text for /admin about what administration the service has today and what it does not (#1517, #1518, #1576).
 // Kept here so a test can hold it to the merged routes and to the rule that it shows no amount and no control.
-// Route names are written as "GET /v1/members": the page itself calls none of them.
+// Route names are written as "GET /v1/members": /admin itself calls none of them, and links to the page that does.
 
-export type ServiceAbility = { action: string; routes: readonly string[]; limit: string };
+export type ServiceAbility = { action: string; routes: readonly string[]; limit: string; page: { href: string; label: string } };
+const PEOPLE = { href: "/workspace/access/people", label: "People in your organisation" }, PROJECTS = { href: "/workspace/access", label: "Your projects" };
 
 /** Routes on main in apps/api/src/member-routes.ts, project-grant-routes.ts and browser-sessions.ts; owner or admin only. */
 export const ADMIN_SERVICE_ABILITIES: readonly ServiceAbility[] = [
-  { action: "List the organisation's members", routes: ["GET /v1/members"], limit: "Members of your own organisation only." },
+  { action: "List the organisation's members", routes: ["GET /v1/members"], limit: "Members of your own organisation only.", page: PEOPLE },
   { action: "Change a member's role", routes: ["PUT /v1/members/{userId}"],
-    limit: "Only an owner can make someone an owner or change an owner's role. Refused when it would leave the organisation without an owner." },
+    limit: "Only an owner can make someone an owner or change an owner's role. Refused when it would leave the organisation without an owner.", page: PEOPLE },
   { action: "Remove a member", routes: ["POST /v1/members/{userId}/removal"],
-    limit: "Also ends that person's sessions and project grants. Only an owner can remove an owner. Refused for the last owner." },
+    limit: "Also ends that person's sessions and project grants. Only an owner can remove an owner. Refused for the last owner.", page: PEOPLE },
   { action: "List, create and revoke invitations", routes: ["GET /v1/invitations", "POST /v1/invitations", "POST /v1/invitations/{invitationId}/revocations"],
-    limit: "The service sends no email. The person who creates an invitation passes the link on. Only an owner can invite an owner." },
+    limit: "The service sends no email. The person who creates an invitation passes the link on. Only an owner can invite an owner.", page: PEOPLE },
   { action: "End another member's browser sessions", routes: ["POST /v1/users/{userId}/browser-sessions/revocations"],
-    limit: "Members of your own organisation only." },
+    limit: "Members of your own organisation only.", page: PEOPLE },
   { action: "List, give, change and revoke project grants", routes: ["GET /v1/projects/{projectId}/grants", "PUT /v1/projects/{projectId}/grants/{userId}", "POST /v1/projects/{projectId}/grants/{userId}/revocations"],
-    limit: "Only on a project you administer, never more than your own grant, and refused when it would leave the project without an administrator." },
+    limit: "Only on a project you administer, never more than your own grant, and refused when it would leave the project without an administrator.", page: PROJECTS },
 ];
 
 export const ADMIN_SERVICE_ABILITIES_NOTE =
-  "The service accepts these requests from an owner or an admin of the organisation, and only where it runs with signed-in identities. A demo service without sign-in refuses them. This page calls none of them yet: it has no form for them, so nothing here changes a member, a role, an invitation, a session or a grant.";
+  "The service accepts these requests from an owner or an admin of the organisation, and only where it runs with signed-in identities. A demo service without sign-in refuses them. This page sends none of them. The link after each one opens the page that does, where the service checks your role again.";
 
 export type NoService = { action: string; reason: string };
 export const ADMIN_NO_SERVICE: readonly NoService[] = [

@@ -141,11 +141,14 @@ const G07_PR = 1591;
 
 /** Templates proposed by open PRs (9–10 December 2026). Each may or may not exist on a given revision. */
 export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
+  near("(workspace)/data/uploads/page.tsx", "/data", 100, 2205, 1536),
+  near("(workspace)/reports/institutional/page.tsx", "/reports", 108, 2048, 1551),
   near("(public)/sign-in/page.tsx", "/", 328, 1205),
   near("(services)/workspace/access/sign-in/page.tsx", "/workspace/access", 95, 1416),
   near("(services)/workspace/access/project/page.tsx", "/workspace/access", 95, 2134, 1276),
   near("(services)/workspace/access/people/page.tsx", "/workspace/access", 95, 2144, 1276),
   named("(workspace)/(evidence-missing)/evidence/[...missing]/page.tsx", 101, 1416),
+  named("(services)/workspace/invitation/page.tsx", 95, 1884, 1276), // G11-S35 invitation, board only
   named("(workspace)/models/[slug]/[...view]/page.tsx", 97, 2152),
   near("(workspace)/governance/vendor-cases/page.tsx", "/governance", 104, 952, 122),
   named("(workspace)/evaluation/ranking-backtest/page.tsx", 103, 949, 179),
