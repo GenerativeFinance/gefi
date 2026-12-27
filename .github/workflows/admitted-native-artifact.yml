@@ -4,6 +4,9 @@ on:
     paths:
       - 'platform/services/zk-verifier/**'
       - 'platform/packages/service-contracts/**'
+      - 'platform/packages/db/drizzle/**'
+      - 'platform/apps/api/src/run-manifests.ts'
+      - 'platform/ci/current_owner.py'
       - '.github/workflows/admitted-native-artifact.yml'
   workflow_dispatch:
   workflow_call:
@@ -70,5 +73,60 @@ jobs:
         with:
           name: admitted-native-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/admitted-native-evidence/
+          if-no-files-found: error
+          retention-days: 14
+  # #1222: the job above keeps a 3 December copy of the API as its owner, as the compatibility check. This one uses the
+  # candidate itself, so a new migration or a changed owner module is run too. It is informational, and it does not run
+  # in the tiers Platform / Required reads (`inputs.tier` is set only there): whether it should gate is an owner decision.
+  current-owner-artifact:
+    if: ${{ !inputs.tier }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17.12
+        env:
+          POSTGRES_USER: gefi
+          POSTGRES_PASSWORD: public-fixture-only
+          POSTGRES_DB: gefi_native_artifacts_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U gefi -d gefi_native_artifacts_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: "1.91.1"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.22.3
+      - name: Candidate dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.33.3 --activate
+          pnpm --dir platform install --frozen-lockfile --ignore-scripts
+      - name: Actual normal Linux service
+        run: cargo +1.91.1 build --release --locked --manifest-path platform/services/zk-verifier/Cargo.toml --bin gefi-zk-verifier
+      - name: Admitted artifact to native verification with the candidate as owner
+        env:
+          GEFI_NATIVE_ARTIFACT_DATABASE: postgres://gefi:public-fixture-only@127.0.0.1:5432/gefi_native_artifacts_test
+        run: >-
+          python3 platform/services/zk-verifier/artifact-conformance/run.py
+          --owner .
+          --binary platform/services/zk-verifier/target/release/gefi-zk-verifier
+          --node "$(command -v node)"
+          --tsx platform/apps/api/node_modules/tsx/dist/loader.mjs
+          --out "$RUNNER_TEMP/current-owner-evidence"
+      - name: The applied migrations are the candidate's journal
+        run: python3 platform/ci/current_owner.py native_artifact "$RUNNER_TEMP/current-owner-evidence"
+      - name: Retain the current-owner observations
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: current-owner-admitted-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/current-owner-evidence/
           if-no-files-found: error
           retention-days: 14
