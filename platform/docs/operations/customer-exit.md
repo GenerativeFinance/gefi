@@ -24,7 +24,7 @@ If you add a table, add a line for it to `EXIT_TABLES`, with a `key` when it has
 
 | Part | Content |
 |---|---|
-| `exit.json` | Every table with its row count and digest, what was held back with the reason and another way to check it, and what was still open at the cutoff: jobs, reviews, model releases, holdout evaluations, grants, subscriptions, members and sessions |
+| `exit.json` | Every table with its row count and digest, what was held back with the reason and another way to check it, and what was still open at the cutoff: jobs, reviews, model releases, holdout evaluations, saved runs, grants, subscriptions, members and sessions |
 | `tables/` | The organisation's rows, one JSON object per line, written by PostgreSQL so that no number is rounded |
 | `read_exit_package.py` | A reader that needs only Python 3.10 |
 | `README.md` | How to check the package, and what is not in it |
@@ -38,7 +38,7 @@ Held back:
 
 ## What the reader checks
 
-Every file digest and row count, that every row with an organisation id has this one, the whole audit chain with the decisions it records, every run manifest and every result file. It then recalculates the monthly balances of each cash result from the stored inputs with its own code, and lists the results it could not recalculate.
+Every file digest and row count, that every row with an organisation id has this one, the whole audit chain with the decisions it records, every run manifest and every result file. It then recalculates the monthly balances of each cash result from the stored inputs with its own code, and lists the results it could not recalculate. Saved runs of approved definitions leave with their stored digests, but the reader does not check them.
 
 It cannot show that the package is complete, or who made it. Without the separate digest, it shows only that the package agrees with itself.
 
