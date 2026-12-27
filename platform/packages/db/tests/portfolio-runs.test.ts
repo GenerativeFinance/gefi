@@ -16,12 +16,12 @@ import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: 
 import { validateRegistry } from "../../schemas/src/domain/models.js";
 import { postgresRepository } from "../src/repository.js";
 
-// GF-M02 (#115): qualify the actual project result path for the portfolio optimiser.
-// The accepted producer and #901's retained readback exist, but the project valuation route has no
-// portfolio entry and the catalogue definition is still planned. This suite records what the real
-// route does today: discovery shows no project capability, other models' admitted evidence cannot
-// authorize a portfolio version, and run requests (feasible or infeasible inputs, owner or reader)
-// create no attempt, manifest or receipt.
+// GF-M02 (#115): the project result path for the portfolio optimiser before a project has activated it.
+// The valuation route has a portfolio entry since its experiment passed (#2235). An entry in the code is no
+// permission: in a project that has not adopted the evidence and activated the version, discovery shows no
+// project capability, other models' admitted evidence cannot authorize a portfolio version, and run requests
+// (feasible or infeasible inputs, owner or reader) create no attempt, manifest or receipt.
+// registered-model-runs.test.ts covers the runs after activation.
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const org = "e4020000-0000-4000-8000-000000000001";
 const owner = "e4020000-0000-4000-8000-000000000002";
@@ -40,22 +40,23 @@ const fixture = JSON.parse(readFileSync(join(root, "evaluation/fixtures/gfm02-re
 const input = (id: string) => fixture.cases.find((c: { id: string }) => c.id === id).input;
 const database = process.env.TEST_PORTFOLIO_DATABASE_URL;
 
-it("pins the portfolio declaration and keeps it outside the valuation route catalogue", () => {
+it("pins the portfolio declaration, whose entry in the valuation route activates nothing", () => {
   expect(hash(declaration)).toBe("a2a8ce4a69d68be76dff768f99252f3e0e04e382a226d99f5a7a00d0c9b33466");
   expect(fixture.producer).toBe("portfolio-optimiser-1.0.0");
-  expect(supportsValuationVersion(versionId)).toBe(false);
+  expect(supportsValuationVersion(versionId)).toBe(true);
   const definition = validateRegistry(catalogue).find(row => row.id === definitionId)!;
   expect({ availability: definition.availability, capabilities: definition.capabilities, experimentId: definition.experimentId })
     .toEqual({ availability: "planned", capabilities: [], experimentId: "GF-M02" });
   expect(["analytic", "infeasible"].map(id => typeof input(id))).toEqual(["object", "object"]);
 });
 
-it.runIf(database)("the actual project route exposes no portfolio execution and writes nothing", async () => {
+it.runIf(database)("the project route exposes no portfolio execution without an activation and writes nothing", async () => {
   const sql = postgres(database!);
   const repo = postgresRepository(database!);
   try {
     const producers = await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_PORTFOLIO_PYTHON });
-    expect(producers?.has(versionId) ?? false).toBe(false);
+    // The refusals below are only worth something when the service could run the version.
+    expect(producers?.has(versionId)).toBe(true);
     const bundles = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root });
     const security: ApiSecurity = {
       mode: "authenticated", identityEnvironment: "dev", audience: "portfolio-test",
