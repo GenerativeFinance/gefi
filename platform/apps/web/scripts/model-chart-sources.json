@@ -8229,14 +8229,15 @@
       "files": {
         "summary": {"path": "platform/evaluation/results/gfm75-cost-mechanics/summary.json"},
         "final": {"path": "platform/evaluation/results/gfm75-cost-mechanics/final-attempt-1.json"},
-        "practice": {"path": "platform/evaluation/results/gfm75-cost-mechanics/development-attempt-1.json"}
+        "practice": {"path": "platform/evaluation/results/gfm75-cost-mechanics/development-attempt-1.json"},
+        "declared": {"path": "platform/services/quant-engine/declarations/strategy-joint-lots-1.0.0.json", "names": "experimentId"}
       },
       "units": {
         "return as a share of the money": [],
         "US cents": ["final:observations[0].output.baseline.currency", "final:observations[0].output.units.money"],
         "portfolios": []
       },
-      "test": {"name": "Trading costs on made-up portfolios", "outcome": "final:status"},
+      "test": {"name": "Trading costs on made-up portfolios", "outcome": "final:status", "note": "The test used another version of the model, which looks at each asset alone.", "because": ["final:observations[0].output.modelVersion", "declared:producer.version"]},
       "data": {"label": "Made-up (synthetic) data", "stated": "final:scope"},
       "views": [
         {

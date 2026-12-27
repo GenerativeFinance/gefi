@@ -246,6 +246,13 @@
       "basis": "registered_text_and_measurement_code",
       "derivation": "25 checks on the 7 frozen reference cases. 7 reference executions plus 194: 7 bond pairs x 2 settlement dates x 3 markets = 42, each also with twice the face and lot, with an extra mark inside each interval and with its paths in reverse order, and 26 refusals."
     },
+    "GF-M75": {
+      "protocolSha256": "196cd5d052c6c8e566154a7c719c0f97842842d1cac92246194d38f98b96e7f5",
+      "referenceChecks": 63,
+      "modelExecutions": 993,
+      "basis": "registered_text_and_measurement_code",
+      "derivation": "63 checks on the 15 frozen reference cases. 15 reference executions plus 978: 4 portfolios x 4 signal sets x 4 limit sets x 3 cost sets = 192, each also in another currency unit, with split shares and in another order (768), once more with wider limits for the 174 that return positions, and 36 refusals."
+    },
     "GF-M61": {
       "protocolSha256": "4dfae9d61d41b72d996a9814feff0dfda24b5138031ead4a7378982d9018eb92",
       "referenceChecks": 36,

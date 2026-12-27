@@ -113,3 +113,37 @@ test("lists the filled values that a scenario can change, choices and dates incl
   assert.deepEqual(changeable(node, draft), [{ path: "rate", decimal: true }, { path: "rows.0", decimal: false }, { path: "rows.1", decimal: false }]);
   assert.deepEqual(filledPlaces(node, emptyDraft(node)), []);
 });
+
+test("draws a table of named values as rows, and says which row is wrong", () => {
+  const schema = schemaOf("strategy-joint-lots-1.0.0"), node = formNode(schema);
+  const { input } = read("tests/reference_studies/strategy-joint-lots-2026-12-27-observed.json").cases[0], draft = draftOf(node, structuredClone(input));
+  const upper = "construction.constraints.upper", names = Object.keys(input.construction.constraints.upper);
+  const paths = change => readForm(schema, node, change).problems.map(item => item.path);
+  assert.deepEqual(draftAt(draft, upper).items.map(item => item.fields.name), names);
+  assert.deepEqual(readForm(schema, node, draft).input, input);
+  assert.deepEqual(readForm(schema, node, withDraft(draft, `${upper}.0.name`, "other")).input.construction.constraints.upper, { other: input.construction.constraints.upper[names[0]], ...Object.fromEntries(Object.entries(input.construction.constraints.upper).slice(1)) });
+  assert.deepEqual(paths(withDraft(draft, `${upper}.0.name`, "")), [`${upper}.0.name`]);
+  assert.deepEqual(paths(withDraft(draft, `${upper}.0.name`, "two words")), [`${upper}.0.name`]);
+  assert.deepEqual(paths(withDraft(draft, `${upper}.0.value`, "007")), [`${upper}.0.value`]);
+  assert.deepEqual(paths(withDraft(draft, `${upper}.1.name`, names[0])), [`${upper}.1.name`]);
+  // Each trade limit is named, and at least one is required.
+  assert.deepEqual(paths(withDraft(draft, "jointPolicy.maxTradeShares", { items: [] })), ["jointPolicy.maxTradeShares"]);
+  // A name with a point in it, and one that starts another name.
+  const odd = { type: "object", additionalProperties: { type: "object", required: ["b"], properties: { b: { type: "integer", minimum: 1 } } } }, form = formNode(odd);
+  const wrong = draftOf(form, { a: { b: 1 }, "a.b": { b: 0 } });
+  assert.deepEqual(readForm(odd, form, wrong).problems.map(item => item.path), ["1.value.b"]);
+  // A name that JavaScript treats in its own way stays an ordinary name.
+  const plain = { type: "object", additionalProperties: { type: "integer" } }, own = JSON.parse('{"__proto__":3,"b":4}');
+  assert.deepEqual(Object.entries(readForm(plain, formNode(plain), draftOf(formNode(plain), own)).input), [["__proto__", 3], ["b", 4]]);
+});
+
+test("checks the rules of a table of named values", () => {
+  const schema = { type: "object", patternProperties: { "^[a-z]$": { type: "integer" } }, additionalProperties: false, minProperties: 1, maxProperties: 2 };
+  const texts = value => schemaProblems(schema, value).map(item => [item.path, item.text]);
+  assert.deepEqual(texts({ a: 1 }), []);
+  assert.deepEqual(texts({}), [["", "Add at least 1."]]);
+  assert.deepEqual(texts({ a: 1, b: 2, c: 3 }), [["", "Use at most 2."]]);
+  assert.deepEqual(texts({ a: "1" }), [["a", "This has the wrong type."]]);
+  assert.deepEqual(texts({ A: 1 }), [["A", "This field is not allowed here."]]);
+  assert.deepEqual(schemaProblems({ type: "object", propertyNames: { pattern: "^[a-z]$" }, additionalProperties: true }, { A: 1 }).map(item => item.path), ["A"]);
+});

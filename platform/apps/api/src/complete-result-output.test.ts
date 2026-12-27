@@ -176,3 +176,40 @@ describe("output rule of fixed-income-arb-1.0.1 (#172)", () => {
     expect(() => check({ computationStatus: "computed" })).toThrow();
   });
 });
+
+describe("output rule of strategy-joint-lots-1.0.0 (#187)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/strategy-joint-lots-2026-12-27-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}) => checkedOutput("strategy-joint-lots-1_0_0", "strategy-joint-lots-1.0.0", recorded(id).input, { ...recorded(id).observed, ...change });
+  const { targets, search, riskModel } = recorded("two_assets_and_a_gross_limit").observed;
+
+  it.each([
+    ["two_assets_and_a_gross_limit", "passed", "valuation_output_recorded"],
+    ["old_signal_freezes_the_position", "passed", "valuation_output_recorded"],
+    ["turnover_too_large", "blocked", "NO_FEASIBLE_DECLARED_GRID_POINT"],
+    ["too_many_points", "blocked", "JOINT_CANDIDATE_LIMIT"],
+    ["no_usable_signal", "blocked", "NO_ELIGIBLE_SIGNAL"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "strategy-nonlinear-costs-1.0.0" }],
+    ["another currency", { currency: "EUR" }],
+    ["another portfolio value", { navMinor: { numerator: "1", denominator: "1" } }],
+    ["another risk table", { riskModel: { ...riskModel, version: "2" } }],
+    ["another size limit", { search: { ...search, maxJointCandidates: 5 } }],
+    ["a missing asset", { targets: targets.slice(1) }],
+    ["another holding", { targets: [{ ...targets[0], currentShares: 5 }, targets[1]] }],
+    ["no positions in a computed result", { targets: null }],
+    ["positions in a result without a proposal", { computationStatus: "infeasible", reason: "NO_FEASIBLE_DECLARED_GRID_POINT" }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check("two_assets_and_a_gross_limit", change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses another model and an unknown status", () => {
+    expect(() => check("two_assets_and_a_gross_limit", { model: "GF-M70" })).toThrow();
+    expect(() => check("two_assets_and_a_gross_limit", { computationStatus: "computed_provisional" })).toThrow();
+  });
+});

@@ -9203,5 +9203,152 @@
         }
       }
     }
+  },
+  {
+    "id": "strategy-joint-lots-2026-12-27",
+    "modelDefinitionId": "model-strategy-construction-engine",
+    "producer": "gefi_quant.strategy_joint_lots.construct_joint_lots",
+    "fixtureSha256": "02c8a07a2bc3719fbb0072f04290ee58a61c7db5f04129ae13e638660b6e0bc9",
+    "protocolDigest": "7bffd050f1f038c2f37fceb52a0eed4f4ca4e35bede6be2a11c4849d5fdf63cd",
+    "population": [
+      "cost_leaves_too_little_cash",
+      "covariance_that_cannot_exist_rejected",
+      "equal_assets_take_the_first_in_order",
+      "no_reason_to_trade_keeps_the_holding",
+      "no_usable_signal",
+      "odd_holding_may_stay",
+      "old_signal_freezes_the_position",
+      "perfect_hedge_with_a_short_position",
+      "proof_required_blocked",
+      "signal_from_the_future_rejected",
+      "tiers_and_impact",
+      "too_many_points",
+      "trade_limit_in_shares",
+      "turnover_too_large",
+      "two_assets_and_a_gross_limit"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "portfolio search outcome",
+        "denominator": 13
+      },
+      "reason": {
+        "unit": "portfolio search reason",
+        "denominator": 2
+      },
+      "targets": {
+        "unit": "absent proposal",
+        "denominator": 1
+      },
+      "targets.0.targetShares": {
+        "unit": "shares",
+        "denominator": 8
+      },
+      "targets.0.tradeShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "targets.1.targetShares": {
+        "unit": "shares",
+        "denominator": 5
+      },
+      "constraints.residuals.byAsset.0.liquiditySlackShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "objective.net": {
+        "unit": "rational fraction of the portfolio",
+        "denominator": 6
+      },
+      "objective.expectedAlpha": {
+        "unit": "rational fraction of the portfolio",
+        "denominator": 2
+      },
+      "objective.oneWayTurnover": {
+        "unit": "rational fraction of the portfolio",
+        "denominator": 2
+      },
+      "objective.annualisedVariance": {
+        "unit": "rational variance per year",
+        "denominator": 2
+      },
+      "costs.costChargedMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 2
+      },
+      "objective.postCostCashMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 2
+      },
+      "objective.preCostCashMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "costs.assets.0.tierCostMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "costs.assets.0.impactCostMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "search.candidateCount": {
+        "unit": "count of position sets",
+        "denominator": 3
+      },
+      "search.feasibleCandidates": {
+        "unit": "count of position sets",
+        "denominator": 1
+      },
+      "search.enumeratedCandidates": {
+        "unit": "count of position sets",
+        "denominator": 1
+      },
+      "search.rejections.gross": {
+        "unit": "count of position sets",
+        "denominator": 1
+      },
+      "search.rejections.turnover": {
+        "unit": "count of position sets",
+        "denominator": 1
+      },
+      "search.rejections.post_cost_cash": {
+        "unit": "count of position sets",
+        "denominator": 1
+      },
+      "search.domainByAsset.0.includeHeld": {
+        "unit": "whether an odd holding may stay",
+        "denominator": 1
+      },
+      "signalEligibility.0.status": {
+        "unit": "signal status tag",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "d55c43cb9319a555548d28a19a5a499c7e6c04920679f15bf84ad95f7dc340fe",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M75",
+      "algorithmVersion": "strategy-joint-lots-1.0.0",
+      "unitlessOutcomes": {
+        "covariance_that_cannot_exist_rejected": {
+          "errorCode": "COVARIANCE_NOT_PSD",
+          "field": "covarianceModel.covariance"
+        },
+        "signal_from_the_future_rejected": {
+          "errorCode": "LOOK_AHEAD",
+          "field": "signals.asOf"
+        }
+      }
+    }
   }
 ]

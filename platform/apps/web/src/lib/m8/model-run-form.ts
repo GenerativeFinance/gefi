@@ -10,7 +10,8 @@ type Schema = Record<string, unknown>;
 
 export type FormNode =
   | { kind: "object"; fields: { name: string; node: FormNode; required: boolean }[] }
-  | { kind: "list"; item: FormNode; min: number; max: number | null }
+  /** With `names`, the rows stand for an object whose field names the person chooses, such as one weight for each asset. Each row holds a `name` and a `value`. */
+  | { kind: "list"; item: FormNode; min: number; max: number | null; names?: { pattern: string | null } }
   | { kind: "choice"; options: { label: string; node: FormNode }[] }
   | { kind: "fixed"; value: Json }
   | { kind: "enum"; values: (string | number | null)[] }
@@ -92,6 +93,16 @@ function fieldSchema(owner: Schema, name: string, child: unknown): unknown {
   return allowed.every(item => Object.hasOwn(item, "const")) ? { enum: allowed.map(item => item.const) } : { anyOf: allowed };
 }
 
+/** The one schema that every value of a table shares, and the pattern of its names. Null when the object is not such a table. */
+function tableOf(own: Schema): { values: Schema; pattern: string | null } | null {
+  if (own.type !== "object" || own.properties !== undefined || own.required !== undefined) return null;
+  const named = isObject(own.patternProperties) ? Object.entries(own.patternProperties) : [];
+  if (named.length === 1 && own.additionalProperties === false && own.propertyNames === undefined && isObject(named[0]![1])) return { values: named[0]![1], pattern: named[0]![0] };
+  if (named.length || !isObject(own.additionalProperties)) return null;
+  const names = isObject(own.propertyNames) ? own.propertyNames.pattern : undefined;
+  return { values: own.additionalProperties, pattern: typeof names === "string" ? names : null };
+}
+
 export function formNode(schema: unknown, defs: Schema = definitionsOf(schema), depth = 0): FormNode {
   if (depth > MAX_DEPTH) return { kind: "json" };
   let own: Schema;
@@ -113,6 +124,10 @@ export function formNode(schema: unknown, defs: Schema = definitionsOf(schema), 
     return { kind: "object", fields: Object.entries(own.properties)
       .map(([name, child]) => ({ name, node: formNode(fieldSchema(own, name, child), defs, depth + 1), required: required.has(name) })) };
   }
+  const table = tableOf(own);
+  if (table) return { kind: "list", names: { pattern: table.pattern }, min: typeof own.minProperties === "number" ? own.minProperties : 0,
+    max: typeof own.maxProperties === "number" ? own.maxProperties : null,
+    item: { kind: "object", fields: [{ name: "name", node: { kind: "text", format: "text" }, required: true }, { name: "value", node: formNode(table.values, defs, depth + 1), required: true }] } };
   if (own.type === "array" && isObject(own.items)) {
     return { kind: "list", item: formNode(own.items, defs, depth + 1), min: typeof own.minItems === "number" ? own.minItems : 0,
       max: typeof own.maxItems === "number" ? own.maxItems : null };
@@ -143,6 +158,10 @@ export function draftOf(node: FormNode, value: Json): Draft {
     if (Object.keys(value).some(key => !node.fields.some(field => field.name === key))) throw new Error("input_shape_mismatch");
     return { fields: Object.fromEntries(node.fields.flatMap(({ name, node: child, required }) =>
       Object.hasOwn(value, name) ? [[name, draftOf(child, value[name] as Json)]] : required ? [[name, emptyDraft(child)]] : [])) };
+  }
+  if (node.kind === "list" && node.names) {
+    if (!isObject(value)) throw new Error("input_shape_mismatch");
+    return { items: Object.entries(value).map(([name, item]) => draftOf(node.item, { name, value: item as Json })) };
   }
   if (node.kind === "list") {
     if (!Array.isArray(value)) throw new Error("input_shape_mismatch");
@@ -185,6 +204,16 @@ export function valueOf(node: FormNode, draft: Draft | undefined, path = ""): { 
   if (node.kind === "list") {
     const items = isObject(draft) && "items" in draft ? draft.items as Draft[] : [];
     const read = items.map((item, index) => valueOf(node.item, item, join(path, index)));
+    if (node.names) {
+      const rows = read.map(result => result.value as { name: Json; value: Json }), pattern = node.names.pattern, seen = new Set<Json>();
+      const names = rows.flatMap(({ name }, index) => {
+        if (typeof name !== "string") return [];
+        const text = seen.has(name) ? "Do not repeat a name." : pattern !== null && !new RegExp(pattern, "u").test(name) ? patternText(pattern) : null;
+        seen.add(name);
+        return text === null ? [] : [{ path: join(join(path, index), "name"), text }];
+      });
+      return { value: Object.fromEntries(rows.map(row => [String(row.name), row.value])), problems: [...read.flatMap(result => result.problems), ...names] };
+    }
     return { value: read.map(result => result.value), problems: read.flatMap(result => result.problems) };
   }
   if (node.kind === "choice") {
@@ -222,7 +251,7 @@ function isDay(text: string) {
 
 const KNOWN = new Set(["$schema", "$comment", "$defs", "$ref", "type", "const", "enum", "properties", "required", "additionalProperties", "items", "minItems", "maxItems",
   "uniqueItems", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "pattern", "format", "oneOf", "anyOf", "allOf", "not",
-  "if", "then", "else", "title", "description", "default"]);
+  "if", "then", "else", "title", "description", "default", "propertyNames", "patternProperties", "minProperties", "maxProperties"]);
 const same = (a: unknown, b: unknown) => sorted(a) === sorted(b);
 const sorted = (value: unknown): string => JSON.stringify(value, (_, item) => isObject(item)
   ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a < b ? -1 : 1)) : item);
@@ -263,11 +292,17 @@ export function schemaProblems(schema: unknown, value: unknown, defs: Schema = d
     if (schema.items !== undefined) value.forEach((item, index) => found.push(...check(schema.items, join(path, index), item)));
   }
   if (isObject(value)) {
+    const count = Object.keys(value).length;
+    if (typeof schema.minProperties === "number" && count < schema.minProperties) add(`Add at least ${schema.minProperties}.`);
+    if (typeof schema.maxProperties === "number" && count > schema.maxProperties) add(`Use at most ${schema.maxProperties}.`);
     const properties = isObject(schema.properties) ? schema.properties : {};
     for (const name of Array.isArray(schema.required) ? schema.required.map(String) : []) if (!Object.hasOwn(value, name)) add("This field is required.", join(path, name));
     for (const [name, item] of Object.entries(value)) {
+      const matching = Object.entries(isObject(schema.patternProperties) ? schema.patternProperties : {}).filter(([pattern]) => new RegExp(pattern, "u").test(name));
+      if (schema.propertyNames !== undefined) found.push(...check(schema.propertyNames, join(path, name), name));
       if (Object.hasOwn(properties, name)) found.push(...check(properties[name], join(path, name), item));
-      else if (schema.additionalProperties !== undefined) found.push(...check(schema.additionalProperties, join(path, name), item));
+      for (const [, part] of matching) found.push(...check(part, join(path, name), item));
+      if (!Object.hasOwn(properties, name) && !matching.length && schema.additionalProperties !== undefined) found.push(...check(schema.additionalProperties, join(path, name), item));
     }
   }
   if (Array.isArray(schema.allOf)) for (const part of schema.allOf) found.push(...check(part));
@@ -291,10 +326,30 @@ function patternText(pattern: string) {
   return `Use the form ${pattern}.`;
 }
 
+/** The place in the form that holds a place of the input. They differ in a table, whose rows the form counts and the input names. A name may hold points. */
+function placeIn(node: FormNode, draft: Draft | undefined, path: string): string {
+  if (path === "") return "";
+  if (node.kind === "choice") {
+    const chosen = isObject(draft) && "option" in draft ? draft as { option: number; value: Draft } : null, option = chosen && node.options[chosen.option];
+    return option ? placeIn(option.node, chosen.value, path) : path;
+  }
+  const inside = (part: string | number, child: FormNode | undefined, entry: Draft | undefined, rest: string) => join(String(part), child ? placeIn(child, entry, rest) : rest).replace(/\.$/, "");
+  if (node.kind === "list" && node.names) {
+    const items = isObject(draft) && "items" in draft ? draft.items as { fields: Record<string, Draft> }[] : [], value = node.item.kind === "object" ? node.item.fields[1]!.node : undefined;
+    const names = items.map(item => String(item.fields?.name ?? "").trim());
+    const index = names.reduce((best, name, at) => (path === name || path.startsWith(`${name}.`)) && name.length > (names[best]?.length ?? -1) ? at : best, -1);
+    return index < 0 ? path : inside(`${index}.value`, value, items[index]!.fields.value, path.slice(names[index]!.length + 1));
+  }
+  const [part, ...rest] = path.split("."), inner = rest.join(".");
+  if (node.kind === "object") return inside(part!, node.fields.find(field => field.name === part)?.node, isObject(draft) && "fields" in draft ? (draft.fields as Record<string, Draft>)[part!] : undefined, inner);
+  if (node.kind === "list") return inside(part!, node.item, isObject(draft) && "items" in draft ? (draft.items as Draft[])[Number(part)] : undefined, inner);
+  return path;
+}
+
 /** The input to send, or what has to be corrected first. */
 export function readForm(schema: unknown, node: FormNode, draft: Draft): { input: Record<string, Json>; problems: [] } | { input: null; problems: Problem[] } {
   const { value, problems } = valueOf(node, draft);
-  const found = problems.length ? problems : schemaProblems(schema, value);
+  const found = problems.length ? problems : schemaProblems(schema, value).map(item => ({ ...item, path: placeIn(node, draft, item.path) }));
   return found.length || !isObject(value) ? { input: null, problems: found.length ? found : [{ path: "", text: "The input must be an object." }] }
     : { input: value as Record<string, Json>, problems: [] };
 }

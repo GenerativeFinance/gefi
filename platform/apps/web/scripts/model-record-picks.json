@@ -3089,46 +3089,42 @@
    ]
   },
   "GF-M75": {
-   "version": {
-    "file": "strategy-nonlinear-costs-1.0.0.json",
-    "chosenBy": "hand",
-    "reason": "Three versions were declared when this record was built. This one turns signals into positions with full costs, and a recorded study measured it. One of the others only combines signals, and the third one searches several assets together.",
-    "measuredIn": ["platform/evaluation/protocols/gfm75-cost-mechanics-v1.json"],
-    "others": ["signal-composition-1.0.0.json","strategy-joint-lots-1.0.0.json"]
-   },
+   "version": {"file":"strategy-joint-lots-1.0.0.json","chosenBy":"admitted","others":["signal-composition-1.0.0.json","strategy-nonlinear-costs-1.0.0.json"]},
    "question": [
-    {"kind":"study","file":"platform/evaluation/protocols/gfm75-cost-mechanics-v1.json"},
+    {"kind":"study","file":"platform/evaluation/gfm_protocols/GF-M75.json","at":"researchQuestion.question"},
     {"kind":"research","file":"platform/docs/financial/gf-m75-strategy-construction-engine-research.md","quote":"A strategy-construction engine converts a supplied signal or ranking into an explicit, constrained proposal for portfolio exposures and position sizes."}
    ],
    "outputs": [
-    {"path":"costAware.stages.search.assets[0].chosenShares","label":"Shares to hold when costs count","kind":"shares","unit":"units.shares","exampleLabel":"Shares of the first asset when costs count"},
-    {"path":"costAware.oneWayTurnover","label":"Part of the portfolio that changes","kind":"number","unit":"units.turnover"},
-    {"path":"comparison.baselineUnderConvexCost.repricedCostMinor","label":"Cost of the plan that ignores rising costs","kind":"minor_units","unit":"units.money"},
-    {"path":"costAware.residualCashMinor","label":"Cash that is left","kind":"minor_units","unit":"units.money"}
+    {"path":"targets[0].targetShares","label":"Shares to hold of each asset","kind":"count","unit":"units.shares","exampleLabel":"Shares to hold of the first asset"},
+    {"path":"objective.oneWayTurnover","label":"Part of the portfolio that changes","kind":"ratio","unit":"units.turnover"},
+    {"path":"costs.costChargedMinor","label":"Cost of the trades","kind":"minor_units","unit":"units.money"}
    ],
    "inputs": [
     {"path":"construction.signals","label":"Signals for each asset","kind":"rows"},
     {"path":"construction.portfolio.navMinor","label":"Value of the portfolio","kind":"minor_units","unit":"units.money"},
     {"path":"construction.portfolio.positions","label":"Positions you hold now","kind":"rows"},
-    {"path":"construction.riskModel.annualisedVol{A}","label":"Yearly movement of each asset","kind":"number","exampleLabel":"Yearly movement of asset A"},
+    {"path":"covarianceModel.covariance","label":"How the asset prices move, alone and together","kind":"rows"},
     {"path":"construction.constraints.maxGross","label":"Largest sum of all positions","kind":"number"},
     {"path":"convexCostModel.tiers","label":"Cost steps for larger trades","kind":"rows"}
    ],
    "method": {
-    "give": "You give a signal for each asset, your positions now, how much each asset moves, your limits, and a cost table in which larger trades cost more for each share.",
-    "does": "The calculation divides each signal by the movement of the asset, so that calm assets get more weight. Then it moves from your position toward that target only as far as the gain is worth the cost.",
-    "get": "You get the shares to hold, the trades, their cost, the cash that is left, and a plan that ignores rising costs for comparison. A broken limit is shown and not repaired. No order is sent.",
+    "give": "You give one to three assets with a signal for each, your positions now, a table that says how the prices move alone and together, your limits, and a cost table in which larger trades cost more for each share.",
+    "does": "The calculation lists every allowed set of positions in whole lots. For each set it takes the signals, subtracts the risk and the cost of the trades, and keeps the best one. An asset whose signal is old or missing keeps its position.",
+    "get": "You get the shares to hold, the trades, their cost, the cash that is left and the room under each limit. When no set meets your limits, no positions are given. No order is sent.",
     "rules": [
-     {"file":"platform/services/quant-engine/STRATEGY-NONLINEAR-COSTS-HANDOFF.md","quote":"cost(q) = price*sum_i rate_i*(shares of |q| in band i) + eta*price*|q|*(|q|/ADV)^(p-1)."},
-     {"file":"platform/services/quant-engine/STRATEGY-NONLINEAR-COSTS-HANDOFF.md","quote":"The search maximises the slice-1 composite alphaScale*w*score - riskAversion*(w*vol)^2 - cost(s - held)/NAV."},
-     {"file":"platform/services/quant-engine/STRATEGY-CONSTRUCTION-HANDOFF.md","quote":"Raw weight score/vol, scaled so sum|w| = targetGross exactly"}
+     {"file":"platform/services/quant-engine/STRATEGY-JOINT-LOTS-HANDOFF.md","quote":"alphaScale * sum(eligible_weight * score) - riskAversion * w'Σw - fee/NAV"},
+     {"file":"platform/services/quant-engine/STRATEGY-JOINT-LOTS-HANDOFF.md","quote":"Only the final chosen proposal charges costs. Search and constraints charge zero."},
+     {"file":"platform/services/quant-engine/STRATEGY-JOINT-LOTS-HANDOFF.md","quote":"sum(targetExposureMinor) + postCostCashMinor + fee = NAV"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/strategy-nonlinear-costs-1.0.0-example.json",
+    "file": "platform/services/quant-engine/tests/reference_studies/strategy-joint-lots-2026-12-27-observed.json",
+    "input": "cases[two_assets_and_a_gross_limit].input",
+    "output": "cases[two_assets_and_a_gross_limit].observed",
+    "working": ["cases[two_assets_and_a_gross_limit].reference"],
     "inputs": [{"path":"construction.signals[0].score","label":"Signal of the first asset","kind":"number"}],
-    "outputs": [{"path":"comparison.baselineLinearCharged.chargedCostMinor","label":"Cost with a simple flat rate","kind":"minor_units"}],
-    "origin": {"file":"platform/services/quant-engine/tests/reference_studies/strategy-nonlinear-costs-2026-12-04-observed.json","at":"scope","input":"cases[0].input"}
+    "outputs": [{"path":"objective.postCostCashMinor","label":"Cash that is left","kind":"minor_units"}],
+    "origin": {"at":"scope"}
    }
   },
   "GF-M76": {

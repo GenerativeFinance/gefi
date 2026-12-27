@@ -6038,7 +6038,7 @@
       }
      ],
      "baseline": {"text":"The older version of the model, charged with the same costs.","facts":{"In the test plan":"plan:engines.baseline"}},
-     "notes": [
+     "notes": ["The test used another version of the model, which looks at each asset alone. It is not the version described on this page.",
       "In the earlier trial run the older version earned more on average, and the range of the difference includes zero.",
       "In the first group the older version earned more.",
       "The record calls these decimal numbers an approximation, made for people to read. The exact fractions stand in the result file."
@@ -6087,7 +6087,7 @@
       }
      ],
      "baseline": {"text":"The older version of the model, charged with the same costs.","facts":{"In the test plan":"plan:engines.baseline"}},
-     "notes": ["The record calls these decimal numbers an approximation, made for people to read. The exact fractions stand in the result file."],
+     "notes": ["The test used another version of the model, which looks at each asset alone. It is not the version described on this page.","The record calls these decimal numbers an approximation, made for people to read. The exact fractions stand in the result file."],
      "costs": {
       "text": "The cost of a trade rises with its size.",
       "facts": {
@@ -6123,7 +6123,7 @@
       }
      ],
      "baseline": {"text":"The older version of the model, and no trades.","facts":{"In the test plan":"plan:engines.baseline"}},
-     "notes": ["The user supplies the signals. The model turns them into a portfolio."],
+     "notes": ["The test used another version of the model, which looks at each asset alone. It is not the version described on this page.","The user supplies the signals. The model turns them into a portfolio."],
      "limits": ["result:descriptive.unavailableReasons.predictiveIntervalCoverage","plan:limitations[1]"]
     },
     {
