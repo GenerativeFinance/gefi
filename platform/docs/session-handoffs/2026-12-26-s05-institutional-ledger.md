@@ -30,7 +30,7 @@ Each PR contains the ones above it. Use merge commits. They include main `586c28
 | #2214 | `/funding/applications`: funding gap, application, review, file, award duties | #1568 to #1573 |
 | #2215 | `/governance/controls`: control register | #1555 |
 | #2218 | `/admin/activity/exports`: audit exports with a file check | #1557 |
-| the PR after #2218 | The rehearsal in the browser, and figures that leave with the data (below) | #1579, #1537 |
+| #2220 | The rehearsal in the browser, and figures that leave with the data (below) | #1579, #1537 |
 
 Numbers held by other open PRs: #2051 and #1972 use 0056 and 0057, #2130 uses 0058, #2111 uses 0060 and 0061, #2154 uses 0063 and 0064. The journal must stay in time order. If a lower number merges after this stack, its journal time must be moved later.
 
