@@ -43,7 +43,7 @@ question 3; the proposed stance, not decided).
 
 - Term: `{{START_DATE}}` to `{{END_DATE}}`.
 - Fee: `{{FIXED_FEE}}` `{{CURRENCY}}`, fixed, invoiced off-platform by the provider
-  (#1255 part 2 proposed default; no on-platform payment exists). No trial, usage billing
+  (#1255 part 2; no on-platform payment exists). No trial, usage billing
   or creator reward is part of this pilot.
 
 ## 5. Data terms

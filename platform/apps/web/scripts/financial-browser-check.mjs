@@ -71,7 +71,7 @@ try {
     await growthField.fill("abc");
     assert.equal(await region.getByTestId("reading-A-03").count(), 0);
     await region.getByRole("button", { name: "Calculate local snapshot" }).click();
-    await region.getByText("Enter a percentage as a number, such as 3 or 2.5").waitFor();
+    await region.getByText("Enter a percentage such as 3 or 2.5. Use a period for decimals, with no commas or internal spaces.").waitFor();
     await growthField.fill("3");
     assert.equal(
       await region.getByTestId("reading-A-03").textContent(),
