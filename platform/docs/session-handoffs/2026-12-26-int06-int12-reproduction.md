@@ -1,4 +1,4 @@
-# INT-06 to INT-12: reproduction on main, and the page assistance contract
+# INT-06 to INT-12: reproduction on main
 
 - **Date:** 26 December 2026
 - **Pinned revision:** main at `fcb0d52dc502f48e149997e24c197848da9d2448`
@@ -53,48 +53,25 @@ Nothing in this run changes #2160's "What is missing" column. The owner's open d
 4. A model and hardware approval for real qualification (#1647-#1650). Until then no model is routed.
 5. Where isolated execution and held-out custody will run (#1656, #1657).
 
-## New: the page assistance contract (#1602)
+## No new page contract
 
-The assignment asks for an application-facing contract, so GeFi can later connect its general financial AI and the
-specialists to each qualified financial model page. Main had no such contract. The specialist dispatcher, the model
-registry, the budget and the knowledge generations each existed, but nothing joined them for a page.
+An earlier version of this PR also added a Python page-assistance contract under `platform/ci/intelligence/`. It was
+withdrawn, on the owner's instruction, because the application already has the real path:
 
-`platform/ci/intelligence/page_assistance/` adds it. A page may show an answer only when all of these hold. Otherwise it
-abstains and names every reason:
+- `platform/apps/api/src/generative/inference-gate.ts` (#1574) gates every assistant answer. It covers approval, data
+  class, purpose, release evidence, cost cap, permission and consent, exact citations, figures only through
+  `{{sourceId/factId}}` placeholders, abstention, and a DRAFT watermark with review required. Its 30-case suite covers
+  altered figures, invented citations, units, periods, injection, other projects' data and false approval claims.
+- #2140 shows each model page's "Ask about this model" section, off, with the model's recorded evidence and limits.
+- #2124 (open) defines how the application requests a specialist for one exact model version.
 
-- the page is a qualified version the caller lists, and the answerer is allowed on it;
-- the model is granted, and the registry routes it;
-- the knowledge generation verifies against the trusted keys and has not been revoked;
-- every claim cites an unrevoked candidate in that generation;
-- every number comes from an unaltered, completed specialist receipt for that answerer's tools, under the granted policy
-  and revision;
-- usage keeps to the granted budget.
-
-The response records the model ID, the knowledge generation ID, the citations, the policy digest, the receipt digests and
-the usage. Its `authority` is always `advisory_synthetic`.
-
-The test `platform/ci/tests/test_intelligence_page_assistance.py` uses real parts throughout:
-
-- the knowledge generation is signed with ephemeral Ed25519 keys made by OpenSSL;
-- the specialist receipts come from the real dispatcher;
-- the route comes from the real registry.
-
-The fixture expectation is worked by hand: -1,000 now and +1,210 after one period at 10% give a present value of exactly
-100 minor units.
-
-Eight tests pass. I made twelve mutants, each turning off one guard: the digit check, citation revocation, generation
-revocation, receipt digest, role restriction, route, model grant, page answerer, budget limits, the spend bound, figure
-value and receipt revision. The tests caught all twelve.
-
-The contract runs nothing. There is no API route, no product page and no model, and no model has a measured qualification.
-So today every real answer abstains with `route_refused`. This is the intended result. The contract decides only what a
-page may show. It does not qualify a page or a model.
+A third contract beside these would have been a parallel path that nothing uses. This PR is now only the reproduction
+receipt above.
 
 ## Not done here
 
-- **Federation #63, #64, #78 and #90:** not started.
-  - Their remaining work needs real participant identity, a declared privacy mechanism, and contribution rewards. It
-    belongs with the owner's federation decisions.
-  - Proxy scores are not presented as measured value.
+- **Federation #63, #64, #78 and #90:** covered separately by #2195. The owner deferred federation on 25 December
+  (1257-6), and #2195 shows that main refuses and labels itself as decided. Proxy scores are not presented as measured
+  value.
 - **Not authorized and not done:** model acquisition, paid inference, training, adaptation experiments, provisioning and
   deployment.
