@@ -44,7 +44,11 @@ const EXAMPLES = [
   { id: "lbo-1_0_0", experiment: "GF-M23", declaration: "lbo-1.0.0" },
   { id: "purchase-allocation-1_0_0", experiment: "GF-M28", declaration: "purchase-allocation-1.0.0" },
   { id: "working-capital-1_0_0", experiment: "GF-M49", declaration: "working-capital-accounting-1.0.0" },
+  { id: "merger-arbitrage-spread-1_0_0", experiment: "GF-M61", declaration: "merger-arbitrage-spread-1.0.0" },
+  { id: "avellaneda-stoikov-replay-1_0_0", experiment: "GF-M65", declaration: "avellaneda-stoikov-replay-1.0.0" },
   { id: "deposit-behavior-1_0_0", experiment: "GF-M83", study: "deposit-behavior-2026-12-04" },
+  { id: "depeg-monitor-1_0_0", experiment: "GF-M86", declaration: "depeg-monitor-1.0.0" },
+  { id: "quote-iv-black76-1_0_0", experiment: "GF-M89", declaration: "quote-iv-black76-1.0.0" },
   { id: "lp-treasury-1_0_0", experiment: "GF-M90", study: "treasury-2026-12-03" },
 ];
 const report = [], writes = [];
