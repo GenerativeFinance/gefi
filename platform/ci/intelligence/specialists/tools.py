@@ -162,8 +162,15 @@ def ledger_balance(args, _):
     return {"state": "balanced" if net == 0 else "imbalanced", "net_debit": money(args["currency"], net)}
 
 
-def _bound_artifact(args, evidence):
+def _evidence_shape(evidence, *names):
+    """Refuse a retained record with a missing or unread field, such as a revocation this tool would ignore."""
+    if set(evidence) != set(names):
+        raise Refusal("reference_fields_unsupported")
+
+
+def _bound_artifact(args, evidence, *names):
     fields(args, "subject_id", "artifact_sha256")
+    _evidence_shape(evidence, "subject_id", "artifact_sha256", *names)
     require_str(args["subject_id"], "subject_id", _METHOD_TOKEN)
     require_str(args["artifact_sha256"], "artifact_sha256", HEX64)
     if any(args[key] != evidence.get(key) for key in ("subject_id", "artifact_sha256")):
@@ -171,21 +178,21 @@ def _bound_artifact(args, evidence):
 
 
 def report_lineage(args, evidence):
-    _bound_artifact(args, evidence)
+    _bound_artifact(args, evidence, "review", "complete")
     if evidence.get("review") not in ("pending", "recorded") or evidence.get("complete") is not True:
         raise Refusal("report_lineage_incomplete")
     return {"state": "lineage_matches", "human_review": evidence["review"], "publication": "not_authorized"}
 
 
 def read_verification(args, evidence):
-    _bound_artifact(args, evidence)
+    _bound_artifact(args, evidence, "recorded_outcome")
     if evidence.get("recorded_outcome") != "verified":
         raise Refusal("verification_receipt_not_passed")
     return {"state": "recorded_verified", "verification": "retained_readback"}
 
 
 def read_privacy(args, evidence):
-    _bound_artifact(args, evidence)
+    _bound_artifact(args, evidence, "recorded_outcome")
     state = evidence.get("recorded_outcome")
     if state not in ("conditional_bound", "unavailable"):
         raise Refusal("privacy_receipt_outcome_unsupported")
@@ -194,15 +201,19 @@ def read_privacy(args, evidence):
 
 def review_config(args, evidence):
     fields(args, "binding_ids")
-    approved = evidence.get("approved_binding_ids")
+    _evidence_shape(evidence, "approved_binding_ids")
+    approved = evidence["approved_binding_ids"]
+    if (not isinstance(approved, list) or not all(isinstance(name, str) and _METHOD_TOKEN.fullmatch(name)
+                                                  for name in approved) or len(set(approved)) != len(approved)):
+        raise Refusal("reference_payload_invalid")
     requested = [require_str(name, "binding_id", _METHOD_TOKEN) for name in items(args["binding_ids"])]
-    if not isinstance(approved, list) or any(name not in approved for name in requested):
+    if any(name not in approved for name in requested):
         raise Refusal("configuration_binding_outside_review")
     return {"state": "within_recorded_scope", "changes": 0}
 
 
 def read_secure_review(args, evidence):
-    _bound_artifact(args, evidence)
+    _bound_artifact(args, evidence, "recorded_outcome")
     if evidence.get("recorded_outcome") != "reviewed":
         raise Refusal("secure_review_unavailable")
     return {"state": "retained_review_matches", "release": "not_authorized"}

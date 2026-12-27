@@ -48,9 +48,11 @@ import hashlib
 import io
 import ipaddress
 import json
+import math
 import re
 import stat
 import zipfile
+import zlib
 from pathlib import Path
 from typing import Callable, Iterable, Mapping
 from urllib.parse import urljoin, urlsplit
@@ -68,8 +70,9 @@ HOST = re.compile(r"^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0
 REASONS = frozenset({
     "metadata_invalid", "digest_missing", "digest_malformed", "artifact_expired", "stale_revision", "run_mismatch",
     "repository_mismatch", "artifact_name_mismatch", "artifact_too_large", "url_scheme_refused", "url_userinfo_refused",
-    "url_port_refused", "url_ip_literal_refused", "url_host_refused", "redirect_without_location", "too_many_redirects",
-    "http_status", "body_too_large", "digest_mismatch", "archive_invalid", "archive_too_many_entries",
+    "url_port_refused", "url_ip_literal_refused", "url_host_refused", "redirect_without_location", "redirect_invalid",
+    "too_many_redirects",
+    "http_status", "body_too_large", "body_length_mismatch", "digest_mismatch", "archive_invalid", "archive_too_many_entries",
     "entry_name_refused", "entry_duplicate", "entry_symlink_refused", "entry_encrypted_refused", "entry_type_refused",
     "entry_too_large", "archive_too_large_uncompressed", "entry_ratio_refused", "entry_size_mismatch",
     "entry_json_invalid", "evidence_empty", "digest_conflict",
@@ -87,7 +90,7 @@ class Refused(Exception):
 
 def exact_host(host: object) -> bool:
     """A lower-case DNS name: no wildcard, pattern, port, IP literal or api.github.com itself."""
-    return (isinstance(host, str) and bool(HOST.match(host)) and host != API_HOST
+    return (isinstance(host, str) and bool(HOST.fullmatch(host)) and host != API_HOST
             and not host.split(".")[-1].isdigit())
 
 
@@ -141,7 +144,7 @@ class Policy:
     chunk_bytes: int = 64 * 1024
 
     def __post_init__(self):
-        if not REPOSITORY.match(self.repository):
+        if not isinstance(self.repository, str) or not REPOSITORY.fullmatch(self.repository):
             raise ValueError("policy_repository_invalid")
         if self.max_redirects < 0 or min(self.max_archive_bytes, self.max_entries, self.max_entry_bytes,
                                          self.max_total_bytes, self.max_ratio, self.chunk_bytes) <= 0:
@@ -161,9 +164,9 @@ class Expected:
     artifact_name: str
 
     def __post_init__(self):
-        if not isinstance(self.sha, str) or not SHA.match(self.sha) \
-                or not isinstance(self.run_id, str) or not RUN_ID.match(self.run_id) \
-                or not isinstance(self.artifact_name, str) or not ARTIFACT_NAME.match(self.artifact_name):
+        if (not isinstance(self.sha, str) or not SHA.fullmatch(self.sha)
+                or not isinstance(self.run_id, str) or not RUN_ID.fullmatch(self.run_id)
+                or not isinstance(self.artifact_name, str) or not ARTIFACT_NAME.fullmatch(self.artifact_name)):
             raise ValueError("expected_invalid")
 
 
@@ -206,7 +209,7 @@ def check_metadata(metadata: Mapping, policy: Policy, expected: Expected) -> tup
     digest = metadata.get("digest")
     if digest in (None, ""):
         raise Refused("digest_missing")
-    match = DIGEST.match(digest) if isinstance(digest, str) else None
+    match = DIGEST.fullmatch(digest) if isinstance(digest, str) else None
     if not match:
         raise Refused("digest_malformed")
     if metadata.get("expired") is not False:
@@ -215,7 +218,7 @@ def check_metadata(metadata: Mapping, policy: Policy, expected: Expected) -> tup
     if type(run.get("id")) is not int or str(run["id"]) != expected.run_id:
         raise Refused("run_mismatch")
     if run.get("head_sha") != expected.sha:
-        raise Refused("stale_revision", f"artifact head {str(run.get('head_sha'))[:12]} is not {expected.sha[:12]}")
+        raise Refused("stale_revision")
     if metadata.get("name") != expected.artifact_name:
         raise Refused("artifact_name_mismatch")
     size = metadata.get("size_in_bytes")
@@ -254,9 +257,9 @@ def check_url(url: str, policy: Policy, first: bool) -> str:
         pass
     if first:
         if host != API_HOST:
-            raise Refused("url_host_refused", host)
+            raise Refused("url_host_refused")
     elif host not in policy.download_hosts:
-        raise Refused("url_host_refused", host)
+        raise Refused("url_host_refused")
     return host
 
 
@@ -270,22 +273,40 @@ def fetch(policy: Policy, artifact_id: int, transport: Transport, token: str | N
             headers["Authorization"] = f"Bearer {token}"
         response = transport(url, headers)
         lowered = {k.lower(): v for k, v in response.headers.items()}
-        if response.status in (301, 302, 303, 307, 308):
+        status = response.status
+        if type(status) is not int:
+            raise Refused("http_status")
+        if status in (301, 302, 303, 307, 308):
             location = lowered.get("location")
             if not location:
                 raise Refused("redirect_without_location")
-            url = urljoin(url, location)
+            if not isinstance(location, str) or any(ord(char) <= 32 or ord(char) == 127 for char in location):
+                raise Refused("redirect_invalid")
+            try:
+                url = urljoin(url, location)
+            except ValueError:
+                raise Refused("redirect_invalid") from None
             continue
-        if response.status != 200:
-            raise Refused("http_status", str(response.status))
+        if status != 200:
+            raise Refused("http_status", str(status) if 100 <= status <= 599 else "")
         declared = lowered.get("content-length")
-        if declared is not None and (not declared.isdigit() or int(declared) > policy.max_archive_bytes):
-            raise Refused("body_too_large")
+        if declared is not None:
+            if not isinstance(declared, str) or not declared.isascii() or not declared.isdecimal():
+                raise Refused("body_too_large")
+            digits = declared.lstrip("0") or "0"
+            maximum = str(policy.max_archive_bytes)
+            if (len(digits), digits) > (len(maximum), maximum):
+                raise Refused("body_too_large")
+            declared = int(digits)
         buffer = bytearray()
         for chunk in response.body:
-            buffer.extend(chunk)
-            if len(buffer) > policy.max_archive_bytes:
+            if len(chunk) > policy.max_archive_bytes - len(buffer):
                 raise Refused("body_too_large")
+            if declared is not None and len(chunk) > declared - len(buffer):
+                raise Refused("body_length_mismatch")
+            buffer.extend(chunk)
+        if declared is not None and len(buffer) != declared:
+            raise Refused("body_length_mismatch")
         return bytes(buffer), hosts
     raise Refused("too_many_redirects")
 
@@ -300,9 +321,24 @@ def _safe_name(name: str) -> bool:
 
 
 def _strict_json(text: str):
-    def refuse(constant):
-        raise ValueError(f"non-finite {constant}")
-    return json.loads(text, parse_constant=refuse)
+    def refuse(_constant):
+        raise ValueError("non-finite number")
+
+    def number(raw):
+        value = float(raw)
+        if not math.isfinite(value):
+            refuse(raw)
+        return value
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate key")
+            result[key] = value
+        return result
+
+    return json.loads(text, parse_constant=refuse, parse_float=number, object_pairs_hook=unique_object)
 
 
 def inspect_archive(data: bytes, policy: Policy) -> list[dict]:
@@ -310,57 +346,62 @@ def inspect_archive(data: bytes, policy: Policy) -> list[dict]:
     try:
         archive = zipfile.ZipFile(io.BytesIO(data))
         infos = archive.infolist()
-    except (zipfile.BadZipFile, ValueError, OSError) as error:
-        raise Refused("archive_invalid", type(error).__name__)
+    except (zipfile.BadZipFile, ValueError, OSError, NotImplementedError, EOFError):
+        raise Refused("archive_invalid")
     if len(infos) > policy.max_entries:
         raise Refused("archive_too_many_entries")
     names, total, entries = set(), 0, []
-    for info in infos:
+    for index, info in enumerate(infos, start=1):
         name = info.filename
-        if not _safe_name(name):
-            raise Refused("entry_name_refused", name[:80])
+        member = f"member {index}"
+        if info.orig_filename != name or not _safe_name(name):
+            raise Refused("entry_name_refused", member)
         if name in names:
-            raise Refused("entry_duplicate", name[:80])
+            raise Refused("entry_duplicate", member)
         names.add(name)
         mode = info.external_attr >> 16
         if stat.S_ISLNK(mode):
-            raise Refused("entry_symlink_refused", name[:80])
+            raise Refused("entry_symlink_refused", member)
         if info.flag_bits & 0x1:
-            raise Refused("entry_encrypted_refused", name[:80])
+            raise Refused("entry_encrypted_refused", member)
         if info.is_dir():
             if info.file_size:
-                raise Refused("entry_name_refused", name[:80])
+                raise Refused("entry_name_refused", member)
             continue
         kind = "jsonl" if name.endswith(".jsonl") else "json" if name.endswith(".json") else None
         if kind is None:
-            raise Refused("entry_type_refused", name[:80])
+            raise Refused("entry_type_refused", member)
         if info.file_size > policy.max_entry_bytes:
-            raise Refused("entry_too_large", name[:80])
+            raise Refused("entry_too_large", member)
         total += info.file_size
         if total > policy.max_total_bytes:
             raise Refused("archive_too_large_uncompressed")
         if info.file_size > policy.max_ratio * max(info.compress_size, 1):
-            raise Refused("entry_ratio_refused", name[:80])
+            raise Refused("entry_ratio_refused", member)
+        if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):  # the methods bounded_archive reads
+            raise Refused("archive_invalid", member)
         try:
             with archive.open(info) as handle:
                 body = handle.read(policy.max_entry_bytes + 1)
-        except (zipfile.BadZipFile, RuntimeError, OSError, NotImplementedError, EOFError) as error:
-            raise Refused("archive_invalid", type(error).__name__)
+        except (zipfile.BadZipFile, zlib.error, RuntimeError, OSError, ValueError, EOFError):
+            raise Refused("archive_invalid", member)
         if len(body) != info.file_size:
-            raise Refused("entry_size_mismatch", name[:80])
+            raise Refused("entry_size_mismatch", member)
         try:
             text = body.decode("utf-8")
             if kind == "json":
                 records = 1
                 _strict_json(text)
             else:
-                lines = [line for line in text.split("\n") if line.strip()]
-                for line in lines:
+                records = 0
+                for line in io.StringIO(text):
                     if not isinstance(_strict_json(line), dict):
                         raise ValueError("jsonl record is not an object")
-                records = len(lines)
-        except (UnicodeDecodeError, ValueError) as error:
-            raise Refused("entry_json_invalid", f"{name[:80]}: {type(error).__name__}")
+                    records += 1
+                if records == 0:
+                    raise ValueError("empty jsonl")
+        except (ValueError, RecursionError):
+            raise Refused("entry_json_invalid", member)
         entries.append({"name": name, "kind": kind, "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest(),
                         "records": records})
     if not entries:
@@ -369,11 +410,14 @@ def inspect_archive(data: bytes, policy: Policy) -> list[dict]:
 
 
 def collect(metadata: Mapping, policy: Policy, expected: Expected, transport: Transport, ledger: Ledger,
-            token: str | None = None) -> dict:
+            token: str | None = None, deliver: Callable[[bytes], None] | None = None) -> dict:
     """Run every control and return one `collected-artifact.v2` document. Never raises `Refused`.
 
     `status` is `collected`, `duplicate`, `refused` or `quarantined` (a digest mismatch). Only `collected` carries
     entries, and only `collected` is recorded in the ledger.
+
+    `deliver(data)` receives the exact bytes that passed every control, so no caller has to download them again. It
+    runs before the ledger is updated. If it raises, the exception propagates and the artifact can be collected again.
     """
     document = {"contract": CONTRACT, "status": "refused", "reason": None, "detail": None,
                 "repository": policy.repository, "sha": expected.sha, "run_id": expected.run_id,
@@ -391,6 +435,8 @@ def collect(metadata: Mapping, policy: Policy, expected: Expected, transport: Tr
             document.update(status="quarantined", reason="digest_mismatch")
             return document
         document["entries"] = inspect_archive(data, policy)
+        if deliver is not None:
+            deliver(data)
         ledger.record(artifact_id, document["artifact_digest"])
         document["status"] = "collected"
         return document

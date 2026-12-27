@@ -134,6 +134,18 @@ class SecuritizationTests(unittest.TestCase):
         self.assertGreater(losses[-1], losses[0])
         self.assertEqual(first["stressInterpretation"], "caller_declared_joint_shock_not_estimated_correlation")
 
+    def test_stressed_default_rate_rounds_half_to_even(self):
+        # 3 ppm x 0.5 = 1.5 -> 2 ppm and 3 ppm x 1.5 = 4.5 -> 4 ppm of a 1,000,000 pool that repays nothing.
+        config = copy.deepcopy(CASES[0]["input"])
+        config["pool"] = {"kind": "constant_rate_projection", "openingBalanceMinor": "1000000", "periodCount": 1,
+                          "periodDays": 30, "couponPpmAnnual": 0, "scheduledAmortisationPpm": 0, "prepaymentPpm": 0,
+                          "defaultPpm": 3, "recoveryRatePpm": 0, "recoveryLagPeriods": 1}
+        config["tranches"] = [{"id": "A", "priority": 1, "openingBalanceMinor": "1000000", "couponPpmAnnual": 0}]
+        config["reserve"], config["triggers"] = {"openingMinor": "0", "targetMinor": "0"}, []
+        config["scenarios"] = [{"id": f"x{m}", "defaultMultiplierPpm": m, "prepaymentMultiplierPpm": 1_000_000,
+                                "recoveryRatePpm": 0} for m in (500_000, 1_500_000)]
+        self.assertEqual([s["tranches"][0]["writedownMinor"] for s in stress_securitization(config)["scenarios"]], ["2", "4"])
+
     def test_pro_rata_shares_then_permanent_sequential_lock(self):
         rng = random.Random(162)
         for trial in range(60):

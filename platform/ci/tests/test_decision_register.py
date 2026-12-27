@@ -4,8 +4,9 @@ Reads `platform/docs/architecture/decisions.md` only. It checks the register's o
 every row of the research-plan tables (#1254 to #1258) has a decider, a default date, a status
 from the closed list and an evidence key that section 1 defines; a row is
 "default applied, not decided" only on or after its default date, and only with the
-#1250 entry named; and no #1254 to #1258 row reads "answered" while its evidence key says the
-issue has no comment.
+#1250 entry named; and a #1254 to #1258 row reads "answered" only with a link to a comment on its
+own issue, and only when section 1 no longer lists that issue as having no owner answer. When
+the decider is the owner with counsel, an answered row also states whether counsel reviewed it.
 """
 from datetime import date
 from pathlib import Path
@@ -55,6 +56,31 @@ def status_of(cell):
 def first_date(cell):
     m = re.search(r"(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{4})", cell)
     return date(int(m.group(3)), MONTHS[m.group(2)], int(m.group(1))) if m else None
+
+
+def unanswered_issues(evidence_section):
+    """The issues section 1 lists as having no owner answer. A comment alone does not remove one."""
+    m = re.search(r"\| E-1254 to E-1258 \|[^\n]*?No owner answer on ((?:#\d+(?:, )?)+)\.", evidence_section)
+    return set(re.findall(r"\d+", m.group(1))) if m else set()
+
+
+def answer_problem(row, cells, unanswered):
+    """Why an "answered" research-plan row is not supported, or None."""
+    issue = row[:4]
+    if issue in unanswered:
+        return f"{row}: section 1 lists #{issue} as having no owner answer"
+    if not re.search(rf"/issues/{issue}#issuecomment-\d+", " ".join(cells)):
+        return f"{row}: an answered row must link the comment on #{issue} that answers it"
+    return None
+
+
+def counsel_problem(row, decider, status):
+    """Why an answered row that needs counsel hides where that review stands, or None."""
+    if "counsel" not in decider.lower() or status_of(status) != "answered":
+        return None
+    if re.search(r"counsel review is outstanding|counsel reviewed it on \d{1,2} \w+ \d{4}", status, re.I):
+        return None
+    return f"{row}: the decider includes counsel, so the status must say whether counsel reviewed the answer"
 
 
 class DecisionRegisterTest(unittest.TestCase):
@@ -117,13 +143,44 @@ class DecisionRegisterTest(unittest.TestCase):
                 self.assertIn("E-1250", self.col(header, cells, "Evidence"),
                               "an applied default must cite the #1250 entry")
 
-    def test_no_plan_row_is_answered_while_its_issue_has_no_comment(self):
-        no_comment = re.search(r"\| E-1254 to E-1258 \|[^\n]*\| 0 comments", self.evidence_section)
-        if not no_comment:
-            return
+    def test_an_answered_plan_row_links_its_answer(self):
+        unanswered = unanswered_issues(self.evidence_section)
+        answered = set()
+        for header, cells in self.plan_rows():
+            row = row_id(cells[0])
+            if status_of(self.col(header, cells, "Status")) == "answered":
+                answered.add(row[:4])
+                with self.subTest(row=row):
+                    self.assertIsNone(answer_problem(row, cells, unanswered))
+        self.assertEqual(unanswered | answered, set(PLAN_ROWS),
+                         "each issue is either listed in section 1 as having no owner answer or has an answered row")
+
+    def test_answer_rule_refuses_an_unlinked_or_unlisted_answer(self):
+        link = "https://github.com/GenerativeFinance/gefi/issues/{}#issuecomment-1"
+        self.assertEqual(unanswered_issues("| E-1254 to E-1258 | read | No owner answer on #1254, #1257. #1258 has one. |"),
+                         {"1254", "1257"})
+        self.assertIn("no owner answer", answer_problem("1254-1", [link.format(1254)], {"1254"}))
+        self.assertIn("must link", answer_problem("1254-1", ["answered"], set()))
+        self.assertIn("must link", answer_problem("1254-1", [link.format(1250)], set()))
+        self.assertIsNone(answer_problem("1254-1", [link.format(1254)], set()))
+
+    def test_an_answer_that_needs_counsel_says_where_that_review_stands(self):
         for header, cells in self.plan_rows():
             with self.subTest(row=row_id(cells[0])):
-                self.assertNotEqual(status_of(self.col(header, cells, "Status")), "answered")
+                self.assertIsNone(counsel_problem(row_id(cells[0]), self.col(header, cells, "Decider"),
+                                                  self.col(header, cells, "Status")))
+        self.assertIn("counsel", counsel_problem("1257-1", "Owner with counsel", "**answered** 23 Dec 2026: as proposed"))
+        self.assertIsNone(counsel_problem("1257-1", "Owner with counsel", "**answered**: as proposed. **Counsel review is outstanding**"))
+        self.assertIsNone(counsel_problem("1257-1", "Owner with counsel", "**answered**. Counsel reviewed it on 4 Jan 2027"))
+        self.assertIsNone(counsel_problem("1257-3", "Owner with counsel", "open"))
+        self.assertIsNone(counsel_problem("1258-1", "Owner", "**answered** 23 Dec 2026"))
+
+    def test_the_decision_request_asks_for_exactly_the_open_rows(self):
+        text = (REGISTER.parent / "decision-request-2026-12-23.md").read_text(encoding="utf-8")
+        asked = [cells[0] for header, cells in tables(text) if "Proposed default" in header]
+        open_rows = [row_id(cells[0]) for header, cells in self.plan_rows()
+                     if status_of(self.col(header, cells, "Status")) not in ("answered", "superseded")]
+        self.assertEqual(sorted(asked), sorted(open_rows))
 
     def test_rule_detects_an_early_default(self):
         # Negative control: a row defaulted before its date must be caught by the date rule.

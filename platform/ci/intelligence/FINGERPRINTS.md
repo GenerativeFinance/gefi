@@ -36,6 +36,7 @@ Reports are passed in as bytes and parsed as data. The module does not change `r
 | Empty `checks` | `no_checks` |
 | Malformed check | `check_invalid` |
 | Duplicate check name | `check_name_duplicate` |
+| Repeated JSON key, unpaired surrogate or nesting too deep to parse | `report_not_json` |
 | Unknown status | `status_invalid` |
 | `counts` that do not add up | `counts_invalid` |
 | Lane `status` disagrees with its checks | `status_inconsistent` |

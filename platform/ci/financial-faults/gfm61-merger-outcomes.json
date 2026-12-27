@@ -1,0 +1,302 @@
+{
+  "model": "GF-M61",
+  "module": "gefi_quant/merger_outcome_eval.py",
+  "producerVersion": "merger-outcome-evaluation-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "merger_outcome_eval.py",
+      "old": "min(max(float(p), EPS), 1 - EPS)",
+      "new": "min(max(float(p), EPS), 1 - EPS)",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "clip-low",
+      "rule": "a forecast of zero has a finite loss",
+      "file": "merger_outcome_eval.py",
+      "old": "min(max(float(p), EPS), 1 - EPS)",
+      "new": "min(float(p), 1 - EPS)",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_certain_forecasts_that_were_wrong"
+      ]
+    },
+    {
+      "id": "clip-high",
+      "rule": "a forecast of one has a finite loss",
+      "file": "merger_outcome_eval.py",
+      "old": "min(max(float(p), EPS), 1 - EPS)",
+      "new": "max(float(p), EPS)",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_certain_forecasts_that_were_wrong"
+      ]
+    },
+    {
+      "id": "loss-side",
+      "rule": "the loss is that of the outcome",
+      "file": "merger_outcome_eval.py",
+      "old": "-(math.log(q) if y else math.log1p(-q))",
+      "new": "-(math.log1p(-q) if y else math.log(q))",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_certain_forecasts_that_were_wrong",
+        "test_m61_merger_outcome_eval.MergerOutcomeEvalTests.test_log_loss_and_decomposition_identity"
+      ]
+    },
+    {
+      "id": "prior",
+      "rule": "both prior counts are above zero",
+      "file": "merger_outcome_eval.py",
+      "old": "if pa <= 0 or pb <= 0:",
+      "new": "if pa <= 0:",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_requests"
+      ]
+    },
+    {
+      "id": "deal-few",
+      "rule": "two deals are needed",
+      "file": "merger_outcome_eval.py",
+      "old": "not 2 <= len(c[\"deals\"]) <= 5_000",
+      "new": "not 1 <= len(c[\"deals\"]) <= 5_000",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_requests"
+      ]
+    },
+    {
+      "id": "deal-many",
+      "rule": "the number of deals has a limit",
+      "file": "merger_outcome_eval.py",
+      "old": "not 2 <= len(c[\"deals\"]) <= 5_000",
+      "new": "len(c[\"deals\"]) < 2",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_requests"
+      ]
+    },
+    {
+      "id": "entry-zero",
+      "rule": "an entry price is above zero",
+      "file": "merger_outcome_eval.py",
+      "old": "if entry <= 0 or done < 0 or fail < 0:",
+      "new": "if entry < 0 or done < 0 or fail < 0:",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_requests"
+      ]
+    },
+    {
+      "id": "value-negative",
+      "rule": "values are not negative",
+      "file": "merger_outcome_eval.py",
+      "old": "if entry <= 0 or done < 0 or fail < 0:",
+      "new": "if entry <= 0:",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_requests"
+      ]
+    },
+    {
+      "id": "outcome",
+      "rule": "the outcome is known",
+      "file": "merger_outcome_eval.py",
+      "old": "            raise NumericalError(\"OUTCOME_DOMAIN\", \"deals.outcome\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_requests"
+      ]
+    },
+    {
+      "id": "order",
+      "rule": "deals follow their forecasts",
+      "file": "merger_outcome_eval.py",
+      "old": "    deals.sort(key=lambda d: (d[\"forecastDate\"], d[\"id\"]))\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_deals_of_one_day_follow_their_names",
+        "test_m61_merger_outcome_eval.MergerOutcomeEvalTests.test_order_independent"
+      ]
+    },
+    {
+      "id": "order-name",
+      "rule": "deals of one day follow their names",
+      "file": "merger_outcome_eval.py",
+      "old": "key=lambda d: (d[\"forecastDate\"], d[\"id\"])",
+      "new": "key=lambda d: d[\"forecastDate\"]",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_deals_of_one_day_follow_their_names"
+      ]
+    },
+    {
+      "id": "history-day",
+      "rule": "an outcome of the same day is not seen",
+      "file": "merger_outcome_eval.py",
+      "old": "e[\"resolutionDate\"] < d[\"forecastDate\"]",
+      "new": "e[\"resolutionDate\"] <= d[\"forecastDate\"]",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_an_outcome_of_the_same_day_is_not_known"
+      ]
+    },
+    {
+      "id": "history-prior",
+      "rule": "the prior counts in the base rate",
+      "file": "merger_outcome_eval.py",
+      "old": "(pa + pb + len(seen))",
+      "new": "(pa + len(seen))",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_an_outcome_of_the_same_day_is_not_known",
+        "test_carry_merger_limits.OutcomeLimits.test_means",
+        "test_m61_merger_outcome_eval.MergerOutcomeEvalTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "settle",
+      "rule": "a failed deal pays the other value",
+      "file": "merger_outcome_eval.py",
+      "old": "settled = d[\"done\"] if d[\"y\"] else d[\"fail\"]",
+      "new": "settled = d[\"done\"]",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_means",
+        "test_m61_merger_outcome_eval.MergerOutcomeEvalTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "expected",
+      "rule": "the forecast weighs both values",
+      "file": "merger_outcome_eval.py",
+      "old": "(d[\"p\"] * d[\"done\"] + (1 - d[\"p\"]) * d[\"fail\"])",
+      "new": "(d[\"p\"] * d[\"done\"])",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_means",
+        "test_m61_merger_outcome_eval.MergerOutcomeEvalTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "annual",
+      "rule": "a return is per year",
+      "file": "merger_outcome_eval.py",
+      "old": "realised * 365 / days",
+      "new": "realised * 360 / days",
+      "expectedFailingTests": [
+        "test_m61_merger_outcome_eval.MergerOutcomeEvalTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "base-loss",
+      "rule": "the base rate has its own loss",
+      "file": "merger_outcome_eval.py",
+      "old": "\"baselineLogLoss\": _logloss(base, d[\"y\"])",
+      "new": "\"baselineLogLoss\": _logloss(d[\"p\"], d[\"y\"])",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_means"
+      ]
+    },
+    {
+      "id": "bin-last",
+      "rule": "a forecast of one is in the last group",
+      "file": "merger_outcome_eval.py",
+      "old": "lo <= r[\"_p\"] < hi or (b == bins - 1 and r[\"_p\"] == 1)",
+      "new": "lo <= r[\"_p\"] < hi",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_certain_forecasts_that_were_wrong"
+      ]
+    },
+    {
+      "id": "bin-edge",
+      "rule": "a value at an edge is in the upper group",
+      "file": "merger_outcome_eval.py",
+      "old": "lo <= r[\"_p\"] < hi or",
+      "new": "lo < r[\"_p\"] <= hi or",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_groups"
+      ]
+    },
+    {
+      "id": "resolution",
+      "rule": "the spread is around the overall rate",
+      "file": "merger_outcome_eval.py",
+      "old": "(obs - rate) ** 2",
+      "new": "(mean_p - rate) ** 2",
+      "expectedFailingTests": [
+        "test_m61_merger_outcome_eval.MergerOutcomeEvalTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "gap-sign",
+      "rule": "the gap is forecast less outcome",
+      "file": "merger_outcome_eval.py",
+      "old": "\"gap\": _n(mean_p - obs)",
+      "new": "\"gap\": _n(obs - mean_p)",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_groups"
+      ]
+    },
+    {
+      "id": "skill",
+      "rule": "the skill is over the base rate",
+      "file": "merger_outcome_eval.py",
+      "old": "1 - brier / base_brier",
+      "new": "1 - base_brier / brier",
+      "expectedFailingTests": [
+        "test_m61_merger_outcome_eval.MergerOutcomeEvalTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "mean-diff",
+      "rule": "the difference is outcome less forecast",
+      "file": "merger_outcome_eval.py",
+      "old": "_n(mean_realised - mean_expected)",
+      "new": "_n(mean_expected - mean_realised)",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_means"
+      ]
+    },
+    {
+      "id": "loss-mean",
+      "rule": "the loss is a mean",
+      "file": "merger_outcome_eval.py",
+      "old": "math.fsum(r[\"logLoss\"] for r in rows) / n",
+      "new": "math.fsum(r[\"logLoss\"] for r in rows)",
+      "expectedFailingTests": [
+        "test_m61_merger_outcome_eval.MergerOutcomeEvalTests.test_log_loss_and_decomposition_identity"
+      ]
+    },
+    {
+      "id": "base-mean",
+      "rule": "the loss of the base rate is a mean",
+      "file": "merger_outcome_eval.py",
+      "old": "math.fsum(r[\"baselineLogLoss\"] for r in rows) / n",
+      "new": "math.fsum(r[\"baselineLogLoss\"] for r in rows)",
+      "expectedFailingTests": [
+        "test_carry_merger_limits.OutcomeLimits.test_means"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "clip-low",
+      "clip-high",
+      "prior",
+      "deal-few",
+      "deal-many",
+      "entry-zero",
+      "value-negative",
+      "outcome",
+      "order-name",
+      "history-day",
+      "base-loss",
+      "bin-last",
+      "bin-edge",
+      "gap-sign",
+      "mean-diff",
+      "base-mean"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_m61_merger_outcome_eval",
+      "test_carry_merger_limits"
+    ]
+  }
+}

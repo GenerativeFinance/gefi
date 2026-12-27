@@ -21,6 +21,7 @@ import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import { postgresRepository } from "../src/repository.js";
 import { createRunManifestRepository, type RunManifestServices } from "../../../apps/api/src/run-manifests.js";
+import { insertAuditEvents } from "./audit-event-fixture";
 
 const baseUrl = process.env.TEST_RUN_MANIFEST_URL;
 const restoreUrl = process.env.TEST_RUN_MANIFEST_RESTORE_URL;
@@ -133,7 +134,7 @@ const observationGrants = (permissions: string[]) => (_state: unknown, principal
 });
 const tokens: Record<string, string> = { "Bearer gho_owner": subject, "Bearer gho_reader": "github|3072" };
 const security: ApiSecurity = {
-  mode: "authenticated", audience: "jobs-fixture",
+  mode: "authenticated", identityEnvironment: "dev", audience: "jobs-fixture",
   verifyIdentity: async request => {
     const sub = tokens[request.headers.get("authorization") ?? ""];
     if (!sub) return { active: false };
@@ -367,8 +368,7 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
       expect(await peer.get(scope, mainJob.id)).toMatchObject({ stage: "preparing", fence: oldFence, measurements: { cpuSeconds: 0.1 } });
       await expect(otherWorker.advance(scope, mainJob.id, oldFence, "evaluating")).rejects.toThrow("stale_worker_lease");
       await expect(peer.reserve(scope, limitJob.id, limitAttempt.id)).rejects.toThrow("capacity_reserved");
-      await admin`insert into audit_events (id, organization_id, kind, subject_type, subject_id, payload)
-        values (${recordedExposureId}, ${org}, 'test.job.exposure', 'job', ${mainJob.id}, '{}')`;
+      await insertAuditEvents(admin, [{ id: recordedExposureId, organizationId: org, kind: "test.job.exposure", subjectType: "job", subjectId: mainJob.id }]);
       clock += 501;
       await expect(peer.recover(scope, mainJob.id)).rejects.toThrow("worker_stop_unconfirmed");
     } finally {
@@ -576,7 +576,11 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
     const conflict = await call("owner", { method: "POST", body: JSON.stringify({ observations: [changed] }) });
     expect(conflict.status).toBe(409);
     expect(await conflict.json()).toEqual({ error: "conflicting_duplicate_observation" });
-    expect((await app.request(`/v1/projects/${scope.projectId}/jobs/${mainJob.id}`, { headers: { authorization: "Bearer gho_owner" } })).status).toBe(403);
+    // A worker command has no route for people. The job itself does (#1522), without who worked on it.
+    expect((await app.request(`/v1/projects/${scope.projectId}/jobs/${mainJob.id}/advance`, { method: "POST", headers: { authorization: "Bearer gho_owner" } })).status).toBe(403);
+    const reopened = await app.request(`/v1/projects/${scope.projectId}/jobs/${mainJob.id}`, { headers: { authorization: "Bearer gho_owner" } });
+    expect(reopened.status).toBe(200);
+    expect(await reopened.text()).not.toMatch(/"fence"|"leaseUntil"|"workerSubject"|github/);
     expect((await app.request(`/v1/projects/${otherScope.projectId}/jobs/${mainJob.id}/observations`, { headers: { authorization: "Bearer gho_owner" } })).status).toBe(404);
 
     // PostgreSQL keeps both tables append-only and bound to the reservation.

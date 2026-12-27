@@ -1,0 +1,84 @@
+{
+  "cases": [
+    {
+      "baseline": "new",
+      "expected": "gold",
+      "id": "newest-merge",
+      "known_failed": [],
+      "receipt_aware": "gold"
+    },
+    {
+      "baseline": "bad",
+      "expected": "gold",
+      "id": "known-failure",
+      "known_failed": [
+        "bad"
+      ],
+      "receipt_aware": "gold"
+    },
+    {
+      "baseline": "new",
+      "expected": null,
+      "id": "proposed-only",
+      "known_failed": [],
+      "receipt_aware": null
+    },
+    {
+      "baseline": "old",
+      "expected": null,
+      "id": "revoked",
+      "known_failed": [],
+      "receipt_aware": null
+    },
+    {
+      "baseline": "old",
+      "expected": "gold",
+      "id": "stale-then-valid",
+      "known_failed": [],
+      "receipt_aware": "gold"
+    },
+    {
+      "baseline": "gold",
+      "expected": "gold",
+      "id": "already-correct",
+      "known_failed": [],
+      "receipt_aware": "gold"
+    },
+    {
+      "baseline": "bad",
+      "expected": null,
+      "id": "negative-only",
+      "known_failed": [
+        "bad"
+      ],
+      "receipt_aware": null
+    },
+    {
+      "baseline": "other",
+      "expected": "gold",
+      "id": "wrong-symbol",
+      "known_failed": [],
+      "receipt_aware": "gold"
+    }
+  ],
+  "human_resolution_time": "unmeasured",
+  "measurements": {
+    "baseline": {
+      "correct": 1,
+      "known_failed_suggestion_count": 2,
+      "sample_size": 8,
+      "unresolved_repair_count": 4,
+      "wrong_suggestion_count": 7
+    },
+    "receipt_aware": {
+      "correct": 8,
+      "known_failed_suggestion_count": 0,
+      "sample_size": 8,
+      "unresolved_repair_count": 0,
+      "wrong_suggestion_count": 0
+    }
+  },
+  "plan_sha256": "0de1b440e0c5d6a086d92a38ded3df2705f7d04bd98db7f5110312dad8637e24",
+  "schema": "gefi.ci-intel.repair-benchmark-result.v1",
+  "scope": "synthetic_holdout_no_training"
+}

@@ -1,0 +1,455 @@
+{
+  "model": "GF-M31",
+  "module": "gefi_quant/startup.py",
+  "producerVersion": "startup-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "startup.py",
+      "old": "config[\"contractPolicy\"] != \"monthly_postpaid_no_deferred_revenue\"\n        or ",
+      "new": "config[\"contractPolicy\"] != \"monthly_postpaid_no_deferred_revenue\"\n        or ",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "contract-policy",
+      "rule": "only postpaid monthly contracts are supported",
+      "file": "startup.py",
+      "old": "config[\"contractPolicy\"] != \"monthly_postpaid_no_deferred_revenue\"\n        or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Startup.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "financing-policy",
+      "rule": "only equity financing is supported",
+      "file": "startup.py",
+      "old": "\n        or config[\"financingPolicy\"] != \"equity_only_no_debt\"",
+      "new": "",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_invalid_policy_missing_driver_and_immutability",
+        "test_startup.StartupTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "period-limit",
+      "rule": "at most 120 months",
+      "file": "startup.py",
+      "old": "<= 120",
+      "new": "<= 121",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Startup.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "mid-month-start",
+      "rule": "the start is the first of a month",
+      "file": "startup.py",
+      "old": "if start.day != 1:",
+      "new": "if False:",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: the cash plan that this model calls refuses the same date with the same code and field. Accepted by the owner on 24 December 2026"
+    },
+    {
+      "id": "churn-limit",
+      "rule": "churn is at most 100%",
+      "file": "startup.py",
+      "old": "config[\"churnPpm\"], 0, 1_000_000",
+      "new": "config[\"churnPpm\"], 0, 1_000_001",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Startup.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "margin-limit",
+      "rule": "margin is at most 100%",
+      "file": "startup.py",
+      "old": "config[\"grossMarginPpm\"], 0, 1_000_000",
+      "new": "config[\"grossMarginPpm\"], 0, 1_000_001",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Startup.test_refusals_and_limits"
+      ]
+    },
+    {
+      "id": "conversion-limit",
+      "rule": "conversion is at most 100%",
+      "file": "startup.py",
+      "old": "driver[\"conversionPpm\"], 0, 1_000_000",
+      "new": "driver[\"conversionPpm\"], 0, 1_000_001",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_invalid_policy_missing_driver_and_immutability"
+      ]
+    },
+    {
+      "id": "opening-invoices-dropped",
+      "rule": "opening invoices are collected",
+      "file": "startup.py",
+      "old": "\"id\": \"opening_\" + row[\"id\"],\n                    \"date\": row[\"collectionDate\"],\n                    \"amountMinor\": row[\"unpaidMinor\"],",
+      "new": "\"id\": \"opening_\" + row[\"id\"],\n                    \"date\": row[\"collectionDate\"],\n                    \"amountMinor\": \"0\",",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Startup.test_an_opening_invoice_is_collected_after_the_delay"
+      ]
+    },
+    {
+      "id": "churn-first-month",
+      "rule": "churn starts in the second month",
+      "file": "startup.py",
+      "old": "        if i:\n",
+      "new": "        if True:\n",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_cohort_retention_and_cash_crossing_share_series",
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays",
+        "test_startup_cohort_rounding.CohortRoundingScenarios.test_scenarios_reproduce_their_exact_startup_1_0_0_paths_and_funding",
+        "test_startup_unit_economics.StartupUnitEconomicsTests.test_exact_contribution_cac_and_bounded_lifetime_value",
+        "test_third_fault_batch.Startup.test_an_opening_invoice_is_collected_after_the_delay",
+        "test_third_fault_batch.Startup.test_the_first_of_a_month_belongs_to_that_month"
+      ]
+    },
+    {
+      "id": "churn-ignored",
+      "rule": "churn lowers customers",
+      "file": "startup.py",
+      "old": "cohort[\"customers\"] * (1_000_000 - churn)",
+      "new": "cohort[\"customers\"] * 1_000_000",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_cohort_retention_and_cash_crossing_share_series",
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays",
+        "test_startup_cohort_rounding.CohortRoundingScenarios.test_scenarios_reproduce_their_exact_startup_1_0_0_paths_and_funding",
+        "test_startup_unit_economics.StartupUnitEconomicsTests.test_exact_contribution_cac_and_bounded_lifetime_value",
+        "test_third_fault_batch.Startup.test_an_opening_invoice_is_collected_after_the_delay"
+      ]
+    },
+    {
+      "id": "churn-total-rounded",
+      "rule": "each cohort is rounded by itself",
+      "file": "startup.py",
+      "old": "cohort[\"customers\"] = round_even(\n                    cohort[\"customers\"] * (1_000_000 - churn), 1_000_000\n                )",
+      "new": "cohort[\"customers\"] = cohort[\"customers\"] * (1_000_000 - churn) // 1_000_000",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_cohort_retention_and_cash_crossing_share_series",
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays",
+        "test_startup_cohort_rounding.CohortRoundingScenarios.test_scenarios_reproduce_their_exact_startup_1_0_0_paths_and_funding",
+        "test_startup_unit_economics.StartupUnitEconomicsTests.test_exact_contribution_cac_and_bounded_lifetime_value",
+        "test_third_fault_batch.Startup.test_an_opening_invoice_is_collected_after_the_delay"
+      ]
+    },
+    {
+      "id": "new-floor",
+      "rule": "half-even rounding",
+      "file": "startup.py",
+      "old": "round_even(leads * conversion, 1_000_000)",
+      "new": "leads * conversion // 1_000_000",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Startup.test_customers_and_costs_round_half_to_even"
+      ]
+    },
+    {
+      "id": "new-not-active",
+      "rule": "new customers pay in their first month",
+      "file": "startup.py",
+      "old": "active = sum(c[\"customers\"] for c in cohorts)",
+      "new": "active = sum(c[\"customers\"] for c in cohorts[:-1])",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays",
+        "test_startup_cohort_rounding.CohortRoundingScenarios.test_scenarios_reproduce_their_exact_startup_1_0_0_paths_and_funding",
+        "test_startup_unit_economics.StartupUnitEconomicsTests.test_exact_contribution_cac_and_bounded_lifetime_value",
+        "test_third_fault_batch.Startup.test_an_opening_invoice_is_collected_after_the_delay",
+        "test_third_fault_batch.Startup.test_customers_and_costs_round_half_to_even",
+        "test_third_fault_batch.Startup.test_the_first_of_a_month_belongs_to_that_month"
+      ]
+    },
+    {
+      "id": "cogs-is-margin",
+      "rule": "cost is one less the margin",
+      "file": "startup.py",
+      "old": "revenue * (1_000_000 - margin)",
+      "new": "revenue * margin",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays",
+        "test_startup_cohort_rounding.CohortRoundingScenarios.test_scenarios_reproduce_their_exact_startup_1_0_0_paths_and_funding",
+        "test_startup_unit_economics.StartupUnitEconomicsTests.test_exact_contribution_cac_and_bounded_lifetime_value",
+        "test_third_fault_batch.Startup.test_an_opening_invoice_is_collected_after_the_delay",
+        "test_third_fault_batch.Startup.test_customers_and_costs_round_half_to_even"
+      ]
+    },
+    {
+      "id": "cogs-floor",
+      "rule": "half-even rounding",
+      "file": "startup.py",
+      "old": "round_even(revenue * (1_000_000 - margin), 1_000_000)",
+      "new": "revenue * (1_000_000 - margin) // 1_000_000",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Startup.test_customers_and_costs_round_half_to_even"
+      ]
+    },
+    {
+      "id": "invoice-at-start",
+      "rule": "a month is invoiced at its end",
+      "file": "startup.py",
+      "old": "\"dueDate\": closing.isoformat()",
+      "new": "\"dueDate\": month(start, i).isoformat()",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays",
+        "test_third_fault_batch.Startup.test_an_opening_invoice_is_collected_after_the_delay",
+        "test_third_fault_batch.Startup.test_the_first_of_a_month_belongs_to_that_month"
+      ]
+    },
+    {
+      "id": "cost-next-month",
+      "rule": "costs are paid at the month end",
+      "file": "startup.py",
+      "old": "\"id\": \"cost_\" + str(i),\n                \"date\": closing.isoformat()",
+      "new": "\"id\": \"cost_\" + str(i),\n                \"date\": month(start, i).isoformat()",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays",
+        "test_startup_cohort_rounding.CohortRoundingScenarios.test_scenarios_reproduce_their_exact_startup_1_0_0_paths_and_funding"
+      ]
+    },
+    {
+      "id": "opex-not-paid",
+      "rule": "operating expense uses cash",
+      "file": "startup.py",
+      "old": "str(-checked(cogs + opex))",
+      "new": "str(-checked(cogs))",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_cohort_retention_and_cash_crossing_share_series",
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_opening_missing_invoice_is_carried_not_collected",
+        "test_startup.StartupTests.test_versioned_reference_study_replays",
+        "test_startup_cohort_rounding.CohortRoundingScenarios.test_scenarios_reproduce_their_exact_startup_1_0_0_paths_and_funding",
+        "test_third_fault_batch.Startup.test_an_opening_invoice_is_collected_after_the_delay"
+      ]
+    },
+    {
+      "id": "bookings-active",
+      "rule": "bookings count new customers",
+      "file": "startup.py",
+      "old": "str(checked(new * price))",
+      "new": "str(checked(active * price))",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "generated-dropped",
+      "rule": "new invoices are collected",
+      "file": "startup.py",
+      "old": "    for row in generated[\"rows\"]:\n        if row[\"status\"] == \"scheduled\":",
+      "new": "    for row in generated[\"rows\"]:\n        if False:",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays",
+        "test_startup_cohort_rounding.CohortRoundingScenarios.test_scenarios_reproduce_their_exact_startup_1_0_0_paths_and_funding",
+        "test_third_fault_batch.Startup.test_an_opening_invoice_is_collected_after_the_delay"
+      ]
+    },
+    {
+      "id": "opening-ar-equity",
+      "rule": "opening equity counts receivables",
+      "file": "startup.py",
+      "old": "equity = checked(amount(config[\"openingCashMinor\"]) + opening_ar)",
+      "new": "equity = checked(amount(config[\"openingCashMinor\"]))",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_opening_missing_invoice_is_carried_not_collected"
+      ]
+    },
+    {
+      "id": "funding-not-in-equity",
+      "rule": "new funding adds equity",
+      "file": "startup.py",
+      "old": "equity = checked(equity + profit + funding)",
+      "new": "equity = checked(equity + profit)",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "funding-is-income",
+      "rule": "new funding is not income",
+      "file": "startup.py",
+      "old": "            - salary\n        )\n        prior_ar",
+      "new": "            - salary + funding\n        )\n        prior_ar",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "salary-not-expense",
+      "rule": "salaries lower income",
+      "file": "startup.py",
+      "old": "            - amount(row[\"operatingExpenseMinor\"])\n            - salary\n",
+      "new": "            - amount(row[\"operatingExpenseMinor\"])\n",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "salary-not-burn",
+      "rule": "salaries are part of the burn",
+      "file": "startup.py",
+      "old": "            + amount(row[\"operatingExpenseMinor\"])\n            + salary\n",
+      "new": "            + amount(row[\"operatingExpenseMinor\"])\n",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "receipts-on-end",
+      "rule": "the end date belongs to the next month",
+      "file": "startup.py",
+      "old": "a <= c[\"collectionDate\"] < b",
+      "new": "a <= c[\"collectionDate\"] <= b",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Startup.test_the_first_of_a_month_belongs_to_that_month"
+      ]
+    },
+    {
+      "id": "funding-on-end",
+      "rule": "the end date belongs to the next month",
+      "file": "startup.py",
+      "old": "if a <= f[\"date\"] < b",
+      "new": "if a <= f[\"date\"] <= b",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Startup.test_the_first_of_a_month_belongs_to_that_month"
+      ]
+    },
+    {
+      "id": "burn-ignores-receipts",
+      "rule": "burn is net of receipts",
+      "file": "startup.py",
+      "old": "operatingNetBurnMinor=str(checked(cost - receipts))",
+      "new": "operatingNetBurnMinor=str(checked(cost))",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "static-last-month",
+      "rule": "static runway uses the first month",
+      "file": "startup.py",
+      "old": "amount(rows[0][\"operatingNetBurnMinor\"])",
+      "new": "amount(rows[-1][\"operatingNetBurnMinor\"])",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "zero-burn-finite",
+      "rule": "no burn has no end",
+      "file": "startup.py",
+      "old": "        if burn > 0\n",
+      "new": "        if burn >= 0\n",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Startup.test_no_burn_has_no_end"
+      ]
+    },
+    {
+      "id": "minimum-is-closing",
+      "rule": "the lowest point counts",
+      "file": "startup.py",
+      "old": "minimum = min(amount(p[\"closingMinor\"]) for p in projection[\"points\"])",
+      "new": "minimum = amount(projection[\"points\"][-1][\"closingMinor\"])",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "need-ignores-threshold",
+      "rule": "funding restores the threshold",
+      "file": "startup.py",
+      "old": "max(0, amount(config[\"thresholdMinor\"]) - minimum)",
+      "new": "max(0, -minimum)",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays",
+        "test_startup_cohort_rounding.CohortRoundingScenarios.test_scenarios_reproduce_their_exact_startup_1_0_0_paths_and_funding"
+      ]
+    },
+    {
+      "id": "need-negative",
+      "rule": "a need is never negative",
+      "file": "startup.py",
+      "old": "checked(max(0, amount(config[\"thresholdMinor\"]) - minimum))",
+      "new": "checked(amount(config[\"thresholdMinor\"]) - minimum)",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "delay-ignored-new",
+      "rule": "the collection delay applies to new invoices",
+      "file": "startup.py",
+      "old": "            \"delayDays\": config[\"collectionDelayDays\"],\n            \"invoices\": invoice_inputs,",
+      "new": "            \"delayDays\": 0,\n            \"invoices\": invoice_inputs,",
+      "expectedFailingTests": [
+        "test_startup.StartupTests.test_independent_connected_statements",
+        "test_startup.StartupTests.test_versioned_reference_study_replays",
+        "test_third_fault_batch.Startup.test_an_opening_invoice_is_collected_after_the_delay",
+        "test_third_fault_batch.Startup.test_the_first_of_a_month_belongs_to_that_month"
+      ]
+    },
+    {
+      "id": "delay-ignored-opening",
+      "rule": "the collection delay applies to opening invoices",
+      "file": "startup.py",
+      "old": "            \"delayDays\": config[\"collectionDelayDays\"],\n            \"invoices\": config[\"openingInvoices\"],",
+      "new": "            \"delayDays\": 0,\n            \"invoices\": config[\"openingInvoices\"],",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Startup.test_an_opening_invoice_is_collected_after_the_delay"
+      ]
+    },
+    {
+      "id": "warnings-dropped",
+      "rule": "warnings are passed on",
+      "file": "startup.py",
+      "old": "\"warnings\": result[\"warnings\"]",
+      "new": "\"warnings\": []",
+      "expectedFailingTests": [
+        "test_third_fault_batch.Startup.test_the_stale_warning_is_passed_on"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "contract-policy",
+      "period-limit",
+      "mid-month-start",
+      "churn-limit",
+      "margin-limit",
+      "opening-invoices-dropped",
+      "new-floor",
+      "cogs-floor",
+      "receipts-on-end",
+      "funding-on-end",
+      "zero-burn-finite",
+      "delay-ignored-opening",
+      "warnings-dropped"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_third_fault_batch",
+      "test_startup",
+      "test_startup_cohort_rounding",
+      "test_startup_unit_economics"
+    ]
+  }
+}

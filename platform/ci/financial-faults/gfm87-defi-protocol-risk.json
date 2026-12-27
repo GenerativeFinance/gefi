@@ -1,0 +1,535 @@
+{
+  "model": "GF-M87",
+  "module": "gefi_quant/defi_protocol_risk.py",
+  "producerVersion": "defi-protocol-risk-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "defi_protocol_risk.py",
+      "old": "    if sum(weights.values()) != 1_000_000:",
+      "new": "    if sum(weights.values()) != 1_000_000:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "weights-sum",
+      "rule": "weights add up to one",
+      "file": "defi_protocol_risk.py",
+      "old": "    if sum(weights.values()) != 1_000_000:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_controlled_rejections_proof_and_immutability"
+      ]
+    },
+    {
+      "id": "contract-twice",
+      "rule": "a contract appears once",
+      "file": "defi_protocol_risk.py",
+      "old": "            raise NumericalError('DUPLICATE_CONTRACT', 'contracts.address')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_unknown_or_repeated_items"
+      ]
+    },
+    {
+      "id": "upgrade-chain",
+      "rule": "each upgrade starts from the last code",
+      "file": "defi_protocol_risk.py",
+      "old": " or u['address'] in last_hash and last_hash[u['address']] != u['fromCodeHash']",
+      "new": "",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_upgrade_history"
+      ]
+    },
+    {
+      "id": "upgrade-today",
+      "rule": "an upgrade can be on the last day",
+      "file": "defi_protocol_risk.py",
+      "old": "or when > as_of or u",
+      "new": "or when >= as_of or u",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_upgrade_history"
+      ]
+    },
+    {
+      "id": "assessment-kind",
+      "rule": "an assessment has a known kind",
+      "file": "defi_protocol_risk.py",
+      "old": "            raise NumericalError('ASSESSMENT_KIND', 'assessments.kind')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_unknown_or_repeated_items"
+      ]
+    },
+    {
+      "id": "assessment-future",
+      "rule": "a later assessment is not used",
+      "file": "defi_protocol_risk.py",
+      "old": "'excluded_after_cutoff' if completed > as_of else ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_assessments"
+      ]
+    },
+    {
+      "id": "assessment-boundary",
+      "rule": "an assessment at the age limit is current",
+      "file": "defi_protocol_risk.py",
+      "old": "if age > max_age else",
+      "new": "if age >= max_age else",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_assessments"
+      ]
+    },
+    {
+      "id": "changed-code",
+      "rule": "an assessment of other code is not used",
+      "file": "defi_protocol_risk.py",
+      "old": "else 'invalidated_code_changed_requires_review' if changed\n",
+      "new": "else 'stale' if changed\n",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_critical_floor_cannot_be_averaged_away",
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_hand_reference_dimensions_and_composite",
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_upgrade_invalidates_assessment_and_leaves_dimension_unresolved",
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "stale-low",
+      "rule": "an old assessment is not low risk",
+      "file": "defi_protocol_risk.py",
+      "old": " or status == 'stale'",
+      "new": "",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_assessments"
+      ]
+    },
+    {
+      "id": "critical-finding",
+      "rule": "an open critical finding is critical",
+      "file": "defi_protocol_risk.py",
+      "old": "'critical' if f['critical'] else ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_assessments"
+      ]
+    },
+    {
+      "id": "medium-finding",
+      "rule": "an open medium finding is elevated",
+      "file": "defi_protocol_risk.py",
+      "old": "if f['medium'] or status",
+      "new": "if status",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_assessments"
+      ]
+    },
+    {
+      "id": "best-tier",
+      "rule": "the worst finding counts",
+      "file": "defi_protocol_risk.py",
+      "old": "return max(tiers, key=TIERS.index)",
+      "new": "return min(tiers, key=TIERS.index)",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_critical_floor_cannot_be_averaged_away",
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_hand_reference_dimensions_and_composite",
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_timeline_and_incident_lookback",
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_upgrade_invalidates_assessment_and_leaves_dimension_unresolved",
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_versioned_reference_study_replays",
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_incidents"
+      ]
+    },
+    {
+      "id": "governance-unknown",
+      "rule": "the upgrade rule is known",
+      "file": "defi_protocol_risk.py",
+      "old": "            raise NumericalError('GOVERNANCE_POLICY', 'governance')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_unknown_or_repeated_items"
+      ]
+    },
+    {
+      "id": "no-signers",
+      "rule": "a multisig needs a signature",
+      "file": "defi_protocol_risk.py",
+      "old": "            raise NumericalError('GOVERNANCE_POLICY', 'governance.multisigThreshold')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_unknown_or_repeated_items"
+      ]
+    },
+    {
+      "id": "majority",
+      "rule": "more than half must sign",
+      "file": "defi_protocol_risk.py",
+      "old": "2 * threshold > signers",
+      "new": "2 * threshold >= signers",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_governance"
+      ]
+    },
+    {
+      "id": "threshold-boundary",
+      "rule": "the lowest number of signatures is enough",
+      "file": "defi_protocol_risk.py",
+      "old": "threshold >= min_threshold and",
+      "new": "threshold > min_threshold and",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_critical_floor_cannot_be_averaged_away",
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_hand_reference_dimensions_and_composite",
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_upgrade_invalidates_assessment_and_leaves_dimension_unresolved",
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_versioned_reference_study_replays",
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_governance"
+      ]
+    },
+    {
+      "id": "timelock-boundary",
+      "rule": "the shortest delay is enough",
+      "file": "defi_protocol_risk.py",
+      "old": "timelock >= min_timelock",
+      "new": "timelock > min_timelock",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_governance"
+      ]
+    },
+    {
+      "id": "no-timelock",
+      "rule": "a multisig without delay is not low risk",
+      "file": "defi_protocol_risk.py",
+      "old": "kind == 'timelock_multisig' and strong",
+      "new": "kind in ('timelock_multisig', 'multisig') and strong",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_governance"
+      ]
+    },
+    {
+      "id": "single-key",
+      "rule": "one key is high risk",
+      "file": "defi_protocol_risk.py",
+      "old": "else 'high' if kind == 'single_key' else 'elevated'",
+      "new": "else 'elevated'",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_governance"
+      ]
+    },
+    {
+      "id": "oracle-unknown",
+      "rule": "the price source is known",
+      "file": "defi_protocol_risk.py",
+      "old": "            raise NumericalError('ORACLE_POLICY', 'oracle')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_unknown_or_repeated_items"
+      ]
+    },
+    {
+      "id": "twap-boundary",
+      "rule": "the shortest averaging time is enough",
+      "file": "defi_protocol_risk.py",
+      "old": "if twap >= min_twap",
+      "new": "if twap > min_twap",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_oracle"
+      ]
+    },
+    {
+      "id": "sources-boundary",
+      "rule": "the lowest number of sources is enough",
+      "file": "defi_protocol_risk.py",
+      "old": "sources >= min_sources",
+      "new": "sources > min_sources",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_oracle"
+      ]
+    },
+    {
+      "id": "no-guard",
+      "rule": "a feed must refuse old prices",
+      "file": "defi_protocol_risk.py",
+      "old": " and o['stalenessGuard'] else",
+      "new": "  else",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_oracle"
+      ]
+    },
+    {
+      "id": "signer",
+      "rule": "a central signer is high risk",
+      "file": "defi_protocol_risk.py",
+      "old": "'centralized_signer': 'high'",
+      "new": "'centralized_signer': 'elevated'",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_oracle"
+      ]
+    },
+    {
+      "id": "incident-unknown",
+      "rule": "an incident has a known kind",
+      "file": "defi_protocol_risk.py",
+      "old": "                raise NumericalError('INCIDENT_POLICY', 'incidents')",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_unknown_or_repeated_items"
+      ]
+    },
+    {
+      "id": "incident-future",
+      "rule": "a later incident is not used",
+      "file": "defi_protocol_risk.py",
+      "old": "            if when > as_of:\n                continue\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_incidents"
+      ]
+    },
+    {
+      "id": "lookback-boundary",
+      "rule": "an incident on the first day counts",
+      "file": "defi_protocol_risk.py",
+      "old": "if when >= as_of - timedelta",
+      "new": "if when > as_of - timedelta",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_incidents"
+      ]
+    },
+    {
+      "id": "unfixed",
+      "rule": "an unfixed cause is critical",
+      "file": "defi_protocol_risk.py",
+      "old": "'critical' if not r['rootCauseFixed'] else 'high'",
+      "new": "'high'",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_timeline_and_incident_lookback",
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "no-loss",
+      "rule": "an attack without loss is elevated",
+      "file": "defi_protocol_risk.py",
+      "old": " and int(r['lossMinor']) > 0",
+      "new": "",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_incidents"
+      ]
+    },
+    {
+      "id": "governance-attack",
+      "rule": "a governance attack counts as an attack",
+      "file": "defi_protocol_risk.py",
+      "old": "('exploit', 'oracle_manipulation', 'governance_attack') and",
+      "new": "('exploit', 'oracle_manipulation') and",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_incidents"
+      ]
+    },
+    {
+      "id": "dependency-twice",
+      "rule": "a dependency appears once",
+      "file": "defi_protocol_risk.py",
+      "old": "in ids or d['kind']",
+      "new": "in () or d['kind']",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_unknown_or_repeated_items"
+      ]
+    },
+    {
+      "id": "dependency-negative",
+      "rule": "an exposure is not negative",
+      "file": "defi_protocol_risk.py",
+      "old": "                raise NumericalError('NEGATIVE_DOMAIN', 'dependencies.exposureMinor')",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_unknown_or_repeated_items"
+      ]
+    },
+    {
+      "id": "hhi-boundary",
+      "rule": "concentration at the limit is high",
+      "file": "defi_protocol_risk.py",
+      "old": "if hhi * 1_000_000 >= hhi_high",
+      "new": "if hhi * 1_000_000 > hhi_high",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_dependencies"
+      ]
+    },
+    {
+      "id": "hhi-half",
+      "rule": "half the limit is elevated",
+      "file": "defi_protocol_risk.py",
+      "old": "if hhi * 2_000_000 >= hhi_high",
+      "new": "if hhi * 1_500_000 >= hhi_high",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_dependencies"
+      ]
+    },
+    {
+      "id": "tvl-zero",
+      "rule": "a protocol holds something",
+      "file": "defi_protocol_risk.py",
+      "old": "        if tvl <= 0:",
+      "new": "        if tvl < 0:",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_unknown_or_repeated_items"
+      ]
+    },
+    {
+      "id": "stress-negative",
+      "rule": "prices and debt are not negative",
+      "file": "defi_protocol_risk.py",
+      "old": "                raise NumericalError('NEGATIVE_DOMAIN', 'stress.positions')",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_unknown_or_repeated_items"
+      ]
+    },
+    {
+      "id": "scenario-twice",
+      "rule": "a scenario appears once",
+      "file": "defi_protocol_risk.py",
+      "old": "                raise NumericalError('DUPLICATE_ID', 'stress.scenarios.scenarioId')",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_unknown_or_repeated_items"
+      ]
+    },
+    {
+      "id": "surplus-nets",
+      "rule": "one surplus does not cover another loss",
+      "file": "defi_protocol_risk.py",
+      "old": "raw += max(F(0), debt - shocked)",
+      "new": "raw += debt - shocked",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_dependency_concentration_and_stress_bad_debt",
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_versioned_reference_study_replays",
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_stress"
+      ]
+    },
+    {
+      "id": "liquidation-boundary",
+      "rule": "a position at its limit is safe",
+      "file": "defi_protocol_risk.py",
+      "old": "if shocked * threshold / 1_000_000 < debt",
+      "new": "if shocked * threshold / 1_000_000 <= debt",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_stress"
+      ]
+    },
+    {
+      "id": "last-scenario",
+      "rule": "the worst scenario counts",
+      "file": "defi_protocol_risk.py",
+      "old": "worst_share = max(",
+      "new": "worst_share = (lambda x: list(x)[-1])(",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_stress"
+      ]
+    },
+    {
+      "id": "bad-critical-boundary",
+      "rule": "bad debt at the limit is critical",
+      "file": "defi_protocol_risk.py",
+      "old": "worst_share * 1_000_000 >= bad_critical",
+      "new": "worst_share * 1_000_000 > bad_critical",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_stress"
+      ]
+    },
+    {
+      "id": "bad-high-boundary",
+      "rule": "bad debt at the limit is high",
+      "file": "defi_protocol_risk.py",
+      "old": "worst_share * 1_000_000 >= bad_high",
+      "new": "worst_share * 1_000_000 > bad_high",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_stress"
+      ]
+    },
+    {
+      "id": "small-bad-debt",
+      "rule": "any bad debt is elevated",
+      "file": "defi_protocol_risk.py",
+      "old": "else 'elevated' if worst_share > 0 else 'low'",
+      "new": "else 'low'",
+      "expectedFailingTests": [
+        "test_protocol_risk_limits.ProtocolRiskLimits.test_stress"
+      ]
+    },
+    {
+      "id": "unresolved-free",
+      "rule": "missing dimensions are not counted as low",
+      "file": "defi_protocol_risk.py",
+      "old": "        mass = sum(weights[d] for d in resolved)",
+      "new": "        mass = sum(weights.values())",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_missing_evidence_stays_unresolved",
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_upgrade_invalidates_assessment_and_leaves_dimension_unresolved",
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "partial-hidden",
+      "rule": "missing evidence is shown",
+      "file": "defi_protocol_risk.py",
+      "old": "'computed_partial_unresolved_evidence' if unresolved else",
+      "new": "",
+      "expectedFailingTests": [
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_upgrade_invalidates_assessment_and_leaves_dimension_unresolved",
+        "test_defi_protocol_risk.DefiProtocolRiskTests.test_versioned_reference_study_replays"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "contract-twice",
+      "upgrade-chain",
+      "upgrade-today",
+      "assessment-kind",
+      "assessment-future",
+      "assessment-boundary",
+      "stale-low",
+      "critical-finding",
+      "medium-finding",
+      "governance-unknown",
+      "no-signers",
+      "majority",
+      "timelock-boundary",
+      "no-timelock",
+      "single-key",
+      "oracle-unknown",
+      "twap-boundary",
+      "sources-boundary",
+      "no-guard",
+      "signer",
+      "incident-unknown",
+      "incident-future",
+      "lookback-boundary",
+      "no-loss",
+      "governance-attack",
+      "dependency-twice",
+      "dependency-negative",
+      "hhi-boundary",
+      "hhi-half",
+      "tvl-zero",
+      "stress-negative",
+      "scenario-twice",
+      "liquidation-boundary",
+      "last-scenario",
+      "bad-critical-boundary",
+      "bad-high-boundary",
+      "small-bad-debt"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_protocol_risk_limits",
+      "test_defi_protocol_risk"
+    ]
+  }
+}

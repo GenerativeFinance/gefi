@@ -1,0 +1,423 @@
+{
+  "model": "GF-M67",
+  "module": "gefi_quant/multifactor_ranking.py",
+  "producerVersion": "multifactor-ranking-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "multifactor_ranking.py",
+      "old": "sorted_values[lo] + (h - lo) * (sorted_values[hi] - sorted_values[lo])",
+      "new": "sorted_values[lo] + (h - lo) * (sorted_values[hi] - sorted_values[lo])",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "quantile-step",
+      "rule": "a quantile lies between two values",
+      "file": "multifactor_ranking.py",
+      "old": "sorted_values[lo] + (h - lo) * (sorted_values[hi] - sorted_values[lo])",
+      "new": "sorted_values[lo]",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_outliers_are_cut_between_values"
+      ]
+    },
+    {
+      "id": "clip-low",
+      "rule": "low outliers are pulled in",
+      "file": "multifactor_ranking.py",
+      "old": "min(max(v, lo), hi)",
+      "new": "min(v, hi)",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_outliers_are_cut_between_values"
+      ]
+    },
+    {
+      "id": "clip-high",
+      "rule": "high outliers are pulled in",
+      "file": "multifactor_ranking.py",
+      "old": "min(max(v, lo), hi)",
+      "new": "max(v, lo)",
+      "expectedFailingTests": [
+        "test_m67_multifactor_ranking.MultifactorTests.test_reference_cases",
+        "test_m67_ranking_limits.RankingLimitTests.test_outliers_are_cut_between_values"
+      ]
+    },
+    {
+      "id": "sample-deviation",
+      "rule": "the spread is for the whole group",
+      "file": "multifactor_ranking.py",
+      "old": "for v in clipped.values()) / len(clipped))\n",
+      "new": "for v in clipped.values()) / max(1, len(clipped) - 1))\n",
+      "expectedFailingTests": [
+        "test_m67_multifactor_ranking.MultifactorTests.test_reference_cases",
+        "test_m67_ranking_limits.RankingLimitTests.test_missing_factor",
+        "test_m67_ranking_limits.RankingLimitTests.test_no_ties_and_sector_average",
+        "test_m67_ranking_limits.RankingLimitTests.test_outliers_are_cut_between_values"
+      ]
+    },
+    {
+      "id": "no-spread",
+      "rule": "equal values give a score of zero",
+      "file": "multifactor_ranking.py",
+      "old": "0.0 if sd == 0 else (v - mean) / sd",
+      "new": "v - mean if sd == 0 else (v - mean) / sd",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: the spread is exactly zero only when every value equals the mean, so value less mean is zero as well. Acceptance is the owner's decision"
+    },
+    {
+      "id": "quantile-order",
+      "rule": "the lower cut is below the upper cut",
+      "file": "multifactor_ranking.py",
+      "old": "0 <= lower_q < upper_q <= 1",
+      "new": "0 <= lower_q <= upper_q <= 1",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "method-unknown",
+      "rule": "the scoring method is known",
+      "file": "multifactor_ranking.py",
+      "old": " or pol[\"standardization\"] != \"population_zscore\"",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "missing-unknown",
+      "rule": "the rule for missing data is known",
+      "file": "multifactor_ranking.py",
+      "old": "        raise NumericalError(\"POLICY_DOMAIN\", \"policy.missingPolicy\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "factor-limit",
+      "rule": "there are at most 16 factors",
+      "file": "multifactor_ranking.py",
+      "old": "len(c[\"factors\"]) <= 16",
+      "new": "len(c[\"factors\"]) <= 17",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "factor-twice",
+      "rule": "a factor is used once",
+      "file": "multifactor_ranking.py",
+      "old": "f[\"id\"] in factors or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "direction-unknown",
+      "rule": "a direction is known",
+      "file": "multifactor_ranking.py",
+      "old": " or f[\"direction\"] not in (\"higher_better\", \"lower_better\")",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "weight-negative",
+      "rule": "a weight is not negative",
+      "file": "multifactor_ranking.py",
+      "old": "            raise NumericalError(\"FACTOR_DOMAIN\", \"factors.weight\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "direction-ignored",
+      "rule": "lower can be better",
+      "file": "multifactor_ranking.py",
+      "old": "1 if f[\"direction\"] == \"higher_better\" else -1",
+      "new": "1",
+      "expectedFailingTests": [
+        "test_m67_multifactor_ranking.MultifactorTests.test_evaluation_metrics",
+        "test_m67_multifactor_ranking.MultifactorTests.test_reference_cases",
+        "test_m67_multifactor_walk_forward.MultifactorWalkForwardTests.test_reference_cases",
+        "test_m67_multifactor_walk_forward.MultifactorWalkForwardTests.test_turnover_after_membership_change"
+      ]
+    },
+    {
+      "id": "security-twice",
+      "rule": "a security appears once",
+      "file": "multifactor_ranking.py",
+      "old": "            raise NumericalError(\"DUPLICATE_ID\", \"universe.id\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "eligible-start",
+      "rule": "a security counts from its first day",
+      "file": "multifactor_ranking.py",
+      "old": "if start <= as_of and",
+      "new": "if start < as_of and",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_first_and_last_day_in_the_universe"
+      ]
+    },
+    {
+      "id": "eligible-end",
+      "rule": "a security no longer counts on its end day",
+      "file": "multifactor_ranking.py",
+      "old": "as_of < end",
+      "new": "as_of <= end",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_first_and_last_day_in_the_universe"
+      ]
+    },
+    {
+      "id": "factor-unknown",
+      "rule": "a value is for a known factor",
+      "file": "multifactor_ranking.py",
+      "old": "            raise NumericalError(\"UNKNOWN_FACTOR\", \"observations.factor\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_input_limits"
+      ]
+    },
+    {
+      "id": "early-publication",
+      "rule": "a value is not published before its period ends",
+      "file": "multifactor_ranking.py",
+      "old": "            raise NumericalError(\"PUBLISHED_BEFORE_PERIOD_END\", \"observations.publishedDate\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_m67_multifactor_ranking.MultifactorTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "look-ahead-boundary",
+      "rule": "a value published today is known",
+      "file": "multifactor_ranking.py",
+      "old": "if published > as_of:",
+      "new": "if published >= as_of:",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_publication_dates"
+      ]
+    },
+    {
+      "id": "stale-used",
+      "rule": "an old value is left out",
+      "file": "multifactor_ranking.py",
+      "old": "            stale += 1; continue",
+      "new": "            stale += 1",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_publication_dates"
+      ]
+    },
+    {
+      "id": "stale-boundary",
+      "rule": "a value of exactly the maximum age counts",
+      "file": "multifactor_ranking.py",
+      "old": "(as_of - published).days > max_age",
+      "new": "(as_of - published).days >= max_age",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_publication_dates"
+      ]
+    },
+    {
+      "id": "first-kept",
+      "rule": "the newest value counts",
+      "file": "multifactor_ranking.py",
+      "old": "(published, period) > latest[key][0]",
+      "new": "(published, period) < latest[key][0]",
+      "expectedFailingTests": [
+        "test_m67_multifactor_walk_forward.MultifactorWalkForwardTests.test_turnover_after_membership_change"
+      ]
+    },
+    {
+      "id": "same-time",
+      "rule": "two values with the same dates are refused",
+      "file": "multifactor_ranking.py",
+      "old": "            raise NumericalError(\"AMBIGUOUS_OBSERVATION\", \"observations\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_publication_dates"
+      ]
+    },
+    {
+      "id": "sector-ignored",
+      "rule": "a sector is compared with itself",
+      "file": "multifactor_ranking.py",
+      "old": "sector if pol[\"sectorNeutral\"] else \"__all__\"",
+      "new": "\"__all__\"",
+      "expectedFailingTests": [
+        "test_m67_multifactor_ranking.MultifactorTests.test_reference_cases"
+      ]
+    },
+    {
+      "id": "coverage-boundary",
+      "rule": "exactly the minimum of factors is enough",
+      "file": "multifactor_ranking.py",
+      "old": "len(available) < coverage_min",
+      "new": "len(available) <= coverage_min",
+      "expectedFailingTests": [
+        "test_m67_multifactor_ranking.MultifactorTests.test_reference_cases",
+        "test_m67_ranking_limits.RankingLimitTests.test_missing_factor",
+        "test_m67_ranking_limits.RankingLimitTests.test_publication_dates"
+      ]
+    },
+    {
+      "id": "coverage-ignored",
+      "rule": "too few factors leaves a security out",
+      "file": "multifactor_ranking.py",
+      "old": "len(available) < coverage_min or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_missing_factor"
+      ]
+    },
+    {
+      "id": "zero-weight",
+      "rule": "factors without weight give no score",
+      "file": "multifactor_ranking.py",
+      "old": "        if weight_sum == 0:",
+      "new": "        if weight_sum < 0:",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_missing_factor"
+      ]
+    },
+    {
+      "id": "weights-not-scaled",
+      "rule": "the remaining weights add up to one",
+      "file": "multifactor_ranking.py",
+      "old": "float(factors[f][\"weight\"] / weight_sum) * z",
+      "new": "float(factors[f][\"weight\"]) * z",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_missing_factor"
+      ]
+    },
+    {
+      "id": "too-few",
+      "rule": "one security is not a ranking",
+      "file": "multifactor_ranking.py",
+      "old": "if len(rows) < 2:",
+      "new": "if len(rows) < 1:",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_missing_factor"
+      ]
+    },
+    {
+      "id": "tie-single",
+      "rule": "only shared places are listed as ties",
+      "file": "multifactor_ranking.py",
+      "old": "if len(g) > 1]",
+      "new": "if len(g) > 0]",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_no_ties_and_sector_average"
+      ]
+    },
+    {
+      "id": "mean-contribution",
+      "rule": "the average uses all ranked securities",
+      "file": "multifactor_ranking.py",
+      "old": "for r in rows) / len(rows) for f in factors}",
+      "new": "for r in rows) for f in factors}",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_missing_factor"
+      ]
+    },
+    {
+      "id": "sector-mean",
+      "rule": "a sector score is an average",
+      "file": "multifactor_ranking.py",
+      "old": "math.fsum(v) / len(v)",
+      "new": "math.fsum(v)",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_no_ties_and_sector_average"
+      ]
+    },
+    {
+      "id": "outcome-same-day",
+      "rule": "a result starts after the ranking day",
+      "file": "multifactor_ranking.py",
+      "old": "\"evaluation.outcomeStartDate\") <= as_of",
+      "new": "\"evaluation.outcomeStartDate\") < as_of",
+      "expectedFailingTests": [
+        "test_m67_multifactor_ranking.MultifactorTests.test_evaluation_metrics"
+      ]
+    },
+    {
+      "id": "missing-result-zero",
+      "rule": "a missing result is left out",
+      "file": "multifactor_ranking.py",
+      "old": "for r in rows if r[\"id\"] in returns]",
+      "new": "for r in rows if returns.setdefault(r[\"id\"], \"0\")]",
+      "expectedFailingTests": [
+        "test_m67_ranking_limits.RankingLimitTests.test_missing_result_is_left_out"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "quantile-step",
+      "clip-low",
+      "no-spread",
+      "quantile-order",
+      "method-unknown",
+      "missing-unknown",
+      "factor-limit",
+      "factor-twice",
+      "direction-unknown",
+      "weight-negative",
+      "security-twice",
+      "eligible-start",
+      "eligible-end",
+      "factor-unknown",
+      "look-ahead-boundary",
+      "stale-used",
+      "stale-boundary",
+      "same-time",
+      "coverage-ignored",
+      "zero-weight",
+      "weights-not-scaled",
+      "too-few",
+      "tie-single",
+      "mean-contribution",
+      "sector-mean",
+      "missing-result-zero"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "quantile-step",
+      "clip-low",
+      "factor-twice",
+      "weight-negative",
+      "security-twice",
+      "eligible-start",
+      "eligible-end",
+      "factor-unknown",
+      "look-ahead-boundary",
+      "stale-used",
+      "same-time",
+      "coverage-ignored",
+      "zero-weight",
+      "weights-not-scaled",
+      "tie-single",
+      "mean-contribution",
+      "sector-mean"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_m67_ranking_limits",
+      "test_m67_multifactor_ranking",
+      "test_m67_multifactor_walk_forward"
+    ]
+  }
+}

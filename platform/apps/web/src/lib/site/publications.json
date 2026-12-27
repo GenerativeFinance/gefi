@@ -1,0 +1,114 @@
+{
+  "$comment": "#1534 research publications. A revision with a `published` event may not be edited: add a revision and a `corrected` event. Rules: src/lib/site/publications.ts. Recompute every figure: python3 platform/evaluation/publication_figures.py",
+  "studies": [
+    {
+      "id": "simple-runway-shortfall",
+      "revisions": [
+        {
+          "revision": 1,
+          "title": "A simple runway can miss the month cash runs out",
+          "question": "When does cash first run out, and does the simple runway tell you?",
+          "summary": "In three synthetic cases the simple runway was the same. In two of them cash ran out in the third month, earlier than it said.",
+          "also": "cash turns negative first shortfall burn months of runway",
+          "findings": [
+            "All three cases have the same opening cash, receipts and payments, so the simple runway is {simple} each time.",
+            "When customers paid 15 days later, cash ran out on {zeroDelay}. When the planned funding did not arrive, it ran out on {zeroNoFunding}.",
+            "With prompt payment and the funding, cash did not run out in the months projected ({zeroBase}), but it was below the chosen floor on {floorBase}.",
+            "The simple runway divides opening cash by monthly payments less receipts. It leaves out hires, funding and late payment, which decided the date here."
+          ],
+          "figures": [
+            {
+              "id": "simple",
+              "label": "Simple runway, all three cases",
+              "case": "reference-hires-and-seed",
+              "path": "projection.staticRunway",
+              "show": "months"
+            },
+            {
+              "id": "simpleDelay",
+              "label": "Simple runway, customers pay later",
+              "case": "collection-delay-15-days",
+              "path": "projection.staticRunway",
+              "show": "months"
+            },
+            {
+              "id": "simpleNoFunding",
+              "label": "Simple runway, no funding",
+              "case": "no-funding-scenario",
+              "path": "projection.staticRunway",
+              "show": "months"
+            },
+            {
+              "id": "zeroBase",
+              "label": "Cash runs out, base case",
+              "case": "reference-hires-and-seed",
+              "path": "projection.zeroCashCrossing.status",
+              "show": "text"
+            },
+            {
+              "id": "zeroDelay",
+              "label": "Cash runs out, customers pay later",
+              "case": "collection-delay-15-days",
+              "path": "projection.zeroCashCrossing.date",
+              "show": "text"
+            },
+            {
+              "id": "zeroNoFunding",
+              "label": "Cash runs out, no funding",
+              "case": "no-funding-scenario",
+              "path": "projection.zeroCashCrossing.date",
+              "show": "text"
+            },
+            {
+              "id": "floorBase",
+              "label": "First day below the floor, base case",
+              "case": "reference-hires-and-seed",
+              "path": "projection.thresholdCrossing.date",
+              "show": "text"
+            }
+          ],
+          "source": {
+            "file": "services/quant-engine/tests/reference_studies/runway-2026-12-04-observed.json",
+            "sha256": "212c28d01fde8a447ea897455042f9579c542ed255aa1918a6563f556c6aa1be"
+          },
+          "model": {
+            "versionId": "runway-1_0_0",
+            "catalogueId": "GF-M38",
+            "producer": "gefi_quant.runway.plan_runway"
+          },
+          "codeRevision": "d6d9b104174af863d6c9795eeb544521047fb83c",
+          "method": {
+            "sample": "Three of the seven cases in the reference study. The other four test rounding, stale balances and a refused input, not this question.",
+            "comparator": "The simple runway reported by the same model for the same case.",
+            "exclusions": "No real company. The cases were written to test the calculation, not drawn at random.",
+            "costs": "Not applicable: nothing is bought or sold.",
+            "uncertainty": "None is measured. The cases show that the two answers can differ. They do not show how often.",
+            "tolerance": "Exact: every figure must match, with no rounding allowance."
+          },
+          "limits": [
+            "These are invented amounts chosen to test arithmetic. They say nothing about real companies.",
+            "It is not a forecast, and not evidence that either measure predicts insolvency."
+          ],
+          "materials": {
+            "public": [
+              "The cases, the model code and the recompute command are in the GeFi repository."
+            ],
+            "restricted": [],
+            "unavailable": []
+          },
+          "inputVintage": "Invented on or before 2026-12-04",
+          "dataCutoff": "2026-12-04",
+          "evidenceType": "synthetic_calculation",
+          "reviewType": "none",
+          "author": "GeFi, drafted by an AI session",
+          "reviewer": null,
+          "reviewedOn": null,
+          "conflicts": "GeFi built the model this study describes.",
+          "funding": null,
+          "rights": null
+        }
+      ],
+      "events": []
+    }
+  ]
+}

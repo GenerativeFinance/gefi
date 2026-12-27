@@ -41,6 +41,13 @@ def adapter(answers=ANSWERS, spec=METAL, machine=APPLE, **kwargs):
     return runtime.MockAdapter(spec, machine, responses=responses, **kwargs)
 
 
+class MeasuredDouble(runtime.MockAdapter):
+    """Test double for the routing contract only. It runs no model; it claims the label a real adapter would carry."""
+
+    def describe(self):
+        return {**super().describe(), "adapter": "test-double", "measurement": "measured"}
+
+
 def attestation(exposed=(), entry=DENSE):
     return {"schema": q.EXPOSURE_SCHEMA, "entry_digest": registry.entry_digest(entry), "attested_by": "synthetic-attestation-0001",
             "exposed_digests": list(exposed)}
@@ -59,7 +66,7 @@ def outcomes(receipt):
 
 
 class QualificationTests(unittest.TestCase):
-    def test_a_clean_attested_exact_run_passes_and_lets_the_registry_route(self):
+    def test_a_clean_run_passes_but_only_a_measured_one_lets_the_registry_route(self):
         receipt = run()
         self.assertEqual((receipt["status"], receipt["reasons"]), ("passed", []))
         self.assertEqual(receipt["score"], {"correct": 4, "correct_milli": 1000})
@@ -69,10 +76,13 @@ class QualificationTests(unittest.TestCase):
         self.assertEqual(q.verify_receipt(receipt), [])
         reg = registry.Registry()
         reg.register(DENSE)
-        decision = reg.route_decision(DENSE["model_id"], DENSE["revision"],
-                                      revocations={"schema": registry.REVOCATIONS_SCHEMA, "epoch": 1, "revoked": []},
-                                      observed_weights=DENSE["weights"], qualification=q.registry_qualification(receipt))
-        self.assertEqual(decision["status"], "route")
+        double = MeasuredDouble(METAL, APPLE, responses=adapter().responses)
+        for source, status, reasons in ((receipt, "refused", ["qualification_not_measured:simulated"]),
+                                        (run(adapter=double), "route", [])):
+            decision = reg.route_decision(DENSE["model_id"], DENSE["revision"],
+                                          revocations={"schema": registry.REVOCATIONS_SCHEMA, "epoch": 1, "revoked": []},
+                                          observed_weights=DENSE["weights"], qualification=q.registry_qualification(source))
+            self.assertEqual((decision["status"], decision["reasons"]), (status, reasons))
 
     def test_the_receipt_is_reproducible_and_independent_of_task_order(self):
         shuffled = copy.deepcopy(SUITE)
@@ -122,6 +132,15 @@ class ContaminationTests(unittest.TestCase):
         self.assertEqual(outcomes(receipt), ["correct", "contaminated", "not_run", "not_run"])
 
 
+    def test_a_canary_in_an_output_the_budget_cannot_pay_for_is_still_reported(self):
+        leaky = dict(ANSWERS, **{"t02-sort": "a b c GEFI-CANARY-5f1c0b7e9a2d4c63"})
+        receipt = run(adapter=adapter(leaky), budget_limits=dict(LIMITS, calls=1))
+        self.assertEqual((receipt["status"], receipt["reasons"]),
+                         ("contaminated", ["budget_exhausted:calls", "canary_emitted:t02-sort"]))
+        self.assertEqual(outcomes(receipt), ["correct", "budget_exhausted", "not_run", "not_run"])
+        self.assertEqual((receipt["budget"]["spent"]["calls"], q.verify_receipt(receipt)), (1, []))
+
+
 class BudgetAndPreconditionTests(unittest.TestCase):
     def test_budget_exhaustion_fails_and_leaves_remaining_tasks_unrun(self):
         spent = run()["tasks"]
@@ -167,6 +186,38 @@ class BudgetAndPreconditionTests(unittest.TestCase):
 
 
 class ReceiptTamperTests(unittest.TestCase):
+    @staticmethod
+    def resealed(receipt, change):
+        body = {k: v for k, v in copy.deepcopy(receipt).items() if k != "receipt_digest"}
+        change(body)
+        return {**body, "receipt_digest": q.digest(q.RECEIPT_SCHEMA, body)}
+
+    def every_status(self):
+        leaky = dict(ANSWERS, **{"t02-sort": "GEFI-CANARY-5f1c0b7e9a2d4c63"})
+        mlx = {"schema": runtime.SCHEMA, "kind": "mlx", "version": "synthetic-0", "backend": "metal", "offline": True}
+        return {"passed": run(), "inconclusive": run(exposure=None), "failed": run(budget_limits=dict(LIMITS, calls=1)),
+                "contaminated": run(adapter=adapter(leaky)), "refused": run(runtime_spec=mlx, adapter=adapter(spec=mlx)),
+                "refused and exposed": run(runtime_spec=mlx, adapter=adapter(spec=mlx), exposure=attestation([q.suite_digest(SUITE)]))}
+
+    def test_every_status_is_rederived_so_no_relabelling_survives_a_reseal(self):
+        for name, receipt in self.every_status().items():
+            self.assertEqual(q.verify_receipt(receipt), [], name)
+            for status in set(q.STATUSES) - {receipt["status"]}:
+                with self.subTest(name, relabelled=status):
+                    self.assertEqual(q.verify_receipt(self.resealed(receipt, lambda b: b.update(status=status))), ["status_inconsistent"])
+
+    def test_resealed_contradictions_are_detected(self):
+        receipts = self.every_status()
+        changes = {"measurement upgraded": ("passed", lambda b: b["metrics"].update(measurement="measured")),
+                   "adapter removed": ("passed", lambda b: b.update(adapter=None)),
+                   "task count": ("passed", lambda b: b["suite"].update(task_count=5)),
+                   "unknown outcome": ("failed", lambda b: b["tasks"][3].update(outcome="waived")),
+                   "refusal reason dropped": ("refused", lambda b: b.update(reasons=[])),
+                   "canary reason and outcome dropped": ("contaminated", lambda b: (b.update(reasons=[]), b["tasks"][1].update(outcome="incorrect")))}
+        for name, (source, change) in changes.items():
+            with self.subTest(name):
+                self.assertEqual(q.verify_receipt(self.resealed(receipts[source], change)), ["status_inconsistent"])
+
     def test_edits_are_detected_and_cannot_feed_the_registry(self):
         receipt = run(exposure=None)
         promoted = dict(receipt, status="passed")

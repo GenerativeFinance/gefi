@@ -1,0 +1,361 @@
+{
+ "model": "GF-M25",
+ "module": "gefi_quant/spin_off.py, gefi_quant/spin_off_perimeter.py",
+ "producerVersion": "spin-off-1.0.0, spin-off-1.1.0",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Faults were written from the producer and its documented rules before its tests were read.",
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "spin_off.py",
+   "old": "\"\"\"GF-M25 historical pools and explicit standalone cash assumptions.\"\"\"\n",
+   "new": "\"\"\"GF-M25 historical pools and explicit standalone cash assumptions.\"\"\"\n",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "comment-only",
+   "rule": "none: a comment changes the bytes, so a failure here would be a digest pin",
+   "file": "spin_off.py",
+   "old": "\"\"\"GF-M25 historical pools and explicit standalone cash assumptions.\"\"\"\n",
+   "new": "\"\"\"GF-M25 historical pools and explicit standalone cash assumptions.\"\"\"\n# comment-only control\n",
+   "expectedFailingTests": [],
+   "acceptedEscape": "comment only: no rule changes"
+  },
+  {
+   "id": "pool-split-swapped",
+   "rule": "each side bears its own driver share",
+   "file": "spin_off.py",
+   "old": "\"parent\": Fraction(cost * pa, pa + sp),\n                \"spin\": Fraction(cost * sp, pa + sp),",
+   "new": "\"parent\": Fraction(cost * sp, pa + sp),\n                \"spin\": Fraction(cost * pa, pa + sp),",
+   "expectedFailingTests": [
+    "test_carve_out.CarveTests.test_allocation_and_transition_are_not_reported_history",
+    "test_carve_out.CarveTests.test_known_segment_and_unmapped_lines",
+    "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+    "test_carve_out_bridge.HandDerivedBridge.test_carve_out_1_0_0_output_is_carried_verbatim",
+    "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+    "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged",
+    "test_corporate_owner_acceptance.SeparationReconciliationPolicyTests.test_explicit_forecast_pool_reconciles_without_replacing_history",
+    "test_corporate_owner_acceptance.SeparationReconciliationPolicyTests.test_ledger_class_and_perimeter_reconcile_before_forecast_presentation",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_spin_off.SpinTests.test_headcount_basis_changes_history_without_reallocating_standalone_costs",
+    "test_spin_off.SpinTests.test_independent_history_allocation_and_forecast",
+    "test_spin_off.SpinTests.test_usage_partial_transition_and_cash_deficit",
+    "test_spin_off.SpinTests.test_versioned_reference_study_replays",
+    "test_spin_off_exact_allocation.SpinOffExactAllocationTests.test_fractional_transition_fee_rounds_half_to_even",
+    "test_spin_off_exact_allocation.SpinOffExactAllocationTests.test_int64_pool_allocation_ranks_remainders_exactly"
+   ]
+  },
+  {
+   "id": "pool-binary-float",
+   "rule": "pool shares are exact rationals",
+   "file": "spin_off.py",
+   "old": "\"parent\": Fraction(cost * pa, pa + sp),\n                \"spin\": Fraction(cost * sp, pa + sp),",
+   "new": "\"parent\": Fraction(cost * pa / (pa + sp)),\n                \"spin\": cost - Fraction(cost * pa / (pa + sp)),",
+   "expectedFailingTests": [
+    "test_spin_off_exact_allocation.SpinOffExactAllocationTests.test_int64_pool_allocation_ranks_remainders_exactly"
+   ]
+  },
+  {
+   "id": "tsa-rounds-down",
+   "rule": "the transition fee rounds half to even",
+   "file": "spin_off.py",
+   "old": "tsa = round_even(pv[\"fullPeriodTransitionFeeMinor\"] * overlap, (b - a).days)",
+   "new": "tsa = pv[\"fullPeriodTransitionFeeMinor\"] * overlap // (b - a).days",
+   "expectedFailingTests": [
+    "test_carve_out_bridge.HandDerivedBridge.test_monthly_pnl_working_capital_and_cash",
+    "test_carve_out_bridge.HandDerivedBridge.test_tsa_proration_ties_round_half_even",
+    "test_spin_off.SpinTests.test_usage_partial_transition_and_cash_deficit",
+    "test_spin_off.SpinTests.test_versioned_reference_study_replays",
+    "test_spin_off_exact_allocation.SpinOffExactAllocationTests.test_fractional_transition_fee_rounds_half_to_even"
+   ]
+  },
+  {
+   "id": "tsa-not-prorated",
+   "rule": "the transition fee covers only overlapping days",
+   "file": "spin_off.py",
+   "old": "tsa = round_even(pv[\"fullPeriodTransitionFeeMinor\"] * overlap, (b - a).days)",
+   "new": "tsa = pv[\"fullPeriodTransitionFeeMinor\"] if overlap else 0",
+   "expectedFailingTests": [
+    "test_carve_out_bridge.HandDerivedBridge.test_monthly_pnl_working_capital_and_cash",
+    "test_carve_out_bridge.HandDerivedBridge.test_tsa_proration_ties_round_half_even",
+    "test_carve_out_bridge.MissingValuesAndBlocks.test_missing_month_end_balance_stops_the_bridge_at_that_month",
+    "test_spin_off.SpinTests.test_usage_partial_transition_and_cash_deficit",
+    "test_spin_off.SpinTests.test_versioned_reference_study_replays",
+    "test_spin_off_exact_allocation.SpinOffExactAllocationTests.test_fractional_transition_fee_rounds_half_to_even"
+   ]
+  },
+  {
+   "id": "tsa-end-inclusive",
+   "rule": "the transition end date is exclusive",
+   "file": "spin_off.py",
+   "old": "overlap = max(0, (min(b, te) - max(a, ts)).days)",
+   "new": "overlap = max(0, (min(b, te) - max(a, ts)).days + (1 if a <= te < b else 0))",
+   "expectedFailingTests": [
+    "test_carve_out_bridge.HandDerivedBridge.test_monthly_pnl_working_capital_and_cash",
+    "test_carve_out_bridge.HandDerivedBridge.test_tsa_proration_ties_round_half_even",
+    "test_spin_off_exact_allocation.SpinOffExactAllocationTests.test_fractional_transition_fee_rounds_half_to_even"
+   ]
+  },
+  {
+   "id": "tsa-direction-reversed",
+   "rule": "SpinCo pays the parent for transition services",
+   "file": "spin_off.py",
+   "old": "            - pv[\"parentOneTimeCostMinor\"]\n            + tsa\n        )",
+   "new": "            - pv[\"parentOneTimeCostMinor\"]\n            - tsa\n        )",
+   "expectedFailingTests": [
+    "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+    "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+    "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged",
+    "test_corporate_owner_acceptance.SeparationReconciliationPolicyTests.test_explicit_forecast_pool_reconciles_without_replacing_history",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_spin_off.SpinTests.test_independent_history_allocation_and_forecast",
+    "test_spin_off.SpinTests.test_usage_partial_transition_and_cash_deficit",
+    "test_spin_off.SpinTests.test_versioned_reference_study_replays",
+    "test_spin_off_exact_allocation.SpinOffExactAllocationTests.test_fractional_transition_fee_rounds_half_to_even",
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_hand_reconciled_perimeter"
+   ]
+  },
+  {
+   "id": "spin-new-cost-omitted",
+   "rule": "SpinCo bears its new standalone costs",
+   "file": "spin_off.py",
+   "old": "            - spincost\n            - pv[\"spinNewCostMinor\"]\n",
+   "new": "            - spincost\n",
+   "expectedFailingTests": [
+    "test_carve_out.CarveTests.test_allocation_and_transition_are_not_reported_history",
+    "test_carve_out.CarveTests.test_known_segment_and_unmapped_lines",
+    "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+    "test_carve_out_bridge.HandDerivedBridge.test_carve_out_1_0_0_output_is_carried_verbatim",
+    "test_carve_out_bridge.HandDerivedBridge.test_monthly_pnl_working_capital_and_cash",
+    "test_carve_out_bridge.HandDerivedBridge.test_reconciliation_residuals_are_exactly_zero",
+    "test_carve_out_bridge.HandDerivedBridge.test_tsa_proration_ties_round_half_even",
+    "test_carve_out_bridge.MissingValuesAndBlocks.test_missing_month_end_balance_stops_the_bridge_at_that_month",
+    "test_carve_out_bridge.MissingValuesAndBlocks.test_zero_balances_are_not_missing",
+    "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+    "test_carve_out_bridge.Refusals.test_input_is_not_mutated",
+    "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged",
+    "test_corporate_owner_acceptance.SeparationReconciliationPolicyTests.test_explicit_forecast_pool_reconciles_without_replacing_history",
+    "test_corporate_owner_acceptance.SeparationReconciliationPolicyTests.test_ledger_class_and_perimeter_reconcile_before_forecast_presentation",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_spin_off.SpinTests.test_independent_history_allocation_and_forecast",
+    "test_spin_off.SpinTests.test_usage_partial_transition_and_cash_deficit",
+    "test_spin_off.SpinTests.test_versioned_reference_study_replays",
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_funding_block_is_kept_alongside_computed_perimeter",
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_hand_reconciled_perimeter"
+   ]
+  },
+  {
+   "id": "first-period-gap-allowed-before-history",
+   "rule": "periods start at or after the history end",
+   "file": "spin_off.py",
+   "old": "if a < he or (rows and a != prior)",
+   "new": "if (rows and a != prior)",
+   "expectedFailingTests": [
+    "test_spin_off_fault_regressions.SpinOffFaultRegressions.test_a_period_cannot_start_inside_the_historical_period"
+   ]
+  },
+  {
+   "id": "period-gap-allowed",
+   "rule": "periods are contiguous",
+   "file": "spin_off.py",
+   "old": "if a < he or (rows and a != prior)",
+   "new": "if a < he",
+   "expectedFailingTests": [
+    "test_spin_off_fault_regressions.SpinOffFaultRegressions.test_periods_must_be_contiguous"
+   ]
+  },
+  {
+   "id": "stranded-bound-dropped",
+   "rule": "stranded cost is a subset of parent cost",
+   "file": "spin_off.py",
+   "old": "                or z[\"parentStrandedSubsetMinor\"] > z[\"parentCostMinor\"]\n",
+   "new": "                or False\n",
+   "expectedFailingTests": [
+    "test_separation_offering_gaps.SpinOffPerimeter.test_stranded_cost_cannot_exceed_the_parent_share"
+   ]
+  },
+  {
+   "id": "revenue-driver-unchecked",
+   "rule": "a revenue driver must equal reported revenue",
+   "file": "spin_off.py",
+   "old": "and (pa != v[\"parentRevenueMinor\"] or sp != v[\"spinRevenueMinor\"])",
+   "new": "and False",
+   "expectedFailingTests": [
+    "test_separation_offering_gaps.SpinOffPerimeter.test_revenue_basis_drivers_must_be_the_reported_revenues"
+   ]
+  },
+  {
+   "id": "funding-gap-spin-ignored",
+   "rule": "either side's gap blocks the plan",
+   "file": "spin_off.py",
+   "old": "int(x[\"parentFundingGapMinor\"]) or int(x[\"spinFundingGapMinor\"])",
+   "new": "int(x[\"parentFundingGapMinor\"])",
+   "expectedFailingTests": [
+    "test_carve_out.CarveTests.test_versioned_reference_study_replays",
+    "test_carve_out_bridge.PriorVersionPreserved.test_frozen_gf_m26_cases_replay_unchanged_through_1_1_0",
+    "test_carve_out_intercompany.CarveOutIntercompanyTests.test_frozen_carve_out_cases_are_embedded_unchanged",
+    "test_spin_off.SpinTests.test_usage_partial_transition_and_cash_deficit",
+    "test_spin_off.SpinTests.test_versioned_reference_study_replays",
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_funding_block_is_kept_alongside_computed_perimeter"
+   ]
+  },
+  {
+   "id": "perimeter-control",
+   "rule": "none",
+   "file": "spin_off_perimeter.py",
+   "old": "\"\"\"GF-M25 spin-off-1.1.0: debt allocation and opening balance-sheet perimeter at separation.\n",
+   "new": "\"\"\"GF-M25 spin-off-1.1.0: debt allocation and opening balance-sheet perimeter at separation.\n",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "perimeter-comment-only",
+   "rule": "none: a comment changes the bytes, so a failure here would be a digest pin",
+   "file": "spin_off_perimeter.py",
+   "old": "\"\"\"GF-M25 spin-off-1.1.0: debt allocation and opening balance-sheet perimeter at separation.\n",
+   "new": "\"\"\"GF-M25 spin-off-1.1.0: debt allocation and opening balance-sheet perimeter at separation.\n# comment-only control\n",
+   "expectedFailingTests": [],
+   "acceptedEscape": "comment only: no rule changes"
+  },
+  {
+   "id": "perimeter-allocates-gross-debt",
+   "rule": "repaid debt is not allocated to either side",
+   "file": "spin_off_perimeter.py",
+   "old": "rest = value - repaid",
+   "new": "rest = value",
+   "expectedFailingTests": [
+    "test_spin_off_fault_regressions.SpinOffFaultRegressions.test_a_loan_can_be_repaid_in_full",
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_funding_block_is_kept_alongside_computed_perimeter",
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_hand_reconciled_perimeter",
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_independent_fraction_reconciliation"
+   ]
+  },
+  {
+   "id": "perimeter-prorata-binary-float",
+   "rule": "pro-rata lines are exact rationals",
+   "file": "spin_off_perimeter.py",
+   "old": "{\"parent\": Fraction(rest * pa, pa + sp), \"spin\": Fraction(rest * sp, pa + sp)}",
+   "new": "{\"parent\": Fraction(rest * pa / (pa + sp)), \"spin\": rest - Fraction(rest * pa / (pa + sp))}",
+   "expectedFailingTests": [
+    "test_spin_off_perimeter_exact_allocation.SpinOffPerimeterExactAllocationTests.test_int64_line_allocation_ranks_remainders_exactly"
+   ]
+  },
+  {
+   "id": "perimeter-revenue-driver-unchecked",
+   "rule": "a revenue driver must equal the separation history",
+   "file": "spin_off_perimeter.py",
+   "old": "(line[\"basis\"] == \"revenue\" and (pa, sp) != history)",
+   "new": "False",
+   "expectedFailingTests": [
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_refusals"
+   ]
+  },
+  {
+   "id": "perimeter-repayment-on-any-line",
+   "rule": "only a debt line can be repaid",
+   "file": "spin_off_perimeter.py",
+   "old": "if line[\"category\"] != \"debt\" and repaid:",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_refusals"
+   ]
+  },
+  {
+   "id": "perimeter-repaid-in-full-refused",
+   "rule": "a debt line can be repaid in full",
+   "file": "spin_off_perimeter.py",
+   "old": "if repaid > value:",
+   "new": "if repaid >= value and repaid:",
+   "expectedFailingTests": [
+    "test_spin_off_fault_regressions.SpinOffFaultRegressions.test_a_loan_can_be_repaid_in_full"
+   ]
+  },
+  {
+   "id": "perimeter-explicit-split-unchecked",
+   "rule": "explicit amounts add up to the unrepaid line",
+   "file": "spin_off_perimeter.py",
+   "old": "if parent + spin != rest:",
+   "new": "if parent + spin > rest:",
+   "expectedFailingTests": [
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_refusals"
+   ]
+  },
+  {
+   "id": "perimeter-distribution-direction",
+   "rule": "the distribution moves cash from SpinCo to the parent",
+   "file": "spin_off_perimeter.py",
+   "old": "parent_cash = checked(sides[\"parent\"][\"cash\"] - repaid_total + distribution)\n    spin_cash = checked(sides[\"spin\"][\"cash\"] + new_debt - distribution)",
+   "new": "parent_cash = checked(sides[\"parent\"][\"cash\"] - repaid_total - distribution)\n    spin_cash = checked(sides[\"spin\"][\"cash\"] + new_debt + distribution)",
+   "expectedFailingTests": [
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_funding_block_is_kept_alongside_computed_perimeter",
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_hand_reconciled_perimeter",
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_independent_fraction_reconciliation"
+   ]
+  },
+  {
+   "id": "perimeter-new-debt-not-recorded",
+   "rule": "SpinCo's new debt is a SpinCo liability",
+   "file": "spin_off_perimeter.py",
+   "old": "checked(sides[\"spin\"][\"debt\"] + new_debt)",
+   "new": "checked(sides[\"spin\"][\"debt\"])",
+   "expectedFailingTests": [
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_funding_block_is_kept_alongside_computed_perimeter",
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_hand_reconciled_perimeter",
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_independent_fraction_reconciliation"
+   ]
+  },
+  {
+   "id": "perimeter-unmapped-ignored",
+   "rule": "an unmapped line blocks the perimeter",
+   "file": "spin_off_perimeter.py",
+   "old": "    if unmapped:\n",
+   "new": "    if len(unmapped) == len(lines):\n",
+   "expectedFailingTests": [
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_unmapped_line_blocks_perimeter_without_zero_fill"
+   ]
+  },
+  {
+   "id": "perimeter-net-debt-sign",
+   "rule": "net debt is debt less cash",
+   "file": "spin_off_perimeter.py",
+   "old": "checked(debt - cash)",
+   "new": "checked(debt + cash)",
+   "expectedFailingTests": [
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_hand_reconciled_perimeter"
+   ]
+  },
+  {
+   "id": "perimeter-balance-date-unchecked",
+   "rule": "the balance sheet is dated at separation",
+   "file": "spin_off_perimeter.py",
+   "old": "if day(sheet[\"asOf\"], \"asOf\") != day(",
+   "new": "if day(sheet[\"asOf\"], \"asOf\") > day(",
+   "expectedFailingTests": [
+    "test_spin_off_perimeter.SpinOffPerimeterTests.test_refusals"
+   ]
+  },
+  {
+   "id": "perimeter-combined-equity-unchecked",
+   "rule": "the combined sheet balances to supplied equity before separation",
+   "file": "spin_off_perimeter.py",
+   "old": "    if net != equity:\n",
+   "new": "    if net < equity:\n",
+   "expectedFailingTests": [
+    "test_spin_off_fault_regressions.SpinOffFaultRegressions.test_equity_supplied_below_the_combined_net_assets_is_refused"
+   ]
+  }
+ ],
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "first-period-gap-allowed-before-history",
+   "period-gap-allowed",
+   "perimeter-repaid-in-full-refused",
+   "perimeter-combined-equity-unchecked"
+  ],
+  "caughtOnlyByEvaluationTests": []
+ },
+ "measured": "22 Dec 2026, Python 3.13, local. Before: whole quant-engine discovery (2,240 tests) on main e4ecc3ca. After, and the expected ids: every quant-engine test file that executes the module or starts a process, with this change present; the comment-only control found no digest pin."
+}

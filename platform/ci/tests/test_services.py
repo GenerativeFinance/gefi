@@ -23,7 +23,22 @@ class QuantContractTests(unittest.TestCase):
         self.fixture = json.loads((ROOT / "ci/fixtures/runway.json").read_text())
 
     def test_health_identifies_quant_backend(self):
-        self.assertEqual(self.client.get("/health").json()["service"], "gefi-quant-engine")
+        self.assertEqual(self.client.get("/health").json()["service"], "gefi-quant-demo")
+
+    def test_every_answer_says_it_is_a_demo(self):
+        request = self.fixture["request"]
+        calls = [self.client.get("/ready"), *(self.client.post(f"/v1/models/synthetic/{action}", json=request) for action in ("calculations", "validations"))]
+        for response in calls:
+            body = response.json()
+            self.assertEqual((response.status_code, body["service"], body["mode"]), (200, "gefi-quant-demo", "demo"))
+        self.assertFalse(calls[0].json()["productionReady"])
+
+    def test_the_api_uses_the_demo_only_to_check_that_it_is_up(self):
+        source = ROOT / "apps/api/src"
+        readers = {path.name for path in source.rglob("*.ts") if not path.name.endswith(".test.ts") and "quantUrl" in path.read_text(encoding="utf-8")}
+        # runtime-config.ts declares the address and readiness.ts probes it. A third file would be a second way to run a model.
+        self.assertEqual(readers, {"runtime-config.ts", "readiness.ts"})
+        self.assertEqual((source / "readiness.ts").read_text(encoding="utf-8").count("quantUrl"), 1)
 
     def test_shared_deterministic_summary_is_separate_from_stochastic_demo(self):
         request = self.fixture["request"]

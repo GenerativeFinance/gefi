@@ -27,10 +27,10 @@ from intelligence.store import register  # noqa: E402
 
 NOW = "2026-12-19T00:00:00Z"
 KEY = b"k" * 32  # test value, not a secret
-EXPECTED_ROWS = {"projects": 2, "batches": 5, "artifacts": 3, "claims": 2, "evidence": 3, "rights_history": 3,
-                 "rights": 2, "aliases": 2, "receipts": 5, "artifact_sources": 2, "dedup_candidates": 1,
-                 "register_resources": 1, "register_evidence": 1, "register_versions": 2, "register_crosswalk": 1,
-                 "register_staging": 1}
+EXPECTED_ROWS = {"projects": 2, "batches": 6, "artifacts": 3, "claims": 2, "evidence": 3, "rights_history": 3,
+                 "rights": 2, "aliases": 2, "receipts": 6, "artifact_sources": 2, "dedup_candidates": 1,
+                 "register_resources": 2, "register_evidence": 1, "register_versions": 2, "register_crosswalk": 1,
+                 "register_staging": 1, "register_merge_proposals": 1}
 
 
 class TestOnlyCipher:
@@ -69,10 +69,18 @@ def _register_rows(store):
         return [values.get(c["field"], "") for c in contract["tabs"][tab]["columns"]]
 
     register.import_register(
-        store, batch_id="a3", source_revision="sheet-1", now=NOW,
-        resources=[heads["resources"], row("resources", resource_id="RES-1", title="Report", historical_ids="R-1"),
+        store, batch_id="a3", source_revision="sheet-1", now=NOW, contract=contract,
+        resources=[heads["resources"], row("resources", resource_id="RES-1", title="Report", historical_ids="R-1",
+                                        licence="Unverified", rights_status="unknown", status="inconclusive"),
                    row("resources", resource_id="RES-2", title="=cmd")],
-        evidence=[heads["evidence"], row("evidence", evidence_id="EV-1", resource_id="R-1")], contract=contract)
+        evidence=[heads["evidence"], row("evidence", evidence_id="EV-1", resource_id="R-1")])
+    # One pending merge proposal, so the drill also restores register_merge_proposals.
+    with store.batch("a4", source="master-register:reconciliation", source_revision="sheet-1", input_sha256="5" * 64,
+                     now=NOW) as w:
+        w.execute("INSERT INTO register_resources VALUES (?, 'RES-3', '{}', ?, 'a4', 'a4')", (w.project_id, "0" * 64))
+        w.execute("INSERT INTO register_merge_proposals (project_id, from_id, to_id, disposition, source_row, batch_id, "
+                  "status) VALUES (?, 'RES-3', 'RES-1', 'Exact metadata match — review before merge', 2, 'a4', "
+                  "'pending')", (w.project_id,))
 
 
 def build_store():
@@ -136,6 +144,7 @@ class Drill(Base):
     def test_restore_reproduces_every_row_count_digest_and_blob(self):
         record = self.restore()
         self.assertEqual(record["tables"], EXPECTED_ROWS)
+        self.assertEqual(record["snapshot_created_at"], self.snap.manifest["created_at"])
         self.assertEqual(record["blobs"], 4)  # alpha v1 quarantine + approved, alpha v2, beta
         self.assertEqual(mg.schema_digest(self.target), mg.schema_digest(self.conn))
         for table in bk.TABLES:
@@ -146,8 +155,14 @@ class Drill(Base):
         self.restore()
         alpha = md.ProjectStore(self.target, "alpha")
         self.assertEqual([d for _, d, _, _ in rights.history(alpha, "art-v1", "storage")], ["unknown", "granted"])
-        self.assertEqual(rights.admission(alpha, "art-v1", "index").reasons, ("right_denied:index",))
+        self.assertEqual(rights.admission(alpha, "art-v1", "index").reasons,
+                         ("artifact_not_approved:quarantine", "right_denied:index"))
         self.assertEqual(alpha.resolve_alias("register", "R-0002"), ("artifact", "art-v2"))
+        self.assertEqual(register.resolve(alpha, "resources", "R-1"), "RES-1")
+        (body,), = alpha.select("SELECT fields_json FROM register_resources WHERE project_id = ? AND resource_id = 'RES-1'")
+        register_fields = json.loads(body)
+        self.assertEqual((register_fields["licence"], register_fields["rights_status"], register_fields["status"]),
+                         ("Unverified", "unknown", "inconclusive"))
         with self.assertRaises(sqlite3.IntegrityError):
             self.target.execute("UPDATE aliases SET entity_id = 'x'")
         with self.assertRaises(sqlite3.IntegrityError):
@@ -242,14 +257,38 @@ class Corruption(Base):
         with self.assertRaises(bk.BackupError) as caught:
             self.restore(target=self.conn)
         self.assertEqual(caught.exception.code, "target_not_empty")
-        key = self.snap.manifest["blobs"][0]["key"]
+        key = self.snap.manifest["blobs"][-1]["key"]
         occupied = bs.MemoryBucket()
         occupied.objects[key] = self.bucket.objects[key]
         with self.assertRaises(bk.BackupError) as caught:
             self.restore(bucket=occupied)
         self.assertEqual(caught.exception.code, "target_not_empty")
-        for table in bk.TABLES:
-            self.assertEqual(self.target.execute(f"SELECT count(*) FROM {table}").fetchone()[0], 0, table)
+        self.assertEqual(occupied.objects, {key: self.bucket.objects[key]})
+        self.assertFalse(any(action == "put" for action, _ in occupied.log))
+        self.assertEqual(self.target.execute("SELECT name FROM sqlite_master").fetchall(), [])
+
+    def test_a_failed_blob_readback_rolls_back_schema_and_rows_before_retry(self):
+        last_key = self.snap.manifest["blobs"][-1]["key"]
+        self.target_bucket.corrupt_on_read.add(last_key)
+        with self.assertRaises(bk.BackupError) as caught:
+            self.restore()
+        self.assertEqual(caught.exception.code, "restore_blob_readback_mismatch")
+        self.assertEqual(self.target.execute("SELECT name FROM sqlite_master").fetchall(), [])
+        self.assertIn(last_key, self.target_bucket.objects)
+        fresh_bucket = bs.MemoryBucket()
+        self.assertEqual(self.restore(bucket=fresh_bucket)["tables"], EXPECTED_ROWS)
+        self.assertEqual(fresh_bucket.objects, self.bucket.objects)
+
+    def test_approved_metadata_cannot_fall_back_to_quarantined_bytes(self):
+        key = next(key for key in self.bucket.objects if "/approved/" in key)
+        self.conn.execute("UPDATE artifacts SET storage_state = 'approved' WHERE artifact_id = 'art-v1'")
+        approved = self.bucket.objects.pop(key)
+        with self.assertRaises(bk.BackupError) as caught:
+            bk.snapshot(self.conn, self.bucket, self.cipher, created_at=NOW)
+        self.assertEqual(caught.exception.code, "source_blob_missing")
+        self.bucket.objects[key] = approved
+        snapshot = bk.snapshot(self.conn, self.bucket, self.cipher, created_at=NOW)
+        self.assertEqual(self.restore(snap=snapshot, identity=snapshot.manifest_sha256)["blobs"], 4)
 
     def test_a_snapshot_refuses_a_store_with_missing_or_corrupt_blobs(self):
         key = sorted(self.bucket.objects)[0]

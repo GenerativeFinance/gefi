@@ -6,12 +6,13 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { postgresRepository } from "../src/repository";
 import { createApp } from "../../../apps/api/src/index";
+import { insertAuditEvents } from "./audit-event-fixture";
 const url = process.env.TEST_AUTH_DATABASE_URL;
 const orgA=randomUUID(),orgB=randomUUID(),userA=randomUUID(),userB=randomUUID(),modelA=randomUUID(),modelB=randomUUID(),roundA=randomUUID(),roundB=randomUUID();
 let admin:ReturnType<typeof postgres>,repo:ReturnType<typeof postgresRepository>;
 let revoked=false;
 const envelope=(subject:string)=>({active:!revoked,credential_type:"user",claims:{iss:"https://github.com",sub:subject,aud:"canonical:test",iat:Math.floor(Date.now()/1000)-1,exp:Math.floor(Date.now()/1000)+60,roles:["owner"],tenant_id:orgB}});
-const security={mode:"authenticated" as const,audience:"canonical:test",verifyIdentity:async(req:Request)=>{
+const security={mode:"authenticated" as const,identityEnvironment:"dev",audience:"canonical:test",verifyIdentity:async(req:Request)=>{
  const auth=req.headers.get("authorization");
  if(auth==="Bearer gho_expired") return {...envelope("github|1"),claims:{...envelope("github|1").claims,exp:1}};
  return envelope(auth==="Bearer gho_B"?"github|2":"github|1");
@@ -40,7 +41,7 @@ describe.skipIf(!url)("canonical authorization against PostgreSQL",()=>{
    await admin`insert into models(id,organization_id,name) values(${modelA},${orgA},'A'),(${modelB},${orgB},'B')`;
    await admin`insert into model_versions(model_id,version,content_hash) values(${modelA},1,${'a'.repeat(64)}),(${modelB},1,${'b'.repeat(64)})`;
    await admin`insert into training_rounds(id,model_id,model_version_hash,protocol_version,privacy) values(${roundA},${modelA},${'a'.repeat(64)},'fixture','{}'),(${roundB},${modelB},${'b'.repeat(64)},'fixture','{}')`;
-   await admin`insert into audit_events(organization_id,kind,subject_type,subject_id,payload) values(${orgA},'fixture.a','model',${modelA},'{}'),(${orgB},'fixture.b','model',${modelB},'{}')`;
+   await insertAuditEvents(admin,[{organizationId:orgA,kind:'fixture.a',subjectType:'model',subjectId:modelA},{organizationId:orgB,kind:'fixture.b',subjectType:'model',subjectId:modelB}]);
  });
  afterAll(async()=>{await repo?.close();await admin?.end();});
  const protectedRoutes=[['GET','/auth/me'],['GET','/models'],['GET','/audit'],['GET',`/calculations/${randomUUID()}`],['GET',`/models/${modelA}/privacy-budget`],['GET',`/federation/rounds/${roundA}`],['POST','/organizations'],['POST','/models'],['POST',`/models/${modelA}/scenarios`],['POST',`/models/${modelA}/calculations`],['POST',`/models/${modelA}/validations`],['POST','/ai/tools/export_model'],['POST','/federation/rounds'],['POST',`/federation/rounds/${roundA}/updates`],['POST',`/federation/rounds/${roundA}/aggregate`],['POST',`/federation/rounds/${roundA}/proofs/verify`]];

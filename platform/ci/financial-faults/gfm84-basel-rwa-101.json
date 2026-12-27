@@ -1,0 +1,648 @@
+{
+  "model": "GF-M84",
+  "module": "gefi_quant/basel_rwa_101.py",
+  "producerVersion": "basel-rwa-1.0.1",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "basel_rwa_101.py",
+      "old": "if not 0 <= v <= upper:",
+      "new": "if not 0 <= v <= upper:",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "rate-negative",
+      "rule": "a rule value is not negative",
+      "file": "basel_rwa_101.py",
+      "old": "if not 0 <= v <= upper:",
+      "new": "if not v <= upper:",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_rule_values_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "rate-high",
+      "rule": "a rule value has a limit",
+      "file": "basel_rwa_101.py",
+      "old": "if not 0 <= v <= upper:",
+      "new": "if not 0 <= v:",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_rule_values_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "pack-early",
+      "rule": "rules apply from their start date",
+      "file": "basel_rwa_101.py",
+      "old": "if reporting < start or",
+      "new": "if False or",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_rules_apply_from_the_start_date_until_the_day_before_the_end_date"
+      ]
+    },
+    {
+      "id": "pack-end-day",
+      "rule": "rules stop on their end date",
+      "file": "basel_rwa_101.py",
+      "old": "reporting >= end)",
+      "new": "reporting > end)",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_rules_apply_from_the_start_date_until_the_day_before_the_end_date"
+      ]
+    },
+    {
+      "id": "reference-empty",
+      "rule": "a reference has text",
+      "file": "basel_rwa_101.py",
+      "old": "0 < len(v) <= 128",
+      "new": "0 <= len(v) <= 128",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_rule_values_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "unknown-class",
+      "rule": "the rules name known classes",
+      "file": "basel_rwa_101.py",
+      "old": "        raise NumericalError(\"SA_CLASSES\", \"saRiskWeights\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_rule_values_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "empty-table",
+      "rule": "a class has weights",
+      "file": "basel_rwa_101.py",
+      "old": "if not isinstance(table, dict) or not table:",
+      "new": "if not isinstance(table, dict):",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_rule_values_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "band-open-end",
+      "rule": "the last band is open",
+      "file": "basel_rwa_101.py",
+      "old": "bands[-1][0] is not None or ",
+      "new": "",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_other_band_shapes_keep_the_historical_outcome"
+      ]
+    },
+    {
+      "id": "band-order",
+      "rule": "band limits rise",
+      "file": "basel_rwa_101.py",
+      "old": " or edges != sorted(set(edges))",
+      "new": "",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_other_band_shapes_keep_the_historical_outcome"
+      ]
+    },
+    {
+      "id": "ccf-above-one",
+      "rule": "a conversion factor is at most one",
+      "file": "basel_rwa_101.py",
+      "old": "_rate(v, f\"ccf.{k}\", Fraction(1))",
+      "new": "_rate(v, f\"ccf.{k}\")",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_rule_values_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "haircut-above-one",
+      "rule": "a haircut is at most one",
+      "file": "basel_rwa_101.py",
+      "old": "_rate(v, f\"haircut.{k}\", Fraction(1))",
+      "new": "_rate(v, f\"haircut.{k}\")",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_rule_values_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "irb-correlation",
+      "rule": "the correlation falls as defaults rise",
+      "file": "basel_rwa_101.py",
+      "old": "r = 0.12 * w + 0.24 * (1 - w)",
+      "new": "r = 0.24 * w + 0.12 * (1 - w)",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_band_lookup_on_a_valid_pack_by_hand",
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version",
+        "test_basel_rwa_101.BaselRwa101Tests.test_other_band_shapes_keep_the_historical_outcome"
+      ]
+    },
+    {
+      "id": "irb-expected-loss",
+      "rule": "expected loss is taken out",
+      "file": "basel_rwa_101.py",
+      "old": " - pd * lgd\n",
+      "new": "\n",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_band_lookup_on_a_valid_pack_by_hand",
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version",
+        "test_basel_rwa_101.BaselRwa101Tests.test_other_band_shapes_keep_the_historical_outcome"
+      ]
+    },
+    {
+      "id": "irb-quantile",
+      "rule": "the loss is taken at 99.9%",
+      "file": "basel_rwa_101.py",
+      "old": "N.inv_cdf(0.999)",
+      "new": "N.inv_cdf(0.99)",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_band_lookup_on_a_valid_pack_by_hand",
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version",
+        "test_basel_rwa_101.BaselRwa101Tests.test_other_band_shapes_keep_the_historical_outcome"
+      ]
+    },
+    {
+      "id": "irb-maturity",
+      "rule": "a longer loan needs more capital",
+      "file": "basel_rwa_101.py",
+      "old": "(1 + (maturity - 2.5) * b)",
+      "new": "1",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_maturity_and_scaling_change_the_internal_weight"
+      ]
+    },
+    {
+      "id": "irb-maturity-base",
+      "rule": "the maturity factor has a base",
+      "file": "basel_rwa_101.py",
+      "old": "/ (1 - 1.5 * b)",
+      "new": "",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_band_lookup_on_a_valid_pack_by_hand",
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version",
+        "test_basel_rwa_101.BaselRwa101Tests.test_other_band_shapes_keep_the_historical_outcome"
+      ]
+    },
+    {
+      "id": "irb-scaling",
+      "rule": "the scaling factor applies",
+      "file": "basel_rwa_101.py",
+      "old": "return k * 12.5 * scaling",
+      "new": "return k * 12.5",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_maturity_and_scaling_change_the_internal_weight"
+      ]
+    },
+    {
+      "id": "irb-125",
+      "rule": "capital times 12.5 is the weight",
+      "file": "basel_rwa_101.py",
+      "old": "return k * 12.5 * scaling",
+      "new": "return k * 8 * scaling",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_band_lookup_on_a_valid_pack_by_hand",
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version",
+        "test_basel_rwa_101.BaselRwa101Tests.test_other_band_shapes_keep_the_historical_outcome"
+      ]
+    },
+    {
+      "id": "currency-check",
+      "rule": "the currency code is checked",
+      "file": "basel_rwa_101.py",
+      "old": "    format_money(\"0\", c[\"currency\"], c[\"minorDigits\"])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_loan_terms_outside_the_standard_approach_are_refused"
+      ]
+    },
+    {
+      "id": "approval-scope",
+      "rule": "an approval covers corporate loans only",
+      "file": "basel_rwa_101.py",
+      "old": " or a[\"exposureClass\"] != \"corporate\"",
+      "new": "",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_the_internal_model_has_a_floor_and_a_narrow_scope"
+      ]
+    },
+    {
+      "id": "duplicate-exposure",
+      "rule": "an exposure is counted once",
+      "file": "basel_rwa_101.py",
+      "old": "            raise NumericalError(\"DUPLICATE_EXPOSURE\", eid)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_loan_terms_outside_the_standard_approach_are_refused"
+      ]
+    },
+    {
+      "id": "defaulted-type",
+      "rule": "the default mark is true or false",
+      "file": "basel_rwa_101.py",
+      "old": " or type(e[\"defaulted\"]) is not bool:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_loan_terms_outside_the_standard_approach_are_refused"
+      ]
+    },
+    {
+      "id": "balance-negative",
+      "rule": "a balance is not negative",
+      "file": "basel_rwa_101.py",
+      "old": "        if on < 0:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_loan_terms_outside_the_standard_approach_are_refused"
+      ]
+    },
+    {
+      "id": "undrawn-negative",
+      "rule": "an undrawn amount is not negative",
+      "file": "basel_rwa_101.py",
+      "old": "            if notional < 0:",
+      "new": "            if False:",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_undrawn_amounts_add_up"
+      ]
+    },
+    {
+      "id": "undrawn-full",
+      "rule": "an undrawn amount is converted",
+      "file": "basel_rwa_101.py",
+      "old": "ead += pack[\"ccf\"][o[\"type\"]] * notional",
+      "new": "ead += notional",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_band_lookup_on_a_valid_pack_by_hand",
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version",
+        "test_basel_rwa_101.BaselRwa101Tests.test_other_band_shapes_keep_the_historical_outcome",
+        "test_basel_rwa_101_faults.BaselRules.test_undrawn_amounts_add_up"
+      ]
+    },
+    {
+      "id": "undrawn-last",
+      "rule": "undrawn amounts add up",
+      "file": "basel_rwa_101.py",
+      "old": "ead += pack[\"ccf\"][o[\"type\"]] * notional",
+      "new": "ead = on + pack[\"ccf\"][o[\"type\"]] * notional",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_undrawn_amounts_add_up"
+      ]
+    },
+    {
+      "id": "approval-ignored",
+      "rule": "an internal model needs approval",
+      "file": "basel_rwa_101.py",
+      "old": "            if (approach, cls) not in approved:",
+      "new": "            if False:",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version"
+      ]
+    },
+    {
+      "id": "irb-default",
+      "rule": "a defaulted loan is outside the internal model",
+      "file": "basel_rwa_101.py",
+      "old": " or e[\"defaulted\"]:\n",
+      "new": ":\n",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_the_internal_model_has_a_floor_and_a_narrow_scope"
+      ]
+    },
+    {
+      "id": "irb-collateral",
+      "rule": "collateral is outside the internal model",
+      "file": "basel_rwa_101.py",
+      "old": "if e[\"collateral\"] or e[\"guarantee\"]",
+      "new": "if e[\"guarantee\"]",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_the_internal_model_has_a_floor_and_a_narrow_scope"
+      ]
+    },
+    {
+      "id": "irb-guarantee",
+      "rule": "a guarantee is outside the internal model",
+      "file": "basel_rwa_101.py",
+      "old": "e[\"guarantee\"] is not None or e[\"ltv\"]",
+      "new": "e[\"ltv\"]",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_the_internal_model_has_a_floor_and_a_narrow_scope"
+      ]
+    },
+    {
+      "id": "pd-one",
+      "rule": "a default probability is below one",
+      "file": "basel_rwa_101.py",
+      "old": "            if not 0 < pd < 1:",
+      "new": "            if not 0 < pd <= 1:",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_the_internal_model_has_a_floor_and_a_narrow_scope"
+      ]
+    },
+    {
+      "id": "pd-floor",
+      "rule": "a default probability has a floor",
+      "file": "basel_rwa_101.py",
+      "old": "pd_used = max(pd, pack[\"irb\"][\"pdFloor\"])",
+      "new": "pd_used = pd",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_the_internal_model_has_a_floor_and_a_narrow_scope"
+      ]
+    },
+    {
+      "id": "sa-pd",
+      "rule": "the standard approach takes no probability",
+      "file": "basel_rwa_101.py",
+      "old": "            raise NumericalError(\"SA_HAS_NO_PD\", eid)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_loan_terms_outside_the_standard_approach_are_refused"
+      ]
+    },
+    {
+      "id": "collateral-negative",
+      "rule": "collateral is not negative",
+      "file": "basel_rwa_101.py",
+      "old": "if value < 0 or type",
+      "new": "if type",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_collateral_adds_up_and_neither_it_nor_the_exposure_falls_below_zero"
+      ]
+    },
+    {
+      "id": "mismatch-type",
+      "rule": "the currency mark is true or false",
+      "file": "basel_rwa_101.py",
+      "old": "value < 0 or type(col[\"currencyMismatch\"]) is not bool",
+      "new": "value < 0",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_collateral_adds_up_and_neither_it_nor_the_exposure_falls_below_zero"
+      ]
+    },
+    {
+      "id": "haircut-ignored",
+      "rule": "a haircut lowers collateral",
+      "file": "basel_rwa_101.py",
+      "old": "haircut = pack[\"haircuts\"][col[\"type\"]] + (",
+      "new": "haircut = 0 + (",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_band_lookup_on_a_valid_pack_by_hand",
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version",
+        "test_basel_rwa_101.BaselRwa101Tests.test_other_band_shapes_keep_the_historical_outcome",
+        "test_basel_rwa_101_faults.BaselRules.test_collateral_adds_up_and_neither_it_nor_the_exposure_falls_below_zero"
+      ]
+    },
+    {
+      "id": "fx-haircut-ignored",
+      "rule": "another currency lowers collateral",
+      "file": "basel_rwa_101.py",
+      "old": "(pack[\"fx\"] if col[\"currencyMismatch\"] else 0)",
+      "new": "0",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_band_lookup_on_a_valid_pack_by_hand",
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version",
+        "test_basel_rwa_101.BaselRwa101Tests.test_other_band_shapes_keep_the_historical_outcome"
+      ]
+    },
+    {
+      "id": "haircut-floor",
+      "rule": "collateral is never worth less than zero",
+      "file": "basel_rwa_101.py",
+      "old": "max(Fraction(0), 1 - haircut)",
+      "new": "(1 - haircut)",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_collateral_adds_up_and_neither_it_nor_the_exposure_falls_below_zero"
+      ]
+    },
+    {
+      "id": "collateral-last",
+      "rule": "collateral adds up",
+      "file": "basel_rwa_101.py",
+      "old": "adjusted += value *",
+      "new": "adjusted = value *",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_collateral_adds_up_and_neither_it_nor_the_exposure_falls_below_zero"
+      ]
+    },
+    {
+      "id": "exposure-floor",
+      "rule": "an exposure is never negative",
+      "file": "basel_rwa_101.py",
+      "old": "max(Fraction(0), ead - adjusted)",
+      "new": "ead - adjusted",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_collateral_adds_up_and_neither_it_nor_the_exposure_falls_below_zero"
+      ]
+    },
+    {
+      "id": "default-ignored",
+      "rule": "a defaulted loan has its own weight",
+      "file": "basel_rwa_101.py",
+      "old": "        if e[\"defaulted\"]:\n",
+      "new": "        if False:\n",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_band_lookup_on_a_valid_pack_by_hand",
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version",
+        "test_basel_rwa_101.BaselRwa101Tests.test_other_band_shapes_keep_the_historical_outcome"
+      ]
+    },
+    {
+      "id": "ltv-edge",
+      "rule": "a band includes its limit",
+      "file": "basel_rwa_101.py",
+      "old": "ltv <= x)",
+      "new": "ltv < x)",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_band_lookup_on_a_valid_pack_by_hand",
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version"
+      ]
+    },
+    {
+      "id": "ltv-elsewhere",
+      "rule": "only mortgages have a loan-to-value",
+      "file": "basel_rwa_101.py",
+      "old": "                raise NumericalError(\"LTV_NOT_APPLICABLE\", eid)",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_loan_terms_outside_the_standard_approach_are_refused"
+      ]
+    },
+    {
+      "id": "guarantor-class",
+      "rule": "a guarantor is of a known class",
+      "file": "basel_rwa_101.py",
+      "old": "                raise NumericalError(\"GUARANTOR_CLASS\", eid)",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_a_guarantee_moves_only_the_covered_part_to_the_guarantor_weight"
+      ]
+    },
+    {
+      "id": "guarantee-worse",
+      "rule": "a guarantee only helps",
+      "file": "basel_rwa_101.py",
+      "old": "if guar_rw < obligor_rw:",
+      "new": "if True:",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version"
+      ]
+    },
+    {
+      "id": "guarantee-over",
+      "rule": "a guarantee covers at most the exposure",
+      "file": "basel_rwa_101.py",
+      "old": "covered = min(exposure, Fraction(amount(g[\"coveredMinor\"], eid)))",
+      "new": "covered = Fraction(amount(g[\"coveredMinor\"], eid))",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_a_guarantee_moves_only_the_covered_part_to_the_guarantor_weight"
+      ]
+    },
+    {
+      "id": "guarantee-free",
+      "rule": "a covered part has the guarantor weight",
+      "file": "basel_rwa_101.py",
+      "old": "covered * (guar_rw or 0)",
+      "new": "covered * 0",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_a_guarantee_moves_only_the_covered_part_to_the_guarantor_weight"
+      ]
+    },
+    {
+      "id": "class-total",
+      "rule": "class totals add up",
+      "file": "basel_rwa_101.py",
+      "old": "by_class.get(r[\"exposureClass\"], 0) + int",
+      "new": "0 + int",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_band_lookup_on_a_valid_pack_by_hand",
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version",
+        "test_basel_rwa_101.BaselRwa101Tests.test_other_band_shapes_keep_the_historical_outcome"
+      ]
+    },
+    {
+      "id": "deductions-lost",
+      "rule": "deductions lower capital",
+      "file": "basel_rwa_101.py",
+      "old": "cet1_gross - sum(v for _, v in deductions)",
+      "new": "cet1_gross",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_band_lookup_on_a_valid_pack_by_hand",
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version",
+        "test_basel_rwa_101.BaselRwa101Tests.test_other_band_shapes_keep_the_historical_outcome"
+      ]
+    },
+    {
+      "id": "tier1-no-at1",
+      "rule": "tier 1 includes additional tier 1",
+      "file": "basel_rwa_101.py",
+      "old": "tier1, total_cap = cet1 + at1,",
+      "new": "tier1, total_cap = cet1,",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_band_lookup_on_a_valid_pack_by_hand",
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version",
+        "test_basel_rwa_101.BaselRwa101Tests.test_other_band_shapes_keep_the_historical_outcome"
+      ]
+    },
+    {
+      "id": "total-no-tier2",
+      "rule": "total capital includes tier 2",
+      "file": "basel_rwa_101.py",
+      "old": "cet1 + at1 + t2\n",
+      "new": "cet1 + at1\n",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_band_lookup_on_a_valid_pack_by_hand",
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version",
+        "test_basel_rwa_101.BaselRwa101Tests.test_other_band_shapes_keep_the_historical_outcome"
+      ]
+    },
+    {
+      "id": "ratio-incomplete",
+      "rule": "an unresolved loan blocks the ratio",
+      "file": "basel_rwa_101.py",
+      "old": "if not complete or total == 0:",
+      "new": "if total == 0:",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version"
+      ]
+    },
+    {
+      "id": "zero-assets",
+      "rule": "no assets means no ratio",
+      "file": "basel_rwa_101.py",
+      "old": "if not complete or total == 0:",
+      "new": "if not complete:",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_a_ratio_at_the_minimum_passes_and_no_assets_means_no_ratio",
+        "test_basel_rwa_101_faults.BaselRules.test_collateral_adds_up_and_neither_it_nor_the_exposure_falls_below_zero"
+      ]
+    },
+    {
+      "id": "minimum-strict",
+      "rule": "a ratio at the minimum passes",
+      "file": "basel_rwa_101.py",
+      "old": "value >= pack[\"minimums\"][name]",
+      "new": "value > pack[\"minimums\"][name]",
+      "expectedFailingTests": [
+        "test_basel_rwa_101_faults.BaselRules.test_a_ratio_at_the_minimum_passes_and_no_assets_means_no_ratio"
+      ]
+    },
+    {
+      "id": "unresolved-status",
+      "rule": "an unresolved loan is shown in the status",
+      "file": "basel_rwa_101.py",
+      "old": "\"computed\" if complete else \"incomplete_unresolved_classifications\"",
+      "new": "\"computed\"",
+      "expectedFailingTests": [
+        "test_basel_rwa_101.BaselRwa101Tests.test_every_retained_case_matches_the_historical_version"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "rate-negative",
+      "rate-high",
+      "pack-early",
+      "pack-end-day",
+      "reference-empty",
+      "unknown-class",
+      "empty-table",
+      "ccf-above-one",
+      "haircut-above-one",
+      "irb-maturity",
+      "irb-scaling",
+      "currency-check",
+      "approval-scope",
+      "duplicate-exposure",
+      "defaulted-type",
+      "balance-negative",
+      "undrawn-negative",
+      "undrawn-last",
+      "irb-default",
+      "irb-collateral",
+      "irb-guarantee",
+      "pd-one",
+      "pd-floor",
+      "sa-pd",
+      "collateral-negative",
+      "mismatch-type",
+      "haircut-floor",
+      "collateral-last",
+      "exposure-floor",
+      "ltv-elsewhere",
+      "guarantor-class",
+      "guarantee-over",
+      "guarantee-free",
+      "zero-assets",
+      "minimum-strict"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_basel_rwa_101_faults",
+      "test_basel_rwa_101",
+      "test_basel_rwa",
+      "test_basel_class_and_capital_boundaries",
+      "test_basel_rwa_controls"
+    ]
+  }
+}

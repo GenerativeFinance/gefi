@@ -81,7 +81,7 @@ def _ledger(conn: sqlite3.Connection) -> dict[int, tuple[str, str]]:
 
 
 def migrate(conn: sqlite3.Connection, migrations: list[Migration] | None = None, *, now: str = "1970-01-01T00:00:00Z") -> list[int]:
-    """Applies the pending migrations and returns the versions applied (empty when already current)."""
+    """Apply pending migrations, using savepoints when the caller has an open transaction."""
     migrations = load() if migrations is None else migrations
     known = {m.version: m for m in migrations}
     applied = _ledger(conn)
@@ -91,18 +91,30 @@ def migrate(conn: sqlite3.Connection, migrations: list[Migration] | None = None,
         if known[version].sha256 != digest:
             raise MigrationError("migration_edited", f"{version:04d}_{name} changed after it was applied")
     done = []
+    nested = conn.in_transaction
     for migration in migrations:
         if migration.version in applied:
             continue
-        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("SAVEPOINT intel_migration" if nested else "BEGIN IMMEDIATE")
         try:
+            # Another runner may have applied it while this one waited for the write lock.
+            earlier = conn.execute(f"SELECT sha256 FROM {LEDGER} WHERE version = ?", (migration.version,)).fetchone()
+            if earlier:
+                if earlier[0] != migration.sha256:
+                    raise MigrationError("migration_edited", f"{migration.version:04d}_{migration.name} differs from the applied file")
+                conn.execute("RELEASE intel_migration" if nested else "COMMIT")
+                continue
             for statement in statements(migration.sql):
                 conn.execute(statement)
             conn.execute(f"INSERT INTO {LEDGER} (version, name, sha256, applied_at) VALUES (?, ?, ?, ?)",
                          (migration.version, migration.name, migration.sha256, now))
-            conn.execute("COMMIT")
+            conn.execute("RELEASE intel_migration" if nested else "COMMIT")
         except BaseException:
-            conn.execute("ROLLBACK")
+            if nested:
+                conn.execute("ROLLBACK TO intel_migration")
+                conn.execute("RELEASE intel_migration")
+            else:
+                conn.execute("ROLLBACK")
             raise
         done.append(migration.version)
     return done

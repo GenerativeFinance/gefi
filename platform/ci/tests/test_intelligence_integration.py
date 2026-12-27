@@ -263,6 +263,21 @@ class OneJob(unittest.TestCase):
         self.assertEqual((result["verdict"], result["findings"]),
                          ("rejected", [{"code": "attribution_mismatch", "field": "run_attempt"}]))
 
+    def test_a_document_from_another_workflow_is_rejected_when_both_name_one(self):
+        from intelligence import bundle as binder
+        document = {"schema": "gefi-ci-evidence/v1", "adapter": "browser-journeys", "source": {"path": "a", "sha256": "0" * 64, "bytes": 1},
+                    "attribution": {"repository": "o/r", "sha": "1" * 40, "run_id": "1", "run_attempt": 1, "job": "j",
+                                    "workflow": ".github/workflows/a.yml"}}
+        verified = {"verdict": "verified", "attribution": dict(document["attribution"]),
+                    "artifacts": [{"path": "a", "sha256": "0" * 64, "bytes": 1}]}
+        self.assertEqual(binder.bind(verified, document)["verdict"], "bound")
+        verified["attribution"]["workflow"] = ".github/workflows/b.yml"
+        result = binder.bind(verified, document)
+        self.assertEqual((result["verdict"], result["findings"]),
+                         ("rejected", [{"code": "attribution_mismatch", "field": "workflow"}]))
+        del verified["attribution"]["workflow"]  # a retained v1 manifest names none
+        self.assertEqual(binder.bind(verified, document)["verdict"], "bound")
+
     def test_a_document_read_outside_the_manifest_is_rejected(self):
         outside = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, outside)

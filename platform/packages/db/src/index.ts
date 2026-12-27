@@ -1,5 +1,6 @@
 export * from "./schema";
 export * from "./repository";
+export * from "./tenant-client";
 export * from "./migration-state";
 
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -111,6 +112,10 @@ export type MemoryAudit = {
   subjectId: string;
   payload: Record<string, unknown>;
   createdAt: Date;
+  /** Set by @gefi/audit-events, the only writer (#1275). Null on events from before migration 0038. */
+  sequence?: number | null;
+  previousHash?: string | null;
+  hash?: string | null;
 };
 
 export type MemoryStore = {
@@ -118,6 +123,7 @@ export type MemoryStore = {
   users: MemoryUser[];
   memberships: MemoryMembership[];
   browserSessions: BrowserSessionRow[];
+  invitations: InvitationRow[];
   models: MemoryModel[];
   scenarios: MemoryScenario[];
   assumptions: MemoryAssumption[];
@@ -133,7 +139,16 @@ export type MemoryStore = {
   cashReviewDecisions: CashReviewDecisionRow[];
   modelActivations: ModelActivationRow[];
   modelActivationRevocations: ModelActivationRevocationRow[];
+  modelUseThresholds: ModelUseThresholdRow[];
+  modelUses: ModelUseRow[];
+  modelUseObservations: ModelUseObservationRow[];
+  modelUseEvents: ModelUseEventRow[];
+  modelUseReleases: ModelUseReleaseRow[];
+  modelUseReleaseOutcomes: ModelUseReleaseOutcomeRow[];
   cashReplays: CashReplayRow[];
+  valuationReplays: ValuationReplayRow[];
+  evidenceReviews: EvidenceReviewRow[];
+  evidenceReviewDecisions: EvidenceReviewDecisionRow[];
   domainProjects: DomainProjectRow[];
   projectNames: ProjectNameRow[];
   projectGrants: ProjectGrantRow[];
@@ -196,6 +211,7 @@ export function createMemoryStore(): MemoryStore {
     users: [],
     memberships: [],
     browserSessions: [],
+    invitations: [],
     models: [],
     scenarios: [],
     assumptions: [],
@@ -211,7 +227,16 @@ export function createMemoryStore(): MemoryStore {
   cashReviewDecisions: [],
   modelActivations: [],
   modelActivationRevocations: [],
+  modelUseThresholds: [],
+  modelUses: [],
+  modelUseObservations: [],
+  modelUseEvents: [],
+  modelUseReleases: [],
+  modelUseReleaseOutcomes: [],
   cashReplays: [],
+  valuationReplays: [],
+  evidenceReviews: [],
+  evidenceReviewDecisions: [],
   domainProjects: [],
   projectNames: [],
   projectGrants: [],
@@ -295,7 +320,8 @@ export type MemoryAggregationCommitment = {
 };
 
 export type MemoryUser = { id: string; email: string; displayName: string; identitySubject: string | null; disabledAt: Date | null; createdAt: Date };
-export type MemoryMembership = { id: string; organizationId: string; userId: string; role: string; createdAt: Date };
+/** PostgreSQL loads only current members, so no reader sees a removed one. */
+export type MemoryMembership = { id: string; organizationId: string; userId: string; role: string; createdAt: Date; removedAt?: Date | null };
 
 export type MemoryParticipant = { id:string; organizationId:string; displayName:string; publicKey:string; status:string; createdAt:Date };
 export type MemoryRosterEntry = { id:string; roundId:string; participantId:string; publicKey:string; policyHash:string; createdAt:Date };
@@ -371,6 +397,23 @@ export type CashReplayRow = {
   createdBy: string; createdAt: Date; completedAt: Date | null;
 };
 
+/** #1265: one replay of a stored valuation run. The runner columns are set together, once something was executed. */
+export type EvidenceReviewRow = {
+  id: string; organizationId: string; projectId: string; subjectKind: string; subjectId: string; resultId: string; scope: string;
+  subjectDigest: string; runCreatedBy: string; requestedBy: string; reviewerIds: string[]; reason: string; protocol: string | null;
+  idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+export type EvidenceReviewDecisionRow = {
+  id: string; organizationId: string; projectId: string; reviewId: string; actorId: string; actorRole: string; actorPermissions: string[];
+  decision: string; reason: string; createdAt: Date;
+};
+export type ValuationReplayRow = {
+  id: string; organizationId: string; projectId: string; originalRunId: string; originalAttemptId: string; manifestId: string;
+  attemptId: string; outputReceiptId: string | null; idempotencyKey: string; requestDigest: string; binding: unknown; result: unknown;
+  runnerSourceRevision: string | null; runnerSourceDigest: string | null; runnerEngineSha256: string | null; runnerEnvironmentDigest: string | null;
+  createdBy: string; createdAt: Date; completedAt: Date | null;
+};
+
 export type CashRunRow = {
   id: string;
   organizationId: string;
@@ -420,6 +463,11 @@ export type CashReviewDecisionRow = {
 };
 
 /** One browser sign-in (#1273). Only the revocation and the notice acknowledgement are ever set, each once. */
+/** One invitation by email. Only the digest of its token is stored (#1276). */
+export type InvitationRow = {
+  id: string; organizationId: string; email: string; role: string; tokenDigest: string; invitedBy: string; createdAt: Date; expiresAt: Date;
+  acceptedAt: Date | null; acceptedBy: string | null; revokedAt: Date | null; revokedBy: string | null;
+};
 export type BrowserSessionRow = {
   id: string; organizationId: string; userId: string; identitySubject: string; signInDigest: string;
   createdAt: Date; expiresAt: Date;
@@ -454,6 +502,33 @@ export type ModelActivationRevocationRow = {
   revokedBy: string;
   reason: string;
   createdAt: Date;
+};
+
+/** The model-use register (#1543, migration 0050). Every row is append-only. */
+export type ModelUseThresholdRow = {
+  id: string; organizationId: string; projectId: string; modelClass: string; setVersion: number; record: unknown;
+  recordDigest: string; registeredBy: string; createdAt: Date;
+};
+export type ModelUseRow = {
+  id: string; organizationId: string; projectId: string; versionId: string; activationId: string; capability: string;
+  thresholdSetId: string; modelClass: string; claim: string; materiality: string; decisionOwner: string; developer: string;
+  validator: string; record: unknown; recordDigest: string; registeredBy: string; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+export type ModelUseObservationRow = {
+  id: string; organizationId: string; projectId: string; useId: string; thresholdSetId: string; windowFrom: Date; windowTo: Date;
+  outcome: string; record: unknown; recordDigest: string; recordedBy: string; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+export type ModelUseEventRow = {
+  id: string; organizationId: string; projectId: string; useId: string; sequence: number; kind: string; caseId: string | null;
+  actorId: string | null; observationId: string | null; body: unknown; createdAt: Date;
+};
+export type ModelUseReleaseRow = {
+  id: string; organizationId: string; projectId: string; useId: string; receiptId: string; claimText: string; scheduledFor: Date;
+  scheduledBy: string; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+export type ModelUseReleaseOutcomeRow = {
+  id: string; organizationId: string; projectId: string; releaseId: string; outcome: string; caseId: string | null;
+  actorId: string | null; createdAt: Date;
 };
 
 export type ExperimentPlanRow = { id: string; organizationId: string; projectId: string; manifestId: string; plan: unknown; createdAt: Date };

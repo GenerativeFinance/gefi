@@ -1,0 +1,179 @@
+{
+  "after": [
+    {
+      "exit_code": 0,
+      "order": "listed",
+      "outcomes": [
+        {
+          "outcome": "passed",
+          "test": "tests.test_oracle_federation.FixtureSet.test_committed_fixtures_are_reproduced_byte_for_byte"
+        },
+        {
+          "outcome": "passed",
+          "test": "tests.test_oracle_report_reproducibility.FixtureSet.test_committed_fixtures_are_reproduced_byte_for_byte"
+        },
+        {
+          "outcome": "passed",
+          "test": "tests.test_oracle_report_reproducibility.Outcomes.test_every_status_other_than_passed_is_refused_for_every_evidence_item"
+        }
+      ]
+    },
+    {
+      "exit_code": 0,
+      "order": "reversed",
+      "outcomes": [
+        {
+          "outcome": "passed",
+          "test": "tests.test_oracle_report_reproducibility.Outcomes.test_every_status_other_than_passed_is_refused_for_every_evidence_item"
+        },
+        {
+          "outcome": "passed",
+          "test": "tests.test_oracle_report_reproducibility.FixtureSet.test_committed_fixtures_are_reproduced_byte_for_byte"
+        },
+        {
+          "outcome": "passed",
+          "test": "tests.test_oracle_federation.FixtureSet.test_committed_fixtures_are_reproduced_byte_for_byte"
+        }
+      ]
+    }
+  ],
+  "before": [
+    {
+      "exit_code": 1,
+      "order": "listed",
+      "outcomes": [
+        {
+          "outcome": "passed",
+          "test": "tests.test_oracle_federation.FixtureSet.test_committed_fixtures_are_reproduced_byte_for_byte"
+        },
+        {
+          "outcome": "failed",
+          "test": "tests.test_oracle_report_reproducibility.FixtureSet.test_committed_fixtures_are_reproduced_byte_for_byte"
+        },
+        {
+          "outcome": "failed",
+          "test": "tests.test_oracle_report_reproducibility.Outcomes.test_every_status_other_than_passed_is_refused_for_every_evidence_item"
+        }
+      ]
+    },
+    {
+      "exit_code": 1,
+      "order": "reversed",
+      "outcomes": [
+        {
+          "outcome": "passed",
+          "test": "tests.test_oracle_report_reproducibility.Outcomes.test_every_status_other_than_passed_is_refused_for_every_evidence_item"
+        },
+        {
+          "outcome": "passed",
+          "test": "tests.test_oracle_report_reproducibility.FixtureSet.test_committed_fixtures_are_reproduced_byte_for_byte"
+        },
+        {
+          "outcome": "failed",
+          "test": "tests.test_oracle_federation.FixtureSet.test_committed_fixtures_are_reproduced_byte_for_byte"
+        }
+      ]
+    }
+  ],
+  "environment": {
+    "implementation": "cpython",
+    "machine": "x86_64",
+    "os": "Linux",
+    "python": "3.12.14"
+  },
+  "fixture_sha256": "bf53109ab687e5d03c9b64a9c8623d6757fe1757d51041da88cc0b12b279a54d",
+  "negative_approach": {
+    "approach": "reverse_test_discovery_order_without_repair",
+    "revision": "bb87270db1d8e66db414032ea48efa245faf4567",
+    "state": "unsuccessful_repair",
+    "trial": {
+      "exit_code": 1,
+      "order": "reversed",
+      "outcomes": [
+        {
+          "outcome": "passed",
+          "test": "tests.test_oracle_report_reproducibility.Outcomes.test_every_status_other_than_passed_is_refused_for_every_evidence_item"
+        },
+        {
+          "outcome": "passed",
+          "test": "tests.test_oracle_report_reproducibility.FixtureSet.test_committed_fixtures_are_reproduced_byte_for_byte"
+        },
+        {
+          "outcome": "failed",
+          "test": "tests.test_oracle_federation.FixtureSet.test_committed_fixtures_are_reproduced_byte_for_byte"
+        }
+      ]
+    }
+  },
+  "repair": {
+    "after": {
+      "counts": {
+        "collected": 6,
+        "failed": 0,
+        "passed": 6,
+        "skipped": 0
+      },
+      "environment_sha256": "e5bb2dbcf8e1601573bb5302b0865291b348de1cee2a673fd6a503888100e09a",
+      "evidence_sha256": "1c94daf09f272a338c9d0ff626daa9093e32275c1c3c1f78c4f638ef86bb9c3a",
+      "executor": "gefi-session25",
+      "fixture_sha256": "bf53109ab687e5d03c9b64a9c8623d6757fe1757d51041da88cc0b12b279a54d",
+      "receipt_sha256": "3c30224e464d1d128a9938c53b667c1cd73af4e41f39bf7e37b2f0df7b49403f",
+      "revision": "d2b9ec1e097cf94b8db9b87b7d554645a36fd5fc",
+      "schema": "gefi.ci-intel.regression-replay.v1",
+      "state": "passed",
+      "target": {
+        "assertion": "oracle-fixture-builder-collision",
+        "check": "python-ci-tests",
+        "lane": "python",
+        "path": "platform/ci/tests/test_oracle_report_reproducibility.py",
+        "symbol": "FixtureSet.test_committed_fixtures_are_reproduced_byte_for_byte"
+      }
+    },
+    "author": "cursor-agent",
+    "before": {
+      "counts": {
+        "collected": 6,
+        "failed": 3,
+        "passed": 3,
+        "skipped": 0
+      },
+      "environment_sha256": "e5bb2dbcf8e1601573bb5302b0865291b348de1cee2a673fd6a503888100e09a",
+      "evidence_sha256": "cbdec867349603a96ee9a498f225758ddad2010d7557363e08ba9ecc87ff2976",
+      "executor": "gefi-session25",
+      "fixture_sha256": "bf53109ab687e5d03c9b64a9c8623d6757fe1757d51041da88cc0b12b279a54d",
+      "receipt_sha256": "d83dc64310fed51b1ca013d91451132d2a6e4a569a8f1ecfff2f365407be4bf1",
+      "revision": "bb87270db1d8e66db414032ea48efa245faf4567",
+      "schema": "gefi.ci-intel.regression-replay.v1",
+      "state": "failed",
+      "target": {
+        "assertion": "oracle-fixture-builder-collision",
+        "check": "python-ci-tests",
+        "lane": "python",
+        "path": "platform/ci/tests/test_oracle_report_reproducibility.py",
+        "symbol": "FixtureSet.test_committed_fixtures_are_reproduced_byte_for_byte"
+      }
+    },
+    "candidate_revision": "28c7fc31d9e5483cd8eec70ff54cdbd81eb42446",
+    "cause": {
+      "category": "module_resolution",
+      "evidence_sha256": "fb79eea889c19f7ddcc423cf2534c1bd71f879668f66068c76e212fefb4f0313"
+    },
+    "merge": {
+      "pull_request": 1701,
+      "record_sha256": "4d9fad0432e8459c1a5e2dbaa8b89f9a8a438319b67c2e59392bad54a2b9bb26",
+      "revision": "d2b9ec1e097cf94b8db9b87b7d554645a36fd5fc"
+    },
+    "receipt_sha256": "056e6300a0929b3131aeb4a979402671d28544f828cfaefc7d92754da90ff8be",
+    "reviewer": "gefi-session25",
+    "schema": "gefi.ci-intel.repair-receipt.v1",
+    "state": "independently_reproduced_correction",
+    "target": {
+      "assertion": "oracle-fixture-builder-collision",
+      "check": "python-ci-tests",
+      "lane": "python",
+      "path": "platform/ci/tests/test_oracle_report_reproducibility.py",
+      "symbol": "FixtureSet.test_committed_fixtures_are_reproduced_byte_for_byte"
+    }
+  },
+  "schema": "gefi.ci-intel.oracle-collision-result.v1"
+}

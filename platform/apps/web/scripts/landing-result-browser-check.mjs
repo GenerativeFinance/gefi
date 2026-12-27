@@ -116,12 +116,11 @@ try {
     await page.keyboard.insertText("invalid");
     await page.keyboard.press("Enter");
     const status = page.locator("#try-status");
-    // The error summary (role alert) links to each field that needs attention.
+    // The first invalid field takes focus; the error summary (role alert) links to each field that needs attention.
     const errorSummary = page.getByRole("alert").filter({ hasText: "Nothing was calculated." });
     await errorSummary.waitFor();
-    // Focus goes to the first field that needs attention; the summary is announced as an alert.
     assert.equal(await errorSummary.getAttribute("id"), "try-errors");
-    await page.waitForFunction(() => document.activeElement?.id === "try-A-03");
+    assert.equal(await growth.evaluate(input => input === document.activeElement), true);
     assert.match(await errorSummary.innerText(), /1 input needs attention/);
     assert.equal(await growth.getAttribute("aria-invalid"), "true");
     await errorSummary.getByRole("link", { name: /^Monthly revenue growth \(%\)/ }).press("Enter");

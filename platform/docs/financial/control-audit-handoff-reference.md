@@ -1,0 +1,40 @@
+# Control, audit export and handoff reference
+
+Offline reference for [#1555](https://github.com/GenerativeFinance/gefi/issues/1555), [#1557](https://github.com/GenerativeFinance/gefi/issues/1557) and [#1558](https://github.com/GenerativeFinance/gefi/issues/1558). Nothing in the product calls it, and every record in its tests is fictional.
+
+The code is `control-register.ts`, `audit-export.ts` and `project-handoffs.ts` in `platform/packages/schemas/src/domain/`.
+
+## Controls
+
+- An obligation is scoped to an entity, activity, region and version. Its applicability is in scope, excluded or unknown. The first two need a rationale, a reviewer and a next review date.
+- Missing, expired or untested evidence leaves a control unresolved. An approved exception is shown as an exception, never as support.
+- A failed test opens a case: contain, remediate, retest, close. The owner cannot retest or close it. A policy revision reopens it and keeps the history.
+- The matrix reports recorded judgements. It does not decide which law applies, and it is not a certification.
+
+## Audit export
+
+- The rows are fixed when the export is made. Later events, including the record of the export itself, are not in it.
+- An export is `full_history` only when nothing was left out. Otherwise it is an `authorized_subset`, and it carries no source sequence numbers. Those would show how many events were withheld.
+- Rows carry no payload, person or raw subject identifier.
+- `verifyExport` finds removed, reordered, altered and truncated rows with only the manifest digest noted at issue. It does not check the source chain. The tenant audit writer of #1275 does that.
+- A gap in the source refuses the export. A failed destination stops with its position and reasons.
+
+## Handoffs
+
+- A question belongs to one exact artifact revision. A comment never resolves it. Only its assignee can, with evidence, and never the person who asked.
+- A material question blocks approval. After the artifact changes, it must be carried forward and resolved again.
+- An inbox holds no question text or values. Losing a role or project removes the items and their count.
+
+## Not done
+
+- No storage, route, UI, notification or monitoring connection.
+- The audit export expects an actor role and result on each event. The current event schema has neither.
+- Caller-supplied times, grants and memberships are trusted here. A service must supply them.
+
+## Reproduce
+
+From `platform/packages/schemas`:
+
+```sh
+pnpm exec vitest run src/domain/control-register.test.ts src/domain/audit-export.test.ts src/domain/project-handoffs.test.ts
+```

@@ -41,6 +41,13 @@ class RunwayTests(unittest.TestCase):
         c["sourceObservedOn"] = "2025-12-25"
         self.assertEqual(plan_runway(c)["dataFreshness"]["ageDays"], 7)
 
+    def test_the_declared_freshness_allowance_ends_at_3660_days(self):
+        c = copy.deepcopy(CASES[0]["input"])
+        c["maxAgeDays"] = 3660
+        self.assertEqual(plan_runway(c)["dataFreshness"]["maxAgeDays"], 3660)
+        c["maxAgeDays"] = 3661
+        with self.assertRaisesRegex(NumericalError, "INVALID_INTEGER"): plan_runway(c)
+
     def test_invalid_hiring_and_funding(self):
         for amount in ["-1", "NaN", "1.5", 1, True]:
             c = copy.deepcopy(CASES[1]["input"])

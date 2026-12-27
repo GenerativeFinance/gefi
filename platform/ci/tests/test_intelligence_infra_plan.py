@@ -174,7 +174,7 @@ class Planning(unittest.TestCase):
         self.assertEqual(plan["rendered"], {})
 
     def test_workspace_that_reaches_the_folder_is_refused(self):
-        for glob in ('"intelligence"', '"intelligence/*"', '"*"'):
+        for glob in ('"intelligence"', '"intelligence/*"', '"*"', '"**/*"', '"./intelligence/*"'):
             with self.subTest(glob=glob):
                 code, plan = self.refused(workspace=WORKSPACE + f"  - {glob}\n")
                 self.assertEqual(code, 1)
@@ -206,7 +206,10 @@ class Planning(unittest.TestCase):
                     buf = io.StringIO()
                     with contextlib.redirect_stdout(buf):
                         self.assertEqual(planner.main(base + ["--out", str(out)]), 1)
-                    self.assertIn(code, codes(json.loads(buf.getvalue())["findings"]))
+                    response = json.loads(buf.getvalue())
+                    self.assertIn(code, codes(response["findings"]))
+                    digest = response.pop("plan_sha256")
+                    self.assertEqual(digest, infra.sha256(planner.canonical(response)))
             self.assertFalse((root / "rendered").exists())
             self.assertEqual(sorted(p.name for p in Path(busy).iterdir()), ["keep.txt"])
 
@@ -221,6 +224,46 @@ class Planning(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(planner.main(args), 3)
             self.assertFalse(out.exists())
+
+
+    def test_workflow_and_workspace_bytes_are_pinned_even_on_benign_edits(self):
+        for rel in (".github/workflows/deploy-cloudflare.yml", planner.WORKSPACE_PATH):
+            with self.subTest(rel=rel), tempfile.TemporaryDirectory() as tmp:
+                root, sha = fixture_repo(tmp)
+                target = root / rel
+                target.write_text(target.read_text() + "\n# local-only note\n")
+                plan, _, findings = planner.build_plan(root, sha, paths(root))
+                self.assertEqual(findings, [])
+                self.assertEqual(plan["result"], "inconclusive")
+                self.assertIn(f"pipeline {rel}", plan["source"]["reason"])
+
+    def test_workflow_membership_is_pinned_in_both_directions(self):
+        extra = ".github/workflows/check.yml"
+        for removed in (False, True):
+            with self.subTest(removed=removed), tempfile.TemporaryDirectory() as tmp:
+                root, sha = fixture_repo(tmp, extra={extra: WORKFLOW} if removed else None)
+                if removed:
+                    (root / extra).unlink()
+                else:
+                    write(root / extra, WORKFLOW)
+                plan, _, findings = planner.build_plan(root, sha, paths(root))
+                self.assertEqual(findings, [])
+                self.assertEqual(plan["result"], "inconclusive")
+                self.assertIn("pipeline input path set", plan["source"]["reason"])
+
+    def test_executed_planner_bytes_must_match_the_revision(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as output:
+            root, sha = fixture_repo(tmp)
+            script = root / infra.INTEL_DIR / "intel_plan.py"
+            script.write_text(script.read_text() + "\n# local-only planner note\n")
+            out = Path(output) / "plan"
+            cli = subprocess.run([sys.executable, str(script), "plan", "--source-sha", sha, "--out", str(out)],
+                                 capture_output=True, text=True)
+            self.assertEqual(cli.returncode, 3, cli.stderr)
+            self.assertFalse(out.exists())
+            plan = json.loads(cli.stdout)
+            self.assertEqual(plan["result"], "inconclusive")
+            self.assertIn("tool infrastructure/cloudflare/intelligence/intel_plan.py", plan["source"]["reason"])
 
 
 class RenderedSafeguards(unittest.TestCase):

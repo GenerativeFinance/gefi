@@ -1,0 +1,1849 @@
+{
+  "additionalEntries": [
+    {
+      "entry": "gefi_quant.fraud_graph_transaction.measure_transaction_latency",
+      "inputSchema": {
+        "$defs": {
+          "account": {
+            "pattern": "^account:[A-Za-z0-9_.-]{1,64}$",
+            "type": "string"
+          },
+          "edge": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "amountMinor": {
+                    "$ref": "#/$defs/positiveMinor"
+                  },
+                  "at": {
+                    "$ref": "#/$defs/timestamp"
+                  },
+                  "from": {
+                    "pattern": "^account:[A-Za-z0-9_.-]{1,64}$",
+                    "type": "string"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "kind": {
+                    "const": "payment"
+                  },
+                  "tenantId": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "to": {
+                    "pattern": "^(?:account|merchant):[A-Za-z0-9_.-]{1,64}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "tenantId",
+                  "at",
+                  "kind",
+                  "from",
+                  "to",
+                  "amountMinor"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "amountMinor": {
+                    "const": null
+                  },
+                  "at": {
+                    "$ref": "#/$defs/timestamp"
+                  },
+                  "from": {
+                    "pattern": "^account:[A-Za-z0-9_.-]{1,64}$",
+                    "type": "string"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "kind": {
+                    "const": "uses_device"
+                  },
+                  "tenantId": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "to": {
+                    "pattern": "^(?:device):[A-Za-z0-9_.-]{1,64}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "tenantId",
+                  "at",
+                  "kind",
+                  "from",
+                  "to",
+                  "amountMinor"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "amountMinor": {
+                    "const": null
+                  },
+                  "at": {
+                    "$ref": "#/$defs/timestamp"
+                  },
+                  "from": {
+                    "pattern": "^account:[A-Za-z0-9_.-]{1,64}$",
+                    "type": "string"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "kind": {
+                    "const": "account_link"
+                  },
+                  "tenantId": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "to": {
+                    "pattern": "^(?:account):[A-Za-z0-9_.-]{1,64}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "tenantId",
+                  "at",
+                  "kind",
+                  "from",
+                  "to",
+                  "amountMinor"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "entity": {
+            "pattern": "^(?:account|device|merchant):[A-Za-z0-9_.-]{1,64}$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "label": {
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "enum": [
+                  "fraud",
+                  "legit"
+                ]
+              },
+              "labelledAt": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "tenantId": {
+                "$ref": "#/$defs/id"
+              },
+              "transactionId": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "required": [
+              "transactionId",
+              "tenantId",
+              "label",
+              "labelledAt"
+            ],
+            "type": "object"
+          },
+          "nonnegativeMinor": {
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "type": "string"
+          },
+          "positiveMinor": {
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "type": "string"
+          },
+          "reasonCodes": {
+            "items": {
+              "enum": [
+                "rule:sharedDevice",
+                "rule:sharedAccount",
+                "rule:fanOut",
+                "rule:fanIn",
+                "rule:componentSize"
+              ]
+            },
+            "maxItems": 5,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "ruleBaseline": {
+            "additionalProperties": false,
+            "properties": {
+              "thresholds": {
+                "additionalProperties": false,
+                "properties": {
+                  "componentSize": {
+                    "maximum": 1000000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "fanIn": {
+                    "maximum": 1000000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "fanOut": {
+                    "maximum": 1000000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "sharedAccount": {
+                    "maximum": 1000000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "sharedDevice": {
+                    "maximum": 1000000,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "sharedDevice",
+                  "sharedAccount",
+                  "fanOut",
+                  "fanIn",
+                  "componentSize"
+                ],
+                "type": "object"
+              },
+              "weights": {
+                "additionalProperties": false,
+                "properties": {
+                  "componentSize": {
+                    "maximum": 1000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "fanIn": {
+                    "maximum": 1000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "fanOut": {
+                    "maximum": 1000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "sharedAccount": {
+                    "maximum": 1000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "sharedDevice": {
+                    "maximum": 1000,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "sharedDevice",
+                  "sharedAccount",
+                  "fanOut",
+                  "fanIn",
+                  "componentSize"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "weights",
+              "thresholds"
+            ],
+            "type": "object"
+          },
+          "ruleScore": {
+            "maximum": 5000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "timestamp": {
+            "$comment": "UTC second precision; calendar validity is checked by the producer (INVALID_TIMESTAMP)",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+            "type": "string"
+          },
+          "unitRatio": {
+            "additionalProperties": false,
+            "properties": {
+              "denominator": {
+                "pattern": "^[1-9][0-9]*$",
+                "type": "string"
+              },
+              "numerator": {
+                "pattern": "^(?:0|[1-9][0-9]*)$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "numerator",
+              "denominator"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "alertBudget": {
+            "maximum": 50000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "type": "string"
+          },
+          "graphSizes": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "accountLinks": {
+                  "maximum": 50000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "accounts": {
+                  "maximum": 50000,
+                  "minimum": 2,
+                  "type": "integer"
+                },
+                "devices": {
+                  "maximum": 50000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "merchants": {
+                  "maximum": 50000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "payments": {
+                  "maximum": 50000,
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "accounts",
+                "devices",
+                "merchants",
+                "accountLinks",
+                "payments"
+              ],
+              "type": "object"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          },
+          "minorDigits": {
+            "maximum": 6,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "repetitions": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "requestedAssurance": {
+            "enum": [
+              "none",
+              "proof_required"
+            ]
+          },
+          "ruleBaseline": {
+            "$ref": "#/$defs/ruleBaseline"
+          },
+          "tenantId": {
+            "$ref": "#/$defs/id"
+          },
+          "warmup": {
+            "maximum": 10,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tenantId",
+          "currency",
+          "minorDigits",
+          "ruleBaseline",
+          "alertBudget",
+          "graphSizes",
+          "repetitions",
+          "warmup",
+          "requestedAssurance"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "$defs": {
+          "account": {
+            "pattern": "^account:[A-Za-z0-9_.-]{1,64}$",
+            "type": "string"
+          },
+          "entity": {
+            "pattern": "^(?:account|device|merchant):[A-Za-z0-9_.-]{1,64}$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "nonnegativeMinor": {
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "type": "string"
+          },
+          "positiveMinor": {
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "type": "string"
+          },
+          "reasonCodes": {
+            "items": {
+              "enum": [
+                "rule:sharedDevice",
+                "rule:sharedAccount",
+                "rule:fanOut",
+                "rule:fanIn",
+                "rule:componentSize"
+              ]
+            },
+            "maxItems": 5,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "ruleBaseline": {
+            "additionalProperties": false,
+            "properties": {
+              "thresholds": {
+                "additionalProperties": false,
+                "properties": {
+                  "componentSize": {
+                    "maximum": 1000000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "fanIn": {
+                    "maximum": 1000000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "fanOut": {
+                    "maximum": 1000000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "sharedAccount": {
+                    "maximum": 1000000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "sharedDevice": {
+                    "maximum": 1000000,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "sharedDevice",
+                  "sharedAccount",
+                  "fanOut",
+                  "fanIn",
+                  "componentSize"
+                ],
+                "type": "object"
+              },
+              "weights": {
+                "additionalProperties": false,
+                "properties": {
+                  "componentSize": {
+                    "maximum": 1000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "fanIn": {
+                    "maximum": 1000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "fanOut": {
+                    "maximum": 1000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "sharedAccount": {
+                    "maximum": 1000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "sharedDevice": {
+                    "maximum": 1000,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "sharedDevice",
+                  "sharedAccount",
+                  "fanOut",
+                  "fanIn",
+                  "componentSize"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "weights",
+              "thresholds"
+            ],
+            "type": "object"
+          },
+          "ruleScore": {
+            "maximum": 5000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "timestamp": {
+            "$comment": "UTC second precision; calendar validity is checked by the producer (INVALID_TIMESTAMP)",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+            "type": "string"
+          },
+          "unitRatio": {
+            "additionalProperties": false,
+            "properties": {
+              "denominator": {
+                "pattern": "^[1-9][0-9]*$",
+                "type": "string"
+              },
+              "numerator": {
+                "pattern": "^(?:0|[1-9][0-9]*)$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "numerator",
+              "denominator"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "assurance": {
+                "const": "unsupported_complete_workload"
+              },
+              "computationStatus": {
+                "const": "measured_environment_dependent"
+              },
+              "computeBound": {
+                "additionalProperties": false,
+                "properties": {
+                  "declaredEdgeEvaluations": {
+                    "maximum": 2000000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "maxEdgeEvaluations": {
+                    "const": 2000000
+                  },
+                  "timedNsPerSize": {
+                    "const": 30000000000
+                  }
+                },
+                "required": [
+                  "maxEdgeEvaluations",
+                  "declaredEdgeEvaluations",
+                  "timedNsPerSize"
+                ],
+                "type": "object"
+              },
+              "configurationSha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "environment": {
+                "additionalProperties": false,
+                "properties": {
+                  "cpuCount": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    ]
+                  },
+                  "implementation": {
+                    "type": "string"
+                  },
+                  "machine": {
+                    "type": "string"
+                  },
+                  "platform": {
+                    "type": "string"
+                  },
+                  "python": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "python",
+                  "implementation",
+                  "platform",
+                  "machine",
+                  "cpuCount"
+                ],
+                "type": "object"
+              },
+              "escalation": {
+                "const": "not_supported_research_only"
+              },
+              "experimentStatus": {
+                "const": "not_run"
+              },
+              "latencyClaim": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "measurementUnit": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "model": {
+                "const": "GF-M10"
+              },
+              "modelVersion": {
+                "const": "fraud-graph-transaction-1.0.0"
+              },
+              "probeVersion": {
+                "const": "latency-probe-1.0.0"
+              },
+              "repetitions": {
+                "maximum": 1000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "riskEstimate": {
+                "const": "not_supported_uncalibrated_rule_points_only"
+              },
+              "rules": {
+                "const": {
+                  "agreement": "every timed score, reason list and payer history must equal evaluate_time_split on the same config, else SCORE_MISMATCH",
+                  "computeBound": "sum over sizes of edges * (repetitions + warmup) <= 2000000, else COMPUTE_BOUND before anything runs; a size stops early, and says so, after 30000000000 ns of timed work",
+                  "decisionTiming": "perf_counter_ns around payer features + rule for one test payment, on a graph holding exactly the edges strictly before it; graph updates are excluded and timed per edge",
+                  "labels": "validated as in fraud-graph-1.0.0 (tenant, known payment, not before the event) but never used in scoring",
+                  "payerHistory": "established iff the payer appears in an admitted edge, else new (features of an unseen entity: zero links, componentSize 1)",
+                  "percentile": "nearest-rank: the ceil(p/100 * n)-th smallest sample",
+                  "ruleScore": "sum over features k of weights[k] * [feature_k >= thresholds[k]] for the payer account",
+                  "serviceLevel": "none claimed: timings depend on machine, load and Python build and are never asserted",
+                  "syntheticGraph": "fraud-graph-latency-1.0.0 synthetic_config (declared sizes, split at half the edges)",
+                  "transactionScoring": "a payment is scored from the payer features over edges with at strictly before the payment; an edge at the same instant as the payment is not admitted (strictly before), exactly as in evaluate_time_split"
+                }
+              },
+              "scoringKernelVersion": {
+                "const": "fraud-graph-1.0.0"
+              },
+              "serviceLevelObjective": {
+                "const": "none_claimed"
+              },
+              "sizes": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "completedRepetitions": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "decisionPerTransaction": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "maxNs": {
+                          "oneOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "minNs": {
+                          "oneOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "p50Ns": {
+                          "oneOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "p95Ns": {
+                          "oneOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "p99Ns": {
+                          "oneOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "samples": {
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "samples",
+                        "p50Ns",
+                        "p95Ns",
+                        "p99Ns",
+                        "minNs",
+                        "maxNs"
+                      ],
+                      "type": "object"
+                    },
+                    "edges": {
+                      "maximum": 50000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "graphUpdatePerEdge": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "maxNs": {
+                          "oneOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "minNs": {
+                          "oneOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "p50Ns": {
+                          "oneOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "p95Ns": {
+                          "oneOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "p99Ns": {
+                          "oneOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "samples": {
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "samples",
+                        "p50Ns",
+                        "p95Ns",
+                        "p99Ns",
+                        "minNs",
+                        "maxNs"
+                      ],
+                      "type": "object"
+                    },
+                    "outputSha256": {
+                      "pattern": "^[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "scoresCheckedAgainstTimeSplit": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "sizeId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "testTransactions": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "truncatedAtComputeBound": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "sizeId",
+                    "edges",
+                    "testTransactions",
+                    "outputSha256",
+                    "completedRepetitions",
+                    "truncatedAtComputeBound",
+                    "scoresCheckedAgainstTimeSplit",
+                    "decisionPerTransaction",
+                    "graphUpdatePerEdge"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 10,
+                "minItems": 1,
+                "type": "array"
+              },
+              "sourceIdentityStatus": {
+                "const": "caller_declared_not_registry_verified"
+              },
+              "syntheticGraphVersion": {
+                "const": "fraud-graph-latency-1.0.0"
+              },
+              "units": {
+                "const": {
+                  "amounts": "minor currency units (integer string)",
+                  "counts": "integers",
+                  "degree": "distinct neighbouring entities (undirected, all edge kinds)",
+                  "latency": "integer nanoseconds of wall-clock time (time.perf_counter_ns)",
+                  "percentile": "nearest-rank: the ceil(p/100 * n)-th smallest sample",
+                  "rates": "exact ratios in [0,1]",
+                  "ruleScore": "integer points",
+                  "timestamps": "UTC, YYYY-MM-DDTHH:MM:SSZ"
+                }
+              },
+              "warmup": {
+                "maximum": 10,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "model",
+              "modelVersion",
+              "configurationSha256",
+              "experimentStatus",
+              "assurance",
+              "sourceIdentityStatus",
+              "computationStatus",
+              "units",
+              "rules",
+              "scoringKernelVersion",
+              "syntheticGraphVersion",
+              "probeVersion",
+              "environment",
+              "measurementUnit",
+              "computeBound",
+              "repetitions",
+              "warmup",
+              "sizes",
+              "serviceLevelObjective",
+              "latencyClaim",
+              "riskEstimate",
+              "escalation"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "assurance": {
+                "const": "unsupported_complete_workload"
+              },
+              "code": {
+                "const": "UNSUPPORTED_CAPABILITY"
+              },
+              "computationStatus": {
+                "const": "blocked"
+              },
+              "configurationSha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "experimentStatus": {
+                "const": "not_run"
+              },
+              "model": {
+                "const": "GF-M10"
+              },
+              "modelVersion": {
+                "const": "fraud-graph-transaction-1.0.0"
+              },
+              "sourceIdentityStatus": {
+                "const": "caller_declared_not_registry_verified"
+              }
+            },
+            "required": [
+              "model",
+              "modelVersion",
+              "configurationSha256",
+              "experimentStatus",
+              "assurance",
+              "sourceIdentityStatus",
+              "computationStatus",
+              "code"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "purpose": "Per-payment decision latency and per-edge graph-update latency on declared synthetic graphs; environment-dependent, never asserted."
+    }
+  ],
+  "capability": "deterministic_score_with_environment_dependent_timing",
+  "declaration": "model-version-declaration",
+  "errors": {
+    "modelCodes": [
+      "AMOUNT_NOT_ALLOWED",
+      "COMPUTE_BOUND",
+      "CROSS_TENANT_ACCESS",
+      "DUPLICATE_EDGE_ID",
+      "DUPLICATE_LABEL",
+      "DUPLICATE_SIZE_ID",
+      "EDGE_COUNT",
+      "EDGE_ENDPOINT_TYPE",
+      "INVALID_EDGE_KIND",
+      "INVALID_ENTITY",
+      "INVALID_LABEL",
+      "INVALID_TIMESTAMP",
+      "LABEL_BEFORE_EVENT",
+      "LABEL_COUNT",
+      "NONPOSITIVE_AMOUNT",
+      "NOT_A_PAYMENT",
+      "SCORE_MISMATCH",
+      "SELF_LOOP",
+      "SIZE_COUNT",
+      "SPLIT_ORDER",
+      "UNKNOWN_TRANSACTION"
+    ],
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result. requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY before any edge is read.",
+    "sharedCodes": [
+      "AMOUNT_RANGE",
+      "ASSURANCE_POLICY",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_ID",
+      "INVALID_INTEGER",
+      "INVALID_JSON_INPUT"
+    ]
+  },
+  "evidence": {
+    "historical": {
+      "declaration": {
+        "path": "services/quant-engine/declarations/fraud-graph-1.0.0.json",
+        "sha256": "de9daf9845a19e0dc894f7a8ea26a55a1f81e92cad7e33984a15e404784c2b81"
+      },
+      "meaning": "fraud-graph-1.0.0 is the unchanged parent module. Its registered result is about fraud-graph-1.0.0 and is not evidence for this version.",
+      "version": "fraud-graph-1.0.0"
+    },
+    "revised": {
+      "experimentStatus": "not_run",
+      "meaning": "Model-local unit tests only. No registered protocol, attempt or admission covers this version.",
+      "scope": "score_transaction equals evaluate_time_split for the same payment; measure_transaction_latency checks every timed score against evaluate_time_split and asserts no timing.",
+      "tests": [
+        {
+          "path": "services/quant-engine/tests/test_fraud_graph_transaction.py",
+          "sha256": "9a6d4a6824347c959bf8bc21f5a94fc32969401987d84f6e4001a85719b4601f"
+        }
+      ]
+    }
+  },
+  "experimentId": "GF-M10",
+  "horizon": "Point in time, strict: a payment is scored from edges with at strictly before it; an edge at the same instant is withheld and counted. Latency runs replay fraud-graph-latency-1.0.0 synthetic graphs in (at, id) order.",
+  "inputSchema": {
+    "$defs": {
+      "account": {
+        "pattern": "^account:[A-Za-z0-9_.-]{1,64}$",
+        "type": "string"
+      },
+      "edge": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "amountMinor": {
+                "$ref": "#/$defs/positiveMinor"
+              },
+              "at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "from": {
+                "pattern": "^account:[A-Za-z0-9_.-]{1,64}$",
+                "type": "string"
+              },
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "const": "payment"
+              },
+              "tenantId": {
+                "$ref": "#/$defs/id"
+              },
+              "to": {
+                "pattern": "^(?:account|merchant):[A-Za-z0-9_.-]{1,64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "tenantId",
+              "at",
+              "kind",
+              "from",
+              "to",
+              "amountMinor"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "amountMinor": {
+                "const": null
+              },
+              "at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "from": {
+                "pattern": "^account:[A-Za-z0-9_.-]{1,64}$",
+                "type": "string"
+              },
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "const": "uses_device"
+              },
+              "tenantId": {
+                "$ref": "#/$defs/id"
+              },
+              "to": {
+                "pattern": "^(?:device):[A-Za-z0-9_.-]{1,64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "tenantId",
+              "at",
+              "kind",
+              "from",
+              "to",
+              "amountMinor"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "amountMinor": {
+                "const": null
+              },
+              "at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "from": {
+                "pattern": "^account:[A-Za-z0-9_.-]{1,64}$",
+                "type": "string"
+              },
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "const": "account_link"
+              },
+              "tenantId": {
+                "$ref": "#/$defs/id"
+              },
+              "to": {
+                "pattern": "^(?:account):[A-Za-z0-9_.-]{1,64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "tenantId",
+              "at",
+              "kind",
+              "from",
+              "to",
+              "amountMinor"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "entity": {
+        "pattern": "^(?:account|device|merchant):[A-Za-z0-9_.-]{1,64}$",
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      },
+      "label": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "enum": [
+              "fraud",
+              "legit"
+            ]
+          },
+          "labelledAt": {
+            "$ref": "#/$defs/timestamp"
+          },
+          "tenantId": {
+            "$ref": "#/$defs/id"
+          },
+          "transactionId": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "required": [
+          "transactionId",
+          "tenantId",
+          "label",
+          "labelledAt"
+        ],
+        "type": "object"
+      },
+      "nonnegativeMinor": {
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+        "type": "string"
+      },
+      "positiveMinor": {
+        "pattern": "^[1-9][0-9]{0,18}$",
+        "type": "string"
+      },
+      "reasonCodes": {
+        "items": {
+          "enum": [
+            "rule:sharedDevice",
+            "rule:sharedAccount",
+            "rule:fanOut",
+            "rule:fanIn",
+            "rule:componentSize"
+          ]
+        },
+        "maxItems": 5,
+        "type": "array",
+        "uniqueItems": true
+      },
+      "ruleBaseline": {
+        "additionalProperties": false,
+        "properties": {
+          "thresholds": {
+            "additionalProperties": false,
+            "properties": {
+              "componentSize": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "fanIn": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "fanOut": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "sharedAccount": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "sharedDevice": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sharedDevice",
+              "sharedAccount",
+              "fanOut",
+              "fanIn",
+              "componentSize"
+            ],
+            "type": "object"
+          },
+          "weights": {
+            "additionalProperties": false,
+            "properties": {
+              "componentSize": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "fanIn": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "fanOut": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "sharedAccount": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "sharedDevice": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sharedDevice",
+              "sharedAccount",
+              "fanOut",
+              "fanIn",
+              "componentSize"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "weights",
+          "thresholds"
+        ],
+        "type": "object"
+      },
+      "ruleScore": {
+        "maximum": 5000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "timestamp": {
+        "$comment": "UTC second precision; calendar validity is checked by the producer (INVALID_TIMESTAMP)",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+        "type": "string"
+      },
+      "unitRatio": {
+        "additionalProperties": false,
+        "properties": {
+          "denominator": {
+            "pattern": "^[1-9][0-9]*$",
+            "type": "string"
+          },
+          "numerator": {
+            "pattern": "^(?:0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "currency": {
+        "pattern": "^[A-Z]{3}$",
+        "type": "string"
+      },
+      "edges": {
+        "items": {
+          "$ref": "#/$defs/edge"
+        },
+        "maxItems": 50000,
+        "type": "array"
+      },
+      "labels": {
+        "items": {
+          "$ref": "#/$defs/label"
+        },
+        "maxItems": 50000,
+        "type": "array"
+      },
+      "minorDigits": {
+        "maximum": 6,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "ruleBaseline": {
+        "$ref": "#/$defs/ruleBaseline"
+      },
+      "tenantId": {
+        "$ref": "#/$defs/id"
+      },
+      "transactionId": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "required": [
+      "tenantId",
+      "currency",
+      "minorDigits",
+      "edges",
+      "labels",
+      "ruleBaseline",
+      "requestedAssurance",
+      "transactionId"
+    ],
+    "type": "object"
+  },
+  "issue": 123,
+  "limitations": [
+    "The registered GF-M10 final attempt for fraud-graph-1.0.0 FAILED, and this entry uses the same rule. Nothing here shows the rule is useful; this version's experimentStatus is not_run.",
+    "Timings depend on machine, load and Python build. No service-level objective is claimed, timings are never asserted in tests, and results are not comparable across machines.",
+    "Rule points are uncalibrated; riskEstimate and escalation are always not supported. Labels are validated but never used in scoring.",
+    "A proof_required call to score_transaction is blocked before any edge is read, but its blocked output reports modelVersion fraud-graph-1.0.0 and that version's configuration digest, not fraud-graph-transaction-1.0.0. measure_transaction_latency reports its own version. Correcting this needs a new version; this declaration records the producer as merged.",
+    "fraud-graph-latency-1.0.0 and latency-probe-1.0.0 remain undeclared; they are pinned here only as dependencies of this producer.",
+    "No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration; the version is not activated by being declared."
+  ],
+  "missingValues": "Every input key is required and none defaults. An unseen payer is scored from all-zero features with componentSize 1 and payerHistory new. A size with no test payment reports samples 0 and null percentiles.",
+  "modelDefinitionId": "model-fraud-graph",
+  "operationScope": "one payment scored point-in-time over the unchanged fraud-graph-1.0.0 kernel; per-payment decision timing on declared synthetic graphs",
+  "outputSchema": {
+    "$defs": {
+      "account": {
+        "pattern": "^account:[A-Za-z0-9_.-]{1,64}$",
+        "type": "string"
+      },
+      "entity": {
+        "pattern": "^(?:account|device|merchant):[A-Za-z0-9_.-]{1,64}$",
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      },
+      "nonnegativeMinor": {
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+        "type": "string"
+      },
+      "positiveMinor": {
+        "pattern": "^[1-9][0-9]{0,18}$",
+        "type": "string"
+      },
+      "reasonCodes": {
+        "items": {
+          "enum": [
+            "rule:sharedDevice",
+            "rule:sharedAccount",
+            "rule:fanOut",
+            "rule:fanIn",
+            "rule:componentSize"
+          ]
+        },
+        "maxItems": 5,
+        "type": "array",
+        "uniqueItems": true
+      },
+      "ruleBaseline": {
+        "additionalProperties": false,
+        "properties": {
+          "thresholds": {
+            "additionalProperties": false,
+            "properties": {
+              "componentSize": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "fanIn": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "fanOut": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "sharedAccount": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "sharedDevice": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sharedDevice",
+              "sharedAccount",
+              "fanOut",
+              "fanIn",
+              "componentSize"
+            ],
+            "type": "object"
+          },
+          "weights": {
+            "additionalProperties": false,
+            "properties": {
+              "componentSize": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "fanIn": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "fanOut": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "sharedAccount": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "sharedDevice": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sharedDevice",
+              "sharedAccount",
+              "fanOut",
+              "fanIn",
+              "componentSize"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "weights",
+          "thresholds"
+        ],
+        "type": "object"
+      },
+      "ruleScore": {
+        "maximum": 5000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "timestamp": {
+        "$comment": "UTC second precision; calendar validity is checked by the producer (INVALID_TIMESTAMP)",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+        "type": "string"
+      },
+      "unitRatio": {
+        "additionalProperties": false,
+        "properties": {
+          "denominator": {
+            "pattern": "^[1-9][0-9]*$",
+            "type": "string"
+          },
+          "numerator": {
+            "pattern": "^(?:0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "admittedEdges": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "type": "string"
+          },
+          "decision": {
+            "const": "none: uncalibrated rule points for review ordering only"
+          },
+          "escalation": {
+            "const": "not_supported_research_only"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "minorDigits": {
+            "maximum": 6,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "model": {
+            "const": "GF-M10"
+          },
+          "modelVersion": {
+            "const": "fraud-graph-transaction-1.0.0"
+          },
+          "payerFeatures": {
+            "additionalProperties": false,
+            "properties": {
+              "componentSize": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "degree": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "entity": {
+                "$ref": "#/$defs/account"
+              },
+              "entityType": {
+                "const": "account"
+              },
+              "fanIn": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "fanOut": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "outflowMinor": {
+                "$ref": "#/$defs/nonnegativeMinor"
+              },
+              "paymentsOut": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "seen": {
+                "type": "boolean"
+              },
+              "sharedAccountLinks": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "sharedDeviceLinks": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "entity",
+              "entityType",
+              "seen",
+              "degree",
+              "sharedDeviceLinks",
+              "sharedAccountLinks",
+              "fanOut",
+              "fanIn",
+              "componentSize",
+              "paymentsOut",
+              "outflowMinor"
+            ],
+            "type": "object"
+          },
+          "payerHistory": {
+            "enum": [
+              "new",
+              "established"
+            ]
+          },
+          "reasonCodes": {
+            "$ref": "#/$defs/reasonCodes"
+          },
+          "riskEstimate": {
+            "const": "not_supported_uncalibrated_rule_points_only"
+          },
+          "ruleBaseline": {
+            "$ref": "#/$defs/ruleBaseline"
+          },
+          "ruleScore": {
+            "$ref": "#/$defs/ruleScore"
+          },
+          "rules": {
+            "const": {
+              "agreement": "every timed score, reason list and payer history must equal evaluate_time_split on the same config, else SCORE_MISMATCH",
+              "computeBound": "sum over sizes of edges * (repetitions + warmup) <= 2000000, else COMPUTE_BOUND before anything runs; a size stops early, and says so, after 30000000000 ns of timed work",
+              "decisionTiming": "perf_counter_ns around payer features + rule for one test payment, on a graph holding exactly the edges strictly before it; graph updates are excluded and timed per edge",
+              "labels": "validated as in fraud-graph-1.0.0 (tenant, known payment, not before the event) but never used in scoring",
+              "payerHistory": "established iff the payer appears in an admitted edge, else new (features of an unseen entity: zero links, componentSize 1)",
+              "percentile": "nearest-rank: the ceil(p/100 * n)-th smallest sample",
+              "ruleScore": "sum over features k of weights[k] * [feature_k >= thresholds[k]] for the payer account",
+              "serviceLevel": "none claimed: timings depend on machine, load and Python build and are never asserted",
+              "syntheticGraph": "fraud-graph-latency-1.0.0 synthetic_config (declared sizes, split at half the edges)",
+              "transactionScoring": "a payment is scored from the payer features over edges with at strictly before the payment; an edge at the same instant as the payment is not admitted (strictly before), exactly as in evaluate_time_split"
+            }
+          },
+          "scoringKernelVersion": {
+            "const": "fraud-graph-1.0.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "tenantId": {
+            "$ref": "#/$defs/id"
+          },
+          "transaction": {
+            "additionalProperties": false,
+            "properties": {
+              "amountMinor": {
+                "$ref": "#/$defs/positiveMinor"
+              },
+              "at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "payee": {
+                "$ref": "#/$defs/entity"
+              },
+              "payer": {
+                "$ref": "#/$defs/account"
+              },
+              "transactionId": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "required": [
+              "transactionId",
+              "at",
+              "payer",
+              "payee",
+              "amountMinor"
+            ],
+            "type": "object"
+          },
+          "units": {
+            "const": {
+              "amounts": "minor currency units (integer string)",
+              "counts": "integers",
+              "degree": "distinct neighbouring entities (undirected, all edge kinds)",
+              "latency": "integer nanoseconds of wall-clock time (time.perf_counter_ns)",
+              "percentile": "nearest-rank: the ceil(p/100 * n)-th smallest sample",
+              "rates": "exact ratios in [0,1]",
+              "ruleScore": "integer points",
+              "timestamps": "UTC, YYYY-MM-DDTHH:MM:SSZ"
+            }
+          },
+          "withheldEdgesAtOrAfterPayment": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "units",
+          "rules",
+          "riskEstimate",
+          "escalation",
+          "scoringKernelVersion",
+          "tenantId",
+          "currency",
+          "minorDigits",
+          "ruleBaseline",
+          "transaction",
+          "admittedEdges",
+          "withheldEdgesAtOrAfterPayment",
+          "payerFeatures",
+          "ruleScore",
+          "reasonCodes",
+          "payerHistory",
+          "decision"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M10"
+          },
+          "modelVersion": {
+            "const": "fraud-graph-1.0.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Research ordering of single payments for human review, and single-environment wall-clock timing of that ordering on synthetic graphs. Not a fraud decision, block, escalation, calibrated risk or service-level measurement."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/fraud_graph.py",
+        "sha256": "0ab2cb204b2b735fbd343d497af39d0faeb6833387d642047c275c3b3dbc05a4"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/fraud_graph_latency.py",
+        "sha256": "0b7388cb16cf38c1d2c0e79c510538500eeacaef0cf38f3149fe1950251ff27b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/latency_probe.py",
+        "sha256": "adaf829766c7fd5a6677c4c6fd9052f4f07ea677fc824c93a15e54848f23b7e4"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ],
+    "entry": "gefi_quant.fraud_graph_transaction.score_transaction",
+    "modelVersionId": "fraud-graph-transaction-1_0_0",
+    "module": "gefi_quant.fraud_graph_transaction",
+    "path": "services/quant-engine/gefi_quant/fraud_graph_transaction.py",
+    "sha256": "ba709b827ea4101b246a54ea7c11950c710b6e8e505bf60abce58a6413eb9166",
+    "version": "fraud-graph-transaction-1.0.0"
+  },
+  "proof": "unsupported_complete_workload",
+  "rounding": "None for scores (integers). Timings are integer nanoseconds; percentiles are nearest-rank.",
+  "units": {
+    "amounts": "minor currency units (integer string)",
+    "counts": "integers",
+    "degree": "distinct neighbouring entities (undirected, all edge kinds)",
+    "latency": "integer nanoseconds of wall-clock time (time.perf_counter_ns)",
+    "percentile": "nearest-rank: the ceil(p/100 * n)-th smallest sample",
+    "rates": "exact ratios in [0,1]",
+    "ruleScore": "integer points",
+    "timestamps": "UTC, YYYY-MM-DDTHH:MM:SSZ"
+  }
+}

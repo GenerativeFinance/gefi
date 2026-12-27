@@ -1,0 +1,585 @@
+{
+  "model": "GF-M34",
+  "module": "gefi_quant/cap_table.py",
+  "producerVersion": "cap-table-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "cap_table.py",
+      "old": "        raise NumericalError(\"UNSUPPORTED_SECURITY_RIGHTS\", \"securityPolicy\")",
+      "new": "        raise NumericalError(\"UNSUPPORTED_SECURITY_RIGHTS\", \"securityPolicy\")",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "policy-ignored",
+      "rule": "only one share class is supported",
+      "file": "cap_table.py",
+      "old": "        raise NumericalError(\"UNSUPPORTED_SECURITY_RIGHTS\", \"securityPolicy\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_immutable_simulation_and_invalid_contract",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "end-before-start",
+      "rule": "the last date is not before the first",
+      "file": "cap_table.py",
+      "old": "        raise NumericalError(\"DATE_ORDER\", \"asOfDate\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_dates"
+      ]
+    },
+    {
+      "id": "row-limit",
+      "rule": "each list has at most 1,000 rows",
+      "file": "cap_table.py",
+      "old": "len(config[key]) > limit",
+      "new": "len(config[key]) > limit + 1",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_lists"
+      ]
+    },
+    {
+      "id": "holder-twice",
+      "rule": "a holder appears once",
+      "file": "cap_table.py",
+      "old": "            raise NumericalError(\"DUPLICATE_HOLDER\", holder)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_lists"
+      ]
+    },
+    {
+      "id": "award-twice",
+      "rule": "an award appears once",
+      "file": "cap_table.py",
+      "old": "            raise NumericalError(\"DUPLICATE_AWARD\", identity)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_lists"
+      ]
+    },
+    {
+      "id": "vested-high",
+      "rule": "no more is vested than awarded",
+      "file": "cap_table.py",
+      "old": "        if parsed[\"vestedShares\"] > parsed[\"shares\"]:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_lists"
+      ]
+    },
+    {
+      "id": "unresolved-twice",
+      "rule": "an open instrument appears once",
+      "file": "cap_table.py",
+      "old": "            raise NumericalError(\"DUPLICATE_INSTRUMENT\", identity)",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_lists"
+      ]
+    },
+    {
+      "id": "pool-not-diluted",
+      "rule": "the pool counts in the full share count",
+      "file": "cap_table.py",
+      "old": "outstanding + pool + sum(",
+      "new": "outstanding + sum(",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_hand_replay_pool_timing_and_share_conservation",
+        "test_cap_table.CapTableTests.test_idempotent_event_and_conflicting_duplicate",
+        "test_cap_table_ledger.CapTableLedgerTests.test_commit_appends_events_with_audit_trace_and_residuals",
+        "test_cap_table_ledger.CapTableLedgerTests.test_issuance_expressed_as_round_event",
+        "test_cap_table_ledger.CapTableLedgerTests.test_map_neutral_conversion_issuances_from_149",
+        "test_cap_table_ledger.CapTableLedgerTests.test_preview_exercise_then_round_ownership_deltas",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute",
+        "test_cap_table_retirement.CapTableRetirementTests.test_commit_writes_next_version_with_audit_trace",
+        "test_cap_table_retirement.CapTableRetirementTests.test_committed_ledger_unblocks_priced_round_in_slice2",
+        "test_cap_table_retirement.CapTableRetirementTests.test_conservation_residuals_and_cash_counter_treatment",
+        "test_cap_table_retirement.CapTableRetirementTests.test_full_retirement_preview_ownership_per_denominator",
+        "test_cap_table_retirement.CapTableRetirementTests.test_inputs_unchanged_and_proof_required_blocked",
+        "test_cap_table_retirement.CapTableRetirementTests.test_reference_study_inputs_execute",
+        "test_cap_table_retirement.CapTableRetirementTests.test_repeat_after_commit_is_idempotent",
+        "test_cap_table_retirement.CapTableRetirementTests.test_slice1_rejection_is_reported",
+        "test_cap_table_retirement.CapTableRetirementTests.test_version_conflict_and_digest_mismatch",
+        "test_deal_limits.CapTableLimits.test_cancellation",
+        "test_recapitalization_equity_rounds.RecapitalizationEquityRoundsTests.test_hand_case"
+      ]
+    },
+    {
+      "id": "conflict",
+      "rule": "one event name has one content",
+      "file": "cap_table.py",
+      "old": "                raise NumericalError(\"EVENT_ID_CONFLICT\", identity)",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_idempotent_event_and_conflicting_duplicate"
+      ]
+    },
+    {
+      "id": "repeat-applied",
+      "rule": "a repeated event is applied once",
+      "file": "cap_table.py",
+      "old": "            trace.append({\"id\": identity, \"status\": \"duplicate_ignored\"})\n            continue",
+      "new": "            trace.append({\"id\": identity, \"status\": \"duplicate_ignored\"})",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_idempotent_event_and_conflicting_duplicate"
+      ]
+    },
+    {
+      "id": "order-boundary",
+      "rule": "two events can be on one day",
+      "file": "cap_table.py",
+      "old": "if not previous <= when <= end:",
+      "new": "if not previous < when <= end:",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_hand_replay_pool_timing_and_share_conservation",
+        "test_cap_table.CapTableTests.test_idempotent_event_and_conflicting_duplicate",
+        "test_cap_table.CapTableTests.test_immutable_simulation_and_invalid_contract",
+        "test_cap_table.CapTableTests.test_overdrawn_transfer_unvested_and_fractional_split",
+        "test_cap_table_ledger.CapTableLedgerTests.test_conflicting_transfers_rejected_by_slice1",
+        "test_cap_table_ledger.CapTableLedgerTests.test_map_neutral_conversion_issuances_from_149",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute",
+        "test_cap_table_retirement.CapTableRetirementTests.test_commit_writes_next_version_with_audit_trace",
+        "test_cap_table_retirement.CapTableRetirementTests.test_committed_ledger_unblocks_priced_round_in_slice2",
+        "test_cap_table_retirement.CapTableRetirementTests.test_conservation_residuals_and_cash_counter_treatment",
+        "test_cap_table_retirement.CapTableRetirementTests.test_full_retirement_preview_ownership_per_denominator",
+        "test_cap_table_retirement.CapTableRetirementTests.test_inputs_unchanged_and_proof_required_blocked",
+        "test_cap_table_retirement.CapTableRetirementTests.test_reference_study_inputs_execute",
+        "test_cap_table_retirement.CapTableRetirementTests.test_repeat_after_commit_is_idempotent",
+        "test_deal_limits.CapTableLimits.test_cancellation",
+        "test_deal_limits.CapTableLimits.test_vesting_and_exercise",
+        "test_fund_reconciliation.EffectiveOrder.test_an_order_the_ledger_refuses_withholds_everything",
+        "test_fund_reconciliation.EffectiveOrder.test_declared_order_decides_and_names_and_list_order_do_not",
+        "test_fund_reconciliation.EffectiveOrder.test_partly_known_order_and_separate_days",
+        "test_fund_reconciliation.EffectiveOrder.test_unknown_order_that_changes_nothing_is_established",
+        "test_fund_reconciliation.EffectiveOrder.test_unknown_order_withholds_only_what_it_changes",
+        "test_recapitalization_equity_rounds.RecapitalizationEquityRoundsTests.test_hand_case",
+        "test_recapitalization_equity_rounds.RecapitalizationEquityRoundsTests.test_refusals"
+      ]
+    },
+    {
+      "id": "after-end",
+      "rule": "an event is not after the last date",
+      "file": "cap_table.py",
+      "old": "if not previous <= when <= end:",
+      "new": "if not previous <= when:",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_dates"
+      ]
+    },
+    {
+      "id": "order-ignored",
+      "rule": "events are in date order",
+      "file": "cap_table.py",
+      "old": "        previous = when\n",
+      "new": "\n",
+      "expectedFailingTests": [
+        "test_cap_table_ledger.CapTableLedgerTests.test_same_date_order_is_by_event_id_and_backdating_rejected"
+      ]
+    },
+    {
+      "id": "transfer-over",
+      "rule": "no more is transferred than held",
+      "file": "cap_table.py",
+      "old": "                raise NumericalError(\"INSUFFICIENT_SHARES\", sender)",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_overdrawn_transfer_unvested_and_fractional_split",
+        "test_cap_table_ledger.CapTableLedgerTests.test_conflicting_transfers_rejected_by_slice1",
+        "test_cap_table_ledger.CapTableLedgerTests.test_invalid_inputs",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute",
+        "test_cap_table_ledger.CapTableLedgerTests.test_same_date_order_is_by_event_id_and_backdating_rejected",
+        "test_fund_reconciliation.EffectiveOrder.test_an_order_the_ledger_refuses_withholds_everything"
+      ]
+    },
+    {
+      "id": "transfer-all",
+      "rule": "a holder can transfer everything",
+      "file": "cap_table.py",
+      "old": "if n > positions.get(sender, 0):",
+      "new": "if n >= positions.get(sender, 0):",
+      "expectedFailingTests": [
+        "test_cap_table_ledger.CapTableLedgerTests.test_same_date_order_is_by_event_id_and_backdating_rejected",
+        "test_fund_reconciliation.EffectiveOrder.test_an_order_the_ledger_refuses_withholds_everything"
+      ]
+    },
+    {
+      "id": "transfer-one-side",
+      "rule": "a transfer lowers the sender",
+      "file": "cap_table.py",
+      "old": "positions[sender] = positions.get(sender, 0) - n",
+      "new": "positions[sender] = positions.get(sender, 0)",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_hand_replay_pool_timing_and_share_conservation",
+        "test_cap_table.CapTableTests.test_idempotent_event_and_conflicting_duplicate",
+        "test_cap_table_ledger.CapTableLedgerTests.test_commit_appends_events_with_audit_trace_and_residuals",
+        "test_cap_table_ledger.CapTableLedgerTests.test_conflicting_transfers_rejected_by_slice1",
+        "test_cap_table_ledger.CapTableLedgerTests.test_issuance_expressed_as_round_event",
+        "test_cap_table_ledger.CapTableLedgerTests.test_map_neutral_conversion_issuances_from_149",
+        "test_cap_table_ledger.CapTableLedgerTests.test_preview_exercise_then_round_ownership_deltas",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute",
+        "test_cap_table_retirement.CapTableRetirementTests.test_commit_writes_next_version_with_audit_trace",
+        "test_cap_table_retirement.CapTableRetirementTests.test_committed_ledger_unblocks_priced_round_in_slice2",
+        "test_cap_table_retirement.CapTableRetirementTests.test_conservation_residuals_and_cash_counter_treatment",
+        "test_cap_table_retirement.CapTableRetirementTests.test_full_retirement_preview_ownership_per_denominator",
+        "test_cap_table_retirement.CapTableRetirementTests.test_inputs_unchanged_and_proof_required_blocked",
+        "test_cap_table_retirement.CapTableRetirementTests.test_reference_study_inputs_execute",
+        "test_cap_table_retirement.CapTableRetirementTests.test_repeat_after_commit_is_idempotent",
+        "test_cap_table_retirement.CapTableRetirementTests.test_slice1_rejection_is_reported",
+        "test_cap_table_retirement.CapTableRetirementTests.test_version_conflict_and_digest_mismatch",
+        "test_fund_reconciliation.EffectiveOrder.test_declared_order_decides_and_names_and_list_order_do_not",
+        "test_fund_reconciliation.EffectiveOrder.test_partly_known_order_and_separate_days",
+        "test_fund_reconciliation.EffectiveOrder.test_unknown_order_that_changes_nothing_is_established",
+        "test_fund_reconciliation.EffectiveOrder.test_unknown_order_withholds_only_what_it_changes"
+      ]
+    },
+    {
+      "id": "grant-over",
+      "rule": "no more is granted than the pool holds",
+      "file": "cap_table.py",
+      "old": "                raise NumericalError(\"POOL_EXHAUSTED\", \"shares\")",
+      "new": "                pass",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_grant_uses_at_most_the_pool"
+      ]
+    },
+    {
+      "id": "grant-pool",
+      "rule": "a grant uses the pool",
+      "file": "cap_table.py",
+      "old": "            pool -= n\n",
+      "new": "            pass\n",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_hand_replay_pool_timing_and_share_conservation",
+        "test_cap_table.CapTableTests.test_idempotent_event_and_conflicting_duplicate",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute",
+        "test_deal_limits.CapTableLimits.test_cancellation",
+        "test_deal_limits.CapTableLimits.test_grant_uses_at_most_the_pool"
+      ]
+    },
+    {
+      "id": "award-unknown",
+      "rule": "an award is known",
+      "file": "cap_table.py",
+      "old": "                raise NumericalError(\"UNKNOWN_AWARD\", aid)",
+      "new": "                a = next(iter(awards.values()))",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_vesting_and_exercise"
+      ]
+    },
+    {
+      "id": "vest-over",
+      "rule": "no more vests than is left",
+      "file": "cap_table.py",
+      "old": "                if n > a[\"shares\"] - a[\"vestedShares\"]:",
+      "new": "                if n > a[\"shares\"]:",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_vesting_and_exercise"
+      ]
+    },
+    {
+      "id": "exercise-unvested",
+      "rule": "only vested options are exercised",
+      "file": "cap_table.py",
+      "old": "                if n > a[\"vestedShares\"]:",
+      "new": "                if n > a[\"shares\"]:",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_vesting_and_exercise"
+      ]
+    },
+    {
+      "id": "exercise-keeps",
+      "rule": "an exercised option is gone",
+      "file": "cap_table.py",
+      "old": "                a[\"shares\"] -= n\n                a[\"vestedShares\"] -= n\n",
+      "new": "                a[\"shares\"] -= n\n",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_hand_replay_pool_timing_and_share_conservation"
+      ]
+    },
+    {
+      "id": "exercise-cash",
+      "rule": "an exercise brings in the exercise price",
+      "file": "cap_table.py",
+      "old": "                cash = checked(cash + proceeds)\n",
+      "new": "\n",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_hand_replay_pool_timing_and_share_conservation",
+        "test_cap_table_ledger.CapTableLedgerTests.test_map_neutral_conversion_issuances_from_149",
+        "test_cap_table_ledger.CapTableLedgerTests.test_preview_exercise_then_round_ownership_deltas",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "cancel-vested-over",
+      "rule": "no more vested options are cancelled than cancelled in all",
+      "file": "cap_table.py",
+      "old": "vested > min(n, a[\"vestedShares\"])",
+      "new": "vested > a[\"vestedShares\"]",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_cancellation"
+      ]
+    },
+    {
+      "id": "cancel-unvested",
+      "rule": "unvested options cancelled exist",
+      "file": "cap_table.py",
+      "old": "                    or n - vested > a[\"shares\"] - a[\"vestedShares\"]\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_cancellation"
+      ]
+    },
+    {
+      "id": "cancel-vested-kept",
+      "rule": "cancelled vested options are gone",
+      "file": "cap_table.py",
+      "old": "                a[\"vestedShares\"] -= vested\n",
+      "new": "\n",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_cancellation"
+      ]
+    },
+    {
+      "id": "cancel-pool",
+      "rule": "cancelled options go back only when stated",
+      "file": "cap_table.py",
+      "old": "                if p[\"returnToPool\"]:",
+      "new": "                if True:",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_cancellation"
+      ]
+    },
+    {
+      "id": "split-price",
+      "rule": "a split divides the exercise price",
+      "file": "cap_table.py",
+      "old": "Fraction(a[\"exercisePriceMinorPerShare\"]) / factor",
+      "new": "Fraction(a[\"exercisePriceMinorPerShare\"]) * 1",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_hand_replay_pool_timing_and_share_conservation",
+        "test_cap_table.CapTableTests.test_overdrawn_transfer_unvested_and_fractional_split",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "split-pool",
+      "rule": "a split also changes the pool",
+      "file": "cap_table.py",
+      "old": "            pool = _whole(pool * factor)\n",
+      "new": "\n",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_hand_replay_pool_timing_and_share_conservation",
+        "test_cap_table.CapTableTests.test_idempotent_event_and_conflicting_duplicate",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "split-vested",
+      "rule": "a split also changes vested options",
+      "file": "cap_table.py",
+      "old": "a[\"vestedShares\"] = _whole(a[\"vestedShares\"] * factor)",
+      "new": "a[\"vestedShares\"] = a[\"vestedShares\"]",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_hand_replay_pool_timing_and_share_conservation",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "split-fraction",
+      "rule": "a part of a share is refused",
+      "file": "cap_table.py",
+      "old": "        raise NumericalError(\"FRACTIONAL_SHARE_OR_STRIKE_UNSUPPORTED\", \"event\")",
+      "new": "        pass",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_overdrawn_transfer_unvested_and_fractional_split",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute",
+        "test_recapitalization_equity_rounds.RecapitalizationEquityRoundsTests.test_refusals"
+      ]
+    },
+    {
+      "id": "round-unresolved",
+      "rule": "a round needs all instruments resolved",
+      "file": "cap_table.py",
+      "old": "                or unresolved\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_unresolved_instruments_not_complete_fully_diluted",
+        "test_cap_table_retirement.CapTableRetirementTests.test_committed_ledger_unblocks_priced_round_in_slice2"
+      ]
+    },
+    {
+      "id": "round-basis",
+      "rule": "a round states its share count",
+      "file": "cap_table.py",
+      "old": "                or p[\"pricingBasis\"] != \"known_fully_diluted_including_unallocated\"\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_round_terms"
+      ]
+    },
+    {
+      "id": "round-pre-zero",
+      "rule": "a company has a value before the round",
+      "file": "cap_table.py",
+      "old": "                pre == 0\n                or ",
+      "new": "                ",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_round_terms"
+      ]
+    },
+    {
+      "id": "topup-timing",
+      "rule": "a pool added before the round lowers the price",
+      "file": "cap_table.py",
+      "old": "if p[\"poolTiming\"] == \"pre_money\" else 0",
+      "new": "if p[\"poolTiming\"] == \"post_money\" else 0",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_hand_replay_pool_timing_and_share_conservation",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute",
+        "test_deal_limits.CapTableLimits.test_round_terms",
+        "test_recapitalization_equity_rounds.RecapitalizationEquityRoundsTests.test_hand_case"
+      ]
+    },
+    {
+      "id": "round-topup",
+      "rule": "a round can enlarge the pool",
+      "file": "cap_table.py",
+      "old": "            pool = checked(pool + topup)\n",
+      "new": "\n",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_hand_replay_pool_timing_and_share_conservation",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute",
+        "test_recapitalization_equity_rounds.RecapitalizationEquityRoundsTests.test_hand_case"
+      ]
+    },
+    {
+      "id": "round-cash",
+      "rule": "a round brings in cash",
+      "file": "cap_table.py",
+      "old": "            cash = checked(cash + investment)\n",
+      "new": "\n",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_hand_replay_pool_timing_and_share_conservation",
+        "test_cap_table_ledger.CapTableLedgerTests.test_map_neutral_conversion_issuances_from_149",
+        "test_cap_table_ledger.CapTableLedgerTests.test_preview_exercise_then_round_ownership_deltas",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute",
+        "test_cap_table_retirement.CapTableRetirementTests.test_commit_writes_next_version_with_audit_trace",
+        "test_cap_table_retirement.CapTableRetirementTests.test_conservation_residuals_and_cash_counter_treatment",
+        "test_cap_table_retirement.CapTableRetirementTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "post-money",
+      "rule": "the value after the round includes new money",
+      "file": "cap_table.py",
+      "old": "str(checked(pre + investment))",
+      "new": "str(checked(pre))",
+      "expectedFailingTests": [
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute"
+      ]
+    },
+    {
+      "id": "round-empty",
+      "rule": "a price needs shares",
+      "file": "cap_table.py",
+      "old": "            if denominator == 0:",
+      "new": "            if False:",
+      "expectedFailingTests": [
+        "test_deal_limits.CapTableLimits.test_round_terms"
+      ]
+    },
+    {
+      "id": "option-holder",
+      "rule": "options count for their holder",
+      "file": "cap_table.py",
+      "old": "if a[\"holder\"] == holder)",
+      "new": "if a[\"id\"] == holder)",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_hand_replay_pool_timing_and_share_conservation",
+        "test_cap_table_ledger.CapTableLedgerTests.test_commit_appends_events_with_audit_trace_and_residuals",
+        "test_cap_table_ledger.CapTableLedgerTests.test_preview_exercise_then_round_ownership_deltas",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute",
+        "test_cap_table_ledger.CapTableLedgerTests.test_share_count_and_exercise_cost_deltas",
+        "test_cap_table_retirement.CapTableRetirementTests.test_commit_writes_next_version_with_audit_trace",
+        "test_cap_table_retirement.CapTableRetirementTests.test_full_retirement_preview_ownership_per_denominator"
+      ]
+    },
+    {
+      "id": "diluted-ownership",
+      "rule": "full ownership includes options",
+      "file": "cap_table.py",
+      "old": "Fraction(common + options, diluted)",
+      "new": "Fraction(common, diluted)",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_hand_replay_pool_timing_and_share_conservation",
+        "test_cap_table_ledger.CapTableLedgerTests.test_preview_exercise_then_round_ownership_deltas",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute",
+        "test_cap_table_ledger.CapTableLedgerTests.test_share_count_and_exercise_cost_deltas",
+        "test_cap_table_retirement.CapTableRetirementTests.test_full_retirement_preview_ownership_per_denominator"
+      ]
+    },
+    {
+      "id": "unresolved-status",
+      "rule": "open instruments leave the full count unknown",
+      "file": "cap_table.py",
+      "old": "            if unresolved\n            else \"complete",
+      "new": "            if not unresolved\n            else \"complete",
+      "expectedFailingTests": [
+        "test_cap_table.CapTableTests.test_unresolved_instruments_not_complete_fully_diluted",
+        "test_cap_table_ledger.CapTableLedgerTests.test_reference_study_inputs_execute",
+        "test_cap_table_retirement.CapTableRetirementTests.test_full_retirement_preview_ownership_per_denominator",
+        "test_cap_table_retirement.CapTableRetirementTests.test_partial_retirements",
+        "test_cap_table_retirement.CapTableRetirementTests.test_reference_study_inputs_execute"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "end-before-start",
+      "row-limit",
+      "holder-twice",
+      "award-twice",
+      "vested-high",
+      "unresolved-twice",
+      "after-end",
+      "grant-over",
+      "award-unknown",
+      "vest-over",
+      "exercise-unvested",
+      "cancel-vested-over",
+      "cancel-unvested",
+      "cancel-vested-kept",
+      "cancel-pool",
+      "round-basis",
+      "round-pre-zero",
+      "round-empty"
+    ],
+    "caughtOnlyByEvaluationTests": [
+      "holder-twice",
+      "award-twice",
+      "unresolved-twice",
+      "grant-over",
+      "award-unknown"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_deal_limits",
+      "test_cap_table",
+      "test_cap_table_ledger",
+      "test_cap_table_retirement",
+      "test_fund_reconciliation",
+      "test_recapitalization_equity_rounds",
+      "test_conversion"
+    ]
+  }
+}

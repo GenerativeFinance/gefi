@@ -1,7 +1,7 @@
-"""GeFi quantitative calculation service (Phase 2).
+"""Demonstration quant service: an unauthenticated runway example, FastAPI + NumPy.
 
-FastAPI + NumPy (Polars/DuckDB optional). Called by the Workers control plane
-for forecasting / Monte Carlo — not for FL crypto.
+Model runs do not come through here. They use the API's own pinned producers, and this service stays a demo with no
+second execution path (#1258 row 6, ADR-0003). The API reads its address only to check that it is up.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="gefi-quant-engine", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="gefi-quant-demo", version="0.1.0", lifespan=lifespan)
 
 
 class Assumption(BaseModel):
@@ -88,7 +88,7 @@ def _zero_cash_crossing(cash: float, burn: float, revenue: float, growth: float)
 
 @app.get("/health")
 def health() -> Dict[str, str]:
-    return {"ok": "true", "service": "gefi-quant-engine"}
+    return {"ok": "true", "service": "gefi-quant-demo"}
 
 
 @app.get("/ready")
@@ -96,7 +96,7 @@ def ready() -> Dict[str, Any]:
     # NumPy is the actual local computational dependency; no remote job queue
     # or model store is claimed by this demo process.
     return {"ok": bool(np.isfinite(np.array([1.0, 2.0]).sum())),
-            "service": "gefi-quant-engine", "mode": "demo", "productionReady": False}
+            "service": "gefi-quant-demo", "mode": "demo", "productionReady": False}
 
 
 @app.post("/v1/models/{model_id}/calculations")
@@ -143,6 +143,8 @@ def calculate(model_id: str, req: CalculationRequest) -> Dict[str, Any]:
         "modelId": model_id,
         "scenarioId": req.scenarioId,
         "version": 2,
+        "service": "gefi-quant-demo",
+        "mode": "demo",
         "engine": "python",
         "metrics": metrics,
         "runway": {
@@ -168,4 +170,4 @@ def validate(model_id: str, req: CalculationRequest) -> Dict[str, Any]:
         except HTTPException as error:
             code = error.detail["code"].replace("_", " ")
             warnings.append(f"{code}: {key}")
-    return {"modelId": model_id, "warnings": warnings}
+    return {"modelId": model_id, "service": "gefi-quant-demo", "mode": "demo", "warnings": warnings}

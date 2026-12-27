@@ -1,0 +1,827 @@
+[
+ {
+  "n": 1566,
+  "title": "Permitted funding activities by kind of funding",
+  "line": "/funding · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "What may I do with a research grant today, and why is every other kind of funding unavailable?",
+     "For: R. Lindqvist, analyst at Northwind Analytics (demo), working in PRJ-023 Coastal Flood Study (demo). The answer depends on the role and the organisation, not on the project."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read down from the first card heading: the answer, its reason and the next step come before any control.",
+     "Tab to “Review notice NTC-0912” and press Enter. A new check runs. Focus moves to the notice title, or to the reason if it is refused. Close notice brings focus back to the button.",
+     "Read the six kinds with normal table commands. Tab reaches the “Ask for a review” buttons. Enter fills in the form and moves focus to it.",
+     "In the checker, choose person, kind, action and date. The answer is announced, for example “Blocked: decision ended 31 Mar 2027”. Record this check moves focus to the result.",
+     "Choose the day the waiting job runs. Each day says “runs” or “stopped”.",
+     "Save request moves focus to the result, or to the field that needs a choice.",
+     "Held buttons can be reached with Tab and read why they are unavailable. The person, date and policy records are changed in Demo conditions, near the end."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: form and answer stay side by side where they fit. The four figures at the top stay in one row.",
+     "390: tables become cards with labelled values, and the checker shows its answer below the form.",
+     "320: one column. The answer stays on top, and long names wrap.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Allowed, Blocked and Not offered are written in words, never shown by colour alone.",
+     "The eight rules say Yes, No or Not reached, so the answering rule can be found without seeing the outline.",
+     "Held buttons stay in the Tab order and read their reason.",
+     "Changing a condition closes an open notice and says why.",
+     "An error marks only the field that needs a choice and says what is allowed."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Investor and lender introductions, advice, placing securities, order routing: Switched off for every role, administrators included. The rule refuses them before it reads any decision, so no decision can open them.",
+     "Escrow, payments, payouts, deal fees and submitting outside GeFi: Unavailable for every role. The screen has no working control for them.",
+     "Partner referral or data transfer: Closed. Seven items must be documented, then a separate release decision. Who makes that decision is not settled. Sending a scope review request is unavailable too."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Define the scope alongside #1254. Keep #1250 staging restricted to its pilot with demo data. The rule exists on main as a reference (#1736); no page or server uses it."
+    ],
+    "items": [
+     "#1250 research plan and order of work, open",
+     "#1254 contracting entity, countries and counsel review, open",
+     "#1255 first paid workflow and pilot route, open",
+     "#1257 data classes, first sources and licence routing, open",
+     "#1287 security review before real customer data, open",
+     "#1290 register of public claims, closed"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "All funding actions stay outside the #1250 pilot. Only a demo grant notice can be reviewed, in an isolated test",
+     "Introductions, advice, placing securities, deal fees, order routing, escrow, payments, payouts, outside submission and partner referral stay switched off for every role, administrators included",
+     "Real financial records stay blocked until #1287 records a go",
+     "No referral or data transfer to a partner without a separate release decision"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The server decision with its exact revision. It does not exist yet: main has a reference rule only, and this screen cannot show that anything is enforced",
+     "A repeatable server test in which direct and page requests for the 11 switched-off actions are refused for every role. Here 330 of 330 are refused, on this page only",
+     "An isolated test of the demo grant notice with expected and observed outcomes, reviewed by the funding control owner and institution counsel",
+     "Accessible browser checks for the changed states at the listed widths",
+     "Open limits: no policy revision is given when a decision is missing, ended or in conflict; no limit to one project; dates have no time zone; the meaning of territory and institution is a question for product counsel. Private evidence stays outside GitHub"
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1567,
+  "title": "Official notice drawer and freshness",
+  "line": "/funding (notice drawer, proposed) · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Is this notice current and complete enough to rely on, and why is export on hold?",
+     "For: R. Lindqvist, analyst, who reads grant calls for PRJ-023 Coastal Flood Study (demo). M. Haddad and A. Okafor can read them too. A notice itself carries no project details"
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The first card gives the answer for the notice in the drawer, then the two locks. Tab to “Export for an application” and hear why it is unavailable.",
+     "Press Enter on a notice in the list. Focus moves to the heading of the notice drawer. The closing time follows in the issuer’s time zone, with UTC on the next line.",
+     "Tab to the revision buttons, such as “2 and 3”, and press Enter. The sentence and the table change together, and the sentence is announced.",
+     "“I have read what changed” moves focus to the note.",
+     "Press Enter on a revision under Saved history to open its full content.",
+     "Escape or Close leaves the drawer and returns focus to the notice in the list, or to the list heading if a filter hides it.",
+     "Choose what the next refresh brings. “Continue the demo refresh” moves focus to the result."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the list and the drawer stay side by side.",
+     "390: the drawer takes the place of the list, and Close brings the list back. Table rows become cards with labelled values.",
+     "320: one column. The UTC time stays on the line below the issuer’s time.",
+     "200% zoom: the page reflows with no sideways scrolling. Deadline and time zone stay on neighbouring lines."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "A deadline always has the issuer’s time zone and the UTC time. If one is missing, the text says “time zone not given” or “no time given”.",
+     "Current, on hold, withdrawn, forecast and tender are words, not only colours. Nothing is struck through.",
+     "A changed answer is announced. An error marks only the field to correct.",
+     "The drawer is a labelled region, not a pop-up, so the rest of the page stays reachable. Close is at least 44 px high.",
+     "The pages of a refresh are described in words: known, new, older, failed or not read."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Export for an application: Two separate locks. The policy lock holds every notice, because POL-FUND r3 does not allow this step. The freshness lock also holds a notice that is not confirmed, not open or has no certain closing time. NTC-0912 passes that one.",
+     "Keys, project details or search words in a job: Proposed rule: a job that carries them is refused, and their content is never shown. No such job exists.",
+     "A live source: None is on and none exists. Terms, storage time, attribution and reuse are not decided for either source.",
+     "Contacting an issuer, applying, opening an outside address: Not possible here. The address is shown as text only."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts only after the pilot review chooses a first market and the source rights are on file. Neither has happened, so this screen is a proposal."
+    ],
+    "items": [
+     "#1566 permitted funding activities by institution and market, open",
+     "#1538 dated input view of what an analyst could have known, open",
+     "#1252 source-terms register, open. Neither grant source is in it yet",
+     "#1257 data classes, first sources and licence routing, open",
+     "#1250 research plan and order of work, open",
+     "#1896 and #1986 pull requests with the proposed application export and its storage, open, not on main. Neither reads the freshness answer yet"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Every live source stays off until terms, storage time, attribution and reuse are checked for it and a first market is chosen",
+     "Only the listed public fields are kept. Any other field in a record is dropped",
+     "Export stays held for every notice, also a current one, because POL-FUND r3 allows only reading and reviewing",
+     "Proposed rule, not built: scheduled reading sends no project details to a source, and keys never enter a job or a log"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The exact revision of the code that reads each source and of its record format. This page cannot show that a source was read",
+     "Repeatable test results for repeated pages, late revisions, conflicting revisions, stopped refreshes, and withdrawn and reopened notices, observed against expected, with the known limits",
+     "Tests for deadlines without a time or zone, clock changes, missing amounts and an outage. Reviewer role: funding data owner",
+     "A recorded check of each source's terms, storage time, attribution and reuse before it is switched on. Reviewer role: source-rights reviewer"
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1568,
+  "title": "Dated project funding gap",
+  "line": "/funding/gap (proposed) · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "How much money that can be spent freely does PRJ-023 need, and by which date, to keep the reserve of USD 10,000?",
+     "For: A. Okafor, treasurer and owner, who tests receipts and cases and keeps a comparison. R. Lindqvist prepares the calculations. M. Haddad reads and checks. J. Park has no access. These roles are proposed"
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The four main figures come first, then the answer in words, the dated table and the chart.",
+     "Tab to “Before payroll” or “After payroll” and press Enter. The result is announced, such as “USD 45,000.00 is still needed”.",
+     "“Earlier banking day” and “Later banking day” move the date. Weekends and the bank holiday on 15 Feb 2027 are skipped, and the page says so.",
+     "Tab to “Change the credit terms” and press Enter to open the fields. An error is announced beside its field.",
+     "“Keep this comparison on this page” moves focus to the result. A refusal says who can do it.",
+     "Press Enter on RUN-2341 or RUN-2340 to open it, and again to close it.",
+     "The unavailable buttons can be reached and read why."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: tables and charts stack when the columns no longer fit. The notes may move below the screen.",
+     "390: every table row becomes a card with labelled values. The charts stay, with the figures also in the cards.",
+     "320: one column. The four main figures and the three cases stack.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "A negative balance has a minus sign and the word breach, not only a colour.",
+     "Each chart has a text description. The first has its table beside it, and so has the second, opened with “Show the chart and each day”.",
+     "A changed test result is announced without moving focus.",
+     "An error marks only the field to correct.",
+     "Every control is at least 44 px high."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Credit draw, share issue, contact with funders, payments: Not allowed in the pilot. GeFi does not arrange financing, and POL-FUND r3 does not offer loans or equity.",
+     "Stored calculation, link to real runs, sharing: None of these exists for a funding gap. The rules on main are an offline calculation with tests. This page keeps a comparison only until a reset.",
+     "Project finance, infrastructure and renewable project cases: Refused until the open model work is done: #154 project finance, #155 infrastructure, #156 renewable project"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Not met. #1250 first has to show that the venture round pack can be repeated, and the two cash models have to be cleared for this use."
+    ],
+    "items": [
+     "#1566 permitted funding activities by institution and market, open",
+     "#1541 model register matched with public claims, open",
+     "#1279 repeatable runs of the venture round pack, open",
+     "#1294 venture round pack page, open",
+     "#1263 run and input manifest, closed",
+     "#1266 input origin and date recorded on each run, open",
+     "#1550 cash across companies and currencies, open",
+     "#1560 project funding and payment gaps, open",
+     "#1250 research plan and order of work, open",
+     "#1287 security review before real customer data, open",
+     "#154 project finance, #155 infrastructure and #156 renewable project models, all open",
+     "#1980 pull request with the sizing of a credit draw, open, not on main"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Fictional runs only. Real financial records wait for #1287",
+     "Grant, credit and equity cases are hypothetical and never enter the calculation. Restricted, conditional and not awarded money adds 0",
+     "No credit draw, share issue, payment or message can be started here",
+     "A run of another project, a plan that does not match and a model that is not cleared are refused with a reason, and no amount is given"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The code of the project calculation and its exact revision. This page cannot prove a gap",
+     "A repeatable run of the research example, observed against expected: 45,000.00 needed; 44,999.99 before payroll leaves 0.01; the same money after payroll leaves the full 45,000.00",
+     "The stored calculation with its digest and the comparison of both schedules by month, showing that nothing is counted twice. Storage does not exist yet",
+     "Tests that refuse a model that is not cleared, another project and a plan that does not match. Reviewer role: independent treasury reviewer, not yet named"
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1569,
+  "title": "Grant discovery and private shortlist",
+  "line": "/funding · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Which of these two calls fits the dated need of PRJ-023, and what still needs a person? NTC-0912 may fit but its co-financing is unknown. NTC-0955 excludes the company. Neither is shown to pay before payroll on 12 Feb 2027.",
+     "For: R. Lindqvist, who compares and saves. A. Okafor answers the question and decides. M. Haddad can dispute a condition"
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The first card gives the answer, then who has to do what.",
+     "Tab to a condition and press Enter. The clause and the project fact of both calls open below it.",
+     "Tab to the question. R. Lindqvist sets the due date and A. Okafor answers. Asking again sets the co-financing back to unknown. “Continue as” changes the person in this demo.",
+     "Tab to the decision or the shortlist, type, and press Enter on the button. Focus moves to the result, or to the field to correct.",
+     "Tab to the payment card and open the what-if. The result is read out as the amount or day changes.",
+     "Tab through the five filters. The number of calls shown is announced. “Clear filters” moves focus to that line.",
+     "Held buttons can be reached and read why they are unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the two calls stay side by side. The notes may move below the screen.",
+     "390: each condition becomes one block with both calls named inside it. Tables become cards.",
+     "320: one column. Award ranges and dates wrap, and the four main figures stack.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Met, unknown and excluded by the notice differ in words, mark and outline, not only in colour.",
+     "An error is announced, sits beside its field and marks only that field.",
+     "The balance chart has a text description and a table with the same figures.",
+     "Results and refusals are announced and take focus.",
+     "Every control is at least 44 px high."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Chance or score of an award: Never shown. The screen lists conditions, and says when an answer is missing",
+     "Paid placement: Not possible. Order: closing time, then source, then notice number. Issuer names and payments are not read",
+     "Applying, or contacting the issuer: POL-FUND r3 allows reading and reviewing demo notices only. A draft, APP-0021, already exists and changes were requested on 14 Dec 2026",
+     "Sharing the shortlist outside, loans, equity, introductions: Not offered. Saving, asking and deciding are simulated here. No storage for this shortlist exists"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts once approved notices and the dated funding gap are available. Both issues are still open, and only offline reference code is on main, so this screen is a proposal."
+    ],
+    "items": [
+     "#1567 official grant notices, open",
+     "#1568 dated funding gap, open",
+     "#1529 workspace around financial questions, open",
+     "#1276 project membership, invitations and roles, open",
+     "#1275 numbered activity record, open",
+     "#1253 data classes, retention and deletion, open"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Matching stays inside the Northwind Analytics (demo) workspace. No project fact goes to an issuer",
+     "No chance of an award is worked out or shown",
+     "Sponsorship cannot buy a place in the list",
+     "Applying or contacting a funder is not available. POL-FUND r3 does not allow saving, asking or deciding outside this demo"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The page and its API, or the decision record, with the exact revision. This screen does not prove storage or access control",
+     "Tests, expected against observed, for an open call, unknown co-financing, a withdrawn notice, no matches, a refresh that failed or is too old, and a saved search after a new profile version",
+     "Proof that another project and ended access get the same empty answer, checked by the programme owner and the project grants reviewer",
+     "An order test: the same calls give the same order, also when issuers are renamed or marked as paying. Open limits: the co-financing base must be the amount requested, co-financing above it reads as unknown, a withdrawn call can be first in the list, and ending a check on a new profile version is only proposed"
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1570,
+  "title": "Sponsorship and bounty terms with revisions",
+  "line": "/funding/agreements/SPN-003 (proposed) · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Which version of the terms is agreed, can SPN-003 be agreed now, and is accepted work kept apart from any payment?",
+     "For: A. Okafor, project lead of PRJ-023, who drafts terms with Harbor Lane Labs (demo). Also R. Lindqvist, contributor; C. Moraes (demo), claimant of BNT-008; M. Haddad, reviewer; K. Osei, second reviewer after a conflict or challenge"
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The first card gives the answer. Under it, the saved revisions and which one both parties agreed.",
+     "The filled button is the next step. “Go to the choice for Deliverable M3” moves focus to the choice. Enter selects revision 4, your draft, or one text for both. The text field takes focus when you choose to write.",
+     "Press Enter on “Save as revision 5”. Focus moves to the result, or to the field to correct. A refusal keeps the draft.",
+     "Tab to a submitted version and press Enter. The comparison, its history and the review open below.",
+     "“Continue as” switches the person for the demo and moves focus to the matching card.",
+     "“Challenge this version” opens a short form. For a milestone, the result says that no amount received changed.",
+     "In the claim test, choose the rule and who is recorded first. The result changes at once.",
+     "The unavailable buttons can be reached, and each reads its reason."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the cards for the bounty, handover and import may stack. The notes may move below the screen.",
+     "390: every table row becomes a card with labelled values. Bars keep their amount beside them.",
+     "320: one column. The four main figures stack.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Changes are written as Changed, Added, Removed or Same, not shown by colour alone.",
+     "The bars have a text equivalent, and each amount is written beside its bar. The three amounts are also in a table.",
+     "Accepted work always reads “Not a payment”.",
+     "An error marks only the field to correct and is announced. Results and refusals take focus.",
+     "Every control is at least 44 px high."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Payment, payout, wallet or money held for release: Not allowed. Any payment happens outside GeFi and is not decided here",
+     "Making an accepted model a live service: MDL-0051 v0.3 is experimental. A separate review by T. Weber, independent validator, has not started",
+     "Inviting or telling a sponsor or contributor, sharing terms, publishing a bounty: Nothing leaves the page. The outside views are simulated",
+     "Saving terms, agreements, claims and decisions in the product: POL-FUND r3 has no decision on sponsorship or task bounties; the earlier decision on task bounties (r2) ended 30 Nov 2026. The rules are in open pull request #1896, not on main. Every step here is a simulation"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "After the pilot, when a sponsor or contributor need is documented under R24. Neither has happened, so this screen is a proposal."
+    ],
+    "items": [
+     "#1566 permitted funding activities by institution and market, open",
+     "#1529 workspace around financial questions, open",
+     "#1551 independent sign-off, conditions and dissent, open",
+     "#110 bounty, sponsorship and project-funding design, closed",
+     "#92 upstream licences and data rights, open",
+     "#1276 project membership, invitations and roles, open",
+     "#1275 numbered activity record, open",
+     "#1896 pull request with the rules of this screen, open, not on main"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Invite-only; no public listing of sponsorships or bounties",
+     "A documented commitment or accepted work never creates a payment, a wallet entry or a receipt",
+     "Sample pledges, example briefs and the PRJ-014 written by the old form are never brought in",
+     "Accepting work does not qualify a model or make it a live service"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "A decision record or the code that stores terms, with its exact revision. This page cannot prove that anything was saved or claimed",
+     "Repeatable tests of reload, two people editing, lost access, similar project names and two claims at once, observed against expected",
+     "A rehearsal of a rights challenge and a handover, with named reviewer roles: collaboration reviewer and research operations lead",
+     "Tests that versions, conflicts and reasons stay on record through change, refusal, acceptance and dispute, and that samples and old project numbers are never brought in. Also the limits still open: who names a third reviewer, whether an upheld challenge allows a new version, and whether a contributor may edit the terms"
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1571,
+  "title": "Redacted application package and approval",
+  "line": "/funding/applications/APP-0021 (proposed) · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "Is this exact package ready for manual submission outside GeFi, and what is still missing?",
+     "For: R. Lindqvist (analyst), who prepares it. M. Haddad (reviewer) decides on the exact content, and K. Osei can from 4 Jan 2027. A. Okafor (treasurer and owner) confirms the match. R. Lindqvist or A. Okafor makes the file."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The first card answers the question. Its list starts with the missing letter, and the first Tab stop is the button that attaches it.",
+     "Press Enter on a correction. Focus moves to the result, and the headline and the list are announced again when they change.",
+     "Tab to “Internal view” and “What the funder reads”. Enter or Space switches. The focused button says which view is on, and the table is named after the view.",
+     "R. Lindqvist asks for the review. After “Continue as M. Haddad (demo)”, focus moves to the review.",
+     "In the review, open what the funder reads, choose a decision, give a reason and record it. A refusal is announced and focus moves to the field to correct, or to the message.",
+     "“Make the file” can always be reached. If something stops the file, focus moves to a message with every reason.",
+     "Submit to the funder and Mark as submitted can be reached and read why they are unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the checklist and what it rests on stay side by side. The review and the file may move under each other.",
+     "390: every table row becomes a card with labelled values.",
+     "320: one column. The four main figures stack, and the answer stays on top.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The answer, each stop and each check are written in words, not shown by colour alone.",
+     "The missing letter is the first point and is named in the headline and in the document count.",
+     "Lines and statements that the funder does not get say so, with the reason.",
+     "An error marks only the field to correct and is announced.",
+     "Results and refusals are announced and take focus.",
+     "Every control is at least 44 px high."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Submitting the application, contacting the funder or sharing the file outside: Held, also after approval. A person submits on the funder's own site. POL-FUND r3 (demo) allows only reading and reviewing demo notices.",
+     "Marking the application as submitted, or counting the grant as cash: The file is only labelled “Ready for manual submission”. A person records a submission later (#1572). A request counts as 0 in cash."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts after the shortlist, the reports and the copies for one recipient can be tried on demo data. That is not the case yet: every item below is open. This screen is a proposal."
+    ],
+    "items": [
+     "#1569 grant comparison and private shortlist, open",
+     "#1551 independent sign-off, conditions and dissent, open",
+     "#1552 board, committee and risk reports, open",
+     "#1553 report copies for one recipient, open",
+     "#1264 one review model for cash, valuation and experiment results, open",
+     "#1267 evidence pack archive, open",
+     "#1295 second-person review and evidence pack export, open",
+     "#1254 contracting entity, countries and counsel review, open",
+     "#1287 security review before real customer data, open",
+     "#1250 research plan and order of work, open",
+     "Pull requests #1896 (application rules) and #1986 (storage), open. Everything taken from them is marked proposed"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "Making the file never sends it, contacts a funder or marks it as submitted",
+     "The reviewer is never the person who prepared the application, and their right to review must still be valid when the file is made",
+     "Confidential lines are merged so the totals still add up. Confidential and unlicensed statements and documents are left out. A document with a hidden column or internal properties stops the file",
+     "Fictional data only. No file is created or stored outside this page"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The code revision that makes the file, tested on real documents. This page cannot show that a real file leaves everything out. #1896 does not open documents or search texts",
+     "The three refusal cases, expected against observed: letter of support missing, maximum lowered to USD 55,000, reviewer's right to review ended",
+     "An offline check of the file, with totals that agree with the approved budget",
+     "A test that a second person reviews exactly what the funder reads, and that a changed budget, notice, document, right to share or reader ends the approval. Reviewer roles: project lead and independent grants reviewer. Open decisions: whether a read-only member may see an application, and whether a funder may get the fingerprints of internal sources. Keep private evidence outside GitHub"
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1572,
+  "title": "Submission and award timeline",
+  "line": "/funding/applications/APP-0017/timeline (proposed) · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "What has the funder confirmed or decided, and who acts next? On 15 Dec 2026 it is M. Haddad, who checks one late acknowledgment.",
+     "For: A. Okafor, project lead, who submits outside GeFi and records it. M. Haddad, reviewer, checks acknowledgments and records awards. R. Lindqvist prepares packages."
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "The first card gives the answer and who acts next. Its text is read before any control.",
+     "Tab to the waiting check: the reference, the package, then the answer. Press Enter on “Record this check”. Focus moves to the result, or to the field to correct.",
+     "As another person, “Continue as M. Haddad (demo)” changes the person and moves focus to the reference.",
+     "Next come the later funder letters. After “Record this letter”, focus moves to the result, and no letter is chosen.",
+     "Choose a moment to see the record as it stood. Press Enter on a line of the history to open its details, and again to close them.",
+     "In the practice copy, choose a step, fill in the form and press Enter on its button. Focus moves to the result. The step stays open until you choose the next one.",
+     "Choose a hard case to read what was tried, the result and the reason.",
+     "The held buttons can be reached and read why they are unavailable."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: the five steps of each submission stay in one row. The check and the award sit side by side.",
+     "390: one column. The hard cases become cards with labelled values.",
+     "320: one column. The four main figures stack, and long references wrap.",
+     "200% zoom: the page reflows with no sideways scrolling, and amounts are never cut."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "Not confirmed, Confirmed, Agrees and Differs are written in words, not shown by colour alone.",
+     "Awarded, requested and received amounts have their own labels. The bars have the same figures as text.",
+     "Results and refusals are announced and take focus. A refusal says who can do it, or what has to happen first.",
+     "An error marks only the field to correct.",
+     "Every control is at least 44 px high and shows its focus."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Payments: Switched off for everyone, whatever POL-FUND r3 says",
+     "Any message to the funder: Not built and not allowed",
+     "Sending the application, accepting terms: Sending is switched off for everyone. People do both outside GeFi",
+     "Storing this history: No page, storage or list of approved portals exists. The rules are in open pull requests #1896 and #1986, not on main",
+     "Ending a dispute about the amount: The proposed rules have no record for it",
+     "Opening the portal, or filling in its fields: The page shows the address only. It carries no project data, login, filled-in field or attachment"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts once a reviewed application can be exported without sending it. That is not built yet, so this screen is a proposal."
+    ],
+    "items": [
+     "#1571 application package for independent approval, open",
+     "#1275 numbered activity record, open",
+     "#1276 project membership, invitations and roles, open",
+     "#1253 data classes, retention and deletion, open",
+     "#1250 research plan and order of work, open",
+     "#1287 security review before real customer data, open"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "The portal address carries no project data or login, and the page does not open it",
+     "No message and no payment is started",
+     "An award never adds to the cash the project can use, also when it is confirmed",
+     "Fictional records only. POL-FUND r3 allows reading and reviewing demo notices, nothing more"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The exact code revision and repeatable test steps. This page cannot prove a submission",
+     "Tests of a missing and a late acknowledgment, a contradictory letter and a withdrawal, observed against expected",
+     "Tests that duplicates and two people at once leave one award, and that a resubmission uses its own reviewed package",
+     "A history whose lines cannot be changed, the next person, the open limits (no end to a dispute, a cut-off last line is not noticed, no limit for a missing acknowledgment) and a named reviewer role: institution grants reviewer"
+    ],
+    "ordered": false
+   }
+  ]
+ },
+ {
+  "n": 1573,
+  "title": "Post-award obligations and reports",
+  "line": "/funding/awards/AWD-0009 (proposed, linked to /reports) · Workspace · dark · design proposal with fictional records · nothing here sends, publishes, trades, funds, grants or releases",
+  "notes": [
+   {
+    "title": "Decision this screen answers",
+    "paragraphs": [
+     "What is outstanding, unspent and restricted on this award, and what must happen next?",
+     "For: A. Okafor, controller of the award. R. Lindqvist prepares the report and the evidence, and M. Haddad reviews both"
+    ],
+    "items": [],
+    "ordered": false
+   },
+   {
+    "title": "Keyboard walkthrough",
+    "paragraphs": [],
+    "items": [
+     "Read down from the first card: the answer, the bridge from awarded to unspent, then what must happen next. The button under the bridge shows the same figures in a table, with the payment plan.",
+     "Press Enter on “Costs behind compute”, or another category. The costs appear below the table, and focus stays on the button.",
+     "Press Enter on a duty to open its owner, evidence and exact overdue time. Focus stays on the row.",
+     "In the M2 box, “Continue as R. Lindqvist (demo)” opens the form and moves focus to the date. A form shows only for the person who may act. After the button, focus moves to the result, or to the field to correct.",
+     "Type the two parts of the split. The result is announced while typing. No button is needed, and nothing is kept.",
+     "In the report card, compare the versions and open a recipient. As M. Haddad, type a reason and approve. Focus moves to the result.",
+     "Withdraw the permission in the rehearsal. Focus moves to what changed. Choose a way on and press Enter on “Use this choice (simulated)”.",
+     "Less urgent detail opens with a Show button, which announces whether it is on. No control pays, sends or contacts anybody."
+    ],
+    "ordered": true
+   },
+   {
+    "title": "1024 · 390 · 320 · 200% zoom",
+    "paragraphs": [],
+    "items": [
+     "1024: cards that sit side by side stack when there is no room. The notes may move below the screen.",
+     "390: every table row becomes a card with labelled values. The bridge comes first, then what must happen next.",
+     "320: one column. The four main figures stack, and amounts are never cut.",
+     "200% zoom: the page reflows with no sideways scrolling."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Accessibility",
+    "paragraphs": [],
+    "items": [
+     "The bridge has its amounts written under each bar, and a table with the same figures.",
+     "Overdue, disputed, restricted and withheld are words, never colour alone.",
+     "A withheld figure says Withheld and why. It is never shown as zero or left blank.",
+     "An error marks only the field to correct and is announced. Each form names who can act, and a refusal takes focus.",
+     "Every control is at least 44 px high and has a visible focus ring."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Held or unavailable here",
+    "paragraphs": [],
+    "items": [
+     "Drawing down, transferring or returning money: GeFi moves no money, asks for no payment and contacts no funder",
+     "Counting restricted or unpaid grant money as cash: It counts as 0 in the cash calculation. Planned customer receipts do count there. The link between both is not built.",
+     "Sending a report, telling recipients, exporting the archive: POL-FUND r3 (demo) allows only reading and reviewing demo grant notices. The hand-over is a simulation, makes no file and proves no delivery.",
+     "Schedule for sponsorship SPN-003: Starts only when an executed agreement is recorded. None is on file.",
+     "Storing an award, its duties or its evidence: Not in the product. The reconciliation rule is on main as an offline reference. The rules for duties and their storage are in open pull requests #1896 and #1986."
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Start condition and dependencies",
+    "paragraphs": [
+     "Starts after a synthetic award can be recorded. That is not possible yet, so this screen is a proposal. Sponsorships follow when their own workflow exists."
+    ],
+    "items": [
+     "#1572 manual submissions and funding decisions, open",
+     "#1551 independent sign-off, conditions and dissent, open",
+     "#1552 board, committee and risk reports, open",
+     "#1553 report copies for one recipient, open",
+     "#1267 evidence pack archive, open",
+     "#1275 numbered activity record, open",
+     "#1253 data classes, retention and deletion, open"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Pilot restrictions kept",
+    "paragraphs": [],
+    "items": [
+     "No payment, transfer or draw-down can be started",
+     "Restricted money is never free for unrelated payroll",
+     "A report leaves by hand only, after review and approval of the exact copy. POL-FUND r3 does not allow this step outside this demo, so here it is only simulated",
+     "Fictional award, people and amounts only"
+    ],
+    "ordered": false
+   },
+   {
+    "title": "Evidence to return (a mockup cannot show success)",
+    "paragraphs": [],
+    "items": [
+     "The implementation or decision record with its exact revision and test steps. This screen cannot show that a reconciliation succeeded",
+     "The check of USD 100,000 awarded, 40,000 received and 15,000 eligible spend: observed against expected USD 60,000 outstanding and 25,000 unspent",
+     "Repeatable rehearsals of a corrected invoice, a withdrawn permission, an overdue milestone and a closeout: the original report and its recipients kept, a new review, and an archive with the duties that stay open. Include open limits and a named reviewer role: grants controller and independent report reviewer"
+    ],
+    "ordered": false
+   }
+  ]
+ }
+]

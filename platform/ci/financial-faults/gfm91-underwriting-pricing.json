@@ -1,0 +1,572 @@
+{
+  "model": "GF-M91",
+  "module": "gefi_quant/underwriting_pricing.py",
+  "producerVersion": "underwriting-pricing-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "underwriting_pricing.py",
+      "old": "    format_money('0', c['currency'], c['minorDigits'])\n",
+      "new": "    format_money('0', c['currency'], c['minorDigits'])\n",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "currency-check",
+      "rule": "the currency code is checked",
+      "file": "underwriting_pricing.py",
+      "old": "    format_money('0', c['currency'], c['minorDigits'])\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "window-empty",
+      "rule": "the window has at least a day",
+      "file": "underwriting_pricing.py",
+      "old": "if not w_start < w_end or",
+      "new": "if not w_start <= w_end or",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_periods_are_not_empty_and_have_a_longest_length"
+      ]
+    },
+    {
+      "id": "window-long",
+      "rule": "the window has a limit",
+      "file": "underwriting_pricing.py",
+      "old": " or (w_end - w_start).days > 3660:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_periods_are_not_empty_and_have_a_longest_length"
+      ]
+    },
+    {
+      "id": "duplicate-factor",
+      "rule": "a rating factor is named once",
+      "file": "underwriting_pricing.py",
+      "old": " or len(set(rp[key])) != len(rp[key]):",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_names_are_unique_and_known"
+      ]
+    },
+    {
+      "id": "no-factor",
+      "rule": "there is a rating factor",
+      "file": "underwriting_pricing.py",
+      "old": "    if not rp['ratingFactors']:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_names_are_unique_and_known"
+      ]
+    },
+    {
+      "id": "duplicate-cell-id",
+      "rule": "a cell name is used once",
+      "file": "underwriting_pricing.py",
+      "old": "if cid in cells or key in keys:",
+      "new": "if key in keys:",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_names_are_unique_and_known"
+      ]
+    },
+    {
+      "id": "duplicate-policy",
+      "rule": "a policy is counted once",
+      "file": "underwriting_pricing.py",
+      "old": "if pid in policies or pol",
+      "new": "if pol",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_names_are_unique_and_known"
+      ]
+    },
+    {
+      "id": "unknown-cell",
+      "rule": "a policy belongs to a known cell",
+      "file": "underwriting_pricing.py",
+      "old": " or pol['cellId'] not in cells:\n            raise NumericalError('POLICY_CONTEXT', 'policies')",
+      "new": ":\n            raise NumericalError('POLICY_CONTEXT', 'policies')",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_names_are_unique_and_known"
+      ]
+    },
+    {
+      "id": "policy-empty",
+      "rule": "a policy lasts at least a day",
+      "file": "underwriting_pricing.py",
+      "old": "if not start < end or (end - start)",
+      "new": "if not start <= end or (end - start)",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_periods_are_not_empty_and_have_a_longest_length"
+      ]
+    },
+    {
+      "id": "policy-long",
+      "rule": "a policy has a longest term",
+      "file": "underwriting_pricing.py",
+      "old": "if not start < end or (end - start).days > 1830:",
+      "new": "if not start < end:",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_periods_are_not_empty_and_have_a_longest_length"
+      ]
+    },
+    {
+      "id": "units-ignored",
+      "rule": "insured units count",
+      "file": "underwriting_pricing.py",
+      "old": "F(units * overlap(start, end, w_start, w_end), 365)",
+      "new": "F(overlap(start, end, w_start, w_end), 365)",
+      "expectedFailingTests": [
+        "test_underwriting_pricing.UnderwritingPricingTests.test_exposure_normalisation_and_large_loss_capping",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_hand_reference_credibility_rate_and_decomposition",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_quote_premium_per_exposure_period",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_versioned_reference_study_replays",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_zero_claim_cell_uses_portfolio_complement",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_policy_outside_the_window_adds_no_exposure",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_quote_for_two_units_costs_twice_as_much"
+      ]
+    },
+    {
+      "id": "exposure-full-term",
+      "rule": "only days in the window count",
+      "file": "underwriting_pricing.py",
+      "old": "F(units * overlap(start, end, w_start, w_end), 365)",
+      "new": "F(units * (end - start).days, 365)",
+      "expectedFailingTests": [
+        "test_underwriting_pricing.UnderwritingPricingTests.test_exposure_normalisation_and_large_loss_capping",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_hand_reference_credibility_rate_and_decomposition",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_quote_premium_per_exposure_period",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_versioned_reference_study_replays",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_zero_claim_cell_uses_portfolio_complement",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_policy_outside_the_window_adds_no_exposure",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_quote_for_two_units_costs_twice_as_much"
+      ]
+    },
+    {
+      "id": "overlap-negative",
+      "rule": "a policy outside the window adds nothing",
+      "file": "underwriting_pricing.py",
+      "old": "return max(0, (min(end, window_end) - max(start, window_start)).days)",
+      "new": "return (min(end, window_end) - max(start, window_start)).days",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_policy_outside_the_window_adds_no_exposure"
+      ]
+    },
+    {
+      "id": "day-basis",
+      "rule": "a year has 365 days",
+      "file": "underwriting_pricing.py",
+      "old": "w_start, w_end), 365)",
+      "new": "w_start, w_end), 360)",
+      "expectedFailingTests": [
+        "test_underwriting_pricing.UnderwritingPricingTests.test_exposure_normalisation_and_large_loss_capping",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_hand_reference_credibility_rate_and_decomposition",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_quote_premium_per_exposure_period",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_versioned_reference_study_replays",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_zero_claim_cell_uses_portfolio_complement",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_policy_outside_the_window_adds_no_exposure",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_quote_for_two_units_costs_twice_as_much"
+      ]
+    },
+    {
+      "id": "exposure-last",
+      "rule": "units of a cell add up",
+      "file": "underwriting_pricing.py",
+      "old": "['exposure'] += earned",
+      "new": "['exposure'] = earned",
+      "expectedFailingTests": [
+        "test_underwriting_pricing.UnderwritingPricingTests.test_exposure_normalisation_and_large_loss_capping",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_hand_reference_credibility_rate_and_decomposition",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_quote_premium_per_exposure_period",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_versioned_reference_study_replays",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_zero_claim_cell_uses_portfolio_complement",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_policy_outside_the_window_adds_no_exposure",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_quote_for_two_units_costs_twice_as_much"
+      ]
+    },
+    {
+      "id": "development-one",
+      "rule": "a development factor of one is allowed",
+      "file": "underwriting_pricing.py",
+      "old": "    if ldf < 1:",
+      "new": "    if ldf <= 1:",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_development_factor_of_one_keeps_the_reported_loss"
+      ]
+    },
+    {
+      "id": "threshold-zero",
+      "rule": "the large-loss limit is above zero",
+      "file": "underwriting_pricing.py",
+      "old": "    if threshold == 0:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "k-zero",
+      "rule": "the credibility constant is above zero",
+      "file": "underwriting_pricing.py",
+      "old": "    if k <= 0:",
+      "new": "    if k < 0:",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "variable-negative",
+      "rule": "an expense share is not negative",
+      "file": "underwriting_pricing.py",
+      "old": "if variable < 0 or margin",
+      "new": "if margin",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "margin-negative",
+      "rule": "a margin is not negative",
+      "file": "underwriting_pricing.py",
+      "old": "variable < 0 or margin < 0 or",
+      "new": "variable < 0 or",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_settings_outside_their_range_are_refused"
+      ]
+    },
+    {
+      "id": "loading-one",
+      "rule": "shares stay below one",
+      "file": "underwriting_pricing.py",
+      "old": "variable + margin >= 1",
+      "new": "variable + margin > 1",
+      "expectedFailingTests": [
+        "test_underwriting_pricing.UnderwritingPricingTests.test_forbidden_features_coverage_and_rejections"
+      ]
+    },
+    {
+      "id": "duplicate-claim",
+      "rule": "a claim is counted once",
+      "file": "underwriting_pricing.py",
+      "old": "if cid in claim_ids or cl",
+      "new": "if cl",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_names_are_unique_and_known"
+      ]
+    },
+    {
+      "id": "unknown-policy",
+      "rule": "a claim belongs to a known policy",
+      "file": "underwriting_pricing.py",
+      "old": " or cl['policyId'] not in policies:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_names_are_unique_and_known"
+      ]
+    },
+    {
+      "id": "claim-end-day",
+      "rule": "a claim on the end date is outside",
+      "file": "underwriting_pricing.py",
+      "old": "if not start <= loss_date < end:",
+      "new": "if not start <= loss_date <= end:",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_loss_counts_from_the_first_day_until_the_day_before_the_end"
+      ]
+    },
+    {
+      "id": "claim-start-day",
+      "rule": "a claim on the first day is inside",
+      "file": "underwriting_pricing.py",
+      "old": "if not start <= loss_date < end:",
+      "new": "if not start < loss_date < end:",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_loss_counts_from_the_first_day_until_the_day_before_the_end"
+      ]
+    },
+    {
+      "id": "window-end-day",
+      "rule": "a loss on the window end is left out",
+      "file": "underwriting_pricing.py",
+      "old": "if not w_start <= loss_date < w_end:",
+      "new": "if not w_start <= loss_date <= w_end:",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_loss_counts_from_the_first_day_until_the_day_before_the_end"
+      ]
+    },
+    {
+      "id": "window-start-day",
+      "rule": "a loss on the first window day counts",
+      "file": "underwriting_pricing.py",
+      "old": "if not w_start <= loss_date < w_end:",
+      "new": "if not w_start < loss_date < w_end:",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_loss_counts_from_the_first_day_until_the_day_before_the_end"
+      ]
+    },
+    {
+      "id": "undeveloped",
+      "rule": "losses grow to their final amount",
+      "file": "underwriting_pricing.py",
+      "old": "ultimate = incurred * ldf",
+      "new": "ultimate = F(incurred)",
+      "expectedFailingTests": [
+        "test_underwriting_pricing.UnderwritingPricingTests.test_exposure_normalisation_and_large_loss_capping",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_hand_reference_credibility_rate_and_decomposition",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_quote_premium_per_exposure_period",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_versioned_reference_study_replays",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_zero_claim_cell_uses_portfolio_complement",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_quote_for_two_units_costs_twice_as_much"
+      ]
+    },
+    {
+      "id": "cap-before-growth",
+      "rule": "the limit applies to the final amount",
+      "file": "underwriting_pricing.py",
+      "old": "capped = min(ultimate, threshold)",
+      "new": "capped = min(incurred, threshold)",
+      "expectedFailingTests": [
+        "test_underwriting_pricing.UnderwritingPricingTests.test_exposure_normalisation_and_large_loss_capping",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_hand_reference_credibility_rate_and_decomposition",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_quote_premium_per_exposure_period",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_versioned_reference_study_replays",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_zero_claim_cell_uses_portfolio_complement",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_quote_for_two_units_costs_twice_as_much"
+      ]
+    },
+    {
+      "id": "excess-lost",
+      "rule": "large losses are pooled",
+      "file": "underwriting_pricing.py",
+      "old": "cell['excess'] += ultimate - capped",
+      "new": "cell['excess'] += 0",
+      "expectedFailingTests": [
+        "test_underwriting_pricing.UnderwritingPricingTests.test_exposure_normalisation_and_large_loss_capping",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_hand_reference_credibility_rate_and_decomposition",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_quote_premium_per_exposure_period",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_versioned_reference_study_replays",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_zero_claim_cell_uses_portfolio_complement",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_quote_for_two_units_costs_twice_as_much"
+      ]
+    },
+    {
+      "id": "no-exposure",
+      "rule": "no exposure means no rate",
+      "file": "underwriting_pricing.py",
+      "old": "    if total_exposure == 0:",
+      "new": "    if False:",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_policy_outside_the_window_adds_no_exposure"
+      ]
+    },
+    {
+      "id": "cell-no-exposure",
+      "rule": "a cell without exposure has no rate",
+      "file": "underwriting_pricing.py",
+      "old": "        if x['exposure'] == 0:",
+      "new": "        if False:",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_cell_without_exposure_has_no_rate"
+      ]
+    },
+    {
+      "id": "credibility-k",
+      "rule": "credibility is n over n plus k",
+      "file": "underwriting_pricing.py",
+      "old": "F(n) / (n + k)",
+      "new": "F(n) / (n + k + 1)",
+      "expectedFailingTests": [
+        "test_underwriting_pricing.UnderwritingPricingTests.test_hand_reference_credibility_rate_and_decomposition",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_quote_premium_per_exposure_period",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_versioned_reference_study_replays",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_quote_for_two_units_costs_twice_as_much"
+      ]
+    },
+    {
+      "id": "credibility-swap",
+      "rule": "own experience gets the credibility",
+      "file": "underwriting_pricing.py",
+      "old": "z * cell_pp + (1 - z) * portfolio_pp",
+      "new": "(1 - z) * cell_pp + z * portfolio_pp",
+      "expectedFailingTests": [
+        "test_underwriting_pricing.UnderwritingPricingTests.test_hand_reference_credibility_rate_and_decomposition",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_versioned_reference_study_replays",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_zero_claim_cell_uses_portfolio_complement"
+      ]
+    },
+    {
+      "id": "large-load-own",
+      "rule": "the large-loss load follows the premium",
+      "file": "underwriting_pricing.py",
+      "old": "large = cred_pp * load",
+      "new": "large = cell_pp * load",
+      "expectedFailingTests": [
+        "test_underwriting_pricing.UnderwritingPricingTests.test_hand_reference_credibility_rate_and_decomposition",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_quote_premium_per_exposure_period",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_versioned_reference_study_replays",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_zero_claim_cell_uses_portfolio_complement",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_quote_for_two_units_costs_twice_as_much"
+      ]
+    },
+    {
+      "id": "fixed-lost",
+      "rule": "fixed expenses are charged",
+      "file": "underwriting_pricing.py",
+      "old": "(cred_pp + large + fixed) / divisor",
+      "new": "(cred_pp + large) / divisor",
+      "expectedFailingTests": [
+        "test_underwriting_pricing.UnderwritingPricingTests.test_exposure_normalisation_and_large_loss_capping",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_forbidden_features_coverage_and_rejections",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_hand_reference_credibility_rate_and_decomposition",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_quote_premium_per_exposure_period",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_versioned_reference_study_replays",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_zero_claim_cell_uses_portfolio_complement",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_cell_without_exposure_has_no_rate",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_development_factor_of_one_keeps_the_reported_loss",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_loss_counts_from_the_first_day_until_the_day_before_the_end",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_policy_outside_the_window_adds_no_exposure",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_quote_for_two_units_costs_twice_as_much",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_names_are_unique_and_known",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_periods_are_not_empty_and_have_a_longest_length"
+      ]
+    },
+    {
+      "id": "expenses-added",
+      "rule": "expense shares are part of the premium",
+      "file": "underwriting_pricing.py",
+      "old": "/ divisor\n",
+      "new": "* (1 + variable + margin)\n",
+      "expectedFailingTests": [
+        "test_underwriting_pricing.UnderwritingPricingTests.test_exposure_normalisation_and_large_loss_capping",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_forbidden_features_coverage_and_rejections",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_hand_reference_credibility_rate_and_decomposition",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_quote_premium_per_exposure_period",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_versioned_reference_study_replays",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_zero_claim_cell_uses_portfolio_complement",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_cell_without_exposure_has_no_rate",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_development_factor_of_one_keeps_the_reported_loss",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_loss_counts_from_the_first_day_until_the_day_before_the_end",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_policy_outside_the_window_adds_no_exposure",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_quote_for_two_units_costs_twice_as_much",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_names_are_unique_and_known",
+        "test_underwriting_pricing_faults.UnderwritingRules.test_periods_are_not_empty_and_have_a_longest_length"
+      ]
+    },
+    {
+      "id": "posted-truncated",
+      "rule": "a premium is rounded, not cut",
+      "file": "underwriting_pricing.py",
+      "old": "premium = posted(raw)",
+      "new": "premium = int(raw)",
+      "expectedFailingTests": [
+        "test_underwriting_pricing.UnderwritingPricingTests.test_quote_premium_per_exposure_period",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "quote-cell",
+      "rule": "a quote names a known cell",
+      "file": "underwriting_pricing.py",
+      "old": "            raise NumericalError('QUOTE_CONTEXT', 'quote.cellId')",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_names_are_unique_and_known"
+      ]
+    },
+    {
+      "id": "quote-empty",
+      "rule": "a quote lasts at least a day",
+      "file": "underwriting_pricing.py",
+      "old": "if not q_start < q_end or",
+      "new": "if not q_start <= q_end or",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_periods_are_not_empty_and_have_a_longest_length"
+      ]
+    },
+    {
+      "id": "quote-long",
+      "rule": "a quote has a longest term",
+      "file": "underwriting_pricing.py",
+      "old": " or (q_end - q_start).days > 1830:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_periods_are_not_empty_and_have_a_longest_length"
+      ]
+    },
+    {
+      "id": "quote-units",
+      "rule": "insured units count in a quote",
+      "file": "underwriting_pricing.py",
+      "old": "years = F(units * (q_end - q_start).days, 365)",
+      "new": "years = F((q_end - q_start).days, 365)",
+      "expectedFailingTests": [
+        "test_underwriting_pricing_faults.UnderwritingRules.test_a_quote_for_two_units_costs_twice_as_much"
+      ]
+    },
+    {
+      "id": "rounding-sign",
+      "rule": "the rounding gap is posted minus exact",
+      "file": "underwriting_pricing.py",
+      "old": "ratio(premium - raw)",
+      "new": "ratio(raw - premium)",
+      "expectedFailingTests": [
+        "test_underwriting_pricing.UnderwritingPricingTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "variance-basis",
+      "rule": "the variance divides by the square",
+      "file": "underwriting_pricing.py",
+      "old": "ratio(F(n) / x['exposure'] ** 2)",
+      "new": "ratio(F(n) / x['exposure'])",
+      "expectedFailingTests": [
+        "test_underwriting_pricing.UnderwritingPricingTests.test_hand_reference_credibility_rate_and_decomposition",
+        "test_underwriting_pricing.UnderwritingPricingTests.test_versioned_reference_study_replays"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "currency-check",
+      "window-empty",
+      "window-long",
+      "duplicate-factor",
+      "no-factor",
+      "duplicate-cell-id",
+      "duplicate-policy",
+      "unknown-cell",
+      "policy-empty",
+      "policy-long",
+      "overlap-negative",
+      "development-one",
+      "threshold-zero",
+      "k-zero",
+      "variable-negative",
+      "margin-negative",
+      "duplicate-claim",
+      "unknown-policy",
+      "claim-end-day",
+      "claim-start-day",
+      "window-end-day",
+      "window-start-day",
+      "no-exposure",
+      "cell-no-exposure",
+      "quote-cell",
+      "quote-empty",
+      "quote-long",
+      "quote-units"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_underwriting_pricing_faults",
+      "test_underwriting_pricing"
+    ]
+  }
+}

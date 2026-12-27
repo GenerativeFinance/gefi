@@ -9,7 +9,7 @@
  *
  * claims-register.test.mjs fails when a served page gains an unregistered match, when a registered
  * text disappears or shrinks (remove its row), or when the number of evidence "none" rows rises above
- * NO_EVIDENCE_PINNED. Rows with an evidence link may be added. Slugs whose lead is being rewritten by
+ * NO_EVIDENCE_PINNED. claims-evidence.test.mjs recomputes every linked figure from its source. Rows with an evidence link may be added. Slugs whose lead is being rewritten by
  * an open PR are excluded by name in `exclusions`, each with its PR.
  */
 import register from "./claims-register.json" with { type: "json" };
@@ -36,6 +36,6 @@ export const CLAIMS: readonly ClaimRow[] = register.claims;
 export const CLAIM_EXCLUSIONS: readonly ClaimExclusion[] = register.exclusions;
 
 /** Rows with evidence "none" after registering matches that landed on main before this branch merged it. The test fails if this number rises. Lower it as rows gain evidence or disappear. */
-export const NO_EVIDENCE_PINNED = 238;
+export const NO_EVIDENCE_PINNED = 143;
 
 export const noEvidenceCount = (rows: readonly ClaimRow[] = CLAIMS) => rows.filter((r) => r.evidence === "none").length;

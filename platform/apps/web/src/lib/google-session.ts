@@ -45,7 +45,7 @@ function googleConfig(request: Request, env: Env, issuers: IssuerConfig = identi
   let web;
   try { web = readWebConfig(env); } catch { return; }
   if (web.mode === "demo" || !web.apiUrl.startsWith("https:")) return;
-  return { clientId, secret, issuer, apiUrl: web.apiUrl, callback: new URL(CALLBACK, PRODUCTION_ORIGIN).href };
+  return { clientId, secret, issuer, apiUrl: web.apiUrl, apiHeaders: web.apiHeaders, callback: new URL(CALLBACK, PRODUCTION_ORIGIN).href };
 }
 
 function cookieValue(header: string | null, name: string) {
@@ -65,10 +65,17 @@ function redirect(location: string, ...cookies: string[]) {
   return new Response(null, { status: 303, headers });
 }
 
+/** Tells the browser to drop what this site stored in it: drafts and retry keys belong to the person who typed them. */
+function clearStorage(response: Response) {
+  response.headers.set("Clear-Site-Data", '"storage"');
+  return response;
+}
+
 function signInError(clearSession = false, error: "google" | "mfa" | "access" = "google") {
   const cookies = [cookie(FLOW_COOKIE, "", 0)];
   if (clearSession) cookies.push(cookie(SESSION_COOKIE, "", 0));
-  return redirect(`/sign-in?error=${error}`, ...cookies);
+  const response = redirect(`/sign-in?error=${error}`, ...cookies);
+  return clearSession ? clearStorage(response) : response;
 }
 
 // Domain separation gives the browser session its own encryption key, derived
@@ -98,7 +105,7 @@ async function unseal(token: string, config: NonNullable<ReturnType<typeof googl
 type Session = { id: string; token: string; email: string };
 
 function callSessionApi(config: NonNullable<ReturnType<typeof googleConfig>>, path: string, token: string, id?: string, reason?: string) {
-  const headers = new Headers({ authorization: `Bearer ${token}`, "content-type": "application/json" });
+  const headers = new Headers({ ...config.apiHeaders, authorization: `Bearer ${token}`, "content-type": "application/json" });
   if (id) headers.set("x-gefi-session", id);
   return fetch(new URL(path, config.apiUrl), {
     method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(5000), headers, body: JSON.stringify({ reason }),
@@ -197,7 +204,8 @@ export async function finishGoogle(request: Request, env: Env = process.env, iss
     if (!(seconds > 0)) return reject();
     const session = await seal({ id, token, email: payload.email }, config, "session", seconds);
     if (session.length > 3800) return reject();
-    return redirect("/workspace/access", cookie(FLOW_COOKIE, "", 0), cookie(SESSION_COOKIE, session, seconds));
+    const signedIn = redirect("/workspace/access", cookie(FLOW_COOKIE, "", 0), cookie(SESSION_COOKIE, session, seconds));
+    return previous && previous.email !== payload.email ? clearStorage(signedIn) : signedIn;
   } catch {
     return reject();
   }
@@ -220,7 +228,7 @@ export function signOutGoogle(request: Request) {
   if (new URL(request.url).origin !== PRODUCTION_ORIGIN || request.headers.get("origin") !== PRODUCTION_ORIGIN) {
     return new Response(null, { status: 403, headers: sessionHeaders });
   }
-  return redirect("/sign-in", cookie(SESSION_COOKIE, "", 0), cookie(FLOW_COOKIE, "", 0));
+  return clearStorage(redirect("/sign-in", cookie(SESSION_COOKIE, "", 0), cookie(FLOW_COOKIE, "", 0)));
 }
 
 /** Sign-out: the same `Origin` check and cookies as `signOutGoogle`, after ending the session in the API. */

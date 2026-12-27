@@ -112,6 +112,10 @@ export async function datedInputView(request: DatedInputRequest): Promise<DatedI
   if (!Number.isInteger(request.maxAgeDays) || request.maxAgeDays < 0 || request.maxAgeDays > 3660) fail("INVALID_INTEGER", "maxAgeDays");
   keys(request.calendar, ["id", "closed"], "calendar");
   id(request.calendar.id, "calendar.id");
+  if (!Array.isArray(request.calendar.closed)) fail("INVALID_ARRAY", "calendar.closed");
+  if (!Array.isArray(request.periods)) fail("INVALID_ARRAY", "periods");
+  if (!Array.isArray(request.universe)) fail("INVALID_ARRAY", "universe");
+  if (!Array.isArray(request.rows)) fail("INVALID_ARRAY", "rows");
   const closed = new Set(request.calendar.closed.map(d => day(d, "calendar.closed")));
   const periods = [...new Set(request.periods.map(d => day(d, "periods")))].sort(byText);
   if (periods.length !== request.periods.length || !periods.length) fail("DUPLICATE_OR_EMPTY", "periods");

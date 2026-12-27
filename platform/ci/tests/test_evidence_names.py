@@ -173,6 +173,8 @@ class PostgresLiveCases(unittest.TestCase):
             source = (run.ROOT / "packages/db" / run.POSTGRES_SUITES[known[report]]).read_text(encoding="utf-8")
             declared = {f"{group} {case}" for group in re.findall(r'\bdescribe(?:\.skipIf\([^()\n]*\))?\("([^"]+)"', source)
                         for case in re.findall(r'\bit\("([^"]+)"', source)}
+            # A case outside any describe is reported under its own title; one inside starts further from the margin.
+            declared |= set(re.findall(r'^(?:if \(.*\) )?it\("([^"]+)"', source, re.M))
             for case in cases:
                 # A renamed or deleted case fails here, before the PostgreSQL lane reports it missing.
                 self.assertIn(case, declared, report)

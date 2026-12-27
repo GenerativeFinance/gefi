@@ -155,33 +155,71 @@ def approvals(limits):
     ]
 
 
-def deploy_pipeline_safeguards(root):
-    """Checks that the existing product deploy path cannot reach the intelligence folder."""
+WORKSPACE_PATH = "infrastructure/cloudflare/pnpm-workspace.yaml"
+WORKSPACE_PACKAGES = {"workers/*", "packages/*", "apps/*"}
+WORKSPACE_ENTRY = re.compile(r"""-\s+(?:"([^"\\]+)"|'([^']+)'|([a-z]+/\*))""")
+
+
+def _is_workflow(path):
+    return Path(path).parent.as_posix() == ".github/workflows" and Path(path).suffix in {".yml", ".yaml"}
+
+
+def _pipeline_snapshot(root):
+    """Check the declared product boundary over the bytes reported in the plan."""
     root = Path(root)
-    out = []
-    workspace = root / "infrastructure/cloudflare/pnpm-workspace.yaml"
-    try:
-        globs = [l.strip()[2:].strip().strip("\"'") for l in workspace.read_text().splitlines() if l.strip().startswith("- ")]
-    except OSError:
-        globs = None
-    if not globs:
-        out.append(infra.finding("safeguard_unverifiable", "pnpm-workspace.yaml", "cannot read the workspace package list"))
-    else:
-        for g in globs:
-            if g.startswith("intelligence") or g in ("*", "**", "./*", "./**"):
-                out.append(infra.finding("safeguard_workspace", "pnpm-workspace.yaml", f"{g!r} brings intelligence/ into the workspace"))
-    workflows = sorted((root / ".github/workflows").glob("*.y*ml")) if (root / ".github/workflows").is_dir() else []
+    out, files = [], []
+
+    def take(path):
+        rel = path.relative_to(root).as_posix()
+        try:
+            data = path.read_bytes()
+            text = data.decode("utf-8")
+        except (OSError, UnicodeError):
+            out.append(infra.finding("safeguard_unverifiable", rel, "cannot read the file as UTF-8"))
+            return None
+        files.append({"path": rel, "sha256": infra.sha256(data)})
+        return text
+
+    workspace = take(root / WORKSPACE_PATH)
+    if workspace is not None:
+        lines = [line.strip() for line in workspace.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+        entries = [WORKSPACE_ENTRY.fullmatch(line) for line in lines[1:]]
+        globs = [next(group for group in entry.groups() if group is not None) for entry in entries if entry]
+        if not lines or lines[0] != "packages:" or not globs or len(globs) != len(lines) - 1:
+            out.append(infra.finding("safeguard_unverifiable", WORKSPACE_PATH, "expected the reviewed package-list format"))
+        elif set(globs) != WORKSPACE_PACKAGES or len(globs) != len(WORKSPACE_PACKAGES):
+            out.append(infra.finding("safeguard_workspace", WORKSPACE_PATH, "package list differs from the reviewed product roots"))
+
+    workflows = sorted(p for p in (root / ".github/workflows").glob("*") if _is_workflow(p.relative_to(root)))
     if not workflows:
         out.append(infra.finding("safeguard_unverifiable", ".github/workflows", "no workflow found to check"))
     for wf in workflows:
-        text = wf.read_text(encoding="utf-8", errors="replace")
-        if "gefi-intel-" in text or "cloudflare/intelligence" in text:
+        text = take(wf)
+        if text is not None and ("gefi-intel-" in text or "cloudflare/intelligence" in text):
             out.append(infra.finding("safeguard_workflow", f".github/workflows/{wf.name}", "names the intelligence system"))
     intel = root / infra.INTEL_DIR
-    for p in sorted(intel.rglob("*")) if intel.is_dir() else []:
+    for p in sorted(intel.rglob("*")):
         if p.name in infra.WRANGLER_FILES:
             out.append(infra.finding("safeguard_wrangler_in_repo", p.relative_to(root).as_posix(), "a deployable config in the repo"))
-    return out
+    return out, files
+
+
+def deploy_pipeline_safeguards(root):
+    """Checks that the existing product deploy path cannot reach the intelligence folder."""
+    return _pipeline_snapshot(root)[0]
+
+
+def _pipeline_attribution(root, source, files):
+    sha = source["sha"]
+    reasons = [source["reason"]] if source["reason"] else []
+    names = infra.revision_paths(root, sha)
+    inspected = {entry["path"] for entry in files}
+    if names is None or ({name for name in names if _is_workflow(name)} | {WORKSPACE_PATH}) != inspected:
+        reasons.append(f"pipeline input path set differs from revision {sha}")
+    reasons.extend(infra.file_attribution_reasons(root, sha, files, "pipeline"))
+    if reasons:
+        return {"sha": sha, "attribution": "unverified", "reason": "; ".join(reasons)}
+    return source
 
 
 def rendered_safeguards(rendered, inv, switch_var="INTEL_KILL_SWITCH"):
@@ -217,26 +255,25 @@ def build_plan(root=infra.REPO, source_sha=None, paths=None):
     """(plan dict, rendered configs, findings). The plan always reads ready_to_apply false."""
     paths = paths or {}
     root = Path(root)
-    report = limits_mod.evidence(paths.get("limits", limits_mod.DEFAULT_SPEC), root, source_sha,
-                                 paths.get("isolation", infra.DEFAULT_SPEC), paths.get("identities", identities.DEFAULT_SPEC),
-                                 paths.get("fixtures", limits_mod.FIXTURES))
+    report, (isolation, idents, limits), inv = limits_mod.checked_snapshot(
+        paths.get("limits", limits_mod.DEFAULT_SPEC), root, source_sha,
+        paths.get("isolation", infra.DEFAULT_SPEC), paths.get("identities", identities.DEFAULT_SPEC),
+        paths.get("fixtures", limits_mod.FIXTURES), tools=(Path(__file__),))
     findings = list(report["findings"])
     if findings:
         findings.insert(0, infra.finding("contracts_invalid", "contracts", f"{len(findings)} contract finding(s)"))
-    findings += deploy_pipeline_safeguards(root)
+    pipeline_findings, pipeline_files = _pipeline_snapshot(root)
+    findings += pipeline_findings
+    source = _pipeline_attribution(root, report["source"], pipeline_files)
     rendered, steps, pending = {}, [], []
     if not report["findings"]:
-        load = lambda key, default: infra.loads_strict(Path(paths.get(key, default)).read_text(encoding="utf-8"))
-        isolation = load("isolation", infra.DEFAULT_SPEC)
-        idents = load("identities", identities.DEFAULT_SPEC)
-        limits = load("limits", limits_mod.DEFAULT_SPEC)
         rendered = {w["id"]: render_worker(w, isolation, limits["kill_switch"]) for w in isolation["workers"]}
-        findings += rendered_safeguards(rendered, infra.production_inventory(root), limits["kill_switch"]["variable"])
+        findings += rendered_safeguards(rendered, inv, limits["kill_switch"]["variable"])
         steps = operator_steps(isolation, idents)
         pending = approvals(limits)
     if findings:
         result = "refused"
-    elif report["source"]["attribution"] != "verified":
+    elif source["attribution"] != "verified":
         result = "inconclusive"
     else:
         result = "planned"
@@ -245,10 +282,11 @@ def build_plan(root=infra.REPO, source_sha=None, paths=None):
         "mode": "dry_run",
         "result": result,
         "ready_to_apply": False,
-        "source": report["source"],
+        "source": source,
         "inputs": report["subjects"],
-        "tools": report["tools"] + [{"path": f"{infra.INTEL_DIR}/{Path(__file__).name}",
-                                     "sha256": infra.sha256(Path(__file__).read_bytes())}],
+        "tools": report["tools"],
+        "production_inventory": report["production_inventory"],
+        "pipeline_inputs": pipeline_files,
         "rendered": {wid: {"file": f"{wid}.wrangler.json", "sha256": infra.sha256(canonical(cfg))}
                      for wid, cfg in sorted(rendered.items())},
         "steps": steps,
@@ -288,7 +326,9 @@ def main(argv=None):
     if args.out is not None:
         problem = check_out_dir(args.out, args.root)
         if problem:
-            plan = dict(plan, result="refused", findings=plan["findings"] + [problem])
+            del plan["plan_sha256"]
+            plan.update(result="refused", findings=[*plan["findings"], problem])
+            plan["plan_sha256"] = infra.sha256(canonical(plan))
         elif plan["result"] == "planned":
             args.out.mkdir(parents=True, exist_ok=True)
             for wid, cfg in rendered.items():

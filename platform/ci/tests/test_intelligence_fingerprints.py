@@ -155,6 +155,20 @@ class InvalidReports(unittest.TestCase):
             bad = dict(good, **{key: value})
             self.refused(json.dumps(bad).encode(), reason)
 
+    def test_ambiguous_or_unhashable_json_is_refused(self):
+        good = report(checks=[passed("a"), {"name": "b", "status": "failed"}])
+        # Without the refusal the later `status` would win and the failed check would read as passed.
+        self.refused(good.replace(b'"status": "failed"', b'"status": "failed", "status": "passed"', 1), "report_not_json")
+        self.refused(b'{"checks": ' + b"[" * 100_000 + b"]" * 100_000 + b"}", "report_not_json")
+        self.refused(report(checks=[dict(passed("a"), reason="\ud800")]), "report_not_json")
+        self.refused(report(checks=[{"name": "a", "status": ["passed"]}]), "status_invalid")
+
+    def test_identifiers_do_not_accept_a_trailing_newline(self):
+        good = json.loads(report())
+        for name in ("lane", "revision", "source_sha256"):
+            with self.subTest(name):
+                self.refused(json.dumps(dict(good, **{name: good[name] + "\n"})).encode(), f"{name}_invalid")
+
     def test_check_level_problems(self):
         self.refused(report(checks=[{"status": "passed"}]), "check_invalid")
         self.refused(report(checks=[passed("a"), passed("a")]), "check_name_duplicate")

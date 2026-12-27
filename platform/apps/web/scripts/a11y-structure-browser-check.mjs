@@ -13,16 +13,21 @@
 // Defects in components another open PR is changing are reported as deferred to that PR, not failed.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { workspaceRoutes } from "./workspace-routes.mjs";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-a11y-structure";
 mkdirSync(output, { recursive: true });
+// A folder is an address only where it holds a page: /community has none, so its pages (/community/groups) stand in.
+// A route group directory such as "(evidence-missing)" and a [parameter] are not addresses.
+const workspace = new URL("../src/app/(workspace)/", import.meta.url);
+const pagesUnder = (path) => {
+  const entries = readdirSync(new URL(`${path}/`, workspace), { withFileTypes: true });
+  if (entries.some((e) => e.name === "page.tsx")) return [`/${path}`];
+  return entries.filter((e) => e.isDirectory() && !/^[([]/.test(e.name)).flatMap((e) => pagesUnder(`${path}/${e.name}`));
+};
 const routes = [
-  ...workspaceRoutes(),
-  // An address that matches no route.
-  "/no-such-page",
+  ...readdirSync(workspace, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith("(")).flatMap((d) => pagesUnder(d.name)),
   "/models/builder",
   "/reports/cash-receipt",
 ].sort();
@@ -40,7 +45,8 @@ try {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.setViewportSize({ width, height });
     for (const route of routes) {
-      await page.goto(base + route, { waitUntil: "networkidle" });
+      const response = await page.goto(base + route, { waitUntil: "networkidle" });
+      assert.equal(response.status(), 200, `${route} is not a page`);
       await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
       const r = await page.evaluate((deferred) => {
         const found = [];

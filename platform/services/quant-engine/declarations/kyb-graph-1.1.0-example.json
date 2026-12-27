@@ -1,0 +1,722 @@
+{
+  "description": "Fictional synthetic KYB file (no real company or person). Two subject records share one registry identifier after normalisation (\"100-1\" -> \"1001\") and merge; Hold Co holds 0.6 of the subject on two consistent filings; Ann holds 0.5 of Hold Co and has a control edge into the subject; Bo holds 0.4 directly. Hold Co Partners is a review-band name match kept apart. The record for Cy and the edge giving Cy 0.5 of Hold Co are observed after the cutoff and withheld, so half of Hold Co stays unattributed.",
+  "entry": "gefi_quant.kyb_graph.analyse_kyb_graph",
+  "handDerivation": [
+    "Names: \"Hold Co Ltd\" -> {hold, co}; \"Hold Co Partners\" -> {hold, co, partners}; Jaccard 2/3 lies in [0.5, 0.8): review, not merged.",
+    "Identifiers: \"100-1\" and \"1001\" in reg-xa both normalise to \"1001\": merge by registry_identifier_equal, entity r-sub-a.",
+    "Edges e1 (r-hold -> r-sub-b) and e6 (r-hold -> r-sub-a) both state 0.6 into the merged subject: one consistent edge [e1, e6].",
+    "e5 and r-late are observed 2026-07-10 > cutoff 2026-06-30: withheld (1 record, 1 edge).",
+    "Effective ownership: Hold Co 3/5; Ann 1/2 x 3/5 = 3/10; Bo 2/5 directly. Subject incoming 2/5 + 3/5 = 1.",
+    "Unresolved exposure = 1 - (3/10 + 2/5) = 3/10 = Hold Co unattributed 1/2 x 3/5 (conservation check).",
+    "Threshold 1/4: Ann 3/10 and Bo 2/5 meet it, but coverage is incomplete_unattributed, so outcome identified_coverage_incomplete.",
+    "Freshness at 2026-06-30: src-reg oldest 2026-02-01 (149 days), newest 2026-03-01 (121); src-onboard 2026-04-01 (90); src-filing 2026-05-15 (46)."
+  ],
+  "input": {
+    "beneficialOwnerPolicy": {
+      "effectiveFrom": "2026-01-01",
+      "jurisdiction": "XA",
+      "policyId": "synthetic-bo-25",
+      "threshold": "0.25"
+    },
+    "informationCutoff": "2026-06-30",
+    "matchRules": {
+      "legalFormTokens": [
+        "limited",
+        "ltd"
+      ],
+      "mergeThreshold": "0.8",
+      "reviewThreshold": "0.5"
+    },
+    "ownershipEdges": [
+      {
+        "id": "e1",
+        "kind": "shareholding",
+        "observedDate": "2026-05-15",
+        "owned": "r-sub-b",
+        "owner": "r-hold",
+        "share": "0.6",
+        "sourceId": "src-filing"
+      },
+      {
+        "id": "e2",
+        "kind": "shareholding",
+        "observedDate": "2026-03-01",
+        "owned": "r-sub-a",
+        "owner": "r-bo",
+        "share": "0.4",
+        "sourceId": "src-reg"
+      },
+      {
+        "id": "e3",
+        "kind": "shareholding",
+        "observedDate": "2026-04-01",
+        "owned": "r-hold",
+        "owner": "r-ann",
+        "share": "0.5",
+        "sourceId": "src-onboard"
+      },
+      {
+        "id": "e4",
+        "kind": "control",
+        "observedDate": "2026-04-01",
+        "owned": "r-sub-a",
+        "owner": "r-ann",
+        "share": null,
+        "sourceId": "src-onboard"
+      },
+      {
+        "id": "e5",
+        "kind": "shareholding",
+        "observedDate": "2026-07-10",
+        "owned": "r-hold",
+        "owner": "r-late",
+        "share": "0.5",
+        "sourceId": "src-filing"
+      },
+      {
+        "id": "e6",
+        "kind": "shareholding",
+        "observedDate": "2026-03-01",
+        "owned": "r-sub-a",
+        "owner": "r-hold",
+        "share": "0.6",
+        "sourceId": "src-reg"
+      }
+    ],
+    "records": [
+      {
+        "id": "r-sub-a",
+        "jurisdiction": "XA",
+        "name": "Subject Holdings Ltd",
+        "observedDate": "2026-03-01",
+        "registry": "reg-xa",
+        "registryId": "100-1",
+        "sourceId": "src-reg",
+        "type": "organisation"
+      },
+      {
+        "id": "r-sub-b",
+        "jurisdiction": "XA",
+        "name": "Subject Holdings Limited",
+        "observedDate": "2026-05-15",
+        "registry": "reg-xa",
+        "registryId": "1001",
+        "sourceId": "src-filing",
+        "type": "organisation"
+      },
+      {
+        "id": "r-hold",
+        "jurisdiction": "XA",
+        "name": "Hold Co Ltd",
+        "observedDate": "2026-02-01",
+        "registry": "reg-xb",
+        "registryId": "200",
+        "sourceId": "src-reg",
+        "type": "organisation"
+      },
+      {
+        "id": "r-hold-p",
+        "jurisdiction": "XA",
+        "name": "Hold Co Partners",
+        "observedDate": "2026-04-01",
+        "registry": null,
+        "registryId": null,
+        "sourceId": "src-onboard",
+        "type": "organisation"
+      },
+      {
+        "id": "r-ann",
+        "jurisdiction": "XA",
+        "name": "Ann Example",
+        "observedDate": "2026-04-01",
+        "registry": null,
+        "registryId": null,
+        "sourceId": "src-onboard",
+        "type": "person"
+      },
+      {
+        "id": "r-bo",
+        "jurisdiction": "XA",
+        "name": "Bo Example",
+        "observedDate": "2026-04-01",
+        "registry": null,
+        "registryId": null,
+        "sourceId": "src-onboard",
+        "type": "person"
+      },
+      {
+        "id": "r-late",
+        "jurisdiction": "XA",
+        "name": "Cy Example",
+        "observedDate": "2026-07-10",
+        "registry": null,
+        "registryId": null,
+        "sourceId": "src-filing",
+        "type": "person"
+      }
+    ],
+    "requestedAssurance": "none",
+    "subject": "r-sub-a"
+  },
+  "model": "kyb-graph-1.1.0",
+  "output": {
+    "assurance": "unsupported_complete_workload",
+    "beneficialOwnerOutcome": "identified_coverage_incomplete",
+    "beneficialOwnerPolicy": {
+      "comparison": ">=",
+      "effectiveFrom": "2026-01-01",
+      "jurisdiction": "XA",
+      "policyId": "synthetic-bo-25",
+      "threshold": {
+        "denominator": "4",
+        "numerator": "1"
+      }
+    },
+    "beneficialOwners": [
+      {
+        "effectiveOwnership": {
+          "denominator": "10",
+          "numerator": "3"
+        },
+        "entityId": "r-ann",
+        "flag": "meets_threshold"
+      },
+      {
+        "effectiveOwnership": {
+          "denominator": "5",
+          "numerator": "2"
+        },
+        "entityId": "r-bo",
+        "flag": "meets_threshold"
+      }
+    ],
+    "computationStatus": "computed_provisional",
+    "configurationSha256": "aa2e5920da4d83759e6f5a511097a6e6ed7f739b3a3cc179af84c1565e76c60e",
+    "consolidatedEdges": [
+      {
+        "declaredShares": null,
+        "evidenceEdgeIds": [
+          "e3"
+        ],
+        "owned": "r-hold",
+        "owner": "r-ann",
+        "share": {
+          "denominator": "2",
+          "numerator": "1"
+        },
+        "status": "consistent"
+      },
+      {
+        "declaredShares": null,
+        "evidenceEdgeIds": [
+          "e2"
+        ],
+        "owned": "r-sub-a",
+        "owner": "r-bo",
+        "share": {
+          "denominator": "5",
+          "numerator": "2"
+        },
+        "status": "consistent"
+      },
+      {
+        "declaredShares": null,
+        "evidenceEdgeIds": [
+          "e1",
+          "e6"
+        ],
+        "owned": "r-sub-a",
+        "owner": "r-hold",
+        "share": {
+          "denominator": "5",
+          "numerator": "3"
+        },
+        "status": "consistent"
+      }
+    ],
+    "controlIndicators": [
+      {
+        "controlled": "r-sub-a",
+        "controller": "r-ann",
+        "edgeId": "e4",
+        "sourceId": "src-onboard"
+      }
+    ],
+    "coverageStatus": "incomplete_unattributed",
+    "cycles": [],
+    "entities": [
+      {
+        "entityId": "r-ann",
+        "identifiers": [],
+        "jurisdictions": [
+          "XA"
+        ],
+        "memberRecordIds": [
+          "r-ann"
+        ],
+        "mergeEvidence": [],
+        "normalisedNames": [
+          "ann example"
+        ],
+        "sourceIds": [
+          "src-onboard"
+        ],
+        "type": "person"
+      },
+      {
+        "entityId": "r-bo",
+        "identifiers": [],
+        "jurisdictions": [
+          "XA"
+        ],
+        "memberRecordIds": [
+          "r-bo"
+        ],
+        "mergeEvidence": [],
+        "normalisedNames": [
+          "bo example"
+        ],
+        "sourceIds": [
+          "src-onboard"
+        ],
+        "type": "person"
+      },
+      {
+        "entityId": "r-hold",
+        "identifiers": [
+          {
+            "registry": "reg-xb",
+            "registryId": "200"
+          }
+        ],
+        "jurisdictions": [
+          "XA"
+        ],
+        "memberRecordIds": [
+          "r-hold"
+        ],
+        "mergeEvidence": [],
+        "normalisedNames": [
+          "hold co"
+        ],
+        "sourceIds": [
+          "src-reg"
+        ],
+        "type": "organisation"
+      },
+      {
+        "entityId": "r-hold-p",
+        "identifiers": [],
+        "jurisdictions": [
+          "XA"
+        ],
+        "memberRecordIds": [
+          "r-hold-p"
+        ],
+        "mergeEvidence": [],
+        "normalisedNames": [
+          "hold co partners"
+        ],
+        "sourceIds": [
+          "src-onboard"
+        ],
+        "type": "organisation"
+      },
+      {
+        "entityId": "r-sub-a",
+        "identifiers": [
+          {
+            "registry": "reg-xa",
+            "registryId": "1001"
+          }
+        ],
+        "jurisdictions": [
+          "XA"
+        ],
+        "memberRecordIds": [
+          "r-sub-a",
+          "r-sub-b"
+        ],
+        "mergeEvidence": [
+          {
+            "recordA": "r-sub-a",
+            "recordB": "r-sub-b",
+            "rule": "registry_identifier_equal",
+            "score": {
+              "denominator": "1",
+              "numerator": "1"
+            }
+          }
+        ],
+        "normalisedNames": [
+          "subject holdings"
+        ],
+        "sourceIds": [
+          "src-filing",
+          "src-reg"
+        ],
+        "type": "organisation"
+      }
+    ],
+    "experimentStatus": "not_run",
+    "informationCutoff": "2026-06-30",
+    "limitations": "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn.",
+    "matchCandidates": [
+      {
+        "decision": "review",
+        "mergeOutcome": "not_merged",
+        "recordA": "r-hold",
+        "recordB": "r-hold-p",
+        "rule": "name_score_in_review_band",
+        "score": {
+          "denominator": "3",
+          "numerator": "2"
+        }
+      },
+      {
+        "decision": "merge",
+        "mergeOutcome": "merged",
+        "recordA": "r-sub-a",
+        "recordB": "r-sub-b",
+        "rule": "registry_identifier_equal",
+        "score": {
+          "denominator": "1",
+          "numerator": "1"
+        }
+      }
+    ],
+    "model": "GF-M15",
+    "modelVersion": "kyb-graph-1.1.0",
+    "notClaimed": "no identity authenticity, registry verification, legal ownership conclusion or screening result",
+    "overAllocatedEntities": [],
+    "owners": [
+      {
+        "directShare": null,
+        "effectiveOwnership": {
+          "denominator": "10",
+          "numerator": "3"
+        },
+        "entityId": "r-ann",
+        "paths": [
+          {
+            "entities": [
+              "r-ann",
+              "r-hold",
+              "r-sub-a"
+            ],
+            "evidenceEdgeIds": [
+              [
+                "e3"
+              ],
+              [
+                "e1",
+                "e6"
+              ]
+            ],
+            "share": {
+              "denominator": "10",
+              "numerator": "3"
+            }
+          }
+        ],
+        "status": "computed",
+        "type": "person"
+      },
+      {
+        "directShare": {
+          "denominator": "5",
+          "numerator": "2"
+        },
+        "effectiveOwnership": {
+          "denominator": "5",
+          "numerator": "2"
+        },
+        "entityId": "r-bo",
+        "paths": [
+          {
+            "entities": [
+              "r-bo",
+              "r-sub-a"
+            ],
+            "evidenceEdgeIds": [
+              [
+                "e2"
+              ]
+            ],
+            "share": {
+              "denominator": "5",
+              "numerator": "2"
+            }
+          }
+        ],
+        "status": "computed",
+        "type": "person"
+      },
+      {
+        "directShare": {
+          "denominator": "5",
+          "numerator": "3"
+        },
+        "effectiveOwnership": {
+          "denominator": "5",
+          "numerator": "3"
+        },
+        "entityId": "r-hold",
+        "paths": [
+          {
+            "entities": [
+              "r-hold",
+              "r-sub-a"
+            ],
+            "evidenceEdgeIds": [
+              [
+                "e1",
+                "e6"
+              ]
+            ],
+            "share": {
+              "denominator": "5",
+              "numerator": "3"
+            }
+          }
+        ],
+        "status": "computed",
+        "type": "organisation"
+      }
+    ],
+    "rules": {
+      "beneficialOwner": "natural person with computed effective ownership >= declared threshold",
+      "control": "control edges are reported as indicators and never enter percentages",
+      "edgeConsolidation": "shareholding edges between the same resolved entities: equal shares -> one edge keeping every evidence id; different shares -> conflicting_evidence (no value used)",
+      "effectiveOwnership": "sum over simple paths owner->subject of the product of shares, exact; computed only when everything reachable from the owner is acyclic, consistent and not over-allocated",
+      "identifierNormalisation": "delete whitespace, \".\", \"-\", \"/\"; uppercase; must be [A-Z0-9]{1,64}",
+      "matchScore": "|tokensA & tokensB| / |tokensA | tokensB| (exact)",
+      "mergeOrder": "identifier merges first, then name merges by descending score, ties by record ids; a merge whose clusters hold different identifiers in one registry is refused (refused_transitive_identifier_conflict); entityId = smallest member record id",
+      "nameNormalisation": "NFKD, drop combining marks, casefold, \"&\" -> \" and \", delete \".\" and \"'\", other non-alphanumerics -> space, split on whitespace, drop declared legalFormTokens (all tokens kept if every token is a legal form)",
+      "overAllocation": "an entity whose consistent incoming shareholding sums to more than 1 is unsupported",
+      "pairDecision": "type differs -> no_match; same registry and equal id -> merge (score 1); same registry and different id -> refused (registry_identifier_conflict); score >= mergeThreshold and same jurisdiction -> merge; score >= reviewThreshold -> review (competing match preserved, not merged); otherwise no_match; equal-score name merges from one record to two clusters with conflicting identifiers -> review (tied_name_match_conflicting_identifiers), neither merged",
+      "pointInTime": "records, edges and labels observed after informationCutoff are withheld and counted; an edge touching a withheld record is withheld",
+      "statusPriority": "cycle_detected > conflicting_evidence > unsupported_ownership_total > computed",
+      "unresolvedExposure": "1 - sum of effective ownership of natural persons; equals the sum over organisations of unattributed incoming share * effective ownership (checked)"
+    },
+    "sourceFreshness": [
+      {
+        "newestAgeDays": 46,
+        "newestObservedDate": "2026-05-15",
+        "oldestAgeDays": 46,
+        "oldestObservedDate": "2026-05-15",
+        "sourceId": "src-filing"
+      },
+      {
+        "newestAgeDays": 90,
+        "newestObservedDate": "2026-04-01",
+        "oldestAgeDays": 90,
+        "oldestObservedDate": "2026-04-01",
+        "sourceId": "src-onboard"
+      },
+      {
+        "newestAgeDays": 121,
+        "newestObservedDate": "2026-03-01",
+        "oldestAgeDays": 149,
+        "oldestObservedDate": "2026-02-01",
+        "sourceId": "src-reg"
+      }
+    ],
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "subjectEntityId": "r-sub-a",
+    "units": {
+      "ageDays": "calendar days before informationCutoff",
+      "dates": "ISO calendar dates",
+      "effectiveOwnership": "fraction of the subject (exact ratio)",
+      "matchScore": "token-set Jaccard similarity in [0,1] (exact ratio)",
+      "precisionRecall": "pairwise fraction (exact ratio); null when the denominator is 0",
+      "share": "fraction of the owned entity in [0,1] (exact ratio)"
+    },
+    "unresolvedExposureShare": {
+      "denominator": "10",
+      "numerator": "3"
+    },
+    "unresolvedNodes": [
+      {
+        "declaredIncomingShare": {
+          "denominator": "2",
+          "numerator": "1"
+        },
+        "entityId": "r-hold",
+        "reason": "partial_declared_owners",
+        "unattributedShare": {
+          "denominator": "2",
+          "numerator": "1"
+        }
+      }
+    ],
+    "withheld": {
+      "edgeCount": 1,
+      "edges": [
+        {
+          "edgeId": "e5",
+          "reason": "observed_after_cutoff"
+        }
+      ],
+      "recordCount": 1,
+      "records": [
+        "r-late"
+      ]
+    }
+  },
+  "refusal": {
+    "description": "The same file with a beneficial-owner policy effective 2026-07-01, after the 2026-06-30 cutoff: the threshold is refused rather than applied retroactively.",
+    "error": {
+      "errorCode": "POLICY_NOT_EFFECTIVE",
+      "field": "beneficialOwnerPolicy.effectiveFrom"
+    },
+    "input": {
+      "beneficialOwnerPolicy": {
+        "effectiveFrom": "2026-07-01",
+        "jurisdiction": "XA",
+        "policyId": "synthetic-bo-25",
+        "threshold": "0.25"
+      },
+      "informationCutoff": "2026-06-30",
+      "matchRules": {
+        "legalFormTokens": [
+          "limited",
+          "ltd"
+        ],
+        "mergeThreshold": "0.8",
+        "reviewThreshold": "0.5"
+      },
+      "ownershipEdges": [
+        {
+          "id": "e1",
+          "kind": "shareholding",
+          "observedDate": "2026-05-15",
+          "owned": "r-sub-b",
+          "owner": "r-hold",
+          "share": "0.6",
+          "sourceId": "src-filing"
+        },
+        {
+          "id": "e2",
+          "kind": "shareholding",
+          "observedDate": "2026-03-01",
+          "owned": "r-sub-a",
+          "owner": "r-bo",
+          "share": "0.4",
+          "sourceId": "src-reg"
+        },
+        {
+          "id": "e3",
+          "kind": "shareholding",
+          "observedDate": "2026-04-01",
+          "owned": "r-hold",
+          "owner": "r-ann",
+          "share": "0.5",
+          "sourceId": "src-onboard"
+        },
+        {
+          "id": "e4",
+          "kind": "control",
+          "observedDate": "2026-04-01",
+          "owned": "r-sub-a",
+          "owner": "r-ann",
+          "share": null,
+          "sourceId": "src-onboard"
+        },
+        {
+          "id": "e5",
+          "kind": "shareholding",
+          "observedDate": "2026-07-10",
+          "owned": "r-hold",
+          "owner": "r-late",
+          "share": "0.5",
+          "sourceId": "src-filing"
+        },
+        {
+          "id": "e6",
+          "kind": "shareholding",
+          "observedDate": "2026-03-01",
+          "owned": "r-sub-a",
+          "owner": "r-hold",
+          "share": "0.6",
+          "sourceId": "src-reg"
+        }
+      ],
+      "records": [
+        {
+          "id": "r-sub-a",
+          "jurisdiction": "XA",
+          "name": "Subject Holdings Ltd",
+          "observedDate": "2026-03-01",
+          "registry": "reg-xa",
+          "registryId": "100-1",
+          "sourceId": "src-reg",
+          "type": "organisation"
+        },
+        {
+          "id": "r-sub-b",
+          "jurisdiction": "XA",
+          "name": "Subject Holdings Limited",
+          "observedDate": "2026-05-15",
+          "registry": "reg-xa",
+          "registryId": "1001",
+          "sourceId": "src-filing",
+          "type": "organisation"
+        },
+        {
+          "id": "r-hold",
+          "jurisdiction": "XA",
+          "name": "Hold Co Ltd",
+          "observedDate": "2026-02-01",
+          "registry": "reg-xb",
+          "registryId": "200",
+          "sourceId": "src-reg",
+          "type": "organisation"
+        },
+        {
+          "id": "r-hold-p",
+          "jurisdiction": "XA",
+          "name": "Hold Co Partners",
+          "observedDate": "2026-04-01",
+          "registry": null,
+          "registryId": null,
+          "sourceId": "src-onboard",
+          "type": "organisation"
+        },
+        {
+          "id": "r-ann",
+          "jurisdiction": "XA",
+          "name": "Ann Example",
+          "observedDate": "2026-04-01",
+          "registry": null,
+          "registryId": null,
+          "sourceId": "src-onboard",
+          "type": "person"
+        },
+        {
+          "id": "r-bo",
+          "jurisdiction": "XA",
+          "name": "Bo Example",
+          "observedDate": "2026-04-01",
+          "registry": null,
+          "registryId": null,
+          "sourceId": "src-onboard",
+          "type": "person"
+        },
+        {
+          "id": "r-late",
+          "jurisdiction": "XA",
+          "name": "Cy Example",
+          "observedDate": "2026-07-10",
+          "registry": null,
+          "registryId": null,
+          "sourceId": "src-filing",
+          "type": "person"
+        }
+      ],
+      "requestedAssurance": "none",
+      "subject": "r-sub-a"
+    }
+  },
+  "scope": "Observed kyb-graph-1.1.0 output on the authored synthetic kyb-graph-1.0.0 example input, which holds no equal-score tie, so every value but modelVersion and rules is 1.0.0's. Not an independent oracle."
+}

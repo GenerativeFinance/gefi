@@ -29,7 +29,7 @@ def routed(raw, **overrides):
     reg.register(raw)
     entry = registry.validate_entry(raw)
     arguments = {"revocations": revocations(), "observed_weights": copy.deepcopy(entry["weights"]),
-                 "qualification": {"status": "passed", "entry_digest": registry.entry_digest(raw)}}
+                 "qualification": {"status": "passed", "entry_digest": registry.entry_digest(raw), "measurement": "measured"}}
     arguments.update(overrides)
     return reg.route_decision(entry["model_id"], entry["revision"], **arguments)
 
@@ -134,6 +134,9 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(routed(DENSE, observed_weights=tampered)["reasons"], ["weight_digest_mismatch"])
         self.assertEqual(routed(MOE, observed_weights=registry.validate_entry(MOE)["weights"][:1])["reasons"], ["weight_digest_mismatch"])
         self.assertEqual(routed(DENSE, qualification=None)["reasons"], ["qualification_missing"])
+        for label in ("simulated", None):
+            passed = {"status": "passed", "entry_digest": registry.entry_digest(DENSE), "measurement": label}
+            self.assertEqual(routed(DENSE, qualification=passed)["reasons"], [f"qualification_not_measured:{label}"])
         self.assertEqual(routed(DENSE, qualification={"status": "passed", "entry_digest": registry.entry_digest(MOE)})["reasons"],
                          ["qualification_not_for_this_entry"])
         for status in ("failed", "inconclusive", "not_run"):

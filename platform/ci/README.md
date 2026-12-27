@@ -48,6 +48,19 @@ only named normalized JSON summaries are uploaded for seven days. Raw test outpu
 private records/witnesses, credentials and application stores are not artifacts.
 No shared cache, paid API or infrastructure is introduced.
 
+## Unique Vitest titles (enforced; owner decision open)
+
+The full name of every Vitest test (its `describe` titles and its own) must be unique
+within its file. Vitest allows a repeat, for example `it.each([1, 2])("works", ...)`,
+but the reader in `run.py` then refuses the whole package and names the file and title:
+
+    vitest_report_rejected: ambiguous Vitest assertion: <file> has a blank or repeated test name 'works'
+
+To fix it, put a placeholder in the title (`"works for %s"`). The rule exists because a
+row copied over a missing one looks the same as two tests that share a title. This
+describes what CI does today. Whether to keep the rule is an owner decision in #1213;
+allowing repeats would change `tests/test_vitest_evidence.py` and this section together.
+
 ## Test inventory difference (informational)
 
 A lane report holds counts, so a deleted test lowers `collected` and `passed`

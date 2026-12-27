@@ -10,7 +10,8 @@ architecture (for the #1649 budget), licence and rights. Three decisions read it
   - the current revocation state, with no matching revocation;
   - approved rights and a resolved licence that grant the requested use;
   - observed weights that equal the registered digests exactly;
-  - a passed qualification bound to this entry's digest.
+  - a passed qualification bound to this entry's digest, from a run the adapter labels `measured`. A simulated
+    run contains no inference, so it can exercise the harness but never open a route.
 
   Anything missing is a named refusal, never a default.
 
@@ -28,6 +29,7 @@ from .common import HEX64, IDENT, Refusal, digest, require_int, require_str
 
 SCHEMA = "gefi.intel-local.model-entry.v1"
 REVOCATIONS_SCHEMA = "gefi.intel-local.revocations.v1"
+MEASURED = "measured"  # the adapter ran the registered weights; `MockAdapter` says "simulated"
 FORMATS = ("gguf", "mlx", "safetensors")
 USES = ("local_inference", "commercial_use", "redistribution", "training", "fine_tuning")
 DECISIONS = ("approved", "denied", "unresolved")
@@ -157,18 +159,49 @@ def validate_revocations(raw):
     if not isinstance(revoked, list):
         raise Refusal("revocations_malformed:revoked")
     for index, item in enumerate(revoked):
-        if not isinstance(item, dict) or not (item.get("weight_digest") or item.get("model_id")):
-            raise Refusal(f"revocations_malformed:revoked[{index}]")
-        require_str(item.get("reason"), f"revocations_malformed:revoked[{index}].reason")
+        where = f"revocations_malformed:revoked[{index}]"
+        if (not isinstance(item, dict) or not set(item) <= {"weight_digest", "file_sha256", "model_id", "revision", "reason"}
+                or not {"weight_digest", "file_sha256", "model_id"} & set(item)):
+            raise Refusal(where)
+        require_str(item.get("reason"), f"{where}.reason")
+        # A value that cannot match anything would look like a revocation and revoke nothing.
+        if "weight_digest" in item:
+            require_str(item["weight_digest"], f"{where}.weight_digest", HEX64)
+        if "file_sha256" in item:
+            if not isinstance(item["file_sha256"], list) or not item["file_sha256"]:
+                raise Refusal(f"{where}.file_sha256")
+            for value in item["file_sha256"]:
+                require_str(value, f"{where}.file_sha256", HEX64)
+        if "model_id" in item:
+            require_str(item["model_id"], f"{where}.model_id", IDENT)
+        if item.get("revision") is not None:
+            require_str(item["revision"], f"{where}.revision", EXACT_REVISION)
+            if "model_id" not in item:
+                raise Refusal(f"{where}.revision")
     return {"epoch": epoch, "revoked": revoked}
 
 
-def _revoked(entry, revocations):
-    weights = digest("gefi.intel-local.weights.v1", entry["weights"])
+def _files(entry):
+    return {item["sha256"] for item in entry["weights"]}
+
+
+def _named(entry, item):
+    """Whether a revocation names this entry by its weights or by its model identity."""
+    return (item.get("weight_digest") == digest("gefi.intel-local.weights.v1", entry["weights"])
+            or ("model_id" in item and item["model_id"] == entry["model_id"]
+                and item.get("revision") in (None, entry["revision"])))
+
+
+def _revoked(entry, revocations, registered):
+    """The reason this entry is revoked, or None.
+
+    Bytes are revoked, not names: an entry that shares a weight file with a revoked entry in the registry is revoked
+    too, whatever its model id, revision or file names are. A revoked `weight_digest` that no registered entry has
+    cannot be traced to files; such a revocation should also list `file_sha256`.
+    """
     for item in revocations["revoked"]:
-        if item.get("weight_digest") == weights:
-            return item["reason"]
-        if item.get("model_id") == entry["model_id"] and item.get("revision") in (None, entry["revision"]):
+        files = set(item.get("file_sha256", ())).union(*(_files(other) for other in registered if _named(other, item)))
+        if _named(entry, item) or files & _files(entry):
             return item["reason"]
     return None
 
@@ -207,12 +240,14 @@ class Registry:
         else:
             state = validate_revocations(revocations)
             epoch = state["epoch"]
-            why = _revoked(entry, state)
+            why = _revoked(entry, state, self._entries.values())
             if why is not None:
                 reasons.append(f"model_revoked:{why}")
         reasons += _rights_reasons(entry, use)
         if observed_weights is None:
             reasons.append("weights_unverified")
+        elif not isinstance(observed_weights, list) or not all(isinstance(w, dict) for w in observed_weights):
+            raise Refusal("observed_weights_malformed")
         else:
             observed = sorted(({"path": w.get("path"), "sha256": w.get("sha256"), "bytes": w.get("bytes")} for w in observed_weights),
                               key=lambda w: str(w["path"]))
@@ -231,4 +266,6 @@ class Registry:
             reasons.append("qualification_not_for_this_entry")
         elif qualification.get("status") != "passed":
             reasons.append(f"qualification_not_passed:{qualification.get('status')}")
+        elif qualification.get("measurement") != MEASURED:
+            reasons.append(f"qualification_not_measured:{qualification.get('measurement')}")
         return {**decision, "status": "refused" if reasons else "route"}

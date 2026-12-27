@@ -36,6 +36,21 @@ separate. The caller must run `recheck` before each use. No lesson content is
 stored and no training is authorized. To roll back, use the curriculum output
 directly, as before.
 
+### Lessons from verified repairs
+
+`repair_lessons.practice_lessons` converts the results of `repair.retrieval.retrieve` (#1638) into
+curriculum lessons. It accepts only an uncontested, independently reproduced correction whose exact
+receipt the curriculum authority has admitted, and never one admitted by the repair's author. Proposed,
+merged and failed repairs, and repairs resting on held-out evidence, are counted by reason and left out.
+
+A curriculum knows a repair only by its receipt digest. `repair_lessons.withdrawals` therefore adds that
+digest to the revocation set when any evidence behind the repair is revoked, when a later admitted
+attempt records the same fix revision failing from any starting revision, or when its evidence becomes held out. Pass its result as
+`revoked` to every curriculum call. Without it, `recheck` reports such a selection as current.
+
+Limits: the caller supplies the complete repair catalog and authenticated admissions. An omitted failed
+attempt cannot be detected. To roll back, stop calling the module; it stores no state.
+
 ## Knowledge generations
 
 A synthetic authority supplies an already approved baseline, fixed
@@ -44,7 +59,8 @@ A separate reviewer first registers the design with independently
 admitted input records and a current holdout registry. Only the designated
 proposer can stage that exact registered design against the active parent. Each candidate pins the changed component plus its source versions,
 content and admissions. Inherited admission and source dependencies survive
-a generation change.
+a generation change. The parent and its registered design are dependencies too: withdrawing either one also
+withdraws every generation built on it.
 
 Authenticated evaluators register their exact reports with the authority.
 A separate reviewer can switch the reference pointer only after the

@@ -87,14 +87,16 @@ if (database) it("retains exact selection/input on the real project refusal path
   const subject = `github|${BigInt("0x" + user.replaceAll("-", ""))}`;
   const project = `waterfall-fixture-${org}`, scope = { tenantId: org, projectId: project };
   const headers = { Authorization: "Bearer gho_waterfallSyntheticFixture", "Content-Type": "application/json" };
-  const security: ApiSecurity = { mode: "authenticated", audience: "waterfall-fixture", verifyIdentity: async request => {
+  const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev", audience: "waterfall-fixture", verifyIdentity: async request => {
     if (request.headers.get("authorization") !== headers.Authorization) return { active: false };
     return { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "waterfall-fixture",
       iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } };
   } };
   try {
     const producers = await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_SECURITIZATION_PYTHON });
-    expect([...producers!.keys()].sort()).toEqual(["liquidation-1_0_0", "real-options-1_0_0", "runway-1_0_0"]);
+    // The runtime is configured, but not for this version. Its other producers are not listed: that list grows.
+    expect(producers!.size).toBeGreaterThan(0);
+    for (const id of [versionId, supplemental.producer.modelVersionId]) expect(producers!.has(id)).toBe(false);
     await migrate(drizzle(sql), { migrationsFolder: join(root, "packages/db/drizzle") });
     await sql`insert into organizations(id,name,slug) values (${org},'Synthetic waterfall fixture',${project})`;
     await sql`insert into users(id,email,display_name,identity_subject) values (${user},${user + '@example.test'},'Fixture',${subject})`;

@@ -58,10 +58,22 @@ def strict_loads(raw):
     def constant(name):
         raise CanonicalError(f"non_finite_number:{name}")
 
+    def number(text):
+        value = float(text)
+        if value in (float("inf"), float("-inf")):  # `1e999` overflows without reaching parse_constant
+            raise CanonicalError("non_finite_number:overflow")
+        return value
+
     try:
         text = raw.decode("utf-8") if isinstance(raw, (bytes, bytearray)) else raw
-        return json.loads(text, object_pairs_hook=pairs, parse_constant=constant)
+        return json.loads(text, object_pairs_hook=pairs, parse_constant=constant, parse_float=number)
     except UnicodeDecodeError as error:
         raise CanonicalError("not_utf8") from error
     except json.JSONDecodeError as error:
         raise CanonicalError(f"invalid_json:{error.msg}") from error
+    except RecursionError:
+        raise CanonicalError("nesting_too_deep") from None
+    except CanonicalError:
+        raise
+    except ValueError:  # an integer beyond the interpreter's digit limit
+        raise CanonicalError("number_too_long") from None

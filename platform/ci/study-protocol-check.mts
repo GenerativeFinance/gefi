@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
+import { BenchmarkResult, hasRun } from "../packages/schemas/src/domain/benchmark-result.ts";
 import { canonical } from "../packages/schemas/src/domain/common.ts";
 import { protocolViolation } from "../packages/schemas/src/domain/research-protocol.ts";
 import { discoverRegisteredStudies } from "./registered-studies.mts";
@@ -14,6 +15,8 @@ import { discoverRegisteredStudies } from "./registered-studies.mts";
  * `ci/benchmarks/*.json` (#1269). Each must validate, unless `study-protocol-grandfathered.json` lists its path and
  * sha256. That list only shrinks: an entry must be in the list as it first reached this history's first-parent line,
  * except the #1226 repair (an added `experimentId`, or a rename), whose bytes are compared with the original's.
+ *
+ * A suite keeps one result in `ci/benchmarks/results/`, bound to the suite's bytes in the same way.
  *
  * For a validated study, every attempt must record its protocol's digest, and the protocol's bytes must be those of the
  * first commit that added an attempt. So an edit after results fails even when the same change rewrites the digest the
@@ -97,8 +100,22 @@ export function checkStudyProtocols(platform: string): StudyProtocolReport {
     report.validated.push(file);
   }
 
-  // GF-M experiments keep no attempts in the tree: the lane runs them. #1269 defines how a suite's result binds its protocol.
-  if (existsSync(join(platform, SUITES, "results"))) fail("benchmark_results_unchecked", posix.join(SUITES, "results"));
+  // GF-M experiments keep no attempts in the tree: the lane runs them. A benchmark suite keeps one result (#1269), which
+  // records the suite's bytes. They must be the bytes the suite had when it first ran, as for a study's first attempt.
+  const suites = json(SUITES), results = json(posix.join(SUITES, "results"));
+  for (const file of results) if (!suites.includes(posix.join(SUITES, posix.basename(file)))) fail("benchmark_result_without_suite", file);
+  for (const suite of suites.filter(f => report.validated.includes(f))) {
+    const file = posix.join(SUITES, "results", posix.basename(suite));
+    if (!results.includes(file)) { fail("benchmark_result_missing", suite); continue; }
+    const read = (bytes: Buffer | null) => { try { return BenchmarkResult.safeParse(JSON.parse(bytes!.toString("utf8"))).data; } catch { return undefined; } };
+    const result = read(readFileSync(join(platform, file)));
+    if (!result || result.suite !== posix.basename(suite, ".json")) { fail("benchmark_result_invalid", file); continue; }
+    const registered = sha256(readFileSync(join(platform, suite)));
+    if (result.protocolSha256 !== registered) { fail("benchmark_result_unbound", file); continue; }
+    const first = git("log", "--topo-order", "--reverse", "--format=%H", "--", file).split("\n").find(commit => { const then = commit && read(at(commit, file)); return then && hasRun(then); });
+    const before = first ? at(first, suite) : null;
+    if (first && (!before || sha256(before) !== registered)) fail("benchmark_suite_changed_after_run", suite, first);
+  }
 
   // Discovery refuses an attempt that records another digest (`study_protocol_changed`); its refusal is one failure here.
   let discovered: ReturnType<typeof discoverRegisteredStudies>;

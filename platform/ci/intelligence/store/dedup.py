@@ -3,8 +3,9 @@
 Three cases, from strongest to weakest:
 
 1. **Identical bytes.** Content addressing already folds these into one artifact (#1621). Nothing is decided here.
-2. **Same URL, different revision.** Both are kept as separate artifacts, each with an `artifact_sources` row. A
-   `same_url_new_revision` candidate pairs them so a person can record which is newer.
+2. **Same URL.** Different bytes are kept as separate artifacts, each with its `artifact_sources` rows. At another
+   revision a `same_url_new_revision` candidate pairs them, so a person can record which is newer. At the same
+   revision the observations contradict each other, and the candidate is a `same_revision_conflict`.
 3. **Similar content.** Word-shingle Jaccard similarity at or above a threshold proposes a `similar_content`
    candidate. Similarity is a hint, never a merge.
 
@@ -17,31 +18,37 @@ Contradictory claims are not a duplicate case. They stay as separate claims with
 from __future__ import annotations
 
 import re
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import urlsplit
 
 from .metadata import ProjectStore, StoreError, Writer
 
 DECISIONS = ("same_work", "distinct", "newer_revision")
-_TRACKING = re.compile(r"^(utm_[a-z]+|fbclid|gclid|mc_cid|mc_eid)$", re.IGNORECASE)
 _WORD = re.compile(r"[0-9a-z]+")
 
 
 def canonical_url(url: str) -> str:
-    """Normalizes only what cannot change the resource: case of scheme and host, default ports, fragments,
-    tracking parameters, query order and a trailing slash. Paths keep their case."""
-    parts = urlsplit(url.strip())
-    scheme = parts.scheme.lower()
-    if scheme not in ("http", "https") or not parts.hostname:
-        raise StoreError("url_unsupported", url)
-    host = parts.hostname.lower()
-    port = parts.port
-    if port and not ((scheme == "http" and port == 80) or (scheme == "https" and port == 443)):
+    """Normalize the web origin and preserve the exact path, query, and citation fragment."""
+    if not isinstance(url, str) or any(ord(char) < 32 or ord(char) == 127 for char in url):
+        raise StoreError("url_unsupported")
+    url = url.strip(" ")
+    if " " in url or "\\" in url:
+        raise StoreError("url_unsupported")
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError:
+        raise StoreError("url_unsupported") from None
+    scheme, host = parts.scheme, parts.hostname
+    if scheme not in ("http", "https") or not host or parts.username is not None or parts.password is not None:
+        raise StoreError("url_unsupported")
+    if ":" in host:
+        host = f"[{host}]"
+    if port is not None and port != {"http": 80, "https": 443}[scheme]:
         host = f"{host}:{port}"
-    query = urlencode(sorted((k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if not _TRACKING.match(k)))
-    path = parts.path or "/"
-    if len(path) > 1 and path.endswith("/"):
-        path = path.rstrip("/") or "/"
-    return urlunsplit((scheme, host, path, query, ""))
+    # Slice the original suffix so repeated query keys, encoding, and empty delimiters survive.
+    suffix = url[len(scheme) + len("://") + len(parts.netloc):]
+    path_and_citation = suffix if suffix.startswith("/") else "/" + suffix
+    return f"{scheme}://{host}{path_and_citation}"
 
 
 def shingles(text: str, size: int = 3) -> set[tuple[str, ...]]:
@@ -66,24 +73,30 @@ def _pair(a: str, b: str) -> tuple[str, str]:
 
 def _propose(writer: Writer, a: str, b: str, reason: str, score: float) -> bool:
     left, right = _pair(a, b)
+    if writer._conn.execute("SELECT 1 FROM dedup_candidates WHERE project_id = ? AND left_id = ? AND right_id = ?",
+                            (writer.project_id, left, right)).fetchone():
+        return False
     return writer.execute(
         "INSERT INTO dedup_candidates (project_id, left_id, right_id, reason, score, status) "
-        "VALUES (?, ?, ?, ?, ?, 'pending') ON CONFLICT DO NOTHING",
+        "VALUES (?, ?, ?, ?, ?, 'pending')",
         (writer.project_id, left, right, reason, round(score, 6))) == 1
 
 
 def record_source(writer: Writer, artifact_id: str, url: str, revision: str) -> list[str]:
-    """Records where an artifact came from, and proposes a candidate against every other revision of the same URL.
+    """Records where an artifact came from, and proposes a candidate against every other artifact seen at the same URL:
+    `same_revision_conflict` when the revision is the same but the bytes differ, else `same_url_new_revision`. One
+    artifact can have several sources, because the same bytes may be served at more than one revision or URL.
     Returns the artifact ids it was paired with."""
     url = canonical_url(url)
     writer.execute("INSERT INTO artifact_sources (project_id, artifact_id, canonical_url, revision) VALUES (?, ?, ?, ?)",
                    (writer.project_id, artifact_id, url, revision))
-    others = [row[0] for row in writer._conn.execute(
-        "SELECT artifact_id FROM artifact_sources WHERE project_id = ? AND canonical_url = ? AND artifact_id <> ? "
-        "ORDER BY artifact_id", (writer.project_id, url, artifact_id))]
-    for other in others:
-        _propose(writer, artifact_id, other, "same_url_new_revision", 1.0)
-    return others
+    others = writer._conn.execute(
+        "SELECT artifact_id, max(revision = ?) FROM artifact_sources WHERE project_id = ? AND canonical_url = ? "
+        "AND artifact_id <> ? GROUP BY artifact_id ORDER BY artifact_id",
+        (revision, writer.project_id, url, artifact_id)).fetchall()
+    for other, same_revision in others:
+        _propose(writer, artifact_id, other, "same_revision_conflict" if same_revision else "same_url_new_revision", 1.0)
+    return [other for other, _ in others]
 
 
 def propose_similar(writer: Writer, artifact_id: str, text: str, others: dict[str, str], *,

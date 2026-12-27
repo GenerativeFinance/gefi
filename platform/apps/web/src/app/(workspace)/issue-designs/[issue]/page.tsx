@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FinishedScreen } from "@/components/m8/issue-screens/finished-screen";
 import { IssueDesignView } from "@/components/m8/issue-design-view";
 import { Shell } from "@/components/m8/shell";
 import { allDesigns, designFor, issueHref, parseIssueParam } from "@/lib/m8/issue-designs";
+import { finishedDesign, type FinishedDesign } from "@/lib/m8/issue-screens/finished";
 
 type Props = { params: Promise<{ issue: string }> };
 
@@ -17,7 +19,8 @@ function lookup(issue: string) {
 
 export async function generateMetadata({ params }: Props) {
   const found = lookup((await params).issue);
-  return { title: found ? `#${found.design.n} ${found.design.title} — GeFi` : "Issue design not found — GeFi" };
+  const finished = found && finishedDesign(found.design.n);
+  return { title: found ? `#${found.design.n} ${finished?.title ?? found.design.title} — GeFi` : "Issue design not found — GeFi" };
 }
 
 function Notes({ title, items, ordered = false }: { title: string; items: string[]; ordered?: boolean }) {
@@ -32,21 +35,49 @@ function Notes({ title, items, ordered = false }: { title: string; items: string
   );
 }
 
+// The finished screen fills the page and its design notes follow it.
+function FinishedBody({ finished }: { finished: FinishedDesign }) {
+  return (
+    <>
+      <FinishedScreen issue={finished.n} />
+      <section className="g3" aria-label="Design notes" data-testid="issue-notes">
+        {finished.notes.map((note) => {
+          const List = note.ordered ? "ol" : "ul";
+          return (
+            <section key={note.title} className="card" aria-label={note.title}>
+              <div className="ch"><h2 className="h3s">{note.title}</h2></div>
+              {note.paragraphs.map((p, i) => <p key={i} className={i ? "xs mu" : "sm"} style={i ? { marginTop: "6px" } : undefined}>{p}</p>)}
+              {note.items.length > 0 && (
+                <List className="col sm" style={{ gap: "6px", margin: 0, paddingLeft: "18px" }}>
+                  {note.items.map((t, i) => <li key={i}>{t}</li>)}
+                </List>
+              )}
+            </section>
+          );
+        })}
+      </section>
+    </>
+  );
+}
+
 // Design source: "GeFi — Claude Design issues" canvas · one artboard per issue (#1513)
 export default async function IssueDesignPage({ params }: Props) {
   const found = lookup((await params).issue);
   if (!found) notFound();
   const { design, section, sectionIndex, previous, next } = found;
   const r = design.responsive;
+  const finished = finishedDesign(design.n);
   return (
     <Shell active="" crumbs={["Northwind Analytics", "Design system", "Issue designs", `#${design.n}`]}>
       <div className="ph">
         <div>
           <div className="sec">Issue #{design.n} · {sectionIndex + 1} · {section.name}</div>
-          <h1 style={{ marginTop: "6px" }}>{design.title}</h1>
+          <h1 style={{ marginTop: "6px" }}>{finished?.title ?? design.title}</h1>
           <p>
-            {design.route} · {design.mode === "workspace" ? "workspace" : "public page"} · design reference with fictional records.
-            Nothing here sends, publishes, trades, funds, grants access or releases.
+            {finished ? finished.line : <>
+              {design.route} · {design.mode === "workspace" ? "workspace" : "public page"} · design reference with fictional records.
+              Nothing here sends, publishes, trades, funds, grants access or releases.
+            </>}
           </p>
         </div>
         <div className="acts">
@@ -54,6 +85,7 @@ export default async function IssueDesignPage({ params }: Props) {
         </div>
       </div>
 
+      {finished ? <FinishedBody finished={finished} /> : (
       <div className="split">
         <div className="wide">
           <IssueDesignView design={design} />
@@ -77,10 +109,11 @@ export default async function IssueDesignPage({ params }: Props) {
           <Notes title="Evidence to return (a design cannot show success)" items={design.evidence} />
         </aside>
       </div>
+      )}
 
       <nav aria-label="Other issue designs" className="row" style={{ justifyContent: "space-between", gap: "10px", flexWrap: "wrap" }}>
-        {previous ? <Link className="btn wrap" href={issueHref(previous.n)}>Previous: #{previous.n} {previous.title}</Link> : <span />}
-        {next ? <Link className="btn wrap" href={issueHref(next.n)}>Next: #{next.n} {next.title}</Link> : <span />}
+        {previous ? <Link className="btn wrap" href={issueHref(previous.n)}>Previous: #{previous.n} {finishedDesign(previous.n)?.title ?? previous.title}</Link> : <span />}
+        {next ? <Link className="btn wrap" href={issueHref(next.n)}>Next: #{next.n} {finishedDesign(next.n)?.title ?? next.title}</Link> : <span />}
       </nav>
     </Shell>
   );

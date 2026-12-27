@@ -75,6 +75,8 @@ def _classify(check, conclusion):
         return ("observed_pass" if type(exit_code) is int and exit_code == 0
                 and counts and counts["passed"] > 0 and not counts["failed"] and not counts["skipped"]
                 else "evidence_missing"), None
+    if conclusion == "cancelled":  # a cancelled job stops its running check, which then reports a failure
+        return "cancelled", None
     return "observed_failure", reason_code if reason_code in FAILURE_CODES else "unclassified"
 
 
@@ -165,11 +167,11 @@ def repair(before, *, candidate_revision, author, after=None, merge=None, cause=
             state = "unsuccessful_repair"
         elif (reproduced["state"] == "passed" and reviewer is not None
               and (merge is None or reproduced["revision"] == merge["revision"])
-              and failure["executor"] != author and reproduced["executor"] != author):
+              and author.casefold() not in {failure["executor"].casefold(), reproduced["executor"].casefold()}):
             state = "independently_reproduced_correction"
 
     if reviewer is not None:
-        _require(_matches(KEY, reviewer) and reviewer != author, "reviewer_not_independent")
+        _require(_matches(KEY, reviewer) and reviewer.casefold() != author.casefold(), "reviewer_not_independent")
     if cause is not None:
         _require(reviewer is not None and isinstance(cause, dict) and set(cause) == {"category", "evidence_sha256"}
                  and isinstance(cause["category"], str) and cause["category"] in CAUSAL_CATEGORIES
@@ -184,4 +186,31 @@ def verify_repair(receipt):
     body = _open(receipt, REPAIR, {"target", "candidate_revision", "author", "before", "after", "merge", "cause", "reviewer", "state"})
     args = {key: value for key, value in body.items() if key not in ("target", "state")}
     _require(repair(**args) == receipt, "repair_state_invalid")
+    return body
+
+
+def verify_observation(receipt):
+    """Verify a previously admitted observation before it is served from an offline catalog."""
+    body = _open(receipt, OBSERVATION, {"target", "attribution", "conclusion", "state", "signal", "symptom_sha256",
+                                        "manifest_sha256", "report_sha256"})
+    target = body["target"]
+    _require(isinstance(target, dict) and set(target) == {"lane", "check", "assertion", "path", "symbol"}, "target_invalid")
+    Target(**target)
+    identity = body["attribution"]
+    state = body["state"]
+    _require(manifest.attribution_error(identity) is None and identity["job"] == target["lane"]
+             and isinstance(body["conclusion"], str) and body["conclusion"] in JOB_STATES
+             and isinstance(state, str) and state in {"cancelled", "evidence_missing", "observed_pass", "observed_failure"},
+             "observation_context_invalid")
+    for field in ("manifest_sha256", "report_sha256"):
+        value = body[field]
+        _require(_matches(DIGEST, value) or (value is None and state in {"cancelled", "evidence_missing"}),
+                 "observation_provenance_invalid")
+    signal = body["signal"]
+    if state == "observed_failure":
+        _require(isinstance(signal, str) and signal in FAILURE_CODES | {"unclassified"}, "observation_signal_invalid")
+        _require(body["symptom_sha256"] == canonical.digest([SYMPTOM, identity["repository"], target, signal]),
+                 "observation_symptom_invalid")
+    else:
+        _require(signal is None and body["symptom_sha256"] is None, "observation_signal_invalid")
     return body

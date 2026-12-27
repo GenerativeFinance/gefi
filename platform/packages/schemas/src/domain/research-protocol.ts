@@ -41,8 +41,26 @@ const Split = z.discriminatedUnion("kind", [
 
 const Randomness = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("deterministic") }).strict(),
-  z.object({ kind: z.literal("seeded"), seeds: z.array(z.number().int().nonnegative()).min(1) }).strict(),
+  /**
+   * `generator` names the pseudo-random generator the seeds feed, exactly as the executed input names it. `streams` lists
+   * every stream of that generator the study draws from, for a generator that has them.
+   */
+  z.object({
+    kind: z.literal("seeded"), seeds: z.array(z.number().int().nonnegative()).min(1), generator: Text.optional(),
+    streams: z.array(z.number().int().nonnegative()).min(1).optional(),
+  }).strict(),
 ]);
+
+/**
+ * Present only on a later version of a GF-M catalogue protocol (#1835). The runner executes the population, baseline,
+ * descriptive metrics, compute bounds and producer of the version named here, from exactly these bytes; this document
+ * cannot restate or change them. `ci/gfm-protocol-revision.mts` and `evaluation/gfm_protocol_versions.py` resolve it and
+ * refuse one whose criteria or metrics differ from that version's.
+ */
+const CatalogueRevision = z.object({
+  supersedes: z.object({ path: z.string().regex(/^evaluation\/gfm_protocols\/(v\d+\.)?GF-M\d+\.json$/), version: Id, sha256: Digest }).strict(),
+  change: Text,
+}).strict();
 
 const Dependencies = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("stdlib_only") }).strict(),
@@ -82,12 +100,16 @@ export const ResearchProtocol = z.object({
   reviewRequirement: Text,
   /** `onEarlyStop` is the outcome an early stop records. A study stopped early never passes. */
   stoppingRule: z.object({ rule: Text, onEarlyStop: Status.extract(["blocked", "failed", "inconclusive"]) }).strict(),
+  catalogueRevision: CatalogueRevision.optional(),
 }).strict().superRefine((p, ctx) => {
   // Cross-field rules. JSON Schema cannot state these, so the exported schema omits them; CI validates with this one.
   const reject = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });
   if (duplicates(p.data.sources.map(s => s.name))) reject(["data", "sources"], "duplicate source name");
   if (duplicates(p.metrics.map(m => m.id))) reject(["metrics"], "duplicate metric id");
   if (duplicates(p.baselines.map(b => b.id))) reject(["baselines"], "duplicate baseline id");
+  if (p.environment.randomness.kind === "seeded") for (const key of ["seeds", "streams"] as const) {
+    if (duplicates((p.environment.randomness[key] ?? []).map(String))) reject(["environment", "randomness", key], `a repeated value in ${key}`);
+  }
   if (duplicates(p.criteria.map(c => c.id))) reject(["criteria"], "duplicate criterion id");
   p.criteria.forEach((criterion, i) => {
     const metric = p.metrics.find(m => m.id === criterion.metricId);
@@ -100,6 +122,12 @@ export const ResearchProtocol = z.object({
   });
   if (p.data.informationCutoff.kind !== "timestamp" && p.data.sources.some(s => s.origin === "source_snapshot")) {
     reject(["data", "informationCutoff"], "a source snapshot needs a dated information cutoff");
+  }
+  if (p.catalogueRevision) {
+    const { randomness } = p.environment;
+    if (p.catalogueRevision.supersedes.version === p.version) reject(["catalogueRevision", "supersedes", "version"], "a revision needs a new version");
+    if (p.data.priorAccess.kind !== "previously_viewed") reject(["data", "priorAccess", "kind"], "the superseded version has already been executed");
+    if (randomness.kind === "seeded" && randomness.generator === undefined) reject(["environment", "randomness", "generator"], "a seeded catalogue revision names its generator");
   }
 });
 export type ResearchProtocol = z.infer<typeof ResearchProtocol>;

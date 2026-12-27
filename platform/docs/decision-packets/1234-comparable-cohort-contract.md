@@ -7,6 +7,12 @@ the rating and (b) an owner priority decision on #1234 (filed P2; research ranks
 separately: `avg_rating` is characterised in `infrastructure/cloudflare/workers/api/src/marketplace-avg-rating.test.ts`
 (S13-T19); the legacy leaderboard treatment is an S01/S11 public-site decision (#328).
 
+**Update, 22 December 2026.** Sections 1 to 3 now have an executable reference,
+`platform/evaluation/cohort_rating_reference.py`, with cases C1 to C9 in
+`platform/evaluation/tests/test_cohort_rating_reference.py`. It is a test reference: nothing imports it
+and no rating is computed for a real party. The policy values are required arguments with no default.
+Section 5 is unchanged: the component, the priority and the policy values are still the owner's.
+
 ## 1. Inputs the fixture may use
 
 Only **admitted outcomes**: an outcome record that names its party (developer or data vendor), the evaluated subject,

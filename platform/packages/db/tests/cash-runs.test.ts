@@ -1,5 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { appendAuditEvent } from "@gefi/audit-events";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -10,6 +12,7 @@ import { createApp } from "../../../apps/api/src/index.js";
 import type { CashProducer } from "../../../apps/api/src/cash-producer.js";
 import type { CashRunOptions } from "../../../apps/api/src/cash-runs.js";
 import { cashOptionsFromEnvironment, createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
+import { createRequestQuota } from "../../../apps/api/src/request-quota.js";
 import { createRuntime } from "../../../apps/api/src/runtime.js";
 import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
 import { projectEvidenceServices } from "../../../apps/api/src/project-evidence-routes.js";
@@ -22,8 +25,11 @@ import { admitNewRunManifest } from "../../../apps/api/src/run-input-origin.js";
 import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
 import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
+import { verifyAuditChains } from "../src/audit-chain";
 import { postgresRepository } from "../src/repository.js";
+import { exportTenant } from "../src/tenant-exit";
 import { CashFlowArtifactV1 } from "../../schemas/src/financial-cash-v1.js";
+import { cashRunDenials } from "./cash-run-denials.js";
 import { admitRunwayVersion, runwayEngine } from "./runway-activation-fixture.js";
 import { admitJourneyVersion, journey, scenarioInput, scenarioInputs, seedJourneyModel } from "./cash-journey-fixture.js";
 import { adoptAdmissionBundle } from "../../../apps/api/src/admission-bundle-adoption.js";
@@ -32,7 +38,9 @@ import { evaluateActivation } from "../../../apps/api/src/model-activations.js";
 import { scopedDomainId } from "../../../apps/api/src/domain-access.js";
 import { ModelDefinition, ModelVersion, validateRegistry } from "../../schemas/src/domain/models.js";
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
+import { changedPackage, readPackage, sha } from "./exit-package-fixture";
 import { TEST_SOURCES, testSource } from "./fixtures/dataset-sources.js";
+import { readReviews, writeReviews } from "./evidence-review-journey.js";
 
 const url = process.env.TEST_CASH_DATABASE_URL;
 const restored = process.env.TEST_CASH_RESTORED === "1";
@@ -74,7 +82,9 @@ const tokens: Record<string, string> = {
 };
 const as = (token: string) => ({ ...headers, authorization: `Bearer gho_${token}` });
 const security: ApiSecurity = {
-  mode: "authenticated", audience: "cash-fixture",
+  mode: "authenticated", identityEnvironment: "dev", audience: "cash-fixture",
+  // These tests send far more changes in a few seconds than one person does (#1524).
+  quota: createRequestQuota({ principal: { burst: 10_000, perMinute: 10_000 }, institution: { burst: 10_000, perMinute: 10_000 } }),
   verifyIdentity: async request => {
     const authorization = request.headers.get("authorization") ?? "";
     const expired = authorization === "Bearer gho_expiredfixture";
@@ -522,6 +532,30 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(audit.items.some((event: { kind: string }) => event.kind.startsWith("financial.cash.review"))).toBe(false);
     expect((await sql`select kind from audit_events where subject_id=${row.id} and kind like 'financial.cash.review.%'`).length).toBe(6);
   }, 30_000);
+
+  // Each phase needs its own name: CI counts a name that passes in both as a failure.
+  for (const phase of ["live", "after restore"]) it.runIf(restored === (phase === "after restore"))(`keeps an audit chain that verifies and names an edited or missing review decision, ${phase} (#1275)`, async () => {
+    const url = process.env.TEST_CASH_DATABASE_URL!;
+    const chain = async () => (await verifyAuditChains(url)).organizations.find(row => row.organizationId === org)!;
+    const clean = await chain();
+    expect(clean, JSON.stringify(clean)).toMatchObject({ ok: true, unchained: 0 });
+    const [decision] = await sql`select a.sequence, d.id, d.reason from audit_events a join domain_cash_review_decisions d
+      on d.id::text = a.payload->'record'->>'id' where a.payload->'record'->>'table' = 'domain_cash_review_decisions' order by a.sequence limit 1`;
+    const asSuperuser = (edit: (tx: postgres.TransactionSql) => Promise<unknown>) => sql.begin(async tx => {
+      await tx`set local session_replication_role = replica`;
+      await edit(tx);
+    });
+    try {
+      await asSuperuser(tx => tx`update domain_cash_review_decisions set reason = 'edited' where id = ${decision.id}`);
+      expect((await chain()).broken).toMatchObject({ sequence: decision.sequence, reason: "record_changed" });
+      await asSuperuser(tx => tx`update domain_cash_review_decisions set id = ${randomUUID()}, reason = ${decision.reason} where id = ${decision.id}`)
+        .then(async () => expect((await chain()).broken).toMatchObject({ sequence: decision.sequence, reason: "record_missing" }));
+    } finally {
+      await asSuperuser(tx => tx`update domain_cash_review_decisions set id = ${decision.id}, reason = ${decision.reason}
+        where id = ${decision.id} or id::text not in (select payload->'record'->>'id' from audit_events where payload ? 'record')`);
+    }
+    expect((await chain()).ok).toBe(true);
+  });
 
   it.runIf(!restored)("activates one admitted runway capability per project and blocks it on revocation or supersession", async () => {
     const registry = `/v1/projects/${project}/model-registry`;
@@ -985,6 +1019,18 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     await expect(sql`update domain_cash_replays set result='{}' where idempotency_key='exact-cash'`).rejects.toMatchObject({ code: "23514" });
   }, 30_000);
 
+  // Each case stands alone and restores what it changes. The ids are stable, so a gate can name them (#1231).
+  it.runIf(!restored).each([["SR-05", "membershipRemoved"], ["SR-06", "grantRevoked"], ["SR-07", "tenantSwitched"], ["SR-08", "noMembership"]] as const)(
+    "%s: every surface of a stored cash run denies the next read and leaks nothing: %s (#1231)", async (_id, name) => {
+      const [stored] = await sql`select r.id, p.id as replay, w.id as review, w.reason from domain_cash_runs r
+        join domain_cash_replays p on p.original_run_id=r.id and p.idempotency_key='exact-cash'
+        join domain_cash_reviews w on w.run_id=r.id and w.idempotency_key='board-pack' where r.idempotency_key='durable-main'`;
+      const cases = await cashRunDenials({ sql, app, foreignApp: createApp(second, foreignOrg, security, undefined, undefined, undefined, undefined, options, bundles),
+        foreignOrg, headers, strangerHeaders: as("foreign"), org, user, project, runId: stored!.id, replayId: stored!.replay, reviewId: stored!.review,
+        privateValues: [stored!.reason, "9007199254740993"] });
+      await cases[name]();
+    }, 30_000);
+
   it.runIf(restored)("returns identical bytes from the restored database with a new API instance", async () => {
     const [row] = await sql`select id from domain_cash_runs where idempotency_key='durable-main'`;
     const result = await another.request(`${base}/${row.id}`, { headers });
@@ -1077,7 +1123,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       const before = await runRowCounts();
       await expect(first.transaction(org, async state => {
         await admitNewRunManifest(state, manifest, { organizationId: org, projectId: project, createdAt: new Date() });
-        state.auditEvents.push({ id: randomUUID(), organizationId: org, actorId: user, kind: "financial.cash.passed",
+        appendAuditEvent(state, { organizationId: org, actorId: user, kind: "financial.cash.passed",
           subjectType: "cash_run", subjectId: "never-written", payload: {}, createdAt: new Date() });
       })).rejects.toThrow("run_manifest_v2_required");
       expect(await runRowCounts()).toEqual(before);
@@ -1685,6 +1731,40 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       .map((row: Context) => [row.scenarioName, row.modelVersion])).toEqual([["Downside", 2]]);
   });
 
+  it.runIf(!restored)("hands every stored cash result to a reader outside GeFi, except those whose data terms lapsed (#1518)", async () => {
+    const scratch = mkdtempSync(join(tmpdir(), "gefi-cash-exit-")), folder = join(scratch, "package");
+    try {
+      const { sha256 } = await exportTenant({ url: process.env.TEST_CASH_DATABASE_URL!, organizationId: org, folder });
+      const { report } = readPackage(folder, "--sha256", sha256);
+      expect(report).toMatchObject({ ok: true, comparedWithSeparateDigest: true });
+      const runs = await sql`select r.id, exists (select 1 from domain_dataset_artifact_handling h where h.cash_run_id = r.id) as lapsed
+        from domain_cash_runs r where r.organization_id = ${org} and r.receipt_id is not null order by r.id`;
+      expect(runs.filter(run => run.lapsed).length).toBeGreaterThan(0);
+      expect(report.runs.cashResultsRecalculated).toEqual(runs.filter(run => !run.lapsed).map(run => run.id));
+      expect(report.runs.cashResultsNotRecalculated.filter((row: { reason: string }) => row.reason === "result withheld").map((row: { run: string }) => row.run)).toEqual(runs.filter(run => run.lapsed).map(run => run.id));
+
+      // The reader names a change in a decision, a manifest, a result or a withheld value, although every digest in the package fits.
+      let copies = 0;
+      const error = (table: string, edit: Parameters<typeof changedPackage>[3], from = folder) => {
+        const copy = changedPackage(from, join(scratch, `copy-${++copies}`), table, edit);
+        return { copy, error: readPackage(copy).report.error as string };
+      };
+      expect(error("domain_cash_review_decisions", row => ({ ...row, reason: "edited" })).error).toMatch(/^audit_record_changed:/);
+      expect(error("domain_cash_review_decisions", () => null).error).toMatch(/^audit_record_missing:/);
+      expect(error("domain_run_manifests", row => ({ ...row, manifest: { ...row.manifest as object, body: { ...(row.manifest as { body: object }).body, sourceRevision: "0".repeat(40) } } })).error).toMatch(/^run_manifest_changed:/);
+      const artifact = (await sql`select o.receipt->'artifact'->>'id' as id from domain_cash_runs r join domain_run_outputs o on o.id = r.receipt_id and o.organization_id = r.organization_id
+        where r.id = ${report.runs.cashResultsRecalculated[0]}`)[0].id as string;
+      const forged = (content: unknown) => { const result = JSON.parse(String(content)); result.result.periods[0].closingMinor = "1"; return JSON.stringify(result); };
+      expect(error("artifacts", row => row.id === artifact ? { ...row, content: forged(row.content) } : row).error).toBe(`artifact_changed:${artifact}`);
+      const step = error("artifacts", row => row.id === artifact ? { ...row, content: forged(row.content), sha256: sha(forged(row.content)) } : row);
+      expect(step.error).toMatch(/^cash_receipt_differs:/);
+      const forgedSha = sha(forged(JSON.parse(readFileSync(join(folder, "tables/artifacts.jsonl"), "utf8").split("\n").find(line => line.includes(artifact))!).content));
+      expect(error("domain_run_outputs", row => { const receipt = row.receipt as { artifact: { id: string } };
+        return receipt.artifact.id === artifact ? { ...row, receipt: { ...receipt, artifact: { ...receipt.artifact, sha256: forgedSha } } } : row; }, step.copy).error).toMatch(/^cash_result_differs:/);
+      expect(error("domain_dataset_snapshots", row => ({ ...row, body: {} })).error).toBe("withheld_value_present:domain_dataset_snapshots");
+    } finally { rmSync(scratch, { recursive: true, force: true }); }
+  }, 30_000);
+
   // ci/run.py requires each named case to pass in exactly one phase, so the live and restored readings are two cases.
   for (const phase of ["live", "after restore"]) it.runIf(restored === (phase === "after restore"))(`builds an evidence bundle from every stored cash run ${phase} (#1262)`, async () => {
     const stored = await first.transaction(org, async state => state.cashRuns.map(row => {
@@ -1713,4 +1793,16 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(bundles[replayed]!.subjectDigest).toBe(before.subjectDigest);
     expect(bundles[replayed]!.bundleDigest).not.toBe(before.bundleDigest);
   });
+
+  // #1264: a scoped review of a cash run. Its older, unscoped cash reviews are listed beside it and approve no scope.
+  for (const phase of ["live", "after restore"]) it.runIf(restored === (phase === "after restore"))(`reviews the evidence of one stored cash run ${phase} (#1264)`, async () => {
+    const [run] = await sql`select id, created_by from domain_cash_runs where idempotency_key='scenario-upside'`;
+    const fixture = { url: url!, repo: first, org, project, subject: { kind: "cash_run" as const, id: run!.id as string }, creator: run!.created_by as string, datasets: true };
+    await (restored ? readReviews : writeReviews)(fixture);
+    const view = await (await app.request(`/v1/projects/${project}/evidence-reviews?kind=cash_run&id=${run!.id}`, { headers })).json();
+    const older = await sql`select id, requested_by from domain_cash_reviews where run_id=${run!.id}`;
+    expect(older.length).toBeGreaterThan(0);
+    expect(view.unscopedReviews.map((review: { reviewId: string }) => review.reviewId).sort()).toEqual(older.map(row => row.id).sort());
+    expect(view.unscopedReviews[0]).toMatchObject({ scope: null, subject: fixture.subject, requestedBy: older[0]!.requested_by, decisions: expect.any(Array) });
+  }, 60_000);
 });

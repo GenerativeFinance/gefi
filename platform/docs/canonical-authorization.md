@@ -129,13 +129,13 @@ private and non-cacheable.
 
 To run hosted acceptance, the operator must supply:
 
-- An authorized **staging GitHub OAuth app** configured for the staging session
-  issuer’s callback, plus a staging test account linked by immutable
-  `github|<id>` to a canonical PostgreSQL user. Give that user current membership
-  and a grant to a disposable staging project. Issue a revocable
-  app-specific OAuth user token and arrange a replacement session for recovery.
-- The private staging `gefi-auth` Worker with
-  `GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET` stored there. Set
+- A **staging Google OAuth client** configured for the web app's staging
+  callback, plus a staging test account linked by immutable `google|<id>` to a
+  canonical PostgreSQL user. Give that user current membership and a grant to a
+  disposable staging project, and arrange a second sign-in for recovery. GitHub
+  OAuth is accepted in `dev` only (#1256).
+- The private staging `gefi-auth` Worker with `GOOGLE_OAUTH_CLIENT_ID` set to
+  that client's id. It needs no client secret. Set
   `AUTH_USER_AUDIENCE` and canonical `GEFI_IDENTITY_AUDIENCE` to the same
   staging audience, for example `gefi-api:user:staging`. The trusted relay must
   mount `GEFI_IDENTITY_SOCKET` for the canonical Node process.
@@ -159,7 +159,7 @@ Use these diagnostics during staging qualification:
 | --- | --- |
 | Web control proxy returns `503 runtime_not_configured` | Web mode or owner origin configuration failed validation. In controlled demo mode, set `API_INTERNAL_URL` explicitly for staging because omitting it selects the local demo default. |
 | Web control proxy returns `503 control_api_unavailable` | The configured owner could not be reached through the proxy. |
-| Owner startup reports missing OAuth app or audience configuration | The private relay answered the credential-free probe and the Worker reported missing bindings. Check `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET` and `AUTH_USER_AUDIENCE` on the private Worker. |
+| Owner startup reports missing OAuth app or audience configuration | The private relay answered the credential-free probe and the Worker reported missing bindings. Check `GOOGLE_OAUTH_CLIENT_ID` and `AUTH_USER_AUDIENCE` on the private Worker (in `dev`, the two `GITHUB_OAUTH_*` bindings also count). |
 | Owner startup reports an unavailable relay or invalid startup response | Check the socket and the fixed private `POST /v1/verify` relay. |
 | The private probe succeeds, but a known current fixture user gets `503 identity_verifier_unavailable` from owner `/v1/auth/me` during the controlled outage | The credentialed verifier call failed. A successful readiness probe checks the relay and bindings without calling GitHub. Use the staged fixture to confirm a provider outage and recovery. |
 
@@ -175,8 +175,8 @@ module on loopback. Its probe never calls GitHub.
 
 | # | Setting | Supplied by / stored in | If missing or wrong | Offline check |
 | --- | --- | --- | --- | --- |
-| 1 | `GITHUB_OAUTH_CLIENT_ID` | Owner; a binding on the private staging `gefi-auth` Worker | Startup: "missing its OAuth app or audience configuration"; `/ready` identity `unavailable` | readiness and startup tests, one case per missing binding |
-| 2 | `GITHUB_OAUTH_CLIENT_SECRET` | Owner; a Worker secret only (never in the API, relay, web app or this repository) | Same as 1 | Same as 1 |
+| 1 | `GOOGLE_OAUTH_CLIENT_ID` | Owner; a binding on the private staging `gefi-auth` Worker, equal to the web app's client id | Startup: "missing its OAuth app or audience configuration"; `/ready` identity `unavailable` | readiness and startup tests, one case per missing binding |
+| 2 | `AUTH_ENVIRONMENT` | `wrangler.jsonc` sets `staging` on the Worker | An unset or unknown value: same as 1 | `issuers.test.ts`, environment scoping |
 | 3 | `AUTH_USER_AUDIENCE` | Owner; a binding on the Worker | Same as 1 | Same as 1 |
 | 4 | `GEFI_IDENTITY_AUDIENCE` | Operator; the API process environment, equal to item 3 | The API refuses to start without it. A mismatch still passes startup and `/ready`, because the probe carries no credential, but every user envelope gets 401 `unauthorized`. Compare item 3 with item 4 directly. | `identity-readiness.test.ts` API-side settings |
 | 5 | `GEFI_AUTH_ORIGIN` | Operator; the relay environment. Routing to the private Worker belongs to the owner. | The relay exits 1 on an unsafe origin. An unreachable origin gives the relay 503 `auth_unavailable`, startup "relay is unavailable or returned an invalid startup response" and `/ready` identity `unavailable`. | `identity-relay.test.ts` unsafe configuration; readiness and startup unreachable case |
@@ -215,7 +215,7 @@ readback, and rejection of service and participant credentials.
 
 Accepted identity issuers are configuration, not code.
 
-- **One value, two copies.** The gefi-auth verifier reads `infrastructure/cloudflare/workers/auth/src/issuers.json`. The API reads an identical copy at `platform/apps/api/src/identity-issuers.json`. `platform/ci/tests/test_identity_issuers.py` fails if the copies differ, or if an issuer or key-set URL appears as a literal in the verifier source or `authorization.ts`.
+- **One value, three copies.** The gefi-auth verifier reads `infrastructure/cloudflare/workers/auth/src/issuers.json`. The API and the web app read identical copies at `platform/apps/api/src/identity-issuers.json` and `platform/apps/web/src/lib/identity-issuers.json`. `platform/ci/tests/test_identity_issuers.py` fails if the copies differ, or if an issuer or key-set URL appears as a literal in the verifier source or `authorization.ts`.
 - **Per environment.** Each environment (`dev`, `staging`, `prod`) lists entries of kind `oidc` or `github-oauth`.
   - An `oidc` entry gives the issuer, the accepted `iss` values, the JWKS URL, the binding that holds the client id (the audience), the subject prefix and pattern, whether a verified email is required, and `mfa`.
   - The verifier selects the environment from `AUTH_ENVIRONMENT`, which `wrangler.jsonc` sets per Wrangler environment. The API selects it from `GEFI_IDENTITY_ENVIRONMENT`.
@@ -229,7 +229,8 @@ Accepted identity issuers are configuration, not code.
   - A `github-oauth` entry with `mfa` set refuses every GitHub token, because GitHub OAuth asserts no assurance claim.
 - **Users resolve by issuer-namespaced subject only** (`google|…`, `github|…`). They never resolve by email.
 - **Key rotation.** The verifier fetches the provider's JWKS on demand and refetches when it sees an unknown `kid`, so a provider rotating keys needs no change here. Changing an issuer's JWKS URL or client id is a configuration change to both copies, reviewed like code. Rotating an OAuth client secret is covered by `platform/docs/security/secrets-inventory.md`.
-- **Not decided.** The committed configuration encodes the behaviour on main at `7ea8ec55`: Google and GitHub are accepted in every environment, and no entry requires MFA. The identity provider, the MFA claim, the verifier and GitHub's restriction to `dev` are owner decisions in #1256. No default is applied before its date.
+- **Decided on [#1256](https://github.com/GenerativeFinance/gefi/issues/1256#issuecomment-7973674579), 23 December 2026.** Google OIDC is accepted in every environment, and GitHub OAuth in `dev` only. A GitHub token is refused with 401 in `staging` and `prod`, and by an API with `GEFI_IDENTITY_ENVIRONMENT` unset.
+- **Still open: MFA.** No entry requires it. The owner turns it on only after a test sign-in shows whether Google's ID token carries `amr` or `acr`.
 
 ### Canonical process
 
@@ -258,14 +259,83 @@ current server-side membership, not the demo identity.
 Today's complete route allowlist is in `authorization.ts`. Known reads require
 membership. Model/tool mutations require owner/admin/analyst/developer. Federation
 administration requires owner/admin/developer. User credentials cannot submit
-participant updates. Organization provisioning and identity/role administration
-are not public API routes. Unknown routes/methods default to denial; future feature
+participant updates. Organization provisioning is not a public API route. Unknown routes/methods default to denial; future feature
 modules must register a reviewed policy instead of acquiring blanket access.
 
 For isolated tests/demos, memory must be explicitly injected or `{mode:"demo"}`
 passed. Demo mode is rejected in a production process. Persistence process tests
 use a localhost-only, `NODE_ENV=test` guarded fixture bootstrap instead of weakening
 the ordinary runtime's missing-adapter guard.
+
+### Project administration (#1276)
+
+Owners and admins create and archive projects and manage grants through the API. Every change writes one audit event in
+the same transaction. Only owners and admins see those events in `GET /v1/audit`.
+
+| Route | Effect | Refusals |
+| --- | --- | --- |
+| `POST /v1/projects` with `Idempotency-Key`, `{name}` | 201 with the project, its first name and a grant of every permission to the creator. The same caller, key and name return the same project with 200. | 400 `invalid_idempotency_key`, `validation_failed`; 409 `idempotency_conflict` |
+| `POST /v1/projects/:projectId/archive` | Closes the project to every reader. Its records and audit events stay. No route reopens it. | 404 `not_found` |
+| `GET /v1/projects/:projectId/grants` | Every grant on the project, including revoked ones | 404 `not_found` |
+| `PUT /v1/projects/:projectId/grants/:userId`, `{permissions, expiresAt?}` | 201 for a new or reopened grant, 200 for a changed or unchanged one. The request replaces the whole grant. | 400 `validation_failed`, `grant_expiry_in_past`; 403 `grant_exceeds_actor`; 404 `not_found`; 409 `grantee_not_member`, `last_project_administrator` |
+| `POST /v1/projects/:projectId/grants/:userId/revocations` | Revokes the grant now | 404 `not_found`; 409 `last_project_administrator` |
+
+- Any other role gets 403 `permission_denied`. An owner or admin without a current grant on the project gets 404, as for
+  a project that does not exist.
+- `grant_exceeds_actor` covers permissions the caller's own grant lacks, and an expiry later than the caller's own.
+- `last_project_administrator` refuses a change that would leave no active owner or admin with a grant that never expires.
+  Archiving the project needs no successor. The member routes below do not refuse for this reason, and name the project
+  instead. An operator then has to add a grant, as after disabling a user.
+- These routes run in `Repository.administer`, which may write projects and grants. The ordinary transaction still
+  refuses them, and neither may write memberships or users.
+
+### Members and invitations (#1276)
+
+Owners and admins manage who belongs to the organisation. There is no open sign-up: an account is created only when an
+invited person first signs in (owner decision, 24 December 2026).
+
+| Route | Effect | Refusals |
+| --- | --- | --- |
+| `GET /v1/members` | Current members with email, name and role | |
+| `PUT /v1/members/:userId`, `{role}` | Changes the role from the next request on | 400 `validation_failed`; 403 `role_exceeds_actor`; 404 `not_found`; 409 `last_owner_required` |
+| `POST /v1/members/:userId/removal` | Ends the membership, every project grant and every browser session in one transaction | 403 `role_exceeds_actor`; 404 `not_found`; 409 `last_owner_required` |
+| `GET /v1/invitations` | Every invitation with its status: `open`, `accepted`, `revoked` or `expired` | |
+| `POST /v1/invitations`, `{email, role}` | 201 with a token, shown once. It works once, for 7 days. | 400 `validation_failed`; 403 `role_exceeds_actor`; 409 `already_member`, `invitation_open` |
+| `POST /v1/invitations/:invitationId/revocations` | Withdraws an invitation nobody has used | 403 `role_exceeds_actor`; 404 `not_found`; 409 `invitation_used` |
+| `POST /v1/invitations/acceptances`, `{token}` | 201: the signed-in person joins with the invited role | 400 `validation_failed`; 403 `invitation_identity_mismatch`, `account_unavailable`; 404 `not_found`; 409 `invitation_used`, `invitation_expired`, `invitation_revoked`, `already_member`, `email_in_use` |
+
+- **Accepting** is the one route for a signed-in person who is not a member. It needs no browser session, because opening
+  one needs a membership. The identity provider must have proved the invited address (`email_verified`). GitHub tokens
+  never do, so nobody joins with one. The account is then bound to the verified issuer and subject, not to the address.
+- **`email_in_use`:** the address belongs to an account with another identity. It is never handed over; an operator decides.
+- **GeFi sends no email.** The administrator passes the link on. PostgreSQL stores only the SHA-256 of the token.
+- An invitation stops working when its inviter can no longer give that role.
+- `role_exceeds_actor`: only an owner may invite, change or remove an owner. `last_owner_required` counts owners who are
+  not disabled.
+- A removal or role change is never refused because of projects. The answer lists `projectsWithoutAdministrator`.
+- **A removed member keeps a row** with the role `removed` and `removed_at`. No version of the API accepts that role, so an
+  older one refuses the person after a rollback too. Inviting them again reopens the row, but not their grants or sessions.
+- Audit events name people by user id only, because an audit event is never deleted.
+- These routes run in `Repository.administerMembers`. No other transaction may write memberships or invitations.
+
+### Access review
+
+`POST /v1/access-reviews` with `{dormantAfterDays?, expiringWithinDays?}` (defaults 90 and 30) shows an owner or admin
+every member's role and current project grants, and flags what needs a decision. It changes no access. The response holds
+user and project ids, project names and no person's name or email. The digest of the review is written to the audit log
+as `access_review.recorded`, so a saved copy can be checked later.
+
+| Finding | Meaning |
+| --- | --- |
+| `dormant`, `no_recorded_activity` | The member's newest audit event is older than the limit, or there is none. Browser sign-ins and changes are logged. Reads with a command-line token are not. |
+| `no_linked_identity` | The user cannot sign in: no issuer and subject is linked. |
+| `disabled_with_grants` | The user is disabled but still holds grants. They have no effect until the user is enabled again. |
+| `expires_soon` | The grant ends within the limit. |
+| `external_without_expiry` | A `reviewer` or `regulator` holds a grant that never expires. |
+| `no_administrator`, `administrator_expires` | No active owner or admin holds a grant on the project, or only grants that expire. |
+| `similar_name` | Another open project's name differs only by case, accents, spacing or punctuation. |
+
+Directory groups, service accounts and two-person elevation are not implemented (#1517).
 
 ### Runtime modes
 

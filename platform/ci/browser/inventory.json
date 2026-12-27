@@ -320,6 +320,19 @@
       "last_true_pass": null
     },
     {
+      "script": "content-policy-browser-check.mjs",
+      "package_script": [
+        "test:content-policy-browser"
+      ],
+      "needs": [],
+      "runner": "self_hosted",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-self-hosted",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "contrast-browser-check.mjs",
       "package_script": [
         "test:contrast-browser"
@@ -425,10 +438,10 @@
         "DATASET_BROWSER_DENIED_AUTHORIZATION",
         "DATASET_BROWSER_FIXTURE_AUTHORIZATION"
       ],
-      "runner": "url",
+      "runner": "external",
       "owner": "unassigned: owner decision on #1230",
-      "batch": "nightly-url-02",
-      "skip_reason": null,
+      "batch": null,
+      "skip_reason": "needs DATASET_BROWSER_DENIED_AUTHORIZATION, DATASET_BROWSER_FIXTURE_AUTHORIZATION: no synthetic fixture in CI yet",
       "next_review": null,
       "last_true_pass": null
     },
@@ -538,6 +551,20 @@
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-03",
       "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "evidence-review-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "GEFI_PACK_PYTHON",
+        "PATH"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs PostgreSQL, Python and the owner API, started by round-pack-fixture.mjs: no job starts them for browser checks yet",
       "next_review": null,
       "last_true_pass": null
     },
@@ -654,8 +681,8 @@
       "needs": [],
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
-      "batch": "nightly-url-11",
-      "skip_reason": null,
+      "batch": null,
+      "skip_reason": "needs serve-fund-cash-fixture.mts (its own PostgreSQL database, Python and API, and a web app on that API): no synthetic fixture in CI yet",
       "next_review": null,
       "last_true_pass": null
     },
@@ -916,6 +943,17 @@
       "last_true_pass": null
     },
     {
+      "script": "learning-case-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-12",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "learning-journey-browser-check.mjs",
       "package_script": [],
       "needs": [],
@@ -1078,6 +1116,17 @@
       "last_true_pass": null
     },
     {
+      "script": "model-guides-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-12",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "model-results-browser-check.mjs",
       "package_script": [
         "test:model-results-browser"
@@ -1172,6 +1221,32 @@
       "last_true_pass": null
     },
     {
+      "script": "pack-journey-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "GEFI_PACK_ADMISSIONS",
+        "GEFI_PACK_PYTHON",
+        "PATH"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs PostgreSQL, Python and the owner API, started by round-pack-fixture.mjs: no job starts them for browser checks yet; also needs POST /v1/projects (#1903) and POST /v1/projects/:projectId/model-registry/:versionId (#2038)",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "pack-start-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs PostgreSQL, Python and the owner API, started by round-pack-fixture.mjs: no job starts them for browser checks yet; also needs POST /v1/projects (#1903)",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "packet-contents-browser-check.mjs",
       "package_script": [],
       "needs": [],
@@ -1231,6 +1306,21 @@
       "last_true_pass": null
     },
     {
+      "script": "pilot-shell-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "GEFI_PACK_MODE",
+        "PATH",
+        "PILOT_WEB_PORT"
+      ],
+      "runner": "self_hosted",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs PostgreSQL, Python and the owner API, started by round-pack-fixture.mjs: no job starts them for browser checks yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "portfolio-browser-check.mjs",
       "package_script": [
         "test:portfolio-browser"
@@ -1250,6 +1340,17 @@
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-06",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "project-jobs-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-12",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null
@@ -1361,6 +1462,19 @@
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-07",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "publications-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "GEFI_PUBLICATION_DRILL"
+      ],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-12",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null
@@ -1574,6 +1688,17 @@
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-08",
       "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "run-record-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs PostgreSQL, Python and the owner API, started by round-pack-fixture.mjs: no job starts them for browser checks yet",
       "next_review": null,
       "last_true_pass": null
     },
@@ -1880,6 +2005,17 @@
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-10",
       "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "venture-round-pack-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs PostgreSQL, Python and the owner API, started by round-pack-fixture.mjs: no job starts them for browser checks yet",
       "next_review": null,
       "last_true_pass": null
     },

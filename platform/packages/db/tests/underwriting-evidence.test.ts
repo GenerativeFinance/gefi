@@ -66,7 +66,7 @@ describe("GF-M91 technical-pricing evidence", () => {
     const project = "underwriting-research";
     const headers = { authorization: "Bearer gho_underwritingfixture", "X-Content-SHA256": hash(bundleBytes) };
     const security: ApiSecurity = {
-      mode: "authenticated", audience: "underwriting-evidence-fixture",
+      mode: "authenticated", identityEnvironment: "dev", audience: "underwriting-evidence-fixture",
       async verifyIdentity(request) {
         if (request.headers.get("authorization") !== headers.authorization) return { active: false };
         const now = Math.floor(Date.now() / 1000);

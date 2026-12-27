@@ -41,7 +41,6 @@ Standard library only.
 """
 from __future__ import annotations
 
-from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
 from fractions import Fraction as F
 import json
@@ -69,6 +68,17 @@ def parse_instant(text):
 
 def iso(d):
     return d.isoformat()
+
+
+def clone(value):
+    """A copy of plain JSON data. Several times faster than ``copy.deepcopy``."""
+    if type(value) is dict:
+        return {k: clone(v) for k, v in value.items()}
+    if type(value) is list:
+        return [clone(v) for v in value]
+    if value is None or type(value) in (str, int, float, bool):
+        return value
+    raise TypeError(f"not plain JSON data: {type(value).__name__}")
 
 
 # --------------------------------------------------------------------------- splits
@@ -522,7 +532,7 @@ def momentum_fixture(seed, first="2026-09-01", last="2027-08-31", names=7):
 
 
 def momentum_config(master, as_of):
-    c = deepcopy(master)
+    c = clone(master)
     c["asOfDate"] = as_of
     return c
 
@@ -556,7 +566,7 @@ def walk_forward_fixture(master, as_ofs, horizon_days, seed, cost="0.0015", buck
     periods = []
     for j, a in enumerate(as_ofs):
         d = parse_day(a)
-        cfg = deepcopy(master)
+        cfg = clone(master)
         cfg["asOfDate"] = a
         periods.append({"id": f"p{j}", "config": cfg,
                         "forwardReturns": {i: f"{rng.randint(-900, 900) / 10000:.4f}" for i in ids},
@@ -581,7 +591,7 @@ def momentum_future_mutations(config, rng):
         return rng.choice(js) if js else None
 
     def m(kind, fn):
-        c = deepcopy(config)
+        c = clone(config)
         if fn(c) is not False:
             yield kind, c
 
@@ -695,7 +705,7 @@ def multifactor_future_mutations(config, rng):
     future = _after(config["observations"], "publishedDate", d)
 
     def m(kind, fn):
-        c = deepcopy(config)
+        c = clone(config)
         if fn(c) is not False:
             yield kind, c
 
@@ -817,7 +827,7 @@ def changed_paths(a, b, prefix=""):
 def run_view(run, config, drop=INPUT_ECHO):
     """(None, stripped output) on success, or ('refused:<code>', None) if the run raised."""
     try:
-        return None, strip(run(deepcopy(config)), drop)
+        return None, strip(run(clone(config)), drop)
     except Exception as error:  # noqa: BLE001 - any refusal is recorded by code
         return f"refused:{getattr(error, 'code', type(error).__name__)}", None
 
@@ -827,7 +837,7 @@ def classify(run, base_config, mutated_config, drop=INPUT_ECHO, base_view=None, 
     'changed:<top-level keys>' (value leak). The base run must succeed.
     ``base_view`` may carry a precomputed stripped base output; ``sink`` (a list)
     receives the stripped mutated output when there is one."""
-    base = base_view if base_view is not None else strip(run(deepcopy(base_config)), drop)
+    base = base_view if base_view is not None else strip(run(clone(base_config)), drop)
     refused, out = run_view(run, mutated_config, drop)
     if refused:
         return refused

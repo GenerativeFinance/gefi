@@ -1,0 +1,252 @@
+{
+ "model": "GF-M39",
+ "module": "gefi_quant/fund_cash.py",
+ "producerVersion": "fund-cash-1.0.0",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Faults were written from the producer and its documented rules before its tests were read.",
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "fund_cash.py",
+   "old": "\"\"\"GF-M39 deterministic new-fund pacing with calls, defaults and recycling.\"\"\"\n",
+   "new": "\"\"\"GF-M39 deterministic new-fund pacing with calls, defaults and recycling.\"\"\"\n",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "comment-only",
+   "rule": "none: a comment changes the bytes, so a failure here would be a digest pin",
+   "file": "fund_cash.py",
+   "old": "\"\"\"GF-M39 deterministic new-fund pacing with calls, defaults and recycling.\"\"\"\n",
+   "new": "\"\"\"GF-M39 deterministic new-fund pacing with calls, defaults and recycling.\"\"\"\n# comment-only control\n",
+   "expectedFailingTests": [],
+   "acceptedEscape": "comment only: no rule changes"
+  },
+  {
+   "id": "ordinary-call-on-original-commitment",
+   "rule": "ordinary calls follow the remaining uncalled commitment",
+   "file": "fund_cash.py",
+   "old": "key: s[\"commitment\"] - s[\"ordinaryCalled\"] for key, s in states.items()",
+   "new": "key: s[\"commitment\"] for key, s in states.items()",
+   "expectedFailingTests": [
+    "test_fund_cash_fault_regressions.FundCashFaultRegressions.test_second_call_follows_the_remaining_uncalled_commitment"
+   ]
+  },
+  {
+   "id": "distribution-on-uncalled",
+   "rule": "distributions follow the original commitment",
+   "file": "fund_cash.py",
+   "old": "distributions = _allocate(v[\"lpDistributionsMinor\"], commitments)",
+   "new": "distributions = _allocate(v[\"lpDistributionsMinor\"], uncalled)",
+   "expectedFailingTests": [
+    "test_fund_cash.FundCashTests.test_hand_calls_distributions_defaults_and_recycling",
+    "test_fund_cash.FundCashTests.test_no_recycled_double_call_and_lp_allocations",
+    "test_fund_cash_dispersion.FundCashDispersionTests.test_beyond_term_call_is_kept_and_sorted_last",
+    "test_fund_cash_dispersion.FundCashDispersionTests.test_call_date_distribution_counts_frequencies_quantiles",
+    "test_fund_cash_dispersion.FundCashDispersionTests.test_consistency_check_reports_mismatch",
+    "test_fund_cash_dispersion.FundCashDispersionTests.test_degenerate_delay_has_zero_dispersion",
+    "test_fund_cash_dispersion.FundCashDispersionTests.test_first_funding_gap_date_distribution",
+    "test_fund_cash_dispersion.FundCashDispersionTests.test_immutability_proof_required_and_labels",
+    "test_fund_cash_dispersion.FundCashDispersionTests.test_infeasible_scenarios_retained_in_call_dates_excluded_from_dispersion",
+    "test_fund_cash_dispersion.FundCashDispersionTests.test_invalid_inputs",
+    "test_fund_cash_dispersion.FundCashDispersionTests.test_no_feasible_scenario_is_unavailable",
+    "test_fund_cash_dispersion.FundCashDispersionTests.test_per_period_dispersion_of_calls_cash_and_gap",
+    "test_fund_cash_dispersion.FundCashDispersionTests.test_reference_study_spec_executes",
+    "test_fund_cash_dispersion.FundCashDispersionTests.test_reproducible_from_seed",
+    "test_fund_cash_scenarios.FundCashForecastErrorTests.test_forecast_error_immutability_and_proof_required",
+    "test_fund_cash_scenarios.FundCashForecastErrorTests.test_hand_errors_mae_and_cumulative",
+    "test_fund_cash_scenarios.FundCashForecastErrorTests.test_look_ahead_and_invalid_observations",
+    "test_fund_cash_scenarios.FundCashForecastErrorTests.test_unmatched_listed_not_imputed",
+    "test_fund_cash_scenarios.FundCashScenarioTests.test_hand_scenario_metrics_and_beyond_term",
+    "test_fund_cash_scenarios.FundCashScenarioTests.test_immutability_and_proof_required",
+    "test_fund_cash_scenarios.FundCashScenarioTests.test_infeasible_shift_retained_not_dropped",
+    "test_fund_cash_scenarios.FundCashScenarioTests.test_invalid_timing_inputs",
+    "test_fund_cash_scenarios.FundCashScenarioTests.test_lcg_sequence_and_two_point_delays",
+    "test_fund_cash_scenarios.FundCashScenarioTests.test_nearest_rank_order_statistics",
+    "test_fund_cash_scenarios.FundCashScenarioTests.test_same_seed_identical_and_deterministic_mode",
+    "test_fund_cash_scenarios.ReferenceStudyInputTests.test_reference_study_specs_execute",
+    "test_fund_cash_stress.FundCashReconciliationTests.test_session03_fixtures_reconcile",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+    "test_session04_followup_receipts.Session04FollowUpReceiptTests.test_receipts_passed_and_replay_unchanged",
+    "test_session04_reopened_receipts.Session04ReopenedReceiptTests.test_receipts_passed_and_replay_unchanged"
+   ]
+  },
+  {
+   "id": "recallable-on-commitment",
+   "rule": "recallable amounts follow each LP's own distribution",
+   "file": "fund_cash.py",
+   "old": "new_recallable = _allocate(v[\"recallableLpDistributionsMinor\"], distributions)",
+   "new": "new_recallable = _allocate(v[\"recallableLpDistributionsMinor\"], commitments)",
+   "expectedFailingTests": [
+    "test_fund_cash_fault_regressions.FundCashFaultRegressions.test_recallable_amount_follows_the_distribution_each_lp_received"
+   ]
+  },
+  {
+   "id": "fulfillment-rounds-down",
+   "rule": "a partly met call rounds half to even",
+   "file": "fund_cash.py",
+   "old": "actual_ordinary = round_even(ordinary[key] * s[\"fulfillment\"], 1_000_000)",
+   "new": "actual_ordinary = ordinary[key] * s[\"fulfillment\"] // 1_000_000",
+   "expectedFailingTests": [
+    "test_fund_cash_exact_allocation.FundCashExactAllocationTests.test_fractional_fulfilment_rounds_half_to_even"
+   ]
+  },
+  {
+   "id": "recall-fulfillment-rounds-down",
+   "rule": "a partly met recall rounds half to even",
+   "file": "fund_cash.py",
+   "old": "actual_recall = round_even(recalled[key] * s[\"fulfillment\"], 1_000_000)",
+   "new": "actual_recall = recalled[key] * s[\"fulfillment\"] // 1_000_000",
+   "expectedFailingTests": [
+    "test_fund_cash_fault_regressions.FundCashFaultRegressions.test_recall_default_rounds_half_even_and_expenses_leave_cash"
+   ]
+  },
+  {
+   "id": "recall-ignores-default",
+   "rule": "a defaulting LP also defaults on recalls",
+   "file": "fund_cash.py",
+   "old": "actual_recall = round_even(recalled[key] * s[\"fulfillment\"], 1_000_000)",
+   "new": "actual_recall = recalled[key]",
+   "expectedFailingTests": [
+    "test_fund_cash_fault_regressions.FundCashFaultRegressions.test_recall_default_rounds_half_even_and_expenses_leave_cash"
+   ]
+  },
+  {
+   "id": "recallable-not-reduced",
+   "rule": "a recall uses up recallable capacity",
+   "file": "fund_cash.py",
+   "old": "s[\"recallableUncalled\"] - recalled[key] + new_recallable[key]",
+   "new": "s[\"recallableUncalled\"] + new_recallable[key]",
+   "expectedFailingTests": [
+    "test_fund_cash.FundCashTests.test_hand_calls_distributions_defaults_and_recycling",
+    "test_fund_cash_fault_regressions.FundCashFaultRegressions.test_recall_default_rounds_half_even_and_expenses_leave_cash",
+    "test_fund_cash_stress.FundCashReconciliationTests.test_session03_fixtures_reconcile",
+    "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+    "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt"
+   ]
+  },
+  {
+   "id": "investment-end-inclusive",
+   "rule": "a period ending on the investment end date may invest",
+   "file": "fund_cash.py",
+   "old": "if v[\"investmentsMinor\"] and b > invest_end:",
+   "new": "if v[\"investmentsMinor\"] and b >= invest_end:",
+   "expectedFailingTests": [
+    "test_fund_cash_dispersion.FundCashDispersionTests.test_infeasible_scenarios_retained_in_call_dates_excluded_from_dispersion",
+    "test_fund_cash_dispersion.FundCashDispersionTests.test_no_feasible_scenario_is_unavailable",
+    "test_fund_cash_dispersion.FundCashDispersionTests.test_reference_study_spec_executes",
+    "test_fund_cash_model.FundCashModelTests.test_follow_on_and_recycling_are_counted_once",
+    "test_fund_cash_model.FundCashModelTests.test_nonconventional_irr_keeps_both_analytical_roots_unselected",
+    "test_fund_cash_model.FundCashModelTests.test_seeded_dates_late_exits_population_and_seed_identity",
+    "test_fund_cash_scenarios.FundCashScenarioTests.test_infeasible_shift_retained_not_dropped",
+    "test_fund_cash_scenarios.ReferenceStudyInputTests.test_reference_study_specs_execute",
+    "test_fund_cash_stress.FundCashReconciliationTests.test_structure_errors",
+    "test_fund_cash_stress.FundCashReconciliationTests.test_tampered_outputs_fail_named_checks",
+    "test_fund_cash_stress.FundCashStressTests.test_accelerated_deployment_clamps_and_moves_recycling",
+    "test_fund_cash_stress.FundCashStressTests.test_baseline_hand_metrics",
+    "test_fund_cash_stress.FundCashStressTests.test_combined_stress_sets_liquidity_requirement",
+    "test_fund_cash_stress.FundCashStressTests.test_defaulting_participant_hand_cash_and_deltas",
+    "test_fund_cash_stress.FundCashStressTests.test_delayed_exits_and_beyond_term",
+    "test_fund_cash_stress.FundCashStressTests.test_over_acceleration_retained_as_infeasible",
+    "test_fund_cash_stress.FundCashStressTests.test_recycling_limit_override",
+    "test_fund_cash_stress.ValidationTests.test_immutability_and_proof_required",
+    "test_fund_cash_stress.ValidationTests.test_invalid_stress_inputs",
+    "test_fund_cash_stress.ValidationTests.test_reference_study_spec_executes",
+    "test_session04_followup_receipts.Session04FollowUpReceiptTests.test_receipts_passed_and_replay_unchanged",
+    "test_session04_reopened_receipts.Session04ReopenedReceiptTests.test_receipts_passed_and_replay_unchanged",
+    "test_session04_slice3_receipts.Session04SliceThreeReceiptTests.test_receipts_passed_and_replay_unchanged"
+   ]
+  },
+  {
+   "id": "recycling-end-inclusive",
+   "rule": "a period ending on the recycling end date may recycle",
+   "file": "fund_cash.py",
+   "old": "if v[\"recycledInvestmentMinor\"] and b > recycle_end:",
+   "new": "if v[\"recycledInvestmentMinor\"] and b >= recycle_end:",
+   "expectedFailingTests": [
+    "test_fund_cash_model.FundCashModelTests.test_follow_on_and_recycling_are_counted_once",
+    "test_fund_cash_stress.FundCashReconciliationTests.test_structure_errors",
+    "test_fund_cash_stress.FundCashReconciliationTests.test_tampered_outputs_fail_named_checks",
+    "test_fund_cash_stress.FundCashStressTests.test_accelerated_deployment_clamps_and_moves_recycling",
+    "test_fund_cash_stress.FundCashStressTests.test_baseline_hand_metrics",
+    "test_fund_cash_stress.FundCashStressTests.test_combined_stress_sets_liquidity_requirement",
+    "test_fund_cash_stress.FundCashStressTests.test_defaulting_participant_hand_cash_and_deltas",
+    "test_fund_cash_stress.FundCashStressTests.test_delayed_exits_and_beyond_term",
+    "test_fund_cash_stress.FundCashStressTests.test_over_acceleration_retained_as_infeasible",
+    "test_fund_cash_stress.FundCashStressTests.test_recycling_limit_override",
+    "test_fund_cash_stress.ValidationTests.test_immutability_and_proof_required",
+    "test_fund_cash_stress.ValidationTests.test_invalid_stress_inputs",
+    "test_fund_cash_stress.ValidationTests.test_reference_study_spec_executes",
+    "test_session04_slice3_receipts.Session04SliceThreeReceiptTests.test_receipts_passed_and_replay_unchanged"
+   ]
+  },
+  {
+   "id": "recycling-limit-inclusive",
+   "rule": "recycling exactly up to the limit is allowed",
+   "file": "fund_cash.py",
+   "old": "if recycled_total > limit:",
+   "new": "if recycled_total >= limit and recycled_total:",
+   "expectedFailingTests": [
+    "test_fund_cash_model.FundCashModelTests.test_follow_on_and_recycling_are_counted_once",
+    "test_fund_cash_stress.FundCashReconciliationTests.test_structure_errors",
+    "test_fund_cash_stress.FundCashReconciliationTests.test_tampered_outputs_fail_named_checks",
+    "test_fund_cash_stress.FundCashStressTests.test_accelerated_deployment_clamps_and_moves_recycling",
+    "test_fund_cash_stress.FundCashStressTests.test_baseline_hand_metrics",
+    "test_fund_cash_stress.FundCashStressTests.test_combined_stress_sets_liquidity_requirement",
+    "test_fund_cash_stress.FundCashStressTests.test_defaulting_participant_hand_cash_and_deltas",
+    "test_fund_cash_stress.FundCashStressTests.test_delayed_exits_and_beyond_term",
+    "test_fund_cash_stress.FundCashStressTests.test_over_acceleration_retained_as_infeasible",
+    "test_fund_cash_stress.FundCashStressTests.test_recycling_limit_override",
+    "test_fund_cash_stress.ValidationTests.test_immutability_and_proof_required",
+    "test_fund_cash_stress.ValidationTests.test_invalid_stress_inputs",
+    "test_fund_cash_stress.ValidationTests.test_reference_study_spec_executes",
+    "test_session04_slice3_receipts.Session04SliceThreeReceiptTests.test_receipts_passed_and_replay_unchanged"
+   ]
+  },
+  {
+   "id": "expenses-omitted",
+   "rule": "expenses leave fund cash",
+   "file": "fund_cash.py",
+   "old": "            - v[\"feesMinor\"]\n            - v[\"expensesMinor\"]\n            - v[\"lpDistributionsMinor\"]\n        )\n        gap",
+   "new": "            - v[\"feesMinor\"]\n            - v[\"lpDistributionsMinor\"]\n        )\n        gap",
+   "expectedFailingTests": [
+    "test_fund_cash_fault_regressions.FundCashFaultRegressions.test_recall_default_rounds_half_even_and_expenses_leave_cash"
+   ]
+  },
+  {
+   "id": "gap-ignores-recycling-reserve",
+   "rule": "the gap keeps the recycling reserve funded",
+   "file": "fund_cash.py",
+   "old": "gap = checked(max(0, recycle_pool - cash))",
+   "new": "gap = checked(max(0, -cash))",
+   "expectedFailingTests": [
+    "test_fund_cash_stress.FundCashStressTests.test_defaulting_participant_hand_cash_and_deltas",
+    "test_session04_slice3_receipts.Session04SliceThreeReceiptTests.test_receipts_passed_and_replay_unchanged"
+   ]
+  },
+  {
+   "id": "share-binary-float",
+   "rule": "pro-rata shares are exact rationals",
+   "file": "fund_cash.py",
+   "old": "{key: Fraction(total * value, denominator) for key, value in weights.items()}",
+   "new": "{key: Fraction(total * value / denominator) for key, value in weights.items()}",
+   "expectedFailingTests": [
+    "test_fund_cash_exact_allocation.FundCashExactAllocationTests.test_int64_call_allocation_ranks_remainders_exactly",
+    "test_fund_cash_fault_regressions.FundCashFaultRegressions.test_recallable_amount_follows_the_distribution_each_lp_received",
+    "test_fund_cash_fault_regressions.FundCashFaultRegressions.test_second_call_follows_the_remaining_uncalled_commitment"
+   ]
+  }
+ ],
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "ordinary-call-on-original-commitment",
+   "recallable-on-commitment",
+   "recall-fulfillment-rounds-down",
+   "recall-ignores-default",
+   "expenses-omitted"
+  ],
+  "caughtOnlyByEvaluationTests": []
+ },
+ "measured": "22 Dec 2026, Python 3.13, local. Before: whole quant-engine discovery (2,240 tests) on main e4ecc3ca. After, and the expected ids: every quant-engine test file that executes the module or starts a process, with this change present; the comment-only control found no digest pin."
+}

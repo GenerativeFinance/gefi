@@ -2,7 +2,8 @@
 
 **Status on 14 December 2026: nothing here has run against staging.** No staging environment exists (#1283 and #1284 are
 open), so there are no scheduled backups, no restore-check records and no recovery exercise. The host's backup facility,
-schedule and retention are chosen by ADR-0002 (#1256, answer by 29 December 2026) and declared by #1283. This file
+schedule and retention depend on the provider of the managed region ADR-0002 chose (row 1256-1, 23 December 2026), which is
+not named yet, and are declared by #1283. This file
 records the procedure and the code that will produce the evidence; it records no RPO, RTO or backup id.
 
 The recovery targets in #1281 (15 minutes RPO, 4 hours RTO when this was written) are planning hypotheses until an
@@ -14,7 +15,7 @@ To fill in after #1283 is applied:
 
 | Field | Value | Source |
 |---|---|---|
-| Facility | not decided | ADR-0002 (#1256), declared in `platform/infra/staging/` (#1283) |
+| Facility | not decided | the managed region's provider (row 1256-1; none named), declared in `platform/infra/staging/` (#1283) |
 | Schedule | not decided | #1283 |
 | Retention | not decided | #1283 |
 | Location | not decided | #1283 |
@@ -46,9 +47,9 @@ One check:
      belongs to #1253. Whichever of #1253 and this issue merges second adds its deletion-ledger replay here.
 
    The first check has no previous passing record and sets the baseline.
-5. Verifies the audit hash chain with the #1275 verifier. **That verifier does not exist yet**, so every check today
-   ends `blocked` with `audit_chain_verifier_unavailable:#1275`, and never `passed`. A rejected chain gives
-   `audit_chain_invalid:<detail>`.
+5. Verifies every organisation's [audit hash chain](../security/audit-chain.md) (#1275). A rejected chain gives
+   `audit_chain_invalid:<detail>`. A check run without the verifier ends `blocked` with
+   `audit_chain_verifier_unavailable:#1275`, and never `passed`.
 6. Drops the restored copy, whatever the outcome, and records that it is gone.
 
 The record (`gefi.restore-check/v1`) holds the backup id, file digest and size, per-table row counts and digests, the
@@ -113,7 +114,7 @@ delivery needs #1282's authorization. Until then only the stub transport in the 
 
 ## Disaster-recovery exercise
 
-Run only with the owner's authorization, on staging, by the break-glass holder #1258 names (not yet named). No real
+Run only with the owner's authorization, on staging, by the break-glass holder, who is the owner (row 1258-8). No real
 customer data is involved.
 
 1. **Before.** Record:
@@ -157,4 +158,4 @@ customer data is involved.
 | Local restore-check tests | anyone | none: disposable local cluster, synthetic rows |
 | Scheduled restore check on staging backups | the job, once scheduled | the host and job from #1283 and #1284 |
 | Real notification delivery | the job | #1282 incident contact and transport |
-| DR exercise | break-glass holder (#1258) | owner's authorization for the exercise |
+| DR exercise | the owner, as break-glass holder (row 1258-8) | owner's authorization for the exercise |

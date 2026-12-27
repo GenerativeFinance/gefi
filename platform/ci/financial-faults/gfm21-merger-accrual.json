@@ -1,0 +1,475 @@
+{
+  "model": "GF-M21",
+  "module": "gefi_quant/merger_accrual.py",
+  "producerVersion": "merger-accrual-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "merger_accrual.py",
+      "old": "if identity in result or not isinstance(entry[\"role\"], str) or",
+      "new": "if identity in result or not isinstance(entry[\"role\"], str) or",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "account-twice",
+      "rule": "an account appears once",
+      "file": "merger_accrual.py",
+      "old": "if identity in result or not isinstance(entry[\"role\"], str) or",
+      "new": "if not isinstance(entry[\"role\"], str) or",
+      "expectedFailingTests": [
+        "test_merger_accrual.MergerAccrualTests.test_invalid_duplicate_dates_money_and_opening_reconciliation"
+      ]
+    },
+    {
+      "id": "role",
+      "rule": "an account has a known role",
+      "file": "merger_accrual.py",
+      "old": " or entry[\"role\"] not in roles:",
+      "new": ":",
+      "expectedFailingTests": [
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "opening-negative",
+      "rule": "an opening amount is not negative",
+      "file": "merger_accrual.py",
+      "old": "\"amount\": _money(entry[\"amountMinor\"], group, True),",
+      "new": "\"amount\": _money(entry[\"amountMinor\"], group),",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_opening_amounts_that_still_add_up"
+      ]
+    },
+    {
+      "id": "change-twice",
+      "rule": "a change appears once",
+      "file": "merger_accrual.py",
+      "old": "if identity in result or identity not in accounts:",
+      "new": "if identity not in accounts:",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_names"
+      ]
+    },
+    {
+      "id": "policy-name",
+      "rule": "only the known policy is used",
+      "file": "merger_accrual.py",
+      "old": "            raise NumericalError(\"ACCRUAL_POLICY\", \"accrualPolicy\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "acquired-value",
+      "rule": "an acquired asset opens at its fair value",
+      "file": "merger_accrual.py",
+      "old": "account[\"amount\"] == int(fair_assets[item][\"fairValueMinor\"])",
+      "new": "True",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_opening_amounts_that_still_add_up"
+      ]
+    },
+    {
+      "id": "acquired-role",
+      "rule": "an acquired asset has the right role",
+      "file": "merger_accrual.py",
+      "old": "_require(role == expected_role,",
+      "new": "_require(True,",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_acquired_assets"
+      ]
+    },
+    {
+      "id": "acquired-all",
+      "rule": "every acquired asset has an account",
+      "file": "merger_accrual.py",
+      "old": "_require(set(allocated) == set(fair_assets),",
+      "new": "_require(True,",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_acquired_assets"
+      ]
+    },
+    {
+      "id": "acquired-twice",
+      "rule": "an acquired asset has one account",
+      "file": "merger_accrual.py",
+      "old": "item in fair_assets and item not in allocated",
+      "new": "item in fair_assets",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_acquired_assets"
+      ]
+    },
+    {
+      "id": "allocation-other",
+      "rule": "other assets name no acquired asset",
+      "file": "merger_accrual.py",
+      "old": "                raise NumericalError(\"ACCRUAL_UNEXPECTED_ALLOCATION_ID\", identity)\n        _require(set(allocated)",
+      "new": "                pass\n        _require(set(allocated)",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_acquired_assets"
+      ]
+    },
+    {
+      "id": "goodwill-value",
+      "rule": "goodwill opens at its value",
+      "file": "merger_accrual.py",
+      "old": "sum(x[\"amount\"] for x in goodwill) == int(pa[\"goodwillMinor\"])",
+      "new": "True",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_opening_amounts_that_still_add_up"
+      ]
+    },
+    {
+      "id": "liability-sum",
+      "rule": "the liabilities add up",
+      "file": "merger_accrual.py",
+      "old": "_require(sum(x[\"amount\"] for x in liabilities.values()) == int(closing[\"otherLiabilitiesMinor\"]),",
+      "new": "_require(True,",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_opening_totals"
+      ]
+    },
+    {
+      "id": "equity-sum",
+      "rule": "the equity adds up",
+      "file": "merger_accrual.py",
+      "old": "_require(checked(sharecapital + retained) == int(closing[\"equityMinor\"]),",
+      "new": "_require(True,",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_opening_totals"
+      ]
+    },
+    {
+      "id": "assumed-value",
+      "rule": "an assumed liability opens at its value",
+      "file": "merger_accrual.py",
+      "old": " and account[\"amount\"] == expected_liabilities[item],",
+      "new": ",",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_an_assumed_payable"
+      ]
+    },
+    {
+      "id": "assumed-all",
+      "rule": "every assumed liability has an account",
+      "file": "merger_accrual.py",
+      "old": "_require(set(matched) == set(expected_liabilities),",
+      "new": "_require(True,",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_an_assumed_payable"
+      ]
+    },
+    {
+      "id": "allocation-liability",
+      "rule": "other liabilities name no assumed one",
+      "file": "merger_accrual.py",
+      "old": "                raise NumericalError(\"ACCRUAL_UNEXPECTED_ALLOCATION_ID\", identity)\n        _require(set(matched)",
+      "new": "                pass\n        _require(set(matched)",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_an_assumed_payable"
+      ]
+    },
+    {
+      "id": "tax-value",
+      "rule": "deferred tax opens at its value",
+      "file": "merger_accrual.py",
+      "old": "sum(x[\"amount\"] for x in accounts) == int(tx[\"allocation\"][key])",
+      "new": "True",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_opening_amounts_that_still_add_up"
+      ]
+    },
+    {
+      "id": "id-shared",
+      "rule": "assets and liabilities have own names",
+      "file": "merger_accrual.py",
+      "old": "            raise NumericalError(\"ACCRUAL_DUPLICATE_ACCOUNT\", \"openingLedger\")",
+      "new": "            pass",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_names"
+      ]
+    },
+    {
+      "id": "debt-twice",
+      "rule": "a debt account has its own name",
+      "file": "merger_accrual.py",
+      "old": "if identity in all_ids or entry[\"role\"] not in",
+      "new": "if entry[\"role\"] not in",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_names"
+      ]
+    },
+    {
+      "id": "facility-value",
+      "rule": "a loan opens at its principal",
+      "file": "merger_accrual.py",
+      "old": " and value == int(facilities[facility][\"openingPrincipalMinor\"]),",
+      "new": ",",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_opening_totals"
+      ]
+    },
+    {
+      "id": "static-facility",
+      "rule": "older debt names no loan",
+      "file": "merger_accrual.py",
+      "old": "                    raise NumericalError(\"ACCRUAL_STATIC_DEBT_FACILITY\", identity)",
+      "new": "                    pass",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_loans"
+      ]
+    },
+    {
+      "id": "facility-all",
+      "rule": "every loan has an account",
+      "file": "merger_accrual.py",
+      "old": "_require(set(facility_accounts) == set(facilities),",
+      "new": "_require(True,",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_loans"
+      ]
+    },
+    {
+      "id": "static-value",
+      "rule": "older debt opens at its value",
+      "file": "merger_accrual.py",
+      "old": "_require(sum(x[\"amount\"] for x in static_debts.values() if x[\"role\"] == role) == expected,",
+      "new": "_require(True,",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_opening_totals"
+      ]
+    },
+    {
+      "id": "period-dates",
+      "rule": "changes belong to their period",
+      "file": "merger_accrual.py",
+      "old": "if any(bridge[k] != period[k] for k in (\"startDate\", \"endExclusive\")):",
+      "new": "if bridge[\"endExclusive\"] != period[\"endExclusive\"]:",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_period_dates"
+      ]
+    },
+    {
+      "id": "charge-end",
+      "rule": "a charge on the last date is the next one",
+      "file": "merger_accrual.py",
+      "old": "if start <= day(x[\"date\"], \"date\") < end)",
+      "new": "if start <= day(x[\"date\"], \"date\") <= end)",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_a_charge_on_the_day_after_a_period"
+      ]
+    },
+    {
+      "id": "charge-first",
+      "rule": "the start is the closing",
+      "file": "merger_accrual.py",
+      "old": "start = max(day(period[\"startDate\"], \"startDate\"), day(tx[\"closingDate\"], \"closingDate\"))",
+      "new": "start = day(period[\"startDate\"], \"startDate\")",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: depreciation must start on or after the valuation date, which must be the closing date, so no charge falls before the closing. Acceptance is the owner's decision"
+    },
+    {
+      "id": "assumed-change",
+      "rule": "an assumed liability does not change",
+      "file": "merger_accrual.py",
+      "old": "if account[\"role\"] in (\"contingent_consideration\", \"assumed_liability\"):",
+      "new": "if account[\"role\"] in (\"contingent_consideration\",):",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_an_assumed_payable"
+      ]
+    },
+    {
+      "id": "negative",
+      "rule": "no account becomes negative",
+      "file": "merger_accrual.py",
+      "old": "_require(all(v >= 0 for v in [*next_assets.values(), *next_liabilities.values()]),",
+      "new": "_require(True,",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_no_account_becomes_negative"
+      ]
+    },
+    {
+      "id": "negative-liability",
+      "rule": "no liability becomes negative",
+      "file": "merger_accrual.py",
+      "old": "for v in [*next_assets.values(), *next_liabilities.values()]",
+      "new": "for v in [*next_assets.values()]",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_no_account_becomes_negative"
+      ]
+    },
+    {
+      "id": "zero-account",
+      "rule": "an account can become empty",
+      "file": "merger_accrual.py",
+      "old": "_require(all(v >= 0 for v in",
+      "new": "_require(all(v > 0 for v in",
+      "expectedFailingTests": [
+        "test_merger_accrual.MergerAccrualTests.test_all_independent_accounting_references_and_posting_ties",
+        "test_merger_accrual.MergerAccrualTests.test_negative_earnings_zero_changes_and_rounding_are_not_missing",
+        "test_merger_accrual.MergerAccrualTests.test_other_accrual_and_working_capital_are_explicit_and_both_reconcile",
+        "test_merger_accrual.MergerAccrualTests.test_three_statement_hand_reference_and_retained_earnings",
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays",
+        "test_merger_accrual_limits.MergerAccrualLimits.test_a_charge_on_the_day_after_a_period",
+        "test_merger_accrual_limits.MergerAccrualLimits.test_an_assumed_payable",
+        "test_merger_accrual_limits.MergerAccrualLimits.test_no_account_becomes_negative"
+      ]
+    },
+    {
+      "id": "retained-carry",
+      "rule": "earnings are carried over",
+      "file": "merger_accrual.py",
+      "old": "            retained, previous = next_retained, statement",
+      "new": "            previous = statement",
+      "expectedFailingTests": [
+        "test_merger_accrual.MergerAccrualTests.test_all_independent_accounting_references_and_posting_ties",
+        "test_merger_accrual.MergerAccrualTests.test_incorrect_bridge_is_reported_instead_of_balancing_plug",
+        "test_merger_accrual.MergerAccrualTests.test_negative_earnings_zero_changes_and_rounding_are_not_missing",
+        "test_merger_accrual.MergerAccrualTests.test_other_accrual_and_working_capital_are_explicit_and_both_reconcile",
+        "test_merger_accrual.MergerAccrualTests.test_three_statement_hand_reference_and_retained_earnings",
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays",
+        "test_merger_accrual_limits.MergerAccrualLimits.test_a_charge_on_the_day_after_a_period",
+        "test_merger_accrual_limits.MergerAccrualLimits.test_an_assumed_payable"
+      ]
+    },
+    {
+      "id": "liability-carry",
+      "rule": "liabilities are carried over",
+      "file": "merger_accrual.py",
+      "old": "            for k, value in next_liabilities.items(): liabilities[k][\"amount\"] = value\n",
+      "new": "",
+      "expectedFailingTests": [
+        "test_merger_accrual.MergerAccrualTests.test_all_independent_accounting_references_and_posting_ties",
+        "test_merger_accrual.MergerAccrualTests.test_negative_earnings_zero_changes_and_rounding_are_not_missing",
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "working-group",
+      "rule": "working capital is counted alone",
+      "file": "merger_accrual.py",
+      "old": "if v[\"role\"]==\"working_capital_asset\")))",
+      "new": "if v[\"role\"] in (\"working_capital_asset\",\"other_accrual_asset\"))))",
+      "expectedFailingTests": [
+        "test_merger_accrual_limits.MergerAccrualLimits.test_working_capital_and_other_accruals_are_counted_apart"
+      ]
+    },
+    {
+      "id": "other-group",
+      "rule": "other accruals are counted alone",
+      "file": "merger_accrual.py",
+      "old": "if v[\"role\"]==\"other_accrual_asset\")))",
+      "new": "if v[\"role\"]!=\"working_capital_asset\")))",
+      "expectedFailingTests": [
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays",
+        "test_merger_accrual_limits.MergerAccrualLimits.test_working_capital_and_other_accruals_are_counted_apart"
+      ]
+    },
+    {
+      "id": "liability-group",
+      "rule": "payables are counted alone",
+      "file": "merger_accrual.py",
+      "old": "if v[\"role\"]==\"working_capital_liability\")))",
+      "new": "if True)))",
+      "expectedFailingTests": [
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "other-liability-group",
+      "rule": "other liabilities are counted",
+      "file": "merger_accrual.py",
+      "old": "if v[\"role\"]!=\"working_capital_liability\")))",
+      "new": "if v[\"role\"]==\"other_accrual_liability\")))",
+      "expectedFailingTests": [
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "posting-sign",
+      "rule": "the rounding is posted less exact",
+      "file": "merger_accrual.py",
+      "old": "{\"numerator\": str((posted_income-post_income).numerator)",
+      "new": "{\"numerator\": str((post_income-posted_income).numerator)",
+      "expectedFailingTests": [
+        "test_merger_accrual.MergerAccrualTests.test_all_independent_accounting_references_and_posting_ties",
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "cash-change",
+      "rule": "the cash change has its sign",
+      "file": "merger_accrual.py",
+      "old": "\"cashChangeMinor\": str(cash_change)",
+      "new": "\"cashChangeMinor\": str(-cash_change)",
+      "expectedFailingTests": [
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "debt-change",
+      "rule": "the debt change has its sign",
+      "file": "merger_accrual.py",
+      "old": "\"debtChangeMinor\": str(debt_change)",
+      "new": "\"debtChangeMinor\": str(-debt_change)",
+      "expectedFailingTests": [
+        "test_merger_accrual.MergerAccrualTests.test_versioned_reference_study_replays"
+      ]
+    },
+    {
+      "id": "count-left",
+      "rule": "the periods left are counted",
+      "file": "merger_accrual.py",
+      "old": "len(forecast[\"periods\"])-len(rows)",
+      "new": "len(forecast[\"periods\"])",
+      "expectedFailingTests": [
+        "test_merger_accrual.MergerAccrualTests.test_all_independent_accounting_references_and_posting_ties",
+        "test_merger_accrual.MergerAccrualTests.test_incorrect_bridge_is_reported_instead_of_balancing_plug"
+      ]
+    }
+  ],
+  "escapedBefore": {
+    "quantEngineGroup": [
+      "opening-negative",
+      "change-twice",
+      "acquired-value",
+      "acquired-role",
+      "acquired-all",
+      "acquired-twice",
+      "allocation-other",
+      "goodwill-value",
+      "liability-sum",
+      "equity-sum",
+      "assumed-value",
+      "assumed-all",
+      "allocation-liability",
+      "tax-value",
+      "id-shared",
+      "debt-twice",
+      "facility-value",
+      "static-facility",
+      "facility-all",
+      "static-value",
+      "period-dates",
+      "charge-end",
+      "charge-first",
+      "assumed-change",
+      "negative",
+      "negative-liability",
+      "working-group"
+    ],
+    "caughtOnlyByEvaluationTests": []
+  },
+  "measured": {
+    "date": "2026-12-24",
+    "baseCommit": "a81d26931",
+    "testFiles": [
+      "test_merger_accrual",
+      "test_merger_accrual_limits"
+    ]
+  }
+}

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import datetime
 import hashlib
 import json
@@ -11,9 +12,11 @@ from pathlib import Path
 import platform
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import socket
 import time
 import urllib.request
@@ -30,6 +33,14 @@ POSTGRES_FIXTURES = {
         "postgres-route-authorization": "tests/route-authorization.test.ts",
         "postgres-browser-sessions": "tests/browser-sessions.test.ts",
         "postgres-audit-scope": "tests/audit-scope.test.ts",
+        "postgres-audit-chain": "tests/audit-chain.test.ts",
+        "postgres-tenant-exit": "tests/tenant-exit.test.ts",
+        "postgres-project-administration": "tests/project-administration.test.ts",
+        "postgres-access-review": "tests/access-review.test.ts",
+        "postgres-member-administration": "tests/member-administration.test.ts",
+        "postgres-job-dispatch": "tests/job-dispatch.test.ts",
+        "postgres-output-store": "tests/output-store.test.ts",
+        "postgres-recovery-checkpoint": "tests/recovery-checkpoint.test.ts",
         "postgres-recovery-driver": "tests/recovery-driver.test.ts",
         "postgres-identity": "tests/identity-composition.test.ts",
         "postgres-contribution": "tests/contributions.test.ts",
@@ -41,8 +52,11 @@ POSTGRES_FIXTURES = {
         "postgres-grounding": "tests/generative-grounding.test.ts",
         "postgres-billing": "tests/billing.test.ts",
         "postgres-billing-scenarios": "tests/billing-scenarios.test.ts",
+        "postgres-spend-cap": "tests/spend-cap.test.ts",
+        "postgres-service-report": "tests/service-report.test.ts",
         "postgres-verifier": "tests/genuine-verifier.test.ts",
         "postgres-migration-order": "tests/migration-order.test.ts",
+        "postgres-connection-loss": "tests/connection-loss.test.ts",
         "postgres-restore": "src/restore.test.ts",
         "postgres-restore-check": "tests/restore-check.test.ts",
     },
@@ -97,10 +111,38 @@ POSTGRES_FIXTURES = {
     "test-model-scenario-idempotency.sh": {
         "postgres-model-scenario-idempotency": "tests/model-scenario-idempotency.test.ts",
     },
+    # #1543: the model-use register through the restricted application role, then a server restart and a new process.
+    "test-model-use.sh": {
+        "postgres-model-use": "tests/model-use.test.ts",
+        "postgres-model-use-restart": "tests/model-use-restart.test.ts",
+    },
+    # #1547: the durable final-holdout register, through the restricted role and across a server crash.
+    "test-holdout-studies.sh": {
+        "postgres-holdout-studies": "tests/holdout-studies.test.ts",
+    },
+    # #1542: saved model definitions, through the restricted role and across a server crash.
+    "test-model-definitions.sh": {
+        "postgres-model-definitions": "tests/model-definitions.test.ts",
+    },
+    "test-project-evidence.sh": {
+        "postgres-basel-project-policy": "tests/basel-project-policy.test.ts",
+        "postgres-credit-project-evidence": "tests/credit-project-evidence.test.ts",
+        "postgres-debt-runtime-boundary": "tests/debt-runtime-boundary.test.ts",
+        "postgres-ecl-project-readback": "tests/ecl-project-readback.test.ts",
+        "postgres-fund-cash": "tests/fund-cash-runs.test.ts",
+        "postgres-liquidity-project-execution": "tests/liquidity-project-execution.test.ts",
+        "postgres-renewable-run-boundary": "tests/renewable-run-boundary.test.ts",
+        "postgres-reserving-interval-evidence": "tests/reserving-interval-evidence.test.ts",
+        "postgres-securitization-run-binding": "tests/securitization-run-binding.test.ts",
+    },
+    # #1279: the venture round pack through the project API, each run reproduced from its stored bundle.
+    "test-venture-round-pack.sh": {
+        "postgres-venture-round-pack": "tests/venture-round-pack.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
-    "postgres-audit-scope",
+    "postgres-audit-scope", "postgres-audit-chain",
     "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
     "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
     "postgres-cash", "postgres-runway", "postgres-generated-snapshots", "postgres-irrbb", "postgres-run-lineage",
@@ -118,10 +160,38 @@ POSTGRES_EXTRA_PHASES = {
 _DEPOSIT_READBACK = ("GF-M83 deposit readback after a database restart returns the selected retained version, "
                      "cohort and receipt and refuses stale or mismatched reads")
 POSTGRES_LIVE_CASES = {
+    "postgres-model-definitions": tuple(f"saved model definitions on PostgreSQL {title}" for title in (
+        "two editors saving from one version get one new version and a conflict that says what changed",
+        "an approval covers its content, ends with a material change and returns with the approved content",
+        "an approved version hands a pinned calculation exactly the input it names, and nothing once that changes",
+        "an unsound definition, a missing permission, another project and another tenant are refused",
+        "the database itself refuses rewrites, gaps, forks and an author's own approval",
+        "versions, approvals and conflicts survive a crashed server",
+    )),
+    "postgres-holdout-studies": tuple(f"durable holdout register on PostgreSQL {title}" for title in (
+        "two racing jobs get one reservation, and the winner's second delivery and a crashed server change nothing",
+        "a mismatched retry, a missing permission, another project and another tenant get no labels and no hint",
+        "a colleague cannot cancel a reservation and take the holdout",
+        "a report gives no digest to test guesses against until the labels were read",
+        "a revoked grant stops the next read of labels",
+        "every unsuccessful attempt is kept, and cancelling gives the holdout back only before the labels were read",
+        "a reproduction links to its original and adds no independent evaluation",
+        "overlap is found by entity and date across renames and projects, and names only projects the reader can see",
+        "an adaptive follow-up stays exploratory until a separate reviewer approves a fresh cohort; retirement keeps its reason",
+        "the database itself refuses a second reservation, a skipped exposure and any rewrite",
+        "agrees with the SQLite reference on the same sequence of calls",
+    )),
+    "postgres-venture-round-pack": tuple(
+        f"venture round pack {experiment} runs through the project API and reproduces identically from its stored bundle"
+        for experiment in ("GF-M31", "GF-M32", "GF-M38")),
     "postgres-deposit-evidence": ("GF-M83 retained deposit evidence serves the exact retained cohort, version and "
                                   "receipt after restart and stops at revocation",),
     "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),
     "postgres-deposit-readback-restored": (_DEPOSIT_READBACK,),
+    "postgres-recovery-driver": (
+        "recovery driver as the operator role dumps and restores every organisation without superuser rights and leaves "
+        "the application role confined",
+    ),
     "postgres-route-authorization": (
         "route inventory and two-tenant authorization against PostgreSQL runs the default route matrix as the fixture superuser",
     ),
@@ -135,12 +205,68 @@ POSTGRES_LIVE_CASES = {
         "forced row-level security through the restricted application role after a pg_dump/pg_restore copy made by "
         "the operator role, the application role is still confined",
     ),
+    "postgres-model-use": tuple("model-use register on PostgreSQL " + case for case in (
+        "runs as an application role that cannot bypass row-level security",
+        "opens a traceable case for delayed labels, distribution shift, a revised feed and a breached loss limit and shows a fallback or nothing",
+        "invalidates every waiting release of a suspended version and its dependents and keeps released history and dissent",
+        "reinstates only after remediation, new evidence and a separate validator",
+        "suspends a claim whose evidence or exception has expired or whose activation was revoked",
+        "suspends one use on its review date, keeps other uses of the version and needs a new reviewer to bring it back",
+        "keeps two institutions that use the same build for different purposes apart",
+        "settles races between suspension, reinstatement and release without losing either side",
+        "refuses edits, cross-tenant rows and writes that skip the rules, from the application role itself",
+    )),
+    "postgres-model-use-restart": (
+        "model-use register after a PostgreSQL restart keeps the case, the invalidated release, the runs and the dissent and still "
+        "withholds the claim",
+    ),
+    "postgres-basel-project-policy": (
+        "binds the computed model, permitted pack snapshot and currency in a scoped result, then enforces "
+        "revocation",
+    ),
+    "postgres-credit-project-evidence": (
+        "reopens both retained outcomes through authenticated project evidence and receipt routes",
+    ),
+    "postgres-debt-runtime-boundary": (
+        "retains v1 through the PostgreSQL API while the separate construction version remains unavailable",
+    ),
+    "postgres-ecl-project-readback": (
+        "reopens two retained CECL cases through durable project evidence and verifies each allowance receipt",
+    ),
+    "postgres-fund-cash": (
+        "activated valuation runs in PostgreSQL GF-M39 adopts actual producer evidence, executes with receipt, "
+        "and enforces scope",
+        # #1231: a stored run stops being served as soon as its reader loses access.
+        "activated valuation runs in PostgreSQL #1231 SR-01: removing the membership denies every stored-run "
+        "read on the next request, and re-adding restores it",
+        "activated valuation runs in PostgreSQL #1231 SR-02: revoking the project grant denies every stored-run "
+        "read without disclosure, and restoring it serves them",
+        "activated valuation runs in PostgreSQL #1231 SR-03: after a tenant switch, the same person sees nothing "
+        "of workspace A's stored run in workspace B",
+        "activated valuation runs in PostgreSQL #1231 SR-04: an identity with no membership in the organization "
+        "is denied every stored-run read",
+    ),
+    "postgres-liquidity-project-execution": (
+        "refuses new liquidity attempts with a current project snapshot through the configured valuation API",
+    ),
+    "postgres-renewable-run-boundary": (
+        "records exact authorized project-route refusals without minting a renewable attempt or receipt",
+    ),
+    "postgres-reserving-interval-evidence": (
+        "Supplemental GF-M92 project evidence serves the exact failed replay with its candidate version under "
+        "live project authorization",
+    ),
+    "postgres-securitization-run-binding": (
+        "retains exact selection/input on the real project refusal path without fabricating a project attempt",
+    ),
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
-                           "model-declarations", "registered-studies",
+                           "model-declarations", "model-cards", "registered-studies",
                            "experiment-coverage", "gfm-research-admission", "gfm-research-study",
                            "gfm-replay", "gfm-admission-bundle", "gfm-manifest-v2", "gfm-research-handoff",
-                           "study-protocol-check", "evidence-reproduce")
+                           "study-protocol-check", "evidence-reproduce", "evidence-benchmark")
+RESEARCH_REFERENCE_SUITES = {"participant-enrollment": "matrix.test.mts", "privacy-evidence-crosswalk": "crosswalk.test.mts",
+                             "reward-dispatch": "matrix.test.mts"}
 FINANCIAL_LANGUAGES = ("typescript", "python")
 CONTRIBUTION_ASSURANCE = {"proof": "not_run", "privacy": "not_run", "payout": "not_run"}
 
@@ -161,11 +287,16 @@ def contribution_study_identity(report):
     return {**identity, "snapshot_digest": snapshot_digest}
 
 
+# Suites that run at the same time print their whole output one after the other.
+PRINTING = threading.Lock()
+
+
 def execute(command, cwd=ROOT, timeout=600, env=None):
     try:
         result = subprocess.run(command, cwd=cwd, text=True, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, timeout=timeout, env=env)
-        print(result.stdout, end="", flush=True)
+        with PRINTING:
+            print(result.stdout, end="", flush=True)
         return result.returncode, result.stdout
     except FileNotFoundError:
         return 127, "required executable missing"
@@ -182,6 +313,30 @@ def valid_counts(value):
             and value["collected"] == value["passed"] + value["failed"] + value["skipped"]
             and value["collected"] > 0 and value["passed"] > 0 and value["failed"] == 0
             and value["skipped"] == 0)
+
+
+SOURCES = None  # set by main(): importing this module, or a unit test of a lane, never writes into a real run's sources
+
+
+def retain_source(lane, group, kind, raw, root, file=None, phase="run"):
+    """Keep one check's reporter output inside this job for the informational sidecar (intelligence/lane_assertions.py).
+
+    `raw` is the output text or the report's path. Nothing here can change a check: any problem means no source is
+    kept, which the sidecar records as `not_retained` or `refused`.
+    """
+    if SOURCES is None:
+        return
+    try:
+        data = raw.encode() if isinstance(raw, str) else Path(raw).read_bytes()
+        relative = root.resolve().relative_to(ROOT.resolve().parent).as_posix()
+        folder = SOURCES / lane
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{group}.{phase}.raw").write_bytes(data)
+        (folder / f"{group}.{phase}.json").write_text(json.dumps({
+            "group": group, "phase": phase, "format": kind, "file": file, "sha256": hashlib.sha256(data).hexdigest(),
+            "root": relative, "absolute_root": str(root.resolve())}))
+    except Exception as error:  # noqa: BLE001 - informational only, so it must never fail a lane
+        print(f"assertion source not kept for {group}: {type(error).__name__}", flush=True)
 
 
 def test_status(code, value):
@@ -274,7 +429,11 @@ def web_check(web=None):
         at = command.index("--test-reporter=tap") + 1
         command[at:at] = ["--test-reporter-destination=stdout", f"--test-reporter={reporter}",
                           f"--test-reporter-destination={path}"]
+        cases = path.with_name("cases.jsonl")  # informational only: read by the sidecar, never by this check
+        command[at + 3:at + 3] = ["--test-reporter=" + Path(__file__).resolve().with_name("web-cases.mjs").as_uri(),
+                                  f"--test-reporter-destination={cases}"]
         code, output = execute(command, web)
+        retain_source("typescript", "web-tests", "node-events", cases, web)
         value = node_test_counts(output, None)
         per_file, reason = web_report(path, files, value)
     check = {"name": "web-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
@@ -306,7 +465,7 @@ def identity():
 
 
 def producer():
-    """#1223 part A: the run, attempt and job that wrote a report. Informational: no gate decision reads it.
+    """#1223: the run, attempt and job that wrote a report. Required refuses a report of another or an unknown run.
 
     `job` is the workflow job key; `job_id` is the numeric check-run id when the job passes it in CI_CHECK_RUN_ID.
     Outside Actions the run fields are None, and Required shows such a report as producer_unknown.
@@ -486,6 +645,8 @@ def postgres_checks():
         env.setdefault("TEST_DEPOSIT_PYTHON", sys.executable)
         env.setdefault("TEST_RECAP_PYTHON", sys.executable)
         env.setdefault("TEST_STARTUP_PYTHON", sys.executable)
+        env.setdefault("TEST_PROJECT_EVIDENCE_PYTHON", sys.executable)
+        env.setdefault("TEST_VENTURE_ROUND_PACK_PYTHON", sys.executable)
         checks = []
         for script, suites in POSTGRES_FIXTURES.items():
             code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
@@ -500,6 +661,9 @@ def postgres_checks():
                 if name in POSTGRES_WITH_RESTORE:
                     paths.append(Path(directory) / f"{name}-restore.json")
                 phases = [postgres_phase(path, suite) for path in paths]
+                for path in paths:
+                    phase = path.stem.removeprefix(name).lstrip("-") or "run"
+                    retain_source("typescript", name, "vitest-json", path, ROOT, phase=phase)
                 value = postgres_counts(phases)
                 absent = [case for path, phase in zip(paths, phases)
                           for case in POSTGRES_LIVE_CASES.get(path.stem, ()) if (phase or {}).get(case) != "passed"]
@@ -529,7 +693,7 @@ def typescript():
     # assertion that was the first failure of most failed TypeScript jobs. Every later check still runs and is counted.
     checks = [web_check()]
     # Do not invoke workspace placeholder test scripts. Each suite must collect.
-    for package in ("schemas", "db", "api", "calc", "ai-tools"):
+    for package in ("schemas", "audit-events", "db", "api", "calc", "ai-tools"):
         with tempfile.TemporaryDirectory(prefix="gefi-vitest-") as directory:
             output = Path(directory) / "result.json"
             command = ["pnpm", "--filter", f"@gefi/{package}", "exec", "vitest", "run", "--reporter=json", f"--outputFile={output}"]
@@ -539,38 +703,58 @@ def typescript():
                     command += ["--exclude", suite]
             code, log = execute(command)
             raw, value = vitest_report(output)
+            retain_source("typescript", f"typescript-{package}", "vitest-json", output, ROOT / ("apps" if package == "api" else "packages") / package)
             checks.append(explain({"name": f"typescript-{package}", "status": test_status(code, value), "exit_code": code, "counts": value},
                                   failures.first(failures.vitest_failure(raw), failures.from_output(log, ROOT / "packages" / package))))
             if package in ("api", "schemas"):
                 for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
                     if gate["status"] == "implemented" and gate["suite"].startswith(f"{'apps' if package == 'api' else 'packages'}/{package}/"):
                         checks.append({"name": name, "status": "passed" if named_gate_passed(raw, gate["suite"]) else "failed", "counts": None})
-    checks.extend(postgres_checks())
-    replay_suite = "financial-replay-consumer.test.mts"
-    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
-                            "../../ci/tests/" + replay_suite])
-    value = node_test_counts(output, replay_suite)
-    checks.append(explain({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
-                   "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"}, failures.from_output(output)))
-    # Contribution review (#67): the public research report reviewed into evidence through the shared schemas.
-    review_suite = "review.test.mts"
-    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
-                            "../../services/fl-coordinator/contribution-evaluation/tests/" + review_suite])
-    value = node_test_counts(output, review_suite)
-    checks.append(explain({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
-                          failures.from_output(output)))
-    # Allocation stability (#90): re-runs the registered public synthetic study and counts each retained check. The runner
-    # checks its registered protocol and kernels against git history, so a shallow checkout fails rather than skipping.
-    stability_suite = "allocation-stability.test.mts"
-    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
-                            "../../services/fl-coordinator/contribution-evaluation/tests/" + stability_suite])
-    value = node_test_counts(output, stability_suite)
-    checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
-                           "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
-                          failures.from_output(output)))
-    checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
-               command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
-               command_check("platform-build", ["pnpm", "build"])]
+    # The database suites mostly wait for servers to start and stop, so the compiler, lint and production build run beside
+    # them. On a slow runner the job was cancelled at its limit during the build, after every suite had passed. These
+    # three stay one after the other: the build writes files the web package's typecheck reads.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        compiled = pool.map(lambda entry: command_check(*entry), (
+            ("typescript-typecheck", ["pnpm", "typecheck"]),
+            ("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
+            ("platform-build", ["pnpm", "build"])))
+        checks += postgres_checks()
+        replay_suite = "financial-replay-consumer.test.mts"
+        code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                                "../../ci/tests/" + replay_suite])
+        value = node_test_counts(output, replay_suite)
+        retain_source("typescript", "postgres-financial-replay-consumer", "node-tap", output, ROOT / "ci/tests", replay_suite)
+        checks.append(explain({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
+                       "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"}, failures.from_output(output)))
+        # Contribution review (#67): the public research report reviewed into evidence through the shared schemas.
+        review_suite = "review.test.mts"
+        code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                                "../../services/fl-coordinator/contribution-evaluation/tests/" + review_suite])
+        value = node_test_counts(output, review_suite)
+        retain_source("typescript", "contribution-review-tests", "node-tap", output,
+                      ROOT / "services/fl-coordinator/contribution-evaluation/tests", review_suite)
+        checks.append(explain({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
+                              failures.from_output(output)))
+        # Allocation stability (#90): re-runs the registered public synthetic study and counts each retained check. The runner
+        # checks its registered protocol and kernels against git history, so a shallow checkout fails rather than skipping.
+        stability_suite = "allocation-stability.test.mts"
+        code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                                "../../services/fl-coordinator/contribution-evaluation/tests/" + stability_suite])
+        value = node_test_counts(output, stability_suite)
+        retain_source("typescript", "contribution-allocation-stability-tests", "node-tap", output,
+                      ROOT / "services/fl-coordinator/contribution-evaluation/tests", stability_suite)
+        checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
+                               "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
+                              failures.from_output(output)))
+        # Test-only references in research/ (#63, #64, #90) and the table that maps privacy labels to their tests. Nothing ran
+        # them, and the table had gone stale (#1224).
+        for name, suite in RESEARCH_REFERENCE_SUITES.items():
+            code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                                    f"../../research/{name}/{suite}"])
+            value = node_test_counts(output, suite)
+            checks.append(explain({"name": f"research-{name}-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
+                                   "scope": "test-only reference; no privacy, enrolment or payment claim"}, failures.from_output(output)))
+        checks += compiled
     return write_report("typescript", checks)
 
 
@@ -590,6 +774,7 @@ class SuiteLoader(unittest.TestLoader):
         return super()._match_path(path, full_path, pattern) and not any(
             fnmatch.fnmatch(path, rule) for rule in excluded)
 
+sys.stdout.reconfigure(line_buffering=True)  # keeps a test's own output before unittest's closing lines
 suite = SuiteLoader().discover(folder, pattern=pattern, top_level_dir=folder)
 result = unittest.TextTestRunner(verbosity=2).run(suite)
 failed = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
@@ -653,6 +838,12 @@ def python_tests():
          "test_fund_cash_dispersion_declaration.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         ("python-lp-treasury-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_lp_treasury_declaration.py", (ROOT / "services/quant-engine",)),
+        # basel-rwa-1.0.1, kyb-graph-1.1.0 and fraud-graph-transaction-1.0.0 declarations held to their builder and producers. They need the CI jsonschema environment and import builders and helpers from tests/.
+        ("python-s11-version-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_s11_version_declarations.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
+        # The GF-M51, GF-M52, GF-M55 and GF-M62 1.1.0 declarations held to their builder and producers. They need the CI jsonschema environment and import the builder from tests/.
+        ("python-owner-decision-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_owner_decision_declarations.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         # GF-M12 claim-anomaly and claim-image 1.1.0: decisionAuthority on every output and the declaration. It needs the CI jsonschema environment and imports its builder and the 1.0.0 test fixtures from tests/.
         ("python-gfm12-decision-authority-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_gfm12_decision_authority_110.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
@@ -673,24 +864,32 @@ def python_tests():
         ("python-privacy-mechanism-tests", ROOT / "services/privacy-accountant/mechanism/tests", "CI_MECHANISM_PYTHON",
          (ROOT / "services/privacy-accountant/mechanism",)),
     )
-    checks = []
-    for name, folder, pattern, *extra in groups:
-        if not folder.is_dir():
-            checks.append({"name": name, "status": "blocked", "counts": counts(0, 0)})
-            continue
+    def suite(name, folder, pattern, *extra, python=None):
         log = []
-        code, value = run_python_suite(folder, pattern, *extra, log=log)
-        checks.append(explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
-                              failures.unittest_failure("".join(log))))
-    for name, folder, variable, paths in pinned:
+        code, value = run_python_suite(folder, pattern, *extra, python=python, log=log)
+        retain_source("python", name, "unittest-verbose", "".join(log), folder)
+        return explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
+                       failures.unittest_failure("".join(log)))
+
+    def group(entry):
+        name, folder, *_ = entry
+        if not folder.is_dir():
+            return {"name": name, "status": "blocked", "counts": counts(0, 0)}
+        return suite(*entry)
+
+    def pinned_group(entry):
+        name, folder, variable, paths = entry
         python = os.environ.get(variable)
         if not folder.is_dir() or not python or not Path(python).is_file():
-            checks.append({"name": name, "status": "blocked", "counts": counts(0, 0), "reason": f"{variable} names no interpreter"})
-            continue
-        log = []
-        code, value = run_python_suite(folder, "test_*.py", paths, python=python, log=log)
-        checks.append(explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
-                              failures.unittest_failure("".join(log))))
+            return {"name": name, "status": "blocked", "counts": counts(0, 0), "reason": f"{variable} names no interpreter"}
+        return suite(name, folder, "test_*.py", paths, python=python)
+
+    # Each suite is its own process, so two run at a time. One after the other they took 8 to 14 minutes, and on a slow
+    # runner the job was cancelled at its limit after every suite had passed. The evaluation suite alone is about half
+    # of the total, so more than two at a time saves nothing. The report keeps the order of the tables above.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        ordinary, separate = pool.map(group, groups), pool.map(pinned_group, pinned)
+        checks = [*ordinary, *separate]
     return write_report("python", checks)
 
 
@@ -699,7 +898,8 @@ def rust():
     for service, manifest in ((service, crate["manifest"]) for service, crate in rust_targets.CRATES.items()):
         checks.append(command_check(f"{service}-format", ["cargo", "fmt", "--manifest-path", manifest, "--", "--check"]))
         checks += [command_check(f"{service}-clippy", ["cargo", "clippy", "--locked", "--manifest-path", manifest, "--all-targets", "--", "-D", "warnings"])]
-        code, output = execute(["cargo", "test", "--locked", "--manifest-path", manifest, "--", "--format", "terse"])
+        code, output = execute(["cargo", "test", "--locked", "--manifest-path", manifest])  # one line per case, for the sidecar
+        retain_source("rust", f"{service}-tests", "cargo-test", output, (ROOT / manifest).parent)
         matches = re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;", output)
         passed, failed, skipped = (sum(int(m[i]) for m in matches) for i in range(3))
         value = counts(passed + failed + skipped, passed, failed, skipped)
@@ -747,6 +947,7 @@ def contracts():
                     if old is None: os.environ.pop("TEST_ZK_VERIFIER_URL", None)
                     else: os.environ["TEST_ZK_VERIFIER_URL"] = old
                 raw, value = vitest_report(output)
+                retain_source("contracts", "live-typescript-rust", "vitest-json", output, ROOT / "apps/api")
                 if not raw:
                     # #967: no report was written, so nothing was asserted: absent evidence, not a failed count.
                     checks.append({"name": "live-typescript-rust", "status": "blocked", "counts": value, "exit_code": code,
@@ -854,6 +1055,7 @@ def financial_report(path, revision):
 def financial():
     log = []
     code, value = run_python_suite(ROOT / "ci/tests", "test_financial_owner_evidence.py", log=log)
+    retain_source("financial", "financial-owner-evidence-tests", "unittest-verbose", "".join(log), ROOT / "ci/tests")
     checks = [explain({"name": "financial-owner-evidence-tests", "status": test_status(code, value),
                        "exit_code": code, "counts": value}, failures.unittest_failure("".join(log)))]
     tsx = ["pnpm", "--filter", "@gefi/api", "exec", "tsx"]
@@ -869,6 +1071,7 @@ def financial():
         env = {**os.environ, "ENG28_HANDOFF_ROOT": str(ROOT)} if name == "gfm-research-handoff" else None
         code, output = execute([*tsx, "--test", "--test-reporter=tap", f"../../ci/tests/{suite}"], env=env)
         value = node_test_counts(output, suite)
+        retain_source("financial", f"{name}-tests", "node-tap", output, ROOT / "ci/tests", suite)
         checks.append(explain({"name": f"{name}-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
                               failures.tap_failure(output)))
 
@@ -984,6 +1187,9 @@ def main():
         return run_profile(args.profile, args.enable_benchmark, root=ROOT, results=RESULTS, execute=execute, identity=identity)
     if args.profile or args.enable_benchmark:
         parser.error("benchmark flags require the benchmark lane")
+    global SOURCES
+    SOURCES = RESULTS / "assertion-sources"
+    shutil.rmtree(SOURCES / args.lane, ignore_errors=True)  # never read a previous run's output
     return {"typescript": typescript, "python": python_tests, "rust": rust, "contracts": contracts, "containers": containers,
             "release": release, "research": research, "financial": financial}[args.lane]()
 
