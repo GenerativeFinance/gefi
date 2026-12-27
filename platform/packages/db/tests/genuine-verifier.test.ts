@@ -14,7 +14,7 @@ const url = process.env.TEST_GENUINE_DATABASE_URL, restore = process.env.RESTORE
 const org = randomUUID(), other = randomUUID(), user = randomUUID(), foreignUser = randomUUID();
 let db: ReturnType<typeof postgres>, repo: ReturnType<typeof postgresRepository>, statement: unknown;
 const principal: Principal = { userId: user, organizationId: org, subject: 'github|301', email: 'numeric@example.test', role: 'admin' };
-const security = { mode: 'authenticated' as const, audience: 'numeric-fixture', verifyIdentity: async () => ({ active: true, credential_type: 'user', claims: { iss: 'https://github.com', sub: principal.subject, aud: 'numeric-fixture', iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 120 } }) };
+const security = { mode: 'authenticated' as const, identityEnvironment: 'dev', audience: 'numeric-fixture', verifyIdentity: async () => ({ active: true, credential_type: 'user', claims: { iss: 'https://github.com', sub: principal.subject, aud: 'numeric-fixture', iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 120 } }) };
 async function fixture() {
     let clock = Date.now(), key = { keyContextId: randomUUID(), verifyingKeyDigest: 'b'.repeat(64), provingParametersDigest: 'c'.repeat(64) }, project = 'project-fixture', loseKey = false, rotateDuringProve = false, rotateDuringVerify = false, wrongResponse = false, wrongErrorRequest = false, proofRejected = false, oversized = false;
     let changeProjectAfterVerification = false;

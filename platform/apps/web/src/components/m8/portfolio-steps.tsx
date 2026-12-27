@@ -44,7 +44,7 @@ export function PortfolioSteps({ screens, initial }: { screens: Record<Step, Boa
   }
   const tabs = useRef<Record<Step, HTMLButtonElement | null>>({ drift: null, override: null, receipt: null });
   const labels: Record<Step, string> = { drift: "Drift preview", override: "Manual override", receipt: "Review and simulated receipt" };
-  return <section className="card col" id="pf-steps" aria-labelledby="pf-steps-h">
+  return <section className="card col" id="pf-steps" tabIndex={-1} aria-labelledby="pf-steps-h">
     <h2 className="b" id="pf-steps-h">Drift preview, manual override and review</h2>
     <p className="sm mu">Paper / research example on the frozen PF-01 snapshot. The threshold and override below recalculate in this tab; the other states are labelled demo fixtures. No order is sent and nothing is stored.</p>
     <div className={styles.actions} role="group" aria-label="Rebalance step">

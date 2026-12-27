@@ -1,0 +1,52 @@
+diff --git a/dist/cli/build/patches/plugins/load-manifest.js b/dist/cli/build/patches/plugins/load-manifest.js
+index 2644d247559acade13b7c954d4aefd5a30058b35..2e07f981b4fde70d0d10d8b0788598e8f2a3648f 100644
+--- a/dist/cli/build/patches/plugins/load-manifest.js
++++ b/dist/cli/build/patches/plugins/load-manifest.js
+@@ -197,6 +197,7 @@ async function getEvalManifestRule(buildOpts) {
+     }
+     // Map of factored values in an object
+     const factoredValues = new Map();
++    const moduleTableCode = shareModuleEntries(factoredObjects);
+     factorObjectValues(factoredObjects, factoredValues, prefixMap);
+     // Declare shared chunks and CSS strings before the objects that reference them.
+     const factoredValueCode = [...factoredValues.entries()]
+@@ -238,6 +239,7 @@ function evalManifest($PATH, $$$ARGS) {
+ }`,
+         },
+         fix: `
++${moduleTableCode}
+ ${factoredValueCode}
+ ${factoredObjectCode}
+ 
+@@ -253,6 +255,31 @@ function evalManifest($PATH, $$$ARGS) {
+ }`,
+     };
+ }
++/**
++ * Store each entry of the module lists once.
++ *
++ * Every page lists the client components it can load, and most entries are the same on every page. Each distinct
++ * [key, value] pair goes into one table, and a list becomes the numbers of its entries, in their original order.
++ *
++ * @param objects The distinct emitted objects, whose source is rewritten in place.
++ * @returns The code of the table and of the function that builds a list from it.
++ */
++export function shareModuleEntries(objects) {
++    const numbers = new Map();
++    for (const object of objects.values()) {
++        if (object.isEntryCssFiles)
++            continue;
++        const list = Object.entries(JSON.parse(object.source)).map((entry) => {
++            const source = JSON.stringify(entry);
++            if (!numbers.has(source))
++                numbers.set(source, numbers.size);
++            return numbers.get(source);
++        });
++        object.source = `moduleList(${JSON.stringify(list)})`;
++    }
++    return `const moduleEntries = [${[...numbers.keys()].join(",")}];
++const moduleList = (numbers) => Object.fromEntries(numbers.map((number) => moduleEntries[number]));`;
++}
+ /**
+  * Top-level client reference manifest keys eligible for factoring.
+  */

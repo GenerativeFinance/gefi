@@ -1,0 +1,276 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M40",
+  "slug": "fund-performance-engine",
+  "views": [
+    {
+      "id": "money-back",
+      "title": "How many times the money paid into a fund comes back, by tested case",
+      "shows": "For each made-up fund, the money paid out plus the rest value, divided by the money paid in, before and after the fees of the fund, all in one currency.",
+      "doesNotShow": "It does not show how much of the gain comes from the exchange rate.",
+      "form": "bars",
+      "unit": "times the money paid in",
+      "units": [
+        {
+          "label": "times the money paid in",
+          "stated": [
+            {
+              "text": "(cash_distributed_plus_residual)/all_paid_in",
+              "source": "reference",
+              "place": "cases[0].observed.fundPerformance.gross.multipleConvention"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested fund",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/fund-fx-2026-12-04-observed.json",
+          "sha256": "faff141cd818af4e63a52e020ac23ba634ecba29c102306c8c4fcd78257204a8"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/fund-performance-1.0.1.json",
+          "sha256": "732fe6ee014e0e36ed1cad5088abd1b1be0c63c4b48c813be6236f7c3746fb5e"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Before the fees",
+          "role": "result",
+          "unit": "times the money paid in",
+          "list": 0,
+          "field": "observed.fundPerformance.gross.tvpi",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "After the fees",
+          "role": "result",
+          "unit": "times the money paid in",
+          "list": 0,
+          "field": "observed.fundPerformance.net.tvpi",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "Without a rate for each day, or when the money paid in rounds to zero, the model gives no result, and a refused input or request is not calculated.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with an earlier version of the model than the one that is declared today.",
+        "because": [
+          {
+            "text": "fund-performance-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.fundPerformance.modelVersion"
+          },
+          {
+            "text": "fund-performance-1.0.1",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"eur-gross-usd-net","name":"Euro companies, dollar investors","at":[0],"values":["27/20","134/115"],"cells":[]},
+        {"order":"jpy-half-even-rounding","name":"Yen companies, tiny amounts","at":[1],"values":["655/8273","655/8273"],"cells":[]},
+        {"order":"jpy-contribution-rounds-to-zero","name":"Amount so tiny that it rounds to zero","at":[2],"values":[null,null],"cells":[]},
+        {"order":"missing-distribution-date-rate","name":"Stopped: exchange rate of one day missing","at":[3],"values":[null,null],"cells":[]},
+        {"order":"residual-at-mark-date-rate","name":"Rest value at the rate of the day before","at":[4],"values":["72/55","134/115"],"cells":[]},
+        {"order":"usd-cents-into-jpy","name":"Dollar company, report in yen","at":[5],"values":["0/1","0/1"],"cells":[]},
+        {"order":"undeclared-flow-currency","name":"Input refused: currency not announced","at":[6],"values":[null,null],"cells":[]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[7],"values":[null,null],"cells":[]}
+      ]
+    },
+    {
+      "id": "turned-into-dollars",
+      "title": "Payments of a euro company turned into US cents, by date",
+      "shows": "For the first fund, the money paid in and paid out on each date before the fees of the fund, after the euro amounts are turned into US cents with the rate of that day.",
+      "doesNotShow": "It does not show a real exchange rate, because the rates are made up.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.reportingCurrency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.reportingMinorDigits"
+            }
+          ]
+        },
+        {
+          "label": "euro cents",
+          "stated": [
+            {
+              "text": "EUR",
+              "source": "reference",
+              "place": "cases[0].observed.gross.records[0].currency"
+            }
+          ]
+        },
+        {
+          "label": "US dollars for one euro",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Date of the payment",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/fund-fx-2026-12-04-observed.json",
+          "sha256": "faff141cd818af4e63a52e020ac23ba634ecba29c102306c8c4fcd78257204a8"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/fund-performance-1.0.1.json",
+          "sha256": "732fe6ee014e0e36ed1cad5088abd1b1be0c63c4b48c813be6236f7c3746fb5e"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.gross.records",
+          "recorded": 2,
+          "kept": 2,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "in",
+          "label": "Paid in",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "contribution.roundedMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "out",
+          "label": "Paid out",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "distribution.roundedMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "in-euro",
+          "label": "Paid in, in euro",
+          "role": "note",
+          "unit": "euro cents",
+          "list": 0,
+          "field": "contribution.sourceMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "out-euro",
+          "label": "Paid out, in euro",
+          "role": "note",
+          "unit": "euro cents",
+          "list": 0,
+          "field": "distribution.sourceMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "rate",
+          "label": "Exchange rate",
+          "role": "note",
+          "unit": "US dollars for one euro",
+          "list": 0,
+          "field": "rate",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with an earlier version of the model than the one that is declared today.",
+        "because": [
+          {
+            "text": "fund-performance-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.fundPerformance.modelVersion"
+          },
+          {
+            "text": "fund-performance-1.0.1",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0],"values":["110000","0"],"cells":["100000","0","1.10"]},
+        {"order":"2026-07-01","at":[1],"values":["0","36000"],"cells":["0","30000","1.20"]}
+      ]
+    }
+  ]
+}

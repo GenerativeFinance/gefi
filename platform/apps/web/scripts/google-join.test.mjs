@@ -56,7 +56,9 @@ test("a second use by the same member signs them in; for anyone else the API ref
   for (const code of ["invitation_used", "already_member"]) {
     assert.deepEqual(await signIn(services(t, refuse(code), { member: true }), await startInvitedGoogle(form(invitation), env)), IN);
     t.mock.restoreAll();
-    assert.deepEqual(await signIn(services(t, refuse(code)), await startInvitedGoogle(form(invitation), env)), { to: "/sign-in?error=access", session: false, cleared: true });
+    const other = services(t, refuse(code));
+    assert.deepEqual(await signIn(other, await startInvitedGoogle(form(invitation), env)), { to: "/sign-in?error=access", session: false, cleared: true });
+    assert.deepEqual(other.calls, ["/v1/invitations/acceptances", "/v1/browser-sessions"], "an invitation never opens a personal session");
     t.mock.restoreAll();
   }
 });
@@ -73,6 +75,21 @@ test("each refusal goes to the join page with its own words, asks for no session
     assert.equal((await signIn(services(t, answer), await startInvitedGoogle(form(invitation), env))).to, "/join?error=unanswered");
     t.mock.restoreAll();
   }
+});
+test("a refusal that ends the session of this browser also clears its stored drafts", async (t) => {
+  const state = services(t, refuse("invitation_expired"), { member: true });
+  const run = async (start, session = "") => {
+    const target = new URL(start.headers.get("location"));
+    state.nonce = target.searchParams.get("nonce");
+    return finishGoogle(new Request(`${origin}/api/auth/google/callback?${new URLSearchParams({ code: "c", state: target.searchParams.get("state") })}`, { headers: { Cookie: `${start.headers.getSetCookie()[0].split(";")[0]}${session}` } }), env);
+  };
+  const signedIn = await run(await startGoogle(new Request(`${origin}/api/auth/google/start`), env));
+  const session = signedIn.headers.getSetCookie().find((value) => /^__Host-gefi-session=[^;]/.test(value)).split(";")[0];
+  const refused = await run(await startInvitedGoogle(form(invitation), env), `; ${session}`);
+  assert.equal(refused.headers.get("location"), "/join?error=invitation_expired");
+  assert.equal(refused.headers.get("clear-site-data"), '"storage"');
+  assert.ok(refused.headers.getSetCookie().some((value) => /^__Host-gefi-session=;/.test(value)));
+  assert.equal((await run(await startInvitedGoogle(form(invitation), env))).headers.get("clear-site-data"), null);
 });
 test("an identity that Google has not proved never reaches the invitation", async (t) => {
   for (const claims of [{ email_verified: false }, { nonce: "other" }, { aud: "another-app" }]) {

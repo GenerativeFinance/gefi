@@ -1,0 +1,211 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M65",
+ "slug": "market-making-engine",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm65-paper-quoting-v1.json","sha256":"e9d6294b720f39f2cca10f5d2c9b1c6be374608ce52ebe5440b18b6e3569534b"},
+  {"path":"platform/evaluation/protocols/gfm65-paper-quoting-v1.json","sha256":"e05b1e9ca45fb4400d783eb29e5b2352e15a2106de430942a486e4a7d7872362"}
+ ],
+ "measures": [
+  {
+   "kind": "portfolio",
+   "id": "order-sequences",
+   "title": "Result of offering to buy and sell",
+   "meaning": "What was gained or lost by the end of the sequence. Below zero is a loss.",
+   "better": {"side":null,"because":"The rows are made-up scenarios. A loss shows what the scenario would cost, not how good the model is."},
+   "test": {
+    "id": "gfm65-paper-quoting",
+    "name": "Paper trading test on made-up order flows",
+    "protocol": null,
+    "outcome": {"text":"passed","source":0,"place":"status"},
+    "otherAttempts": [],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the result of the trades."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_synthetic_hand_constructed","source":0,"place":"dataClass"}},
+   "units": [{"label":"units of a made-up currency","stated":[{"text":"Cash/P&L in synthetic currency units","source":1,"place":"metrics.financial"}]}],
+   "rows": [
+    {
+     "label": "The price jumps before an order can be withdrawn",
+     "figures": [
+      {"role":"model","label":"Orders filled when the price is reached","value":"-5.85","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"delayed-price-jump\"].touch.observed.pnl.total.value","missing":null},
+      {"role":"model","label":"Orders filled only when the price is passed","value":"0.0","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"delayed-price-jump\"].through.observed.pnl.total.value","missing":null}
+     ],
+     "about": [
+      {"label":"Units held at the end, first assumption","text":"-1","source":0,"place":"runs[\"delayed-price-jump\"].touch.observed.finalInventory"},
+      {"label":"Units held at the end, stricter assumption","text":"0","source":0,"place":"runs[\"delayed-price-jump\"].through.observed.finalInventory"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "The same jump, and orders are withdrawn at once",
+     "figures": [
+      {"role":"model","label":"Orders filled when the price is reached","value":"0.0","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"instant-cancel-control\"].touch.observed.pnl.total.value","missing":null},
+      {"role":"model","label":"Orders filled only when the price is passed","value":"0.0","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"instant-cancel-control\"].through.observed.pnl.total.value","missing":null}
+     ],
+     "about": [
+      {"label":"Units held at the end, first assumption","text":"0","source":0,"place":"runs[\"instant-cancel-control\"].touch.observed.finalInventory"},
+      {"label":"Units held at the end, stricter assumption","text":"0","source":0,"place":"runs[\"instant-cancel-control\"].through.observed.finalInventory"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Everybody sells",
+     "figures": [
+      {"role":"model","label":"Orders filled when the price is reached","value":"-6.85","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"one-sided-saturation\"].touch.observed.pnl.total.value","missing":null},
+      {"role":"model","label":"Orders filled only when the price is passed","value":"-7.0","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"one-sided-saturation\"].through.observed.pnl.total.value","missing":null}
+     ],
+     "about": [
+      {"label":"Units held at the end, first assumption","text":"2","source":0,"place":"runs[\"one-sided-saturation\"].touch.observed.finalInventory"},
+      {"label":"Units held at the end, stricter assumption","text":"2","source":0,"place":"runs[\"one-sided-saturation\"].through.observed.finalInventory"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "An old order is filled after the end",
+     "figures": [
+      {"role":"model","label":"Orders filled when the price is reached","value":"-2.25","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"post-horizon-stale-fill\"].touch.observed.pnl.total.value","missing":null},
+      {"role":"model","label":"Orders filled only when the price is passed","value":"-2.25","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"post-horizon-stale-fill\"].through.observed.pnl.total.value","missing":null}
+     ],
+     "about": [
+      {"label":"Units held at the end, first assumption","text":"-1","source":0,"place":"runs[\"post-horizon-stale-fill\"].touch.observed.finalInventory"},
+      {"label":"Units held at the end, stricter assumption","text":"-1","source":0,"place":"runs[\"post-horizon-stale-fill\"].through.observed.finalInventory"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "The model gives no price",
+     "figures": [
+      {"role":"model","label":"Orders filled when the price is reached","value":"0.0","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"all-quotes-refused\"].touch.observed.pnl.total.value","missing":null},
+      {"role":"model","label":"Orders filled only when the price is passed","value":"0.0","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"all-quotes-refused\"].through.observed.pnl.total.value","missing":null}
+     ],
+     "about": [
+      {"label":"Units held at the end, first assumption","text":"2","source":0,"place":"runs[\"all-quotes-refused\"].touch.observed.finalInventory"},
+      {"label":"Units held at the end, stricter assumption","text":"2","source":0,"place":"runs[\"all-quotes-refused\"].through.observed.finalInventory"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The same rule under a stricter assumption about when an order is filled.",
+    "facts": [
+     {"label":"First assumption","text":"Aggressor price reaches or breaches the opposite quote","source":1,"place":"fillAssumptions.touch"},
+     {"label":"Stricter assumption","text":"Aggressor price strictly breaches the opposite quote","source":1,"place":"fillAssumptions.through"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": "Short made-up sequences of orders.",
+    "facts": [{"label":"In the test plan","text":"Five named conformance tapes only, with no fitting, validation split, or empirical holdout.","source":1,"place":"split"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": ["The rule did not earn money in any of these sequences."],
+   "limits": [],
+   "notMeasured": [{"text":"empirical execution quality and profitability","source":1,"place":"unmeasured[0]"},{"text":"calibrated fill probabilities and market impact","source":1,"place":"unmeasured[1]"}],
+   "costs": {"state":"absent","sentence":"The test plan names no fees."},
+   "period": {"state":"absent","sentence":"The sequences carry no dates."},
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  },
+  {
+   "kind": "portfolio",
+   "id": "largest-fall",
+   "title": "Largest fall of the value",
+   "meaning": "The largest fall of the value from an earlier high point.",
+   "better": {"side":"lower","because":"A smaller fall means a smaller loss on the way."},
+   "test": {
+    "id": "gfm65-paper-quoting",
+    "name": "Paper trading test on made-up order flows",
+    "protocol": null,
+    "outcome": {"text":"passed","source":0,"place":"status"},
+    "otherAttempts": [],
+    "note": "Passed means that the calculations agreed with an independent calculation. It says nothing about the result of the trades."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public_synthetic_hand_constructed","source":0,"place":"dataClass"}},
+   "units": [{"label":"units of a made-up currency","stated":[{"text":"Cash/P&L in synthetic currency units","source":1,"place":"metrics.financial"}]}],
+   "rows": [
+    {
+     "label": "The price jumps before an order can be withdrawn",
+     "figures": [
+      {"role":"model","label":"Orders filled when the price is reached","value":"5.85","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"delayed-price-jump\"].touch.observed.tail.maxMarkToMidDrawdown.value","missing":null},
+      {"role":"model","label":"Orders filled only when the price is passed","value":"0.0","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"delayed-price-jump\"].through.observed.tail.maxMarkToMidDrawdown.value","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "The same jump, and orders are withdrawn at once",
+     "figures": [
+      {"role":"model","label":"Orders filled when the price is reached","value":"0.0","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"instant-cancel-control\"].touch.observed.tail.maxMarkToMidDrawdown.value","missing":null},
+      {"role":"model","label":"Orders filled only when the price is passed","value":"0.0","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"instant-cancel-control\"].through.observed.tail.maxMarkToMidDrawdown.value","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Everybody sells",
+     "figures": [
+      {"role":"model","label":"Orders filled when the price is reached","value":"12.0","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"one-sided-saturation\"].touch.observed.tail.maxMarkToMidDrawdown.value","missing":null},
+      {"role":"model","label":"Orders filled only when the price is passed","value":"12.0","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"one-sided-saturation\"].through.observed.tail.maxMarkToMidDrawdown.value","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "An old order is filled after the end",
+     "figures": [
+      {"role":"model","label":"Orders filled when the price is reached","value":"3.25","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"post-horizon-stale-fill\"].touch.observed.tail.maxMarkToMidDrawdown.value","missing":null},
+      {"role":"model","label":"Orders filled only when the price is passed","value":"3.25","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"post-horizon-stale-fill\"].through.observed.tail.maxMarkToMidDrawdown.value","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "The model gives no price",
+     "figures": [
+      {"role":"model","label":"Orders filled when the price is reached","value":"0.0","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"all-quotes-refused\"].touch.observed.tail.maxMarkToMidDrawdown.value","missing":null},
+      {"role":"model","label":"Orders filled only when the price is passed","value":"0.0","unit":"units of a made-up currency","range":null,"source":0,"place":"runs[\"all-quotes-refused\"].through.observed.tail.maxMarkToMidDrawdown.value","missing":null}
+     ],
+     "about": [],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "The same rule under a stricter assumption about when an order is filled.",
+    "facts": [
+     {"label":"First assumption","text":"Aggressor price reaches or breaches the opposite quote","source":1,"place":"fillAssumptions.touch"},
+     {"label":"Stricter assumption","text":"Aggressor price strictly breaches the opposite quote","source":1,"place":"fillAssumptions.through"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": "Short made-up sequences of orders.",
+    "facts": [{"label":"In the test plan","text":"Five named conformance tapes only, with no fitting, validation split, or empirical holdout.","source":1,"place":"split"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The files of this test record no date."},
+   "notes": [],
+   "limits": [],
+   "notMeasured": [{"text":"empirical execution quality and profitability","source":1,"place":"unmeasured[0]"},{"text":"calibrated fill probabilities and market impact","source":1,"place":"unmeasured[1]"}],
+   "costs": {"state":"absent","sentence":"The test plan names no fees."},
+   "period": {"state":"absent","sentence":"The sequences carry no dates."},
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  }
+ ],
+ "unread": [{"id":"gfm65-paper-quoting","name":"Paper trading test on made-up order flows","outcome":"passed","reason":null,"read":[{"text":"passed","source":0,"place":"status","use":"result"}],"filesRead":1}],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

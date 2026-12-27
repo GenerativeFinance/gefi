@@ -2,7 +2,8 @@
 
 **Status on 14 December 2026: nothing here has run against staging.** No staging environment exists (#1283 and #1284 are
 open), so there are no scheduled backups, no restore-check records and no recovery exercise. The host's backup facility,
-schedule and retention are chosen by ADR-0002 (#1256, answer by 29 December 2026) and declared by #1283. This file
+schedule and retention depend on the provider of the managed region ADR-0002 chose (row 1256-1, 23 December 2026), which is
+not named yet, and are declared by #1283. This file
 records the procedure and the code that will produce the evidence; it records no RPO, RTO or backup id.
 
 The recovery targets in #1281 (15 minutes RPO, 4 hours RTO when this was written) are planning hypotheses until an
@@ -14,7 +15,7 @@ To fill in after #1283 is applied:
 
 | Field | Value | Source |
 |---|---|---|
-| Facility | not decided | ADR-0002 (#1256), declared in `platform/infra/staging/` (#1283) |
+| Facility | not decided | the managed region's provider (row 1256-1; none named), declared in `platform/infra/staging/` (#1283) |
 | Schedule | not decided | #1283 |
 | Retention | not decided | #1283 |
 | Location | not decided | #1283 |
@@ -113,7 +114,7 @@ delivery needs #1282's authorization. Until then only the stub transport in the 
 
 ## Disaster-recovery exercise
 
-Run only with the owner's authorization, on staging, by the break-glass holder #1258 names (not yet named). No real
+Run only with the owner's authorization, on staging, by the break-glass holder, who is the owner (row 1258-8). No real
 customer data is involved.
 
 1. **Before.** Record:
@@ -157,4 +158,4 @@ customer data is involved.
 | Local restore-check tests | anyone | none: disposable local cluster, synthetic rows |
 | Scheduled restore check on staging backups | the job, once scheduled | the host and job from #1283 and #1284 |
 | Real notification delivery | the job | #1282 incident contact and transport |
-| DR exercise | break-glass holder (#1258) | owner's authorization for the exercise |
+| DR exercise | the owner, as break-glass holder (row 1258-8) | owner's authorization for the exercise |

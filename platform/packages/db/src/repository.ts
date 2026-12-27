@@ -1,5 +1,6 @@
 import postgres from "postgres";
 import { createMemoryStore, type MemoryStore } from "./index";
+import { personalUnitOfWork, type PersonalUnitOfWork } from "./personal-repository";
 
 /** A request-scoped unit of work. No live state is cached between requests. */
 export interface Repository {
@@ -9,6 +10,7 @@ export interface Repository {
   administer?<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T>;
   /** The same unit of work, also allowed to write memberships, invitations and grants (#1276). Only the member routes use it. */
   administerMembers?<T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser) => Promise<T>): Promise<T>;
+  personal?: PersonalUnitOfWork; // My workspace (#1256): one person's own rows, by verified identity subject. PostgreSQL only.
   close(): Promise<void>;
 }
 
@@ -60,7 +62,8 @@ const tables = {
   transportDispatchGrants: "transport_dispatch_grants", transportDispatchOutcomes: "transport_dispatch_outcomes",
   transportDispatchAttempts: "transport_dispatch_attempts",
   cashRuns: "domain_cash_runs", cashReviews: "domain_cash_reviews", cashReviewDecisions: "domain_cash_review_decisions",
-  cashReplays: "domain_cash_replays",
+  cashReplays: "domain_cash_replays", valuationReplays: "domain_valuation_replays",
+  evidenceReviews: "domain_evidence_reviews", evidenceReviewDecisions: "domain_evidence_review_decisions",
   domainProjects: "domain_projects", projectGrants: "domain_project_grants",
   projectNames: "domain_project_names",
   datasetProviderGrants: "domain_dataset_provider_grants", cashPolicies: "domain_cash_policies",
@@ -165,6 +168,7 @@ export function postgresRepository(connectionString: string): Repository {
     transaction: unitOfWork(new Set()),
     administer: unitOfWork(administered),
     administerMembers: unitOfWork(memberAdministered),
+    personal: personalUnitOfWork(client),
     async close() { await client.end(); },
   };
 }

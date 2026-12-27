@@ -24,7 +24,7 @@ const url = process.env.TEST_BILLING_SCENARIO_DATABASE_URL, restore = process.en
 const statePath = process.env.BILLING_SCENARIO_STATE, evidencePath = process.env.BILLING_SCENARIO_EVIDENCE;
 const secret = 'fixture-only-webhook-secret-not-live';
 const day = 86_400;
-const security: ApiSecurity = { mode: 'authenticated', audience: 'billing-fixture', verifyIdentity: async () => { const now = Math.floor(Date.now() / 1000); return { active: true, credential_type: 'user', claims: { iss: 'https://github.com', sub: 'github|301', aud: 'billing-fixture', iat: now - 1, exp: now + 120 } }; } };
+const security: ApiSecurity = { mode: 'authenticated', identityEnvironment: 'dev', audience: 'billing-fixture', verifyIdentity: async () => { const now = Math.floor(Date.now() / 1000); return { active: true, credential_type: 'user', claims: { iss: 'https://github.com', sub: 'github|301', aud: 'billing-fixture', iat: now - 1, exp: now + 120 } }; } };
 type Repo = ReturnType<typeof postgresRepository>;
 type Outcome = { entitlement: { licensed: boolean; state: string; held: boolean; paid: boolean }; money: { currency: string; invoiced: number; refunded: number; netCollected: number }[];
     receipts: { revision: number; providerEventId: string; comparison: string; dimensions: Record<string, unknown> | null; decision: string; reason: string; effective: boolean; entitlement: { licensed: boolean; state: string } }[];

@@ -74,6 +74,8 @@ const QUESTIONS: Record<string, string> = {
   "lp-treasury-cash-management": "How much liquidity buffer covers upcoming fund obligations?",
   "credit-oracle": "How likely is a small-business borrower to default within 12 months?",
   "vendor-risk-aiops": "Which vendors and shared dependencies warrant a risk review, and why?",
+  "waterfall-distribution": "How much does each holder receive when a company is sold?",
+  "securitization-modeler": "How do collateral collections, credit losses and transaction triggers change the cash paid to each note class — and when does the waterfall switch priorities?",
 };
 
 const OVERRIDES: Record<string, Partial<InventoryEntry>> = {

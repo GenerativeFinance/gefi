@@ -10,8 +10,8 @@
 
 export type TemplateArea = "public" | "workspace" | "service";
 
-/** Design module issues: #94 (shared brief), #95–#112 (modules), #328 (public pages) and #1259 (evidence-status board, G11). */
-export const DESIGN_ISSUES: readonly number[] = [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 328, 1259];
+/** Design module issues: #94 (shared brief), #95–#112 (modules), #328 (public pages), #1259 (evidence-status board, G11), #1260 (run-record board, G11) and #1261 (venture round pack board, G11). */
+export const DESIGN_ISSUES: readonly number[] = [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 328, 1259, 1260, 1261];
 
 export interface CoveredTemplate {
   /** Page file relative to platform/apps/web/src/app. */
@@ -79,6 +79,11 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   near("(public)/use-cases/page.tsx", "/", 328, 683),
   near("(public)/use-cases/[slug]/page.tsx", "/", 328, 683),
   near("(services)/workspace/models/page.tsx", "/workspace", 97, 489, 82),
+  named("(workspace)/reviews/bundle/page.tsx", 98, 2003, 1295),
+  // #1261 board (#1855), built by #1294.
+  named("(workspace)/venture-round-pack/page.tsx", 1261, 2007, 1294),
+  // #1260 board (#1844), built by #1292.
+  named("(services)/workspace/runs/page.tsx", 1260, 1993, 1292),
   named("(workspace)/data/provider-proposals/page.tsx", 100, 947),
   named("(workspace)/data/connector-recovery/page.tsx", 100, 1119), // merged 10 Dec (c97f38c7)
   near("(workspace)/evaluation/allowance-bridge/page.tsx", "/evaluation", 103, 904, 193),
@@ -106,6 +111,13 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/reviews/operation/page.tsx", 105, 572),
   // #1259 board (G11-S01, proposed in PR #1342 as a pending row); built by #1280 PR 1 (PR #1485), which moves the row here.
   named("(public)/resources/evidence-labels/page.tsx", 1259, 1485, 1280),
+  named("(public)/publications/page.tsx", 111, 2025, 1534),
+  named("(public)/publications/[id]/page.tsx", 111, 2025, 1534),
+  named("(public)/publications/[id]/[revision]/page.tsx", 111, 2025, 1534),
+  near("(public)/resources/model-guides/page.tsx", "/resources", 111, 2023, 1533),
+  near("(public)/resources/model-guides/[version]/page.tsx", "/resources", 111, 2023, 1533),
+  near("(services)/workspace/personal/page.tsx", "/workspace", 97, 2111, 1256), // My workspace: proposed personal scope, not offered by any deployment
+  near("(services)/workspace/access/settings/page.tsx", "/workspace/access", 95, 2111, 1276),
 ];
 
 /**
@@ -133,6 +145,7 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   near("(public)/join/page.tsx", "/", 328, 2143, 1276),
   near("(services)/workspace/access/sign-in/page.tsx", "/workspace/access", 95, 1416),
   named("(workspace)/(evidence-missing)/evidence/[...missing]/page.tsx", 101, 1416),
+  named("(workspace)/models/[slug]/[...view]/page.tsx", 97, 2152),
   near("(workspace)/governance/vendor-cases/page.tsx", "/governance", 104, 952, 122),
   named("(workspace)/evaluation/ranking-backtest/page.tsx", 103, 949, 179),
   near("(workspace)/evaluation/momentum-reference/page.tsx", "/evaluation", 103, 927, 180),
@@ -140,6 +153,7 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   near("(workspace)/evaluation/project-finance-reference/page.tsx", "/evaluation", 103, 898, 154),
   near("(workspace)/evaluation/liquidity-stress/page.tsx", "/evaluation", 103, 771, 120),
   near("(services)/workspace/datasets/page.tsx", "/workspace", 97, 814, 85),
+  near("(services)/workspace/jobs/page.tsx", "/workspace", 97, 814, 85),
   near("(public)/resources/methods/strategy-construction-engine/page.tsx", "/resources", 111, 789, 187),
   near("(public)/resources/methods/reversal-detector/page.tsx", "/resources", 111, 744, 166),
   near("(public)/explore/models/securitization-modeler/page.tsx", "/explore/models", 328, 741, 162),
@@ -241,6 +255,7 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/funding/collection/page.tsx", 110, 1587),
   named("(workspace)/funding/payouts/page.tsx", 110, 1587),
   named("(workspace)/funding/investment/page.tsx", 110, 1587),
+  named("(workspace)/learn/cash-timing/page.tsx", 111, 2028, 1532),
   named("(workspace)/learn/paths/page.tsx", 111, 1587),
   named("(workspace)/learn/certificates/page.tsx", 111, 1587),
   named("(workspace)/community/groups/page.tsx", 111, 1587, 25),

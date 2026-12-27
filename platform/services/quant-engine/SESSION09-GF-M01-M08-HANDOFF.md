@@ -51,6 +51,7 @@ The full quant-engine suite collects 293 methods (243 before this session) with 
 - **Rolling evaluation:** monthly curves must be consecutive. Tenors, compounding and construction version must stay unchanged, otherwise `CURVE_CONVENTION_CHANGE`.
 - **Metrics:** basis-point RMSE by tenor for the model, the unchanged curve and the forward-implied curve, plus the count of forward-implied tenors that were unavailable. Interval coverage comes from earlier-origin absolute errors. Factor RMSE is also reported, and every metric is split by calm/stressed regime.
 - **Not implemented:** bootstrapping from coupon instruments.
+- **Forecast entry:** `yield_curve_forecast.curve_forecast` (`yield-curve-forecast-1.0.0`) returns the expected curve from a published history, without needing the target curve. It uses the same method as `rolling_forecast`, and a test checks that the two agree at every origin. Bands use only errors whose target curve is already published. No study was run on it, and nothing shows that it beats an unchanged curve.
 
 ## GF-M05 commodity flows
 
@@ -117,3 +118,7 @@ The full quant-engine suite collects 293 methods (243 before this session) with 
 - **Other tests:** coefficients from a simulated 400-loan panel are recovered within four standard errors.
 
 Both fits are in-sample only. Out-of-sample assessment stays with the existing `evaluate_*` helpers, and both experiments remain `not_run`.
+
+## `mortgage-hazard-1.1.0`: dated rate and house-price path (#121)
+
+`gefi_quant.mortgage_dated_path.project_mortgage_path` takes one market rate and one house-price index per projected calendar month. A path that repeats a 1.0.0 scenario returns the 1.0.0 figures exactly. A hazard exponent outside ±1000 is refused as `LINEAR_PREDICTOR_RANGE`; 1.0.0 raises an untyped `decimal.Overflow` when the exponent is large enough. The version is declared, not dispatched. The 1.0.0 final study remains `failed`, and 1.1.0 was not studied.

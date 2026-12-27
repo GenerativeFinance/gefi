@@ -1,0 +1,1675 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-trade-finance-doc-ai",
+  "experimentId": "GF-M13",
+  "issue": 126,
+  "producer": {
+    "version": "trade-document-review-1.1.0",
+    "modelVersionId": "trade-document-review-1_1_0",
+    "module": "gefi_quant.trade_document_review_110",
+    "entry": "gefi_quant.trade_document_review_110.review_documents",
+    "path": "services/quant-engine/gefi_quant/trade_document_review_110.py",
+    "sha256": "2014efb05e45f945f5f9886e64f9bb0f707899aac96cc1e1af4022a5759f92eb",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/latency_probe.py",
+        "sha256": "adaf829766c7fd5a6677c4c6fd9052f4f07ea677fc824c93a15e54848f23b7e4"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_110.py",
+        "sha256": "660aaa7cb2e2dafb5be2912c2907be0bb61644eca8a9f1047d738d135ec44227"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_bundle.py",
+        "sha256": "c273b04057d188885b520615fbf98c4a2851bce893ac23c11f5ef286a1b19689"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_ocr.py",
+        "sha256": "c48af86708cfeca0873ddfb7e82c8d876045455f91f520e75314d16b336daf3e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_ocr_recovery.py",
+        "sha256": "dbc490c43461cdd4144d00283fbca770c760c63bf39ba9ab623b9de39026a8ea"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_presentation.py",
+        "sha256": "f44421e3faf3303d5d0492eb8b0fbb6f66a62720db8c08eefa3789a75ba59cb6"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_recon.py",
+        "sha256": "246503bb28185a6d2e2162030ac53611960001d1f0d209924c38e3d68f992e45"
+      }
+    ]
+  },
+  "capability": "deterministic",
+  "operationScope": "single_shipment_caller_supplied_ocr_review_draft",
+  "units": {
+    "money": "Exact integer minor units of declared ISO currency; no FX or rounding of excess precision.",
+    "quantity": "Exact declared unit conversion.",
+    "dates": "ISO dates; contract and explicit calendar policy.",
+    "confidence": "Exact source score versus declared threshold; compatibility floor for legacy consumer.",
+    "coordinates": "Normalized page bbox; existing mapper eight-place rounding."
+  },
+  "horizon": {
+    "scope": "One LC and one shipment, up to one of each four supported types,32 pages per document;2MiB input."
+  },
+  "rounding": {
+    "money": "No rounding of input excess precision; exact inherited arithmetic.",
+    "confidence": "Source confidence gates before display;12-place conservative projection."
+  },
+  "missingValues": {
+    "fields": "Missing/ambiguous/conflicted-page/low-confidence inputs withheld from arithmetic and retained for review.",
+    "dates": "Unsupported formats/calendar coverage require review. A shipment date whose presentation period would end after 9999-12-31 requires review."
+  },
+  "permittedUse": [
+    "Research and private human review of permitted OCR observations."
+  ],
+  "limitations": [
+    "Consumes OCR observations; no OCR engine or new OCR accuracy is measured.",
+    "One shipment; at most one document per supported type. No prior drawings are tracked.",
+    "Page/image identities are declared metadata; source permission and byte verification belong to the service boundary.",
+    "Rule citations are configured rules, not legal findings, sanctions screening or goods classification.",
+    "Draft discrepancies require human resolution; no operational export approval is recorded."
+  ],
+  "evidence": {
+    "productAvailability": "planned",
+    "experimentStatus": "not_run",
+    "tests": [
+      "services/quant-engine/tests/test_trade_doc_110.py",
+      "evaluation/tests/test_trade_doc_110_declarations.py"
+    ],
+    "historical": {
+      "path": "services/quant-engine/declarations/trade-document-review-1.0.0.json",
+      "sha256": "ffc226714e045cd335a5d7cf2565849aada436516c0f5edafa1859656c23ce0d",
+      "scope": "Same draft as 1.0.0 for every input that version computed, apart from versions and the input digest. The API adapter still runs 1.0.0."
+    },
+    "ocrMeasurement": {
+      "path": "evaluation/results/gfm13-synthetic-full-page-ocr/attempt-1.json",
+      "sha256": "c92306832f09b9d86d906d495570b94a53fe9b5d8fe2273e200763e7ef558a8e",
+      "scope": "Original Vision engine/mapper only; no new OCR measurement."
+    }
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "bundleId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "informationCutoff": {
+        "type": "string",
+        "format": "date"
+      },
+      "minConfidence": {
+        "type": "string",
+        "pattern": "^(0|1)(\\.[0-9]{1,12})?$"
+      },
+      "normalization": {
+        "type": "object",
+        "properties": {
+          "currencyMinorDigits": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 50,
+            "propertyNames": {
+              "pattern": "^[A-Z]{3}$"
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            }
+          },
+          "quantityUnits": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 50,
+            "propertyNames": {
+              "pattern": "^[A-Z]{1,10}$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^(?=.*[1-9])(?:(?:0|[1-9][0-9]{0,5})(?:\\.[0-9]{1,12})?|1000000(?:\\.0{1,12})?)$"
+            }
+          },
+          "partySuffixes": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9]{1,20}$"
+            },
+            "uniqueItems": true
+          },
+          "requiredDocuments": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ruleId",
+              "documentTypes"
+            ],
+            "properties": {
+              "ruleId": {
+                "$ref": "#/$defs/recon-id"
+              },
+              "documentTypes": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 4,
+                "items": {
+                  "$ref": "#/$defs/recon-documentType"
+                },
+                "uniqueItems": true
+              }
+            }
+          },
+          "ruleSet": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ruleSetId",
+              "version",
+              "checks"
+            ],
+            "properties": {
+              "ruleSetId": {
+                "$ref": "#/$defs/recon-id"
+              },
+              "version": {
+                "$ref": "#/$defs/recon-id"
+              },
+              "checks": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 200,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "ruleId",
+                        "type",
+                        "left",
+                        "right",
+                        "tolerance"
+                      ],
+                      "properties": {
+                        "ruleId": {
+                          "$ref": "#/$defs/recon-id"
+                        },
+                        "type": {
+                          "const": "equal"
+                        },
+                        "left": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "documentType",
+                            "field"
+                          ],
+                          "properties": {
+                            "documentType": {
+                              "$ref": "#/$defs/recon-documentType"
+                            },
+                            "field": {
+                              "enum": [
+                                "amount"
+                              ]
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "documentType",
+                            "field"
+                          ],
+                          "properties": {
+                            "documentType": {
+                              "$ref": "#/$defs/recon-documentType"
+                            },
+                            "field": {
+                              "enum": [
+                                "amount"
+                              ]
+                            }
+                          }
+                        },
+                        "tolerance": {
+                          "type": "null"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "ruleId",
+                        "type",
+                        "left",
+                        "right",
+                        "tolerance"
+                      ],
+                      "properties": {
+                        "ruleId": {
+                          "$ref": "#/$defs/recon-id"
+                        },
+                        "type": {
+                          "const": "equal"
+                        },
+                        "left": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "documentType",
+                            "field"
+                          ],
+                          "properties": {
+                            "documentType": {
+                              "$ref": "#/$defs/recon-documentType"
+                            },
+                            "field": {
+                              "enum": [
+                                "applicant",
+                                "beneficiary",
+                                "consignee",
+                                "notifyParty",
+                                "shipper"
+                              ]
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "documentType",
+                            "field"
+                          ],
+                          "properties": {
+                            "documentType": {
+                              "$ref": "#/$defs/recon-documentType"
+                            },
+                            "field": {
+                              "enum": [
+                                "applicant",
+                                "beneficiary",
+                                "consignee",
+                                "notifyParty",
+                                "shipper"
+                              ]
+                            }
+                          }
+                        },
+                        "tolerance": {
+                          "type": "null"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "ruleId",
+                        "type",
+                        "left",
+                        "right",
+                        "tolerance"
+                      ],
+                      "properties": {
+                        "ruleId": {
+                          "$ref": "#/$defs/recon-id"
+                        },
+                        "type": {
+                          "const": "equal"
+                        },
+                        "left": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "documentType",
+                            "field"
+                          ],
+                          "properties": {
+                            "documentType": {
+                              "$ref": "#/$defs/recon-documentType"
+                            },
+                            "field": {
+                              "enum": [
+                                "quantity"
+                              ]
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "documentType",
+                            "field"
+                          ],
+                          "properties": {
+                            "documentType": {
+                              "$ref": "#/$defs/recon-documentType"
+                            },
+                            "field": {
+                              "enum": [
+                                "quantity"
+                              ]
+                            }
+                          }
+                        },
+                        "tolerance": {
+                          "type": "null"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "ruleId",
+                        "type",
+                        "left",
+                        "right",
+                        "tolerance"
+                      ],
+                      "properties": {
+                        "ruleId": {
+                          "$ref": "#/$defs/recon-id"
+                        },
+                        "type": {
+                          "const": "equal"
+                        },
+                        "left": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "documentType",
+                            "field"
+                          ],
+                          "properties": {
+                            "documentType": {
+                              "$ref": "#/$defs/recon-documentType"
+                            },
+                            "field": {
+                              "enum": [
+                                "expiryDate",
+                                "inspectionDate",
+                                "invoiceDate",
+                                "latestShipmentDate",
+                                "shipmentDate"
+                              ]
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "documentType",
+                            "field"
+                          ],
+                          "properties": {
+                            "documentType": {
+                              "$ref": "#/$defs/recon-documentType"
+                            },
+                            "field": {
+                              "enum": [
+                                "expiryDate",
+                                "inspectionDate",
+                                "invoiceDate",
+                                "latestShipmentDate",
+                                "shipmentDate"
+                              ]
+                            }
+                          }
+                        },
+                        "tolerance": {
+                          "type": "null"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "ruleId",
+                        "type",
+                        "left",
+                        "right",
+                        "tolerance"
+                      ],
+                      "properties": {
+                        "ruleId": {
+                          "$ref": "#/$defs/recon-id"
+                        },
+                        "type": {
+                          "const": "equal"
+                        },
+                        "left": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "documentType",
+                            "field"
+                          ],
+                          "properties": {
+                            "documentType": {
+                              "$ref": "#/$defs/recon-documentType"
+                            },
+                            "field": {
+                              "enum": [
+                                "blNumber",
+                                "invoiceNumber",
+                                "lcNumber",
+                                "portOfDischarge",
+                                "portOfLoading"
+                              ]
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "documentType",
+                            "field"
+                          ],
+                          "properties": {
+                            "documentType": {
+                              "$ref": "#/$defs/recon-documentType"
+                            },
+                            "field": {
+                              "enum": [
+                                "blNumber",
+                                "invoiceNumber",
+                                "lcNumber",
+                                "portOfDischarge",
+                                "portOfLoading"
+                              ]
+                            }
+                          }
+                        },
+                        "tolerance": {
+                          "type": "null"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "ruleId",
+                        "type",
+                        "left",
+                        "right",
+                        "tolerance"
+                      ],
+                      "properties": {
+                        "ruleId": {
+                          "$ref": "#/$defs/recon-id"
+                        },
+                        "type": {
+                          "const": "within_tolerance"
+                        },
+                        "left": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "documentType",
+                            "field"
+                          ],
+                          "properties": {
+                            "documentType": {
+                              "$ref": "#/$defs/recon-documentType"
+                            },
+                            "field": {
+                              "enum": [
+                                "amount"
+                              ]
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "documentType",
+                            "field"
+                          ],
+                          "properties": {
+                            "documentType": {
+                              "$ref": "#/$defs/recon-documentType"
+                            },
+                            "field": {
+                              "enum": [
+                                "amount"
+                              ]
+                            }
+                          }
+                        },
+                        "tolerance": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "lower",
+                            "upper"
+                          ],
+                          "properties": {
+                            "lower": {
+                              "$ref": "#/$defs/recon-unitInterval"
+                            },
+                            "upper": {
+                              "$ref": "#/$defs/recon-unitInterval"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "ruleId",
+                        "type",
+                        "left",
+                        "right",
+                        "tolerance"
+                      ],
+                      "properties": {
+                        "ruleId": {
+                          "$ref": "#/$defs/recon-id"
+                        },
+                        "type": {
+                          "const": "within_tolerance"
+                        },
+                        "left": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "documentType",
+                            "field"
+                          ],
+                          "properties": {
+                            "documentType": {
+                              "$ref": "#/$defs/recon-documentType"
+                            },
+                            "field": {
+                              "enum": [
+                                "quantity"
+                              ]
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "documentType",
+                            "field"
+                          ],
+                          "properties": {
+                            "documentType": {
+                              "$ref": "#/$defs/recon-documentType"
+                            },
+                            "field": {
+                              "enum": [
+                                "quantity"
+                              ]
+                            }
+                          }
+                        },
+                        "tolerance": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "lower",
+                            "upper"
+                          ],
+                          "properties": {
+                            "lower": {
+                              "$ref": "#/$defs/recon-unitInterval"
+                            },
+                            "upper": {
+                              "$ref": "#/$defs/recon-unitInterval"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "ruleId",
+                        "type",
+                        "left",
+                        "right",
+                        "tolerance"
+                      ],
+                      "properties": {
+                        "ruleId": {
+                          "$ref": "#/$defs/recon-id"
+                        },
+                        "type": {
+                          "const": "not_after"
+                        },
+                        "left": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "documentType",
+                            "field"
+                          ],
+                          "properties": {
+                            "documentType": {
+                              "$ref": "#/$defs/recon-documentType"
+                            },
+                            "field": {
+                              "enum": [
+                                "expiryDate",
+                                "inspectionDate",
+                                "invoiceDate",
+                                "latestShipmentDate",
+                                "shipmentDate"
+                              ]
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "documentType",
+                            "field"
+                          ],
+                          "properties": {
+                            "documentType": {
+                              "$ref": "#/$defs/recon-documentType"
+                            },
+                            "field": {
+                              "enum": [
+                                "expiryDate",
+                                "inspectionDate",
+                                "invoiceDate",
+                                "latestShipmentDate",
+                                "shipmentDate"
+                              ]
+                            }
+                          }
+                        },
+                        "tolerance": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "days"
+                          ],
+                          "properties": {
+                            "days": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 366
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "currencyMinorDigits",
+          "quantityUnits",
+          "partySuffixes",
+          "requiredDocuments",
+          "ruleSet"
+        ],
+        "additionalProperties": false
+      },
+      "integrity": {
+        "type": "object",
+        "properties": {
+          "transliterationTable": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tableId",
+              "version",
+              "entries"
+            ],
+            "properties": {
+              "tableId": {
+                "$ref": "#/$defs/integrity-id"
+              },
+              "version": {
+                "$ref": "#/$defs/integrity-id"
+              },
+              "entries": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 2000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entryId",
+                    "source",
+                    "latin"
+                  ],
+                  "properties": {
+                    "entryId": {
+                      "$ref": "#/$defs/integrity-id"
+                    },
+                    "source": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "latin": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "screeningRegistry": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "registryId",
+              "version",
+              "sources"
+            ],
+            "properties": {
+              "registryId": {
+                "$ref": "#/$defs/integrity-id"
+              },
+              "version": {
+                "$ref": "#/$defs/integrity-id"
+              },
+              "sources": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 200,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "sourceId",
+                    "maxAgeDays",
+                    "versions"
+                  ],
+                  "properties": {
+                    "sourceId": {
+                      "$ref": "#/$defs/integrity-id"
+                    },
+                    "maxAgeDays": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3660
+                    },
+                    "versions": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 500,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "version",
+                          "effectiveDate"
+                        ],
+                        "properties": {
+                          "version": {
+                            "$ref": "#/$defs/integrity-id"
+                          },
+                          "effectiveDate": {
+                            "$ref": "#/$defs/integrity-date"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "screeningReferences": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "referenceId",
+                "sourceId",
+                "version"
+              ],
+              "properties": {
+                "referenceId": {
+                  "$ref": "#/$defs/integrity-id"
+                },
+                "sourceId": {
+                  "$ref": "#/$defs/integrity-id"
+                },
+                "version": {
+                  "$ref": "#/$defs/integrity-id"
+                }
+              }
+            }
+          },
+          "partyChecks": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ruleId",
+                "left",
+                "right"
+              ],
+              "properties": {
+                "ruleId": {
+                  "$ref": "#/$defs/integrity-id"
+                },
+                "left": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "documentId",
+                    "field"
+                  ],
+                  "properties": {
+                    "documentId": {
+                      "$ref": "#/$defs/integrity-id"
+                    },
+                    "field": {
+                      "enum": [
+                        "applicant",
+                        "beneficiary",
+                        "consignee",
+                        "notifyParty",
+                        "shipper"
+                      ]
+                    }
+                  }
+                },
+                "right": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "documentId",
+                    "field"
+                  ],
+                  "properties": {
+                    "documentId": {
+                      "$ref": "#/$defs/integrity-id"
+                    },
+                    "field": {
+                      "enum": [
+                        "applicant",
+                        "beneficiary",
+                        "consignee",
+                        "notifyParty",
+                        "shipper"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "transliterationTable",
+          "screeningRegistry",
+          "screeningReferences",
+          "partyChecks"
+        ],
+        "additionalProperties": false
+      },
+      "presentation": {
+        "type": "object",
+        "properties": {
+          "calendar": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "calendarId",
+              "version",
+              "weekendDays",
+              "holidays",
+              "coverageStart",
+              "coverageEnd"
+            ],
+            "properties": {
+              "calendarId": {
+                "$ref": "#/$defs/presentation-id"
+              },
+              "version": {
+                "$ref": "#/$defs/presentation-id"
+              },
+              "weekendDays": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 6,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 7
+                },
+                "uniqueItems": true
+              },
+              "holidays": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 2000,
+                "items": {
+                  "$ref": "#/$defs/presentation-date"
+                },
+                "uniqueItems": true
+              },
+              "coverageStart": {
+                "$ref": "#/$defs/presentation-date"
+              },
+              "coverageEnd": {
+                "$ref": "#/$defs/presentation-date",
+                "pattern": "^(?!9999-12-31)"
+              }
+            }
+          },
+          "credit": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "amountTolerance",
+              "quantityTolerance",
+              "quantitySource",
+              "partialShipments",
+              "presentationType",
+              "presentationPeriod",
+              "nonBusinessDayExtension"
+            ],
+            "properties": {
+              "amountTolerance": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "lower",
+                  "upper"
+                ],
+                "properties": {
+                  "lower": {
+                    "$ref": "#/$defs/presentation-unitInterval"
+                  },
+                  "upper": {
+                    "$ref": "#/$defs/presentation-unitInterval"
+                  }
+                }
+              },
+              "quantityTolerance": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "lower",
+                  "upper"
+                ],
+                "properties": {
+                  "lower": {
+                    "$ref": "#/$defs/presentation-unitInterval"
+                  },
+                  "upper": {
+                    "$ref": "#/$defs/presentation-unitInterval"
+                  }
+                }
+              },
+              "quantitySource": {
+                "enum": [
+                  "commercial_invoice",
+                  "bill_of_lading"
+                ]
+              },
+              "partialShipments": {
+                "enum": [
+                  "allowed",
+                  "prohibited"
+                ]
+              },
+              "presentationType": {
+                "enum": [
+                  "partial",
+                  "final"
+                ]
+              },
+              "presentationPeriod": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "days",
+                  "basis"
+                ],
+                "properties": {
+                  "days": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 366
+                  },
+                  "basis": {
+                    "enum": [
+                      "calendar",
+                      "business"
+                    ]
+                  }
+                }
+              },
+              "nonBusinessDayExtension": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "latestShipmentDate",
+                  "presentationPeriodEnd",
+                  "expiryDate"
+                ],
+                "properties": {
+                  "latestShipmentDate": {
+                    "type": "boolean"
+                  },
+                  "presentationPeriodEnd": {
+                    "type": "boolean"
+                  },
+                  "expiryDate": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          },
+          "ruleSet": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ruleSetId",
+              "version",
+              "ruleIds"
+            ],
+            "properties": {
+              "ruleSetId": {
+                "$ref": "#/$defs/presentation-id"
+              },
+              "version": {
+                "$ref": "#/$defs/presentation-id"
+              },
+              "ruleIds": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "aggregateAmount",
+                  "aggregateQuantity",
+                  "partialShipments",
+                  "latestShipment",
+                  "presentationPeriod",
+                  "expiry",
+                  "requiredDocuments"
+                ],
+                "properties": {
+                  "aggregateAmount": {
+                    "$ref": "#/$defs/presentation-id"
+                  },
+                  "aggregateQuantity": {
+                    "$ref": "#/$defs/presentation-id"
+                  },
+                  "partialShipments": {
+                    "$ref": "#/$defs/presentation-id"
+                  },
+                  "latestShipment": {
+                    "$ref": "#/$defs/presentation-id"
+                  },
+                  "presentationPeriod": {
+                    "$ref": "#/$defs/presentation-id"
+                  },
+                  "expiry": {
+                    "$ref": "#/$defs/presentation-id"
+                  },
+                  "requiredDocuments": {
+                    "$ref": "#/$defs/presentation-id"
+                  }
+                }
+              }
+            }
+          },
+          "requiredPerShipment": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 3,
+            "items": {
+              "enum": [
+                "commercial_invoice",
+                "bill_of_lading",
+                "inspection_certificate"
+              ]
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "calendar",
+          "credit",
+          "ruleSet",
+          "requiredPerShipment"
+        ],
+        "additionalProperties": false
+      },
+      "documents": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "documentId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "documentType": {
+              "enum": [
+                "commercial_invoice",
+                "bill_of_lading",
+                "letter_of_credit",
+                "inspection_certificate"
+              ]
+            },
+            "receivedDate": {
+              "type": "string",
+              "format": "date"
+            },
+            "artifactSha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "pageManifest": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "maxItems": 32
+            },
+            "labels": {
+              "type": "object",
+              "additionalProperties": {
+                "enum": [
+                  "amount",
+                  "applicant",
+                  "beneficiary",
+                  "shipper",
+                  "consignee",
+                  "notifyParty",
+                  "quantity",
+                  "invoiceDate",
+                  "shipmentDate",
+                  "latestShipmentDate",
+                  "expiryDate",
+                  "inspectionDate",
+                  "portOfLoading",
+                  "portOfDischarge",
+                  "lcNumber",
+                  "invoiceNumber",
+                  "blNumber"
+                ]
+              },
+              "minProperties": 1,
+              "maxProperties": 17
+            },
+            "pages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "line": {
+                          "type": "string",
+                          "maxLength": 8192
+                        },
+                        "confidence": {
+                          "type": [
+                            "string",
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "valueBox": {}
+                      },
+                      "required": [
+                        "line"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 1000
+                  }
+                },
+                "required": [
+                  "sha256",
+                  "lines"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 32
+            }
+          },
+          "required": [
+            "documentId",
+            "documentType",
+            "receivedDate",
+            "artifactSha256",
+            "pageManifest",
+            "labels",
+            "pages"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 4
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    },
+    "required": [
+      "bundleId",
+      "informationCutoff",
+      "minConfidence",
+      "normalization",
+      "integrity",
+      "presentation",
+      "documents",
+      "requestedAssurance"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "recon-id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "recon-date": {
+        "type": "string",
+        "format": "date"
+      },
+      "recon-documentType": {
+        "enum": [
+          "commercial_invoice",
+          "bill_of_lading",
+          "letter_of_credit",
+          "inspection_certificate"
+        ]
+      },
+      "recon-fieldName": {
+        "enum": [
+          "amount",
+          "applicant",
+          "beneficiary",
+          "blNumber",
+          "consignee",
+          "expiryDate",
+          "inspectionDate",
+          "invoiceDate",
+          "invoiceNumber",
+          "latestShipmentDate",
+          "lcNumber",
+          "notifyParty",
+          "portOfDischarge",
+          "portOfLoading",
+          "quantity",
+          "shipmentDate",
+          "shipper"
+        ]
+      },
+      "recon-unitInterval": {
+        "type": "string",
+        "pattern": "^(?:-?0(?:\\.0{1,12})?|0\\.[0-9]{1,12}|1(?:\\.0{1,12})?)$"
+      },
+      "recon-source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "bbox"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "bbox": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:-?0(?:\\.0{1,12})?|0\\.[0-9]{1,12}|1(?:\\.0{1,12})?)$"
+            }
+          }
+        }
+      },
+      "integrity-id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "integrity-date": {
+        "type": "string",
+        "format": "date"
+      },
+      "integrity-documentType": {
+        "enum": [
+          "commercial_invoice",
+          "bill_of_lading",
+          "letter_of_credit",
+          "inspection_certificate"
+        ]
+      },
+      "integrity-fieldName": {
+        "enum": [
+          "amount",
+          "applicant",
+          "beneficiary",
+          "blNumber",
+          "consignee",
+          "expiryDate",
+          "inspectionDate",
+          "invoiceDate",
+          "invoiceNumber",
+          "latestShipmentDate",
+          "lcNumber",
+          "notifyParty",
+          "portOfDischarge",
+          "portOfLoading",
+          "quantity",
+          "shipmentDate",
+          "shipper"
+        ]
+      },
+      "integrity-unitInterval": {
+        "type": "string",
+        "pattern": "^(?:-?0(?:\\.0{1,12})?|0\\.[0-9]{1,12}|1(?:\\.0{1,12})?)$"
+      },
+      "integrity-source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "bbox"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "bbox": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:-?0(?:\\.0{1,12})?|0\\.[0-9]{1,12}|1(?:\\.0{1,12})?)$"
+            }
+          }
+        }
+      },
+      "presentation-id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "presentation-date": {
+        "type": "string",
+        "format": "date"
+      },
+      "presentation-documentType": {
+        "enum": [
+          "commercial_invoice",
+          "bill_of_lading",
+          "letter_of_credit",
+          "inspection_certificate"
+        ]
+      },
+      "presentation-fieldName": {
+        "enum": [
+          "amount",
+          "applicant",
+          "beneficiary",
+          "blNumber",
+          "consignee",
+          "expiryDate",
+          "inspectionDate",
+          "invoiceDate",
+          "invoiceNumber",
+          "latestShipmentDate",
+          "lcNumber",
+          "notifyParty",
+          "portOfDischarge",
+          "portOfLoading",
+          "quantity",
+          "shipmentDate",
+          "shipper"
+        ]
+      },
+      "presentation-unitInterval": {
+        "type": "string",
+        "pattern": "^(?:-?0(?:\\.0{1,12})?|0\\.[0-9]{1,12}|1(?:\\.0{1,12})?)$"
+      },
+      "presentation-source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "bbox"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "bbox": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:-?0(?:\\.0{1,12})?|0\\.[0-9]{1,12}|1(?:\\.0{1,12})?)$"
+            }
+          }
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M13"
+          },
+          "modelVersion": {
+            "const": "trade-document-review-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "documentStatus": {
+            "enum": [
+              "review_required",
+              "no_discrepancy_detected"
+            ]
+          },
+          "reviewState": {
+            "const": "draft"
+          },
+          "exportApproval": {
+            "const": "not_recorded"
+          },
+          "ocrExecution": {
+            "const": "not_run"
+          },
+          "sourceIdentity": {
+            "const": "caller_declared_ocr_and_page_metadata"
+          },
+          "withheldAfterCutoff": {
+            "type": "array",
+            "items": {},
+            "maxItems": 1000
+          },
+          "fieldEvidence": {
+            "type": "array",
+            "items": {},
+            "maxItems": 1000
+          },
+          "unresolvedFields": {
+            "type": "array",
+            "items": {},
+            "maxItems": 1000
+          },
+          "findings": {
+            "type": "array",
+            "items": {},
+            "maxItems": 1000
+          },
+          "pageIntegrity": {
+            "type": "object"
+          },
+          "reconciliation": {
+            "type": "object"
+          },
+          "presentation": {
+            "type": "object"
+          },
+          "componentVersions": {
+            "const": [
+              "trade-doc-ocr-recovery-1.0.0",
+              "trade-doc-bundle-confidence-1.1.0",
+              "trade-doc-recon-1.1.0",
+              "trade-doc-presentation-1.1.0"
+            ]
+          },
+          "limitations": {
+            "type": "array",
+            "items": {},
+            "maxItems": 1000
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "documentStatus",
+          "reviewState",
+          "exportApproval",
+          "ocrExecution",
+          "sourceIdentity",
+          "withheldAfterCutoff",
+          "fieldEvidence",
+          "unresolvedFields",
+          "findings",
+          "pageIntegrity",
+          "reconciliation",
+          "presentation",
+          "componentVersions",
+          "limitations"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M13"
+          },
+          "modelVersion": {
+            "const": "trade-document-review-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  },
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "dataRequirement": "none",
+  "prohibitedUses": [
+    "Deciding whether documents comply with a letter of credit, UCP 600 or ISBP.",
+    "Sanctions screening, goods classification, or paying, refusing or exporting on the result.",
+    "Reading no_discrepancy_detected as acceptance of the documents.",
+    "Use on real trade documents, or in a production or automated workflow, without separate authorization."
+  ],
+  "refusals": {
+    "typed": "Every malformed input is refused with a NumericalError code. A list or object in place of a name gets the code used for an unknown name in that place. Codes are listed in TRADE-DOC-OCR-RECOVERY-HANDOFF.md.",
+    "assurance": "proof_required returns a blocked result."
+  }
+}
