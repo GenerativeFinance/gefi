@@ -20,13 +20,27 @@ export const agentReceipt = z.object({
   resultSha256: sha,
 });
 export type AgentReceipt = z.infer<typeof agentReceipt>;
-const receiptsResponse = z.object({ items: z.array(agentReceipt).max(RECEIPT_LIMIT), limit: z.number().int(), truncated: z.boolean() });
+const count = z.object({ limit: z.number().int().min(0), used: z.number().int().min(0) });
+/** Today's agent budget for this person, in UTC, as the server counts it from the stored receipts. */
+export const agentBudget = z.object({ resetsAt: z.string().min(1), calls: count, changes: count });
+export type AgentBudget = z.infer<typeof agentBudget>;
+const receiptsResponse = z.object({ items: z.array(agentReceipt).max(RECEIPT_LIMIT), limit: z.number().int(), truncated: z.boolean(), budget: agentBudget });
+
+/** One sentence per limit, with what is left. Nothing is rounded or estimated. */
+export function budgetText(budget: AgentBudget): string[] {
+  const left = (c: { limit: number; used: number }) => Math.max(0, c.limit - c.used);
+  return [
+    `Tool calls today: ${budget.calls.used} of ${budget.calls.limit}, ${left(budget.calls)} left.`,
+    `Changes today: ${budget.changes.used} of ${budget.changes.limit}, ${left(budget.changes)} left. A change also counts as a tool call.`,
+    `Both reset at ${budget.resetsAt} (UTC). A call refused for the budget runs nothing and leaves no receipt.`,
+  ];
+}
 
 export type ReceiptsView =
   | { phase: "idle" }
   | { phase: "loading" }
-  | { phase: "loaded"; items: readonly AgentReceipt[]; truncated: boolean }
-  | { phase: "empty" }
+  | { phase: "loaded"; items: readonly AgentReceipt[]; truncated: boolean; budget: AgentBudget }
+  | { phase: "empty"; budget: AgentBudget }
   | { phase: "refused"; status: 401 | 403; error: string; title: string; detail: string }
   | { phase: "unavailable"; status: number; title: string; detail: string };
 
@@ -50,7 +64,7 @@ export function receiptsView(status: number, body: unknown): ReceiptsView {
     const parsed = receiptsResponse.safeParse(body);
     if (!parsed.success)
       return { phase: "unavailable", status, title: "Agent activity unavailable", detail: "The answer did not have the expected form, so none of it is shown." };
-    return parsed.data.items.length ? { phase: "loaded", items: parsed.data.items, truncated: parsed.data.truncated } : { phase: "empty" };
+    return parsed.data.items.length ? { phase: "loaded", items: parsed.data.items, truncated: parsed.data.truncated, budget: parsed.data.budget } : { phase: "empty", budget: parsed.data.budget };
   }
   const error = typeof (body as { error?: unknown } | null)?.error === "string" ? (body as { error: string }).error : "";
   if (status === 401) return { phase: "refused", status, error: error || "unauthorized", title: "Sign in to read your agent activity", detail: SIGNED_OUT.text };

@@ -6,6 +6,7 @@ import { bodyLimit } from "hono/body-limit";
 import { Digest, Id } from "@gefi/schemas/domain/common";
 import { z } from "zod";
 import { SESSION_HEADER } from "./browser-sessions.js";
+import type { MemoryStore } from "@gefi/db";
 import type { Principal } from "./authorization.js";
 import type { AppEnv } from "./index.js";
 
@@ -27,6 +28,27 @@ const projectId = Id, versionId = Id.describe("A version id from list_project_mo
 const idempotencyKey = z.string().regex(/^[A-Za-z0-9:_-]{1,128}$/).describe("A new value for each intended action. Send the same value again to retry safely");
 const request = z.record(z.string(), z.json());
 const scenario = { modelId: z.uuid(), scenarioId: z.uuid() };
+
+/** Tool calls that agents may make for one person in one UTC day, apart from the person's request limit. A change also counts
+ * as a call. Provisional, until an operator sets limits from observed use. */
+export type AgentBudget = { calls: number; changes: number };
+export const DEFAULT_AGENT_BUDGET: AgentBudget = { calls: 500, changes: 20 };
+export type AgentUsage = { calls: number; changes: number };
+/** The person's tool calls since the start of this UTC day, counted from their stored receipts. */
+export type ReadUsage = (principal: Principal, since: Date) => Promise<AgentUsage>;
+const dayOf = (time: number) => { const start = new Date(time); start.setUTCHours(0, 0, 0, 0); return { start, end: new Date(start.getTime() + 86_400_000) }; };
+/** Counts receipts, so the budget holds across restarts and processes. Calls running at the same moment can each pass the check. */
+export function usageOf(events: MemoryStore["auditEvents"], principal: Principal, since: Date): AgentUsage {
+  let calls = 0, changes = 0;
+  for (const event of events) {
+    if (event.kind !== RECEIPT_KIND || event.actorId !== principal.userId || event.organizationId?.toLowerCase() !== principal.organizationId.toLowerCase() || event.createdAt < since) continue;
+    calls += 1;
+    if ((event.payload as { effect?: unknown } | null)?.effect === "change") changes += 1;
+  }
+  return { calls, changes };
+}
+const budgetView = (budget: AgentBudget, usage: AgentUsage, time: number) => ({ resetsAt: dayOf(time).end.toISOString(),
+  calls: { limit: budget.calls, used: usage.calls }, changes: { limit: budget.changes, used: usage.changes } });
 
 /** SHA-256 of the exact UTF-8 text: the parsed tool input as JSON, or the result as the route returned it. */
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -78,7 +100,11 @@ const INSTRUCTIONS = "Every call runs as the signed-in person, with that person'
  * credentials, so the route checks identity, session, role, project permission, limits and idempotency and writes its audit
  * event exactly as it does for a person. This module grants nothing and reads no stored data.
  */
-export function registerAgentRoutes(app: Hono<AppEnv>, options: { enabled: boolean; allowedOrigins: readonly string[]; record: RecordReceipt }) {
+export function registerAgentRoutes(app: Hono<AppEnv>, options: { enabled: boolean; allowedOrigins: readonly string[]; record: RecordReceipt; usage: ReadUsage;
+  budget?: AgentBudget; now?: () => number }) {
+  const budget = options.budget ?? DEFAULT_AGENT_BUDGET, now = options.now ?? Date.now;
+  for (const limit of [budget.calls, budget.changes]) if (!Number.isSafeInteger(limit) || limit < 0) throw new Error("invalid_agent_budget");
+  const refuse = (error: string, extra: Record<string, unknown> = {}) => ({ content: [{ type: "text" as const, text: JSON.stringify({ error, ...extra }) }], isError: true });
   // The caller travels with this request's own execution, never in a header the client could set.
   const caller = new AsyncLocalStorage<Principal>();
   const handler = createMcpHandler(({ requestInfo }) => {
@@ -88,13 +114,20 @@ export function registerAgentRoutes(app: Hono<AppEnv>, options: { enabled: boole
     for (const [name, tool] of Object.entries(AGENT_TOOLS)) {
       server.registerTool(name, { description: tool.description, inputSchema: tool.input, annotations: { readOnlyHint: !tool.changes, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
         async (input: unknown) => {
+          // The budget is checked before the route runs. A refusal runs nothing and leaves no receipt. If usage cannot be read, nothing runs.
+          const time = now();
+          let usage: AgentUsage;
+          try { usage = await options.usage(principal, dayOf(time).start); }
+          catch { return refuse("agent_budget_unavailable"); }
+          if (usage.calls >= budget.calls || tool.changes && usage.changes >= budget.changes)
+            return refuse("agent_budget_exhausted", { budget: budgetView(budget, usage, time) });
           const call = tool.call(input), { status, text } = await callRoute(app, requestInfo, call);
           const receipt: AgentToolReceipt = { schema: "gefi.agent.tool-receipt.v1", tool: name, effect: tool.changes ? "change" : "read", method: call.method,
             path: call.path.slice(0, 256), httpStatus: status, inputSha256: sha256(JSON.stringify(input)), resultSha256: sha256(text) };
           // No result without a kept receipt. A change has already run on its own route; its idempotency key makes a retry safe.
           let auditId: string;
           try { auditId = await options.record(principal, receipt); }
-          catch { return { content: [{ type: "text" as const, text: JSON.stringify({ error: "agent_receipt_unavailable" }) }], isError: true }; }
+          catch { return refuse("agent_receipt_unavailable"); }
           return { content: [{ type: "text" as const, text }], isError: status >= 400, _meta: { "gefi/receipt": { ...receipt, auditId } } };
         });
     }
@@ -112,7 +145,9 @@ export function registerAgentRoutes(app: Hono<AppEnv>, options: { enabled: boole
       const receipt = StoredReceipt.safeParse(event.payload);
       return receipt.success ? [{ auditId: event.id, createdAt: event.createdAt.toISOString(), ...receipt.data }] : [];
     });
-    return c.json({ items, limit: RECEIPT_LIMIT, truncated: mine.length > RECEIPT_LIMIT });
+    const time = now();
+    return c.json({ items, limit: RECEIPT_LIMIT, truncated: mine.length > RECEIPT_LIMIT,
+      budget: budgetView(budget, usageOf(c.get("store").auditEvents, principal, dayOf(time).start), time) });
   });
 
   app.use(AGENT_PATH, bodyLimit({ maxSize: REQUEST_BYTES, onError: c => c.json({ error: "agent_request_too_large" }, 413) }));

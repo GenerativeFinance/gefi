@@ -43,9 +43,18 @@ may call it, and it returns no one else's. **Administration → Activity** lists
 If the receipt cannot be stored, the agent gets `agent_receipt_unavailable` and no result. A change has by then already run on its own
 route and left that route's audit event. Sending the same idempotency key again returns it with a receipt and changes nothing more.
 
+## Daily budget
+
+Apart from the person's request limit, agents may make at most **500 tool calls and 20 changes a day for each person** (`DEFAULT_AGENT_BUDGET`, provisional
+until an operator sets limits from observed use). A change also counts as a call. The day is the UTC day. The count comes from the person's stored
+receipts, so it holds across restarts and processes.
+
+The check runs before the route. A call over budget gets `agent_budget_exhausted` with the limits, the counts and `resetsAt`, runs nothing and
+leaves no receipt. If the count cannot be read, the answer is `agent_budget_unavailable` and nothing runs. Calls that arrive at the same moment can
+each pass the check, so the limit can be passed by the number of calls in flight. `GET /v1/agent/receipts` and the screen show today's use.
+
 ## Not done
 
 - Credentials for an agent alone, with fewer rights than the person. Today it holds all the rights that the tools above can use.
 - Sign-in discovery. The client must be given the person's token and, for a Google sign-in, the session id in `X-GeFi-Session`.
-- A budget for agents apart from the person's request limit. Every message and every run already counts against that limit.
 - Paging past the newest 100 receipts.

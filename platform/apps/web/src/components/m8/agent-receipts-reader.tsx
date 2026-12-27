@@ -2,7 +2,7 @@
 // The signed-in person's agent receipts, as GET /v1/agent/receipts returns them (#2196). Newest first, no client-side filtering.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { RECEIPT_LIMIT, effectText, outcome, receiptsView, type ReceiptsView } from "@/lib/m8/agent-receipts";
+import { RECEIPT_LIMIT, budgetText, effectText, outcome, receiptsView, type ReceiptsView } from "@/lib/m8/agent-receipts";
 import { SIGN_IN_OPTIONS, serviceAnswer } from "@/lib/m8/service-state-copy";
 
 export function AgentReceiptsReader() {
@@ -50,6 +50,11 @@ export function AgentReceiptsReader() {
           <p className="sm">{view.items.length} tool call{view.items.length === 1 ? "" : "s"}.{view.truncated && ` Older calls exist and are not shown.`}</p>
         )}
       </div>
+      {(view.phase === "loaded" || view.phase === "empty") && (
+        <ul className="sm" aria-label="Today's agent budget" data-testid="agent-budget">
+          {budgetText(view.budget).map((line) => <li key={line}>{line}</li>)}
+        </ul>
+      )}
       {(view.phase === "refused" || view.phase === "unavailable") && (
         <section className={`st${view.phase === "unavailable" ? " warn" : " err"}`} role="alert" data-testid="agent-receipts-problem">
           <h3 className="sm b">{view.title}</h3>
