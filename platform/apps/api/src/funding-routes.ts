@@ -48,6 +48,7 @@ export function registerFundingRoutes(app: Hono<AppEnv>, repository: Repository,
   app.get(application, c => run(c, service => service.inspect(p(c, "projectId"), p(c, "applicationId"))));
   app.get(`${application}/audit`, c => run(c, service => service.auditTrail(p(c, "projectId"), p(c, "applicationId"))));
   app.get(`${application}/review-copy`, c => run(c, service => service.readForReview(p(c, "projectId"), p(c, "applicationId"))));
+  app.get(`${application}/working-copy`, c => run(c, service => service.readForWork(p(c, "projectId"), p(c, "applicationId"))));
   app.post(`${funding}/applications`, limit, c => run(c, async (service, key) => service.prepare(p(c, "projectId"), keyed(key), await body(c)), 201));
   app.post(`${application}/notices`, limit, c => run(c, async (service, key) => service.checkNotice(p(c, "projectId"), p(c, "applicationId"), keyed(key), await body(c)), 201));
   app.post(`${application}/reviews`, limit, c => run(c, async (service, key) => service.review(p(c, "projectId"), p(c, "applicationId"), keyed(key), await body(c)), 201));

@@ -1,0 +1,51 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import type { z } from "zod";
+import { cashCall } from "@/lib/m8/authorized-cash";
+import { explainFunding, gapsResponse, shortlistResponse, STAGE, type Listed, type StoredGap } from "@/lib/m8/funding-records";
+import { listProjects, type ProjectRow } from "@/lib/m8/projects";
+import { FundingApplication } from "./funding-application";
+import { ApplicationForm } from "./funding-application-form";
+import { FundingGaps } from "./funding-gaps";
+import { StatePanel } from "./state-panel";
+
+export function FundingRecords() {
+  const [projects, setProjects] = useState<ProjectRow[] | null>(null), [projectId, setProjectId] = useState(""), [me, setMe] = useState(""), [error, setError] = useState("");
+  useEffect(() => {
+    void listProjects().then(result => { setProjects(result.ok ? result.projects : []); if (!result.ok) setError(result.error); });
+    void fetch("/api/workspace/access", { cache: "no-store" }).then(answer => answer.ok ? answer.json() as Promise<{ userId?: unknown }> : null).catch(() => null).then(own => { if (typeof own?.userId === "string") setMe(own.userId); });
+  }, []);
+  return <div className="col" style={{ gap: 16, minWidth: 0 }}>
+    <section className="card col"><label className="col sm">Project<select className="btn" value={projectId} disabled={!projects} onChange={event => { setProjectId(event.target.value); setError(""); }}>
+      <option value="">{projects === null ? "Loading…" : projects.length ? "Choose a project" : "No project available to you"}</option>{projects?.map(row => <option key={row.id} value={row.id}>{row.name ?? row.id}</option>)}</select></label></section>
+    {error && <div role="alert"><StatePanel title="Not done" tone="error">{explainFunding(error)}</StatePanel></div>}
+    {projectId && <ProjectFunding key={projectId} projectId={projectId} me={me} />}
+  </div>;
+}
+
+function ProjectFunding({ projectId, me }: { projectId: string; me: string }) {
+  const base = `/v1/projects/${encodeURIComponent(projectId)}/funding`;
+  const [lists, setLists] = useState<{ gaps: z.infer<typeof gapsResponse>["gaps"]; applications: Listed[] } | null>(null), [gap, setGap] = useState<StoredGap | null>(null), [openId, setOpenId] = useState(""), [opened, setOpened] = useState(0), [error, setError] = useState(""), [message, setMessage] = useState("");
+  const refresh = useCallback(async () => {
+    const [gaps, applications] = await Promise.all([cashCall(`${base}/gaps`, gapsResponse), cashCall(`${base}/shortlist`, shortlistResponse)]);
+    if (gaps.ok && applications.ok) return setLists({ gaps: gaps.data.gaps, applications: applications.data });
+    // The reader may have lost access, so nothing already shown stays.
+    setLists(null); setGap(null); setOpenId(""); setError(!gaps.ok ? gaps.error : !applications.ok ? applications.error : "");
+  }, [base]);
+  useEffect(() => { void refresh(); }, [refresh]);
+  const source = gap?.gap.sources.dated;
+  return <>
+    <div role="alert">{error && <StatePanel title="Not done" tone="error">{explainFunding(error)}</StatePanel>}</div>
+    <p role="status" className="sm">{message}</p>
+    {lists && <>
+      <FundingGaps base={base} gaps={lists.gaps} gap={gap} onGap={setGap} onChanged={refresh} onError={code => { setError(code); setMessage(""); }} />
+      <section className="card col" aria-labelledby="applications" style={{ minWidth: 0 }}><h2 className="b" id="applications">Applications</h2>
+        {lists.applications.length ? <ul className="sm col" aria-label="Applications">{lists.applications.map(row => <li key={row.applicationId}><button type="button" className="btn s wrap" aria-pressed={openId === row.applicationId} onClick={() => { setOpenId(row.applicationId); setOpened(opened + 1); setError(""); setMessage(""); void refresh(); }}>{row.applicationId}</button> {STAGE[row.stage] ?? row.stage}</li>)}</ul> : <p className="sm mu">No application yet.</p>}
+        {gap && source ? !me ? <p className="sm">Your role cannot start an application here.</p> : <details><summary className="sm b">Start an application from the open calculation</summary><ApplicationForm key={gap.id} base={base} projectId={projectId} me={me} cited={{ raw: gap.raw, sha256: gap.gap.calculationSha256, currency: source.currency, digits: source.minorDigits }} onError={setError}
+          onSaved={async saved => { setMessage("Saved as a draft."); setOpenId(saved.applicationId); await refresh(); }} /></details> : <p className="sm">Open a calculation above to start an application from it.</p>}
+      </section>
+      {openId && <FundingApplication key={`${openId} ${opened}`} base={base} projectId={projectId} applicationId={openId} onChanged={refresh} onError={setError} onMessage={setMessage} />}
+    </>}
+  </>;
+}
