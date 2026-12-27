@@ -98,8 +98,8 @@ test("facts of another shape are refused with the model or the part and the reas
   const broken = (change) => { const value = copy(); change(value); return () => parseRunFacts(value); };
   assert.doesNotThrow(broken(() => {}));
   assert.throws(broken((value) => { value.price = "none"; }), /model_run_facts_shape:.*price/i);
-  assert.throws(broken((value) => { value.api[0].owner = "x"; }), /model_run_facts_shape:GF-M19:api\.0/);
-  assert.throws(broken((value) => { delete value.api[1].version.place; }), /model_run_facts_shape:GF-M20:api\.1\.version\.place/);
+  assert.throws(broken((value) => { value.api[0].owner = "x"; }), /model_run_facts_shape:GF-M02:api\.0/);
+  assert.throws(broken((value) => { delete value.api[1].version.place; }), /model_run_facts_shape:GF-M19:api\.1\.version\.place/);
   assert.throws(broken((value) => { value.sources[0].sha256 = "abc"; }), /model_run_facts_shape:sources\.0\.sha256/);
   assert.throws(broken((value) => { value.environments.staging.text = " "; }), /model_run_facts_shape:environments\.staging\.text/);
   assert.throws(broken((value) => { value.environments.staging.source = 99; }), /model_run_facts_rule:source 99:source_unknown/);
@@ -108,7 +108,7 @@ test("facts of another shape are refused with the model or the part and the reas
   assert.throws(broken((value) => { value.demo.services[0].name.text = "cache"; }), /model_run_facts_rule:cache:service_without_name/);
   assert.throws(broken((value) => { value.demo.services[3].opens.text = "0.0.0.0"; }), /model_run_facts_rule:api:service_open_to_a_network/);
   assert.throws(broken((value) => { value.api[0].model = "GF-M99"; }), /model_run_facts_rule:GF-M99:model_not_in_catalogue/);
-  assert.throws(broken((value) => { value.api.push({ ...value.api[0], model: "GF-M01" }); }), /model_run_facts_rule:GF-M19:api_version_repeats:liquidation-1_0_0/);
+  assert.throws(broken((value) => { value.api.push({ ...value.api[0], model: "GF-M01" }); }), /model_run_facts_rule:GF-M02:api_version_repeats:portfolio-optimiser-1_0_0/);
   assert.throws(() => modelRunState("not-a-model"), /model_run_state_model_unknown:not-a-model/);
 });
 

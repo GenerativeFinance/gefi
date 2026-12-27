@@ -298,8 +298,19 @@
         "outcome": "passed",
         "source": "later",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "risk-parity-realised-1.0.0",
+            "source": "later",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "risk-parity-1.0.1",
+            "source": "later",
+            "place": "cases[0].observed.baseModelVersion"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -401,8 +412,19 @@
         "outcome": "passed",
         "source": "later",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "risk-parity-realised-1.0.0",
+            "source": "later",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "risk-parity-1.0.1",
+            "source": "later",
+            "place": "cases[0].observed.baseModelVersion"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
