@@ -34,10 +34,9 @@ once that version is dispatchable.
 
 `packages/db/tests/valuation-scenario-reconciliation.test.ts` runs against real PostgreSQL and the
 real producer. It uses the GF-M19 liquidation version, because the development, acquisition and
-lease-buy versions are not dispatchable on `main`. Lease-buy (GF-M47) has a declaration pinned to
-the producer bytes and an admitted lane bundle, but no entry in the valuation catalogue
-(`valuation-producer.ts`). Adding one is deferred while #704, #736, #775 and #777 edit that file
-(see #159). Development and acquisition (GF-M45, GF-M46) have no declaration.
+lease-buy versions (GF-M45, GF-M46, GF-M47) could not run in a project when it was written. They can
+now: `packages/db/tests/registered-model-runs.test.ts` runs them. This reconciliation has not been
+tested on their runs.
 
 - Exact input on a passed run gives `exact`, equal digests and the frozen output.
 - A historical input with a null estate cost, a zero recovery and an extra asset reports
@@ -80,7 +79,7 @@ shared reader as a read-only project member:
 
 ## Not established here
 
-- Dispatch of the development, acquisition and lease-buy versions.
+- Reconciliation of development, acquisition and lease-buy runs.
 - CI wiring of either PostgreSQL test (Session 02 owns `ci/run.py`); the GF-M19 bundle is built by the financial lane.
 - The UI. #890, #908 and #793 are excluded.
 - Any real scenario history.

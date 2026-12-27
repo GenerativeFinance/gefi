@@ -14,6 +14,7 @@ import { createDomainAccess, scopedDomainId } from "./domain-access.js";
 import { versionActivations } from "./model-activations.js";
 import { resolveProjectGrants } from "./project-admission.js";
 import { fundCashObservations } from "./fund-cash-contract.js";
+import { checkLeaseBuyOutput } from "./lease-buy-candidate.js";
 import { admitNewRunManifest, requireDataBinding } from "./run-input-origin.js";
 import { supportsValuationVersion, valuationArtifactBytes, type ValuationProducers } from "./valuation-producer.js";
 
@@ -65,8 +66,6 @@ const debtOutput = z.discriminatedUnion("computationStatus", [
 // GF-M30 reports a status for each indicative price, and none for the offering.
 const ipoOutput = z.object({ model: z.literal("GF-M30"),
   priceSensitivity: z.array(z.object({ computationStatus: z.enum(["computed", "blocked_fee_funding"]) })).min(1) });
-// GF-M47 compares two present costs and has no blocked state.
-const leaseBuyOutput = z.object({ model: z.literal("GF-M47"), lowerPresentCost: z.enum(["lease", "buy", "equal"]) });
 
 // Where a version's input holds its currency and exponent, when that is not the top level.
 const moneyInputs: Record<string, string> = { "fund-cash-model-1_0_0": "plan", "carve-out-1_0_0": "separation",
@@ -80,6 +79,10 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
         summary.projection.minorDigits !== expected.minorDigits) {
       throw new Error("valuation_output_identity_mismatch");
     }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "lease-buy-1_0_0") {
+    checkLeaseBuyOutput(tag, input, output);
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (tag === "vc-valuation-1.0.0") {
@@ -113,13 +116,12 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
       ? { status: "blocked", reason: observed.reason } as const
       : { status: "passed", reason: "valuation_output_recorded" } as const;
   }
-  if (versionId === "ipo-1_0_0" || versionId === "lease-buy-1_0_0") {
+  if (versionId === "ipo-1_0_0") {
     const summary = versionIdentity.parse(output);
     if (summary.modelVersion !== tag || summary.currency !== expected.currency || summary.minorDigits !== expected.minorDigits) {
       throw new Error("valuation_output_identity_mismatch");
     }
-    if (versionId === "lease-buy-1_0_0") leaseBuyOutput.parse(output);
-    else if (ipoOutput.parse(output).priceSensitivity.every(price => price.computationStatus === "blocked_fee_funding")) {
+    if (ipoOutput.parse(output).priceSensitivity.every(price => price.computationStatus === "blocked_fee_funding")) {
       return { status: "blocked", reason: "blocked_fee_funding" } as const;
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;
