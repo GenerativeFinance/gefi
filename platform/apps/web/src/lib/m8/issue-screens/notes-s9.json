@@ -53,7 +53,7 @@
     "title": "Held or unavailable here",
     "paragraphs": [],
     "items": [
-     "Inference provider and region: No approved provider, data class or thresholds; #1257 decides. No fallback provider.",
+     "Inference provider and region: No provider is chosen and no thresholds are set. The owner of GeFi decided on 25 Dec 2026: one provider at most, for public and synthetic data only (#1257). Counsel has not reviewed this. No fallback provider.",
      "Enable toggle: Any failing or missing R25 case keeps the feature disabled.",
      "Assistant approvals, payments, model promotion, permission changes, report release, submissions: Outside the assistant's authority and outside the pilot.",
      "Fallback provider: An absent approval blocks the call; no alternative provider is offered (acceptance criterion 1)."
@@ -63,10 +63,10 @@
    {
     "title": "Start condition and dependencies",
     "paragraphs": [
-     "Starts once #1257 names an acceptable provider, data classes and release thresholds; until then every inference capability renders disabled."
+     "Starts once a provider and release thresholds are chosen within the owner’s answer of 25 Dec 2026 (#1257); until then every inference capability renders disabled."
     ],
     "items": [
-     "#1257 provider, data classes and thresholds",
+     "#1257 data classes and limits for language models, answered by the owner on 25 Dec 2026. Provider and thresholds are open",
      "#1520",
      "#1524",
      "#1537",
@@ -85,7 +85,7 @@
      "Adapter is disabled by default; no inference call is made from this screen and no fallback provider is offered.",
      "Synthetic fixtures only (DS-031 v3, SNAP-0031-v3); no customer data under #1287.",
      "The assistant cannot approve, pay, promote a model, change permissions, release a report or submit an application.",
-     "Workers AI region and model approval are HELD pending #1257; content logging and caching off for sensitive requests."
+     "Workers AI region and model approval are HELD. No provider is chosen or approved; content logging and caching off for sensitive requests."
     ],
     "ordered": false
    },

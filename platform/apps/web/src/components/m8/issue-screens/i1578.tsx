@@ -1284,8 +1284,9 @@ function View({ v }: { v: Values }) {
                           None in the product
                           <br />
                           <span style={st.muted}>
-                            #1948, proposed, revision 10461a935, checked on 24 Dec 2026: tests and one document. It allows a total of two
-                            with a warning. This page proposes at least three.
+                            #1948, on main since 25 Dec 2026, revision 10461a935, checked on 24 Dec 2026: tests and one
+                            document. It allows a total of two with a warning. This page follows the owner’s rule: at least
+                            three institutions in a combined result.
                           </span>
                         </li>
                         <li style={st.logEntry}>
@@ -1320,7 +1321,7 @@ function View({ v }: { v: Values }) {
                           <br />
                           None
                           <br />
-                          <span style={st.muted}>#1257, row 6: a proposal, not decided, checked on 24 Dec 2026.</span>
+                          <span style={st.muted}>Decided by the owner on 25 Dec 2026 (#1257, row 6): it waits for a group of institutions backed by a buyer. Counsel has not reviewed this.</span>
                         </li>
                       </ul>
                     </>

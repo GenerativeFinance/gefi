@@ -42,7 +42,7 @@ def write(path, text):
     path.write_text(text, encoding="utf-8")
 
 
-def fixture_repo(tmp, docs=None, workspace=WORKSPACE, workflow=WORKFLOW, extra=None):
+def fixture_repo(tmp, docs=None, workspace=WORKSPACE, workflow=WORKFLOW, extra=None, drop_worker=None):
     root = Path(tmp)
     env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
                GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid", GIT_CONFIG_GLOBAL=os.devnull)
@@ -58,6 +58,9 @@ def fixture_repo(tmp, docs=None, workspace=WORKSPACE, workflow=WORKFLOW, extra=N
         write(root / rel, text)
     for tool in sorted(INTEL.glob("intel_*.py")):  # evidence is verified only if the tools match the revision
         write(root / infra.INTEL_DIR / tool.name, tool.read_text(encoding="utf-8"))
+    for source in sorted((INTEL / "workers").glob("*.ts")):
+        if source.name != drop_worker:
+            write(root / infra.INTEL_DIR / "workers" / source.name, source.read_text(encoding="utf-8"))
     run("add", "-A")
     run("commit", "-q", "-m", "fixture")
     return root, run("rev-parse", "HEAD").stdout.decode().strip()
@@ -72,7 +75,8 @@ def paths(root):
 class RealRepository(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.plan, cls.rendered, cls.findings = planner.build_plan(ROOT)
+        cls.plan, cls.files, cls.findings = planner.build_plan(ROOT)
+        cls.rendered = {name.split(".")[0]: json.loads(data) for name, data in cls.files.items() if name.endswith(".wrangler.json")}
 
     def test_contracts_plan_without_findings_but_never_ready(self):
         self.assertEqual(self.findings, [])
@@ -115,7 +119,15 @@ class RealRepository(unittest.TestCase):
         body = {k: v for k, v in self.plan.items() if k != "plan_sha256"}
         self.assertEqual(self.plan["plan_sha256"], infra.sha256(planner.canonical(body)))
         for wid, entry in self.plan["rendered"].items():
-            self.assertEqual(entry["sha256"], infra.sha256(planner.canonical(self.rendered[wid])))
+            self.assertEqual(entry["sha256"], infra.sha256(self.files[entry["file"]]))
+
+    def test_the_plan_carries_every_worker_source_that_a_config_names(self):
+        for cfg in self.rendered.values():
+            self.assertIn(cfg["main"], self.files)
+        sources = {name: data for name, data in self.files.items() if not name.endswith(".wrangler.json")}
+        self.assertEqual({s["path"]: s["sha256"] for s in self.plan["worker_sources"]},
+                         {f"{infra.INTEL_DIR}/{name}": infra.sha256(data) for name, data in sources.items()})
+        self.assertFalse([name for name in sources if "test" in name])
 
     def test_real_deploy_pipeline_cannot_reach_the_folder(self):
         self.assertEqual(planner.deploy_pipeline_safeguards(ROOT), [])
@@ -146,7 +158,8 @@ class Planning(unittest.TestCase):
                 self.assertEqual(planner.main(args), 0)
             written = sorted(p.name for p in out.iterdir())
             plan = json.loads((out / "plan.json").read_text())
-        self.assertEqual(written, ["collector.wrangler.json", "indexer.wrangler.json", "plan.json", "reader.wrangler.json"])
+        self.assertEqual(written, ["collector.wrangler.json", "indexer.wrangler.json", "isolation.v1.json", "limits.v1.json",
+                                   "plan.json", "reader.wrangler.json", "workers"])
         self.assertEqual(plan["result"], "planned")
         self.assertEqual(plan["source"], {"sha": sha, "attribution": "verified", "reason": None})
         self.assertEqual(len(plan["inputs"]), 4)
@@ -179,6 +192,10 @@ class Planning(unittest.TestCase):
                 code, plan = self.refused(workspace=WORKSPACE + f"  - {glob}\n")
                 self.assertEqual(code, 1)
                 self.assertIn("safeguard_workspace", codes(plan["findings"]))
+
+    def test_a_config_whose_worker_is_missing_is_refused(self):
+        code, plan = self.refused(drop_worker="indexer.ts")
+        self.assertEqual((code, codes(plan["findings"])), (1, codes([{"code": "worker_source_missing"}])))
 
     def test_missing_workspace_file_is_unverifiable(self):
         code, plan = self.refused(workspace="")

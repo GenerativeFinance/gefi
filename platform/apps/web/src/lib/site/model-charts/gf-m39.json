@@ -1,0 +1,392 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M39",
+  "slug": "fund-cash-flow-modeler",
+  "views": [
+    {
+      "id": "money-by-year",
+      "title": "Money a fund asks for and money it gets, year by year",
+      "shows": "For a made-up fund whose second investor pays only a half, the average over a few made-up futures of the money asked for, the money paid in and the money missing in the fund at the end of the year.",
+      "doesNotShow": "It does not show a forecast for a real fund, because the dates move at random and only a few futures were drawn.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[3].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[3].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Year that starts on",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "startDate",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/fund-cash-dispersion-2026-12-04-observed.json",
+          "sha256": "0ca6f56c5935390b681a0a6c466623dddb10de1e030be4ca51ca07065ae6896f"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/fund-cash-dispersion-1.1.0.json",
+          "sha256": "ee11eac382aef719bb81d53bd26dc2582b738f43f71433e9fc82834f8729734c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[3].observed.periodDispersion.periods",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "asked",
+          "label": "Asked for",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "calledMinor.mean",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "paid",
+          "label": "Paid in",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "paidMinor.mean",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "missing",
+          "label": "Missing at the end of the year",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "fundingGapMinor.mean",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "worst",
+          "label": "Most money missing in any future",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "fundingGapMinor.max",
+          "value": "decimal"
+        },
+        {
+          "id": "cash",
+          "label": "Cash at the end of the year, average",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "closingCashMinor.mean",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "fund-cash-dispersion-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "fund-cash-dispersion-1.1.0",
+            "source": "declared",
+            "place": "modelVersion"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0],"values":["75/2","30/1","0/1"],"cells":["0","0/1"]},
+        {"order":"2027-01-01","at":[1],"values":["20/1","16/1","3/2"],"cells":["6","-3/2"]},
+        {"order":"2028-01-01","at":[2],"values":["45/2","18/1","6/1"],"cells":["6","-6/1"]},
+        {"order":"2029-01-01","at":[3],"values":["0/1","0/1","6/1"],"cells":["6","-6/1"]}
+      ]
+    },
+    {
+      "id": "first-shortage",
+      "title": "When the money of the fund first runs short, by made-up plan",
+      "shows": "For three made-up plans, the share of the made-up futures in which money is missing for the first time on each date.",
+      "doesNotShow": "It does not show the real chance of a shortage, because only a few futures were drawn, and it leaves out a plan whose only future with allowed dates never runs short.",
+      "form": "bars",
+      "unit": "share of the made-up futures, from 0 to 1",
+      "units": [
+        {
+          "label": "share of the made-up futures, from 0 to 1",
+          "stated": [
+            {
+              "text": "exact ratio count / N",
+              "source": "reference",
+              "place": "cases[3].observed.units.frequency"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Year that starts on",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "firstFundingGapDate",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/fund-cash-dispersion-2026-12-04-observed.json",
+          "sha256": "0ca6f56c5935390b681a0a6c466623dddb10de1e030be4ca51ca07065ae6896f"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/fund-cash-dispersion-1.1.0.json",
+          "sha256": "ee11eac382aef719bb81d53bd26dc2582b738f43f71433e9fc82834f8729734c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[2].observed.firstFundingGapDateDistribution.outcomes",
+          "recorded": 2,
+          "kept": 1,
+          "subset": "only the futures in which money is missing."
+        },
+        {
+          "source": "reference",
+          "place": "cases[3].observed.firstFundingGapDateDistribution.outcomes",
+          "recorded": 2,
+          "kept": 2,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[4].observed.firstFundingGapDateDistribution.outcomes",
+          "recorded": 1,
+          "kept": 1,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "one-investor",
+          "label": "One investor, who pays in full",
+          "role": "result",
+          "unit": "share of the made-up futures, from 0 to 1",
+          "list": 0,
+          "field": "frequency",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "half-paid",
+          "label": "One of two investors pays only a half",
+          "role": "result",
+          "unit": "share of the made-up futures, from 0 to 1",
+          "list": 1,
+          "field": "frequency",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "after-the-end",
+          "label": "Payment that comes after the end of the fund",
+          "role": "result",
+          "unit": "share of the made-up futures, from 0 to 1",
+          "list": 2,
+          "field": "frequency",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A plan has no value on a date on which none of its futures runs short for the first time.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "fund-cash-dispersion-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "fund-cash-dispersion-1.1.0",
+            "source": "declared",
+            "place": "modelVersion"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0,null,0],"values":["3/4",null,"1/1"],"cells":[]},
+        {"order":"2027-01-01","at":[null,0,null],"values":[null,"1/4",null],"cells":[]},
+        {"order":"2028-01-01","at":[null,1,null],"values":[null,"3/4",null],"cells":[]}
+      ]
+    },
+    {
+      "id": "investments-in-time",
+      "title": "Futures without an investment after the last allowed day, by tested case",
+      "shows": "For each made-up plan, how many futures were drawn and in how many of them no investment is made after the last day that the fund allows.",
+      "doesNotShow": "It does not show whether the money is enough, because a future can keep to its dates and still run short of money.",
+      "form": "bars",
+      "unit": "made-up futures",
+      "units": [
+        {
+          "label": "made-up futures",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/fund-cash-dispersion-2026-12-04-observed.json",
+          "sha256": "0ca6f56c5935390b681a0a6c466623dddb10de1e030be4ca51ca07065ae6896f"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/fund-cash-dispersion-1.1.0.json",
+          "sha256": "ee11eac382aef719bb81d53bd26dc2582b738f43f71433e9fc82834f8729734c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "drawn",
+          "label": "Futures drawn",
+          "role": "result",
+          "unit": "made-up futures",
+          "list": 0,
+          "field": "observed.scenarioCount",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "kept",
+          "label": "No investment too late",
+          "role": "result",
+          "unit": "made-up futures",
+          "list": 0,
+          "field": "observed.feasibleScenarioCount",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has no futures, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "fund-cash-dispersion-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "fund-cash-dispersion-1.1.0",
+            "source": "declared",
+            "place": "modelVersion"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"seed1-call-date-distribution","name":"One investor: dates of the payments","at":[0],"values":["4","4"],"cells":[]},
+        {"order":"seed1-period-dispersion","name":"One investor: cash in each year","at":[1],"values":["4","4"],"cells":[]},
+        {"order":"seed1-first-gap-date","name":"One investor: first date with a shortage","at":[2],"values":["4","4"],"cells":[]},
+        {"order":"two-lp-partial-fulfilment","name":"One of two investors pays only a half","at":[3],"values":["4","4"],"cells":[]},
+        {"order":"beyond-term-call","name":"Payment that comes after the end of the fund","at":[4],"values":["2","2"],"cells":[]},
+        {"order":"partially-infeasible","name":"Some investments come too late","at":[5],"values":["4","1"],"cells":[]},
+        {"order":"all-infeasible-unavailable","name":"Stopped: every investment comes too late","at":[6],"values":["3","0"],"cells":[]},
+        {"order":"invalid-weights","name":"Input refused: chances do not add up","at":[7],"values":[null,null],"cells":[]}
+      ]
+    }
+  ]
+}

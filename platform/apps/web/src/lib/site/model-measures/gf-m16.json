@@ -1,0 +1,32 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M16",
+ "slug": "tax-residency-classifier",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm16-boundary-matrix/attempt-1/receipt.json","sha256":"ec9f7a464d0973d08f2010a8578b8913f3eb3af03e2454dafd8e9487bcaf9ae3"},
+  {"path":"platform/evaluation/results/gfm16-boundary-matrix/attempt-1/result.json","sha256":"496a36eceacfe6227bbc735a4564d020dae67cd96356ecba4db8c638f921e4e6"},
+  {"path":"platform/evaluation/results/gfm16-boundary-matrix/development-attempt-1/provenance.json","sha256":"6b0d630b6d56a3975da7ae4275d44514637ea33a11dbe74c3a46be3228e7fc0c"},
+  {"path":"platform/evaluation/results/gfm16-boundary-matrix/development-attempt-1/result.json","sha256":"496a36eceacfe6227bbc735a4564d020dae67cd96356ecba4db8c638f921e4e6"}
+ ],
+ "measures": [],
+ "unread": [
+  {
+   "id": "gfm16-boundary-matrix",
+   "name": "Check of the limits in the tax rules",
+   "outcome": "passed",
+   "reason": null,
+   "read": [
+    {"text":"passed","source":0,"place":"status","use":"result"},
+    {"text":"passed","source":1,"place":"status","use":"result"},
+    {"text":"passed","source":2,"place":"status","use":"development"},
+    {"text":"passed","source":3,"place":"status","use":"development"}
+   ],
+   "filesRead": 5
+  },
+  {"id":"gfm16-saved-rule-context","name":"Check that a saved result keeps its rule version","outcome":null,"reason":"Its result files record no outcome.","read":[],"filesRead":4}
+ ],
+ "attempts": [],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

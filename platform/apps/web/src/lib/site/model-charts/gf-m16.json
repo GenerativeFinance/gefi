@@ -1,0 +1,300 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M16",
+  "slug": "tax-residency-classifier",
+  "views": [
+    {
+      "id": "days-and-limit",
+      "title": "Days counted in one place and the limit of the rules, by tested stay",
+      "shows": "For each made-up traveller, the days that the model counts in the first of the two places that it compares, the days nobody can account for and the number of days that makes a person resident there for tax.",
+      "doesNotShow": "It does not show the law of any real country, because the places, the rules and the limits are made up.",
+      "form": "bars",
+      "unit": "days",
+      "units": [
+        {
+          "label": "days",
+          "stated": [
+            {
+              "text": "calendar days (integer), counted inside the inclusive assessment period",
+              "source": "result",
+              "place": "rows[0].observed.units.days"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested stay",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "caseId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm16-boundary-matrix/attempt-1/result.json",
+          "sha256": "496a36eceacfe6227bbc735a4564d020dae67cd96356ecba4db8c638f921e4e6"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "rows",
+          "recorded": 72,
+          "kept": 36,
+          "subset": "only the first of two versions of the model, because the second gives the same days."
+        }
+      ],
+      "series": [
+        {
+          "id": "counted",
+          "label": "Days counted",
+          "role": "result",
+          "unit": "days",
+          "list": 0,
+          "field": "observed.trace[0].countedDays",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "unknown",
+          "label": "Days not accounted for",
+          "role": "result",
+          "unit": "days",
+          "list": 0,
+          "field": "observed.trace[0].unaccountedDays",
+          "number": "decimal",
+          "opening": false
+        },
+        {
+          "id": "limit",
+          "label": "Days that make a person resident",
+          "role": "limit",
+          "unit": "days",
+          "list": 0,
+          "field": "observed.trace[0].thresholdDays",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "answer",
+          "label": "Answer of the model",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.outcome",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has no days, because the model does not count them.",
+      "test": {
+        "name": "Fixed cases at the limits of the rules",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic",
+          "source": "result",
+          "place": "dataKind"
+        }
+      },
+      "rows": [
+        {"order":"threshold-182","name":"One day below the limit","at":[0],"values":["182","0","183"],"cells":["not_resident_in_declared_jurisdictions"]},
+        {"order":"threshold-183","name":"Exactly at the limit","at":[2],"values":["183","0","183"],"cells":["resident"]},
+        {"order":"threshold-184","name":"One day above the limit","at":[4],"values":["184","0","183"],"cells":["resident"]},
+        {"order":"leap-pair-2028","name":"Leap year, limit reached","at":[6],"values":["183","0","183"],"cells":["resident"]},
+        {"order":"leap-pair-2027","name":"Same dates in a normal year, limit missed","at":[8],"values":["182","0","183"],"cells":["not_resident_in_declared_jurisdictions"]},
+        {"order":"century-1900","name":"Year 1900, not a leap year","at":[10],"values":["59","0","60"],"cells":["not_resident_in_declared_jurisdictions"]},
+        {"order":"century-2000","name":"Year 2000, a leap year","at":[12],"values":["60","0","60"],"cells":["resident"]},
+        {"order":"strict-interior-4","name":"Days of arrival and departure not counted, limit missed","at":[14],"values":["4","0","5"],"cells":["not_resident_in_declared_jurisdictions"]},
+        {"order":"strict-interior-5","name":"Days of arrival and departure not counted, limit reached","at":[16],"values":["5","0","5"],"cells":["resident"]},
+        {"order":"clip-prior-year","name":"Stay that began in the year before","at":[18],"values":["5","0","5"],"cells":["resident"]},
+        {"order":"clip-next-year","name":"Stay that ends in the year after","at":[20],"values":["5","0","5"],"cells":["resident"]},
+        {"order":"shared-boundary-no-home","name":"Limit reached in both places, home not stated","at":[22],"values":["5","0","5"],"cells":["insufficient_information"]},
+        {"order":"both-homes-vital-BB","name":"Limit reached in both places, personal life in the second","at":[24],"values":["5","0","5"],"cells":["resident"]},
+        {"order":"conflicting-home-missing-vital","name":"Limit reached in both places, a home in each","at":[26],"values":["5","0","5"],"cells":["insufficient_information"]},
+        {"order":"all-ties-unresolved","name":"Limit reached in both places, no rule decides","at":[28],"values":["5","0","5"],"cells":["unresolved_mutual_agreement_required"]},
+        {"order":"ordered-facts-home-first","name":"Limit reached in both places, one home","at":[30],"values":["5","0","5"],"cells":["resident"]},
+        {"order":"future-home-withheld","name":"Limit reached in both places, home reported too late","at":[32],"values":["5","0","5"],"cells":["insufficient_information"]},
+        {"order":"dual-without-treaty","name":"Limit reached in both places, no treaty","at":[34],"values":["5","0","5"],"cells":["dual_resident"]},
+        {"order":"decisive-gap","name":"One unknown day that could decide","at":[36],"values":["4","1","5"],"cells":["insufficient_information"]},
+        {"order":"nondecisive-gap","name":"One unknown day that cannot decide","at":[38],"values":["5","1","5"],"cells":["resident"]},
+        {"order":"empty-travel","name":"No travel days given","at":[40],"values":["0","10","5"],"cells":["insufficient_information"]},
+        {"order":"future-presence-withheld","name":"Stay reported too late","at":[42],"values":["0","5","5"],"cells":["insufficient_information"]},
+        {"order":"fact-at-cutoff","name":"Stay reported on the last allowed day","at":[44],"values":["5","0","5"],"cells":["resident"]},
+        {"order":"effective-inclusive-start","name":"Rules on their first valid day","at":[46],"values":["5","0","5"],"cells":["resident"]},
+        {"order":"effective-inclusive-end","name":"Rules on their last valid day","at":[48],"values":["5","0","5"],"cells":["resident"]},
+        {"order":"effective-open-end","name":"Rules without an end date","at":[50],"values":["5","0","5"],"cells":["resident"]},
+        {"order":"selected-v2-threshold","name":"Second version of the rules, higher limit","at":[52],"values":["5","0","6"],"cells":["not_resident_in_declared_jurisdictions"]},
+        {"order":"ineffective-before","name":"Input refused: rules not valid yet","at":[54],"values":[null,null,null],"cells":[null]},
+        {"order":"ineffective-after","name":"Input refused: rules no longer valid","at":[56],"values":[null,null,null],"cells":[null]},
+        {"order":"unknown-rule-version","name":"Input refused: unknown version of the rules","at":[58],"values":[null,null,null],"cells":[null]},
+        {"order":"null-arrival","name":"Input refused: no day of arrival","at":[60],"values":[null,null,null],"cells":[null]},
+        {"order":"missing-departure","name":"Input refused: no day of departure","at":[62],"values":[null,null,null],"cells":[null]},
+        {"order":"invalid-nonleap-date","name":"Input refused: a date that does not exist","at":[64],"values":[null,null,null],"cells":[null]},
+        {"order":"conflicting-presence","name":"Input refused: in two places at once","at":[66],"values":[null,null,null],"cells":[null]},
+        {"order":"duplicate-home","name":"Input refused: the same home twice","at":[68],"values":[null,null,null],"cells":[null]},
+        {"order":"duplicate-rule-identity","name":"Input refused: the same rules twice","at":[70],"values":[null,null,null],"cells":[null]}
+      ]
+    },
+    {
+      "id": "answers",
+      "title": "Answer of the model next to a simple count of days",
+      "shows": "For each tested stay, the answer of the model, the answer of a simple count of days and whether the two agree.",
+      "doesNotShow": "It is not a chart, because the rows hold words and no amounts.",
+      "form": "table",
+      "unit": null,
+      "units": [],
+      "order": {
+        "label": "Tested stay",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "caseId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm16-boundary-matrix/attempt-1/result.json",
+          "sha256": "496a36eceacfe6227bbc735a4564d020dae67cd96356ecba4db8c638f921e4e6"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "rows",
+          "recorded": 72,
+          "kept": 36,
+          "subset": "only the first of two versions of the model, because the second gives the same answers."
+        },
+        {
+          "source": "result",
+          "place": "baseline",
+          "recorded": 27,
+          "kept": 27,
+          "subset": null
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "answer",
+          "label": "Answer of the model",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.outcome",
+          "value": "text"
+        },
+        {
+          "id": "place",
+          "label": "Place named as residence",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.residentJurisdiction",
+          "value": "text"
+        },
+        {
+          "id": "simple",
+          "label": "Answer of the simple count",
+          "role": "comparison",
+          "unit": null,
+          "list": 1,
+          "field": "outcome",
+          "value": "text"
+        },
+        {
+          "id": "agrees",
+          "label": "Both agree",
+          "role": "note",
+          "unit": null,
+          "list": 1,
+          "field": "agrees",
+          "value": "text"
+        },
+        {
+          "id": "refusal",
+          "label": "Reason for refusing the input",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.error.code",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has a reason instead of an answer, and a place is named only where the model finds one.",
+      "test": {
+        "name": "Fixed cases at the limits of the rules",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "synthetic",
+          "source": "result",
+          "place": "dataKind"
+        }
+      },
+      "rows": [
+        {"order":"threshold-182","name":"One day below the limit","at":[0,0],"values":[],"cells":["not_resident_in_declared_jurisdictions",null,"not_resident_in_declared_jurisdictions","true",null]},
+        {"order":"threshold-183","name":"Exactly at the limit","at":[2,1],"values":[],"cells":["resident","AA","resident","true",null]},
+        {"order":"threshold-184","name":"One day above the limit","at":[4,2],"values":[],"cells":["resident","AA","resident","true",null]},
+        {"order":"leap-pair-2028","name":"Leap year, limit reached","at":[6,3],"values":[],"cells":["resident","AA","resident","true",null]},
+        {"order":"leap-pair-2027","name":"Same dates in a normal year, limit missed","at":[8,4],"values":[],"cells":["not_resident_in_declared_jurisdictions",null,"not_resident_in_declared_jurisdictions","true",null]},
+        {"order":"century-1900","name":"Year 1900, not a leap year","at":[10,5],"values":[],"cells":["not_resident_in_declared_jurisdictions",null,"not_resident_in_declared_jurisdictions","true",null]},
+        {"order":"century-2000","name":"Year 2000, a leap year","at":[12,6],"values":[],"cells":["resident","AA","resident","true",null]},
+        {"order":"strict-interior-4","name":"Days of arrival and departure not counted, limit missed","at":[14,7],"values":[],"cells":["not_resident_in_declared_jurisdictions",null,"not_resident_in_declared_jurisdictions","true",null]},
+        {"order":"strict-interior-5","name":"Days of arrival and departure not counted, limit reached","at":[16,8],"values":[],"cells":["resident","AA","resident","true",null]},
+        {"order":"clip-prior-year","name":"Stay that began in the year before","at":[18,9],"values":[],"cells":["resident","AA","resident","true",null]},
+        {"order":"clip-next-year","name":"Stay that ends in the year after","at":[20,10],"values":[],"cells":["resident","AA","resident","true",null]},
+        {"order":"shared-boundary-no-home","name":"Limit reached in both places, home not stated","at":[22,11],"values":[],"cells":["insufficient_information",null,"dual_resident","false",null]},
+        {"order":"both-homes-vital-BB","name":"Limit reached in both places, personal life in the second","at":[24,12],"values":[],"cells":["resident","BB","dual_resident","false",null]},
+        {"order":"conflicting-home-missing-vital","name":"Limit reached in both places, a home in each","at":[26,13],"values":[],"cells":["insufficient_information",null,"dual_resident","false",null]},
+        {"order":"all-ties-unresolved","name":"Limit reached in both places, no rule decides","at":[28,14],"values":[],"cells":["unresolved_mutual_agreement_required",null,"dual_resident","false",null]},
+        {"order":"ordered-facts-home-first","name":"Limit reached in both places, one home","at":[30,15],"values":[],"cells":["resident","AA","dual_resident","false",null]},
+        {"order":"future-home-withheld","name":"Limit reached in both places, home reported too late","at":[32,16],"values":[],"cells":["insufficient_information",null,"dual_resident","false",null]},
+        {"order":"dual-without-treaty","name":"Limit reached in both places, no treaty","at":[34,17],"values":[],"cells":["dual_resident",null,"dual_resident","true",null]},
+        {"order":"decisive-gap","name":"One unknown day that could decide","at":[36,18],"values":[],"cells":["insufficient_information",null,"not_resident_in_declared_jurisdictions","false",null]},
+        {"order":"nondecisive-gap","name":"One unknown day that cannot decide","at":[38,19],"values":[],"cells":["resident","AA","resident","true",null]},
+        {"order":"empty-travel","name":"No travel days given","at":[40,20],"values":[],"cells":["insufficient_information",null,"not_resident_in_declared_jurisdictions","false",null]},
+        {"order":"future-presence-withheld","name":"Stay reported too late","at":[42,21],"values":[],"cells":["insufficient_information",null,"not_resident_in_declared_jurisdictions","false",null]},
+        {"order":"fact-at-cutoff","name":"Stay reported on the last allowed day","at":[44,22],"values":[],"cells":["resident","AA","resident","true",null]},
+        {"order":"effective-inclusive-start","name":"Rules on their first valid day","at":[46,23],"values":[],"cells":["resident","AA","resident","true",null]},
+        {"order":"effective-inclusive-end","name":"Rules on their last valid day","at":[48,24],"values":[],"cells":["resident","AA","resident","true",null]},
+        {"order":"effective-open-end","name":"Rules without an end date","at":[50,25],"values":[],"cells":["resident","AA","resident","true",null]},
+        {"order":"selected-v2-threshold","name":"Second version of the rules, higher limit","at":[52,26],"values":[],"cells":["not_resident_in_declared_jurisdictions",null,"not_resident_in_declared_jurisdictions","true",null]},
+        {"order":"ineffective-before","name":"Input refused: rules not valid yet","at":[54,null],"values":[],"cells":[null,null,null,null,"RULE_SET_NOT_EFFECTIVE"]},
+        {"order":"ineffective-after","name":"Input refused: rules no longer valid","at":[56,null],"values":[],"cells":[null,null,null,null,"RULE_SET_NOT_EFFECTIVE"]},
+        {"order":"unknown-rule-version","name":"Input refused: unknown version of the rules","at":[58,null],"values":[],"cells":[null,null,null,null,"UNKNOWN_RULE_SET"]},
+        {"order":"null-arrival","name":"Input refused: no day of arrival","at":[60,null],"values":[],"cells":[null,null,null,null,"INVALID_DATE"]},
+        {"order":"missing-departure","name":"Input refused: no day of departure","at":[62,null],"values":[],"cells":[null,null,null,null,"INPUT_FIELDS"]},
+        {"order":"invalid-nonleap-date","name":"Input refused: a date that does not exist","at":[64,null],"values":[],"cells":[null,null,null,null,"INVALID_DATE"]},
+        {"order":"conflicting-presence","name":"Input refused: in two places at once","at":[66,null],"values":[],"cells":[null,null,null,null,"OVERLAPPING_STAYS"]},
+        {"order":"duplicate-home","name":"Input refused: the same home twice","at":[68,null],"values":[],"cells":[null,null,null,null,"INVALID_FACT_VALUE"]},
+        {"order":"duplicate-rule-identity","name":"Input refused: the same rules twice","at":[70,null],"values":[],"cells":[null,null,null,null,"DUPLICATE_RULE_SET"]}
+      ]
+    }
+  ]
+}

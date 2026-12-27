@@ -1,0 +1,128 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M38",
+ "slug": "startup-runway-tracker",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm38-receipt-timing/development-attempt-1.json","sha256":"3d7c280a546808ff2832f3629de97d9ed182fe0e81155181387c89e6b61afc6a"},
+  {"path":"platform/evaluation/results/gfm38-receipt-timing/final-attempt-1.json","sha256":"8e50d9e73ec14a69edb7e6c3c105fc056818845c780b4872c5a9aa9a7179cb95"},
+  {"path":"platform/evaluation/protocols/gfm38-receipt-timing-v1.json","sha256":"5170a24d27792f2840540e9ca814cde98dbe363f79160688c5d0709c3963c6e3"}
+ ],
+ "measures": [
+  {
+   "kind": "accuracy",
+   "id": "monthly-cash",
+   "title": "Error of the monthly cash forecast",
+   "meaning": "How far a whole spread of possible results lies from the result that occurred, averaged over all cases.",
+   "better": {"side":"lower","because":"Zero would mean that every forecast put all its weight on the result that occurred."},
+   "test": {
+    "id": "gfm38-receipt-timing",
+    "name": "Forecast test on made-up companies that were held back",
+    "protocol": null,
+    "outcome": {"text":"passed","source":1,"place":"status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"passed","source":0,"place":"status"}],
+    "note": null
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Public synthetic startup cash schedules and invoice delays, version receipt-lag-cohorts-1.","source":2,"place":"population.source"}},
+   "units": [{"label":"US cents","stated":[{"text":"USD minor units","source":1,"place":"contract.metrics[2].unit"}]}],
+   "rows": [
+    {
+     "label": "All held-back companies",
+     "figures": [
+      {"role":"model","label":"Late payments drawn from similar companies","value":"3545.7319526672363","unit":"US cents","range":null,"source":1,"place":"aggregates.conditional.crpsMinor","missing":null},
+      {"role":"baseline","label":"Every bill is paid on its due date","value":"11207.552083333334","unit":"US cents","range":null,"source":1,"place":"aggregates.dueDate.crpsMinor","missing":null},
+      {
+       "role": "difference",
+       "label": "Model minus comparison (below zero: the model did better)",
+       "value": "-7661.820130666097",
+       "unit": "US cents",
+       "range": {"low":"-10438.140913645426","high":"-5056.42398707072","place":"contract.metrics[2].interval"},
+       "source": 1,
+       "place": "contract.metrics[2].value",
+       "missing": null
+      },
+      {"role":"other","label":"Late payments drawn from all companies","value":"6665.268541971843","unit":"US cents","range":null,"source":1,"place":"aggregates.pooled.crpsMinor","missing":null}
+     ],
+     "about": [],
+     "outcome": {"text":"passed","source":1,"place":"contract.criterionOutcomes[\"conditional-crps-difference\"]"},
+     "note": null
+    }
+   ],
+   "baseline": {"state":"recorded","text":"Every customer pays on the due date.","facts":[{"label":"In the test plan","text":"due-date cash projection","source":2,"place":"comparators[0]"}]},
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Made-up companies","text":"64","source":1,"place":"contract.metrics[2].denominator"},
+     {"label":"First day of the forecast","text":"2025-01-01","source":2,"place":"population.final.origin"},
+     {"label":"Months forecast","text":"3","source":2,"place":"horizonMonths"}
+    ]
+   },
+   "range": {
+    "state": "recorded",
+    "text": "The range comes from drawing the companies again many times.",
+    "facts": [{"label":"Level of the range","text":"0.95","source":1,"place":"pairedCrpsInterval.level"},{"label":"Times drawn","text":"1000","source":1,"place":"pairedCrpsInterval.replications"}]
+   },
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07","source":2,"place":"registeredAt"}]},
+   "notes": ["This test ran the runway engine in the code. It did not test the public calculator."],
+   "limits": [
+    {"text":"Synthetic method discrimination only. The conditional structure is built into the data generator and is not validated on any business.","source":2,"place":"limitations[0]"},
+    {"text":"The experiment moves receipts only. Hiring, payment and funding shocks are outside this protocol. Intervals are finite-ensemble summaries.","source":2,"place":"limitations[1]"}
+   ],
+   "notMeasured": []
+  },
+  {
+   "kind": "accuracy",
+   "id": "cash-floor",
+   "title": "Error of the probability of falling below the lowest cash level",
+   "meaning": "The average squared distance between the stated probability and what happened, which counts as 1 when the event occurred and as 0 when it did not. It runs from 0 to 1.",
+   "better": {"side":"lower","because":"Zero would mean that every probability was certain and right."},
+   "test": {
+    "id": "gfm38-receipt-timing",
+    "name": "Forecast test on made-up companies that were held back",
+    "protocol": null,
+    "outcome": {"text":"passed","source":1,"place":"status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"passed","source":0,"place":"status"}],
+    "note": null
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Public synthetic startup cash schedules and invoice delays, version receipt-lag-cohorts-1.","source":2,"place":"population.source"}},
+   "units": [{"label":"squared probability","stated":[{"text":"score","source":1,"place":"contract.metrics[3].unit"}]}],
+   "rows": [
+    {
+     "label": "All held-back companies",
+     "figures": [
+      {"role":"model","label":"Late payments drawn from similar companies","value":"0.019756317138671875","unit":"squared probability","range":null,"source":1,"place":"aggregates.conditional.breachBrier","missing":null},
+      {"role":"baseline","label":"Every bill is paid on its due date","value":"0.1875","unit":"squared probability","range":null,"source":1,"place":"aggregates.dueDate.breachBrier","missing":null},
+      {"role":"difference","label":"Model minus comparison (below zero: the model did better)","value":"-0.16774368286132812","unit":"squared probability","range":null,"source":1,"place":"contract.metrics[3].value","missing":null},
+      {"role":"other","label":"Late payments drawn from all companies","value":"0.08041000366210938","unit":"squared probability","range":null,"source":1,"place":"aggregates.pooled.breachBrier","missing":null}
+     ],
+     "about": [],
+     "outcome": {"text":"passed","source":1,"place":"contract.criterionOutcomes[\"conditional-breach-brier-difference\"]"},
+     "note": null
+    }
+   ],
+   "baseline": {"state":"recorded","text":"Every customer pays on the due date.","facts":[{"label":"In the test plan","text":"due-date cash projection","source":2,"place":"comparators[0]"}]},
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Made-up companies","text":"64","source":1,"place":"contract.metrics[3].denominator"},
+     {"label":"First day of the forecast","text":"2025-01-01","source":2,"place":"population.final.origin"},
+     {"label":"Months forecast","text":"3","source":2,"place":"horizonMonths"}
+    ]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07","source":2,"place":"registeredAt"}]},
+   "notes": ["This test ran the runway engine in the code. It did not test the public calculator."],
+   "limits": [
+    {"text":"Synthetic method discrimination only. The conditional structure is built into the data generator and is not validated on any business.","source":2,"place":"limitations[0]"},
+    {"text":"The experiment moves receipts only. Hiring, payment and funding shocks are outside this protocol. Intervals are finite-ensemble summaries.","source":2,"place":"limitations[1]"}
+   ],
+   "notMeasured": []
+  }
+ ],
+ "unread": [],
+ "attempts": [{"study":"gfm38-receipt-timing","trial":true,"text":"passed","source":0,"place":"status"}],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

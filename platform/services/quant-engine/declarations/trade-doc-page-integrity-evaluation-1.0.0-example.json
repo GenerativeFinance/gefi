@@ -1,0 +1,820 @@
+{
+  "input": {
+    "cases": [
+      {
+        "caseId": "A",
+        "bundle": {
+          "bundleId": "bundle-7",
+          "informationCutoff": "2026-03-20",
+          "partySuffixes": [
+            "LLC",
+            "GMBH",
+            "LTD"
+          ],
+          "transliterationTable": {
+            "tableId": "translit-ru",
+            "version": "2026.1",
+            "entries": [
+              {
+                "entryId": "E1",
+                "source": "Иванов Трейдинг",
+                "latin": "Ivanov Trading"
+              },
+              {
+                "entryId": "E2",
+                "source": "Петров Экспорт",
+                "latin": "Petrov Export"
+              }
+            ]
+          },
+          "screeningRegistry": {
+            "registryId": "screen-reg",
+            "version": "r3",
+            "sources": [
+              {
+                "sourceId": "UN-SC",
+                "maxAgeDays": 30,
+                "versions": [
+                  {
+                    "version": "2026-02",
+                    "effectiveDate": "2026-02-01"
+                  },
+                  {
+                    "version": "2026-03",
+                    "effectiveDate": "2026-03-01"
+                  },
+                  {
+                    "version": "2026-04",
+                    "effectiveDate": "2026-04-01"
+                  }
+                ]
+              },
+              {
+                "sourceId": "OFAC-SDN",
+                "maxAgeDays": 10,
+                "versions": [
+                  {
+                    "version": "v77",
+                    "effectiveDate": "2026-02-20"
+                  }
+                ]
+              }
+            ]
+          },
+          "screeningReferences": [
+            {
+              "referenceId": "R1",
+              "sourceId": "UN-SC",
+              "version": "2026-03"
+            }
+          ],
+          "partyChecks": [
+            {
+              "ruleId": "BEN",
+              "left": {
+                "documentId": "inv-1",
+                "field": "beneficiary"
+              },
+              "right": {
+                "documentId": "lc-1",
+                "field": "beneficiary"
+              }
+            },
+            {
+              "ruleId": "APP",
+              "left": {
+                "documentId": "inv-1",
+                "field": "applicant"
+              },
+              "right": {
+                "documentId": "lc-1",
+                "field": "applicant"
+              }
+            },
+            {
+              "ruleId": "SHIP",
+              "left": {
+                "documentId": "bl-1",
+                "field": "shipper"
+              },
+              "right": {
+                "documentId": "lc-1",
+                "field": "beneficiary"
+              }
+            }
+          ],
+          "documents": [
+            {
+              "documentId": "inv-1",
+              "documentType": "commercial_invoice",
+              "receivedDate": "2026-03-12",
+              "pageManifest": [
+                "inv:p1",
+                "inv:p2",
+                "inv:p3"
+              ],
+              "receivedPages": [
+                "inv:p1",
+                "inv:p3",
+                "inv:p2"
+              ],
+              "fields": [
+                {
+                  "field": "beneficiary",
+                  "rawValue": "IVANOV TRADING",
+                  "source": {
+                    "page": 1,
+                    "bbox": [
+                      "0.1",
+                      "0.2",
+                      "0.4",
+                      "0.25"
+                    ]
+                  }
+                },
+                {
+                  "field": "applicant",
+                  "rawValue": "Bravo Imports",
+                  "source": {
+                    "page": 2,
+                    "bbox": [
+                      "0.1",
+                      "0.2",
+                      "0.4",
+                      "0.25"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "documentId": "bl-1",
+              "documentType": "bill_of_lading",
+              "receivedDate": "2026-03-12",
+              "pageManifest": [
+                "bl:p1",
+                "bl:p2"
+              ],
+              "receivedPages": [
+                "bl:p1",
+                "bl:p2"
+              ],
+              "fields": [
+                {
+                  "field": "shipper",
+                  "rawValue": "Ivanov Trading",
+                  "source": {
+                    "page": 1,
+                    "bbox": [
+                      "0.1",
+                      "0.2",
+                      "0.4",
+                      "0.25"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "documentId": "lc-1",
+              "documentType": "letter_of_credit",
+              "receivedDate": "2026-02-01",
+              "pageManifest": [
+                "lc:p1",
+                "lc:p2"
+              ],
+              "receivedPages": [
+                "lc:p1",
+                "lc:p2"
+              ],
+              "fields": [
+                {
+                  "field": "beneficiary",
+                  "rawValue": "Ivanov Trading LLC",
+                  "source": {
+                    "page": 1,
+                    "bbox": [
+                      "0.1",
+                      "0.2",
+                      "0.4",
+                      "0.25"
+                    ]
+                  }
+                },
+                {
+                  "field": "applicant",
+                  "rawValue": "Bravo Imports GmbH",
+                  "source": {
+                    "page": 2,
+                    "bbox": [
+                      "0.1",
+                      "0.2",
+                      "0.4",
+                      "0.25"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "defectLabels": [
+          {
+            "documentId": "inv-1",
+            "kind": "swapped_pages"
+          }
+        ]
+      },
+      {
+        "caseId": "B",
+        "bundle": {
+          "bundleId": "bundle-7",
+          "informationCutoff": "2026-03-20",
+          "partySuffixes": [
+            "LLC",
+            "GMBH",
+            "LTD"
+          ],
+          "transliterationTable": {
+            "tableId": "translit-ru",
+            "version": "2026.1",
+            "entries": [
+              {
+                "entryId": "E1",
+                "source": "Иванов Трейдинг",
+                "latin": "Ivanov Trading"
+              },
+              {
+                "entryId": "E2",
+                "source": "Петров Экспорт",
+                "latin": "Petrov Export"
+              }
+            ]
+          },
+          "screeningRegistry": {
+            "registryId": "screen-reg",
+            "version": "r3",
+            "sources": [
+              {
+                "sourceId": "UN-SC",
+                "maxAgeDays": 30,
+                "versions": [
+                  {
+                    "version": "2026-02",
+                    "effectiveDate": "2026-02-01"
+                  },
+                  {
+                    "version": "2026-03",
+                    "effectiveDate": "2026-03-01"
+                  },
+                  {
+                    "version": "2026-04",
+                    "effectiveDate": "2026-04-01"
+                  }
+                ]
+              },
+              {
+                "sourceId": "OFAC-SDN",
+                "maxAgeDays": 10,
+                "versions": [
+                  {
+                    "version": "v77",
+                    "effectiveDate": "2026-02-20"
+                  }
+                ]
+              }
+            ]
+          },
+          "screeningReferences": [
+            {
+              "referenceId": "R1",
+              "sourceId": "UN-SC",
+              "version": "2026-03"
+            }
+          ],
+          "partyChecks": [
+            {
+              "ruleId": "BEN",
+              "left": {
+                "documentId": "inv-1",
+                "field": "beneficiary"
+              },
+              "right": {
+                "documentId": "lc-1",
+                "field": "beneficiary"
+              }
+            },
+            {
+              "ruleId": "APP",
+              "left": {
+                "documentId": "inv-1",
+                "field": "applicant"
+              },
+              "right": {
+                "documentId": "lc-1",
+                "field": "applicant"
+              }
+            },
+            {
+              "ruleId": "SHIP",
+              "left": {
+                "documentId": "bl-1",
+                "field": "shipper"
+              },
+              "right": {
+                "documentId": "lc-1",
+                "field": "beneficiary"
+              }
+            }
+          ],
+          "documents": [
+            {
+              "documentId": "inv-1",
+              "documentType": "commercial_invoice",
+              "receivedDate": "2026-03-12",
+              "pageManifest": [
+                "inv:p1",
+                "inv:p2",
+                "inv:p3"
+              ],
+              "receivedPages": [
+                "inv:p1",
+                "inv:p2",
+                "inv:p3"
+              ],
+              "fields": [
+                {
+                  "field": "beneficiary",
+                  "rawValue": "IVANOV TRADING",
+                  "source": {
+                    "page": 1,
+                    "bbox": [
+                      "0.1",
+                      "0.2",
+                      "0.4",
+                      "0.25"
+                    ]
+                  }
+                },
+                {
+                  "field": "applicant",
+                  "rawValue": "Bravo Imports",
+                  "source": {
+                    "page": 2,
+                    "bbox": [
+                      "0.1",
+                      "0.2",
+                      "0.4",
+                      "0.25"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "documentId": "bl-1",
+              "documentType": "bill_of_lading",
+              "receivedDate": "2026-03-12",
+              "pageManifest": [
+                "bl:p1",
+                "bl:p2"
+              ],
+              "receivedPages": [
+                "bl:p1",
+                "bl:p2"
+              ],
+              "fields": [
+                {
+                  "field": "shipper",
+                  "rawValue": "Ivanov Trading",
+                  "source": {
+                    "page": 1,
+                    "bbox": [
+                      "0.1",
+                      "0.2",
+                      "0.4",
+                      "0.25"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "documentId": "lc-1",
+              "documentType": "letter_of_credit",
+              "receivedDate": "2026-02-01",
+              "pageManifest": [
+                "lc:p1",
+                "lc:p2"
+              ],
+              "receivedPages": [
+                "lc:p1",
+                "lc:p1",
+                "lc:p2",
+                "scan:999"
+              ],
+              "fields": [
+                {
+                  "field": "beneficiary",
+                  "rawValue": "Ivanov Trading LLC",
+                  "source": {
+                    "page": 1,
+                    "bbox": [
+                      "0.1",
+                      "0.2",
+                      "0.4",
+                      "0.25"
+                    ]
+                  }
+                },
+                {
+                  "field": "applicant",
+                  "rawValue": "Bravo Imports GmbH",
+                  "source": {
+                    "page": 2,
+                    "bbox": [
+                      "0.1",
+                      "0.2",
+                      "0.4",
+                      "0.25"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "defectLabels": [
+          {
+            "documentId": "lc-1",
+            "kind": "duplicated_page"
+          },
+          {
+            "documentId": "lc-1",
+            "kind": "unknown_page"
+          }
+        ]
+      },
+      {
+        "caseId": "C",
+        "bundle": {
+          "bundleId": "bundle-7",
+          "informationCutoff": "2026-03-20",
+          "partySuffixes": [
+            "LLC",
+            "GMBH",
+            "LTD"
+          ],
+          "transliterationTable": {
+            "tableId": "translit-ru",
+            "version": "2026.1",
+            "entries": [
+              {
+                "entryId": "E1",
+                "source": "Иванов Трейдинг",
+                "latin": "Ivanov Trading"
+              },
+              {
+                "entryId": "E2",
+                "source": "Петров Экспорт",
+                "latin": "Petrov Export"
+              }
+            ]
+          },
+          "screeningRegistry": {
+            "registryId": "screen-reg",
+            "version": "r3",
+            "sources": [
+              {
+                "sourceId": "UN-SC",
+                "maxAgeDays": 30,
+                "versions": [
+                  {
+                    "version": "2026-02",
+                    "effectiveDate": "2026-02-01"
+                  },
+                  {
+                    "version": "2026-03",
+                    "effectiveDate": "2026-03-01"
+                  },
+                  {
+                    "version": "2026-04",
+                    "effectiveDate": "2026-04-01"
+                  }
+                ]
+              },
+              {
+                "sourceId": "OFAC-SDN",
+                "maxAgeDays": 10,
+                "versions": [
+                  {
+                    "version": "v77",
+                    "effectiveDate": "2026-02-20"
+                  }
+                ]
+              }
+            ]
+          },
+          "screeningReferences": [
+            {
+              "referenceId": "R1",
+              "sourceId": "UN-SC",
+              "version": "2026-03"
+            }
+          ],
+          "partyChecks": [
+            {
+              "ruleId": "BEN",
+              "left": {
+                "documentId": "inv-1",
+                "field": "beneficiary"
+              },
+              "right": {
+                "documentId": "lc-1",
+                "field": "beneficiary"
+              }
+            },
+            {
+              "ruleId": "APP",
+              "left": {
+                "documentId": "inv-1",
+                "field": "applicant"
+              },
+              "right": {
+                "documentId": "lc-1",
+                "field": "applicant"
+              }
+            },
+            {
+              "ruleId": "SHIP",
+              "left": {
+                "documentId": "bl-1",
+                "field": "shipper"
+              },
+              "right": {
+                "documentId": "lc-1",
+                "field": "beneficiary"
+              }
+            }
+          ],
+          "documents": [
+            {
+              "documentId": "inv-1",
+              "documentType": "commercial_invoice",
+              "receivedDate": "2026-03-12",
+              "pageManifest": [
+                "inv:p1",
+                "inv:p2",
+                "inv:p3"
+              ],
+              "receivedPages": [
+                "inv:p1",
+                "inv:p2",
+                "inv:p3"
+              ],
+              "fields": [
+                {
+                  "field": "beneficiary",
+                  "rawValue": "IVANOV TRADING",
+                  "source": {
+                    "page": 1,
+                    "bbox": [
+                      "0.1",
+                      "0.2",
+                      "0.4",
+                      "0.25"
+                    ]
+                  }
+                },
+                {
+                  "field": "applicant",
+                  "rawValue": "Bravo Imports",
+                  "source": {
+                    "page": 2,
+                    "bbox": [
+                      "0.1",
+                      "0.2",
+                      "0.4",
+                      "0.25"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "documentId": "bl-1",
+              "documentType": "bill_of_lading",
+              "receivedDate": "2026-03-12",
+              "pageManifest": [
+                "bl:p1",
+                "bl:p2"
+              ],
+              "receivedPages": [
+                "bl:p1",
+                "bl:p2"
+              ],
+              "fields": [
+                {
+                  "field": "shipper",
+                  "rawValue": "Ivanov Trading",
+                  "source": {
+                    "page": 1,
+                    "bbox": [
+                      "0.1",
+                      "0.2",
+                      "0.4",
+                      "0.25"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "documentId": "lc-1",
+              "documentType": "letter_of_credit",
+              "receivedDate": "2026-02-01",
+              "pageManifest": [
+                "lc:p1",
+                "lc:p2"
+              ],
+              "receivedPages": [
+                "lc:p1",
+                "lc:p2"
+              ],
+              "fields": [
+                {
+                  "field": "beneficiary",
+                  "rawValue": "Ivanov Trading LLC",
+                  "source": {
+                    "page": 1,
+                    "bbox": [
+                      "0.1",
+                      "0.2",
+                      "0.4",
+                      "0.25"
+                    ]
+                  }
+                },
+                {
+                  "field": "applicant",
+                  "rawValue": "Bravo Imports GmbH",
+                  "source": {
+                    "page": 2,
+                    "bbox": [
+                      "0.1",
+                      "0.2",
+                      "0.4",
+                      "0.25"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "requestedAssurance": "none"
+        },
+        "defectLabels": [
+          {
+            "documentId": "bl-1",
+            "kind": "missing_page"
+          }
+        ]
+      }
+    ],
+    "baseline": "page_count_only",
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M13",
+    "modelVersion": "trade-doc-page-integrity-evaluation-1.0.0",
+    "configurationSha256": "28150378e1a8794659a853eb2a6105c7f21738e4a527b0f53edf8daaf2d206ac",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "page": "manifestPage: 1-based position in the declared manifest; receivedPosition: 1-based position in the received page sequence (field source.page refers to this)",
+      "fingerprint": "caller-declared page identifier (e.g. sha256:<hex> of page bytes); not computed here",
+      "bbox": "normalised page coordinates [x0,y0,x1,y1] in [0,1], x0<x1, y0<y1 (slice-1 validation)",
+      "date": "ISO calendar date YYYY-MM-DD",
+      "days": "integer calendar days",
+      "latency": "integer nanoseconds of wall-clock time from latency-probe-1.0.0; environment-dependent",
+      "rates": "exact {numerator, denominator}; null when the denominator is zero"
+    },
+    "rules": {
+      "pointInTime": "documents with receivedDate > informationCutoff are withheld with their manifests, counted and treated as absent; registry versions with effectiveDate > cutoff are not effective",
+      "manifest": "each document declares its pages as an ordered list of unique fingerprints; a fingerprint may be declared by only one document",
+      "missingPage": "manifest page whose fingerprint is not among the document's received pages",
+      "duplicatedPage": "manifest page whose fingerprint is received more than once in the document",
+      "foreignPage": "received page whose fingerprint is declared by another present document",
+      "unknownPage": "received page whose fingerprint is declared by no present document",
+      "order": "manifest page numbers of own pages in received order (first occurrence only); pages whose rank differs from manifest order are displaced: exactly two -> swapped_pages, more -> pages_out_of_order",
+      "crossDocumentSwap": "documents A and B each holding a page of the other are listed as a cross-document swap",
+      "sourcePage": "field source.page is a received position (1..received pages, else SOURCE_PAGE_RANGE); a source on a page outside the document's own manifest routes the field to review (source_page_not_in_document) and it is never used",
+      "partyLatin": "both sides normalise with slice-1 party rules -> match if identical, else mismatch (an issue)",
+      "partyTransliterated": "a side with non-Latin characters is looked up exactly (NFC, whitespace collapsed) in the declared transliteration table; no entry -> review (no_transliteration_entry); with entries the Latin forms are compared and the result (transliteration_match or transliteration_mismatch) is routed to review, never accepted",
+      "screening": "per source the current version is the registered version with the latest effectiveDate <= cutoff; unknown source / unknown version / version_not_effective_at_cutoff / superseded_version / stale_age_exceeded (cutoff - effectiveDate > maxAgeDays) -> rejected; otherwise accepted_reference. Acceptance validates provenance only: no screening is performed",
+      "bundleStatus": "integrity_issues_found if any page finding, party mismatch or rejected screening reference; else review_required if any review item; else no_integrity_issue_detected",
+      "ordering": "documents by id; findings by (documentId, kind, page); checks in declared order; references by id"
+    },
+    "metricRules": {
+      "documentLevel": "positive = present document with >= 1 labelled page defect; model flags a document with >= 1 page finding",
+      "kindRecall": "labelled (document, kind) pairs found / labelled pairs, per kind",
+      "unlabelledFindings": "(document, kind) findings with no matching label"
+    },
+    "baselineRule": "page_count_only: flag a document iff received page count != manifest page count",
+    "documentLevel": {
+      "model": {
+        "truePositive": 2,
+        "falsePositive": 0,
+        "falseNegative": 1,
+        "trueNegative": 6,
+        "precision": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "recall": {
+          "numerator": "2",
+          "denominator": "3"
+        }
+      },
+      "baseline": {
+        "truePositive": 1,
+        "falsePositive": 0,
+        "falseNegative": 2,
+        "trueNegative": 6,
+        "precision": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "recall": {
+          "numerator": "1",
+          "denominator": "3"
+        }
+      }
+    },
+    "kindRecall": {
+      "missing_page": {
+        "labelled": 1,
+        "found": 0,
+        "recall": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      },
+      "duplicated_page": {
+        "labelled": 1,
+        "found": 1,
+        "recall": {
+          "numerator": "1",
+          "denominator": "1"
+        }
+      },
+      "swapped_pages": {
+        "labelled": 1,
+        "found": 1,
+        "recall": {
+          "numerator": "1",
+          "denominator": "1"
+        }
+      },
+      "pages_out_of_order": {
+        "labelled": 0,
+        "found": 0,
+        "recall": null
+      },
+      "foreign_page": {
+        "labelled": 0,
+        "found": 0,
+        "recall": null
+      },
+      "unknown_page": {
+        "labelled": 1,
+        "found": 1,
+        "recall": {
+          "numerator": "1",
+          "denominator": "1"
+        }
+      }
+    },
+    "unlabelledFindings": 0,
+    "labelsWithheldAfterCutoff": 0,
+    "documentsEvaluated": 9,
+    "caseIds": [
+      "A",
+      "B",
+      "C"
+    ],
+    "thresholds": "none declared; acceptance thresholds must be preregistered before a statistical run",
+    "limitations": [
+      "No OCR, page rendering or fingerprinting is run; manifests and received page fingerprints are caller-supplied and only compared.",
+      "Transliteration is never inferred; only the declared table is used, and every transliterated match needs reviewer confirmation.",
+      "No sanctions screening, goods classification or legal determination is made; the registry check only validates which declared source version a reference cites.",
+      "Latency is a single-environment wall-clock measurement of model-local Python code, not of OCR or a service; it is not a service-level objective.",
+      "A reviewer must resolve every review item before any export enters an operational workflow."
+    ],
+    "notClaimed": "no OCR or extraction quality, no screening result, no transliteration accuracy, no compliance determination, no latency objective, no predictive utility; experiment GF-M13 is not_run"
+  }
+}

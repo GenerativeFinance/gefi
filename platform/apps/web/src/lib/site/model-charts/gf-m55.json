@@ -1,0 +1,329 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M55",
+  "slug": "global-macro-signal-engine",
+  "views": [
+    {
+      "id": "total-by-method",
+      "title": "Paper result over all news dates, by method",
+      "shows": "The result of the model before and after trading costs, beside simple methods on the same made-up news dates.",
+      "doesNotShow": "It does not compare equal risks, because the rule without a limit uses more than the starting money, and it does not show the newer version of the model that is declared today.",
+      "form": "bars",
+      "unit": "share of the starting money",
+      "units": [
+        {
+          "label": "share of the starting money",
+          "stated": [
+            {
+              "text": "gross=sum(position*given forward window return); net=gross-cost*(rebalance+terminal unwind). No compounding, between-window return, financing or observed fills are inferred.",
+              "source": "protocol",
+              "place": "accounting.return"
+            },
+            {
+              "text": "fraction_per_event_window",
+              "source": "result",
+              "place": "rows[0].kernelOutput.units.returns"
+            }
+          ]
+        },
+        {
+          "label": "times the starting money",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Method",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm55-release-replay/attempt-1.json",
+          "sha256": "1226ef8e46cfd09bfb5acc0c6fe411f10c0c1bc67881ecb72e905c710b5f172d"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm55-release-replay-v1.json",
+          "sha256": "da20923c19de6cb4060f9af9b171b36923f964d0b1f9b8c687c0ba5f4b15c856"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "summary.methods",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Before costs",
+          "role": "result",
+          "unit": "share of the starting money",
+          "list": 0,
+          "field": "grossReturn",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "After costs",
+          "role": "result",
+          "unit": "share of the starting money",
+          "list": 0,
+          "field": "netReturn",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "most",
+          "label": "Largest amount in use",
+          "role": "note",
+          "unit": "times the starting money",
+          "list": 0,
+          "field": "maxGrossExposure",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Paper test on a made-up calendar of economic news",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "status",
+        "note": "The test failed: for one event, the match between the ranking and the later returns differed from the independent calculation, because the model ranked two equal positions apart.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "result",
+            "place": "criterionOutcomes[\"signal-errors\"]"
+          },
+          {
+            "text": "1",
+            "source": "result",
+            "place": "metrics[2].value"
+          },
+          {
+            "text": "391",
+            "source": "result",
+            "place": "metrics[2].denominator"
+          },
+          {
+            "text": "Independent rational surprises/themes/capped positions/ranks agree",
+            "source": "protocol",
+            "place": "criteria[2].description"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_release_calendar_not_empirical_market_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"model","name":"Model","at":["model"],"values":["0.02826572099521954","0.020121217467282994"],"cells":["1.0000000000000002"]},
+        {"order":"unchangedExposure","name":"Hold the same mix all the time","at":["unchangedExposure"],"values":["0.0255","0.0195"],"cells":["1.0"]},
+        {"order":"simpleSurpriseMatched","name":"Simple inflation rule with the same limit as the model","at":["simpleSurpriseMatched"],"values":["0.034166666666666665","0.028166666666666666"],"cells":["1.0"]},
+        {"order":"simpleSurpriseNative","name":"Simple inflation rule without a limit","at":["simpleSurpriseNative"],"values":["0.1025","0.0845"],"cells":["3.0"]},
+        {"order":"idle","name":"Do nothing","at":["idle"],"values":["0.0","0.0"],"cells":["0.0"]}
+      ]
+    },
+    {
+      "id": "result-by-date",
+      "title": "Paper result after costs of each news date",
+      "shows": "What each method gained or lost after trading costs in the days after each made-up news date.",
+      "doesNotShow": "It does not show how the money grows, because every result counts against the starting money, and it does not show the newer version of the model that is declared today.",
+      "form": "bars",
+      "unit": "share of the starting money",
+      "units": [
+        {
+          "label": "share of the starting money",
+          "stated": [
+            {
+              "text": "gross=sum(position*given forward window return); net=gross-cost*(rebalance+terminal unwind). No compounding, between-window return, financing or observed fills are inferred.",
+              "source": "protocol",
+              "place": "accounting.return"
+            },
+            {
+              "text": "fraction_per_event_window",
+              "source": "result",
+              "place": "rows[0].kernelOutput.units.returns"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "News date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "event.id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm55-release-replay/attempt-1.json",
+          "sha256": "1226ef8e46cfd09bfb5acc0c6fe411f10c0c1bc67881ecb72e905c710b5f172d"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm55-release-replay-v1.json",
+          "sha256": "da20923c19de6cb4060f9af9b171b36923f964d0b1f9b8c687c0ba5f4b15c856"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "rows",
+          "recorded": 18,
+          "kept": 18,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "model",
+          "label": "Model",
+          "role": "result",
+          "unit": "share of the starting money",
+          "list": 0,
+          "field": "portfolios.model.netReturn",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "unchangedExposure",
+          "label": "Hold the same mix all the time",
+          "role": "comparison",
+          "unit": "share of the starting money",
+          "list": 0,
+          "field": "portfolios.unchangedExposure.netReturn",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "simpleSurpriseMatched",
+          "label": "Simple inflation rule with the same limit as the model",
+          "role": "comparison",
+          "unit": "share of the starting money",
+          "list": 0,
+          "field": "portfolios.simpleSurpriseMatched.netReturn",
+          "number": "fraction",
+          "opening": false
+        },
+        {
+          "id": "simpleSurpriseNative",
+          "label": "Simple inflation rule without a limit",
+          "role": "comparison",
+          "unit": "share of the starting money",
+          "list": 0,
+          "field": "portfolios.simpleSurpriseNative.netReturn",
+          "number": "fraction",
+          "opening": false
+        },
+        {
+          "id": "idle",
+          "label": "Do nothing",
+          "role": "comparison",
+          "unit": "share of the starting money",
+          "list": 0,
+          "field": "portfolios.idle.netReturn",
+          "number": "fraction",
+          "opening": false
+        }
+      ],
+      "columns": [
+        {
+          "id": "phase",
+          "label": "Made-up market phase",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "event.regime",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": {
+        "by": "column",
+        "column": "phase"
+      },
+      "missing": null,
+      "test": {
+        "name": "Paper test on a made-up calendar of economic news",
+        "recorded": "failed",
+        "outcome": "failed",
+        "source": "result",
+        "place": "status",
+        "note": "The test failed: for one event, the match between the ranking and the later returns differed from the independent calculation, because the model ranked two equal positions apart.",
+        "because": [
+          {
+            "text": "failed",
+            "source": "result",
+            "place": "criterionOutcomes[\"signal-errors\"]"
+          },
+          {
+            "text": "1",
+            "source": "result",
+            "place": "metrics[2].value"
+          },
+          {
+            "text": "391",
+            "source": "result",
+            "place": "metrics[2].denominator"
+          },
+          {
+            "text": "Independent rational surprises/themes/capped positions/ranks agree",
+            "source": "protocol",
+            "place": "criteria[2].description"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_authored_synthetic_release_calendar_not_empirical_market_performance",
+          "source": "result",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2028-01-12","at":[0],"values":["675000000000000171/100000000000000000000","1/250","29/6000","29/2000","0/1"],"cells":["expansion"]},
+        {"order":"2028-01-24","at":[1],"values":["329999999999999969/100000000000000000000","13/4000","1/2000","3/2000","0/1"],"cells":["expansion"]},
+        {"order":"2028-02-12","at":[2],"values":["-29179687500000009/3125000000000000000","-1/400","-1/300","-1/100","0/1"],"cells":["expansion"]},
+        {"order":"2028-02-24","at":[3],"values":["725166984732824251/100000000000000000000","9/4000","17/6000","17/2000","0/1"],"cells":["expansion"]},
+        {"order":"2028-03-12","at":[4],"values":["-884374999999999969/500000000000000000000","1/800","-1/1000","-3/1000","0/1"],"cells":["expansion"]},
+        {"order":"2028-03-24","at":[5],"values":["717/160000","3/2000","0/1","0/1","0/1"],"cells":["expansion"]},
+        {"order":"2028-04-12","at":[6],"values":["-20418848167539279/25000000000000000000","-1/1000","-1/6000","-1/2000","0/1"],"cells":["inflation_stress"]},
+        {"order":"2028-04-24","at":[7],"values":["2903420091152209417/100000000000000000000","-1/160","11/400","33/400","0/1"],"cells":["inflation_stress"]},
+        {"order":"2028-05-12","at":[8],"values":["357045358365713877/20000000000000000000","-1/800","1/60","1/20","0/1"],"cells":["inflation_stress"]},
+        {"order":"2028-05-24","at":[9],"values":["-115758447647833851/6250000000000000000","0/1","-23/1200","-23/400","0/1"],"cells":["inflation_stress"]},
+        {"order":"2028-06-12","at":[10],"values":["53479889268848719/5000000000000000000","1/200","1/80","3/80","0/1"],"cells":["inflation_stress"]},
+        {"order":"2028-06-24","at":[11],"values":["-1832850066449196561/100000000000000000000","11/4000","-53/3000","-53/1000","0/1"],"cells":["inflation_stress"]},
+        {"order":"2028-07-12","at":[12],"values":["116625000000000279/20000000000000000000","41/4000","13/750","13/250","0/1"],"cells":["reversal"]},
+        {"order":"2028-07-24","at":[13],"values":["-122852871857541887/6250000000000000000","-1/160","-1/60","-1/20","0/1"],"cells":["reversal"]},
+        {"order":"2028-08-12","at":[14],"values":["-15298284118116523/12500000000000000000","-1/800","0/1","0/1","0/1"],"cells":["reversal"]},
+        {"order":"2028-08-24","at":[15],"values":["114746543778801847/10000000000000000000","7/800","1/100","3/100","0/1"],"cells":["reversal"]},
+        {"order":"2028-09-12","at":[16],"values":["-4862500000000002097/250000000000000000000","-1/200","-9/400","-27/400","0/1"],"cells":["reversal"]},
+        {"order":"2028-09-24","at":[17],"values":["50212500000000022881338147750939/4000000000000000000000000000000000","1/250","33/2000","99/2000","0/1"],"cells":["reversal"]}
+      ]
+    }
+  ]
+}
