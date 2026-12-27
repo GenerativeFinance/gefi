@@ -96,7 +96,7 @@ retry rather than hammering; sustained abuse suspends the key, not the account.
 
 <h2 id="model-reference">Model reference</h2>
 
-<p class="muted">Every model exposes the same contract — <code>POST /v1/models/{slug}/run</code> — with per-model input schemas. Featured references below; all 92 are in the <a href="/models/">catalogue</a>.</p>
+<p class="muted">Every model exposes the same contract — <code>POST /v1/models/{slug}/run</code> — with per-model input schemas. The model pages of this old site are archived.</p>
 
 {% assign docs_models = site.models | where: "featured", true | sort: "title" %}
 <div class="card-grid">

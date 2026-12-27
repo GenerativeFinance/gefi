@@ -10,7 +10,7 @@ const CARDS: { title: string; tag: string; tone: string; rows: [string, string][
   { title: "Performance and risk", tag: "Demo month-end history", tone: "wa", rows: [["Frozen portfolio", "One valuation at Nov 30, 2026 close"], ["Demo history", "Monthly return vs benchmark, attribution, drawdown"]], act: "Open performance", to: "performance", links: [["Open risk", "risk"], ["Open insights", "insights"]] },
   { title: "Model and strategy allocations", tag: "Advisory sample", tone: "inf", rows: [["STR-04 momentum sleeve", "50% of target weights"], ["Licence", "Separate from capital"]], act: "Open allocations", to: "allocations" },
   { title: "Rebalance", tag: "Paper · simulated", tone: "ok", rows: [["Drift before", "20.16 pp in total"], ["After full proposal", "0.36 pp, fees 14.1055"]], act: "Preview drift", to: "drift" },
-  { title: "Live orders, bots, subscriptions", tag: "Held decisions", tone: "ol", rows: [["Bots", "0 executing"], ["Live orders", "Unavailable"]], off: "Not available: each of these needs an owner decision before it can be offered.", links: [["Why live orders are unavailable", "execution"], ["Bots and automatic rebalancing", "bots"]] },
+  { title: "Live orders, bots, subscriptions", tag: "Held decisions", tone: "ol", rows: [["Bots", "0 executing"], ["Live orders", "Unavailable"]], off: "Not available. The owner decided on 24 December 2026 that GeFi does not execute or route orders. Bots and subscriptions still need an owner decision.", links: [["Why live orders are unavailable", "execution"], ["Bots and automatic rebalancing", "bots"]] },
 ];
 
 export function PortfolioEntryCards() {

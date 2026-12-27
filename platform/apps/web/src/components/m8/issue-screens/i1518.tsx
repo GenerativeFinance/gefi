@@ -2399,7 +2399,7 @@ function View({ v }: { v: Values }) {
                           None yet
                           <br />
                           <span style={st.muted}>
-                            #1257 is where the first real sources and their contact and sign-in rules are decided.
+                            The owner answered these questions on 23 and 25 Dec 2026 (#1257). No real source is approved, and counsel has not reviewed the answers.
                           </span>
                         </li>
                       </ul>
