@@ -321,6 +321,15 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
     return { content: stored.content, sha256: stored.receipt.artifact.sha256 };
   }
 
+  /** The checked bytes of one stored result, for a service that has already decided who may see them. */
+  function storedResult(state: MemoryStore, projectId: string, runId: string) {
+    const row = find(state, runId);
+    if (row.projectId !== projectId) throw new AccessError(404, "cash_run_not_found");
+    const output = state.runOutputs.find(record => record.id === row.receiptId);
+    if (!output) throw new AccessError(404, "cash_output_unavailable");
+    return bytesOf(state, row, OutputReceipt.parse(output.receipt));
+  }
+
   const { authority, ...reviews } = cashReviewMethods({
     tenant, tx, find, allowed, readRecord,
     readBytes(state, row, record) {
@@ -356,7 +365,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
   }
 
   return {
-    ...reviews,
+    ...reviews, storedResult,
     reports: institutionalReportMethods({ tenant, tx, canReview: authority.canReview, holds: authority.holds, source: reportSource, permitted: (state, projectId, runId) => cashFiguresPermitted(state, tenant, projectId, runId) }),
     async execute(principal: Principal, key: string, raw: unknown) {
       if (!/^[A-Za-z0-9:_-]{1,128}$/.test(key)) throw new Error("idempotency_key_required");

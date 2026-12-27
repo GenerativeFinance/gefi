@@ -34,8 +34,8 @@ export function registerFundingRoutes(app: Hono<AppEnv>, repository: Repository,
       const reason = error instanceof Error ? error.message : "";
       if (reason === "not_found") return c.json({ error: reason }, 404);
       if (reason === "idempotency_key_required") return c.json({ error: reason }, 400);
-      if (reason === "funding_history_changed" || reason === "grant_history_changed" || reason === "award_history_changed" || reason === "sponsored_history_changed" || reason === "funding_gap_source_changed") return c.json({ error: reason }, 503);
-      if (reason === "funding_content_deleted") return c.json({ error: reason }, 410);
+      if (reason === "funding_history_changed" || reason === "question_history_changed" || reason === "grant_history_changed" || reason === "award_history_changed" || reason === "sponsored_history_changed" || reason === "funding_gap_source_changed") return c.json({ error: reason }, 503);
+      if (reason === "funding_content_deleted" || reason === "question_content_deleted") return c.json({ error: reason }, 410);
       if (RULE.test(reason)) return c.json({ error: reason }, 409);
       return c.json({ error: "funding_unavailable" }, 503);
     }

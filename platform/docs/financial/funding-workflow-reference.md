@@ -124,6 +124,10 @@ Limits:
 - A contribution is one receipt without costs. The comparison below has the costs.
 - Project, infrastructure and renewable cases (GF-M42 to GF-M44) are not supported.
 
+### Questions about an application
+
+An open important question stops the approval and the export file. See [the stored questions](control-audit-handoff-reference.md#stored-questions-1558).
+
 ### Ways to close a gap
 
 `GET` and `POST …/gaps/:gapId/comparisons` compare up to 12 options against one stored gap and keep the result in `domain_financing_comparisons` (migration `0085_financing_comparisons`). The rules are in `financing-comparison.ts`. The gap, its figures and its digest do not change, and an application cites only the gap.

@@ -50,6 +50,10 @@ describe.skipIf(!url)("every request that shows a figure of one result", () => {
       requested: { currency: "USD", minor }, matchMinor: "0", budget: [{ id: "b1", label: "Pilot", minor, funding: "requested", confidential: false }], milestones: [{ id: "m1", dueOn: "2097-09-01" }], claims: [{ id: "c1", text: "The reserve falls short", sourceDigest: source, ownerId: "finance", disclosure: "permitted", generated: false, reviewed: true }], attachments: [], requiredAttachmentIds: [] } });
     await fundingOver(call, "finance").checkNotice(PROJECT, "grant-1", "notice", { notice: { id: "call-1", revision: "r1", state: "open", deadline: FAR, currency: "USD", ceilingMinor: "5000000" }, sourceDigest: createHash("sha256").update("fictional").digest("hex") });
     await fundingOver(call, "chair").review(PROJECT, "grant-1", "approve", { packageDigest: prepared.packageDigest, decision: "approve", reason: "Reconciled", conditions: [], dissent: [] });
+    // People write amounts into questions, so these are held back with the figures.
+    const about = `${root}/questions`, wrote = `Is ${minor} right?`;
+    for (const path of [`${about}/cash-results/${run.runId}`, `${about}/funding-applications/grant-1`]) await call("chair", "POST", path, { kind: "open", target: null, question: wrote, material: false, assigneeId: id("finance"), role: "preparer", dueAt: FAR });
+    await call("finance", "POST", `${funding}/gaps/${made.id}/comparisons`, { options: [{ instrument: "grant", id: "grant", entityId: PROJECT, currency: "USD", source: "fictional", amountMinor: minor, expectedOn: "2026-02-01", settlementDays: 0, fees: [], awarded: true, restricted: false }] });
     await call("finance", "POST", `${runPath}/replays`, { mode: "exact_replay" });
     const [{ stored }] = await admin`select id as stored from domain_cash_replays where original_run_id = ${run.runId}` as unknown as [{ stored: string }], { receipt } = (await call("finance", "GET", runPath)).body;
     requests = {
@@ -64,6 +68,8 @@ describe.skipIf(!url)("every request that shows a figure of one result", () => {
       "the generic result": ["finance", "GET", `${root}/receipts/${receipt.id}/artifact`], "the generic warnings": ["finance", "GET", `${root}/receipts/${receipt.id}/warnings`],
       "the funding need": ["reader", "GET", `${funding}/gaps/${made.id}`], "the list of funding needs": ["reader", "GET", `${funding}/gaps`], "the shortlist": ["reader", "GET", `${funding}/shortlist`],
       "the application": ["reader", "GET", application], "the application to work on": ["finance", "GET", `${application}/working-copy`], "the application to review": ["chair", "GET", `${application}/review-copy`], "the application's history": ["finance", "GET", `${application}/audit`], "the application's export": ["finance", "POST", `${application}/exports`],
+      "the ways to close the need": ["reader", "GET", `${funding}/gaps/${made.id}/comparisons`],
+      "the questions about the result": ["reader", "GET", `${about}/cash-results/${run.runId}`], "the questions about the application": ["chair", "GET", `${about}/funding-applications/grant-1`], "the list of questions": ["finance", "GET", "/v1/questions"],
       "the audit log": ["finance", "GET", "/v1/audit"],
     };
     // Every amount the calculation produced, as stored and as shown, except the ones that people entered above.
@@ -95,7 +101,7 @@ describe.skipIf(!url)("every request that shows a figure of one result", () => {
     expect(figures.length).toBeGreaterThan(30);
     expect(Object.entries(before).filter(([, answer]) => answer.status !== 200).map(([name]) => name)).toEqual([]);
     expect(showing(before)).toEqual(["the run", "the result", "the result, for a reader", "the explanation", "one review", "the reviewed export", "the same calculation again", "the report", "the report, for its reviewer", "the report's files",
-      "the copy, for the project", "the copy, for its reader", "the generic result", "the funding need", "the application to work on", "the application to review", "the application's export"]);
+      "the copy, for the project", "the copy, for its reader", "the generic result", "the funding need", "the application to work on", "the application to review", "the application's export", "the ways to close the need", "the questions about the result", "the questions about the application"]);
   });
 
   it("withholds every figure while the model is recalled", async () => {
@@ -110,6 +116,7 @@ describe.skipIf(!url)("every request that shows a figure of one result", () => {
     const people = `where project_id = '${PROJECT}' and user_id in ('${id("finance")}', '${id("reader")}')`, answers = await during(() => change(`update domain_project_grants set ${end} ${people}`), () => change(`update domain_project_grants set ${lift} ${people}`));
     for (const [name, [person, , path]] of Object.entries(requests)) {
       if (path === "/v1/audit") continue; // An owner reads the institution's log without a grant on the project. It shows no figure.
+      if (path === "/v1/questions") { expect(JSON.parse(answers[name]!.text)).toEqual({ unread: 0, items: [] }); continue; }
       if (person === "finance" || person === "reader") expect([name, [403, 404].includes(answers[name]!.status), answers[name]!.shows]).toEqual([name, true, []]);
       else expect([name, answers[name]!.shows]).toEqual([name, before[name]!.shows]);
     }
@@ -120,7 +127,7 @@ describe.skipIf(!url)("every request that shows a figure of one result", () => {
   it("stops everything that leaves the project, or that rests on the review, when a reviewer leaves", async () => {
     const grant = `where project_id = '${PROJECT}' and user_id = '${id("chair")}'`, answers = await during(() => change(`update domain_project_grants set revoked_at = now() ${grant}`), () => change(`update domain_project_grants set revoked_at = null ${grant}`));
     // The right to the data still holds, so people inside the project go on reading the result and an unreleased report.
-    expect(showing(before).filter(name => !answers[name]!.shows.length)).toEqual(["one review", "the reviewed export", "the report, for its reviewer", "the copy, for its reader", "the funding need", "the application to review", "the application's export"]);
+    expect(showing(before).filter(name => !answers[name]!.shows.length)).toEqual(["one review", "the reviewed export", "the report, for its reviewer", "the copy, for its reader", "the funding need", "the application to review", "the application's export", "the ways to close the need", "the questions about the application"]);
     expect(JSON.parse(answers["the report"]!.text)).toMatchObject({ status: "not_released", blocked: expect.arrayContaining(["source_approval_lapsed"]) });
   }, 60_000);
 

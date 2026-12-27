@@ -82,3 +82,12 @@ export function approvalBlockers(log: HandoffLog, artifact: z.infer<typeof Artif
     .map(t => ({ threadId: t.id, reason: t.artifact.sha256 !== artifact.sha256 ? "asked_of_older_revision" as const : !sees(visibility, t.assigneeId, t.artifact.projectId, t.role) ? "assignee_left" as const : "unresolved" as const }))
     .sort((a, b) => a.threadId < b.threadId ? -1 : 1);
 }
+
+/** Stored events in order. Each was checked against the access of its own time, so replaying them needs none. Null when they do not follow from one another. */
+export function replayHandoffs(events: readonly HandoffEvent[], projectId: string): HandoffLog | null {
+  const people = new Set(events.flatMap(e => [e.actorId, ...("assigneeId" in e ? [e.assigneeId] : []), ...(e.kind === "comment" ? e.mentions : [])]));
+  const roles = [...new Set(events.flatMap(e => e.kind === "open" ? [e.role] : []))], everyone: Visibility = [...people].map(subjectId => ({ subjectId, projectId, roles }));
+  let log = emptyHandoffs;
+  for (const event of events) { const next = recordHandoff(log, event, everyone); if (next.result !== "recorded") return null; log = next.log; }
+  return log;
+}

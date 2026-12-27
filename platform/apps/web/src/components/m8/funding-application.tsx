@@ -6,6 +6,7 @@ import { contentResponse, DETAIL, explainFunding, exportResponse, fundingRespons
 import { Table } from "./dataset-parts";
 import { ApplicationForm } from "./funding-application-form";
 import { FundingDuties } from "./funding-duties";
+import { ProjectQuestions } from "./project-questions";
 import { Choice, DocumentDigest, Entries, field, lines, submit, Text, useSend, utc } from "./funding-parts";
 
 type Props = { base: string; projectId: string; applicationId: string; onChanged: () => Promise<void>; onError: (code: string) => void; onMessage: (text: string) => void };
@@ -63,6 +64,7 @@ export function FundingApplication({ base, projectId, applicationId, onChanged, 
       {!funding.submission && <details><summary className="sm b">Drop this application</summary><form className="col" onSubmit={submit(form => record("withdrawal", { reason: field(form, "reason") }, "Withdrawn."))}><label className="col sm">Reason<input className="btn" name="reason" required maxLength={4000} /></label><button className="btn wrap" disabled={busy}>Withdraw for good</button></form></details>}
     </section>}
     {content && review && editable && !mine && <section className="card col" aria-labelledby="review"><h2 className="b" id="review">Review what the funder would get</h2><ReviewForm key={content.packageDigest} busy={busy} onSave={body => record("reviews", { ...body, packageDigest: content.packageDigest }, "Your decision is recorded for exactly this version.")} /></section>}
+    {(work || review) && <ProjectQuestions key={funding.packageDigest} projectId={projectId} type="funding_application" id={applicationId} onChanged={() => { void read(); void onChanged(); }} />}
     {lasting && work && records.length > 0 && (content || funding.submission) && <section className="card col" aria-labelledby="outside"><h2 className="b" id="outside">Record what happened outside GeFi</h2>
       <OutsideForm key={sequence} content={lasting} funding={funding} records={records} digits={digits} busy={busy} onSave={body => record("submissions", { id: `event-${sequence + 1}`, ...body }, "Recorded. GeFi contacted nobody.")} /></section>}
     {lasting && funding.submission?.award && <FundingDuties funding={funding} content={lasting} work={work} busy={busy} onRecord={record} />}

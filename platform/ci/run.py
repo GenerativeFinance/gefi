@@ -113,6 +113,7 @@ POSTGRES_FIXTURES = {
         "postgres-dataset-setup": "tests/dataset-setup.test.ts",
         "postgres-withheld-figures": "tests/withheld-figures.test.ts",
         "postgres-funding-gaps": "tests/funding-gaps.test.ts",
+        "postgres-project-questions": "tests/project-questions.test.ts",
         "postgres-grant-shortlist": "tests/grant-shortlist.test.ts",
         "postgres-institutional-journey": "tests/institutional-journey.test.ts",
         "postgres-institutional-journey-restore": "tests/institutional-journey-restore.test.ts",
@@ -373,6 +374,13 @@ POSTGRES_LIVE_CASES = {
         "lets only somebody other than the file's sender decide, whoever asked",
         "tells nobody outside the project, or in another institution, that anything is here",
         "is held to the same rules by the database, keeps its history, and names every step without its words",
+    )),
+    "postgres-project-questions": tuple("questions about results and applications on PostgreSQL " + case for case in (
+        "keeps an approval of a cash result back until somebody else answers the question about an assumption",
+        "stops an application until a question is answered, and asks it again of a corrected version with both amounts",
+        "lists open questions by due date without their text, and drops them when the person or the data loses access",
+        "answers only people with a part in the project, and takes only questions that can be answered",
+        "keeps the record: a changed row stops the approval, and nobody rewrites, skips or forges a step",
     )),
     "postgres-withheld-figures": tuple("every request that shows a figure of one result " + case for case in (
         "answers every request while the permission holds, and names the ones that show a figure",

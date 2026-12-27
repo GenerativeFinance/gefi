@@ -1,6 +1,6 @@
 # Control, audit export and handoff reference
 
-Offline reference for [#1555](https://github.com/GenerativeFinance/gefi/issues/1555), [#1557](https://github.com/GenerativeFinance/gefi/issues/1557) and [#1558](https://github.com/GenerativeFinance/gefi/issues/1558). The control register and the audit export are also stored and served, as described at the end. Handoffs are not. Every record in the tests is fictional.
+Offline reference for [#1555](https://github.com/GenerativeFinance/gefi/issues/1555), [#1557](https://github.com/GenerativeFinance/gefi/issues/1557) and [#1558](https://github.com/GenerativeFinance/gefi/issues/1558). The control register, the audit export and the questions are also stored and served, as described at the end. Every record in the tests is fictional.
 
 The code is `control-register.ts`, `audit-export.ts` and `project-handoffs.ts` in `platform/packages/schemas/src/domain/`.
 
@@ -80,3 +80,18 @@ Limits:
 - There is no read-only auditor role. Any member can hold a grant.
 
 `scripts/test-audit-exports.sh` runs the tests as the restricted application role, restarts PostgreSQL and reads an export back.
+
+## Stored questions (#1558)
+
+Questions about a report are kept with the report ([institutional-reports.md](institutional-reports.md)). `apps/api/src/project-questions.ts` keeps the ones about a cash result or a funding application in `domain_project_questions` (migration `0086_project_questions`), served by `question-routes.ts` at `/v1/questions` and `/v1/projects/:projectId/questions/…`. People use them on `/reviews/cash` and `/funding/applications`.
+
+- **Version:** a question names one exact cash result, or one saved version of an application. It can point at one amount or assumption. After a correction the page shows the amount as it was asked and as it is now.
+- **Approval:** while an important question is open, nobody can approve that result or application. For an application it also stops the export file, even after an approval. A question asked after a cash result was approved does not undo the approval.
+- **Answer:** only the person asked can answer, with a reason and the digest of a document, and never the person who asked. The database repeats this rule. An answer approves nothing.
+- **New version:** the question has to be asked again of the new version and answered there.
+- **Who sees it:** everyone who may read a cash result also sees its questions. Questions about an application are for people who prepare or review in that project.
+- **Lost permission:** when the data behind the amounts may no longer be used, question text, comments and amounts are withheld. Who asked, who answers and the dates stay.
+- **List:** each person sees what waits for them, without question text or amounts. It is on the page only. GeFi sends no message.
+- **Deletion:** the operator role can clear content. After that the object can no longer be approved, because what was asked cannot be checked.
+
+`scripts/test-institutional-reports.sh` runs the tests with real cash runs. `apps/web/scripts/project-questions-browser-check.mjs` runs the journey in a browser. CI has no fixture for that check yet.

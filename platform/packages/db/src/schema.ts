@@ -1353,6 +1353,28 @@ export const domainSponsoredRecords = pgTable("domain_sponsored_records", {
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
 ]);
 
+/** Questions about a cash result or a funding application (#1558). Its rules are triggers in the migration. */
+export const domainProjectQuestions = pgTable("domain_project_questions", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  subjectType: text("subject_type").notNull(),
+  subjectId: text("subject_id").notNull(),
+  sequence: integer("sequence").notNull(),
+  record: jsonb("record"),
+  previousDigest: text("previous_digest"),
+  recordDigest: text("record_digest").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_project_question_version").on(table.organizationId, table.projectId, table.subjectType, table.subjectId, table.sequence),
+  unique("domain_project_question_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_project_question_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
 /** What one change of a person's access ended (#1517). Its rules are triggers in the migration. */
 export const domainAccessChangeReceipts = pgTable("domain_access_change_receipts", {
   id: uuid("id").primaryKey(),

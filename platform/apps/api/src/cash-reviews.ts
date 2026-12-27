@@ -5,6 +5,7 @@ import type { CashReviewDecisionRow, CashReviewRow, CashRunRow, MemoryStore } fr
 import { digest, type Admission, type Scope } from "@gefi/schemas/domain/common";
 import { z } from "zod";
 import { AccessError, type Principal } from "./authorization.js";
+import { questionBlockers } from "./question-records.js";
 
 /** The cash service internals a review needs. Reviews never re-execute or re-admit a run. */
 export type CashReviewCore = {
@@ -171,6 +172,9 @@ export function cashReviewMethods(core: CashReviewCore) {
           if (prior.decision !== input.decision || prior.reason !== input.reason) throw new Error("cash_review_decision_recorded");
           return current;
         }
+        // A question asked later does not undo an approval. An error found in an approved result is recorded against its run (#1556).
+        if (input.decision === "approve" && (await questionBlockers(state, { organizationId: tenant, projectId: row.projectId, subjectType: "cash_result", subjectId: row.id },
+          { projectId: row.projectId, artifactId: row.id, revision: 1, sha256: review.artifactSha256 })).length) throw new Error("cash_question_open");
         const decision: CashReviewDecisionRow = { id: randomUUID(), organizationId: tenant, projectId: row.projectId,
           reviewId: review.id, actorId: actor.userId, decision: input.decision, reason: input.reason, createdAt: new Date() };
         state.cashReviewDecisions.push(decision);

@@ -42,6 +42,7 @@ Each PR contains the ones above it. Use merge commits. They include main `586c28
 | #2278 | The rehearsal with funding and governance, and [the evidence for each workflow](../evidence/institutional/README.md) | #1579 |
 | #2283 | `/funding/sponsored`: offers from a brief, claims, work for a stored version, independent decisions, disputes and documents about money. It has migration 0084 | #1570 |
 | #2286 | `/funding/applications`: a grant, a credit and new shares compared against a stored gap. It has migration 0085 | #1568 |
+| #PRNUM | `/reviews/cash` and `/funding/applications`: questions about one version that stop its approval, with a list for the person asked. It has migration 0086 | #1558 |
 
 **Files for a cash model.** Before, only an operator could allow a file, in the database, and a model's first run had no page. Now a person with `models:write` asks, and a person with `results:review` who neither asked nor sent a file decides within 7 days. Either kind of person can end it at once. When a later file replaces an earlier one, results made with the earlier file stay readable while that file is still permitted. Ending the permission, withdrawing a file or recalling the model still withholds them, and a new approval does not bring back what an end withheld. The rehearsal now does every step on a page, except the exit package and the restore, which are operator commands.
 
@@ -124,7 +125,7 @@ The rows below were checked against main `8741668db` on 27 December: #61, #83, #
 | #1554 | #2164, with a sweep of due months | Nothing calls the sweep on a timer (#1521) |
 | #1555 | #2164, synthetic obligations only | The screen is in #2215. Real obligations wait for #1254 |
 | #1557 | #2173 | The screen is in #2218. An approved monitoring destination and a project limit |
-| #1558 | Tested rule on main. Questions with a deadline, their blockers and an inbox are stored and shown for reports (#2164) | The same for other objects than reports |
+| #1558 | Tested rule on main. Questions with a deadline, their blockers and an inbox are stored and shown for reports (#2164), cash results and funding applications (#PRNUM) | Other objects, such as controls and backtests. Messages outside the page need an approved destination |
 
 ### Funding and commercial
 
@@ -181,4 +182,4 @@ The platform treats each missing item as a refusal: only fictional funders, only
 3. #1538: bind a stored view to a backtest once #2051 is on main.
 4. #1579, after #2184: a spending cap on a job, measured thresholds, and the freeze from #2154.
 5. #1257 (owner and counsel): may results from an institution's own uploaded data be passed on? Until then no report copy or funding package can be made from them.
-6. #1537 on AI use, then #1558, #1567 and #1540.
+6. #1537 on AI use, then #1567 and #1540.

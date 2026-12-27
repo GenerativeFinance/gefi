@@ -101,6 +101,11 @@ export function isFundingRoute(method: string, path: string) {
     method === "POST" && new RegExp(`^(?:${funding}/applications|${funding}/awards/(?:terms|receipts|expenses|charges|reports|reviews|copies)|${funding}/sponsored/(?:offers|work|amounts)|${funding}/gaps(?:/[^/]+/comparisons)?|${funding}/grants/(?:facts|calls|decisions|searches)|${application}/(?:notices|reviews|exports|withdrawal|submissions|obligations|obligation-events))$`).test(path);
 }
 
+/** Questions about a cash result or a funding application (#1558). The service checks project grants; the route only keeps support staff out. */
+export function isQuestionRoute(method: string, path: string) {
+  return method === "GET" && path === "/v1/questions" || ["GET", "POST"].includes(method) && /^\/v1\/projects\/[^/]+\/questions\/[^/]+\/[^/]+$/.test(path);
+}
+
 /** Audit exports (#1557). The service checks who may decide and who holds a grant; the route only keeps support staff out. */
 export function isAuditExportRoute(method: string, path: string) {
   return method === "GET" && path === "/v1/audit-exports" ||
@@ -246,7 +251,7 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
-  if (isControlRoute(method, path) || isFundingRoute(method, path) || isDatasetUploadRoute(method, path) || isCashDataRoute(method, path) || isDatasetSetupRoute(method, path) || isAuditExportRoute(method, path)) {
+  if (isControlRoute(method, path) || isFundingRoute(method, path) || isQuestionRoute(method, path) || isDatasetUploadRoute(method, path) || isCashDataRoute(method, path) || isDatasetSetupRoute(method, path) || isAuditExportRoute(method, path)) {
     if (principal.role === "support") throw new AccessError(403, "permission_denied");
     return;
   }

@@ -62,6 +62,10 @@ TEST_WITHHELD_DATABASE_URL=postgresql:///gefi_withheld \
 TEST_GAP_DATABASE_URL=postgresql:///gefi_gaps \
   run_suite postgres-funding-gaps tests/funding-gaps.test.ts
 
+"$pg_bin/createdb" gefi_questions
+TEST_QUESTION_DATABASE_URL=postgresql:///gefi_questions \
+  run_suite postgres-project-questions tests/project-questions.test.ts
+
 "$pg_bin/createdb" gefi_grants
 TEST_GRANT_DATABASE_URL=postgresql:///gefi_grants \
   run_suite postgres-grant-shortlist tests/grant-shortlist.test.ts
