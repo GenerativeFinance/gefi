@@ -19,6 +19,8 @@ const TROUBLE: Readonly<Record<Exclude<Created["kind"], "created">, string>> = {
 /** The pack without a project: open one, or create one. Nothing is chosen for the reader. */
 export function RoundPackStart() {
   const [listing, setListing] = useState<Listing>({ kind: "loading" }), [count, setCount] = useState(0);
+  // On arrival the start page keeps focus where it is, so the skip link stays the first stop. After "Try again" the answer takes it.
+  const [asked, setAsked] = useState(false);
   const [name, setName] = useState(""), [problem, setProblem] = useState<string | null>(null), [busy, setBusy] = useState(false), [made, setMade] = useState<ProjectRow | null>(null);
   const pending = useRef<{ key: string; name: string } | null>(null), field = useRef<HTMLInputElement>(null), done = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -41,7 +43,7 @@ export function RoundPackStart() {
     if (answer.kind === "created") { setMade(answer.project); setName(""); setCount((value) => value + 1); } else setProblem(TROUBLE[answer.kind]);
   }
 
-  if (listing.kind === "closed" && listing.status !== 403) return <ClosedState state={{ kind: "unavailable", status: listing.status, code: listing.code }} retry={() => { setListing({ kind: "loading" }); setCount((value) => value + 1); }} />;
+  if (listing.kind === "closed" && listing.status !== 403) return <ClosedState state={{ kind: "unavailable", status: listing.status, code: listing.code }} quiet={!asked} retry={() => { setAsked(true); setListing({ kind: "loading" }); setCount((value) => value + 1); }} />;
   const locked = pending.current !== null;
   return <div className="col" style={{ gap: 20, maxWidth: 760, minWidth: 0 }}>
     {made && <section className="call ok col" aria-labelledby="made" data-state="pack-start.created"><h2 className="b" id="made" tabIndex={-1} ref={done}>Project created: {made.name}</h2>

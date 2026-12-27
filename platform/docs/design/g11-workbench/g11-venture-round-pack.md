@@ -4,7 +4,7 @@
 
 **Route:** `/venture-round-pack?project=<project id>` (proposed) · **File:** `(workspace)/venture-round-pack/page.tsx`
 
-**Decision:** the repository owner chose this as the first paid workflow on 23 December 2026 (#1255 part 1, first row). The persona, the public wording, the model display labels and the origin words are still open.
+**Decision:** the repository owner chose this as the first paid workflow on 23 December 2026 (#1255 part 1, first row). The persona, the public wording, the model display labels and the origin words were decided on 23 and 24 December 2026 (#1255 parts 1 and 3).
 
 **Fixture:** "Fictional fixture" on every screen: Northwind Series A, project PRJ-014 Atlas Runway Plan. Every figure comes from [`data/northwind-vc.json`](data/northwind-vc.json), which was made by running GF-M32 and GF-M38. Tables marked "generated" come from [`data/g11-venture-round-pack.json`](data/g11-venture-round-pack.json). To change them, change the source or `apps/web/scripts/venture-round-pack-board.mjs` and run it with `--write`.
 
@@ -228,7 +228,7 @@ Generated from the fixture's refusal cases. A refusal is an answer, not a page e
 | `vc-valuation-refusals.ts` covers four reasons; the fixture has ten cases | the six other messages above are proposals | #1294 |
 | Whether cash that ends on the round date is enough depends on the order of payments that day | `G11-S24.sameday` makes no claim | model owner decision, noted in `data/README.md` |
 | Review requests are not served | `G11-S26` cannot send | #1264 |
-| Origin words | results read "Synthetic fixture" for this fixture only; a real run's word is open | #1255 part 3 |
+| Origin words | results read "Synthetic fixture" for this fixture only; a real run in a project reads "First-party run" | #1255 part 3 |
 
 ## Checked and not checked
 
