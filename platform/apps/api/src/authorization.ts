@@ -136,6 +136,16 @@ export function isJobRoute(method: string, path: string) {
     method === "POST" && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/cancellation$/.test(path);
 }
 
+/** Quote, cap, cost and settlement of one job, and the organisation's spending budgets (#1523). Null for any other route. */
+export function spendRouteRoles(method: string, path: string): readonly Principal["role"][] | null {
+  const change = method === "POST" && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/spending\/(quotes|approvals|costs|settlement|invoice-comparisons)$/.exec(path)?.[1];
+  if (change === "quotes") return JOB_CANCELLER_ROLES;
+  if (change && change !== "approvals") return ["owner", "admin", "developer"];
+  if (change || method === "GET" && path === "/v1/spending-budgets" || method === "PUT" && /^\/v1\/spending-budgets\/[^/]+$/.test(path)) return ["owner", "admin"];
+  if (method === "GET" && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/spending$/.test(path)) return ["owner", "admin", "analyst", "developer", "viewer", "regulator"];
+  return null;
+}
+
 export function isProjectEvidenceRoute(method: string, path: string) {
   return method === "GET" && (/^\/v1\/projects\/[^/]+\/(model-registry|datasets)(?:\/[^/]+)?$/.test(path) ||
     /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/(runs|contract)$/.test(path) ||
@@ -203,6 +213,11 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   if (isJobRoute(method, path)) {
     if (["reviewer", "support"].includes(principal.role)) throw new AccessError(403, "permission_denied");
     if (method === "GET" || JOB_CANCELLER_ROLES.includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
+  const spenders = spendRouteRoles(method, path);
+  if (spenders) {
+    if (spenders.includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
   if (isJobObservationRoute(method, path)) {
