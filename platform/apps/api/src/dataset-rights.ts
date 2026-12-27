@@ -111,6 +111,25 @@ const fileWithdrawn = (state: MemoryStore, scope: Scope, snapshotId: string) => 
 /** The source-terms register that admission uses unless a test passes its own. */
 export const sourceRegister = (sources?: DatasetServices["sources"]) => sources ?? productionRegister();
 
+/** Store one dataset. The caller has already checked who may provide it. */
+export function storeDataset(state: MemoryStore, dataset: Dataset, createdAt: Date) {
+  const { scope } = dataset, id = scopedDomainId(scope.projectId, dataset.id);
+  if (state.datasets.some(row => row.id === id)) throw new Error("dataset_exists");
+  state.datasets.push({ organizationId: scope.tenantId, projectId: scope.projectId, createdAt, id, dataset });
+  return dataset;
+}
+
+/** Store the next version of a dataset's terms. The caller has already checked who may provide it. */
+export function storePolicy(state: MemoryStore, policy: DataPolicy, createdAt: Date) {
+  const { scope } = policy, dataset = datasetFor(state, scope, policy.datasetId);
+  if (dataset.providerId !== policy.providerId) throw new Error("not_found");
+  const previous = currentPolicy(state, scope, dataset.id);
+  if (previous && previous.version >= policy.version) throw new Error("policy_version_must_increase");
+  const datasetId = scopedDomainId(scope.projectId, dataset.id), policyDigest = domainDigest("data-policy", policy);
+  state.datasetPolicies.push({ organizationId: scope.tenantId, projectId: scope.projectId, createdAt, id: `${datasetId}:${policy.version}`, datasetId, version: policy.version, policyDigest, policy });
+  return policyDigest;
+}
+
 /** Store one snapshot with its source binding (#1252). The caller has already checked who may provide this dataset. */
 export function storeSnapshot(state: MemoryStore, body: Snapshot["body"], source: unknown, by: { actorId: string; at: Date }, sources?: DatasetServices["sources"]): Snapshot {
   const { scope } = body, dataset = datasetFor(state, scope, body.datasetId), policy = currentPolicy(state, scope, dataset.id);
@@ -190,7 +209,6 @@ export function createDatasetRepository(repository: Repository, principal: Verif
   if (repository.kind !== "postgres") throw new Error("dataset_storage_required");
   const transaction = createDomainAccess(repository, principal, services.resolveGrants);
   const now = services.now ?? (() => new Date());
-  const common = (scope: Scope) => ({ organizationId: principal.organizationId, projectId: scope.projectId, createdAt: now() });
   function assertProvider(state: MemoryStore, access: Admission, actor: Principal, dataset: Dataset) {
     authorize(access, dataset.scope, "datasets:write");
     if (services.approveProvider(state, actor, immutable(dataset)) !== true) throw new Error("dataset_provider_permission_required");
@@ -201,10 +219,7 @@ export function createDatasetRepository(repository: Repository, principal: Verif
       const dataset = immutable(Dataset.parse(input));
       return transaction(async (state, access, actor) => {
         assertProvider(state, access, actor, dataset);
-        const id = scopedDomainId(dataset.scope.projectId, dataset.id);
-        if (state.datasets.some(row => row.id === id)) throw new Error("dataset_exists");
-        state.datasets.push({ ...common(dataset.scope), id, dataset });
-        return dataset;
+        return storeDataset(state, dataset, now());
       }, dataset.scope.projectId);
     },
     get(scope: Scope, id: string) {
@@ -254,15 +269,7 @@ export function createDatasetRepository(repository: Repository, principal: Verif
         authorize(access, scope, "datasets:write");
         const dataset = datasetFor(state, scope, policy.datasetId);
         assertProvider(state, access, actor, dataset);
-        if (dataset.providerId !== policy.providerId) throw new Error("not_found");
-        const previous = currentPolicy(state, scope, dataset.id);
-        if (previous && previous.version >= policy.version) throw new Error("policy_version_must_increase");
-        const datasetId = scopedDomainId(scope.projectId, dataset.id);
-        const policyDigest = domainDigest("data-policy", policy);
-        state.datasetPolicies.push({
-          ...common(scope), id: `${datasetId}:${policy.version}`, datasetId, version: policy.version, policyDigest, policy,
-        });
-        return policyDigest;
+        return storePolicy(state, policy, now());
       }, policy.scope.projectId);
     },
     resolvePolicy(scope: Scope, policyDigest: string) {

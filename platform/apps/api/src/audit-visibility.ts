@@ -133,6 +133,9 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
         const activation = activations().get(id);
         return !!activation && projectGrants(activation.projectId, "models:read", "evidence:read");
       }
+      case "dataset_setup":
+        // Same boundary as GET /v1/projects/:projectId/dataset-setup. The subject is the project.
+        return projectGrants(id, "datasets:read");
       case "cash_data":
         // Same boundary as GET /v1/projects/:projectId/cash-data. The subject is the project.
         return projectGrants(id, "datasets:read", "models:read");

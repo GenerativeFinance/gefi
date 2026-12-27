@@ -108,6 +108,7 @@ POSTGRES_FIXTURES = {
         "postgres-institutional-schedules": "tests/institutional-schedules.test.ts",
         "postgres-access-changes": "tests/access-changes.test.ts",
         "postgres-cash-data": "tests/cash-data.test.ts",
+        "postgres-dataset-setup": "tests/dataset-setup.test.ts",
         "postgres-funding-gaps": "tests/funding-gaps.test.ts",
         "postgres-institutional-journey": "tests/institutional-journey.test.ts",
         "postgres-institutional-journey-restore": "tests/institutional-journey-restore.test.ts",
@@ -337,6 +338,14 @@ POSTGRES_LIVE_CASES = {
         "lets only somebody other than the file's sender decide, whoever asked",
         "tells nobody outside the project, or in another institution, that anything is here",
         "is held to the same rules by the database, keeps its history, and names every step without its words",
+    )),
+    "postgres-dataset-setup": tuple("an institution's own dataset on PostgreSQL " + case for case in (
+        "lets the project's manager say who may send files, and nobody else",
+        "creates a dataset once, with terms no wider than the source allows",
+        "carries a file from that dataset to a calculated result without an operator",
+        "withholds earlier results as soon as the terms change, and stops new files when they end",
+        "stops a person from sending as soon as they are no longer named, or may no longer write",
+        "answers nobody outside the project, writes nothing in another institution, and names every step",
     )),
     "postgres-institutional-journey": tuple("one institution's case on stored records " + case for case in (
         "calculates on authorized data, and a report waits for its reviewers",

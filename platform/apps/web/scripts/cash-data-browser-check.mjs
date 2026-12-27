@@ -1,5 +1,5 @@
 // #1536, #1537: allow accepted files for a cash model and calculate, in the browser, through the real web relay and the real API on PostgreSQL
-// (institutional-rehearsal-fixture-server.mts, see its header). Only the two accepted files are sent over the API first; that page has its own check.
+// (institutional-rehearsal-fixture-server.mts, see its header). Only the dataset and its two accepted files are made over the API first; those pages have their own checks.
 //   API_INTERNAL_URL=http://127.0.0.1:4406 next start …; then
 //   WEB_TEST_URL=http://127.0.0.1:3000 FIXTURE_URL=http://127.0.0.1:4406 node scripts/cash-data-browser-check.mjs
 import assert from "node:assert/strict";
@@ -12,10 +12,13 @@ mkdirSync(output, { recursive: true });
 const api = async (person, method, path, body) => { const answer = await fetch(fixture + path, { method, headers: { authorization: `Bearer gho_${person}`, "content-type": "application/json", "idempotency-key": crypto.randomUUID() }, ...(body ? { body: JSON.stringify(body) } : {}) }); return { status: answer.status, body: await answer.json() }; };
 const facts = await (await fetch(`${fixture}/__fixture/facts`)).json(), { project, names } = facts, uploads = `/v1/projects/${project}/dataset-uploads`;
 const month = (offset, date = 1) => { const now = new Date(); return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset, date)).toISOString().slice(0, 10); };
+const prepare = async (path, body) => { const got = await api("finance", "POST", `/v1/projects/${project}/dataset-setup/${path}`, body); assert.ok(got.status < 300, JSON.stringify(got.body)); return got.body; };
+await prepare("senders", { userId: facts.people.finance, may: true });
+const datasetId = (await prepare("datasets", { name: "Our cash ledger", kind: "ledger", terms: { permittedUses: ["derived_artifact"], permittedOutputs: ["derived_artifact"], expiresAt: new Date(Date.now() + 300 * 86_400_000).toISOString(), whenItEnds: "quarantine" } })).datasets.find(row => row.own).id;
 async function accepted(party) {
   const bytes = Buffer.from(["Entry,Type,Date,Party,Invoice,Currency,Amount,Reverses", `E1,disbursement,${month(-1, 28)},${party},,USD,300.00,`].join("\r\n") + "\r\n"), sha256 = createHash("sha256").update(bytes).digest("hex");
   const done = async (person, path, body) => { const got = await api(person, "POST", path, body); assert.ok(got.status < 300, `${path} ${JSON.stringify(got.body)}`); return got.body; };
-  const { id } = await done("finance", uploads, { datasetId: "cash-ledger", format: "ledger-csv-v1", source: { sourceId: "tenant-supplied", termsVersion: "tenant-policy-v1" }, use: "derived_artifact", output: "derived_artifact", bytes: bytes.length, sha256, minutes: 60, corrects: null });
+  const { id } = await done("finance", uploads, { datasetId, format: "ledger-csv-v1", source: { sourceId: "tenant-supplied", termsVersion: "tenant-policy-v1" }, use: "derived_artifact", output: "derived_artifact", bytes: bytes.length, sha256, minutes: 60, corrects: null });
   await done("finance", `${uploads}/${id}/parts/1`, { base64: bytes.toString("base64") }); await done("finance", `${uploads}/${id}/completion`, {});
   const columns = { Entry: "entry_id", Type: "type", Date: "date", Party: "party", Invoice: "invoice", Currency: "currency", Amount: "amount", Reverses: "reverses" };
   await done("finance", `${uploads}/${id}/checks`, { profile: { delimiter: ",", columns, dateFormat: "YYYY-MM-DD", timeZone: "UTC", decimalMark: ".", groupMark: "," }, control: { rows: 1, currencies: { USD: { openingCash: "1030000", openingReceivable: "0", closingCash: "1000000", closingReceivable: "0" } } } });

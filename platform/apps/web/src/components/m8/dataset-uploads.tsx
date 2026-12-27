@@ -103,7 +103,7 @@ export function DatasetUploads() {
   return <div className="col" style={{ gap: 16, minWidth: 0 }}>
     <section className="card col" aria-labelledby="project-files">
       <h2 className="b" id="project-files">Files in a project</h2>
-      <p className="sm"><Link href="/data/cash-plan" prefetch={false}>Use an accepted file in a cash model</Link></p>
+      <p className="sm"><Link href="/data/setup" prefetch={false}>Set up a dataset first</Link> · <Link href="/data/cash-plan" prefetch={false}>Use an accepted file in a cash model</Link></p>
       <label className="col sm">Project
         <select className="btn" value={projectId} disabled={!projects} onChange={event => void choose(event.target.value)}>
           <option value="">{projects === null ? "Loading…" : projects.length ? "Choose a project" : "No project available to you"}</option>

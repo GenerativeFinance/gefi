@@ -71,7 +71,12 @@ async function decideReport(person) { const page = await report(person); await p
 
 try {
   // Upload and check against the books. The person who sent the file cannot accept it.
-  let finance = await files("finance");
+  // The project's manager names who may send files, and creates the dataset with its terms.
+  let finance = await as("finance", "/data/setup"); await choose(finance, "Project", project); await finance.getByText("Nobody yet.").waitFor();
+  assert.equal(await finance.getByRole("button", { name: "Create dataset" }).count(), 0, "managing a project does not make someone a sender");
+  await choose(finance, "Person", people.finance); await finance.getByRole("button", { name: "Let them send files" }).click(); await said(finance, "They can send files now.");
+  const making = part(finance, "Create a dataset"); await making.getByLabel("Name", { exact: true }).fill("Our cash ledger"); await making.getByLabel(/^Last day it may be used/).fill(day(365)); await making.getByRole("button", { name: "Create dataset" }).click(); await said(finance, "The dataset is ready for its first file."); step("Name a sender and create the dataset", "finance");
+  finance = await files("finance");
   const rows = ["Entry,Type,Date,Party,Invoice,Currency,Amount,Reverses", `E1,invoice,${month(-1, 2)},Fictional Acme,INV-1,USD,"1,200.00",`, `E2,receipt,${month(-1, 10)},Fictional Acme,INV-1,USD,"1,200.00",`, `E3,disbursement,${month(-1, 28)},Fictional Rent,,USD,"1,500.00",`];
   await finance.getByText("Send a file", { exact: true }).click();
   await part(finance, "Files in a project").getByRole("combobox", { name: "Dataset", exact: true }).selectOption({ label: "Our cash ledger" });

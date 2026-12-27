@@ -78,6 +78,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Requires PostgreSQL and the owner API; identity is fixture bearer tokens, not a login.",
   },
   {
+    id: "dataset-setup",
+    operation: "Say who may send an institution's own files, create a dataset, and set, change or end its terms",
+    route: "/data/setup",
+    endpoint: "/api/control/v1/projects/:projectId/dataset-setup/**",
+    evidence: "scripts/dataset-setup-browser-check.mjs",
+    environment: "local Next.js + owner API on PostgreSQL",
+    operatorAction: "Requires PostgreSQL and the owner API; identity is fixture bearer tokens, not a login.",
+  },
+  {
     id: "cash-data",
     operation: "Ask to use accepted files in a cash model, have a second person decide, end the use, and calculate an allowed scenario",
     route: "/data/cash-plan",

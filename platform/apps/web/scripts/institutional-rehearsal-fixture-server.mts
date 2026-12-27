@@ -15,10 +15,8 @@ import { postgresRepository } from '../../../packages/db/src/index.ts';
 import { verifyAuditChains } from '../../../packages/db/src/audit-chain.ts';
 import { exportTenant } from '../../../packages/db/src/tenant-exit.ts';
 import { journey, scenarioInputs } from '../../../packages/db/tests/cash-journey-fixture.ts';
-import { dataset, policy } from '../../../packages/db/tests/dataset-uploads-fixture.ts';
 import { readPackage } from '../../../packages/db/tests/exit-package-fixture.ts';
-import { approvedRun, id, INTERNAL, openApp, ORG, OTHER, OTHER_MODEL, PROJECT, provision, provisionOther, subject } from '../../../packages/db/tests/institutional-reports-fixture.ts';
-import { createProvisionedDatasetRepository } from '../../api/src/project-admission.ts';
+import { approvedRun, id, INTERNAL, openApp, ORG, OTHER, OTHER_MODEL, PROJECT, provision, provisionOther } from '../../../packages/db/tests/institutional-reports-fixture.ts';
 
 const fromDb = createRequire(new URL('../../../packages/db/package.json', import.meta.url));
 const postgres = fromDb('postgres') as typeof import('postgres').default;
@@ -35,12 +33,8 @@ await migrate(drizzle(admin), { migrationsFolder: fileURLToPath(new URL('../../.
 let repository = postgresRepository(url), opened = await openApp(repository);
 await provision(admin, repository, opened.producer); await provisionOther(admin, repository, opened.producer);
 
-// The institution's own dataset, under the register a deployment uses, and a second scenario to challenge the plan with.
-const scope = { tenantId: ORG, projectId: INTERNAL }, datasets = createProvisionedDatasetRepository(repository, { organizationId: ORG, subject: subject('finance') });
-await datasets.register(dataset(ORG, { id: 'cash-ledger', scope, providerId: 'fixture', name: 'Our cash ledger' }));
-await datasets.policy(policy(1, { id: 'cash-ledger-1', datasetId: 'cash-ledger', scope, providerId: 'fixture' }));
-// No operator has allowed any file for the cash model here: people do that on its page.
-await admin`delete from domain_cash_policies where project_id = ${INTERNAL}`;
+// Nobody has prepared the institution's own data here: people name a sender, create the dataset and allow its file on the pages.
+await admin`delete from domain_cash_policies where project_id = ${INTERNAL}`; await admin`delete from domain_dataset_provider_grants where organization_id = ${ORG} and project_id = ${INTERNAL}`;
 await admin`update domain_project_grants set permissions = permissions || '{datasets:read}' where project_id = ${INTERNAL} and user_id in (${id('risk')}, ${id('chair')})`;
 
 // The second institution, where some of the same people work, has an approved result and a released report of its own.

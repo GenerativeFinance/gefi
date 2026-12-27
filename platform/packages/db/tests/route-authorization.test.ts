@@ -64,6 +64,7 @@ const TENANT = [
   "GET /v1/projects/:projectId/run-impacts/:runId", "POST /v1/projects/:projectId/run-impacts/:runId/holds", "POST /v1/projects/:projectId/run-impacts/:runId/releases",
   "POST /v1/projects/:projectId/reports/:reportId/questions", "GET /v1/report-questions", "GET /v1/projects/:projectId/report-schedules", "POST /v1/projects/:projectId/report-schedules", "POST /v1/projects/:projectId/report-schedules/:scheduleId/versions",
   "POST /v1/projects/:projectId/report-schedules/:scheduleId/periods", "POST /v1/projects/:projectId/report-schedules/:scheduleId/due-periods", 
+  "GET /v1/projects/:projectId/dataset-setup", "POST /v1/projects/:projectId/dataset-setup/senders", "POST /v1/projects/:projectId/dataset-setup/datasets", "POST /v1/projects/:projectId/dataset-setup/datasets/:datasetId/terms",
   "GET /v1/projects/:projectId/cash-data", "POST /v1/projects/:projectId/cash-data/requests", "POST /v1/projects/:projectId/cash-data/requests/:changeId/decisions", "POST /v1/projects/:projectId/cash-data/policies/:policyId/end",
   "GET /v1/projects/:projectId/dated-views", "GET /v1/projects/:projectId/dated-views/:viewId", "GET /v1/projects/:projectId/dated-views/:viewId/input", "POST /v1/projects/:projectId/dated-views",
   "GET /v1/projects/:projectId/funding/gaps", "GET /v1/projects/:projectId/funding/gaps/:gapId", "POST /v1/projects/:projectId/funding/gaps",
