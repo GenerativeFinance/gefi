@@ -178,6 +178,13 @@
    "test": "services/quant-engine/tests/test_debt.py::DebtTests.test_versioned_reference_study_replays"
   },
   {
+   "version": "depeg-monitor-1.0.0",
+   "entry": "gefi_quant.depeg_monitor.depeg_monitor",
+   "evidence": "services/quant-engine/tests/reference_studies/depeg-monitor-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_depeg_declaration.py::DepegDeclaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "deposit-behavior-1.0.0",
    "entry": "gefi_quant.deposit_behavior.deposit_behavior",
    "evidence": "services/quant-engine/tests/reference_studies/deposit-behavior-2026-12-04-observed.json",

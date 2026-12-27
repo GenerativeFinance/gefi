@@ -134,6 +134,13 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "35b2c4304fd38d133432766e61f14fae5be5ab8c9c1a28a71eb6243a2cab37a0",
     dependencies: ["reference_common"],
   },
+  "depeg-monitor-1_0_0": {
+    // GF-M86 compares supplied quotes with a reference value. It reads no market and sends no alert.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-stablecoin-depeg-monitor", module: "depeg_monitor", tag: "depeg-monitor-1.0.0",
+    declarationDigest: "0f18107021c0814b0cfb8ce5a370c2c184df0ecd3f0840efd81806b0387547fe",
+    dependencies: ["reference_common"],
+  },
   "purchase-allocation-1_0_0": {
     // GF-M28's admitted entry: arithmetic on supplied fair values, not a valuation or an accounting opinion.
     sourceRevision: "a17360c4b0017d91920bdf19b9e520b1fbfd33b1",
@@ -231,6 +238,7 @@ const moduleHashes: Record<string, string> = {
   lbo: "0957d99edc0a90d1d4517414d3b85d8cc3df1e1c9614c75e242bafd4f5edfaba",
   merger_arbitrage: "a96cb754061c74bc4c28a9cd22bb14271a2b27e35de4ea4e84a4ef66d8891b34",
   market_making: "a22e489e1b8b76232d9cc239a8cb2c8510e523d9703b4e037e689dac7983e77d",
+  depeg_monitor: "6f37a6cbf1c047f72a7695a35c088298e963440b99643c0e16040b64c66173c5",
   deposit_behavior: "420918ba557ae8975e4991c8756c6e1a416a1aeffc8cdb4f497cd15ff26cb51a",
   lp_treasury: "e80850c095468cab42e84820db423e7e4a5dba0b4de8cec283a54a83ad25494e",
   lease_buy: "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",

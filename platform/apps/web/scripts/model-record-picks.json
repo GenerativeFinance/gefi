@@ -3527,20 +3527,21 @@
    ]
   },
   "GF-M86": {
+   "version": {"file":"depeg-monitor-1.0.0.json","chosenBy":"admitted"},
    "question": [
     {"kind":"research","file":"research/stablecoin-depeg-monitor/RESEARCH.md","quote":"Is the token trading away from its reference value, and on which venues, pairs and chains?"}
    ],
    "outputs": [
-    {"path":"deviationBpsPosted","label":"Distance from the reference value, in basis points (below zero means below that value)","kind":"number"},
+    {"path":"deviationBpsPosted","label":"Distance from the reference value (below zero means below that value)","kind":"basis_points","unit":"units.deviation","words":"Deviation and dispersion are in basis points of the reference value"},
     {"path":"aggregateMidPegDecimal","label":"Middle price","kind":"number"},
     {"path":"alert.state","label":"State of the alert","kind":"status"}
    ],
    "inputs": [
     {"path":"quotes","label":"Prices from several trading venues","kind":"rows"},
-    {"path":"pegHistory[0].referenceValue","label":"Reference value","kind":"number"},
+    {"path":"pegHistory[0].referenceValue","label":"Reference value","kind":"money","unit":"units.prices","words":"decimal strings in the quote currency or the peg currency for one coin"},
     {"path":"policy.warnBps","label":"Distance for a warning, in basis points","kind":"number"},
     {"path":"policy.alertBps","label":"Distance for an alert, in basis points","kind":"number"},
-    {"path":"policy.minVenues","label":"Fewest venues that are needed","kind":"number"},
+    {"path":"policy.minVenues","label":"Fewest venues that are needed","kind":"count"},
     {"path":"policy.maxQuoteAgeSeconds","label":"Oldest price that is accepted, in seconds","kind":"number"},
     {"path":"asOf","label":"Moment of the check","kind":"timestamp"}
    ],
@@ -3559,13 +3560,13 @@
     "output": "cases[reference-venues].observed",
     "working": ["cases[reference-venues].reference"],
     "inputs": [
-     {"path":"quotes[0].bid","label":"Price to sell at the first venue","kind":"number"},
-     {"path":"quotes[0].ask","label":"Price to buy at the first venue","kind":"number"}
+     {"path":"quotes[0].bid","label":"Price to sell at the first venue","kind":"money","unit":"units.prices","words":"decimal strings in the quote currency or the peg currency for one coin"},
+     {"path":"quotes[0].ask","label":"Price to buy at the first venue","kind":"money","unit":"units.prices","words":"decimal strings in the quote currency or the peg currency for one coin"}
     ],
     "outputs": [
-     {"path":"eligibleVenueCount","label":"Venues with a usable price","kind":"number"},
-     {"path":"retainedVenueCount","label":"Venues in the middle price","kind":"number"},
-     {"path":"crossVenueDispersionBpsPosted","label":"Largest gap between the venues used, in basis points","kind":"number"},
+     {"path":"eligibleVenueCount","label":"Venues with a usable price","kind":"count"},
+     {"path":"retainedVenueCount","label":"Venues in the middle price","kind":"count"},
+     {"path":"crossVenueDispersionBpsPosted","label":"Largest gap between the venues used","kind":"basis_points","unit":"units.deviation","words":"Deviation and dispersion are in basis points of the reference value"},
      {"path":"reserve.status","label":"State of the reserve document","kind":"status"}
     ],
     "origin": {"at":"scope"}

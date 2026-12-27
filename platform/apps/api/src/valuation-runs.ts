@@ -85,6 +85,10 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M86 measures a price against its reference value, so it names a coin and a moment and no currency exponent.
+const depegOutput = z.object({ model: z.literal("GF-M86"), modelVersion: z.string(), stablecoin: z.string(), asOf: z.string(),
+  computationStatus: z.enum(["computed_observed", "insufficient_coverage"]) });
+
 // Where a version's input holds its currency and exponent, when that is not the top level.
 const moneyInputs: Record<string, string> = { "fund-cash-model-1_0_0": "plan", "carve-out-1_0_0": "separation",
   "infrastructure-1_0_0": "project", "re-development-1_0_0": "debt", "accretion-dilution-1_0_0": "transaction", "lbo-1_0_0": "debt" };
@@ -122,6 +126,15 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
     // A stale quote, missing terms or a known outcome suspends the signal. The result lists which.
     return "signalStatus" in summary && summary.signalStatus === "suspended" ? { status: "blocked", reason: "signal_suspended" } as const
       : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "depeg-monitor-1_0_0") {
+    const refusal = proofRefusal.safeParse(output), summary = refusal.success ? refusal.data : depegOutput.parse(output);
+    if (summary.modelVersion !== tag || "asOf" in summary && (summary.asOf !== input.asOf || summary.stablecoin !== input.stablecoin)) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if ("code" in summary) return { status: "blocked", reason: summary.code } as const;
+    return summary.computationStatus === "computed_observed" ? { status: "passed", reason: "valuation_output_recorded" } as const
+      : { status: "inconclusive", reason: summary.computationStatus } as const;
   }
   const expected = moneyContext.parse(moneyInputs[versionId] ? input[moneyInputs[versionId]] : input);
   if (versionId === "startup-1_0_0") {
