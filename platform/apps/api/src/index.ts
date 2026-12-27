@@ -28,6 +28,7 @@ import type { ValuationProducers } from "./valuation-producer.js";
 import {registerBillingRoutes,type BillingOptions} from "./billing.js";
 import {registerGovernanceRoutes,type GovernanceAdapter} from "./governance.js";
 import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
+import { tokenReport } from "./token-allowance.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
@@ -606,6 +607,15 @@ export function createApp(
     if (!budget || !modelAllowed(c, budget.modelId, "models:read")) return c.json({ error: "not_found" }, 404);
     return c.json({ ...budget, epsilonReserved: store.budgetReservations.filter(r => r.modelId === budget.modelId && r.status === "reserved").reduce((sum, r) => sum + r.epsilon, 0),
       accounting: LEGACY_ACCOUNTING, privacyClaim: CURRENT_PRIVACY_CLAIM });
+  });
+
+  // Read only: the operator sets the allowance and the credits (token-allowance-cli.ts), so nobody raises their own.
+  app.get("/v1/usage/tokens", (c) => {
+    c.header("Cache-Control", "private, no-store");
+    const month = c.req.query("month") ?? new Date().toISOString().slice(0, 7);
+    if (!tenantId || !c.get("principal")) return c.json({ error: "not_found" }, 404);
+    if (!/^2[0-9]{3}-(0[1-9]|1[0-2])$/.test(month)) return c.json({ error: "invalid_month" }, 422);
+    return c.json(tokenReport(c.get("store"), tenantId, month));
   });
 
   app.get("/v1/audit", (c) => {
