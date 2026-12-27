@@ -44,12 +44,15 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: "10.33.3"
+      # `build:pages` makes the plain build too. The content policy check serves its Pages output.
       - name: Build the web app once
         working-directory: platform
         run: |
           "$CHROMIUM_EXECUTABLE_PATH" --version
           pnpm install --frozen-lockfile
-          pnpm --filter @gefi/web build
+          pnpm --filter @gefi/web build:pages
+      - name: Install pdftotext, which the two print checks read their PDF with
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils
       - name: The batches of this shard
         working-directory: platform
         run: >-

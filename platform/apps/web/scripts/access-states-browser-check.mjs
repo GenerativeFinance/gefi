@@ -1,5 +1,5 @@
 // G01-S16 (#95, #61): the /onboarding access-states reference at 1440, 390 and 320 px. Checks: the h1 and lede; a
-// focusable, labelled table region with 13 rows at 1440 and 390; 11 "Open: …" row actions, none for the two states
+// focusable, labelled table region with 16 rows at 1440 and 390; 14 "Open: …" row actions, none for the two states
 // that wait on the access service; stacked tiles and no page scroll at 320; 44px row actions; and an offline status.
 //   GEFI_MODE=demo npx next start -p 3432
 //   WEB_TEST_URL=http://127.0.0.1:3432 CHROMIUM_EXECUTABLE_PATH=... node scripts/access-states-browser-check.mjs
@@ -38,17 +38,17 @@ try {
       assert.equal(await container.getAttribute("tabindex"), "0");
       await container.focus();
       assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("aria-label")), NAME);
-      assert.equal(await container.locator("tbody tr").count(), 13);
+      assert.equal(await container.locator("tbody tr").count(), 16);
       assert.equal(await page.locator(".acs-tiles").isVisible(), false, "tiles hidden above 360px");
-      row.layout = "table, 13 rows";
+      row.layout = "table, 16 rows";
     } else {
       assert.equal(await page.getByRole("region", { name: NAME }).count(), 0, "table hidden at 320");
-      assert.equal(await container.locator(":scope > li").count(), 13);
+      assert.equal(await container.locator(":scope > li").count(), 16);
       assert.ok(await container.isVisible());
-      row.layout = "13 stacked tiles";
+      row.layout = "16 stacked tiles";
     }
     const actions = container.getByRole("link", { name: /^Open: / });
-    assert.equal(await actions.count(), 11, "11 row actions");
+    assert.equal(await actions.count(), 14, "14 row actions");
     for (const state of WAITING) assert.equal(await container.getByRole("link", { name: `Open: ${state}` }).count(), 0, `${state} has no action`);
     for (const action of await actions.all()) {
       const box = await action.boundingBox();
@@ -56,7 +56,7 @@ try {
       assert.match(await action.getAttribute("href"), /^\/[a-z]/);
     }
     assert.equal(await container.getByRole("link", { name: "Open: Page missing" }).getAttribute("href"), "/evidence/unknown");
-    row.actions = 11;
+    row.actions = 14;
     await noOverflow(page, `onboarding ${width}`);
 
     // Offline: the reference stays readable and a polite status says so.

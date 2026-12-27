@@ -59,8 +59,10 @@ def validate():
     check(len({r['source_path'] for r in contracts}) == len(contracts), 'Duplicate contract source')
     keys = {(r['source_generation'], r['source_path'], r['source_url']) for r in routes}
     check(len(keys) == len(routes), 'Duplicate source route')
-    models = {p for p in TRACKED if p.startswith('_models/') and p.endswith('.md')}
-    check(models == {r['source_path'] for r in routes if r['source_path'].startswith('_models/')}, 'Root model source coverage differs')
+    # The old catalogue pages are kept as an archive and are no longer built (#1291).
+    ARCHIVED_MODELS = 'archive/2026-jekyll-claims/_models/'
+    models = {p for p in TRACKED if p.startswith(ARCHIVED_MODELS) and p.endswith('.md')}
+    check(models == {r['source_path'] for r in routes if r['source_path'].startswith(ARCHIVED_MODELS)}, 'Root model source coverage differs')
     for source in models:
         slug = scalar(source, 'slug') or Path(source).stem
         check(('jekyll', source, '/models/' + slug + '/') in keys, 'Missing model URL: ' + source)
