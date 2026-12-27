@@ -124,6 +124,13 @@ describe.skipIf(!url)("funding gaps from stored cash results on PostgreSQL", () 
     await admin`update domain_project_grants set revoked_at = now() where user_id = ${id("chair")} and project_id = ${PROJECT}`;
     expect(await read()).toBe("funding_gap_run_not_approved");
     await admin`update domain_project_grants set revoked_at = null where user_id = ${id("chair")} and project_id = ${PROJECT}`;
+    // A recalled model: its cash policy is revoked, so neither an old gap nor a new one is available.
+    const recall = (on: boolean) => admin`update domain_cash_policies set revoked_at = case when ${on} then now() end where project_id = ${PROJECT}`;
+    await recall(true);
+    expect(await read()).toBe("funding_gap_run_not_approved");
+    expect(await refusal({ reserveMinor: "700000" })).toBe("funding_gap_run_not_approved");
+    await recall(false);
+    expect(await read()).toBe("read");
     // The database keeps the source bytes and their digest together. A stored answer that no longer follows from them is not served.
     await expect(flip(`update artifacts set content = replace(content, '"openingCashMinor":"1', '"openingCashMinor":"2') where sha256 = '${base.sha256}'`)).rejects.toThrow("artifact_bytes_digest");
     const swap = (minor: string) => flip(`update domain_funding_gaps set result = jsonb_set(result, '{base,minimumTimelyContributionMinor}', '"${minor}"') where id = '${gapId}'`);
