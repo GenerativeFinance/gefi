@@ -2,12 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { recordIn } from "@/lib/m8/open-work";
 
 const RECORDS = ["report", "application"] as const;
 /** The one record that the address names inside its project. The service decides whether the person may read it. */
 export function addressedRecord(name: (typeof RECORDS)[number]): string {
-  const asked = new URLSearchParams(window.location.search).getAll(name);
-  return asked.length === 1 && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(asked[0]!) ? asked[0]! : "";
+  return recordIn(window.location.search, name);
 }
 
 /** Names the opened record in the address, so that a reload, a shared link and the return from sign-in open it again. */

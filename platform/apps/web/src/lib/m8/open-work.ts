@@ -26,6 +26,12 @@ export function decisionHref({ kind, id, projectId, subject, reportId }: OpenDec
   }
 }
 
+/** The one record that an address names. A report has a UUID; a funding application has the name that its author gave it. */
+export function recordIn(search: string, name: string): string {
+  const asked = new URLSearchParams(search).getAll(name);
+  return asked.length === 1 && Id.safeParse(asked[0]).success ? asked[0]! : "";
+}
+
 /** One list: overdue questions first, then questions by due date, then notices, decisions and unopened copies. */
 export function workItems(decisions: readonly OpenDecision[], questions: readonly Question[], copies: readonly Copy[]): WorkItem[] {
   const plain = { projectId: null, id: null, due: null, overdue: false };
