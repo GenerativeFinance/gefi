@@ -11,6 +11,7 @@ type Schema = Record<string, unknown>;
 
 /** The unit that a field's name states (`...Minor`, `...Ppm`, `...Bps`), or null: then see the contract's `units`. */
 export type FieldUnit = "currency_minor" | "ppm" | "basis_points" | null;
+/** In a table, a dotted name is a value inside a group of the row, such as "free.closingMinor". */
 export type ResultField = { name: string; kind: "integer" | "decimal" | "fraction" | "text"; unit: FieldUnit };
 /** One list of rows in the result. `[]` in the path marks a list. A table without an axis cannot be drawn as a line. */
 export type ResultTable = { path: string; axis: { field: string; kind: "date" | "index" } | null; fields: ResultField[] };
@@ -97,6 +98,18 @@ function scalarFields(shapes: Schema[], definitions: Schema): ResultField[] {
   });
 }
 
+/** The single values of a row, then those of each group in it by dotted name: "free.closingMinor". A group's own lists stay lists. */
+function rowFields(shapes: Schema[], definitions: Schema): ResultField[] {
+  const own = scalarFields(shapes, definitions), groups = new Map<string, Schema[]>();
+  for (const shape of shapes) for (const [name, schema] of Object.entries(object(shape.properties) ? shape.properties : {})) {
+    const found = alternatives(schema, definitions).filter(item => object(item.properties) && kindOf(item) === null);
+    if (found.length && !own.some(field => field.name === name)) groups.set(name, [...(groups.get(name) ?? []), ...found]);
+  }
+  return [...own, ...[...groups].flatMap(([group, found]) => scalarFields(found, definitions).map(field => ({ ...field, name: `${group}.${field.name}`,
+    // "calledMinor.min" is an amount because its group is. "calledMinor.nonzeroCount" is a count.
+    unit: field.unit ?? (field.kind === "text" || field.name.endsWith("Count") ? null : unitOf(group)) })))];
+}
+
 // Only names that the declarations use for the position of a row. Any other list is a table without an axis.
 const DATE_AXES = ["endExclusive", "date"], INDEX_AXES = ["step", "periodIndex", "upToPeriod", "month", "pointIndex"];
 
@@ -129,7 +142,7 @@ function resultTables(schema: unknown, definitions: Schema): ResultTable[] {
     }
   };
   visit(schema, "", 0);
-  return [...rows].map(([path, shapes]) => ({ path, axis: axisOf(shapes, definitions), fields: scalarFields(shapes, definitions) }));
+  return [...rows].map(([path, shapes]) => ({ path, axis: axisOf(shapes, definitions), fields: rowFields(shapes, definitions) }));
 }
 
 /** Read the contract of one declared version. `companion` is the data need from an accountability record beside it. */
@@ -179,10 +192,10 @@ function exactValue(value: unknown): { exact: string | null; plot: number | null
   return { exact: String(value), plot: Number(value) };
 }
 
-/** The drawable series of one table in one stored result. Rows of separate parents stay in separate groups. */
 /** One field of a row. A dotted name reads a value inside a group of the row, such as "pnl.total". */
 export const rowField = (row: Schema, name: string): unknown => name.split(".").reduce<unknown>((value, step) => object(value) ? value[step] : undefined, row);
 
+/** The drawable series of one table in one stored result. Rows of separate parents stay in separate groups. */
 export function resultSeries(table: ResultTable, output: unknown): Series[] {
   if (!table.axis) return [];
   const groups: { group: string; rows: Schema[] }[] = [];

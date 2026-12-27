@@ -3,7 +3,7 @@
 import { resultSeries, rowField, type FieldUnit, type ResultTable } from "@gefi/schemas/domain/model-contract";
 import { useId, useState } from "react";
 import { humanize, inputChanges } from "@/lib/m8/model-run-form";
-import { factDifferences, moneyOfRun, readable, reasonText, resultFacts, tableCsv, tableRows, type Money, type ShownRun } from "@/lib/m8/model-run";
+import { factDifferences, moneyOfRun, readable, reasonText, resultFacts, tableCsv, tableRows, unitName, type Money, type ShownRun } from "@/lib/m8/model-run";
 import { mainFields, mainResults, mainText, orderedTables, type RunSummary } from "@/lib/m8/model-run-summary";
 import { MAX_LINES, ModelRunChart, type ChartLine } from "./model-run-chart";
 
@@ -38,7 +38,7 @@ function linesOf(table: ResultTable, field: string, run: ShownRun, label: (group
   return resultSeries(table, run.output).filter(series => series.field === field && (only === null || series.group === only)).map(series => {
     const { divide } = scaleOf(series.unit, money);
     return { name: label(series.group), points: series.points.filter(point => point.x !== null).map(point => ({ x: String(point.x),
-      plot: point.plot === null ? null : point.plot / divide, text: readable(field, point.exact, money) })) };
+      plot: point.plot === null ? null : point.plot / divide, text: readable(unitName({ name: field, unit: series.unit }), point.exact, money) })) };
   });
 }
 
@@ -55,7 +55,7 @@ function TableView({ table, run, other, first }: { table: ResultTable; run: Show
   const comparable = other !== null && JSON.stringify(moneyOfRun(other)) === JSON.stringify(money);
   const lines = field === undefined ? [] : [...linesOf(table, field, run, name => other ? runTitle(run) : name ? partText(name) : placeText(field), only),
     ...(comparable ? linesOf(table, field, other!, () => `Compared with ${runTitle(other!)}`, only) : [])];
-  const nested = [...new Set(rows.flatMap(({ row }) => Object.keys(row).filter(name => typeof row[name] === "object" && row[name] !== null && !table.fields.some(item => item.name === name))))];
+  const nested = [...new Set(rows.flatMap(({ row }) => Object.keys(row).filter(name => typeof row[name] === "object" && row[name] !== null && !table.fields.some(item => item.name === name || item.name.startsWith(`${name}.`)))))];
   const open = rows.filter(({ row }) => table.axis && row[table.axis.field] === null).length;
   return <section className="min-w-0 space-y-3 border-t border-slate-700 pt-3" aria-labelledby={`${id}-heading`}>
     <h5 id={`${id}-heading`} className="font-semibold">{placeText(table.path)}</h5>
@@ -76,7 +76,7 @@ function TableView({ table, run, other, first }: { table: ResultTable; run: Show
         <thead><tr>{parents && <th scope="col" className={cell}>Part</th>}{table.fields.map(item => <th scope="col" key={item.name} className={cell}>{placeText(item.name)}</th>)}</tr></thead>
         <tbody>{(all ? rows : rows.slice(0, ROWS)).map(({ group: part, row }, index) => <tr key={index}>
           {parents && <td className={cell}>{part}</td>}
-          {table.fields.map(item => <td key={item.name} className={`${cell} whitespace-nowrap tabular-nums`}>{readable(item.name, rowField(row, item.name), money)}</td>)}
+          {table.fields.map(item => <td key={item.name} className={`${cell} whitespace-nowrap tabular-nums`}>{readable(unitName(item), rowField(row, item.name), money)}</td>)}
         </tr>)}</tbody>
       </table>
     </div>
