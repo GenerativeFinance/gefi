@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { z } from "zod";
 import { cashCall } from "@/lib/m8/authorized-cash";
-import { APPLIES, CONTROL_STATE, explainControl, gapText, registerResponse, STATUS, TRAIL, trailResponse, type Register } from "@/lib/m8/control-records";
+import { APPLIES, CONTROL_STATE, explainControl, fileResponse, gapText, registerResponse, STATUS, TRAIL, trailResponse, verifyRegisterFile, type Register } from "@/lib/m8/control-records";
 import { listProjects, type ProjectRow } from "@/lib/m8/projects";
 import { CaseCard, ControlForms, DefineControl, ObligationForm, ReaderForm } from "./control-register-forms";
+import { EvidenceIndex, EvidenceRequests } from "./control-register-requests";
 import { Table } from "./dataset-parts";
 import { useSend, utc } from "./funding-parts";
 import { StatePanel } from "./state-panel";
@@ -40,7 +41,19 @@ function ProjectRegister({ projectId }: { projectId: string }) {
     setBusy(false);
   };
   async function readTrail() { const result = await cashCall(`${base}/audit`, trailResponse); if (result.ok) setTrail(result.data); else { setError(result.error); await read(day); } }
-  const now = shown?.asOf === today, person = (id: string) => id === shown?.readerId ? "you" : <code className="xs" style={{ overflowWrap: "anywhere" }}>{id}</code>;
+  async function saveFile() {
+    setBusy(true); setError(""); setMessage("");
+    const result = await send(`${base}/files`, fileResponse, { asOf: day || null });
+    if (!result.ok) { setError(result.error); await read(day); }
+    else if (!await verifyRegisterFile(result.data.bytes, result.data.sha256)) setError("control_register_unavailable");
+    else {
+      const link = document.createElement("a"), address = URL.createObjectURL(new Blob([result.data.bytes], { type: "application/json" }));
+      link.href = address; link.download = `controls-${projectId}-${result.data.asOf}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(address), 1000);
+      setMessage("File saved on your computer. It holds what you may see, and making it is on record.");
+    }
+    setBusy(false);
+  }
+  const now = shown?.asOf === today, person = (id: string) => id === shown?.readerId ? "you" : shown?.people?.find(row => row.userId === id)?.name ?? <code className="xs" style={{ overflowWrap: "anywhere" }}>{id}</code>;
   const selected = shown?.controls.find(control => control.id === openId), states = new Map(shown?.matrix.flatMap(row => row.controls.map(control => [control.controlId, control] as const)));
   return <>
     <div role="alert">{error && <StatePanel title="Not done" tone="error">{explainControl(error)}</StatePanel>}</div>
@@ -49,7 +62,8 @@ function ProjectRegister({ projectId }: { projectId: string }) {
       <section className="card col"><label className="col sm">Show the register at the end of this day<input className="btn" type="date" max={today} value={day || shown.asOf} onChange={event => { if (!event.target.value) return; setDay(event.target.value); setMessage(""); setError(""); void read(event.target.value === today ? "" : event.target.value); }} /></label>
         {!now && <p className="sm b">This is the register as it stood on {shown.asOf}. Nothing can be recorded here.</p>}
         <ul className="xs mu">{shown.limitations.map(text => <li key={text}>{text}</li>)}</ul>
-        <p className="xs mu" style={{ overflowWrap: "anywhere" }}>Your identifier, for others to name you: <code>{shown.readerId}</code></p></section>
+        <button type="button" className="btn s wrap" disabled={busy} onClick={() => void saveFile()}>Save this register as a file</button></section>
+      <EvidenceRequests register={shown} now={now} busy={busy} person={person} onSave={save} />
       <section className="card col" aria-labelledby="undecided"><h2 className="b" id="undecided">Waiting for a decision</h2>
         {shown.unknownObligationIds.length ? <ul className="sm">{shown.unknownObligationIds.map(id => <li key={id}>{id}: {shown.obligations.find(row => row.id === id)?.applicability === "unknown" ? "nobody has decided whether it applies" : "the decision is due for another look"}</li>)}</ul> : <p className="sm mu">Nothing.</p>}</section>
       <section className="card col" aria-labelledby="obligations" style={{ minWidth: 0 }}><h2 className="b" id="obligations">Obligations and what answers them</h2>
@@ -73,6 +87,7 @@ function ProjectRegister({ projectId }: { projectId: string }) {
         {shown.acceptedExceptions.length ? <ul className="sm">{shown.acceptedExceptions.map(row => <li key={row.controlId}>{row.controlId}, until {row.expiresOn}: {row.reason}. Approved by {person(row.approverId)}</li>)}</ul> : <p className="sm mu">None.</p>}</section>
       <section className="card col" aria-labelledby="cases"><h2 className="b" id="cases">Cases from failed tests</h2>
         {shown.cases.length ? shown.cases.map(item => <CaseCard key={`${item.id} ${item.events.length}`} item={item} register={shown} now={now} busy={busy} person={person} onSave={save} />) : <p className="sm mu">None.</p>}</section>
+      <EvidenceIndex register={shown} person={person} />
       {shown.readers && <section className="card col" aria-labelledby="readers"><h2 className="b" id="readers">Readers with a limited view</h2>
         {shown.readers.length ? <ul className="sm">{shown.readers.map(row => <li key={row.userId}>{person(row.userId)} sees {row.entityIds.join(", ")}{now && shown.may.review && row.userId !== shown.readerId && <> <button type="button" className="btn s wrap" disabled={busy} onClick={() => void save(`/readers/${row.userId}`, { entityIds: [] }, "Their view ended now.")}>End this view</button></>}</li>)}</ul> : <p className="sm mu">None.</p>}
         {now && shown.may.review && shown.obligations.length > 0 && <details><summary className="sm b">Let someone read part of the register</summary><ReaderForm register={shown} busy={busy} onSave={save} /></details>}

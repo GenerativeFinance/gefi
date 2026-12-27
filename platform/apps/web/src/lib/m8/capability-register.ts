@@ -277,7 +277,7 @@ export const CAPABILITIES: Capability[] = [
   },
   {
     id: "control-register",
-    operation: "Record which made-up obligations apply, the controls and evidence that answer them, independent tests, time-limited exceptions and cases, and let a reader see part of it",
+    operation: "Record which made-up obligations apply, the controls and evidence that answer them, requests for that evidence, independent tests, time-limited exceptions and cases, let a reader see part of it, and save it as a file",
     route: "/governance/controls",
     endpoint: "/api/control/v1/projects/:projectId/control-register/**",
     evidence: "scripts/control-register-browser-check.mjs",

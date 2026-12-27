@@ -4,7 +4,8 @@
 //   API_INTERNAL_URL=http://127.0.0.1:4404 next start …; then
 //   WEB_TEST_URL=http://127.0.0.1:3000 FIXTURE_URL=http://127.0.0.1:4404 node scripts/control-register-browser-check.mjs
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3000", fixture = process.env.FIXTURE_URL || "http://127.0.0.1:4404";
@@ -12,7 +13,7 @@ const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-control-register";
 mkdirSync(output, { recursive: true });
 const { project } = await (await fetch(`${fixture}/__fixture/facts`)).json();
 const api = async (person, path) => { const answer = await fetch(fixture + path, { headers: { authorization: `Bearer gho_${person}` } }); return { status: answer.status, body: await answer.json() }; };
-const register = `/v1/projects/${project}/control-register`, readerId = (await api("finance", "/v1/members")).body.items.find(row => row.displayName === "reader").userId;
+const register = `/v1/projects/${project}/control-register`, members = (await api("finance", "/v1/members")).body.items, me = name => members.find(row => row.displayName === name).userId;
 const day = days => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH }), errors = [];
@@ -65,17 +66,32 @@ try {
   // The writer adds a control and one of two documents. The rest stays visibly missing.
   await open(finance);
   await unfold(part(finance, "Obligations and what answers them"), "Add a control");
-  await fill(form(finance, "New control"), { Name: "challenge", "What is done": "Independent challenge", "For what (all models, all suppliers…)": "All material models", "Evidence needed, separated by commas": "challenge-report, limits", "Test due": day(90) });
+  await choose(form(finance, "New control"), "Owner", me("finance")); await fill(form(finance, "New control"), { Name: "challenge", "What is done": "Independent challenge", "For what (all models, all suppliers…)": "All material models", "Evidence needed, separated by commas": "challenge-report, limits", "Test due": day(90) });
   for (const id of ["model-risk", "supplier-rule"]) await form(finance, "New control").getByRole("checkbox", { name: id }).check();
   await form(finance, "New control").getByRole("button", { name: "Record the control" }).click();
   await said(finance, "The control is recorded.");
   await pick(finance);
+  // The reviewer asks for both documents, by name and by a day. The writer sees what is asked of them.
+  await open(chair); const wanted = page => part(page, "Evidence that someone has to bring"), ask = async (what, days) => {
+    if (!await form(chair, "Ask for evidence").isVisible()) await unfold(wanted(chair), "Ask for evidence");
+    await form(chair, "Ask for evidence").getByRole("combobox", { name: "Which evidence" }).selectOption({ label: `${what} for challenge` }); await choose(form(chair, "Ask for evidence"), "Who brings it", me("finance"));
+    await fill(form(chair, "Ask for evidence"), { By: day(days), "What exactly is needed": `The ${what} of this year` }); await form(chair, "Ask for evidence").getByRole("button", { name: "Ask for it" }).click(); };
+  await unfold(wanted(chair), "Ask for evidence");
+  assert.equal(await form(chair, "Ask for evidence").getByRole("combobox", { name: "Who brings it" }).locator("option", { hasText: "reader" }).count(), 0, "someone who cannot put evidence on file is not offered"); await unfold(wanted(chair), "Ask for evidence");
+  await ask("limits", 5); await said(chair, "The request is recorded."); await ask("challenge-report", 3); await wanted(chair).getByRole("listitem").nth(1).waitFor();
+  await ask("limits", 9); await alert(chair, "Someone is already asked for this evidence.");
+  await open(finance); await pick(finance); assert.match(await wanted(finance).getByRole("listitem").first().innerText(), /Waiting, asked of you: challenge-report for challenge, from you/);
   const evidence = async (page, id) => { const add = form(page, "Add evidence"); await choose(add, "Which evidence", id); await fill(add, { Version: "v1", "Collected on": day(0), "No longer valid from": day(180) }); await add.getByLabel("The document", { exact: true }).setInputFiles(paper(`${id}.txt`, id)); await add.getByRole("button", { name: "Put it on file" }).click(); await said(page, "The evidence is on file."); };
   await unfold(part(finance, "Control challenge"), "Add evidence");
   await evidence(finance, "challenge-report");
   await listed(finance, "model-risk").getByText("Not shown to work yet. Missing: limits. Not tested yet").waitFor();
+  assert.equal(await wanted(finance).getByRole("list", { name: "Waiting for evidence" }).getByRole("listitem").count(), 1);
+  await finance.screenshot({ path: `${output}/requests.png`, fullPage: true });
   assert.equal(await part(finance, "Control challenge").getByText("Record a test", { exact: true }).count(), 0, "the owner is not offered a test of their own control");
   await evidence(finance, "limits");
+
+  await wanted(finance).getByText("Nobody is waiting for evidence.").waitFor(); await unfold(wanted(finance), "Earlier requests");
+  assert.equal(await wanted(finance).getByText(/^Answered:/).count(), 2);
 
   // An independent person records a failed test, which opens a case, and accepts it for a limited time.
   await open(chair); await pick(chair);
@@ -108,14 +124,17 @@ try {
   const reader = await as("reader");
   await alert(reader, "There is nothing here that you may see");
   await unfold(part(chair, "Readers with a limited view"), "Let someone read part of the register");
-  await form(chair, "Limited reader").getByLabel("Person (identifier of a project member)").fill(readerId); await form(chair, "Limited reader").getByRole("checkbox", { name: "bank-a" }).check();
+  await choose(form(chair, "Limited reader"), "Person", me("reader")); await form(chair, "Limited reader").getByRole("checkbox", { name: "bank-a" }).check();
   await form(chair, "Limited reader").getByRole("button", { name: "Give this view" }).click();
   await said(chair, "They can read exactly this part now.");
   await open(reader); await listed(reader, "model-risk").waitFor(); await pick(reader);
   const seen = await reader.locator("main").innerText();
   assert.doesNotMatch(seen, /bank-b|supplier-rule/); assert.match(seen, /not a certification/);
-  for (const name of ["Add evidence", "Record a test", "Add a control", "Show who recorded what"]) assert.equal(await reader.getByText(name, { exact: true }).count(), 0, name);
+  for (const name of ["Add evidence", "Record a test", "Add a control", "Show who recorded what", "Ask for evidence"]) assert.equal(await reader.getByText(name, { exact: true }).count(), 0, name);
   await reader.screenshot({ path: `${output}/limited-reader.png`, fullPage: true });
+  const [download] = await Promise.all([reader.waitForEvent("download"), reader.getByRole("button", { name: "Save this register as a file" }).click()]), bytes = readFileSync(await download.path(), "utf8"), file = JSON.parse(bytes);
+  await said(reader, "File saved on your computer."); assert.deepEqual([file.part, file.evidence.length, file.requests.length], ["granted_entities", 2, 2]); assert.doesNotMatch(bytes, /bank-b|supplier-rule/);
+  assert.ok(createHash("sha256").update(bytes).digest("hex").length === 64 && file.madeFor === me("reader"));
 
   // Yesterday the register was empty, and nothing can be recorded in it.
   await finance.getByLabel("Show the register at the end of this day").fill(day(-1));

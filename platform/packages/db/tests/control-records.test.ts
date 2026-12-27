@@ -1,5 +1,6 @@
 // #1555: the stored control register on PostgreSQL, through the application role without BYPASSRLS. Synthetic data only.
 // scripts/test-control-records.sh runs this file, restarts the server and runs control-records-restart.test.ts on what it left.
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -146,6 +147,54 @@ describe.skipIf(!url)("control records on PostgreSQL", () => {
     expect((await as("head", "2027-02-01", OTHER).inspect(PROJECT)).matrix).toEqual([]);
   });
 
+  it("asks a person for evidence by a day, takes the answer from the file, and waits again when it is taken back", async () => {
+    await fresh(); await as("tester").recordObligation(PROJECT, key(), obligation()); await as("clerk").defineControl(PROJECT, key(), definition());
+    const ask = (person: Person, change: object = {}, day = "2027-02-01") => as(person, day).requestEvidence(PROJECT, "challenge", key(), { evidenceId: "limits", assigneeId: personId("owner"), dueOn: "2027-02-10", note: "The limits of this year", ...change });
+    const requests = async (day: string, asOf?: string) => (await as("clerk", day).inspect(PROJECT, asOf)).requests.map(row => [row.id, row.state, row.answer?.version ?? null]);
+    for (const [change, reason] of [[{ assigneeId: personId("tester") }, "control_assignee_not_permitted"], [{ assigneeId: personId("outsider") }, "control_assignee_not_permitted"], [{ evidenceId: "photo" }, "control_evidence_not_requested"], [{ dueOn: "2027-01-31" }, "control_due_in_past"]] as const) expect(await outcome(ask("tester", change))).toBe(reason);
+    for (const person of ["auditor", "outsider"] as const) expect(await outcome(ask(person))).toBe("not_found");
+    const [asked] = (await ask("tester")).requests; expect(asked).toMatchObject({ controlId: "challenge", state: "open", assigneeId: personId("owner"), askedBy: personId("tester"), assigneeMayAnswer: true });
+    expect(await outcome(ask("clerk"))).toBe("control_request_open");
+    // Evidence that has already run out answers nothing. Neither does other evidence.
+    await as("owner", "2027-02-02").addEvidence(PROJECT, "challenge", key(), evidence("limits", { validUntil: "2027-02-02" })); await as("owner", "2027-02-02").addEvidence(PROJECT, "challenge", key(), evidence("challenge-report"));
+    expect([await requests("2027-02-10"), await requests("2027-02-11")]).toEqual([[[asked!.id, "open", null]], [[asked!.id, "overdue", null]]]);
+    await as("clerk", "2027-02-12").addEvidence(PROJECT, "challenge", key(), evidence("limits", { version: "v2" }));
+    expect((await as("clerk", "2027-02-12").inspect(PROJECT)).requests[0]).toMatchObject({ state: "answered_late", answer: { version: "v2", by: personId("clerk"), on: "2027-02-12" } });
+    await as("owner", "2027-02-13").withdrawEvidence(PROJECT, "challenge", key(), { id: "limits", version: "v2", reason: "Wrong year" });
+    expect(await requests("2027-02-13")).toEqual([[asked!.id, "overdue", null]]);
+    // The index keeps what was taken back, and an earlier day still shows what stood then.
+    expect((await as("clerk", "2027-02-13").inspect(PROJECT)).evidence.map(row => [row.id, row.version, row.takenBack?.reason ?? null])).toEqual([["challenge-report", "v1", null], ["limits", "v1", null], ["limits", "v2", "Wrong year"]]);
+    expect(await requests("2027-02-13", "2027-02-12")).toEqual([[asked!.id, "answered_late", "v2"]]);
+    // It is asked of someone else. A person who lost their access is named as unable to answer.
+    const withdraw = (person: Person, requestId: string) => as(person, "2027-02-13").withdrawRequest(PROJECT, "challenge", key(), { requestId, reason: "Another person has it" });
+    expect(await outcome(withdraw("auditor", asked!.id))).toBe("not_found"); await withdraw("tester", asked!.id); expect(await outcome(withdraw("tester", asked!.id))).toBe("control_request_not_open");
+    const second = (await ask("clerk", { assigneeId: personId("successor"), dueOn: "2027-02-20" }, "2027-02-13")).requests[1]!;
+    await admin`update domain_project_grants set revoked_at = '2027-02-13T13:00:00Z' where organization_id = ${ORG} and project_id = ${PROJECT} and user_id = ${personId("successor")}`;
+    expect((await as("clerk", "2027-02-14").inspect(PROJECT)).requests[1]).toMatchObject({ state: "open", assigneeMayAnswer: false });
+    await admin`update domain_project_grants set revoked_at = null where organization_id = ${ORG} and project_id = ${PROJECT} and user_id = ${personId("successor")}`;
+    // The control no longer needs it, so nobody waits.
+    await as("clerk", "2027-02-14").defineControl(PROJECT, key(), definition({ requiredEvidence: ["challenge-report"] }));
+    expect(await requests("2027-02-14")).toEqual([[asked!.id, "withdrawn", null], [second.id, "not_needed", null]]);
+  });
+
+  it("gives each reader a file of exactly what they may see, and records that it was made", async () => {
+    await fresh(); await base(); await as("tester").recordObligation(PROJECT, key(), obligation({ id: "third-party", entityId: "bank-b" }));
+    await as("clerk").defineControl(PROJECT, key(), definition({ id: "continuity", obligationIds: ["third-party"] }));
+    await as("owner").addEvidence(PROJECT, "continuity", key(), evidence("challenge-report", { version: "hidden" }));
+    await as("tester").requestEvidence(PROJECT, "continuity", key(), { evidenceId: "limits", assigneeId: personId("owner"), dueOn: "2027-02-10", note: "Plan" });
+    await as("head").grantScope(PROJECT, personId("auditor"), key(), { entityIds: ["bank-a"] });
+    const file = async (person: Person, day = "2027-02-01", asOf: string | null = null) => { const made = await as(person, day).makeFile(PROJECT, { asOf }); expect(createHash("sha256").update(made.bytes).digest("hex")).toBe(made.sha256); return { ...made, content: JSON.parse(made.bytes) }; };
+    const whole = await file("clerk"), part = await file("auditor");
+    expect(whole.content).toMatchObject({ part: "whole_register", madeFor: personId("clerk"), requests: [{ controlId: "continuity", state: "open" }] }); expect(whole.content.matrix).toHaveLength(2); expect(whole.content.evidence).toHaveLength(3);
+    expect(part.content).toMatchObject({ part: "granted_entities", madeFor: personId("auditor"), requests: [] }); expect(part.content.evidence).toHaveLength(2);
+    expect(part.bytes).not.toMatch(/bank-b|third-party|continuity|hidden/); for (const { content } of [whole, part]) { expect(content.limitations.join(" ")).toMatch(/not a certification/); for (const field of ["people", "readers", "may"]) expect(content).not.toHaveProperty(field); }
+    expect((await file("clerk", "2027-02-02", "2027-01-31")).content.matrix).toEqual([]);
+    expect(await outcome(as("clerk").makeFile(PROJECT, { asOf: "2027-02-02" }))).toBe("control_date_in_future");
+    const [event] = await admin`select payload from audit_events where kind = 'control.file.made' and actor_id = ${personId("auditor")}`; expect(event!.payload).toEqual({ projectId: PROJECT, asOf: "2027-02-01", sha256: part.sha256 });
+    await as("head", "2027-02-02").grantScope(PROJECT, personId("auditor"), key(), { entityIds: [] });
+    expect([await outcome(as("auditor", "2027-02-02").makeFile(PROJECT, { asOf: null })), await outcome(as("auditor", "2027-02-02").makeFile(PROJECT, { asOf: "2027-02-01" })), await outcome(as("outsider").makeFile(PROJECT, { asOf: null }))]).toEqual(["not_found", "not_found", "not_found"]);
+  });
+
   it("writes a retried request once across two processes and refuses a reused key", async () => {
     await fresh(); await base();
     const send = (repo: Repository, day = "2027-02-01", sampled = 5) => as("tester", day, ORG, repo).recordTest(PROJECT, "challenge", "one-test", { ...failed, sampled });
@@ -177,6 +226,9 @@ describe.skipIf(!url)("control records on PostgreSQL", () => {
     expect(await insert({ kind: "grant", outcome: "granted", subject_id: personId("tester") })).toBe("nobody grants access to themselves");
     expect(await insert({ kind: "certificate" })).toContain("domain_control_record_shape");
     expect(await insert({ outcome: "waived" })).toContain("domain_control_record_shape");
+    const asked = { evidenceId: "limits", assigneeId: personId("owner"), dueOn: "2027-02-10", note: "x" }, request = (outcome: string, record: Record<string, string>) => insert({ kind: "request", outcome, record: app.json(record) });
+    expect(await request("asked", asked)).toBe("allowed"); expect(await request("asked", { ...asked, evidenceId: "photo" })).toBe("a request names evidence that the control needs");
+    expect(await request("asked", { ...asked, assigneeId: crypto.randomUUID() })).toBe("a request names a current member"); expect(await request("withdrawn", { requestId: "request-1", reason: "x" })).toBe("only a recorded request is withdrawn"); expect(await request("answered", asked)).toContain("domain_control_record_shape");
     expect(await insert({}, OTHER)).not.toBe("allowed");
     for (const change of ["update domain_control_records set outcome = 'x'", "update domain_control_records set record = null", "delete from domain_control_records"])
       expect(await outcome(app.begin(async sql => { await sql`select set_config('gefi.organization_id', ${ORG}, true)`; await sql.unsafe(change); }))).not.toBe("accepted");

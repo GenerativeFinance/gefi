@@ -47,6 +47,9 @@ pnpm exec vitest run src/domain/control-register.test.ts src/domain/audit-export
 - **Failed test:** it opens a case with materiality, an owner and a deadline in the same record.
 - **Policy or control change:** the test and exception end, and the latest case reopens. The register can still be read as it stood on an earlier day.
 - **Restricted auditor:** sees only the entities in a current grant. A person who can read the project but has no grant sees nothing. Ending the grant also ends access to earlier days.
+- **Evidence request:** a writer or a reviewer asks someone who can record evidence for one document by a day (migration `0083_evidence_requests`). Evidence put on file later answers it, if it is still valid that day. Taking that evidence back opens the request again. If the person asked loses access, the page says so. Nobody is notified.
+- **Evidence index:** every document in the order it was collected, including what was taken back and why.
+- **File:** each reader can save what they may see now or could be shown for an earlier day. It says whether it is a part, and making it is on the audit record.
 - **Deletion:** the operator role can clear content. Digests, people and times stay.
 
 `scripts/test-control-records.sh` runs the tests as the restricted application role, restarts PostgreSQL and reads the register back.
