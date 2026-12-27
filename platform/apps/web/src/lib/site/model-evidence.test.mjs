@@ -1,16 +1,19 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MODEL_DISPLAY_LABELS, STATUS_MAPPINGS, modelDisplayLabel } from "@gefi/schemas";
 import {
-  CHIP_TONES, LEGEND_PATH, MODEL_EVIDENCE_REGISTER, MODEL_LABEL_NOTES, REGISTER_STUDY_STATES, modelEvidenceFor, registerEntry,
+  CHIP_TONES, LEGEND_PATH, MODEL_CARD_VERSIONS, MODEL_EVIDENCE_REGISTER, MODEL_LABEL_NOTES, REFERENCE_STUDIES_WITHOUT_RESULT,
+  REGISTER_STUDY_STATES, STUDY_RESULT_FOLDERS, modelEvidenceFor, registerEntry,
 } from "./model-evidence.ts";
 import {
   CHIP_BASE, EvidenceChipLink, EvidenceLegend, ModelEvidencePairs, ModelEvidenceSection, TONE_STYLE, modelLabelMeaning,
 } from "../../components/site/model-evidence.ts";
+import { INVENTORY } from "./inventory.ts";
+import { legendOrigin } from "./legend-origin.ts";
 
 // #1280 PR 1: the public model detail page reads the model evidence register (#1277) through the #1289 contract.
 const web = new URL("../../../", import.meta.url);
@@ -47,7 +50,9 @@ test("the page takes its evidence chip, sentence and list from the register, nev
   assert.match(page, /<EvidenceChipLink chip=\{evidence\.headline\} axis="Evidence" \/>/);
   assert.match(page, /<ModelEvidencePairs evidence=\{evidence\} \/>/);
   assert.match(page, /<ModelEvidenceSection evidence=\{evidence\} \/>/);
-  assert.match(page, /<b>This is a research specification, not a working model\.<\/b> \{evidence\.sentence\}/);
+  // The evidence sentence follows the info panel's branches, so every entry prints it once, whatever text comes first.
+  assert.equal(page.split("{evidence.sentence}").length, 2);
+  assert.match(page, /<b>This is a research specification, not a working model\.<\/b><\/>\s*\)\}\s*<span data-evidence-sentence [^>]*\}>\{evidence\.sentence\}<\/span>\s*<\/span>/);
   // The served module is the committed register, unchanged.
   assert.deepEqual(MODEL_EVIDENCE_REGISTER, committed);
 });
@@ -196,6 +201,107 @@ test("record links name files whose digest the register records", () => {
       }
     }
   }
+});
+
+const BLOB_PLATFORM = "https://github.com/GenerativeFinance/gefi/blob/main/platform/";
+const recordAt = (href) => {
+  assert.ok(href.startsWith(BLOB_PLATFORM), href);
+  const path = href.slice(BLOB_PLATFORM.length);
+  assert.ok(existsSync(new URL(path, platform)), path);
+  return JSON.parse(read(path, platform));
+};
+/** The status an attempt file records, read as ci/registered-studies.mts reads it. */
+const recordedStatus = (r) => r.status ?? r.decision?.status ?? r.contract?.states?.computation ?? r.syntheticOutcome ?? null;
+
+test("each study links to its own result, and that file records the outcome on its chip", () => {
+  let studies = 0;
+  let references = 0;
+  let unrecorded = 0;
+  for (const r of committed.models) {
+    const { items } = modelEvidenceFor(r.slug);
+    const html = render(r.slug);
+    for (const item of items) if (item.result) assert.ok(html.includes(`href="${item.result.href}"`), item.id);
+    for (const study of r.registeredStudies) {
+      const { result, record } = items.find((i) => i.id === `${study.studyId} · ${study.experimentId}`);
+      assert.match(record.label, /evaluation\/protocols\//, "the protocol link stays");
+      if (!study.outcome) { assert.equal(result, null, study.studyId); continue; }
+      // An attempt that records no outcome is not called a result: its chip says "Outcome not recorded".
+      assert.equal(result.label, `${study.outcome.recordedStatus === null ? "Attempt file" : "Result"} of ${study.studyId}`);
+      if (study.outcome.recordedStatus === null) unrecorded += 1;
+      const file = recordAt(result.href);
+      assert.equal(recordedStatus(file), study.outcome.recordedStatus, study.studyId);
+      if (STUDY_RESULT_FOLDERS[study.studyId]) assert.equal(file.protocolSha256, study.protocolSha256, study.studyId);
+      studies += 1;
+    }
+    for (const study of r.referenceStudies) {
+      const { result } = items.find((i) => i.kind === "reference_study" && i.id === study.studyId);
+      if (REFERENCE_STUDIES_WITHOUT_RESULT.includes(study.studyId)) {
+        assert.equal(result, null);
+        assert.ok(!existsSync(new URL(`services/quant-engine/tests/reference_studies/${study.studyId}-observed.json`, platform)), study.studyId);
+        continue;
+      }
+      assert.equal(recordAt(result.href).status, study.status, study.studyId);
+      references += 1;
+    }
+  }
+  assert.ok(studies > 0 && references > 0 && unrecorded > 0);
+});
+
+test("a model card is linked only where the admitted version has one", () => {
+  const names = readdirSync(new URL("docs/models/cards/", platform)).filter((n) => n.endsWith(".md")).map((n) => n.slice(0, -3));
+  assert.deepEqual([...MODEL_CARD_VERSIONS].sort(), names.sort());
+  const declared = /CARD_VERSIONS = (\[[^\]]*\])/.exec(read("ci/model-cards.mts", platform))[1];
+  assert.deepEqual([...MODEL_CARD_VERSIONS], JSON.parse(declared));
+  for (const [slug, version] of [["vc-method-valuation", "vc-valuation-1.0.0"], ["startup-financial-model", "startup-1.0.0"]]) {
+    const html = render(slug);
+    assert.ok(html.includes(`href="${BLOB_PLATFORM}docs/models/cards/${version}.md"`), slug);
+    assert.ok(html.includes(`Model card for ${version}: intended use, prohibited use, limits and recorded evidence`), slug);
+    const card = read(`docs/models/cards/${version}.md`, platform);
+    for (const heading of ["Intended use", "Prohibited use", "Limitations", "Recorded evidence"]) assert.ok(card.includes(`\n## ${heading}\n`), heading);
+  }
+  assert.doesNotMatch(render("options-vol-arb-engine"), /model card/i);
+  assert.equal(modelEvidenceFor("vc-method-valuation", null).card, null);
+});
+
+test("the evidence section says how current the register is", () => {
+  for (const slug of ["vc-method-valuation", "options-vol-arb-engine", "credit-oracle"]) {
+    assert.match(render(slug), /This page shows the register from its last build\. A result added since then appears after the next build\./);
+  }
+});
+
+test("the default reason Run is unavailable does not claim the model is unbuilt, and Run stays disabled", () => {
+  assert.doesNotMatch(page, /built yet/);
+  assert.match(page, /: "Run is unavailable on this public page\. It describes the model and creates no run\. Recorded evidence does not change that\."\}/);
+  assert.match(page, /<button className="btn" type="button" disabled aria-describedby="run-why">Run · not available<\/button>/);
+});
+
+test("the legend marks the row a label opened, in words as well as an outline, without a script", () => {
+  const legend = renderToStaticMarkup(createElement(EvidenceLegend));
+  const rows = [...legend.matchAll(/<tr id="[^"]+" tabindex="-1" class="legend-row">(.*?)<\/tr>/gs)].map((m) => m[1]);
+  assert.equal(rows.length, [...legend.matchAll(/<tr id=/g)].length);
+  assert.ok(rows.length > MODEL_DISPLAY_LABELS.length);
+  for (const r of rows) assert.equal(r.split("The label you followed").length, 2);
+  const css = read("src/app/(public)/site.css");
+  assert.match(css, /\.legend-followed\{display:none\}/);
+  assert.match(css, /\.legend-row:target\{outline:2px solid/);
+  assert.match(css, /\.legend-row:target \.legend-followed\{display:block/);
+});
+
+test("the legend leads back only to a known model page on this site that opened it", () => {
+  const origin = "https://gefi.example";
+  const at = (referrer, openedAt = `${origin}${LEGEND_PATH}#model-experiment-failed`) =>
+    legendOrigin({ referrer, origin, openedAt, legendPath: LEGEND_PATH, models: INVENTORY });
+  assert.equal(at(`${origin}/explore/models/options-vol-arb-engine`)?.name, "Options Volatility Arbitrage Engine");
+  assert.equal(at(`${origin}/explore/models/options-vol-arb-engine/?from=x`)?.slug, "options-vol-arb-engine");
+  for (const referrer of ["", "not a url", `${origin}/`, `${origin}/explore/models`, `${origin}/explore/models/unknown-model`,
+    `${origin}/explore/models/options-vol-arb-engine/more`, "https://other.example/explore/models/options-vol-arb-engine"]) {
+    assert.equal(at(referrer), null, referrer);
+  }
+  // In-app navigation keeps the first document's referrer: it does not say where the reader came from.
+  assert.equal(at(`${origin}/explore/models/options-vol-arb-engine`, `${origin}/resources`), null);
+  assert.equal(at(`${origin}/explore/models/options-vol-arb-engine`, ""), null);
+  assert.equal(legendPage.split("<LegendReturn models={MODELS} legendPath={LEGEND_PATH} />").length, 3);
+  assert.match(legendPage, /Back to the model catalogue/);
 });
 
 test("every registered experiment links the protocol version that ran, with the digest the register records", () => {

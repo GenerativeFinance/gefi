@@ -1,0 +1,217 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M47",
+  "slug": "lease-vs-buy-analyzer",
+  "views": [
+    {
+      "id": "cost-by-case",
+      "title": "Cost today of renting or buying the same thing, by tested case",
+      "shows": "For each made-up choice, all payments for renting and all payments for buying, each brought to one amount in the money of today, where the smaller bar is the cheaper way.",
+      "doesNotShow": "It does not show taxes or the worth of being free to stop early, because the model leaves both out.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/lease-buy-2026-12-04-observed.json",
+          "sha256": "6efa5ad8a56843f370e3abbd46cdb36057eece650bc679be7cf8b6f3e53bed49"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "rent",
+          "label": "Renting",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.leasePresentCostExactMinor",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "buy",
+          "label": "Buying",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.buyPresentCostExactMinor",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "cheaper",
+          "label": "Cheaper way",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.lowerPresentCost",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has no cost, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-three-period-residual","name":"Can be sold at the end","at":[0],"values":["9831/1","9200/1"],"cells":["buy"]},
+        {"order":"zero-discount-rate","name":"Later money counts as much as money today","at":[1],"values":["11423/1","8900/1"],"cells":["buy"]},
+        {"order":"no-purchase-residual","name":"Worth nothing at the end","at":[2],"values":["9831/1","11200/1"],"cells":["lease"]},
+        {"order":"early-termination-with-replacement","name":"Rent ends early and another one is rented","at":[3],"values":["8831/1","9200/1"],"cells":["lease"]},
+        {"order":"refund-exceeds-deposit","name":"Input refused: refund larger than the deposit","at":[4],"values":[null,null],"cells":[null]},
+        {"order":"leap-year-grid-date","name":"Input refused: date that is not in the plan","at":[5],"values":[null,null],"cells":[null]}
+      ]
+    },
+    {
+      "id": "payments-by-date",
+      "title": "Payments for renting and for buying, by date",
+      "shows": "For the first case, what has to be paid on each date when renting and when buying, where a bar below zero is money that comes back.",
+      "doesNotShow": "It does not show the payments in the money of today.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date of the payment",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/lease-buy-2026-12-04-observed.json",
+          "sha256": "6efa5ad8a56843f370e3abbd46cdb36057eece650bc679be7cf8b6f3e53bed49"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.cashFlows",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "rent",
+          "label": "Renting",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "leaseCostMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "buy",
+          "label": "Buying",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "buyCostMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0],"values":["1831","10000"],"cells":[]},
+        {"order":"2027-01-01","at":[1],"values":["3300","110"],"cells":[]},
+        {"order":"2028-01-01","at":[2],"values":["3630","121"],"cells":[]},
+        {"order":"2028-12-31","at":[3],"values":["2662","-1331"],"cells":[]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+/* The list "On this page" in both themes: open on a wide screen, closed on a phone. */
+.list :global(.toc) { padding: 14px 20px; }
+.list :global(.toc) ul { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; padding: 0; list-style: none; font-size: var(--mp-text); }
+.list :global(.toc) a { display: inline-flex; align-items: center; min-height: 44px; }
+.list :global(.toc) :global(.sm) { font-size: var(--mp-text); }
+.list :global(.toc) details { display: none; }
+.list :global(.toc) summary { padding-block: 10px; min-height: 44px; line-height: 24px; cursor: pointer; }
+@media (max-width: 700px) {
+  .list :global(.toc) { padding: 2px 16px; }
+  .list :global(.toc-wide) { display: none; }
+  .list :global(.toc) details { display: block; }
+  .list :global(.toc) ul { flex-direction: column; padding-bottom: 8px; }
+}

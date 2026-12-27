@@ -40,7 +40,9 @@ export function noticeRefusal(code: string): string | null {
 }
 
 /** Where the API's answer leaves the acknowledgement. No answer counts as accepted unless it names this exact text. */
-export type NoticeState = "checking" | "accepted" | "needed" | "signed-out" | "sign-in-again" | "reload" | "unavailable";
+export type NoticeState = "per-save" | "checking" | "accepted" | "needed" | "signed-out" | "sign-in-again" | "reload" | "unavailable";
+/** My workspace (#1256) keeps no answer for a session: each save carries this notice's version, and the API refuses one without it. */
+export const acceptsPerSave = (pathname: string) => pathname === "/workspace/personal";
 export function noticeState(status: number, body: unknown): NoticeState {
   if (status === 401 || status === 400) return "signed-out";
   const error = (body as { error?: unknown } | null)?.error;
@@ -54,6 +56,7 @@ export function noticeState(status: number, body: unknown): NoticeState {
 }
 
 export const NOTICE_TEXT: Record<NoticeState, string> = {
+  "per-save": "My workspace asks you to accept this each time you save a run.",
   checking: "Checking whether you accepted this notice.",
   accepted: "You accepted this notice for this session.",
   needed: "Accept this before your first run. It lasts until you sign out.",
