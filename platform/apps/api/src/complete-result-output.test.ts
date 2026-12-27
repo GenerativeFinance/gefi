@@ -29,10 +29,15 @@ describe.each(MODELS)("output rule of $tag (#146, #147, #148, #149, #150, #153)"
   ])("refuses %s", (_label, change) => {
     expect(() => check(change)).toThrow("valuation_output_identity_mismatch");
   });
+});
 
-  it.runIf("unresolvedClauseCount" in output)("refuses an unresolved clause", () => {
-    expect(() => check({ unresolvedClauseCount: 1 })).toThrow("valuation_output_identity_mismatch");
-  });
+it.each([
+  ["waterfall-1_0_0", "waterfall-1.0.0"],
+  ["conversion-1_0_0", "conversion-1.0.0"],
+])("%s refuses an unresolved clause", (versionId, tag) => {
+  const { input, output } = JSON.parse(readFileSync(new URL(`../../../services/quant-engine/declarations/${tag}-example.json`, import.meta.url), "utf8"));
+  expect(output.unresolvedClauseCount).toBe(0);
+  expect(() => checkedOutput(versionId, tag, input, { ...output, unresolvedClauseCount: 1 })).toThrow("valuation_output_identity_mismatch");
 });
 
 it("blocks a portfolio that spends money it does not have", () => {
