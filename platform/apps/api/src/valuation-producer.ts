@@ -121,6 +121,19 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "c75fdd4afb2606592fbc2e5b3e1e2aa9cfb23c62a2776b095537ced72b30c4f0",
     dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "sparse_dated_returns"],
   },
+  "merger-arbitrage-spread-1_0_0": {
+    // GF-M61 and GF-M65: research on supplied prices and events. Neither sends an order or reads a market.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-merger-arbitrage-tracker", module: "merger_arbitrage", tag: "merger-arbitrage-spread-1.0.0",
+    declarationDigest: "f4d49c5d115cc8c3b21a662e3c5a97c6f973365b783b47a4927985bede2c0f89",
+    dependencies: ["reference_common"],
+  },
+  "avellaneda-stoikov-replay-1_0_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-market-making-engine", module: "market_making", tag: "avellaneda-stoikov-replay-1.0.0",
+    declarationDigest: "35b2c4304fd38d133432766e61f14fae5be5ab8c9c1a28a71eb6243a2cab37a0",
+    dependencies: ["reference_common"],
+  },
   "purchase-allocation-1_0_0": {
     // GF-M28's admitted entry: arithmetic on supplied fair values, not a valuation or an accounting opinion.
     sourceRevision: "a17360c4b0017d91920bdf19b9e520b1fbfd33b1",
@@ -216,6 +229,8 @@ const moduleHashes: Record<string, string> = {
   merger: "3dc3abac120f0c3438d919f1721586d2af5765a9466daf1886cdea79eaa1a7c4",
   accretion_dilution: "225488b0ff69298bc472c569849ce058cf42d8f23805405adf7c74f1ec48b408",
   lbo: "0957d99edc0a90d1d4517414d3b85d8cc3df1e1c9614c75e242bafd4f5edfaba",
+  merger_arbitrage: "a96cb754061c74bc4c28a9cd22bb14271a2b27e35de4ea4e84a4ef66d8891b34",
+  market_making: "a22e489e1b8b76232d9cc239a8cb2c8510e523d9703b4e037e689dac7983e77d",
   deposit_behavior: "420918ba557ae8975e4991c8756c6e1a416a1aeffc8cdb4f497cd15ff26cb51a",
   lp_treasury: "e80850c095468cab42e84820db423e7e4a5dba0b4de8cec283a54a83ad25494e",
   lease_buy: "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",

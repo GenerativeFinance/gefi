@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { mainField, mainResults, mainText, readRunSummary } from "./model-run-summary.ts";
+import { mainFields, mainResults, mainText, orderedTables, readRunSummary } from "./model-run-summary.ts";
 
 const load = path => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const register = load("../../../../../docs/financial/model-evidence-register.json").models;
@@ -49,12 +49,19 @@ test("a main result reads in full: percent for a rate, every value of a list, an
   assert.equal(mainText({ name: "solvencyStatus", kind: "status", value: "covered" }, usd), "Covered");
 });
 
-test("rows and groups are no single result, and a table starts with its main field", () => {
+test("rows and groups are no single result, and the tables start with the main fields", () => {
   const summary = { main: [{ path: "rows", label: "Rows" }, { path: "rows[].cashMinor", label: "Cash" }, { path: "group", label: "Group" }, { path: "none", label: "None" }], method: record.method };
   assert.deepEqual(mainResults(summary, { rows: [{ cashMinor: "1" }], group: { a: 1 } }), []);
-  const fields = ["openingMinor", "cashMinor"].map(name => ({ name, kind: "integer", unit: "currency_minor" }));
-  assert.equal(mainField(summary, { path: "rows[]", fields }), "cashMinor");
-  assert.equal(mainField(summary, { path: "other[]", fields }), null);
-  assert.equal(mainField(null, { path: "rows[]", fields }), null);
+  const fields = ["openingMinor", "id", "cashMinor"].map(name => ({ name, kind: "integer", unit: "currency_minor" }));
+  const tables = ["other[]", "rows[]"].map(path => ({ path, axis: null, fields }));
+  const names = shown => shown.map(table => [table.path, table.fields.map(field => field.name)]);
+  assert.deepEqual(names(orderedTables(summary, tables, {})), [["rows[]", ["id", "cashMinor", "openingMinor"]], ["other[]", ["openingMinor", "id", "cashMinor"]]]);
+  assert.deepEqual(names(orderedTables(null, tables, {})), names(tables));
+  assert.deepEqual(mainFields(null, tables[1]), []);
+  // A main result inside a group of a row gets its own column, unless no row has it.
+  const nested = { main: [{ path: "rows[].pnl.total", label: "Result", kind: "money" }], method: record.method };
+  const half = { numerator: "1", denominator: "2" };
+  assert.deepEqual(orderedTables(nested, [tables[1]], { rows: [{ pnl: null }, { pnl: { total: half } }] })[0].fields.slice(0, 2), [fields[1], { name: "pnl.total", kind: "fraction", unit: null }]);
+  assert.equal(orderedTables(nested, [tables[1]], { rows: [{ pnl: null }] })[0].fields.length, 3);
   assert.deepEqual(mainResults(null, { valueMinor: "1" }), []);
 });

@@ -79,6 +79,12 @@ const workingCapitalInput = z.object({ periods: z.array(z.object({ startDate: z.
 // GF-M83 and GF-M90 answer an input that asks for a proof with this result, which names no currency.
 const proofRefusal = z.object({ modelVersion: z.string(), computationStatus: z.literal("blocked"), code: z.literal("UNSUPPORTED_CAPABILITY") });
 
+// GF-M61 and GF-M65 return the input they used, and no currency exponent or no currency at all.
+const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.string(), z.json()),
+  permittedUse: z.enum(["research_signal_only_no_execution", "research_simulation_only"]) }).and(z.union([
+  z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
+  z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
+
 // Where a version's input holds its currency and exponent, when that is not the top level.
 const moneyInputs: Record<string, string> = { "fund-cash-model-1_0_0": "plan", "carve-out-1_0_0": "separation",
   "infrastructure-1_0_0": "project", "re-development-1_0_0": "debt", "accretion-dilution-1_0_0": "transaction", "lbo-1_0_0": "debt" };
@@ -108,6 +114,14 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
       return { status: "blocked", reason: observed.feasibility } as const;
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "merger-arbitrage-spread-1_0_0" || versionId === "avellaneda-stoikov-replay-1_0_0") {
+    const refusal = proofRefusal.safeParse(output), summary = refusal.success ? refusal.data : tradingOutput.parse(output);
+    if (summary.modelVersion !== tag || "input" in summary && canonical(summary.input) !== canonical(input)) throw new Error("valuation_output_identity_mismatch");
+    if ("code" in summary) return { status: "blocked", reason: summary.code } as const;
+    // A stale quote, missing terms or a known outcome suspends the signal. The result lists which.
+    return "signalStatus" in summary && summary.signalStatus === "suspended" ? { status: "blocked", reason: "signal_suspended" } as const
+      : { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   const expected = moneyContext.parse(moneyInputs[versionId] ? input[moneyInputs[versionId]] : input);
   if (versionId === "startup-1_0_0") {

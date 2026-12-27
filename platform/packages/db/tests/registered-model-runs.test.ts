@@ -12,7 +12,7 @@ import { createApp } from "../../../apps/api/src/index.js";
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
 import { postgresRepository } from "../src/repository.js";
 
-// Models whose registered experiment passed, run in one project on their recorded synthetic study (#134 to #136, #141 to #143, #154, #155, #157 to #159, #161, #195, #202). Each needs
+// Models whose registered experiment passed, run in one project on their recorded synthetic study (#134 to #136, #141 to #143, #154, #155, #157 to #159, #161, #173, #177, #195, #202). Each needs
 // its adopted evidence, its version and an activation, in that order. scripts/test-project-evidence.sh starts the database.
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (path: string) => readFileSync(join(root, path));
@@ -58,6 +58,9 @@ const MODELS: Model[] = [
     blocked: { input: cases => cases.find(entry => entry.id === "blocked-funding")!.input, reason: "blocked_insufficient_funding" } },
   { experiment: "GF-M23", versionId: "lbo-1_0_0", tag: "lbo-1.0.0", study: "lbo-2026-12-04",
     blocked: { input: cases => cases.find(entry => entry.id === "unfunded-entry")!.input, reason: "blocked_entry_funding" } },
+  { experiment: "GF-M61", versionId: "merger-arbitrage-spread-1_0_0", tag: "merger-arbitrage-spread-1.0.0", study: "merger-arbitrage-2026-12-04",
+    blocked: { input: cases => cases.find(entry => entry.id === "stale-quote-suspends")!.input, reason: "signal_suspended" } },
+  { experiment: "GF-M65", versionId: "avellaneda-stoikov-replay-1_0_0", tag: "avellaneda-stoikov-replay-1.0.0", study: "market-making-2026-12-04", passes: "computed_provisional" },
 ];
 const casesOf = ({ study, entry }: Model): Case[] => {
   const { cases } = JSON.parse(read(`services/quant-engine/tests/reference_studies/${study}-observed.json`).toString()) as { cases: Case[] };
@@ -150,14 +153,17 @@ if (!database) {
         }
         const { wire, output } = await outputOf(response);
         expect(output, id).toEqual(observed);
-        expect(wire, id).toMatchObject((observed.computationStatus ?? "computed") === (member.passes ?? "computed") ? { status: "passed" } : { status: "blocked", reason: observed.code ?? observed.computationStatus });
+        // GF-M61 states no computation status. It says whether its signal is suspended.
+        const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.computationStatus ?? "computed";
+        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: "blocked", reason: observed.code ?? state });
         seen[wire.status as "passed" | "blocked"]++;
       }
       // A result that stops for missing funds or terms is kept, and never reads as passed.
       if (member.blocked) {
         const { wire, output } = await outputOf(await run(member.blocked.input(cases))), { reason } = member.blocked;
         expect(wire).toMatchObject({ status: "blocked", reason });
-        expect(output).toMatchObject(member.experiment === "GF-M30" ? { priceSensitivity: [{ computationStatus: reason }] } : { computationStatus: reason });
+        expect(output).toMatchObject(member.experiment === "GF-M30" ? { priceSensitivity: [{ computationStatus: reason }] }
+          : member.experiment === "GF-M61" ? { signalStatus: "suspended", spread: null } : { computationStatus: reason });
       }
       expect(await (await run(cases[0]!.input, true)).json()).toMatchObject({ result: { wire: { status: "blocked", reason: "UNSUPPORTED_CAPABILITY" } }, receipt: null });
       return seen;
@@ -204,6 +210,12 @@ if (!database) {
     }, 120_000);
     it("GF-M23 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[13]!)).toEqual({ passed: 4, blocked: 1, refused: 2 });
+    }, 120_000);
+    it("GF-M61 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[14]!)).toEqual({ passed: 8, blocked: 3, refused: 1 });
+    }, 120_000);
+    it("GF-M65 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[15]!)).toEqual({ passed: 2, blocked: 0, refused: 0 });
     }, 120_000);
   });
 }

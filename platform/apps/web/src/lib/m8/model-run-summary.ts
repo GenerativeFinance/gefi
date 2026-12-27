@@ -2,11 +2,11 @@
  * What a reader needs first from a run (#1542): the main results of the model in plain words, and how it works. Both come from
  * the model's committed page record, and only when that record describes the version that ran.
  */
-import type { ResultTable } from "@gefi/schemas/domain/model-contract";
+import { rowField, type ResultTable } from "@gefi/schemas/domain/model-contract";
 import { z } from "zod";
 import { MODEL_RECORD_FILES } from "../site/model-records/index.ts";
 import type { Json } from "./model-run-form.ts";
-import { isFraction, plotOf, readable, type Money } from "./model-run.ts";
+import { isFraction, plotOf, tableRows, readable, type Money } from "./model-run.ts";
 
 const pageRecord = z.object({
   version: z.object({ version: z.string() }),
@@ -49,8 +49,22 @@ export function mainText({ name, kind, value }: Pick<MainResult, "name" | "kind"
   return kind === "status" ? text.replace(/^./, letter => letter.toUpperCase()) : text;
 }
 
-/** The field of a table that the record names as a main result, so that the page draws it first. */
-export function mainField(summary: RunSummary | null, table: Pick<ResultTable, "path" | "fields">): string | null {
-  const paths = new Set(summary?.main.map(item => item.path));
-  return table.fields.find(field => paths.has(`${table.path}.${field.name}`))?.name ?? null;
+/** The names of the main results that this table holds in its rows. A name inside a group of the row is dotted: "pnl.total". */
+export const mainFields = (summary: RunSummary | null, { path }: Pick<ResultTable, "path">) =>
+  (summary?.main ?? []).filter(item => item.path.startsWith(`${path}.`)).map(item => item.path.slice(path.length + 1)).filter(name => !name.includes("[]"));
+
+/** The tables with the main results first: their tables lead, and in each their columns follow the ones that name the row. */
+export function orderedTables(summary: RunSummary | null, tables: ResultTable[], output: Record<string, Json>): ResultTable[] {
+  const holds = (table: ResultTable) => mainFields(summary, table).length > 0;
+  return [...tables.filter(holds), ...tables.filter(table => !holds(table))].map(table => {
+    const main = mainFields(summary, table).flatMap(name => {
+      const known = table.fields.find(field => field.name === name), values = known ? [] : tableRows(table, output).map(({ row }) => rowField(row, name) as Json | undefined);
+      if (known) return [known];
+      if (!values.some(value => value !== undefined && value !== null && single(value))) return [];
+      return [{ name, kind: values.some(value => plotOf(value) !== null) ? "fraction" as const : "text" as const, unit: /Minor$/.test(name) ? "currency_minor" as const : null }];
+    });
+    const rest = table.fields.filter(field => !main.some(item => item.name === field.name));
+    const naming = main.length ? rest.filter(field => field.name === table.axis?.field || ["id", "name", "startDate"].includes(field.name)) : [];
+    return { ...table, fields: [...naming, ...main, ...rest.filter(field => !naming.includes(field))] };
+  });
 }

@@ -4,7 +4,7 @@
  */
 import { canonical, Digest, Id, Status, type Scope } from "@gefi/schemas/domain/common";
 import { Attempt, OutputReceipt } from "@gefi/schemas/domain/manifests";
-import type { ResultTable } from "@gefi/schemas/domain/model-contract";
+import { rowField, type ResultTable } from "@gefi/schemas/domain/model-contract";
 import { z } from "zod";
 import { cashCall } from "./authorized-cash.ts";
 import { moneyOf, unitText, type Json } from "./model-run-form.ts";
@@ -72,6 +72,17 @@ const ofReceipt = (scope: Scope, versionId: string, receipt: OutputReceipt, ids:
   receipt.scope.projectId === scope.projectId && receipt.scope.tenantId === scope.tenantId && receipt.modelVersionId === versionId &&
   receipt.runId === ids.runId && receipt.attemptId === ids.attemptId && receipt.manifestId === ids.manifestId;
 
+/**
+ * The stored output as the screen shows it. A ratio sent with its rounded number becomes the exact ratio, and the echo of the
+ * inputs is left out, because the form holds them. The saved file keeps every byte.
+ */
+export function shownOutput({ input: _echo, ...output }: Record<string, Json>): Record<string, Json> {
+  const exact = (value: Json): Json => Array.isArray(value) ? value.map(exact) : !isRecord(value) ? value
+    : isFraction(value.exact) && typeof value.value === "number" && Object.keys(value).length === 2 ? value.exact as Json
+      : Object.fromEntries(Object.entries(value).map(([name, child]) => [name, exact(child as Json)]));
+  return exact(output) as Record<string, Json>;
+}
+
 async function readOutput(receipt: OutputReceipt, signal: AbortSignal): Promise<RunOutcome<{ output: Record<string, Json>; bytes: ArrayBuffer }>> {
   const read = await readValuationArtifact(receipt, signal);
   if (read.kind !== "ok") return { ok: false, status: read.status ?? 0, code: read.kind === "malformed" ? "artifact_mismatch" : "artifact_unavailable" };
@@ -79,7 +90,7 @@ async function readOutput(receipt: OutputReceipt, signal: AbortSignal): Promise<
   try { parsed = artifact.safeParse(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(read.data))); } catch { return { ...mismatch, code: "artifact_mismatch" }; }
   if (!parsed.success || parsed.data.runId !== receipt.runId || parsed.data.attemptId !== receipt.attemptId ||
       parsed.data.manifestId !== receipt.manifestId || parsed.data.modelVersionId !== receipt.modelVersionId) return { ...mismatch, code: "artifact_mismatch" };
-  return { ok: true, data: { output: parsed.data.output, bytes: read.data } };
+  return { ok: true, data: { output: shownOutput(parsed.data.output), bytes: read.data } };
 }
 
 /** Starts one run and reads its stored result back. If only the read back fails, the run is still returned, without a result. */
@@ -258,7 +269,7 @@ export function csvCell(value: unknown) {
 export function tableCsv(table: ResultTable, output: unknown) {
   const rows = tableRows(table, output), parents = rows.some(row => row.group);
   const names = table.fields.map(item => item.name);
-  return [[...(parents ? ["parent"] : []), ...names], ...rows.map(({ group, row }) => [...(parents ? [group] : []), ...names.map(name => row[name])])]
+  return [[...(parents ? ["parent"] : []), ...names], ...rows.map(({ group, row }) => [...(parents ? [group] : []), ...names.map(name => rowField(row, name))])]
     .map(cells => cells.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 

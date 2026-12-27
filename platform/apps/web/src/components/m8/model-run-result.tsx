@@ -1,10 +1,10 @@
 "use client";
 
-import { resultSeries, type FieldUnit, type ResultTable } from "@gefi/schemas/domain/model-contract";
+import { resultSeries, rowField, type FieldUnit, type ResultTable } from "@gefi/schemas/domain/model-contract";
 import { useId, useState } from "react";
 import { humanize, inputChanges } from "@/lib/m8/model-run-form";
 import { factDifferences, moneyOfRun, readable, reasonText, resultFacts, tableCsv, tableRows, type Money, type ShownRun } from "@/lib/m8/model-run";
-import { mainField, mainResults, mainText, type RunSummary } from "@/lib/m8/model-run-summary";
+import { mainFields, mainResults, mainText, orderedTables, type RunSummary } from "@/lib/m8/model-run-summary";
 import { MAX_LINES, ModelRunChart, type ChartLine } from "./model-run-chart";
 
 export const runButton = "min-h-11 rounded-md border border-slate-500 px-3 py-2 text-sm hover:border-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 disabled:opacity-60";
@@ -53,7 +53,7 @@ function TableView({ table, run, other, first }: { table: ResultTable; run: Show
   const single = groups.length > MAX_LINES || other !== null && groups.length > 1, only = single ? groups.includes(group) ? group : groups[0]! : null;
   const unit = table.fields.find(item => item.name === field)?.unit ?? null, scale = scaleOf(unit, money);
   const comparable = other !== null && JSON.stringify(moneyOfRun(other)) === JSON.stringify(money);
-  const lines = field === undefined ? [] : [...linesOf(table, field, run, name => other ? runTitle(run) : name ? partText(name) : humanize(field), only),
+  const lines = field === undefined ? [] : [...linesOf(table, field, run, name => other ? runTitle(run) : name ? partText(name) : placeText(field), only),
     ...(comparable ? linesOf(table, field, other!, () => `Compared with ${runTitle(other!)}`, only) : [])];
   const nested = [...new Set(rows.flatMap(({ row }) => Object.keys(row).filter(name => typeof row[name] === "object" && row[name] !== null && !table.fields.some(item => item.name === name))))];
   const open = rows.filter(({ row }) => table.axis && row[table.axis.field] === null).length;
@@ -62,21 +62,21 @@ function TableView({ table, run, other, first }: { table: ResultTable; run: Show
     {field !== undefined && <>
       <div className="flex min-w-0 flex-wrap gap-3">
         <label className="min-w-0 text-sm">Value to draw
-          <select className={runSelect} value={field} onChange={event => setChosen(event.currentTarget.value)}>{fields.map(name => <option key={name} value={name}>{humanize(name)}</option>)}</select></label>
+          <select className={runSelect} value={field} onChange={event => setChosen(event.currentTarget.value)}>{fields.map(name => <option key={name} value={name}>{placeText(name)}</option>)}</select></label>
         {single && <label className="min-w-0 text-sm">Part to draw
           <select className={runSelect} value={only!} onChange={event => setGroup(event.currentTarget.value)}>{groups.map(name => <option key={name} value={name}>{partText(name)}</option>)}</select></label>}
       </div>
-      <ModelRunChart title={`${humanize(field)} by ${humanize(table.axis!.field).toLowerCase()}`} unit={scale.text} lines={lines} payments={field === "amountMinor" && table.axis!.kind === "date"} />
+      <ModelRunChart title={`${placeText(field)} by ${humanize(table.axis!.field).toLowerCase()}`} unit={scale.text} lines={lines} payments={field === "amountMinor" && table.axis!.kind === "date"} />
       {open > 0 && <p className="text-xs text-slate-400">{open} open-ended row{open === 1 ? " has" : "s have"} no place on this axis and {open === 1 ? "is" : "are"} only in the table.</p>}
       {other && !comparable && <p className="text-xs text-slate-400">The compared run is in another currency, so it is not drawn here.</p>}
     </>}
     <div className="max-h-96 overflow-auto" role="region" tabIndex={0} aria-label={`${placeText(table.path)}, exact values`}>
       <table className="w-full border-collapse text-sm">
         <caption className="pb-1 text-left text-xs text-slate-400">Exact values of the open run · {rows.length} row{rows.length === 1 ? "" : "s"}</caption>
-        <thead><tr>{parents && <th scope="col" className={cell}>Part</th>}{table.fields.map(item => <th scope="col" key={item.name} className={cell}>{humanize(item.name)}</th>)}</tr></thead>
+        <thead><tr>{parents && <th scope="col" className={cell}>Part</th>}{table.fields.map(item => <th scope="col" key={item.name} className={cell}>{placeText(item.name)}</th>)}</tr></thead>
         <tbody>{(all ? rows : rows.slice(0, ROWS)).map(({ group: part, row }, index) => <tr key={index}>
           {parents && <td className={cell}>{part}</td>}
-          {table.fields.map(item => <td key={item.name} className={`${cell} whitespace-nowrap tabular-nums`}>{readable(item.name, row[item.name], money)}</td>)}
+          {table.fields.map(item => <td key={item.name} className={`${cell} whitespace-nowrap tabular-nums`}>{readable(item.name, rowField(row, item.name), money)}</td>)}
         </tr>)}</tbody>
       </table>
     </div>
@@ -91,7 +91,7 @@ function TableView({ table, run, other, first }: { table: ResultTable; run: Show
 
 export function ModelRunResult({ run, other, tables, summary }: { run: ShownRun; other: ShownRun | null; tables: ResultTable[]; summary: RunSummary | null }) {
   if (!run.output) return null;
-  const money = moneyOfRun(run), facts = resultFacts(run.output), main = mainResults(summary, run.output);
+  const money = moneyOfRun(run), facts = resultFacts(run.output), main = mainResults(summary, run.output), shown = orderedTables(summary, tables, run.output);
   return <div className="min-w-0 space-y-4">
     {main.length > 0 && <section className="min-w-0 space-y-3" aria-labelledby="model-run-main">
       <h5 id="model-run-main" className="font-semibold">Main results</h5>
@@ -101,12 +101,12 @@ export function ModelRunResult({ run, other, tables, summary }: { run: ShownRun;
       </dl>
     </section>}
     {summary && <p className="break-words text-sm">{summary.method.does}</p>}
-    {facts.length > 0 && <details open={main.length === 0} className="min-w-0"><summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">All single values ({facts.length})</summary>
+    {facts.length > 0 && <details open={!main.length && !tables.some(table => mainFields(summary, table).length)} className="min-w-0"><summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">All single values ({facts.length})</summary>
       <dl className="grid min-w-0 gap-x-6 gap-y-2 text-sm sm:grid-cols-2" data-testid="model-run-facts">
         {facts.map(fact => <div key={fact.path} className="min-w-0 border-b border-slate-800 pb-1"><dt className="text-slate-400">{placeText(fact.path)}</dt>
           <dd className="break-words tabular-nums">{readable(fact.name, fact.value, money)}</dd></div>)}
       </dl></details>}
-    {tables.map(table => <TableView key={`${run.runId}:${table.path}`} table={table} run={run} other={other?.output ? other : null} first={mainField(summary, table)} />)}
+    {shown.map(table => <TableView key={`${run.runId}:${table.path}`} table={table} run={run} other={other?.output ? other : null} first={mainFields(summary, table)[0] ?? null} />)}
   </div>;
 }
 
