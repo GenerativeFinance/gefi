@@ -26,7 +26,7 @@ const evidence = (id: string) => ({ id, version: "v1", sha256: hash("a"), collec
 
 describe.skipIf(!url)("control register over HTTP on PostgreSQL", () => {
   let admin: postgres.Sql, repository: Repository, app: ReturnType<typeof createApp>;
-  const security: ApiSecurity = { mode: "authenticated", audience: "control-fixture", verifyIdentity: async request => {
+  const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev", audience: "control-fixture", verifyIdentity: async request => {
     const token = request.headers.get("authorization")?.replace(/^Bearer gho_/, ""), [org, person] = token?.startsWith("other-") ? [OTHER, token.slice(6)] : [ORG, token], iat = Math.floor(Date.now() / 1000);
     return person && PEOPLE.includes(person as Person) ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: github(org, person as Person), aud: "control-fixture", iat, exp: iat + 60 } } : { active: false };
   } };
