@@ -160,6 +160,7 @@ try {
     await page.keyboard.type(reviewId);
     await page.keyboard.press("Enter");
     await record.getByRole("heading", { name: "Submitted · awaiting review" }).waitFor();
+    const postsBefore = posts.length;
 
     /** Type a reason into one form and press its button by Tab + Enter. */
     async function act(form, reason, button) {
@@ -184,6 +185,11 @@ try {
     const decision = () => actions.getByRole("form", { name: "Record a decision" });
     const openFinding = () => actions.getByRole("form", { name: "Open blocking finding" });
 
+    // 0. #1551: the decision form says a condition is not enforced. Reading it sends nothing.
+    assert.match(await decision().locator("#decision-limits").innerText(), /Approve is unconditional\. This service has no conditional approval: a condition written in the reason is kept as text and is not checked\..*blocking finding/s);
+    assert.match(await decision().getByRole("textbox").getAttribute("aria-describedby"), /^decision-limits/, "the note is tied to the reason field");
+    assert.equal(posts.length, postsBefore, "the note sends no request");
+
     // 1. The requester cannot record a finding.
     actor = actors.developer;
     let text = await act(newFinding(), "Requester tries to open a finding", "Record finding");
@@ -200,6 +206,8 @@ try {
     assert.doesNotMatch(text, /Action recorded/);
     await record.getByRole("heading", { name: "Open blocking findings" }).waitFor();
     assert.equal(await decision().getByRole("button", { name: "Record approval" }).count(), 0, "approval is withdrawn while findings are open");
+    assert.equal(await decision().locator("#decision-limits").count(), 0, "the approval note goes with the approval button");
+    assert.match(await decision().getByRole("textbox").getAttribute("aria-describedby") ?? "", /^(decision-error)?$/);
     assert.ok(eventsOf(reviewId).some((e) => e.kind === "decision.blocked"), "the refusal is in the owner history");
 
     // 3. Remediation belongs to the requester; resolution to the finding owner.

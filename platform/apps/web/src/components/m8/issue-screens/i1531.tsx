@@ -625,7 +625,7 @@ function View({ v }: { v: Values }) {
                   <div style={st.factRow}>
                     <dt style={st.factLabel}>Protocol</dt>
                     <dd className={css.num} style={st.factValue}>
-                      Draft in open pull request #1889; approval not requested
+                      Draft for approval, on main (#1889); approval not requested
                     </dd>
                   </div>
                   <div style={st.factRow}>

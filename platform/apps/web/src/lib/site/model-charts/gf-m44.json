@@ -1,0 +1,396 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M44",
+  "slug": "renewable-project-modeler",
+  "views": [
+    {
+      "id": "energy-by-case",
+      "title": "Electricity made by a wind farm in its first two years, by tested case",
+      "shows": "For each made-up version of a wind farm, how much electricity it makes in the first and in the second year.",
+      "doesNotShow": "It does not show the wind of a real place, because the share of full power is an assumption.",
+      "form": "bars",
+      "unit": "megawatt hours",
+      "units": [
+        {
+          "label": "megawatt hours",
+          "stated": [
+            {
+              "text": "MWh",
+              "source": "reference",
+              "place": "cases[0].observed.generation[0].energyUnit"
+            }
+          ]
+        },
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/renewable-v1-1-2026-12-09-observed.json",
+          "sha256": "a3a10b8ff821021655cb226dac1cf1859882b0cc5eaa400bdc899072e2c14f6c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 16,
+          "kept": 6,
+          "subset": "only the cases that cover two years."
+        }
+      ],
+      "series": [
+        {
+          "id": "first",
+          "label": "First year",
+          "role": "result",
+          "unit": "megawatt hours",
+          "list": 0,
+          "field": "observed.generation[0].generationMwh",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "second",
+          "label": "Second year",
+          "role": "result",
+          "unit": "megawatt hours",
+          "list": 0,
+          "field": "observed.generation[1].generationMwh",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "first-cash",
+          "label": "Cash after running costs, first year",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.projectFinance.periods[0].cfadsMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "second-cash",
+          "label": "Cash after running costs, second year",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.projectFinance.periods[1].cfadsMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "loan",
+          "label": "Loan left at the end",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.projectFinance.debtTailMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped case has no cash figure for the second year, and a refused input has no result at all, because the model does not calculate them.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-two-year-wind-farm","name":"Two full years, machines wear a little","at":[0],"values":["4263/1","422037/100"],"cells":["16000000","16000000","0"]},
+        {"order":"negative-merchant-year-one","name":"Stopped: price of electricity below zero","at":[1],"values":["4263/1","422037/100"],"cells":["-12135800",null,"20000000"]},
+        {"order":"mid-year-cod","name":"Stopped: start in the middle of the year, loan not paid","at":[2],"values":["53067/25","4263/1"],"cells":["6154528",null,"14845472"]},
+        {"order":"no-degradation","name":"Machines do not wear","at":[3],"values":["4263/1","4263/1"],"cells":["16000000","16196098","0"]},
+        {"order":"exceedance-policy","name":"Input refused: chance of a windy year asked for","at":[4],"values":[null,null],"cells":[null,null,null]},
+        {"order":"outage-exceeds-hours","name":"Input refused: more hours lost than the year has","at":[5],"values":[null,null],"cells":[null,null,null]}
+      ]
+    },
+    {
+      "id": "cash-by-year",
+      "title": "Cash of the wind farm and who gets it, year by year",
+      "shows": "For the first case, the cash left after running costs in each year, the part due to the lenders and the part paid to the owners.",
+      "doesNotShow": "It does not show real electricity prices.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Year that starts on",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "startDate",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/renewable-v1-1-2026-12-09-observed.json",
+          "sha256": "a3a10b8ff821021655cb226dac1cf1859882b0cc5eaa400bdc899072e2c14f6c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.projectFinance.periods",
+          "recorded": 2,
+          "kept": 2,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "cash",
+          "label": "Cash after running costs",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "cfadsMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "lenders",
+          "label": "Due to the lenders",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "debtServiceDueMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "owners",
+          "label": "Paid to the owners",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "sponsorDistributionMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0],"values":["16000000","11000000","5000000"],"cells":[]},
+        {"order":"2027-01-01","at":[1],"values":["16000000","10500000","5500000"],"cells":[]}
+      ]
+    },
+    {
+      "id": "short-cases",
+      "title": "Electricity made in short cases: late start, price below zero, loan not repaid",
+      "shows": "For short made-up cases of one or two periods, how much electricity the wind farm makes in each period.",
+      "doesNotShow": "It does not allow a comparison of all cases, because some last one day and others two months or a year.",
+      "form": "bars",
+      "unit": "megawatt hours",
+      "units": [
+        {
+          "label": "megawatt hours",
+          "stated": [
+            {
+              "text": "MWh",
+              "source": "reference",
+              "place": "cases[0].observed.generation[0].energyUnit"
+            }
+          ]
+        },
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/renewable-v1-1-2026-12-09-observed.json",
+          "sha256": "a3a10b8ff821021655cb226dac1cf1859882b0cc5eaa400bdc899072e2c14f6c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 16,
+          "kept": 10,
+          "subset": "only the cases that are shorter than two years."
+        }
+      ],
+      "series": [
+        {
+          "id": "first",
+          "label": "First period",
+          "role": "result",
+          "unit": "megawatt hours",
+          "list": 0,
+          "field": "observed.generation[0].generationMwh",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "second",
+          "label": "Second period",
+          "role": "result",
+          "unit": "megawatt hours",
+          "list": 0,
+          "field": "observed.generation[1].generationMwh",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "first-cash",
+          "label": "Cash after the first period",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.projectFinance.periods[0].closingCashMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "second-cash",
+          "label": "Cash after the second period",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.projectFinance.periods[1].closingCashMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "loan",
+          "label": "Loan left at the end",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.projectFinance.debtTailMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A case with one period has no second value, a stopped case can end early, and a refused input is not calculated.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"construction-on-time","name":"Start on time","at":[6],"values":["720/1","720/1"],"cells":["1448","1676","0"]},
+        {"order":"construction-delayed-cod","name":"Start one month late","at":[7],"values":["0/1","720/1"],"cells":["8","236","0"]},
+        {"order":"construction-interest-unfunded","name":"Stopped: start one month late, no money for the interest","at":[8],"values":["0/1","720/1"],"cells":["0",null,"1200"]},
+        {"order":"construction-interest-capitalization-refused","name":"Input refused: interest added to the loan before the start","at":[9],"values":[null,null],"cells":[null,null,null]},
+        {"order":"negative-price-curtailment-0ppm","name":"Price below zero for a day, nothing switched off","at":[10],"values":["24/1",null],"cells":["99880",null,"0"]},
+        {"order":"negative-price-curtailment-250000ppm","name":"Price below zero for a day, a part switched off","at":[11],"values":["18/1",null],"cells":["99910",null,"0"]},
+        {"order":"negative-price-curtailment-1000000ppm","name":"Price below zero for a day, all switched off","at":[12],"values":["0/1",null],"cells":["100000",null,"0"]},
+        {"order":"credit-without-operation-refused","name":"Input refused: money from a tax credit before the start","at":[13],"values":[null,null],"cells":[null,null,null]},
+        {"order":"construction-without-credit","name":"Not started during the whole year","at":[14],"values":["0/1",null],"cells":["100000",null,"0"]},
+        {"order":"terminal-debt-blocked","name":"Stopped: loan not repaid at the end","at":[15],"values":["720/1","720/1"],"cells":["1448","2876","1200"]}
+      ]
+    }
+  ]
+}

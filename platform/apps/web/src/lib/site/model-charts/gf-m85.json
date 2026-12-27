@@ -1,0 +1,427 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M85",
+  "slug": "wallet-risk-scorer",
+  "views": [
+    {
+      "id": "known-and-unknown-senders",
+      "title": "Money a wallet received from known and unknown senders, by tested case",
+      "shows": "For each made-up case, how much money came from senders with a warning label and how much came from senders without one.",
+      "doesNotShow": "It does not show that the owner of the wallet did anything wrong.",
+      "form": "bars",
+      "unit": "smallest units of the token",
+      "units": [
+        {
+          "label": "smallest units of the token",
+          "stated": [
+            {
+              "text": "token_base_units_integer_string",
+              "source": "reference",
+              "place": "cases[0].observed.amountUnit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/wallet-risk-2026-12-04-observed.json",
+          "sha256": "05239cd245bd042d6bd9ff1604917933147689c6f1c7923e0382b8a081b1fc78"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 10,
+          "kept": 9,
+          "subset": "only the cases with the same token and the refused ones."
+        }
+      ],
+      "series": [
+        {
+          "id": "known",
+          "label": "From senders with a label",
+          "role": "result",
+          "unit": "smallest units of the token",
+          "list": 0,
+          "field": "observed.inboundReconciliation.attributedCounterpartyBaseUnits",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "unknown",
+          "label": "From senders without a label",
+          "role": "result",
+          "unit": "smallest units of the token",
+          "list": 0,
+          "field": "observed.inboundReconciliation.unattributedCounterpartyBaseUnits",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "all",
+          "label": "All money received that counts",
+          "role": "result",
+          "unit": "smallest units of the token",
+          "list": 0,
+          "field": "observed.inboundReconciliation.finalizedInboundBaseUnits",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input or request has no result, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-graph","name":"Wallet with three kinds of warnings","at":[0],"values":["900","1300"],"cells":["2200"]},
+        {"order":"reorg-removes-path","name":"One transfer taken back by the network","at":[1],"values":["900","600"],"cells":["1500"]},
+        {"order":"finality-depth","name":"All transfers of the wallet too new to count","at":[2],"values":["0","0"],"cells":["0"]},
+        {"order":"hop-limit","name":"Only direct senders looked at","at":[3],"values":["900","1300"],"cells":["2200"]},
+        {"order":"lowered-cluster-floor","name":"Weaker guesses about senders allowed","at":[4],"values":["950","1250"],"cells":["2200"]},
+        {"order":"bitcoin-v1-bech32-constant","name":"Input refused: address with a wrong check code","at":[6],"values":[null,null],"cells":[null]},
+        {"order":"evm-mixed-case","name":"Input refused: address with capital letters","at":[7],"values":[null,null],"cells":[null]},
+        {"order":"missing-canonical-block","name":"Input refused: a block is missing","at":[8],"values":[null,null],"cells":[null]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[9],"values":[null,null],"cells":[null]}
+      ]
+    },
+    {
+      "id": "links-by-warning",
+      "title": "Links between a wallet and senders with a warning label",
+      "shows": "For each kind of warning, how much money the made-up wallet received or sent, directly or through other wallets.",
+      "doesNotShow": "It does not show one overall score, because the model gives none, and it says nothing about what the owner intended.",
+      "form": "bars",
+      "unit": "smallest units of the token",
+      "units": [
+        {
+          "label": "smallest units of the token",
+          "stated": [
+            {
+              "text": "token_base_units_integer_string",
+              "source": "reference",
+              "place": "cases[0].observed.amountUnit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Kind of warning",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "category",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/wallet-risk-2026-12-04-observed.json",
+          "sha256": "05239cd245bd042d6bd9ff1604917933147689c6f1c7923e0382b8a081b1fc78"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.dimensions",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "direct",
+          "label": "Received directly from a labelled sender",
+          "role": "result",
+          "unit": "smallest units of the token",
+          "list": 0,
+          "field": "inbound.directObservedBaseUnitsByAttributionBasis.observed_attribution",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "guessed",
+          "label": "Received directly, label guessed from patterns",
+          "role": "result",
+          "unit": "smallest units of the token",
+          "list": 0,
+          "field": "inbound.directObservedBaseUnitsByAttributionBasis.inferred_cluster",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "indirect",
+          "label": "Received through other wallets, at most",
+          "role": "result",
+          "unit": "smallest units of the token",
+          "list": 0,
+          "field": "inbound.indirectLargestSinglePathUpperBoundBaseUnits",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "sent",
+          "label": "Sent directly to a labelled receiver",
+          "role": "result",
+          "unit": "smallest units of the token",
+          "list": 0,
+          "field": "outbound.directObservedBaseUnitsByAttributionBasis.observed_attribution",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"sanctions","name":"On a sanctions list","at":[0],"values":["0","0","700","0"],"cells":[]},
+        {"order":"mixer","name":"Service that mixes payments","at":[1],"values":["500","0","0","100"],"cells":[]},
+        {"order":"darknet_market","name":"Market for illegal goods","at":[2],"values":["0","0","0","0"],"cells":[]},
+        {"order":"scam","name":"Fraud","at":[3],"values":["0","400","0","0"],"cells":[]},
+        {"order":"stolen_funds","name":"Stolen money","at":[4],"values":["0","0","0","0"],"cells":[]},
+        {"order":"ransomware","name":"Blackmail with locked computers","at":[5],"values":["0","0","0","0"],"cells":[]}
+      ]
+    },
+    {
+      "id": "transfers-left-out",
+      "title": "Transfers that the model leaves out, with the reason",
+      "shows": "The amount of each made-up transfer that does not count in the result.",
+      "doesNotShow": "It does not show the transfers that count.",
+      "form": "bars",
+      "unit": "smallest units of the token",
+      "units": [
+        {
+          "label": "smallest units of the token",
+          "stated": [
+            {
+              "text": "token_base_units_integer_string",
+              "source": "reference",
+              "place": "cases[0].observed.amountUnit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Transfer",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "transferId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/wallet-risk-2026-12-04-observed.json",
+          "sha256": "05239cd245bd042d6bd9ff1604917933147689c6f1c7923e0382b8a081b1fc78"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.excludedTransfers",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "amount",
+          "label": "Amount left out",
+          "role": "result",
+          "unit": "smallest units of the token",
+          "list": 0,
+          "field": "amountBaseUnits",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "reason",
+          "label": "Recorded reason",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "reason",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"t7","name":"Too small to count","at":[0],"values":["1"],"cells":["dust_below_threshold"]},
+        {"order":"t10","name":"Too new to be final","at":[1],"values":["999"],"cells":["unfinalized"]},
+        {"order":"t11","name":"Taken back by the network","at":[2],"values":["77"],"cells":["orphaned_reorg"]},
+        {"order":"t13","name":"Outside the chosen period","at":[3],"values":["5"],"cells":["outside_block_range"]}
+      ]
+    },
+    {
+      "id": "age-of-the-labels",
+      "title": "Age of each warning label, and whether the model used it",
+      "shows": "How many days before the check each label was made, where a bar below zero means that the label was made after the check.",
+      "doesNotShow": "It does not show whether a label is right.",
+      "form": "bars",
+      "unit": "days",
+      "units": [
+        {
+          "label": "days",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Label",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "labelId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/wallet-risk-2026-12-04-observed.json",
+          "sha256": "05239cd245bd042d6bd9ff1604917933147689c6f1c7923e0382b8a081b1fc78"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.labelDecisions",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "age",
+          "label": "Age of the label",
+          "role": "result",
+          "unit": "days",
+          "list": 0,
+          "field": "ageDays",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "used",
+          "label": "What the model did with the label",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "status",
+          "value": "text"
+        }
+      ],
+      "levels": [
+        {
+          "id": "oldest",
+          "label": "Oldest age allowed",
+          "unit": "days",
+          "value": "365",
+          "source": "reference",
+          "place": "cases[0].observed.attributionFreshness.maximumPermittedAgeDays"
+        }
+      ],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"L1","name":"Service that mixes payments","at":[0],"values":["183"],"cells":["applied"]},
+        {"order":"L2","name":"On a sanctions list, first label","at":[1],"values":["30"],"cells":["applied"]},
+        {"order":"L3","name":"Fraud, first label","at":[2],"values":["61"],"cells":["applied"]},
+        {"order":"L4","name":"Market for illegal goods","at":[3],"values":["61"],"cells":["uncertain_cluster_link_not_applied"]},
+        {"order":"L5","name":"Stolen money","at":[4],"values":["61"],"cells":["excluded_other_chain_address_reuse"]},
+        {"order":"L6","name":"Blackmail with locked computers","at":[5],"values":["699"],"cells":["excluded_stale"]},
+        {"order":"L7","name":"Fraud, second label","at":[6],"values":["153"],"cells":["excluded_retracted"]},
+        {"order":"L8","name":"On a sanctions list, second label","at":[7],"values":["-1"],"cells":["excluded_after_cutoff"]}
+      ]
+    }
+  ]
+}

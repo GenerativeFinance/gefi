@@ -2190,7 +2190,8 @@ function View({ v }: { v: Values }) {
                       </button>
                     </div>
                     <p id="h11518" style={st.tinyMuted}>
-                      Not built. Only a permission for a single project can end today. Removing members (#1276) is not in the product.
+                      Not built for a whole organisation. On main, an owner or administrator can remove one member at a time
+                      through the API (#2054). No page calls it.
                     </p>
                   </div>
                   <div style={st.stack6min}>
@@ -2210,7 +2211,8 @@ function View({ v }: { v: Values }) {
                       </button>
                     </div>
                     <p id="h31518" style={st.tinyMuted}>
-                      HLD-02. It is not decided who may do this.
+                      HLD-02. Not built. One authorized person releases a hold, and a second authorized person confirms it. Neither can do
+                      it alone. Who is authorized for a real organisation is not named yet.
                     </p>
                   </div>
                   <div style={st.stack6min}>
@@ -2314,9 +2316,9 @@ function View({ v }: { v: Values }) {
                           exit.json, tables, withheld, separate digest
                           <br />
                           <span style={st.muted}>
-                            Open pull request #1952 at 9b27d4191, a draft, checked on 24 Dec 2026. Not on main. No page calls it. Its reader
-                            rebuilt RUN-2381 and RUN-2383 from a small folder made by hand for this board. Its database tests were not run
-                            again.
+                            #1952 at 9b27d4191, checked on 24 Dec 2026. Not on main: it was merged into another branch, and open
+                            pull request #2113 would bring it to main. No page calls it. Its reader rebuilt RUN-2381 and
+                            RUN-2383 from a small folder made by hand for this board. Its database tests were not run again.
                           </span>
                         </li>
                         <li style={st.logEntry}>
@@ -2334,7 +2336,10 @@ function View({ v }: { v: Values }) {
                           <br />
                           previous, mark
                           <br />
-                          <span style={st.muted}>Open pull request #1864 at 018c8e758, checked on 24 Dec 2026.</span>
+                          <span style={st.muted}>
+                            On main since 25 Dec 2026, #1864. Events from before it have no number or link of their own. The
+                            activity page does not show either.
+                          </span>
                         </li>
                         <li style={st.logEntry}>
                           <strong>Limits of the proposed export and deletion rules</strong>

@@ -1,0 +1,546 @@
+{
+  "schema": "gefi.grant-award-view-plan.v1",
+  "scope": "public_synthetic_reference_only",
+  "source": "Every case is taken from services/quant-engine/tests/test_grant_award_reconciliation.py; no figure is added here.",
+  "producers": [
+    {
+      "path": "services/quant-engine/gefi_quant/grant_award_reconciliation.py",
+      "sourceRevision": "05ba748afd242b58be56e82f0b500cf13b5c44ef",
+      "sha256": "4a850391c5dbf206e19a36013b8aaa7561909042996f20dc72f3140412b9109a"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/cash.py",
+      "sourceRevision": "3a5e016c532177a0953adc3424bfcc80494c8f7d",
+      "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    }
+  ],
+  "input": {
+    "projectId": "synthetic-project",
+    "entityId": "synthetic-entity",
+    "through": "2027-02-28",
+    "reportRevision": "draft-v1",
+    "awards": [
+      {
+        "projectId": "synthetic-project",
+        "entityId": "synthetic-entity",
+        "currency": "USD",
+        "minorDigits": 2,
+        "id": "award-1",
+        "revision": "terms-v1",
+        "termsRef": "fictional-award-letter",
+        "restriction": "restricted_grant",
+        "approvedBudgetMinor": "12000000",
+        "documentedAwardMinor": "10000000",
+        "eligibleFrom": "2027-02-01",
+        "eligibleUntilExclusive": "2027-04-01",
+        "eligibleCategories": [
+          "research"
+        ]
+      }
+    ],
+    "receipts": [
+      {
+        "projectId": "synthetic-project",
+        "entityId": "synthetic-entity",
+        "currency": "USD",
+        "minorDigits": 2,
+        "id": "receipt-1",
+        "awardId": "award-1",
+        "awardRevision": "terms-v1",
+        "state": "settled",
+        "date": "2027-02-03",
+        "evidenceState": "permitted",
+        "evidenceRef": "fictional-bank-record",
+        "settlementRef": "fictional-external-transfer",
+        "amountMinor": "4000000"
+      }
+    ],
+    "expenses": [
+      {
+        "projectId": "synthetic-project",
+        "entityId": "synthetic-entity",
+        "currency": "USD",
+        "minorDigits": 2,
+        "id": "expense-1",
+        "revision": "invoice-v1",
+        "date": "2027-02-04",
+        "evidenceState": "permitted",
+        "evidenceRef": "fictional-invoice",
+        "category": "research",
+        "eligibleMinor": "1500000"
+      }
+    ],
+    "charges": [
+      {
+        "projectId": "synthetic-project",
+        "entityId": "synthetic-entity",
+        "currency": "USD",
+        "minorDigits": 2,
+        "id": "charge-1",
+        "awardId": "award-1",
+        "awardRevision": "terms-v1",
+        "expenseId": "expense-1",
+        "expenseRevision": "invoice-v1",
+        "amountMinor": "1500000"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "worked",
+      "group": "worked",
+      "label": "One award, partly received and partly spent",
+      "changes": []
+    },
+    {
+      "id": "split-two-awards",
+      "group": "split",
+      "label": "One invoice split across two awards",
+      "changes": [
+        [
+          [
+            "awards",
+            1
+          ],
+          {
+            "projectId": "synthetic-project",
+            "entityId": "synthetic-entity",
+            "currency": "USD",
+            "minorDigits": 2,
+            "id": "award-2",
+            "revision": "terms-v1",
+            "termsRef": "second-fictional-letter",
+            "restriction": "restricted_grant",
+            "approvedBudgetMinor": "12000000",
+            "documentedAwardMinor": "10000000",
+            "eligibleFrom": "2027-02-01",
+            "eligibleUntilExclusive": "2027-04-01",
+            "eligibleCategories": [
+              "research"
+            ]
+          }
+        ],
+        [
+          [
+            "charges",
+            0,
+            "amountMinor"
+          ],
+          "1100000"
+        ],
+        [
+          [
+            "charges",
+            1
+          ],
+          {
+            "projectId": "synthetic-project",
+            "entityId": "synthetic-entity",
+            "currency": "USD",
+            "minorDigits": 2,
+            "id": "charge-2",
+            "awardId": "award-2",
+            "awardRevision": "terms-v1",
+            "expenseId": "expense-1",
+            "expenseRevision": "invoice-v1",
+            "amountMinor": "400000"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "split-one-cent-over",
+      "group": "split",
+      "label": "The same split with one cent too much",
+      "changes": [
+        [
+          [
+            "awards",
+            1
+          ],
+          {
+            "projectId": "synthetic-project",
+            "entityId": "synthetic-entity",
+            "currency": "USD",
+            "minorDigits": 2,
+            "id": "award-2",
+            "revision": "terms-v1",
+            "termsRef": "second-fictional-letter",
+            "restriction": "restricted_grant",
+            "approvedBudgetMinor": "12000000",
+            "documentedAwardMinor": "10000000",
+            "eligibleFrom": "2027-02-01",
+            "eligibleUntilExclusive": "2027-04-01",
+            "eligibleCategories": [
+              "research"
+            ]
+          }
+        ],
+        [
+          [
+            "charges",
+            0,
+            "amountMinor"
+          ],
+          "1100000"
+        ],
+        [
+          [
+            "charges",
+            1
+          ],
+          {
+            "projectId": "synthetic-project",
+            "entityId": "synthetic-entity",
+            "currency": "USD",
+            "minorDigits": 2,
+            "id": "charge-2",
+            "awardId": "award-2",
+            "awardRevision": "terms-v1",
+            "expenseId": "expense-1",
+            "expenseRevision": "invoice-v1",
+            "amountMinor": "400001"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "bank-reference-twice",
+      "group": "receipts",
+      "label": "The same bank reference on a second receipt",
+      "changes": [
+        [
+          [
+            "receipts",
+            1
+          ],
+          {
+            "projectId": "synthetic-project",
+            "entityId": "synthetic-entity",
+            "currency": "USD",
+            "minorDigits": 2,
+            "id": "receipt-2",
+            "awardId": "award-1",
+            "awardRevision": "terms-v1",
+            "state": "settled",
+            "date": "2027-02-03",
+            "evidenceState": "permitted",
+            "evidenceRef": "fictional-bank-record",
+            "settlementRef": "fictional-external-transfer",
+            "amountMinor": "4000000"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "receipt-promised",
+      "group": "receipts",
+      "label": "A receipt that is promised, not settled",
+      "changes": [
+        [
+          [
+            "receipts",
+            0,
+            "state"
+          ],
+          "promised"
+        ]
+      ]
+    },
+    {
+      "id": "receipt-after-cutoff",
+      "group": "receipts",
+      "label": "A receipt dated after the report date",
+      "changes": [
+        [
+          [
+            "receipts",
+            0,
+            "date"
+          ],
+          "2027-03-01"
+        ]
+      ]
+    },
+    {
+      "id": "receipt-above-award",
+      "group": "receipts",
+      "label": "Receipts one cent above the award",
+      "changes": [
+        [
+          [
+            "receipts",
+            0,
+            "amountMinor"
+          ],
+          "10000001"
+        ]
+      ]
+    },
+    {
+      "id": "invoice-corrected-old-allocation",
+      "group": "correction",
+      "label": "A corrected invoice with the old allocation",
+      "changes": [
+        [
+          [
+            "expenses",
+            0,
+            "revision"
+          ],
+          "invoice-v2"
+        ],
+        [
+          [
+            "expenses",
+            0,
+            "eligibleMinor"
+          ],
+          "1499999"
+        ],
+        [
+          [
+            "expenses",
+            0,
+            "evidenceRef"
+          ],
+          "corrected-invoice"
+        ]
+      ]
+    },
+    {
+      "id": "invoice-corrected-reallocated",
+      "group": "correction",
+      "label": "The corrected invoice, allocated again",
+      "changes": [
+        [
+          [
+            "expenses",
+            0,
+            "revision"
+          ],
+          "invoice-v2"
+        ],
+        [
+          [
+            "expenses",
+            0,
+            "eligibleMinor"
+          ],
+          "1499999"
+        ],
+        [
+          [
+            "expenses",
+            0,
+            "evidenceRef"
+          ],
+          "corrected-invoice"
+        ],
+        [
+          [
+            "charges",
+            0,
+            "expenseRevision"
+          ],
+          "invoice-v2"
+        ],
+        [
+          [
+            "charges",
+            0,
+            "amountMinor"
+          ],
+          "1499999"
+        ],
+        [
+          [
+            "reportRevision"
+          ],
+          "draft-v2"
+        ]
+      ]
+    },
+    {
+      "id": "award-terms-changed",
+      "group": "correction",
+      "label": "The award terms change after the allocation",
+      "changes": [
+        [
+          [
+            "expenses",
+            0,
+            "revision"
+          ],
+          "invoice-v2"
+        ],
+        [
+          [
+            "expenses",
+            0,
+            "eligibleMinor"
+          ],
+          "1499999"
+        ],
+        [
+          [
+            "expenses",
+            0,
+            "evidenceRef"
+          ],
+          "corrected-invoice"
+        ],
+        [
+          [
+            "charges",
+            0,
+            "expenseRevision"
+          ],
+          "invoice-v2"
+        ],
+        [
+          [
+            "charges",
+            0,
+            "amountMinor"
+          ],
+          "1499999"
+        ],
+        [
+          [
+            "reportRevision"
+          ],
+          "draft-v2"
+        ],
+        [
+          [
+            "awards",
+            0,
+            "revision"
+          ],
+          "terms-v2"
+        ]
+      ]
+    },
+    {
+      "id": "receipt-permission-withdrawn",
+      "group": "evidence",
+      "label": "Permission to use the bank record is withdrawn",
+      "changes": [
+        [
+          [
+            "receipts",
+            0,
+            "evidenceState"
+          ],
+          "revoked"
+        ]
+      ]
+    },
+    {
+      "id": "invoice-permission-withdrawn",
+      "group": "evidence",
+      "label": "Permission to use the invoice is withdrawn",
+      "changes": [
+        [
+          [
+            "expenses",
+            0,
+            "evidenceState"
+          ],
+          "revoked"
+        ]
+      ]
+    },
+    {
+      "id": "charge-other-project",
+      "group": "evidence",
+      "label": "A charge that belongs to another project",
+      "changes": [
+        [
+          [
+            "charges",
+            0,
+            "projectId"
+          ],
+          "other-project"
+        ]
+      ]
+    },
+    {
+      "id": "expense-before-period",
+      "group": "eligibility",
+      "label": "An expense dated before the permitted period",
+      "changes": [
+        [
+          [
+            "expenses",
+            0,
+            "date"
+          ],
+          "2027-01-31"
+        ]
+      ]
+    },
+    {
+      "id": "expense-unrelated-payroll",
+      "group": "eligibility",
+      "label": "An expense in the category unrelated payroll",
+      "changes": [
+        [
+          [
+            "expenses",
+            0,
+            "category"
+          ],
+          "unrelated-payroll"
+        ]
+      ]
+    },
+    {
+      "id": "expense-other-currency",
+      "group": "eligibility",
+      "label": "An expense in another currency",
+      "changes": [
+        [
+          [
+            "expenses",
+            0,
+            "currency"
+          ],
+          "EUR"
+        ]
+      ]
+    },
+    {
+      "id": "two-currencies",
+      "group": "currencies",
+      "label": "A second award in another currency",
+      "changes": [
+        [
+          [
+            "awards",
+            1
+          ],
+          {
+            "projectId": "synthetic-project",
+            "entityId": "synthetic-entity",
+            "currency": "EUR",
+            "minorDigits": 2,
+            "id": "award-eur",
+            "revision": "terms-v1",
+            "termsRef": "fictional-award-letter",
+            "restriction": "restricted_grant",
+            "approvedBudgetMinor": "800000",
+            "documentedAwardMinor": "800000",
+            "eligibleFrom": "2027-02-01",
+            "eligibleUntilExclusive": "2027-04-01",
+            "eligibleCategories": [
+              "research"
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

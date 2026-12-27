@@ -3,7 +3,7 @@ import { DatasetReadback } from "@/components/m8/dataset-readback";
 import { StatePanel } from "@/components/m8/state-panel";
 import { READBACK_DATASET_KEY, READBACK_LINKS, selectReadbackState } from "@/lib/m8/provider-sharing";
 import { RegistrationLanding } from "@/components/m8/registration-landing";
-export const metadata = {"title": "Data \u2014 GeFi"};
+export const metadata = {"title": "Dataset inputs \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
 import Link from "next/link";
@@ -19,6 +19,7 @@ export default async function DataPage({searchParams}: {searchParams: Promise<Re
 <nav className="acts" aria-label="Dataset review tools">
   <Link className="btn" href="/data/provider">Your provider profile</Link>
   <Link className="btn" href="/data/rights">Check dataset rights</Link>
+  <Link className="btn wrap" style={{ minHeight: 44 }} href="/workspace/datasets" prefetch={false}>Read the current decision for a stored snapshot (signed-in, service-backed; needs project access, may be unavailable, and does not cover these demo rows)</Link>
   <Link className="btn" href="/data/sharing" prefetch={false}>Choose how a dataset may be shared</Link>
   <Link className="btn" href="/data/provider-proposals">Inspect provider proposal fixture</Link>
 </nav>

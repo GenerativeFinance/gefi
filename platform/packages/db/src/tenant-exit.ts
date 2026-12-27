@@ -19,6 +19,8 @@ type Rule = { section: string; scope?: Scope; key?: string[]; columns?: Record<s
 
 const PERSONAL = "Personal data of an individual. Release needs the privacy decision in #1257.";
 const LEASE = "A credential for work in progress. It has no use after the exit.";
+const MY_WORKSPACE = { reason: "My workspace of an individual (#1256). It belongs to that person, and nobody in the organisation can read it.",
+  alternative: "The count here. The person can copy their own work from My workspace while the service runs." };
 const PROVIDER = { reason: "Records received from the payment provider, which may name a person or a payment method.",
   alternative: "The ledger and subscription rows in this package, and the invoices from the payment provider." };
 
@@ -115,6 +117,11 @@ export const EXIT_TABLES: Record<string, Rule> = {
   transport_dispatch_grants: { section: "federation" },
   transport_dispatch_attempts: { section: "federation" },
   transport_dispatch_outcomes: { section: "federation" },
+  personal_workspaces: { section: "personal", withheld: MY_WORKSPACE },
+  personal_sessions: { section: "personal", withheld: MY_WORKSPACE },
+  personal_runs: { section: "personal", withheld: MY_WORKSPACE },
+  personal_reports: { section: "personal", withheld: MY_WORKSPACE },
+  personal_report_checks: { section: "personal", withheld: MY_WORKSPACE },
 };
 
 const SCOPES: Record<Scope, string> = {
