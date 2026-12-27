@@ -1,6 +1,6 @@
 # Isolated calculation runner (#1521)
 
-`platform/services/calculation-supervisor/supervisor.py` runs one approved calculation in one container that shares nothing with the host. It uses synthetic data only. It has no `production` environment: that needs #1287. `client.py` beside it takes jobs from the API, as [Calculation jobs](calculation-jobs.md) describes.
+`platform/services/calculation-supervisor/supervisor.py` runs one approved calculation in one container that shares nothing with the host. It uses synthetic data only. It has no `production` environment: that needs #1287. `client.py` beside it takes jobs from the API, as [Calculation jobs](calculation-jobs.md) describes. The API offers no job until an operator switches that on, and no deployment does.
 
 ## What the container gets
 
