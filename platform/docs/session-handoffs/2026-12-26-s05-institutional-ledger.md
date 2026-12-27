@@ -15,6 +15,7 @@ Each PR contains the ones above it. Use merge commits. On 27 December all hosted
 | #2173 | `e2037ae1b` | 0070 | Bounded audit exports (#1557) |
 | #2177 | `cbca60584` | 0071 | Funding gaps calculated from approved cash results (#1568) |
 | #2179 | `95d20ec49` | 0072 | Dated CSV uploads and stored dated views (#1538) |
+| #2184 | `d4bec68c8` | none | Journey from an uploaded file to an audit export and the exit (#1579), with two fixes to the exit export |
 
 Numbers held by other open PRs: #2051 and #1972 use 0056 and 0057, #2130 uses 0058, #2111 uses 0060 and 0061, #2154 uses 0063 and 0064. The journal must stay in time order. If a lower number merges after this stack, its journal time must be moved later.
 
@@ -135,6 +136,7 @@ The platform treats each missing item as a refusal: only fictional funders, only
 1. #2154 and other PRs that add tables must classify them for the exit export too.
 2. Read the hosted checks of the five PRs and fix what they find.
 3. #1538: bind a stored view to a backtest once #2051 is on main.
-4. #1579: extend the journey with an upload, an audit export and the exit from #2154.
-5. #1537 on AI use, then #1558, #1567, #1570 and #1540.
-6. Audit the issues marked "Not audited" criterion by criterion.
+4. #1579, after #2184: a backtest or challenger, a failed job, a cap breach, a recalled model, rollback, and the freeze from #2154.
+5. #1257 (owner and counsel): may results from an institution's own uploaded data be passed on? Until then no report copy or funding package can be made from them.
+6. #1537 on AI use, then #1558, #1567, #1570 and #1540.
+7. Audit the issues marked "Not audited" criterion by criterion.
