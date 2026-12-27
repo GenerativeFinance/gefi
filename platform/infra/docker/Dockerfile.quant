@@ -1,8 +1,23 @@
-FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+FROM python:3.12-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS build
 WORKDIR /app
 COPY services/quant-engine/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt && pip uninstall --yes pip
+
+# The runtime's file system: the Ubuntu packages in runtime-packages.txt, each checked against its SHA-256. NumPy needs libffi8 through ctypes.
+FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2 AS runtime-files
+ARG TARGETARCH
+COPY infra/docker/runtime_files.py infra/docker/runtime-packages.txt /
+RUN python /runtime_files.py "$TARGETARCH" /runtime libffi8
+
+# The runtime: Python on Ubuntu's C and C++ libraries, without a shell, a package manager, Kerberos, SQLite or
+# the other libraries of the Python image that this service does not use. The import below fails the build if one is missing.
+FROM scratch
+COPY --from=runtime-files /runtime/ /
+ENV PATH=/usr/local/bin:/usr/bin SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+COPY --from=build /usr/local /usr/local
+WORKDIR /app
 COPY services/quant-engine/main.py .
 USER 10001:10001
+RUN ["python", "-c", "import ctypes, main, numpy, polars, pyarrow.parquet, ssl, zlib"]
 EXPOSE 8090
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8090"]

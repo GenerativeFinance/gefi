@@ -1,3 +1,4 @@
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Link from 'next/link';
 import Form from 'next/form';
 import {readProjectScenario,projectScenarioChanges,projectScenarioPin,type ProjectScenarioQuery} from '@/lib/m8/project-scenario';
@@ -12,9 +13,10 @@ export async function ProjectScenarioReference({query}:{query:ProjectScenarioQue
   <div className="row" style={{flexWrap:'wrap'}}><Link className="btn" href="/evaluation">Back to Evaluation</Link><span className="chip sim">Public synthetic reference</span><span className="chip wa">Project execution unavailable</span></div>
   <p>Read a recorded project schedule and the exact inputs behind it. These are invented contractual fixtures, not an authorized project run. A candidate input change does not recalculate or replace the retained result.</p>
   {!v&&<section className="call bad col" role="alert"><h2>Selection unavailable</h2><p>The scenario, receipt, manifest or change could not be read. No substitute result is shown.</p><Link className="btn" href={route}>Reset to the recorded reference</Link></section>}
-  <Form action={route+'#project-result'} className="card col" key={v?.query.change??'invalid'}>
+  <Form action={route+'#project-result'} className="card col">
    <div className="g2"><label className="col">Reference project scenario<select name="scenario" className="btn" defaultValue="base"><option value="base">Base project · recorded synthetic case</option></select></label>
     <label className="col">Configuration to inspect<select name="change" className="btn" defaultValue={v?.query.change??'original'}>{projectScenarioChanges.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label></div>
+   <FieldsFollowPage values={{ change: v?.query.change ?? 'original' }} />
    {v&&<><input type="hidden" name="receipt" value={v.trace.binding.receiptId}/><input type="hidden" name="manifest" value={v.trace.binding.manifestId}/></>}
    <div className="row" style={{flexWrap:'wrap'}}><button className="btn p">Read selected configuration</button><button className="btn" type="button" disabled aria-describedby="project-execution-reason">Run unavailable in reference mode</button></div>
    <p className="sm mu" id="project-execution-reason">Public reference mode has no authorized GF-M42 execution. Reviewed declaration, activation, runtime dispatch and covenant/default terms remain required. No request or new receipt is created here.</p>

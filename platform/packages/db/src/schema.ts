@@ -923,6 +923,76 @@ export const domainCashReplays = pgTable("domain_cash_replays", {
   foreignKey({ name: "domain_cash_replay_output", columns: [table.organizationId, table.outputReceiptId], foreignColumns: [domainRunOutputs.organizationId, domainRunOutputs.id] }),
 ]);
 
+/** #1264: one request to review an exact evidence bundle for one use, and each reviewer's append-only decision. */
+export const domainEvidenceReviews = pgTable("domain_evidence_reviews", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  subjectKind: text("subject_kind").notNull(),
+  subjectId: text("subject_id").notNull(),
+  resultId: text("result_id").notNull(),
+  scope: text("scope").notNull(),
+  subjectDigest: text("subject_digest").notNull(),
+  runCreatedBy: uuid("run_created_by").notNull().references(() => users.id),
+  requestedBy: uuid("requested_by").notNull().references(() => users.id),
+  reviewerIds: uuid("reviewer_ids").array().notNull(),
+  reason: text("reason").notNull(),
+  protocol: text("protocol"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_evidence_review_idempotency").on(table.organizationId, table.projectId, table.requestedBy, table.idempotencyKey),
+  unique("domain_evidence_review_scope").on(table.organizationId, table.projectId, table.id),
+  foreignKey({ name: "domain_evidence_review_result", columns: [table.organizationId, table.resultId],
+    foreignColumns: [domainExperimentResults.organizationId, domainExperimentResults.id] }),
+]);
+
+export const domainEvidenceReviewDecisions = pgTable("domain_evidence_review_decisions", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  reviewId: uuid("review_id").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  actorRole: text("actor_role").notNull(),
+  actorPermissions: text("actor_permissions").array().notNull(),
+  decision: text("decision").notNull(),
+  reason: text("reason").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_evidence_review_decision_once").on(table.reviewId, table.actorId),
+  foreignKey({ name: "domain_evidence_review_decision_review", columns: [table.organizationId, table.projectId, table.reviewId],
+    foreignColumns: [domainEvidenceReviews.organizationId, domainEvidenceReviews.projectId, domainEvidenceReviews.id] }),
+]);
+
+/** #1265: replays of a valuation run. Its trigger, runner checks and row-level security are in 0054. */
+export const domainValuationReplays = pgTable("domain_valuation_replays", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  originalRunId: text("original_run_id").notNull(),
+  originalAttemptId: text("original_attempt_id").notNull(),
+  manifestId: text("manifest_id").notNull(),
+  attemptId: text("attempt_id").notNull(),
+  outputReceiptId: text("output_receipt_id"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  requestDigest: text("request_digest").notNull(),
+  binding: jsonb("binding").notNull(),
+  result: jsonb("result").notNull(),
+  runnerSourceRevision: text("runner_source_revision"),
+  runnerSourceDigest: text("runner_source_digest"),
+  runnerEngineSha256: text("runner_engine_sha256"),
+  runnerEnvironmentDigest: text("runner_environment_digest"),
+  createdBy: uuid("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+}, table => [
+  unique("domain_valuation_replay_idempotency").on(table.organizationId, table.createdBy, table.idempotencyKey),
+  foreignKey({ name: "domain_valuation_replay_original", columns: [table.organizationId, table.originalAttemptId], foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.id] }),
+  foreignKey({ name: "domain_valuation_replay_attempt", columns: [table.organizationId, table.attemptId], foreignColumns: [domainRunAttempts.organizationId, domainRunAttempts.id] }),
+  foreignKey({ name: "domain_valuation_replay_output", columns: [table.organizationId, table.outputReceiptId], foreignColumns: [domainRunOutputs.organizationId, domainRunOutputs.id] }),
+]);
+
 const datasetScope = () => ({
   id: text("id").notNull(),
   organizationId: uuid("organization_id").notNull().references(() => organizations.id),
@@ -1086,7 +1156,300 @@ export const domainCashPolicies = pgTable("domain_cash_policies", {
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
 ]);
 
+/** One append-only history per grant application (#1569-#1573). Its rules are triggers in the migration. */
+export const domainFundingRecords = pgTable("domain_funding_records", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  applicationId: text("application_id").notNull(),
+  sequence: integer("sequence").notNull(),
+  kind: text("kind").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  record: jsonb("record"),
+  recordDigest: text("record_digest").notNull(),
+  previousDigest: text("previous_digest"),
+  packageDigest: text("package_digest"),
+  decision: text("decision"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_funding_record_sequence").on(table.organizationId, table.projectId, table.applicationId, table.sequence),
+  unique("domain_funding_record_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_funding_record_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
+/** One append-only history per institutional report, and per run with a recorded error (#1551-#1553, #1556). Its rules are triggers in the migration. */
+export const domainReportRecords = pgTable("domain_report_records", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  reportId: text("report_id").notNull(),
+  sequence: integer("sequence").notNull(),
+  kind: text("kind").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  record: jsonb("record"),
+  recordDigest: text("record_digest").notNull(),
+  previousDigest: text("previous_digest"),
+  subjectDigest: text("subject_digest"),
+  copyId: uuid("copy_id"),
+  outcome: text("outcome"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_report_record_sequence").on(table.organizationId, table.reportId, table.sequence),
+  unique("domain_report_record_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_report_record_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
+/** One append-only history of obligations and controls per project (#1555). Its rules are triggers in the migration. */
+export const domainControlRecords = pgTable("domain_control_records", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  sequence: integer("sequence").notNull(),
+  kind: text("kind").notNull(),
+  subjectId: text("subject_id").notNull(),
+  outcome: text("outcome"),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  record: jsonb("record"),
+  recordDigest: text("record_digest").notNull(),
+  previousDigest: text("previous_digest"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_control_record_sequence").on(table.organizationId, table.projectId, table.sequence),
+  unique("domain_control_record_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_control_record_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
+/** What was known here at a cutoff (#1538). Its rules are triggers in the migration. */
+export const domainDatedViews = pgTable("domain_dated_views", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  datasetId: text("dataset_id").notNull(),
+  purpose: text("purpose").notNull(),
+  cutoff: timestamp("cutoff", { withTimezone: true }).notNull(),
+  viewSha256: text("view_sha256").notNull(),
+  recordSha256: text("record_sha256").notNull(),
+  record: jsonb("record"),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_dated_view_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_dated_view_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
+/** Funding gaps calculated from stored cash results (#1568). Its rules are triggers in the migration. */
+export const domainFundingGaps = pgTable("domain_funding_gaps", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  calculationSha256: text("calculation_sha256").notNull(),
+  datedRunId: uuid("dated_run_id").notNull().references(() => domainCashRuns.id),
+  planRunId: uuid("plan_run_id").notNull().references(() => domainCashRuns.id),
+  request: jsonb("request"),
+  result: jsonb("result"),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_funding_gap_once").on(table.organizationId, table.projectId, table.calculationSha256),
+  unique("domain_funding_gap_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_funding_gap_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
+/** What one change of a person's access ended (#1517). Its rules are triggers in the migration. */
+export const domainAccessChangeReceipts = pgTable("domain_access_change_receipts", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  userId: uuid("user_id").notNull().references(() => users.id),
+  kind: text("kind").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  plan: jsonb("plan").notNull(),
+  planSha256: text("plan_sha256").notNull(),
+  sessionsEnded: integer("sessions_ended").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [unique("domain_access_change_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey)]);
+
+/** Temporary access that a second person approves (#1517). Its rules are triggers in the migration. */
+export const domainAccessElevations = pgTable("domain_access_elevations", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  elevationId: uuid("elevation_id").notNull(),
+  kind: text("kind").notNull(),
+  projectId: text("project_id").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  record: jsonb("record").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_access_elevation_once").on(table.organizationId, table.elevationId, table.kind),
+  uniqueIndex("domain_access_elevation_decision").on(table.organizationId, table.elevationId).where(sql`${table.kind} in ('approved','declined')`),
+  foreignKey({ name: "domain_access_elevation_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
+/** Who may export audit events, and what each export froze (#1557). Its rules are triggers in the migration. */
+export const domainAuditExportRecords = pgTable("domain_audit_export_records", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  sequence: integer("sequence").notNull(),
+  kind: text("kind").notNull(),
+  subjectId: text("subject_id").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  record: jsonb("record").notNull(),
+  recordDigest: text("record_digest").notNull(),
+  previousDigest: text("previous_digest"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_audit_export_record_sequence").on(table.organizationId, table.sequence),
+  unique("domain_audit_export_record_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+]);
+
+/** One append-only history per uploaded file (#1536). Its rules are triggers in the migration. The bytes are in
+ * `domain_dataset_upload_objects`, which is read and written only through `UploadObjects`. */
+export const domainDatasetUploadRecords = pgTable("domain_dataset_upload_records", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  uploadId: uuid("upload_id").notNull(),
+  sequence: integer("sequence").notNull(),
+  kind: text("kind").notNull(),
+  outcome: text("outcome"),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  record: jsonb("record"),
+  recordDigest: text("record_digest").notNull(),
+  previousDigest: text("previous_digest"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_dataset_upload_record_sequence").on(table.organizationId, table.uploadId, table.sequence),
+  unique("domain_dataset_upload_record_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_dataset_upload_record_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
 /** Internal orchestration records for grounded drafts (#188-#192); shared model/run/result envelopes stay unchanged. */
 export const groundedRecords=pgTable("grounded_records",{
  id:uuid("id").primaryKey().defaultRandom(),organizationId:uuid("organization_id").notNull().references(()=>organizations.id),modelId:uuid("model_id").notNull().references(()=>models.id),projectId:text("project_id").notNull(),kind:text("kind").notNull(),body:jsonb("body").notNull(),sha256:text("sha256").notNull(),createdBy:uuid("created_by").notNull().references(()=>users.id),createdAt:timestamp("created_at",{withTimezone:true}).defaultNow().notNull()
 });
+
+/** My workspace (#1256, migration 0060). Owned by a verified identity subject, never by a membership; organization_id is
+ * the deployment's storage partition. Forced row-level security adds the owner condition (gefi.personal_subject), and
+ * these tables are deliberately absent from the repository's table map: only the personal unit of work reads them. */
+export const personalWorkspaces = pgTable("personal_workspaces", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  identitySubject: text("identity_subject").notNull(),
+  name: text("name").notNull(),
+  noticeVersion: text("notice_version").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("personal_workspaces_one_per_person").on(table.organizationId, table.identitySubject),
+  unique("personal_workspaces_owner_key").on(table.id, table.organizationId, table.identitySubject),
+]);
+
+/** One server-side record per personal sign-in. A trigger lets the revocation be set once; rows are never deleted. */
+export const personalSessions = pgTable("personal_sessions", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  identitySubject: text("identity_subject").notNull(),
+  signInDigest: text("sign_in_digest").notNull().unique("personal_sessions_sign_in_once"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  revokedReason: text("revoked_reason"),
+});
+
+/** One row per saved version of a run. A trigger refuses every rewrite except erasing the figures once. */
+export const personalRuns = pgTable("personal_runs", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  workspaceId: uuid("workspace_id").notNull(),
+  identitySubject: text("identity_subject").notNull(),
+  runNumber: integer("run_number").notNull(),
+  version: integer("version").notNull(),
+  previousId: uuid("previous_id"),
+  engine: text("engine").notNull(),
+  inputs: jsonb("inputs"),
+  summary: jsonb("summary"),
+  digestKey: text("digest_key"),
+  inputDigest: text("input_digest").notNull(),
+  resultDigest: text("result_digest").notNull(),
+  dataClass: text("data_class").notNull(),
+  noticeVersion: text("notice_version").notNull(),
+  consentedAt: timestamp("consented_at", { withTimezone: true }).notNull(),
+  requestKeyDigest: text("request_key_digest").notNull(),
+  requestDigest: text("request_digest").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  erasedAt: timestamp("erased_at", { withTimezone: true }),
+}, table => [
+  unique("personal_runs_version_once").on(table.workspaceId, table.runNumber, table.version),
+  unique("personal_runs_request_once").on(table.workspaceId, table.requestKeyDigest),
+  unique("personal_runs_version_key").on(table.id, table.workspaceId, table.runNumber),
+  foreignKey({ name: "personal_runs_workspace", columns: [table.workspaceId, table.organizationId, table.identitySubject],
+    foreignColumns: [personalWorkspaces.id, personalWorkspaces.organizationId, personalWorkspaces.identitySubject] }),
+  foreignKey({ name: "personal_runs_previous", columns: [table.previousId, table.workspaceId, table.runNumber],
+    foreignColumns: [table.id, table.workspaceId, table.runNumber] }),
+]);
+
+/** Stored private report drafts (#1256, migration 0061): one row per report version. A record of choices, not of
+ * figures: the saved run version it cites, that version's result digest and the fixed parts. Never rewritten or deleted. */
+export const personalReports = pgTable("personal_reports", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  workspaceId: uuid("workspace_id").notNull(),
+  identitySubject: text("identity_subject").notNull(),
+  reportNumber: integer("report_number").notNull(),
+  version: integer("version").notNull(),
+  previousId: uuid("previous_id"),
+  runId: uuid("run_id").notNull(),
+  runNumber: integer("run_number").notNull(),
+  runVersion: integer("run_version").notNull(),
+  runResultDigest: text("run_result_digest").notNull(),
+  contents: jsonb("contents").notNull(),
+  audience: text("audience").notNull(),
+  requestKeyDigest: text("request_key_digest").notNull(),
+  requestDigest: text("request_digest").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("personal_reports_version_once").on(table.workspaceId, table.reportNumber, table.version),
+  unique("personal_reports_request_once").on(table.workspaceId, table.requestKeyDigest),
+  unique("personal_reports_version_key").on(table.id, table.workspaceId, table.reportNumber),
+  unique("personal_reports_owner_key").on(table.id, table.organizationId, table.identitySubject),
+  foreignKey({ name: "personal_reports_workspace", columns: [table.workspaceId, table.organizationId, table.identitySubject],
+    foreignColumns: [personalWorkspaces.id, personalWorkspaces.organizationId, personalWorkspaces.identitySubject] }),
+  foreignKey({ name: "personal_reports_previous", columns: [table.previousId, table.workspaceId, table.reportNumber],
+    foreignColumns: [table.id, table.workspaceId, table.reportNumber] }),
+  foreignKey({ name: "personal_reports_run", columns: [table.runId, table.workspaceId, table.runNumber],
+    foreignColumns: [personalRuns.id, personalRuns.workspaceId, personalRuns.runNumber] }),
+]);
+
+/** The owner's own checks for one report version, recorded once. Not an independent review. */
+export const personalReportChecks = pgTable("personal_report_checks", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  identitySubject: text("identity_subject").notNull(),
+  reportId: uuid("report_id").notNull().unique("personal_report_checks_once"),
+  checks: jsonb("checks").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  foreignKey({ name: "personal_report_checks_report", columns: [table.reportId, table.organizationId, table.identitySubject],
+    foreignColumns: [personalReports.id, personalReports.organizationId, personalReports.identitySubject] }),
+]);

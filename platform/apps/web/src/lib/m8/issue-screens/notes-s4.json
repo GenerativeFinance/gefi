@@ -67,10 +67,10 @@
    {
     "title": "Start condition and dependencies",
     "paragraphs": [
-     "Begins after the #103 result design and the project evaluation contract (#1548) are available. All the issues below are still open. Work on #1548 is on a branch, and no project route runs a study yet."
+     "Begins after the #103 result design and the project evaluation contract (#1548) are available. All the issues below are still open. For #1548, an offline reference for one request and one result is on main (#1956), and no project route runs a study yet."
     ],
     "items": [
-     "#1548 reproducible evaluations through the project API (branch only)",
+     "#1548 reproducible evaluations through the project API (open; offline reference only)",
      "#103 result design",
      "#1529 workspace task resume",
      "#1530 result-bound metrics and comparison policy",
@@ -99,7 +99,7 @@
      "Link to the implementation revision that shows each screen state, with the sources for average error, folds, months left out and months missing.",
      "Steps to repeat reload and reopen for queued, running, interrupted, cancelled, blocked and completed studies, with observed and expected results.",
      "A browser and keyboard-only check of the comparison and the download, with a named reviewer role. This board does not prove that a run succeeded.",
-     "The limits that remain: F10 counts 2 of 3 months, F11 has no result, and the final test months were already seen. Also open: the interval method, the least number of months and prices. Keep private evidence outside GitHub. #1287 governs any customer data."
+     "The limits that remain: F10 counts 2 of 3 months, F11 has no result, and the final test months were already seen. Not set yet for this study: the interval method, the least number of months and prices. The owner decided on 23 Dec 2026 that each study protocol fixes its limits, with a reason, before it runs (#1258). Keep private evidence outside GitHub. #1287 governs any customer data."
     ],
     "ordered": false
    }
@@ -170,16 +170,16 @@
    {
     "title": "Start condition and dependencies",
     "paragraphs": [
-     "Begins when #1255 selects cash review as an expansion after the #1250 review. It has not been selected, so this screen is a proposal."
+     "Begins only if the owner selects cash review after the #1250 review. On 24 Dec 2026 the owner named the fund workflow as the next one (#1255), not cash review, so this screen is a proposal."
     ],
     "items": [
-     "#1255 expansion decision",
+     "#1255 next workflow, answered by the owner on 24 Dec 2026: fund, not cash review",
      "#1250 pilot review",
      "#1548",
      "#113 / #144 / #161 models",
      "#1266 / #1279 run input origin and frozen-input reproduction",
      "#1239 closed on 22 Dec 2026",
-     "Group rules: open pull request #1881, not on main"
+     "Group rules: #1881, on main as an offline reference"
     ],
     "ordered": false
    },
@@ -202,7 +202,7 @@
      "Test output for the 125,000 / 40,000 / 120,000 / 10,000 case (need 45,000) and for the transfer from Friday to Tuesday (need EUR 60,000), observed against expected.",
      "Accessible browser check and named reviewer role; a mockup cannot prove reconciliation or saving succeeded.",
      "Held-out company cohort: due-date vs challenger schedules on timely and 24-hour-delayed feeds at horizons 1–13, with misses, false alarms, absolute gap error, defined loss and paired uncertainty; not started.",
-     "List unresolved limits (accuracy not assessed; group rules not on main; bank holidays not known; USD 25,000 of invoice INV-204 unresolved on 14 Dec 2026) and keep private evidence outside GitHub; synthetic fixtures only, #1287 for any customer data."
+     "List unresolved limits (accuracy not assessed; group rules on main only as an offline reference; bank holidays not known; USD 25,000 of invoice INV-204 unresolved on 14 Dec 2026) and keep private evidence outside GitHub; synthetic fixtures only, #1287 for any customer data."
     ],
     "ordered": false
    }
@@ -566,7 +566,7 @@
    {
     "title": "Start condition and dependencies",
     "paragraphs": [
-     "Begins when a paper strategy or valuation replay is selected under #1258."
+     "Begins when a paper strategy or valuation replay is selected. None is selected yet. The owner decided on 23 Dec 2026 to keep GeFi’s own checks around its backtest code, and to try an outside engine only if a strategy workflow is chosen (#1258)."
     ],
     "items": [
      "#1548",
@@ -669,7 +669,7 @@
    {
     "title": "Start condition and dependencies",
     "paragraphs": [
-     "Not met: the fund workflow is not confirmed. The other two conditions are done: #775 is merged and #1247 is closed. Status at 23 Dec 2026:"
+     "On 24 Dec 2026 the owner named the fund workflow, GF-M39 to GF-M40, as the next one once #775 merges (#1255). #775 is merged and #1247 is closed. The work after the pilot still follows #1250, so this screen is a proposal. Status of the issues at 23 Dec 2026:"
     ],
     "items": [
      "#1548: open",

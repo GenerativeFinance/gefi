@@ -1511,9 +1511,7 @@ function View({ v }: { v: Values }) {
                           None yet
                           <br />
                           <span style={st.muted}>
-                            Proposed: open pull request #1850, revision e09a95e84, checked on 24 Dec 2026. Not wired to anything. According
-                            to its text, the owner answered rows 1 and 2 of #1257 (data classes, first sources and licence routing) on 23
-                            Dec 2026.
+                            Proposed: open pull request #1850, revision e09a95e84, checked on 24 Dec 2026. Not wired to anything. The owner answered all six rows of #1257 (data classes, first sources and licence routing) on 23 and 25 Dec 2026. Counsel has not reviewed the answers.
                           </span>
                         </li>
                         <li style={st.logEntry}>
@@ -1539,8 +1537,8 @@ function View({ v }: { v: Values }) {
                           /workspace/datasets
                           <br />
                           <span style={st.muted}>
-                            On main it accepts only snapshots with exactly one record. It would refuse these 12 rows, so “usable” holds in
-                            this demo only.
+                            On main it accepts only snapshots with exactly one record. It would refuse these 12 rows, so accepting them
+                            works in this demo only.
                           </span>
                         </li>
                         <li style={st.logEntry}>
@@ -1571,8 +1569,8 @@ function View({ v }: { v: Values }) {
           </div>
           <p style={st.lead}>
             A. Okafor approved the mapping and resumed (simulated). All 4 pages are read, and all 12 rows match FILE-0045: USD 15,990.00 on
-            both sides. RUN-2350 stays blocked until M. Haddad accepts the rows as SNAP-0082-v1. This is an example. The button starts the
-            demo again and opens this point.
+            both sides. RUN-2350 stays blocked. M. Haddad has to accept the rows as SNAP-0082-v1, and the permitted uses of DS-082 have to
+            be recorded. This is an example. The button starts the demo again and opens this point.
           </p>
           <div>
             <button type="button" onClick={v.back?.next} style={st.buttonPrimaryBase}>

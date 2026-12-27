@@ -44,6 +44,13 @@ class ImageSbomTests(unittest.TestCase):
         self.assertEqual(purls["@fixture/ui"], "pkg:npm/%40fixture/ui@2.0.0")
         self.assertEqual(purls["left-pad"], "pkg:npm/left-pad@1.3.0")
 
+    def test_a_package_url_names_the_distribution_the_image_states(self):
+        inventory, binding = load("verifier")
+        purls = {c["name"]: c.get("purl") for c in image_sbom.convert(inventory, {**binding, "distribution": "ubuntu"})["components"]}
+        self.assertEqual(purls["fixture-curl"], "pkg:deb/ubuntu/fixture-curl@7.88.1-10+fixture1?arch=amd64")
+        with self.assertRaisesRegex(image_sbom.SbomError, "distribution_unknown"):
+            image_sbom.convert(inventory, {**binding, "distribution": "alpine"})
+
     def test_the_schema_rejects_a_broken_document(self):
         document = image_sbom.convert(*load("api"))
         for mutate in (lambda d: d.update(bogus=1), lambda d: d["components"][0].update(type="banana"),

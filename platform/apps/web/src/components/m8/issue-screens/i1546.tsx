@@ -547,7 +547,7 @@ function View({ v }: { v: Values }) {
                 </button>
               </div>
               <p id="pu1546" style={st.tinyMuted}>
-                Unavailable. Opening the marketplace is an open decision (#1255).
+                Unavailable. The owner decided on 24 Dec 2026 to keep the marketplace closed for 12 months (#1255). The start date is not set, and legal has not reviewed this.
               </p>
               <div style={st.row}>
                 <button type="button" aria-disabled="true" aria-describedby="in1546" style={st.buttonHeld}>
@@ -1076,7 +1076,9 @@ function View({ v }: { v: Values }) {
               </button>
               {v.src?.open ? (
                 <div style={st.disclosureBody}>
-                  <p style={st.smallMuted}>The field names come from proposed change #1905, which is not in the product.</p>
+                  <p style={st.smallMuted}>
+                    The field names come from #1905, which is on main as an offline reference. Nothing in the product calls it.
+                  </p>
                   {v.wide ? (
                     <table className={css.table} style={st.tableClip}>
                       <caption style={st.caption}>Values and sources</caption>

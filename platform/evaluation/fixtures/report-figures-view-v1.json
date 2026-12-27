@@ -1,0 +1,91 @@
+{
+  "schema": "gefi.report-figures-view-plan.v1",
+  "scope": "public_synthetic_reference_only",
+  "note": "Replays the six cases of the registered number check named in study.id, unchanged. The first producer computes the figures; the others are the gefi_quant files it imports. The three unit-test cases in lp-report-facts-fixtures.json are a different set and are not used here.",
+  "producers": [
+    {
+      "path": "services/quant-engine/gefi_quant/lp_report_facts.py",
+      "sourceRevision": "329de323142310761738f364eccf32c56c60787c",
+      "sha256": "c09c912c30e3135c14afa5b59a036ba04d14e9731d8cb87075efdd056d3bc6cb"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/cash.py",
+      "sourceRevision": "3a5e016c532177a0953adc3424bfcc80494c8f7d",
+      "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/debt.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/fund_performance.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "2eee47c886329768bcdac977e013fc7247edfd988ff0cb28a0a2030c1634dd23"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/cap_table.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/discounting.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/dated_returns.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/grounding.py",
+      "sourceRevision": "329de323142310761738f364eccf32c56c60787c",
+      "sha256": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/reference_common.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+    }
+  ],
+  "study": {
+    "id": "lp-report-facts-2026-12-04",
+    "inputs": {
+      "path": "services/quant-engine/tests/reference_studies/lp-report-facts-2026-12-04-inputs.json",
+      "sourceRevision": "da8356ec8df5e6d28b2785088b96a7cf5d5c8b83",
+      "sha256": "b43b4dd6eb8e5e56fb1ebdecea93bbd043ba9ea2310b387a02293d6c5332b755"
+    },
+    "observed": {
+      "path": "services/quant-engine/tests/reference_studies/lp-report-facts-2026-12-04-observed.json",
+      "sourceRevision": "2e538e0d0af9a87951ffed444c9d149575a1bedf",
+      "sha256": "0ebdd37d0a29ea2a0c23e76a5b5c41d68af5f203c407ec60a2083d40f645b8be"
+    }
+  },
+  "cases": [
+    {
+      "id": "reference-fund-scope",
+      "label": "Fund figures that add up"
+    },
+    {
+      "id": "investor-scope",
+      "label": "One investor's net figures"
+    },
+    {
+      "id": "mark-correction",
+      "label": "A corrected mark, with investor amounts that add up"
+    },
+    {
+      "id": "allocation-mismatch",
+      "label": "Investor amounts that do not add up"
+    },
+    {
+      "id": "unknown-investor-scope",
+      "label": "An investor who is not in the fund"
+    },
+    {
+      "id": "proof-required-blocked",
+      "label": "A request for a full proof of the calculation"
+    }
+  ]
+}
