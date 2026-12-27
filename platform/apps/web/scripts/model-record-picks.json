@@ -1319,18 +1319,20 @@
    }
   },
   "GF-M33": {
+   "version": {"file":"vc-portfolio-1.0.0.json","chosenBy":"admitted"},
+   "question": [{"kind":"study","file":"platform/evaluation/gfm_protocols/GF-M33.json","at":"researchQuestion.question"}],
    "outputs": [
-    {"path":"fundNavMinor","label":"Value of the fund, holdings and cash","kind":"number"},
-    {"path":"fundMetrics.tvpi","label":"Value and payments back for each unit paid in","kind":"number"},
-    {"path":"fundMetrics.dpi","label":"Payments back for each unit paid in","kind":"number"},
+    {"path":"fundNavMinor","label":"Value of the fund, holdings and cash","kind":"minor_units","unit":"units.money"},
+    {"path":"fundMetrics.tvpi","label":"Value and payments back for each unit paid in","kind":"ratio","unit":"units.multiples"},
+    {"path":"fundMetrics.dpi","label":"Payments back for each unit paid in","kind":"ratio","unit":"units.multiples"},
     {"path":"positions","label":"Holdings with their value and return","kind":"rows"}
    ],
    "inputs": [
     {"path":"fundingEvents","label":"Money paid in by investors","kind":"rows"},
     {"path":"lpDistributions","label":"Money paid back to investors","kind":"rows"},
     {"path":"positions","label":"Holdings with their purchases and sales","kind":"rows"},
-    {"path":"positions[0].mark.valueMinor","label":"Latest value of each holding","kind":"number","exampleLabel":"Latest value of holding A"},
-    {"path":"maxMarkAgeDays","label":"Oldest value that is accepted, in days","kind":"number"}
+    {"path":"positions[0].mark.valueMinor","label":"Latest value of each holding","kind":"minor_units","unit":"units.positionMoney","exampleLabel":"Latest value of holding A"},
+    {"path":"maxMarkAgeDays","label":"Oldest value that is accepted","kind":"duration","unit":"units.counts"}
    ],
    "method": {
     "give": "You give the money that investors paid in and got back, every purchase and sale of each holding, the latest value of each holding with its date, and exchange rates where they are needed.",
@@ -1348,8 +1350,8 @@
     "output": "cases[capital-call-partial-exit-lp-distribution].observed",
     "working": ["cases[capital-call-partial-exit-lp-distribution].reference"],
     "outputs": [
-     {"path":"fundCashMinor","label":"Cash of the fund","kind":"number"},
-     {"path":"positions[0].metrics.tvpi","label":"Value and payments back of holding A, for each unit invested","kind":"number"}
+     {"path":"fundCashMinor","label":"Cash of the fund","kind":"minor_units","unit":"units.money"},
+     {"path":"positions[0].metrics.tvpi","label":"Value and payments back of holding A, for each unit invested","kind":"ratio","unit":"units.multiples"}
     ],
     "origin": {"at":"scope"}
    },
@@ -1360,11 +1362,9 @@
    "rounding": [{"file":"platform/services/quant-engine/VC-PORTFOLIO-HANDOFF.md","quote":"Conversion rounds half to even per record."}],
    "missingValues": [
     {"file":"platform/services/quant-engine/VC-PORTFOLIO-HANDOFF.md","quote":"zero denominators remain unavailable. Marks require explicit max age/block-or-warning policy."}
-   ],
-   "units": [
-    {"file":"platform/services/quant-engine/VC-PORTFOLIO-HANDOFF.md","quote":"All cash/marks are canonical nonnegative int64 minor-unit strings, with explicit currency/precision."}
    ]
   },
+
   "GF-M34": {
    "version": {"file":"cap-table-1.0.0.json","chosenBy":"admitted"},
    "question": [
@@ -1644,7 +1644,8 @@
    }
   },
   "GF-M40": {
-   "version": {"file":"fund-performance-1.0.1.json","chosenBy":"only"},
+   "version": {"file":"fund-performance-1.0.1.json","chosenBy":"admitted"},
+   "question": [{"kind":"study","file":"platform/evaluation/gfm_protocols/GF-M40.json","at":"researchQuestion.question"}],
    "outputs": [
     {"path":"net.tvpi","label":"Value and payments back for each unit paid in, after fees","kind":"ratio","unit":"units.multiples"},
     {"path":"net.dpi","label":"Payments back for each unit paid in, after fees","kind":"ratio","unit":"units.multiples"},

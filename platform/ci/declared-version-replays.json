@@ -1040,6 +1040,13 @@
    "test": "services/quant-engine/tests/test_underwriting_pricing.py::UnderwritingPricingTests.test_versioned_reference_study_replays"
   },
   {
+   "version": "vc-portfolio-1.0.0",
+   "entry": "gefi_quant.vc_portfolio.vc_portfolio",
+   "evidence": "services/quant-engine/tests/reference_studies/vc-portfolio-s04-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_fund_declarations.py::PortfolioDeclaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "vc-valuation-1.0.0",
    "entry": "gefi_quant.vc_valuation.vc_valuation",
    "evidence": "services/quant-engine/tests/reference_studies/vc-valuation-2026-12-04-observed.json",

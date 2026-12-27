@@ -1,0 +1,435 @@
+{
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "startDate": "2024-01-01",
+    "asOfDate": "2026-12-31",
+    "openingCashMinor": "0",
+    "fundingEvents": [
+      {
+        "id": "call-1",
+        "date": "2024-01-15",
+        "amountMinor": "600000000"
+      },
+      {
+        "id": "call-2",
+        "date": "2025-01-15",
+        "amountMinor": "400000000"
+      }
+    ],
+    "lpDistributions": [
+      {
+        "id": "payout-1",
+        "date": "2026-07-01",
+        "amountMinor": "200000000"
+      }
+    ],
+    "maxMarkAgeDays": 180,
+    "stalePolicy": "allow_with_warning",
+    "accountingPolicy": "whole_as_converted_units_no_fund_fees",
+    "positions": [
+      {
+        "id": "company-a",
+        "currency": "USD",
+        "minorDigits": 2,
+        "sector": "software",
+        "vintage": 2024,
+        "events": [
+          {
+            "id": "buy",
+            "date": "2024-02-01",
+            "kind": "invest",
+            "shares": "1000000",
+            "amountMinor": "300000000"
+          },
+          {
+            "id": "part-sale",
+            "date": "2026-06-15",
+            "kind": "sell",
+            "shares": "400000",
+            "amountMinor": "240000000"
+          }
+        ],
+        "mark": {
+          "id": "company-a-mark",
+          "date": "2026-12-31",
+          "valueMinor": "450000000",
+          "companyFullyDilutedUnits": "10000000"
+        }
+      },
+      {
+        "id": "company-b",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "sector": "health",
+        "vintage": 2025,
+        "events": [
+          {
+            "id": "buy",
+            "date": "2025-02-01",
+            "kind": "invest",
+            "shares": "800000",
+            "amountMinor": "250000000"
+          }
+        ],
+        "mark": {
+          "id": "company-b-mark",
+          "date": "2026-06-30",
+          "valueMinor": "300000000",
+          "companyFullyDilutedUnits": "8000000"
+        }
+      },
+      {
+        "id": "company-c",
+        "currency": "USD",
+        "minorDigits": 2,
+        "sector": "software",
+        "vintage": 2024,
+        "events": [
+          {
+            "id": "buy",
+            "date": "2024-03-01",
+            "kind": "invest",
+            "shares": "500000",
+            "amountMinor": "100000000"
+          },
+          {
+            "id": "closed",
+            "date": "2026-03-31",
+            "kind": "write_off",
+            "shares": "500000",
+            "amountMinor": "0"
+          }
+        ],
+        "mark": {
+          "id": "company-c-mark",
+          "date": "2026-03-31",
+          "valueMinor": "0",
+          "companyFullyDilutedUnits": "5000000"
+        }
+      }
+    ],
+    "fxQuotes": [
+      {
+        "id": "eur-2025-02-01",
+        "currency": "EUR",
+        "date": "2025-02-01",
+        "baseMinorPerForeignMinorNumerator": "26",
+        "baseMinorPerForeignMinorDenominator": "25"
+      },
+      {
+        "id": "eur-2026-06-30",
+        "currency": "EUR",
+        "date": "2026-06-30",
+        "baseMinorPerForeignMinorNumerator": "11",
+        "baseMinorPerForeignMinorDenominator": "10"
+      }
+    ]
+  },
+  "output": {
+    "model": "GF-M33",
+    "modelVersion": "vc-portfolio-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "currency": "USD",
+    "minorDigits": 2,
+    "positions": [
+      {
+        "id": "company-a",
+        "sector": "software",
+        "vintage": 2024,
+        "units": "600000",
+        "ownership": {
+          "numerator": "3",
+          "denominator": "50"
+        },
+        "markId": "company-a-mark",
+        "markAgeDays": 0,
+        "stale": false,
+        "navMinor": "450000000",
+        "paidInMinor": "300000000",
+        "distributedMinor": "240000000",
+        "metrics": {
+          "dpi": {
+            "status": "finite",
+            "numerator": "4",
+            "denominator": "5"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "3",
+            "denominator": "2"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "23",
+            "denominator": "10"
+          },
+          "irr": {
+            "status": "unique",
+            "annualRate": 0.3590546086989152,
+            "dayCount": "ACT/365F",
+            "lowerAnnualRate": "0.359054608698915152742628248728798067968867111817107858023762564018676",
+            "upperAnnualRate": "0.359054608698915190463971206240502686916382941043307287595437799125269",
+            "npvResidualMinor": "-1.6144131485320515048496315292425595886208887096315525E-9",
+            "iterations": 61,
+            "rateAbsoluteTolerance": "1e-12",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "method": "single_sign_change_ACT_365F"
+          },
+          "tvpiResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "trace": [
+          {
+            "eventId": "buy",
+            "date": "2024-02-01",
+            "closingUnits": "1000000",
+            "baseAmountMinor": "300000000"
+          },
+          {
+            "eventId": "part-sale",
+            "date": "2026-06-15",
+            "closingUnits": "600000",
+            "baseAmountMinor": "240000000"
+          }
+        ]
+      },
+      {
+        "id": "company-b",
+        "sector": "health",
+        "vintage": 2025,
+        "units": "800000",
+        "ownership": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "markId": "company-b-mark",
+        "markAgeDays": 184,
+        "stale": true,
+        "navMinor": "330000000",
+        "paidInMinor": "260000000",
+        "distributedMinor": "0",
+        "metrics": {
+          "dpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "33",
+            "denominator": "26"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "33",
+            "denominator": "26"
+          },
+          "irr": {
+            "status": "unique",
+            "annualRate": 0.13277516578294588,
+            "dayCount": "ACT/365F",
+            "lowerAnnualRate": "0.132775165782945879589143314305042077881617082830303875900567149668751",
+            "upperAnnualRate": "0.132775165782946005352450391885579637594659421602884949870895319146612",
+            "npvResidualMinor": "2.219219806809698935498153455855814654125816371337149E-10",
+            "iterations": 59,
+            "rateAbsoluteTolerance": "1e-12",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "method": "single_sign_change_ACT_365F"
+          },
+          "tvpiResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "trace": [
+          {
+            "eventId": "buy",
+            "date": "2025-02-01",
+            "closingUnits": "800000",
+            "baseAmountMinor": "260000000"
+          }
+        ]
+      },
+      {
+        "id": "company-c",
+        "sector": "software",
+        "vintage": 2024,
+        "units": "0",
+        "ownership": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "markId": "company-c-mark",
+        "markAgeDays": 275,
+        "stale": false,
+        "navMinor": "0",
+        "paidInMinor": "100000000",
+        "distributedMinor": "0",
+        "metrics": {
+          "dpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rvpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "tvpi": {
+            "status": "finite",
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "irr": {
+            "status": "undefined",
+            "reason": "no_opposite_sign_cashflows",
+            "annualRate": null,
+            "method": "single_sign_change_ACT_365F"
+          },
+          "tvpiResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "trace": [
+          {
+            "eventId": "buy",
+            "date": "2024-03-01",
+            "closingUnits": "500000",
+            "baseAmountMinor": "100000000"
+          },
+          {
+            "eventId": "closed",
+            "date": "2026-03-31",
+            "closingUnits": "0",
+            "baseAmountMinor": "0"
+          }
+        ]
+      }
+    ],
+    "holdingNavMinor": "780000000",
+    "fundCashMinor": "380000000",
+    "fundNavMinor": "1160000000",
+    "fundMetrics": {
+      "dpi": {
+        "status": "finite",
+        "numerator": "1",
+        "denominator": "5"
+      },
+      "rvpi": {
+        "status": "finite",
+        "numerator": "29",
+        "denominator": "25"
+      },
+      "tvpi": {
+        "status": "finite",
+        "numerator": "34",
+        "denominator": "25"
+      },
+      "irr": {
+        "status": "unique",
+        "annualRate": 0.1309018659708513,
+        "dayCount": "ACT/365F",
+        "lowerAnnualRate": "0.130901865970851295265997521786283623222924698928053763848613999671434",
+        "upperAnnualRate": "0.130901865970851310960413649191182719293558510077900127567050299915382",
+        "npvResidualMinor": "9.1784135878559408993671182324816858679739854540633683E-9",
+        "iterations": 62,
+        "rateAbsoluteTolerance": "1e-12",
+        "npvAbsoluteToleranceMinor": "1e-8",
+        "logOnePlusRateBounds": [
+          "-32",
+          "32"
+        ],
+        "method": "single_sign_change_ACT_365F"
+      },
+      "tvpiResidual": {
+        "numerator": "0",
+        "denominator": "1"
+      }
+    },
+    "cashPoints": [
+      {
+        "date": "2024-01-01",
+        "kind": "opening",
+        "cashMinor": "0"
+      },
+      {
+        "date": "2024-01-15",
+        "kind": "posting",
+        "cashMinor": "600000000"
+      },
+      {
+        "date": "2024-02-01",
+        "kind": "posting",
+        "cashMinor": "300000000"
+      },
+      {
+        "date": "2024-03-01",
+        "kind": "posting",
+        "cashMinor": "200000000"
+      },
+      {
+        "date": "2025-01-15",
+        "kind": "posting",
+        "cashMinor": "600000000"
+      },
+      {
+        "date": "2025-02-01",
+        "kind": "posting",
+        "cashMinor": "340000000"
+      },
+      {
+        "date": "2026-03-31",
+        "kind": "posting",
+        "cashMinor": "340000000"
+      },
+      {
+        "date": "2026-06-15",
+        "kind": "posting",
+        "cashMinor": "580000000"
+      },
+      {
+        "date": "2026-07-01",
+        "kind": "posting",
+        "cashMinor": "380000000"
+      }
+    ],
+    "fundingStatus": "funded",
+    "cashResidualMinor": "0",
+    "navResidualMinor": "0",
+    "staleHoldingNavShare": {
+      "numerator": "11",
+      "denominator": "26"
+    },
+    "sectorNavMinor": {
+      "health": "330000000",
+      "software": "450000000"
+    },
+    "fxQuoteIdsUsed": [
+      "eur-2025-02-01",
+      "eur-2026-06-30"
+    ],
+    "vintageNavMinor": {
+      "2024": "450000000",
+      "2025": "330000000"
+    },
+    "metricBasis": "gross_no_fund_fees_net_metrics_unavailable",
+    "benchmark": {
+      "status": "unavailable",
+      "reason": "no_approved_cohort"
+    }
+  }
+}

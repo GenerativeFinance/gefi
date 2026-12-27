@@ -93,8 +93,10 @@ const depegOutput = z.object({ model: z.literal("GF-M86"), modelVersion: z.strin
 
 // These versions either treat every row they were sent or refuse the input, so they state no computation status.
 // `sent` is the input list, `rows` the result list that has to name the same ids in the same order.
-type CompleteResult = { model: string; sent: string; rows: string; id: string; sorted?: true; clauses?: true };
+// With `cash` the result says whether the supplied records spend money that is not there.
+type CompleteResult = { model: string; sent: string; rows: string; id: string; sorted?: true; clauses?: true; cash?: true };
 const completeResults: Record<string, CompleteResult> = {
+  "vc-portfolio-1_0_0": { model: "GF-M33", sent: "positions", rows: "positions", id: "id", cash: true },
   "cap-table-1_0_0": { model: "GF-M34", sent: "events", rows: "trace", id: "id" },
   // The result lists the classes in the order of their ids.
   "waterfall-1_0_0": { model: "GF-M35", sent: "classes", rows: "classes", id: "classId", sorted: true, clauses: true },
@@ -103,6 +105,10 @@ const completeResults: Record<string, CompleteResult> = {
   "capital-budgeting-1_0_1": { model: "GF-M41", sent: "projects", rows: "projects", id: "id" },
 };
 const completeOutput = z.looseObject({ ...moneyContext.shape, model: z.string(), modelVersion: z.string() });
+const cashOutput = z.object({ fundingStatus: z.enum(["funded", "unfunded"]) });
+// GF-M40 has two lists of payments, and lists the ids of each in alphabetical order.
+const performanceOutput = z.object({ ...moneyContext.shape, model: z.literal("GF-M40"), modelVersion: z.string(), asOfDate: z.string(),
+  gross: z.object({ sourceFlowIds: z.array(z.string()) }), net: z.object({ sourceFlowIds: z.array(z.string()) }) });
 const idsOf = (rows: unknown, key: string) => z.array(z.looseObject({ [key]: z.string() })).parse(rows).map(row => row[key] as string);
 
 // Where a version's input holds its currency and exponent, when that is not the top level.
@@ -168,6 +174,16 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     if (result.model !== complete.model || result.modelVersion !== tag || result.currency !== expected.currency || result.minorDigits !== expected.minorDigits
         || (complete.clauses && result.unresolvedClauseCount !== 0)
         || canonical(idsOf(result[complete.rows], complete.id)) !== canonical(complete.sorted ? sent.sort() : sent)) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    if (complete.cash && cashOutput.parse(output).fundingStatus === "unfunded") return { status: "blocked", reason: "unfunded" } as const;
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "fund-performance-1_0_1") {
+    const result = performanceOutput.parse(output);
+    if (result.modelVersion !== tag || result.currency !== expected.currency || result.minorDigits !== expected.minorDigits || result.asOfDate !== input.asOfDate
+        || (["gross", "net"] as const).some(name =>
+          canonical(result[name].sourceFlowIds) !== canonical(idsOf(z.looseObject({ flows: z.unknown() }).parse(input[name]).flows, "id").sort()))) {
       throw new Error("valuation_output_identity_mismatch");
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;

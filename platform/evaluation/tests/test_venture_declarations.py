@@ -14,7 +14,8 @@ QUANT = PLATFORM / "services/quant-engine"
 DECLARATIONS = QUANT / "declarations"
 sys.path.insert(0, str(QUANT / "tests"))
 
-from build_venture_declarations import VERSIONS, documents, text  # noqa: E402
+import build_venture_declarations  # noqa: E402
+from build_deal_model_declarations import text  # noqa: E402
 from gefi_quant.cash import NumericalError  # noqa: E402
 from gfm_protocol_versions import load_protocol  # noqa: E402
 from wrong_engine import report_with  # noqa: E402
@@ -27,10 +28,11 @@ def exact(value):
 class Declared:
     """What every declaration has to hold. The class of each model names its version and its cases."""
     NAME = None
+    BUILDER = build_venture_declarations
 
     @classmethod
     def setUpClass(cls):
-        cls.engine = staticmethod(VERSIONS[cls.NAME][2])
+        cls.engine = staticmethod(cls.BUILDER.VERSIONS[cls.NAME][2])
         cls.declaration = json.loads((DECLARATIONS / f"{cls.NAME}.json").read_text())
         cls.published = json.loads((DECLARATIONS / f"{cls.NAME}-example.json").read_text())
         for key in ("inputSchema", "outputSchema"):
@@ -56,7 +58,7 @@ class Declared:
         return error.exception.code
 
     def check_files(self):
-        for file, document in documents():
+        for file, document in self.BUILDER.documents():
             if file.startswith(self.NAME):
                 self.assertEqual((DECLARATIONS / file).read_text(), text(document), file)
         self.assertEqual(self.run_valid(self.published["input"]), self.published["output"])

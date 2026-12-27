@@ -12,6 +12,8 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M29 Growth equity | `growth-equity-1_0_0` | `growth-equity-1.0.0.json` |
 | GF-M30 IPO | `ipo-1_0_0` | `ipo-1.0.0.json` |
 | GF-M35 Waterfall distribution | `waterfall-1_0_0` | `waterfall-1.0.0.json` |
+| GF-M33 Venture portfolio | `vc-portfolio-1_0_0` | `vc-portfolio-1.0.0.json` |
+| GF-M40 Fund performance | `fund-performance-1_0_1` | `fund-performance-1.0.1.json` |
 | GF-M34 Cap table | `cap-table-1_0_0` | `cap-table-1.0.0.json` |
 | GF-M37 Follow-on comparison | `follow-on-1_0_0` | `follow-on-1.0.0.json` |
 | GF-M41 Capital budgeting | `capital-budgeting-1_0_1` | `capital-budgeting-1.0.1.json` |
@@ -73,6 +75,8 @@ fees cannot be paid at any price. Otherwise it is `passed`, and prices marked `b
 | Model | `blocked` when | What `passed` does not say |
 | --- | --- | --- |
 | GF-M35 | Never. Rights that it does not support are refused, for example `UNRESOLVED_PREFERENCE_CLAUSE` or `COMMON_RESIDUAL_CLASS_REQUIRED` | Nobody has compared the rights with a signed charter. Debt, tax and costs must already be taken off, and nobody is paid |
+| GF-M33 | The records spend money that the fund does not have on some day (`unfunded`). The result then shows every balance | It is before fund fees, and nobody has checked the marks. Read `stale` for old marks. A return can have several values or none: read `irr.status` |
+| GF-M40 | Never. Records that do not fit are refused, for example `STALE_MARK` or `FX_REQUIRED` | A yearly return may be missing: read `irr.status`. Nobody has checked that the net payments are really after all fees, and nothing is compared with a benchmark |
 | GF-M34 | Never. An event that cannot happen is refused, for example `INSUFFICIENT_SHARES`, `POOL_EXHAUSTED` or `FRACTIONAL_SHARE_OR_STRIKE_UNSUPPORTED`. With an open contract the result says that its fully diluted total is not complete | It is no share register. Nobody has checked the events against an approval, and holder ids are stored with the run, so use codes instead of names |
 | GF-M37 | Never. Terms that it does not support are refused, for example `UNSUPPORTED_PREFERENCE_OR_OBJECTIVE` or `OBJECTIVE_WEIGHTS_SUM` | The weights are the user's and are no probabilities. Nobody has checked the exit values, and the result is no investment decision |
 | GF-M41 | Never. Projects that it cannot appraise are refused, for example `REGULAR_DATE_GRID_REQUIRED` or `PROJECT_DEPENDENCY` | Nobody has checked the cash flows or the discount rate. The rate is per period, not per year |

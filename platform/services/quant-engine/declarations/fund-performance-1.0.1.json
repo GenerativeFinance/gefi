@@ -42,7 +42,25 @@
   ]
  },
  "evidence": {
-  "experimentStatus": "not_run",
+  "registered": {
+   "version": "v1",
+   "profile": "fund-performance-101-2026-12-27",
+   "protocol": {
+    "path": "evaluation/gfm_protocols/GF-M40.json",
+    "sha256": "a6298cffd338b53012429ff26ecf7130db0b7baf7be468adb3f04480d21bfd9e"
+   },
+   "inputs": {
+    "path": "services/quant-engine/tests/reference_studies/fund-performance-101-2026-12-27-inputs.json",
+    "sha256": "56a70b366d8b55db9c13be7bfd505c3eb01778d58b061a4ed2f187b8e35bcd61"
+   },
+   "observations": {
+    "path": "services/quant-engine/tests/reference_studies/fund-performance-101-2026-12-27-observed.json",
+    "sha256": "78b047c80b4c183bfcb7f81579e11f73c972b4c35c6f6662cc883ca6d22426f9"
+   },
+   "outcome": "passed",
+   "outcomeMeaning": "The registered experiment recomputed made-up fund records by another exact method and got the same multiples and returns. It did not compare a result with an audited report.",
+   "execution": "Retained registered result is separate from per-call experimentStatus:not_run; replays do not register new attempts."
+  },
   "declarationExample": {
    "path": "services/quant-engine/declarations/fund-performance-1.0.1-example.json"
   },
@@ -86,8 +104,8 @@
  "limitations": [
   "Rates are computed only for cash flows with exactly one sign change. Others return unavailable.",
   "Gross and net records are supplied by the caller. Fees, expenses and carry are not derived or checked.",
-  "No benchmark, currency conversion or mark validation. No API route runs this version.",
-  "GF-M40 has no registered experiment, and complete-workload proof is unsupported."
+  "No benchmark, currency conversion or mark validation.",
+  "Complete-workload proof is unsupported."
  ],
  "inputSchema": {
   "$schema": "https://json-schema.org/draft/2020-12/schema",

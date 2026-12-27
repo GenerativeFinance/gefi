@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { checkedOutput } from "./valuation-runs.js";
 
 const MODELS = [
+  { versionId: "vc-portfolio-1_0_0", tag: "vc-portfolio-1.0.0", rows: "positions" },
   { versionId: "cap-table-1_0_0", tag: "cap-table-1.0.0", rows: "trace" },
   { versionId: "waterfall-1_0_0", tag: "waterfall-1.0.0", rows: "classes" },
   { versionId: "conversion-1_0_0", tag: "conversion-1.0.0", rows: "instruments" },
@@ -10,7 +11,7 @@ const MODELS = [
   { versionId: "capital-budgeting-1_0_1", tag: "capital-budgeting-1.0.1", rows: "projects" },
 ];
 
-describe.each(MODELS)("output rule of $tag (#147, #148, #149, #150, #153)", ({ versionId, tag, rows }) => {
+describe.each(MODELS)("output rule of $tag (#146, #147, #148, #149, #150, #153)", ({ versionId, tag, rows }) => {
   const { input, output } = JSON.parse(readFileSync(new URL(`../../../services/quant-engine/declarations/${tag}-example.json`, import.meta.url), "utf8"));
   const check = (change: Record<string, unknown> = {}, supplied = input) => checkedOutput(versionId, tag, supplied, { ...output, ...change });
 
@@ -19,7 +20,7 @@ describe.each(MODELS)("output rule of $tag (#147, #148, #149, #150, #153)", ({ v
   });
 
   it.each([
-    ["another model", { model: "GF-M33" }],
+    ["another model", { model: "GF-M01" }],
     ["another version", { modelVersion: "0.9.0" }],
     ["another currency", { currency: "EUR" }],
     ["another money unit", { minorDigits: 0 }],
@@ -31,6 +32,39 @@ describe.each(MODELS)("output rule of $tag (#147, #148, #149, #150, #153)", ({ v
 
   it.runIf("unresolvedClauseCount" in output)("refuses an unresolved clause", () => {
     expect(() => check({ unresolvedClauseCount: 1 })).toThrow("valuation_output_identity_mismatch");
+  });
+});
+
+it("blocks a portfolio that spends money it does not have", () => {
+  const { input, output } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/declarations/vc-portfolio-1.0.0-example.json", import.meta.url), "utf8"));
+  const check = (fundingStatus: unknown) => checkedOutput("vc-portfolio-1_0_0", "vc-portfolio-1.0.0", input, { ...output, fundingStatus });
+  expect(check("unfunded")).toEqual({ status: "blocked", reason: "unfunded" });
+  expect(() => check(undefined)).toThrow();
+});
+
+describe("output rule of fund-performance-1.0.1 (#152)", () => {
+  const { input, output } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/declarations/fund-performance-1.0.1-example.json", import.meta.url), "utf8"));
+  const check = (change: Record<string, unknown> = {}, supplied = input) => checkedOutput("fund-performance-1_0_1", "fund-performance-1.0.1", supplied, { ...output, ...change });
+  const reversed = (series: { flows: unknown[] }) => ({ ...series, flows: [...series.flows].reverse() });
+
+  it("accepts the published example, in any order of the payments", () => {
+    expect(check()).toEqual({ status: "passed", reason: "valuation_output_recorded" });
+    expect(check({}, { ...input, gross: reversed(input.gross), net: reversed(input.net) })).toMatchObject({ status: "passed" });
+  });
+
+  it.each([
+    ["the version that rounds its rate", { modelVersion: "fund-performance-1.0.0" }],
+    ["another currency", { currency: "EUR" }],
+    ["another money unit", { minorDigits: 0 }],
+    ["another date", { asOfDate: "2026-12-31" }],
+    ["a missing payment before fees", { gross: { ...output.gross, sourceFlowIds: output.gross.sourceFlowIds.slice(1) } }],
+    ["a missing payment after fees", { net: { ...output.net, sourceFlowIds: output.net.sourceFlowIds.slice(1) } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses another model", () => {
+    expect(() => check({ model: "GF-M33" })).toThrow();
   });
 });
 
