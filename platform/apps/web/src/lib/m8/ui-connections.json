@@ -839,6 +839,22 @@
    "test": "personal-workspace-browser-check.mjs"
   },
   {
+   "route": "/workspace/personal",
+   "action": "Keep your own checks with a stored report draft",
+   "call": "POST /v1/personal/reports/:reportId/versions/:version/self-check",
+   "permission": "own identity only",
+   "source": "personal_reports, personal_report_checks",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/personal",
+   "action": "Download a stored report draft",
+   "call": "GET /v1/personal/reports/:reportId/versions/:version/export",
+   "permission": "own identity only",
+   "source": "personal_reports, personal_report_checks, personal_runs",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
    "route": "/data/uploads",
    "action": "List the projects the person can open",
    "call": "GET /v1/projects",

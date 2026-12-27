@@ -388,7 +388,7 @@ export function PersonalReport({ asks, address, changes, onRefusal }: Props) {
         )}
       </section>
 
-      <StoredDraftsPanel drafts={drafts} selection={selection} runs={runs}
+      <StoredDraftsPanel drafts={drafts} selection={selection} runs={runs} unchecked={gate.allowed ? null : gate.reason}
         onSelect={(choices) => { choose({ runId: choices.runId, version: choices.version }); setContents(choices.contents); }} />
 
       {shown && (

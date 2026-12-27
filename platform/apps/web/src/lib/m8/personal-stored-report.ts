@@ -2,12 +2,15 @@
 // proxy. A draft is a record of choices: the saved run version it cites and the fixed parts of the report. This file
 // sends no figure, no title and no text, and it calls a draft saved only from a record the service returned, this file
 // could read and that holds exactly what was sent. Every refusal is mapped to a plain state; none of them reads as
-// saved. The service's self-check and export routes are not used by this page.
+// saved. The person's own checks can be kept with one stored version; the service then gives its file of that version,
+// which this file hands on only when its digest matches.
 // Owner's answers of 25 Dec 2026, which counsel has not reviewed: reports are stored for "Only you" only (answer 4),
 // and a report for a project audience stays unavailable (answer 7).
 import {
-  CreateReportRequest, NewReportVersionRequest, REPORT_VERSION_LIMIT, ReportList, ReportVersionView, STORED_REPORT_AUDIENCE, reportContents,
+  CreateReportRequest, NewReportVersionRequest, REPORT_VERSION_LIMIT, ReportList, ReportVersionView, SELF_CHECK_IDS, STORED_REPORT_AUDIENCE, reportContents,
+  type ReportExportBlock,
 } from "@gefi/schemas/domain/personal-report";
+import { sha256Hex } from "./authorized-cash.ts";
 import { reopenChoices, sameChoices, type Reopened, type Selection } from "./personal-report.ts";
 import { PERSONAL_API, personalKeys, personalOutcome, type Fetcher, type Outcome, type PersonalKeys, type Refusal, type RunVersionView } from "./personal-workspace.ts";
 
@@ -160,6 +163,43 @@ export function draftProblem(action: "save" | "reopen", refusal: Refusal): strin
   return action === "save"
     ? "The service did not find this run version, or this draft, in your workspace. Nothing was saved."
     : "The service did not find this draft in your workspace. Nothing was reopened.";
+}
+
+const named = (draft: StoredDraft) => `/reports/${encodeURIComponent(draft.displayId)}/versions/${draft.version}`;
+
+/** Keeps the four checks with exactly this version. "ok" only for the same record with the checks in it. A repeat changes nothing. */
+export async function keepChecks(draft: StoredDraft, keys: PersonalKeys = personalKeys(), fetcher: Fetcher): Promise<Outcome<StoredDraft>> {
+  const outcome = await post(`${named(draft)}/self-check`, { checks: [...SELF_CHECK_IDS] }, ReportVersionView, keys, fetcher);
+  if (outcome.kind === "ok" && (outcome.data.recordId !== draft.recordId || outcome.data.version !== draft.version || !outcome.data.selfCheck))
+    return { kind: "unconfirmed", status: 200, reason: "The service returned a record without these checks, so this page does not call them kept. Try again: a repeat changes nothing." };
+  return outcome.kind === "unconfirmed" ? { ...outcome, reason: "It is not confirmed that your checks were kept. Try again: a repeat changes nothing." } : outcome;
+}
+
+/** Why the service does not give the file of a version now. */
+export const FILE_BLOCKS: Readonly<Record<ReportExportBlock, string>> = {
+  self_check_required: "Your checks are not kept with this version, so the service does not give its file.",
+  run_erased: "The figures of this run were erased, so there is no file of this version.",
+  run_not_reproduced: "When the service calculated the saved run again, it did not get the stored result. It gives no file of this version.",
+};
+export type StoredFile = { kind: "ok"; name: string; bytes: ArrayBuffer; sha256: string } | Refusal;
+
+/** The service's own file of one stored version, calculated again from the saved run. Bytes that do not match their digest are dropped. */
+export async function readStoredFile(draft: StoredDraft, fetcher: Fetcher): Promise<StoredFile> {
+  const cut = { kind: "unconfirmed", status: null, reason: "The file could not be read just now. Nothing was downloaded. Try again." } as const;
+  try {
+    const response = await fetcher(`${PERSONAL_API}${named(draft)}/export`, { method: "GET", cache: "no-store" });
+    if (!response.ok) {
+      const code = String(((await response.json().catch(() => null)) as { error?: unknown } | null)?.error ?? "");
+      if (response.status === 409 && Object.hasOwn(FILE_BLOCKS, code)) return { kind: "refused", status: 409, code, reason: FILE_BLOCKS[code as ReportExportBlock] };
+      const outcome = draftOutcome("read", response.status, code);
+      return outcome.kind === "ok" || outcome.kind === "unconfirmed" ? cut : outcome;
+    }
+    const bytes = await response.arrayBuffer(), sha256 = await sha256Hex(bytes);
+    if (sha256 !== response.headers.get("x-content-sha256")) return { kind: "refused", status: 200, code: "file_mismatch", reason: "The file does not match the digest that the service gave for it. Nothing was downloaded." };
+    return { kind: "ok", name: `gefi-stored-report-${draft.displayId}-v${draft.version}.json`, bytes, sha256 };
+  } catch {
+    return cut;
+  }
 }
 
 // ---------- What the page shows ----------
