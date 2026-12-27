@@ -70,7 +70,7 @@ if (database) it("refuses new liquidity attempts with a current project snapshot
   const subject = `github|${Number.parseInt(owner.slice(0, 8), 16) + 1}`;
   const headers = { Authorization: "Bearer gho_liquidityfixture", "Content-Type": "application/json" };
   const security: ApiSecurity = {
-    mode: "authenticated", audience: project,
+    mode: "authenticated", identityEnvironment: "dev", audience: project,
     async verifyIdentity(request) {
       if (request.headers.get("authorization") !== headers.Authorization) return { active: false };
       const now = Math.floor(Date.now() / 1000);

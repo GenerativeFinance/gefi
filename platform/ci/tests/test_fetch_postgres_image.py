@@ -1,4 +1,4 @@
-"""The PostgreSQL test image is fetched by digest, with a second source when Docker Hub refuses a runner."""
+"""The PostgreSQL test image is fetched by digest, with digest-pinned alternate sources when registries refuse a runner."""
 import os
 import re
 import subprocess
@@ -9,7 +9,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 SCRIPT = REPO / "platform/ci/fetch-postgres-image.sh"
 DIGEST = re.search(r'^digest="(sha256:[0-9a-f]{64})"', SCRIPT.read_text(), re.M).group(1)
-HUB, MIRROR = (f"{name}@{DIGEST}" for name in ("docker.io/library/postgres", "public.ecr.aws/docker/library/postgres"))
+HUB, MIRROR, CACHE = (f"{name}@{DIGEST}" for name in ("docker.io/library/postgres", "public.ecr.aws/docker/library/postgres", "mirror.gcr.io/library/postgres"))
 
 
 class FetchPostgresImageTests(unittest.TestCase):
@@ -32,13 +32,18 @@ class FetchPostgresImageTests(unittest.TestCase):
         done, calls = self.fetch([1])
         self.assertEqual((done.returncode, calls), (0, [f"pull --quiet {HUB}", f"pull --quiet {MIRROR}", f"tag {MIRROR} postgres:17"]))
 
-    def test_retries_both_sources(self):
+    def test_falls_back_to_the_google_cache_if_both_other_sources_refuse(self):
         done, calls = self.fetch([1, 2])
-        self.assertEqual((done.returncode, calls[-1], len(calls)), (0, f"tag {HUB} postgres:17", 4))
+        self.assertEqual((done.returncode, calls), (0, [f"pull --quiet {HUB}", f"pull --quiet {MIRROR}",
+                                                       f"pull --quiet {CACHE}", f"tag {CACHE} postgres:17"]))
 
-    def test_fails_and_names_the_cause_when_neither_answers(self):
+    def test_retries_all_sources_once(self):
+        done, calls = self.fetch([1, 2, 3])
+        self.assertEqual((done.returncode, calls[-1], len(calls)), (0, f"tag {HUB} postgres:17", 5))
+
+    def test_fails_and_names_the_cause_when_all_refuse(self):
         done, calls = self.fetch(range(1, 7))
-        self.assertEqual((done.returncode, calls), (1, [f"pull --quiet {HUB}", f"pull --quiet {MIRROR}"] * 3))
+        self.assertEqual((done.returncode, calls), (1, [f"pull --quiet {HUB}", f"pull --quiet {MIRROR}", f"pull --quiet {CACHE}"] * 2))
         self.assertIn("::error title=PostgreSQL test image unavailable::", done.stderr)
 
     def test_the_typescript_job_fetches_it_before_the_suites_run(self):

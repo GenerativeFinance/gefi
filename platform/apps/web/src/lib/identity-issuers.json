@@ -1,5 +1,5 @@
 {
-  "$comment": "Accepted identity issuers per environment (#1272). The API reads an identical copy at platform/apps/api/src/identity-issuers.json; platform/ci/tests/test_identity_issuers.py fails if the copies differ. This encodes the behaviour on main at 7ea8ec55: provider, MFA claim, verifier and GitHub's scope are open owner decisions in #1256, so no entry requires MFA and GitHub is not yet limited to dev. Changing either is a #1256 decision, not a default.",
+  "$comment": "Accepted identity issuers per environment (#1272). The API and the web app read identical copies at platform/apps/api/src/identity-issuers.json and platform/apps/web/src/lib/identity-issuers.json; platform/ci/tests/test_identity_issuers.py fails if the copies differ. Decided by the owner on #1256, 23 December 2026: Google OIDC, and GitHub OAuth in dev only. MFA stays null until a test sign-in shows whether Google's ID token carries amr or acr.",
   "environments": {
     "dev": {
       "issuers": [
@@ -44,16 +44,6 @@
           "subjectPattern": "^\\d{1,255}$",
           "requireEmailVerified": true,
           "mfa": null
-        },
-        {
-          "kind": "github-oauth",
-          "issuer": "https://github.com",
-          "apiOrigin": "https://api.github.com",
-          "clientIdBinding": "GITHUB_OAUTH_CLIENT_ID",
-          "clientSecretBinding": "GITHUB_OAUTH_CLIENT_SECRET",
-          "subjectPrefix": "github",
-          "subjectPattern": "^[1-9][0-9]*$",
-          "mfa": null
         }
       ]
     },
@@ -71,16 +61,6 @@
           "subjectPrefix": "google",
           "subjectPattern": "^\\d{1,255}$",
           "requireEmailVerified": true,
-          "mfa": null
-        },
-        {
-          "kind": "github-oauth",
-          "issuer": "https://github.com",
-          "apiOrigin": "https://api.github.com",
-          "clientIdBinding": "GITHUB_OAUTH_CLIENT_ID",
-          "clientSecretBinding": "GITHUB_OAUTH_CLIENT_SECRET",
-          "subjectPrefix": "github",
-          "subjectPattern": "^[1-9][0-9]*$",
           "mfa": null
         }
       ]

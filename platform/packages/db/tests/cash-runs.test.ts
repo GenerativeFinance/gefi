@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
-import { appendAuditEvent } from "@gefi/audit-events";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { appendAuditEvent } from "@gefi/audit-events";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -12,6 +12,7 @@ import { createApp } from "../../../apps/api/src/index.js";
 import type { CashProducer } from "../../../apps/api/src/cash-producer.js";
 import type { CashRunOptions } from "../../../apps/api/src/cash-runs.js";
 import { cashOptionsFromEnvironment, createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
+import { createRequestQuota } from "../../../apps/api/src/request-quota.js";
 import { createRuntime } from "../../../apps/api/src/runtime.js";
 import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
 import { projectEvidenceServices } from "../../../apps/api/src/project-evidence-routes.js";
@@ -81,7 +82,9 @@ const tokens: Record<string, string> = {
 };
 const as = (token: string) => ({ ...headers, authorization: `Bearer gho_${token}` });
 const security: ApiSecurity = {
-  mode: "authenticated", audience: "cash-fixture",
+  mode: "authenticated", identityEnvironment: "dev", audience: "cash-fixture",
+  // These tests send far more changes in a few seconds than one person does (#1524).
+  quota: createRequestQuota({ principal: { burst: 10_000, perMinute: 10_000 }, institution: { burst: 10_000, perMinute: 10_000 } }),
   verifyIdentity: async request => {
     const authorization = request.headers.get("authorization") ?? "";
     const expired = authorization === "Bearer gho_expiredfixture";
