@@ -240,6 +240,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Requires PostgreSQL, the owner API and the cash producer; identity is fixture bearer tokens, not a login. Only a fictional funder is accepted, and nothing is submitted.",
   },
   {
+    id: "control-register",
+    operation: "Record which made-up obligations apply, the controls and evidence that answer them, independent tests, time-limited exceptions and cases, and let a reader see part of it",
+    route: "/governance/controls",
+    endpoint: "/api/control/v1/projects/:projectId/control-register/**",
+    evidence: "scripts/control-register-browser-check.mjs",
+    environment: "local Next.js + owner API on PostgreSQL",
+    operatorAction: "Requires PostgreSQL and the owner API; identity is fixture bearer tokens, not a login. Only synthetic obligations are accepted until the scope review of #1254.",
+  },
+  {
     id: "personal-workspace",
     operation: "Create My workspace (Only you), save a run of the six-input runway example with consent, list saved runs, reopen one and save a new version; say that saving is not offered when the deployment refuses",
     route: "/workspace/personal",

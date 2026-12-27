@@ -112,6 +112,15 @@ describe.skipIf(!url)("control register over HTTP on PostgreSQL", () => {
     expect(seen.status).toBe(200);
     expect(seen.body.matrix.map((r: { obligationId: string }) => r.obligationId)).toEqual(["model-risk"]);
     expect((await call("auditor", "GET", `${register}/audit`)).status).toBe(404);
+    // A control that also answers another entity's obligation says nothing about that one to this reader.
+    expect((await call("tester", "POST", `${register}/obligations`, obligation({ id: "elsewhere", entityId: "bank-b" }))).status).toBe(201);
+    expect((await call("clerk", "POST", `${register}/controls`, { ...definition, id: "shared", obligationIds: ["model-risk", "elsewhere"] })).status).toBe(201);
+    const scoped = (await call("auditor", "GET", register)).body, whole = (await call("head", "GET", register)).body;
+    expect(scoped).toMatchObject({ readerId: personId("auditor"), may: { write: false, review: false }, obligations: [{ id: "model-risk", rationale: "Models inform credit decisions" }] });
+    expect(scoped.controls.find((c: { id: string }) => c.id === "shared").obligationIds).toEqual(["model-risk"]);
+    expect(JSON.stringify(scoped)).not.toMatch(/bank-b|elsewhere/);
+    expect(scoped).not.toHaveProperty("readers");
+    expect(whole).toMatchObject({ may: { write: false, review: true }, readers: [{ userId: personId("auditor"), entityIds: ["bank-a"] }] });
     expect((await call("head", "POST", reader, { entityIds: [] })).status).toBe(201);
     expect((await call("auditor", "GET", register)).status).toBe(404);
     expect((await call("outsider", "GET", register)).status).toBe(404);
