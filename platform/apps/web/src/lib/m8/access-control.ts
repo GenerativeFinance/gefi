@@ -15,8 +15,10 @@ const Change = z.discriminatedUnion("kind", [z.object({ kind: z.literal("role"),
 const Decision = z.object({ kind: z.enum(["cash_run", "evidence", "report", "report_copy", "funding_package"]), id: z.string(), projectId: Id });
 const Plan = z.object({ schema: z.literal("gefi.access-change/v1"), change: Change, role: z.object({ before: Role.nullable(), after: Role.nullable() }), projectsWithoutAdministrator: z.array(Id),
   ends: z.object({ projects: z.array(z.object({ projectId: Id, permissions: z.array(z.string()), expiresAt: When.nullable(), manages: z.boolean() })), reportCopies: z.array(z.object({ copyId: z.string(), reportId: z.string(), projectId: Id })),
-    schedules: z.array(z.object({ scheduleId: z.string(), projectId: Id, as: z.array(z.enum(["recipient", "reviewer"])) })), approvals: z.array(Decision), waiting: z.array(Decision), jobs: z.array(z.object({ jobId: z.string(), projectId: Id })) }) });
-export const trialResponse = z.object({ plan: Plan, planSha256: Sha, sessionsEnded: z.number().int().nonnegative() });
+    schedules: z.array(z.object({ scheduleId: z.string(), projectId: Id, as: z.array(z.enum(["recipient", "reviewer"])) })), approvals: z.array(Decision), waiting: z.array(Decision), jobs: z.array(z.object({ jobId: z.string(), projectId: Id })),
+    /** Only a receipt from before this was recorded has none; the page then says nothing about it. */
+    sending: z.array(z.object({ projectId: Id, providerId: z.string() })).optional() }) });
+export const trialResponse = z.object({ plan: Plan.refine(plan => plan.ends.sending !== undefined, "the rights to send data are missing"), planSha256: Sha, sessionsEnded: z.number().int().nonnegative() });
 export const receiptResponse = z.object({ receiptId: Uuid, plan: Plan, planSha256: Sha, sessionsEnded: z.number().int().nonnegative(), by: Uuid, at: When });
 export const receiptsResponse = z.object({ items: z.array(receiptResponse) });
 export type AccessChange = z.infer<typeof Change>;
@@ -36,6 +38,7 @@ export function endings({ ends }: Plan, projectName: (id: string) => string): En
     { title: "Approvals that stop counting", rows: decided(ends.approvals) },
     { title: "Decisions they still had to make", rows: decided(ends.waiting) },
     { title: "Unfinished jobs they can no longer see", rows: ends.jobs.map(row => ({ key: row.jobId, text: `Job in ${projectName(row.projectId)}`, id: row.jobId })) },
+    { title: "Data they can no longer send", rows: (ends.sending ?? []).map(row => ({ key: `${row.projectId}:${row.providerId}`, text: `${row.providerId === "own-data" ? "Your organization's own files" : `Files of the provider ${row.providerId}`} for ${projectName(row.projectId)}` })) },
   ].filter(row => row.rows.length > 0);
 }
 export const changeLabel = (plan: Plan, projectName: (id: string) => string) => plan.change.kind === "removal" ? "Removed from the organization"

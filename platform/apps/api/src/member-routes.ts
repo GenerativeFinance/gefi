@@ -8,6 +8,7 @@ import type { MemoryStore } from "@gefi/db";
 import type { AppEnv } from "./index.js";
 import type { Principal } from "./authorization.js";
 import { revokeUserSessions } from "./browser-sessions.js";
+import { endingLostSending } from "./sender-rights.js";
 
 /** Every role `currentPrincipal` accepts. The database's list for invitations is the same. */
 export const MEMBER_ROLES = ["owner", "admin", "analyst", "developer", "regulator", "viewer", "reviewer", "support"] as const;
@@ -76,9 +77,11 @@ export function removeMember(state: MemoryStore, principal: Principal, member: M
   if (exceeds(principal, role)) return { error: "role_exceeds_actor", status: 403 };
   if (lastOwner(state, member)) return { error: "last_owner_required", status: 409 };
   const before = new Set(unmanagedProjects(state, organizationId, now));
-  Object.assign(member, { role: "removed", removedAt: now });
   const grants = state.projectGrants.filter(row => row.organizationId === organizationId && row.userId === userId && !row.revokedAt);
-  for (const grant of grants) grant.revokedAt = now;
+  endingLostSending(state, principal, userId, now, () => {
+    Object.assign(member, { role: "removed", removedAt: now });
+    for (const grant of grants) grant.revokedAt = now;
+  });
   const sessionsRevoked = revokeUserSessions(state, { organizationId, userId }, "membership_removed", principal.userId);
   // Removal is never refused for this: someone who must leave has to be able to go. An operator reassigns such a project.
   const projectsWithoutAdministrator = unmanagedProjects(state, organizationId, now).filter(id => !before.has(id));

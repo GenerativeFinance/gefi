@@ -2,18 +2,21 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { changeLabel, endings, endsAccessPage, explainAccess, findingLabel, permissionLabel, PERMISSIONS, reviewResponse, ROLES, trialResponse } from "./access-control.ts";
+import { changeLabel, endings, endsAccessPage, explainAccess, findingLabel, permissionLabel, PERMISSIONS, receiptResponse, reviewResponse, ROLES, trialResponse } from "./access-control.ts";
 
 const api = (file) => readFileSync(new URL(`../../../../api/src/${file}`, import.meta.url), "utf8");
 const user = "15510000-0000-4000-8000-000000000011", name = (id) => ({ treasury: "Treasury" })[id] ?? id;
 const plan = { schema: "gefi.access-change/v1", change: { kind: "removal", userId: user }, role: { before: "reviewer", after: null }, projectsWithoutAdministrator: [],
-  ends: { projects: [{ projectId: "treasury", permissions: ["results:review", "runs:read"], expiresAt: null, manages: false }], reportCopies: [], schedules: [{ scheduleId: "s1", projectId: "treasury", as: ["recipient", "reviewer"] }], approvals: [{ kind: "cash_run", id: "r1", projectId: "treasury" }], waiting: [], jobs: [{ jobId: "j1", projectId: "other" }] } };
+  ends: { projects: [{ projectId: "treasury", permissions: ["results:review", "runs:read"], expiresAt: null, manages: false }], reportCopies: [], schedules: [{ scheduleId: "s1", projectId: "treasury", as: ["recipient", "reviewer"] }], approvals: [{ kind: "cash_run", id: "r1", projectId: "treasury" }], waiting: [], jobs: [{ jobId: "j1", projectId: "other" }], sending: [{ projectId: "treasury", providerId: "own-data" }] } };
 
 test("every ending the service names is shown, and an empty group is left out", () => {
   const { plan: read } = trialResponse.parse({ plan, planSha256: "a".repeat(64), sessionsEnded: 1 }), groups = endings(read, name);
-  assert.deepEqual(groups.map((g) => g.rows.map((r) => r.text)), [["Treasury: Review results, Read calculations"], ["Treasury, as recipient and reviewer"], ["calculation in Treasury"], ["Job in other"]]);
+  assert.deepEqual(groups.map((g) => g.rows.map((r) => r.text)), [["Treasury: Review results, Read calculations"], ["Treasury, as recipient and reviewer"], ["calculation in Treasury"], ["Job in other"], ["Your organization's own files for Treasury"]]);
   assert.equal(changeLabel(read, name), "Removed from the organization");
   assert.equal(changeLabel({ ...read, change: { kind: "role", userId: user, role: "viewer" }, role: { before: "reviewer", after: "viewer" } }, name), "Role changed from Reviewer to Viewer");
+  const earlier = { ...plan, ends: { ...plan.ends, sending: undefined } };
+  assert.throws(() => trialResponse.parse({ plan: earlier, planSha256: "a".repeat(64), sessionsEnded: 0 }));
+  assert.equal(endings(receiptResponse.parse({ receiptId: user, plan: earlier, planSha256: "a".repeat(64), sessionsEnded: 0, by: user, at: "2026-12-27T10:00:00.000Z" }).plan, name).length, 4, "an earlier receipt still opens");
   assert.throws(() => trialResponse.parse({ plan: { ...plan, ends: { ...plan.ends, approvals: undefined } }, planSha256: "a".repeat(64), sessionsEnded: 0 }), "a missing list is never read as an empty one");
 });
 

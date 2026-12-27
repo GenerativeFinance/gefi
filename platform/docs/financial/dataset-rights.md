@@ -336,6 +336,6 @@ and #85 criterion 4 stays open until that UI exists.
 | Change the terms | `POST …/dataset-setup/datasets/:datasetId/terms` | a named sender with `datasets:write` |
 | End the permission | the same route with `terms: null` | a named sender, or an owner or admin with a grant on the project |
 
-Being named as a sender adds to `datasets:write` and never replaces it. Terms wider than the source register allows are refused before anything is stored. They last at most five years.
+Being named as a sender adds to `datasets:write` and never replaces it. When a change of access takes `datasets:write` away, being named ends too, and does not come back with the access (`docs/canonical-authorization.md`). Terms wider than the source register allows are refused before anything is stored. They last at most five years.
 
 A result names the exact version of the terms it was made under. Any new version, also a longer expiry, withholds the results made under the earlier one. The page says so before the change.

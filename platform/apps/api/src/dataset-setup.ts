@@ -13,10 +13,11 @@ import { DATED_FIELDS } from "@gefi/schemas/domain/dated-upload";
 import { LEDGER_FIELDS } from "@gefi/schemas/domain/ledger-upload";
 import { z } from "zod";
 import type { AppEnv } from "./index.js";
-import { AccessError, currentPrincipal, type Principal } from "./authorization.js";
+import { AccessError, type Principal } from "./authorization.js";
 import { currentDatasetPolicy, sourceRegister, storeDataset, storePolicy, type DatasetServices } from "./dataset-rights.js";
 import { createDomainAccess, scopedDomainId, type VerifiedDomainPrincipal } from "./domain-access.js";
 import { datasetAuthority, resolveProjectGrants } from "./project-admission.js";
+import { mayWriteData } from "./sender-rights.js";
 
 /** The institution itself, as the provider of what it knows about its own business. */
 export const OWN_DATA = "own-data";
@@ -44,11 +45,7 @@ export function createDatasetSetup(repository: Repository, principal: VerifiedDo
 
   const manages = ({ actor }: Tx) => actor.role === "owner" || actor.role === "admin";
   /** Whether somebody may write data in this project now. Being named as a sender adds to that and never replaces it. */
-  function writes({ state, scope }: Tx, userId: string) {
-    const identity = state.users.find(user => user.id === userId)?.identitySubject;
-    if (!identity) return false;
-    try { const held = resolveProjectGrants(state, currentPrincipal(state, identity, organizationId), scope.projectId); return held.projectIds.includes(scope.projectId) && held.permissions.includes("datasets:write"); } catch { return false; }
-  }
+  const writes = ({ state, scope }: Tx, userId: string) => mayWriteData(state, organizationId, scope.projectId, userId);
   const senderRows = ({ state, scope }: Tx) => state.datasetProviderGrants.filter(row => row.organizationId === organizationId && row.projectId === scope.projectId && row.providerId === OWN_DATA);
   const live = (tx: Tx, row: MemoryStore["datasetProviderGrants"][number]) => !row.revokedAt && (!row.expiresAt || row.expiresAt > tx.now);
   const mayProvide = (tx: Tx, dataset: Dataset) => tx.access.permissions.includes("datasets:write") && datasetAuthority.approveProvider(tx.state, tx.actor, dataset);

@@ -132,6 +132,44 @@ describe.skipIf(!url)("an institution's own dataset on PostgreSQL", () => {
     expect((await next("Five")).status).not.toBe(201);
   });
 
+  it("ends the right to send with the access it rests on, and does not bring it back", async () => {
+    const grant = `${root}/grants/${id("risk")}`, sends = async () => (await call("risk", "POST", uploads, grantFor(ledger("Again"), { datasetId }))).status === 201;
+    const named = async () => (await call("finance", "GET", setup)).body.senders.map((row: { userId: string }) => row.userId).includes(id("risk"));
+    const read = ["datasets:read"], write = [...read, "datasets:write"];
+    const give = async (list: string[], expiresAt: string | null = null) => expect((await call("finance", "PUT", grant, { permissions: list, expiresAt })).status).toBeLessThan(300);
+    const name = async () => { expect((await sender("finance", "risk")).status).toBe(200); expect([await named(), await sends()]).toEqual([true, true]); };
+    const back = async () => { await give(write); expect([await named(), await sends()]).toEqual([false, false]); };
+    await give(write); await name();
+    // The permission is taken out of the grant.
+    await give(read); await back(); await name();
+    // The access ends. The trial says so first and ends nothing.
+    const what = { kind: "grant_revocation", userId: id("risk"), projectId: INTERNAL }, trial = await call("finance", "POST", "/v1/access-changes/trials", what);
+    expect(trial.body.plan.ends.sending).toEqual([{ projectId: INTERNAL, providerId: "own-data" }]);
+    expect([await named(), await sends()]).toEqual([true, true]);
+    expect((await call("finance", "POST", "/v1/access-changes", { change: what, planSha256: trial.body.planSha256 })).status).toBe(201);
+    await back(); await name();
+    // The access runs out by itself, and somebody gives it again later.
+    await admin`update domain_dataset_provider_grants set created_at = now() - interval '2 hours' where user_id = ${id("risk")}`;
+    await admin`update domain_project_grants set expires_at = now() - interval '1 hour' where project_id = ${INTERNAL} and user_id = ${id("risk")}`;
+    expect(await sends()).toBe(false); await back(); await name();
+    // Another change of the grant leaves the right alone, and so does what happens to somebody else.
+    await give(write, later(30)); expect(await sends()).toBe(true);
+    expect((await call("finance", "GET", setup)).body.senders.map((row: { userId: string }) => row.userId)).toContain(id("finance"));
+    // The person leaves the organization. Coming back brings no right to send, also not one an operator had recorded for another provider.
+    await admin`insert into domain_dataset_provider_grants(organization_id, project_id, user_id, provider_id) values (${ORG}, ${INTERNAL}, ${id("risk")}, 'fixture')`;
+    expect((await call("finance", "POST", `/v1/members/${id("risk")}/removal`)).status).toBe(200);
+    const left = await admin`select provider_id from domain_dataset_provider_grants where organization_id = ${ORG} and user_id = ${id("risk")} and revoked_at is null`;
+    expect(left).toHaveLength(0);
+    await admin`update memberships set removed_at = null, role = 'analyst' where organization_id = ${ORG} and user_id = ${id("risk")}`;
+    await back();
+    const ended = await admin`select payload from audit_events where organization_id = ${ORG} and kind = 'dataset_setup.sender_ended' and payload->>'because' = 'access_ended' order by sequence`;
+    expect(ended.map(row => [row.payload.userId, row.payload.providerId])).toEqual([...Array(4).fill([id("risk"), "own-data"]), [id("risk"), "fixture"]]);
+    // Administering access can end such a right and nothing else.
+    for (const alter of [{ revokedAt: null }, { expiresAt: null, revokedAt: new Date(), projectId: PROJECT }]) await expect(repository.administer!(ORG, async state => {
+      Object.assign(state.datasetProviderGrants.find(row => row.userId === id("risk"))!, alter);
+    })).rejects.toThrow("project_authority_requires_operator_repository");
+  });
+
   it("answers nobody outside the project, writes nothing in another institution, and names every step", async () => {
     expect(await call("board", "GET", setup)).toEqual(refused(404, "not_found"));
     // The same person manages a project in both institutions. Each one shows only its own.

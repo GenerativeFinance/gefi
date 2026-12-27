@@ -11,6 +11,7 @@ import { REVIEW, REVIEW_ROLES } from "./cash-reviews.js";
 import type { AppEnv } from "./index.js";
 import { changeRole, MEMBER_ROLES, removeMember, type AccessRefusal } from "./member-routes.js";
 import { revokeProjectGrant } from "./project-grant-routes.js";
+import { sendingRights } from "./sender-rights.js";
 
 const Uuid = z.uuid().transform(value => value.toLowerCase());
 const Change = z.discriminatedUnion("kind", [
@@ -79,7 +80,8 @@ function accessOf(state: MemoryStore, organizationId: string, userId: string, no
     }
   }
   const jobs = own(state.durableJobs).filter(row => granted.has(row.projectId) && !FINISHED.includes((row.body as { stage: string }).stage)).map(row => ({ jobId: row.id, projectId: row.projectId }));
-  return { role: member?.role ?? null, projects, reportCopies, schedules, approvals, waiting, jobs };
+  const sending = sendingRights(state, organizationId, userId, now).map(row => ({ projectId: row.projectId, providerId: row.providerId }));
+  return { role: member?.role ?? null, projects, reportCopies, schedules, approvals, waiting, jobs, sending };
 }
 type Access = ReturnType<typeof accessOf>;
 
@@ -88,7 +90,7 @@ function ended(before: Access, after: Access) {
   const order = (row: object) => `${"kind" in row ? row.kind : ""} ${canonical(row)}`;
   const less = <T extends object>(from: T[], to: T[]) => { const kept = new Set(to.map(row => canonical(row))); return from.filter(row => !kept.has(canonical(row))).sort((a, b) => order(a) < order(b) ? -1 : 1); };
   return { projects: less(before.projects, after.projects), reportCopies: less(before.reportCopies, after.reportCopies),
-    schedules: less(before.schedules, after.schedules), approvals: less(before.approvals, after.approvals), waiting: less(before.waiting, after.waiting), jobs: less(before.jobs, after.jobs) };
+    schedules: less(before.schedules, after.schedules), approvals: less(before.approvals, after.approvals), waiting: less(before.waiting, after.waiting), jobs: less(before.jobs, after.jobs), sending: less(before.sending, after.sending) };
 }
 
 function apply(state: MemoryStore, principal: Principal, change: Change, now: Date): AccessRefusal | { projectsWithoutAdministrator: string[]; sessionsEnded: number } {
@@ -117,7 +119,7 @@ async function carryOut(state: MemoryStore, principal: Principal, change: Change
   // The number of open sessions stays out of the plan: a new sign-in is no reason to confirm again.
   return { plan, planSha256: await sha256(plan), sessionsEnded: result.sessionsEnded };
 }
-const copyOf = (state: MemoryStore): MemoryStore => ({ ...state, memberships: structuredClone(state.memberships), projectGrants: structuredClone(state.projectGrants),
+const copyOf = (state: MemoryStore): MemoryStore => ({ ...state, memberships: structuredClone(state.memberships), projectGrants: structuredClone(state.projectGrants), datasetProviderGrants: structuredClone(state.datasetProviderGrants),
   browserSessions: structuredClone(state.browserSessions), auditEvents: [...state.auditEvents] });
 
 const view = (row: AccessChangeReceiptRow) => ({ receiptId: row.id, plan: row.plan, planSha256: row.planSha256, sessionsEnded: row.sessionsEnded, by: row.actorId, at: iso(row.createdAt) });

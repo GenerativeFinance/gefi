@@ -97,6 +97,19 @@ describe.skipIf(!url)("temporary access with a second approver against PostgreSQ
     expect(await end("manager", id)).toEqual(refused(409, "elevation_not_active"));
   });
 
+  it("takes the right to send data with it when it ends or runs out", async () => {
+    const wanted = { permissions: ["datasets:read", "datasets:write"] };
+    const right = (at = new Date()) => db`insert into domain_dataset_provider_grants(organization_id,project_id,user_id,provider_id,created_at) values(${org},${project},${ids.admin},'own-data',${at}) on conflict (organization_id,project_id,user_id,provider_id) do update set revoked_at=null, created_at=excluded.created_at`;
+    const ended = async () => (await db`select revoked_at from domain_dataset_provider_grants where project_id=${project}`)[0]!.revoked_at !== null;
+    const first = (await ask("admin", wanted)).body.id; await decide("owner", first); await right();
+    expect((await end("manager", first)).status).toBe(200); expect(await ended()).toBe(true);
+    const second = (await ask("admin", wanted)).body.id; await decide("owner", second); expect(await ended()).toBe(true);
+    // The hours run out. Nobody acts at that moment, so the right ends before the next access is given.
+    await right(new Date(Date.now() - 5_000)); await db`update domain_project_grants set expires_at=${new Date(Date.now() - 1000)} where project_id=${project}`;
+    const third = (await ask("admin", wanted)).body.id; expect(await ended()).toBe(false);
+    expect((await decide("owner", third)).body.status).toBe("active"); expect(await ended()).toBe(true);
+  });
+
   it("leaves a managed project to its administrators, and to what they hold", async () => {
     await grant("manager", ["runs:read", "evidence:read"]);
     const { body: { id } } = await ask("admin");
