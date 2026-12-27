@@ -163,6 +163,29 @@ describe.skipIf(!url)("PostgreSQL durable runtime (dedicated *_test database)", 
     } finally { await repository.close(); }
   });
 
+  it("lets another organisation in while one organisation's requests queue", async () => {
+    const repository = postgresRepository(url!), order: number[] = [];
+    let release!: () => void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    try {
+      // More than the ten connections of the pool, through every kind of work, with the id written both ways.
+      const first = repository.transaction(tenant, () => held);
+      const waiting = Array.from({ length: 24 }, (_, n) => {
+        const id = n % 2 ? tenant.toUpperCase() : tenant, work = async () => { order.push(n); if (n === 5) throw new Error("work_failed"); };
+        const run = n % 4 === 0 ? repository.personal!(id, { subject: "github|1", sessionId: null } as never, work as never) : n % 4 === 1 ? repository.administer!(id, work) : n % 4 === 2 ? repository.administerMembers!(id, work) : repository.transaction(id, work);
+        return run.then(() => "done", (error: Error) => error.message);
+      });
+      const other = await Promise.race([repository.transaction(otherTenant, async state => state.organizations[0]!.id), new Promise(resolve => setTimeout(resolve, 3_000, "starved"))]);
+      expect(other).toBe(otherTenant);
+      expect(order).toEqual([]);
+      release();
+      await first;
+      // One failure does not hold up the rest, and they run in the order in which they came.
+      expect(await Promise.all(waiting)).toEqual(Array.from({ length: 24 }, (_, n) => n === 5 ? "work_failed" : "done"));
+      expect(order).toEqual(Array.from({ length: 24 }, (_, n) => n));
+    } finally { release(); await repository.close(); }
+  }, 20_000);
+
   it("refuses incomplete or substituted migration history even when all tenant tables are readable", async () => {
     const repository = postgresRepository(url!);
     const history = await sql`select id, hash, created_at from drizzle.__drizzle_migrations order by id`;

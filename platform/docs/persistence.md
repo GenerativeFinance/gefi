@@ -37,6 +37,16 @@ probe. `/ready` reports the selected storage and `/live` reports process livenes
 Tests inject their memory adapter explicitly. `GEFI_MODE=production` remains blocked
 pending authenticated startup and genuine verification.
 
+## One turn at a time for each organisation
+
+PostgreSQL runs one transaction of an organisation at a time, under a lock. The repository therefore lets a unit of work wait for its
+organisation's turn **before** it takes one of its ten database connections, so an organisation holds one connection and not all of them.
+
+- An API process serves one organisation today, so this shortens its queue and leaves database connections free. It would also keep one
+  organisation from blocking the others in a process that served several.
+- Work of one organisation runs in the order in which it arrived, and a failure does not hold up the next.
+- The queue has no length limit, and slow work still delays the rest of its own organisation.
+
 ## Transaction and storage contract
 
 The repository is a request-scoped unit of work over normalized PostgreSQL tables.
