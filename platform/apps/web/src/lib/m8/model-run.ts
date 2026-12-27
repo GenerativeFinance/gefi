@@ -205,6 +205,8 @@ export type Money = { currency: string; minorDigits: number } | null;
 export const moneyOfRun = (run: Pick<ShownRun, "input" | "output">): Money => moneyOf(run.output) ?? moneyOf(run.input);
 
 const grouped = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+/** An exact value longer than this hides its size, so the rounded value stands first. */
+export const LONG = 24;
 /** A stored value for reading. No digit is dropped; an amount gets its decimals only when the run states its currency. */
 export function readable(name: string, value: unknown, money: Money): string {
   const text = exactText(value);
@@ -213,7 +215,8 @@ export function readable(name: string, value: unknown, money: Money): string {
   if (text === "") return "None";
   const ratio = isFraction(value) ? /^(-?\d+)\/(\d+)$/.exec(text) : null;
   if (ratio && Number(ratio[2]) !== 0) {
-    const exact = ratio[2] === "1" ? ratio[1]!.replace("-", "−") : `${text} (about ${Number((Number(ratio[1]) / Number(ratio[2])).toPrecision(6))})`;
+    const about = Number((Number(ratio[1]) / Number(ratio[2])).toPrecision(6));
+    const exact = ratio[2] === "1" ? ratio[1]!.replace("-", "−") : text.length > LONG && Number.isFinite(about) ? `about ${about} (exactly ${text})` : `${text} (about ${about})`;
     // A fraction of a cent has no decimals to show, so it stays in minor units and says so.
     return unitText(name) === "minor units" ? `${exact} minor units` : exact;
   }

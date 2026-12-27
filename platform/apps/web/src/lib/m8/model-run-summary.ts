@@ -6,7 +6,7 @@ import { rowField, type ResultTable } from "@gefi/schemas/domain/model-contract"
 import { z } from "zod";
 import { MODEL_RECORD_FILES } from "../site/model-records/index.ts";
 import type { Json } from "./model-run-form.ts";
-import { isFraction, plotOf, tableRows, readable, type Money } from "./model-run.ts";
+import { isFraction, plotOf, tableRows, LONG, readable, type Money } from "./model-run.ts";
 
 const pageRecord = z.object({
   version: z.object({ version: z.string() }),
@@ -40,14 +40,17 @@ export function mainResults(summary: RunSummary | null, output: Record<string, J
   });
 }
 
-/** A main result for reading. The exact value stays: a yearly rate gets its percent beside it, and a list shows each of its values. */
+/** A main result for reading. A yearly rate gets its percent beside it, and a list shows each of its values.
+ * The exact value stays, except a very long one: that has its place in the tables and single values below, and in the saved result. */
 export function mainText({ name, kind, value }: Pick<MainResult, "name" | "kind" | "value">, money: Money): string {
   if (Array.isArray(value)) return value.map(item => mainText({ name, kind, value: item }, money)).join(" · ") || "None";
   const text = readable(name, value, money), number = kind === "rate" ? plotOf(value) : null;
+  if (number !== null && text.length > LONG) return `about ${Number((number * 100).toPrecision(6))}%`;
   if (number !== null) return `${text} (about ${Number((number * 100).toPrecision(6))}%)`;
-  if (kind === "minor_units" && isFraction(value) && value.numerator !== null && !text.endsWith("minor units")) return `${text} minor units`;
-  if (kind === "basis_points" && value !== null) return `${text} basis points`;
-  return kind === "status" ? text.replace(/^./, letter => letter.toUpperCase()) : text;
+  const short = text.replace(/^(about \S+) \(exactly [^)]*\)/, "$1");
+  if (kind === "minor_units" && isFraction(value) && value.numerator !== null && !text.endsWith("minor units")) return `${short} minor units`;
+  if (kind === "basis_points" && value !== null) return `${short} basis points`;
+  return kind === "status" ? text.replace(/^./, letter => letter.toUpperCase()) : short;
 }
 
 /** The names of the main results that this table holds in its rows. A name inside a group of the row is dotted: "pnl.total". */

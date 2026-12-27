@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { mainFields, mainResults, mainText, orderedTables, readRunSummary } from "./model-run-summary.ts";
+import { readable } from "./model-run.ts";
 
 const load = path => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const register = load("../../../../../docs/financial/model-evidence-register.json").models;
@@ -46,6 +47,12 @@ test("a main result reads in full: percent for a rate, every value of a list, an
   assert.equal(mainText({ name: "debtServiceCoverage", kind: "ratio", value: [half, { numerator: "3", denominator: "1" }, null] }, usd), "1/2 (about 0.5) · 3 · No value");
   assert.equal(mainText({ name: "amortizationByMonthMinor", kind: "minor_units", value: ["100", "-5"] }, usd), "1.00 USD · −0.05 USD");
   assert.equal(mainText({ name: "proForma", kind: "minor_units", value: half }, usd), "1/2 (about 0.5) minor units");
+  // An exact value of dozens of digits hides its size. The headline rounds it; a table still shows every digit.
+  const long = { numerator: "8107728834008303550602310207", denominator: "66977944574983667968750000000" };
+  assert.equal(mainText({ name: "weight", kind: "ratio", value: long }, usd), "about 0.121051");
+  assert.equal(mainText({ name: "borrowingRequiredMinor", kind: "minor_units", value: long }, usd), "about 0.121051 minor units");
+  assert.equal(mainText({ name: "annualRate", kind: "rate", value: "-0.0909090909090909090909090909090909" }, usd), "about -9.09091%");
+  assert.equal(readable("weight", long, usd), `about 0.121051 (exactly ${long.numerator}/${long.denominator})`);
   assert.equal(mainText({ name: "deviationBpsPosted", kind: "basis_points", value: "-40.00" }, usd), "-40.00 basis points");
   assert.equal(mainText({ name: "deviationBpsPosted", kind: "basis_points", value: null }, usd), "No value");
   assert.equal(mainText({ name: "solvencyStatus", kind: "status", value: "covered" }, usd), "Covered");
