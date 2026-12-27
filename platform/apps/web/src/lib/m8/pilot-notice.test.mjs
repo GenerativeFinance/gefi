@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { entryVisible, noticeState, PILOT_ENTRY_KEYS, PILOT_NOTICE, PROTOTYPE_LABEL, prototypeLabel, showsNotice } from "../pilot-notice.ts";
+import { NOTICE_TEXT, acceptsPerSave, entryVisible, noticeState, PILOT_ENTRY_KEYS, PILOT_NOTICE, PROTOTYPE_LABEL, prototypeLabel, showsNotice } from "../pilot-notice.ts";
 import { DESTINATIONS, NAV, SEARCH_PAGES, navigationFor, pilotKeyFor, searchDestinations } from "./navigation.ts";
 
 test("the notice text is the one #1293 specifies, with a version", () => {
@@ -52,6 +52,12 @@ test("an address is a pilot page or a prototype, and never a pilot page by its b
   assert.equal(pilotKeyFor("/venture-round-pack"), "round-pack");
   assert.equal(pilotKeyFor("/workspace/access/sign-in"), "projects");
   for (const path of ["/", "/reviews", "/workspace", "/workspace/runs/x", "/venture-round-pack-2", "/admin"]) assert.equal(pilotKeyFor(path), null, path);
+});
+
+test("My workspace is told that each save asks again, and no other page is", () => {
+  assert.equal(acceptsPerSave("/workspace/personal"), true);
+  for (const path of ["/workspace/personal-2", "/workspace/access", "/venture-round-pack", "/"]) assert.equal(acceptsPerSave(path), false, path);
+  assert.doesNotMatch(NOTICE_TEXT["per-save"], /sign in/i);
 });
 
 test("only the API's own record of this exact text counts as accepted", () => {

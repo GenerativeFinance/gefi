@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { activationView } from "./model-activation.ts";
+import { NO_ANSWER, SIGNED_OUT } from "./service-state-copy.ts";
 // Same-origin control proxy (see @/lib/utils API_BASE); kept local so node --test can load this module.
 const API_BASE = "/api/control";
 
@@ -59,6 +60,8 @@ export const cashChangeResponse = z.object({
   args: z.object({ modelId: z.uuid(), scenarioId: z.uuid(), key: z.string(), value: z.unknown(), unit: z.string() }),
   state: z.enum(["proposed", "approved", "cancelled", "applied"]), expectedVersion: z.number().int(),
   proposedBy: z.string(), reviewedBy: z.string().nullable(), source: z.string().nullable(),
+  // #1559: optional so a response from an older owner reads "not reported" instead of failing.
+  reason: z.string().nullable().optional(), createdAt: z.string().optional(), updatedAt: z.string().optional(),
 });
 export const appliedCashChangeResponse = z.object({
   applied: z.literal(true), changeId: z.uuid(), modelId: z.uuid(), version: z.number().int().positive(),
@@ -106,6 +109,86 @@ export function currentCashInput(input: unknown, snapshot: z.infer<typeof cashSn
     }
   }
   return cashInputRead.parse(next);
+}
+export type EditableCashKey = "monthly_receipts" | "monthly_payments";
+/** The amount in force for one editable assumption, and whether the current model version records it itself. */
+export function currentCashAmount(input: unknown, snapshot: z.infer<typeof cashSnapshotResponse>, scenarioId: string, key: EditableCashKey):
+  { state: "recorded" | "carried"; minor: string } | { state: "unavailable" } {
+  try {
+    const current = currentCashInput(input, snapshot, scenarioId);
+    return { state: snapshot.assumptions.some(a => a.scenarioId === scenarioId && a.key === key) ? "recorded" : "carried",
+      minor: key === "monthly_receipts" ? current.monthlyReceiptsMinor : current.monthlyPaymentsMinor };
+  } catch {
+    // An ambiguous or unusable binding on any key: no amount is guessed.
+    return { state: "unavailable" };
+  }
+}
+/** Compares typed text with the current amount in exact minor units. */
+export function compareCashAmount(text: string, digits: number, currentMinor: string):
+  { state: "blank" | "same" | "different" } | { state: "unread"; message: string } {
+  if (!text.trim()) return { state: "blank" };
+  try {
+    return { state: BigInt(cashAmountMinor(text, digits)) === BigInt(currentMinor) ? "same" : "different" };
+  } catch (error) {
+    return { state: "unread", message: error instanceof Error ? error.message : "This amount could not be read." };
+  }
+}
+/** Exact minor units as the text the amount field reads: "300000", 2 → "3000.00". No grouping, so it can be sent unchanged. */
+export function cashAmountText(minor: string, digits: number) {
+  if (!/^(0|[1-9]\d*)$/.test(minor) || !Number.isInteger(digits) || digits < 0 || digits > 6) throw new Error("This amount cannot be written as an entry.");
+  const padded = minor.padStart(digits + 1, "0");
+  return digits ? `${padded.slice(0, -digits)}.${padded.slice(-digits)}` : padded;
+}
+/** A recorded time as UTC text, or "not reported" when the owner sent none or it cannot be read. */
+export function recordedTime(value: string | undefined) {
+  if (value === undefined || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value) || Number.isNaN(Date.parse(value))) return "not reported";
+  return `${new Date(value).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+}
+type CashChange = z.infer<typeof cashChangeResponse>;
+/**
+ * The record of one input change (#1559): the amount in force beside the proposed amount, the exact difference, whether
+ * the change is out of date, and what the recorded reason can and cannot say. Nothing is sent and nothing is guessed:
+ * the amount in force is shown only when the verified inputs are the version the change was written for.
+ */
+export function cashChangeRecord(change: CashChange, context: { input: unknown; snapshot: z.infer<typeof cashSnapshotResponse> | null; scenarioId: string }) {
+  const { key, value, unit } = change.args;
+  const editable = (key === "monthly_receipts" || key === "monthly_payments") && unit === "currency" && typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+  const proposedMinor = editable ? String(value) : null;
+  const currentVersion = context.snapshot?.model.version ?? null;
+  const open = change.state === "proposed" || change.state === "approved";
+  // Versions only rise. A change written for a later version than the one this page verified is not out of date:
+  // the page's own read is behind, and only the owner can say whether the change still applies.
+  const outOfDate = open && currentVersion !== null && currentVersion > change.expectedVersion;
+  const pageBehind = open && currentVersion !== null && currentVersion < change.expectedVersion;
+  let original: { state: "shown"; minor: string; basis: "recorded" | "carried" } | { state: "withheld"; reason: string };
+  if (!context.snapshot || currentVersion === null) original = { state: "withheld", reason: "The current inputs have not been verified, so the amount this change would replace is not shown." };
+  else if (currentVersion !== change.expectedVersion) original = { state: "withheld",
+    reason: `This change was written for version ${change.expectedVersion}. The verified inputs are version ${currentVersion}, so the amount it was written against is not shown.` };
+  else if (!editable) original = { state: "withheld", reason: "This assumption is not one of the two monthly amounts this page can read." };
+  else {
+    const inForce = currentCashAmount(context.input, context.snapshot, context.scenarioId, key as EditableCashKey);
+    original = inForce.state === "unavailable"
+      ? { state: "withheld", reason: "The recorded assumptions are ambiguous or cannot be read, so no amount is shown." }
+      : { state: "shown", minor: inForce.minor, basis: inForce.state };
+  }
+  const reported = change.reason !== undefined;
+  const reasonText = change.reason ?? null;
+  const review =
+    !reported ? { label: "Reason recorded at review", text: "not reported", note: "" }
+    : change.state === "proposed" ? { label: "Reason recorded at review", text: "No review has been recorded.", note: "" }
+    : change.state === "cancelled" && change.reviewedBy === null
+      ? { label: "Reason recorded at review", text: "No review was recorded, so this change was cancelled before any review.", note: "A cancellation reason goes to the audit log. It is not returned with the change." }
+    : change.state === "cancelled"
+      ? { label: "Reason recorded at review", text: reasonText ?? "none recorded",
+          note: "The service does not say whether that review rejected the change, or approved it before a later cancellation. A cancellation reason goes to the audit log and is not returned with the change." }
+    : { label: "Reason recorded at approval", text: reasonText ?? "none recorded", note: "" };
+  return {
+    editable, key, proposedMinor, original, outOfDate, pageBehind, writtenFor: change.expectedVersion, currentVersion,
+    differenceMinor: proposedMinor !== null && original.state === "shown" ? (BigInt(proposedMinor) - BigInt(original.minor)).toString() : null,
+    proposedOn: recordedTime(change.createdAt), updatedOn: recordedTime(change.updatedAt), review,
+    /** Copying into the form needs an amount the form can hold; a closed or out-of-date change is the reason to copy. */
+    canCopy: editable && (outOfDate || change.state === "cancelled"),
+  };
 }
 const datasetBinding = z.object({ datasetId: z.string(), snapshotId: z.string(), snapshotDigest: sha, policyDigest: sha });
 const experimentStatus = z.enum(["not_run", "blocked", "failed", "passed", "inconclusive"]);
@@ -172,6 +255,14 @@ export const artifactResponse = z.object({
     })).min(1),
   }),
 });
+/** The history entry a run read by its ID would have. The history lists at most 100 runs, so an absent run is not an unknown one. */
+export function runEntryFor(record: z.infer<typeof runResponse>, projectId: string):
+  { state: "found"; entry: z.infer<typeof runsResponse>["runs"][number] } | { state: "other_project" | "unconfirmed" } {
+  const { input, manifest: { body } } = record;
+  if ((input?.projectId ?? projectId) !== projectId || (body?.scope.projectId ?? projectId) !== projectId) return { state: "other_project" };
+  if (!input?.projectId || !input.modelId || !input.scenarioId || !body) return { state: "unconfirmed" };
+  return { state: "found", entry: { runId: record.runId, modelId: input.modelId, scenarioId: input.scenarioId, status: record.wire.status } };
+}
 /** Historical reads do not require a currently executable model. Use the authorized
  * run identity and verified result's units; current policy must never relabel old bytes. */
 export function recordedCashContext(projectId: string, listed: z.infer<typeof runsResponse>["runs"][number],
@@ -195,14 +286,43 @@ export const reviewStatus = z.enum(["pending", "approved", "rejected", "stale"])
 export const reviewResponse = z.object({
   reviewId: z.uuid(), runId: z.uuid(), projectId: z.string(), bindingDigest: sha,
   binding: z.object({ artifact: z.object({ sha256: sha }) }),
-  reviewerIds: z.array(z.uuid()), reason: z.string(), effectiveStatus: reviewStatus, requestedBy: z.string().optional(),
-  decisions: z.array(z.object({ reviewerId: z.uuid(), decision: z.enum(["approve", "reject"]), reason: z.string(), counted: z.boolean() })),
+  reviewerIds: z.array(z.uuid()), reason: z.string(), effectiveStatus: reviewStatus, requestedBy: z.string().optional(), createdAt: z.string().optional(),
+  decisions: z.array(z.object({ reviewerId: z.uuid(), decision: z.enum(["approve", "reject"]), reason: z.string(), counted: z.boolean(), createdAt: z.string().optional() })),
   export: z.object({ uri: z.string(), sha256: sha }).nullable(),
 });
 export const reviewsResponse = z.object({
   reviews: z.array(z.object({ reviewId: z.uuid(), effectiveStatus: reviewStatus, createdAt: z.string() })),
 });
 export type CashReview = z.infer<typeof reviewResponse>;
+/**
+ * Why a pending cash review is short. The owner reports a decision as not counted when the reviewer's account,
+ * membership, role or project access no longer allows it. Such a decision stays recorded and can count again.
+ * An undecided reviewer who lost access cannot be detected from this response.
+ */
+export function cashReviewStanding(review: Pick<CashReview, "effectiveStatus" | "reviewerIds" | "decisions">) {
+  if (review.effectiveStatus !== "pending") return null;
+  const notCounted = review.decisions.filter((item) => !item.counted);
+  if (!notCounted.length) return null;
+  const undecided = review.reviewerIds.filter((id) => !review.decisions.some((item) => item.reviewerId === id)).length;
+  const rejections = notCounted.filter((item) => item.decision === "reject").length;
+  const names = (rows: typeof notCounted) => rows.map((item) => item.reviewerId).join(", ");
+  const recorded = rejections
+    ? `${rejections === 1 ? "a rejection is" : `${rejections} rejections are`} recorded and not counted now`
+    : `${notCounted.length === 1 ? "an approval is" : `${notCounted.length} approvals are`} recorded and not counted now`;
+  return {
+    open: undecided > 0,
+    headline: undecided
+      ? `Pending · ${recorded}, and ${undecided} assigned reviewer${undecided === 1 ? " has" : "s have"} not decided`
+      : `Pending · every assigned reviewer has decided, but ${recorded}`,
+    detail: [
+      `The service does not count ${notCounted.length === 1 ? "this reviewer" : "these reviewers"} now: ${names(notCounted)}. It does not say why.`,
+      rejections ? `The rejection by ${names(notCounted.filter((item) => item.decision === "reject"))} stays recorded. If it counts again, the review becomes rejected.` : "",
+      undecided ? "Approval cannot complete while a recorded decision is not counted, even if every other reviewer approves."
+        : "No further decision can be recorded, because a recorded decision cannot be changed.",
+      "Restore the reviewer's account, membership, role or project access so that the decision counts again, or request a new review.",
+    ].filter(Boolean),
+  };
+}
 export type CashPeriod = z.infer<typeof artifactResponse>["result"]["periods"][number];
 
 /** Exact signed minor units → "−1,234.56 USD" (no floating point). */
@@ -244,7 +364,7 @@ export async function cashCall<T>(path: string, parse: z.ZodType<T>, init?: Requ
 }
 
 export type Recovery = {
-  kind: "pending_approval" | "access_revoked" | "decision_not_authorized" | "sign_in" | "stale_review" | "rejected" | "integrity" | "unavailable" | "not_found" | "invalid";
+  kind: "pending_approval" | "access_revoked" | "decision_not_authorized" | "sign_in" | "stale_review" | "rejected" | "integrity" | "unavailable" | "not_found" | "invalid" | "unconfirmed_request" | "choose_review";
   title: string;
   detail: string;
   action: string;
@@ -258,8 +378,8 @@ export function recoveryFor(status: number, error: string, projectId?: string, o
       detail: "Every assigned reviewer must approve this exact result before its bytes can be exported.",
       action: "Refresh review status" };
   if (status === 401 || error === "verified_identity_required" || error === "unauthorized")
-    return { kind: "sign_in", title: "Sign-in required · nothing was downloaded",
-      detail: "Your identity was not accepted or has expired. Sign in again, then retry.", action: "Retry after signing in" };
+    return { kind: "sign_in", title: SIGNED_OUT.title,
+      detail: `${SIGNED_OUT.text} ${operation === "decision" ? "No decision was recorded." : "Nothing was downloaded."}`, action: "Try again after signing in" };
   if (error === "assigned_independent_reviewer_required")
     return { kind: "invalid", title: "Only an assigned reviewer can decide",
       detail: "You are not one of this review's assigned, independent reviewers with the results:review permission. No decision was recorded.",
@@ -285,7 +405,15 @@ export function recoveryFor(status: number, error: string, projectId?: string, o
       detail: "The run or review is not visible to you in this project.", action: "Reload the project" };
   if (status === 400 || status === 409)
     return { kind: "invalid", title: "The request was refused", detail: `The owner reported ${error}.`, action: "Review the form and retry" };
-  return { kind: "unavailable", title: "Service unavailable", detail: `The owner API could not complete the request (${error}).`, action: "Retry" };
+  // A decision whose answer was lost may still have been recorded, so the page does not say either way.
+  if (operation === "decision")
+    return { kind: "unavailable", title: "The decision was not confirmed",
+      detail: "The service did not confirm this decision. It may or may not have been recorded. Open the run again to see the review as it stands now.",
+      action: "Reload the project" };
+  if (!status || error === "control_api_unavailable" || error === "runtime_not_configured")
+    return { kind: "unavailable", title: NO_ANSWER.title, detail: NO_ANSWER.readText, action: "Try again" };
+  return { kind: "unavailable", title: "The request could not be completed",
+    detail: `The service answered, but it could not complete this request (${error}). Nothing was downloaded.`, action: "Try again" };
 }
 
 /** RFC 6901 JSON Pointer. Returns undefined when the pointer does not resolve. */
@@ -378,6 +506,8 @@ const short = (digest: string) => digest.slice(0, 12) + "…";
  */
 export function privacyAnswers(input: {
   projectId: string; run: CashRun; receiptSha: string; text: string; document: Record<string, unknown>; review: CashReview | null;
+  /** Reviews the owner lists for this run although none is open in `review`. */
+  reviewsListed?: number;
 }): PrivacyAnswer[] {
   const { run, review } = input;
   const requestedBy = review?.requestedBy ?? null;
@@ -396,11 +526,12 @@ export function privacyAnswers(input: {
           `Output SHA-256 ${input.receiptSha}`, `Run manifest ${run.manifest.manifestId}`,
         ] });
   answers.push({ id: "recipients", question: "Who has access to the export?", state: "unknown",
-    summary: "Unknown · the owner API does not list who may download the approved bytes.",
+    summary: "Unknown · the service does not list who may download the approved bytes.",
     details: [
       "This page downloads only after the owner re-reads an approved review and your current access, at the moment you ask.",
       review
         ? `Approval was requested${requestedBy ? ` by ${requestedBy}` : ""} from ${review.reviewerIds.join(", ")}. Reviewers approve the bytes; they are not a list of recipients.`
+        : input.reviewsListed ? "Reviews are recorded for this run, but none is open, so nothing can be downloaded from here."
         : "No review has been requested, so nothing can be downloaded yet.",
     ] });
   const fields = Object.keys(input.document).sort().map((key) => {

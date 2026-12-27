@@ -14,7 +14,7 @@
 
 ## Saved runs
 
-`createApprovedRuns` in `apps/api/src/approved-runs.ts` runs a pinned calculation and saves the result (migration 0056).
+`createApprovedRuns` in `apps/api/src/approved-runs.ts` runs a pinned calculation and saves the result (migration 0075).
 
 - The caller sends a request key, a definition version, the input and the changes. Any other field is refused, so a caller cannot send its own approved request. The server builds that from the stored definition.
 - The approval is checked in the transaction that records the attempt, and the calculation starts straight after it commits. Retries go through the same check.

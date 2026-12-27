@@ -14,11 +14,14 @@ export const EXIT_READER = "read_exit_package.py";
 const readerSource = fileURLToPath(new URL("../../../scripts/read_exit_package.py", import.meta.url));
 
 type Scope = "organization" | "self" | "membership" | "model" | "round";
-/** `key` lists the columns that name a row of a table without an `id` column, or whose `id` repeats across projects. */
-type Rule = { section: string; scope?: Scope; key?: string[]; columns?: Record<string, string>; withheld?: { reason: string; alternative: string } };
+/** `key` lists the columns that name a row of a table without an `id` column, or whose `id` repeats across projects. `batch` keeps
+ * few rows in memory at once when each can be large. */
+type Rule = { section: string; scope?: Scope; key?: string[]; batch?: number; columns?: Record<string, string>; withheld?: { reason: string; alternative: string } };
 
 const PERSONAL = "Personal data of an individual. Release needs the privacy decision in #1257.";
 const LEASE = "A credential for work in progress. It has no use after the exit.";
+const MY_WORKSPACE = { reason: "My workspace of an individual (#1256). It belongs to that person, and nobody in the organisation can read it.",
+  alternative: "The count here. The person can copy their own work from My workspace while the service runs." };
 const PROVIDER = { reason: "Records received from the payment provider, which may name a person or a payment method.",
   alternative: "The ledger and subscription rows in this package, and the invoices from the payment provider." };
 
@@ -59,6 +62,9 @@ export const EXIT_TABLES: Record<string, Rule> = {
   domain_dataset_snapshots: { section: "datasets" },
   domain_dataset_snapshot_sources: { section: "datasets" },
   domain_dataset_artifact_handling: { section: "datasets" },
+  domain_dataset_upload_records: { section: "datasets" },
+  domain_dataset_upload_objects: { section: "datasets", key: ["upload_id", "name"], batch: 8 },
+  domain_dated_views: { section: "datasets" },
   domain_run_manifests: { section: "runs" },
   domain_run_attempts: { section: "runs" },
   domain_run_outputs: { section: "runs" },
@@ -87,7 +93,14 @@ export const EXIT_TABLES: Record<string, Rule> = {
   governance_events: { section: "approvals" },
   release_authorizations: { section: "approvals" },
   release_executions: { section: "approvals" },
+  domain_report_records: { section: "reports" },
+  domain_control_records: { section: "reports" },
+  domain_funding_records: { section: "funding" },
+  domain_funding_gaps: { section: "funding" },
   audit_events: { section: "audit" },
+  domain_audit_export_records: { section: "audit" },
+  domain_access_elevations: { section: "audit" },
+  domain_access_change_receipts: { section: "audit" },
   billing_products: { section: "subscriptions" },
   billing_subscriptions: { section: "subscriptions" },
   billing_ledger: { section: "subscriptions" },
@@ -118,6 +131,11 @@ export const EXIT_TABLES: Record<string, Rule> = {
   transport_dispatch_grants: { section: "federation" },
   transport_dispatch_attempts: { section: "federation" },
   transport_dispatch_outcomes: { section: "federation" },
+  personal_workspaces: { section: "personal", withheld: MY_WORKSPACE },
+  personal_sessions: { section: "personal", withheld: MY_WORKSPACE },
+  personal_runs: { section: "personal", withheld: MY_WORKSPACE },
+  personal_reports: { section: "personal", withheld: MY_WORKSPACE },
+  personal_report_checks: { section: "personal", withheld: MY_WORKSPACE },
 };
 
 const SCOPES: Record<Scope, string> = {
@@ -143,6 +161,8 @@ const OPEN: { item: string; table: string; where: string }[] = [
   { item: "unfinished payment operation", table: "billing_operations", where: "t.state <> 'completed'" },
   { item: "subscription not cancelled", table: "billing_subscriptions", where: "t.state <> 'canceled'" },
   { item: "proposed or approved change", table: "tool_changes", where: "t.state in ('proposed','approved')" },
+  { item: "unfinished upload", table: "domain_dataset_upload_records", where: `t.kind = 'grant' and not exists (select 1 from domain_dataset_upload_records e
+    where e.organization_id = t.organization_id and e.upload_id = t.upload_id and (e.kind in ('reviewed','withdrawn','expired') or e.outcome = 'refused'))` },
   { item: "cash review without a decision", table: "domain_cash_reviews", where: "not exists (select 1 from domain_cash_review_decisions d where d.review_id = t.id)" },
   { item: "evidence review without a decision", table: "domain_evidence_reviews", where: "not exists (select 1 from domain_evidence_review_decisions d where d.review_id = t.id)" },
   { item: "governance review without a decision", table: "governance_reviews", where: "not exists (select 1 from governance_events e where e.review_id = t.id and e.kind = 'decision.recorded')" },
@@ -189,9 +209,17 @@ export type ExitManifest = {
 
 const sha = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 const quoted = (name: string) => `"${name.replaceAll('"', '""')}"`;
+const order = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const exists = (path: string) => stat(path).then(() => true, () => false);
 
 type Sql = postgres.TransactionSql;
+
+/** Tables whose content can repeat a figure of any run in the same project: the column, and how to check it when it is held back. */
+const QUOTES_RUNS: [table: string, column: string, alternative: string][] = [
+  ["domain_report_records", "record", "record_digest in the same row."],
+  ["domain_funding_records", "record", "record_digest in the same row."],
+  ["domain_funding_gaps", "result", "calculation_sha256 in the same row."],
+];
 
 async function checkCatalogue(sql: Sql) {
   const columns = await sql<{ table: string; column: string }[]>`select c.table_name as table, c.column_name as column
@@ -225,7 +253,7 @@ async function restricted(sql: Sql, organizationId: string, cutoff: string) {
   const values = new Map<string, WithheldValue>();
   const hold = (table: string, id: string, column: string, datasets: string[], alternative: string) =>
     values.set(`${table}:${id}`, { table, id, column, alternative,
-      reason: `The current terms of dataset ${[...new Set(datasets)].sort().join(", ")} do not permit it.` });
+      reason: `The current terms of dataset ${[...new Set(datasets)].sort().join(", ")} do not permit it, or its file was withdrawn.` });
 
   for (const row of await sql<{ id: string; project: string; dataset: string | null }[]>`select id, project_id as project, body->>'datasetId' as dataset
     from domain_dataset_snapshots where organization_id = ${organizationId}`) {
@@ -233,11 +261,21 @@ async function restricted(sql: Sql, organizationId: string, cutoff: string) {
       hold("domain_dataset_snapshots", row.id, "body", [row.dataset ?? "unknown"], "snapshot_digest in the same row, checked against the data owner's copy.");
     }
   }
+  // The file itself, and the totals and differences in its records. The grant that opened the upload names its dataset.
+  for (const row of await sql<{ table: string; id: string; column: string; project: string; dataset: string | null }[]>`with files as (
+      select upload_id, project_id as project, record->>'datasetId' as dataset from domain_dataset_upload_records where organization_id = ${organizationId} and kind = 'grant')
+    select 'domain_dataset_upload_records' as table, r.id::text, 'record' as column, r.project_id as project, f.dataset from domain_dataset_upload_records r left join files f using (upload_id) where r.organization_id = ${organizationId}
+    union all select 'domain_dataset_upload_objects', o.upload_id::text || '/' || o.name, 'bytes', coalesce(f.project, ''), f.dataset from domain_dataset_upload_objects o left join files f using (upload_id) where o.organization_id = ${organizationId}`) {
+    if (blocked(row.project, row.dataset ?? "", "raw_records")) hold(row.table, row.id, row.column, [row.dataset ?? "unknown"], row.column === "bytes" ? "sha256 in the same row, checked against the data owner's copy." : "record_digest in the same row.");
+  }
+  // A withdrawn file no longer supports anything made from it, whatever the terms of its dataset say.
+  const withdrawn = new Set((await sql<{ project: string; snapshot: string }[]>`select project_id as project, 'upload-' || upload_id::text as snapshot
+    from domain_dataset_upload_records where organization_id = ${organizationId} and kind = 'withdrawn'`).map(row => JSON.stringify([row.project, row.snapshot])));
   const manifests = new Map<string, string[]>();
   const projects = new Map<string, Set<string>>();
-  for (const row of await sql<{ id: string; project: string; datasets: { datasetId: string }[] }[]>`select id, project_id as project,
+  for (const row of await sql<{ id: string; project: string; datasets: { datasetId: string; snapshotId?: string }[] }[]>`select id, project_id as project,
       coalesce(manifest->'body'->'datasets', '[]'::jsonb) as datasets from domain_run_manifests where organization_id = ${organizationId}`) {
-    const names = row.datasets.map(item => item.datasetId).filter(name => blocked(row.project, name, "derived_artifact"));
+    const names = row.datasets.filter(item => blocked(row.project, item.datasetId, "derived_artifact") || withdrawn.has(JSON.stringify([row.project, item.snapshotId]))).map(item => item.datasetId);
     if (!names.length) continue;
     manifests.set(row.id, names);
     projects.set(row.project, new Set([...(projects.get(row.project) ?? []), ...names]));
@@ -259,6 +297,10 @@ async function restricted(sql: Sql, organizationId: string, cutoff: string) {
     const names = row.project === null ? [...projects.values()].flatMap(set => [...set]) : [...(projects.get(row.project) ?? [])];
     if (names.length) hold("grounded_records", row.id, "body", names, "sha256 in the same row.");
   }
+  // Reports and funding records repeat figures of the runs of their project, and not every record names its run.
+  for (const [project, names] of projects) for (const [table, column, alternative] of QUOTES_RUNS) {
+    for (const { id } of await sql<{ id: string }[]>`select id::text from ${sql(table)} where organization_id = ${organizationId} and project_id = ${project}`) hold(table, id, column, [...names], alternative);
+  }
   return values;
 }
 
@@ -278,7 +320,7 @@ async function writeTable(sql: Sql, folder: string, name: string, organizationId
     // The database writes the JSON, so a number keeps every digit it was stored with.
     const query = sql.unsafe<{ id: string; row: string }[]>(`select ${rowId(name)} as id, (to_jsonb(t) - $2::text[])::text as row ${from} order by ${keys(name).join(", ")}`,
       [organizationId, Object.keys(rule.columns ?? {})]);
-    for await (const batch of query.cursor(500)) {
+    for await (const batch of query.cursor(rule.batch ?? 500)) {
       let text = "";
       for (const { id, row } of batch) {
         const value = held.get(`${name}:${id}`);
@@ -348,7 +390,7 @@ export async function exportTenant(options: { url: string; organizationId: strin
       }
       const [{ migrations }] = await sql<{ migrations: number }[]>`select count(*)::int as migrations from drizzle.__drizzle_migrations`;
       return { schema: EXIT_SCHEMA, organizationId, cutoff: organization.cutoff, migrations, auditHead: auditHead && { ...auditHead }, tables,
-        withheldValues: [...held.values()], openAtCutoff, notInThisPackage: [...OUTSIDE] };
+        withheldValues: [...held.values()].sort((a, b) => order(a.table, b.table) || order(a.id, b.id)), openAtCutoff, notInThisPackage: [...OUTSIDE] };
     }) as Omit<ExitManifest, "files">;
     const files = { [EXIT_READER]: await readFile(readerSource, "utf8"), "README.md": guide(manifest) };
     for (const [name, text] of Object.entries(files)) await writeFile(join(folder, name), text, { mode: 0o600 });

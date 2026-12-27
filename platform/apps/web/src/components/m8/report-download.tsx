@@ -129,7 +129,8 @@ export function ReportDownload({
       <button
         ref={trigger}
         type="button"
-        className="btn p"
+        className="btn"
+        style={{ minHeight: 44 }}
         onClick={() => {
           setPrepared(null);
           setError(false);
