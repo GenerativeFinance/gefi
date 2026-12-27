@@ -212,7 +212,11 @@ export function readable(name: string, value: unknown, money: Money): string {
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (text === "") return "None";
   const ratio = isFraction(value) ? /^(-?\d+)\/(\d+)$/.exec(text) : null;
-  if (ratio && Number(ratio[2]) !== 0) return ratio[2] === "1" ? ratio[1]!.replace("-", "−") : `${text} (about ${Number((Number(ratio[1]) / Number(ratio[2])).toPrecision(6))})`;
+  if (ratio && Number(ratio[2]) !== 0) {
+    const exact = ratio[2] === "1" ? ratio[1]!.replace("-", "−") : `${text} (about ${Number((Number(ratio[1]) / Number(ratio[2])).toPrecision(6))})`;
+    // A fraction of a cent has no decimals to show, so it stays in minor units and says so.
+    return unitText(name) === "minor units" ? `${exact} minor units` : exact;
+  }
   if (/^[a-z]+(_[a-z0-9]+)+$/.test(text)) return reasonText(text);
   if (!/^-?\d+$/.test(text)) return text;
   const negative = text.startsWith("-"), digits = negative ? text.slice(1) : text, sign = negative ? "−" : "";
