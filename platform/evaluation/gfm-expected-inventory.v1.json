@@ -113,6 +113,13 @@
       "basis": "registered_text",
       "derivation": "24 checks on the 7 frozen reference cases. 7 reference executions plus 8: 2 dilution rounds by 2 exit multiples, and 2 exit dates on each of 2 cases."
     },
+    "GF-M33": {
+      "protocolSha256": "fb92025e1d859034ace1b12542d184f053d491c02faefcdc84e4415af231fe71",
+      "referenceChecks": 41,
+      "modelExecutions": 149,
+      "basis": "registered_text_and_measurement_code",
+      "derivation": "41 checks on the 7 frozen reference cases. 7 reference executions plus 142: 7 funds x 3 mark rules = 21, the same 21 with every list in reverse order, 2 unit scales on them = 42, 2 money scales on the 6 funds with one currency = 6 x 3 x 2 = 36, and 22 refusals."
+    },
     "GF-M34": {
       "protocolSha256": "064cc1697f06a0c28408b98ccd524c4ac6e1d7274314b86270f03c3186742d91",
       "referenceChecks": 35,
@@ -147,6 +154,13 @@
       "modelExecutions": 12,
       "basis": "registered_text",
       "derivation": "24 checks on the 7 frozen reference cases. 7 reference executions plus 5: 2 growth rates, 2 collection delays and 1 zero-burn point."
+    },
+    "GF-M40": {
+      "protocolSha256": "a6298cffd338b53012429ff26ecf7130db0b7baf7be468adb3f04480d21bfd9e",
+      "referenceChecks": 62,
+      "modelExecutions": 100,
+      "basis": "registered_text_and_measurement_code",
+      "derivation": "62 checks on the 7 frozen reference cases. 7 reference executions plus 93: 9 funds x 2 mark rules = 18, the same 18 with the flows in reverse order, the same 18 with the two series exchanged, 2 money scales on 7 funds = 7 x 2 x 2 = 28, and 11 refusals."
     },
     "GF-M41": {
       "protocolSha256": "1b3c7945cdd78f78ba54e95457a820e5c38ece82a8aae54594c7714bbbbd6345",

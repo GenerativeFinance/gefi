@@ -101,6 +101,43 @@ STUDIES = {
             "projects.0.npvMinor": POSTED_MONEY, "committedCapitalMinor": POSTED_MONEY, "unusedCapitalMinor": POSTED_MONEY,
         },
     },
+    "vc-portfolio-s04-2026-12-04": {
+        "experiment": "GF-M33",
+        "producer": "gefi_quant.vc_portfolio.vc_portfolio",
+        "input_digest": "f08a45194cc3774200ca156820797c318c77e65cbde4d436ef79b00c00548659",
+        "archive_digest": "ee9330a5358c4fb8c2d11cd46f6e919d81765218a649822f9fe41a7dbd63b32e",
+        "universe": "Seven frozen synthetic funds with one or two holdings.",
+        "costs": "No fund fee, carry or tax. Amounts in another currency round half to even to one minor unit.",
+        "horizon": "One fund from its start date to its as-of date per case",
+        "baseline": "gfm33-vc-portfolio-hand-reference",
+        "units": {
+            "errorCode": "controlled outcome code", "field": "input rejection field", "fundingStatus": "tagged funding status", "fxQuoteIdsUsed": "exchange rate ids",
+            "positions.0.stale": "boolean", "positions.1.stale": "boolean", "positions.1.markAgeDays": "days", "positions.0.units": "shares",
+            **{path: POSTED_MONEY for path in ("cashPoints.2.cashMinor", "cashPoints.4.cashMinor", "cashResidualMinor", "fundCashMinor", "fundNavMinor", "holdingNavMinor", "navResidualMinor",
+                                               "positions.0.navMinor", "positions.0.paidInMinor", "sectorNavMinor")},
+            **{path: RATIO for path in ("fundMetrics.dpi", "fundMetrics.rvpi", "fundMetrics.tvpi", "fundMetrics.tvpiResidual", "positions.0.metrics.dpi", "positions.0.metrics.tvpi",
+                                        "positions.0.ownership", "staleHoldingNavShare")},
+        },
+    },
+    "fund-performance-101-2026-12-27": {
+        "date": "2026-12-27",
+        "experiment": "GF-M40",
+        "producer": "gefi_quant.fund_performance_101.fund_performance",
+        "input_digest": "56a70b366d8b55db9c13be7bfd505c3eb01778d58b061a4ed2f187b8e35bcd61",
+        "archive_digest": "78b047c80b4c183bfcb7f81579e11f73c972b4c35c6f6662cc883ca6d22426f9",
+        "universe": "Seven frozen synthetic funds, each with a gross and a net series of cash flows.",
+        "costs": "Fees, expenses and carry are inside the supplied net series and are not calculated.",
+        "horizon": "All flows up to one as-of date per case",
+        "baseline": "gfm40-fund-performance-hand-reference",
+        "units": {
+            "errorCode": "controlled outcome code", "field": "input rejection field", "modelVersion": "model version", "benchmark.status": "tagged benchmark status",
+            "gross.dpi.reason": "tagged reason", "gross.irr.reason": "tagged reason", "gross.irr.signChanges": COUNT, "gross.markFreshness.ageDays": "days",
+            "gross.markFreshness.status": "tagged mark status", "periodAlignment.status": "tagged date status", "periodAlignment.grossOnly": "dates", "periodAlignment.netOnly": "dates",
+            **{path: "tagged ratio status" for path in ("gross.dpi.status", "net.tvpi.status")}, **{f"{name}.irr.status": "tagged return status" for name in ("gross", "net")},
+            **{path: POSTED_MONEY for path in ("gross.cashDates.3.netAmountMinor", "gross.paidInMinor", "net.paidInMinor")},
+            **{f"{name}.{key}.{part}": f"exact rational ratio {part}" for name in ("gross", "net") for key in ("dpi", "rvpi", "tvpi") for part in ("numerator", "denominator")},
+        },
+    },
 }
 
 
