@@ -19,13 +19,13 @@
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
     "noAdmittedEvidence": 31,
-    "declaredVersions": 154,
+    "declaredVersions": 156,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 4,
     "studyOutcomeDisagreementPairs": 5,
-    "modelsWithRoutedApiVersion": 25,
+    "modelsWithRoutedApiVersion": 29,
     "ownersAssigned": 0
   },
   "models": [
@@ -3547,7 +3547,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "merger-arbitrage-spread-1_0_0"
+      ],
       "issue": 173,
       "owner": "unassigned"
     },
@@ -3827,7 +3829,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "avellaneda-stoikov-replay-1_0_0"
+      ],
       "issue": 177,
       "owner": "unassigned"
     },
@@ -4791,10 +4795,20 @@
       "referencePlans": [
         "depeg-monitor-2026-12-04"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "depeg-monitor-1.0.0",
+          "file": "depeg-monitor-1.0.0.json",
+          "sha256": "deaace1267d7575dcea45987671ce9f737bd42afbc50aed8ffc3852fffb91cec",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "depeg-monitor-1_0_0"
+      ],
       "issue": 198,
       "owner": "unassigned"
     },
@@ -4918,10 +4932,20 @@
         "black-variance-curve-2026-12-03",
         "quote-iv-2026-12-03"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "quote-iv-black76-1.0.0",
+          "file": "quote-iv-black76-1.0.0.json",
+          "sha256": "b7916f7e4788f3f2d22da3ce19ca84adbed987ae3f334bebe3e865d107435818",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "quote-iv-black76-1_0_0"
+      ],
       "issue": 201,
       "owner": "unassigned"
     },
