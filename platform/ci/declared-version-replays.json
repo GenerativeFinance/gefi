@@ -600,9 +600,9 @@
   {
    "version": "paper-book-execution-1.0.0",
    "entry": "gefi_quant.paper_book_execution.replay_paper_execution",
-   "evidence": "services/quant-engine/declarations/paper-book-execution-1.0.0-example.json",
-   "kind": "worked-example",
-   "test": "evaluation/tests/test_paper_book_declaration.py::PaperBookDeclarationTests.test_complete_worked_interface_and_blocked_shape"
+   "evidence": "services/quant-engine/tests/reference_studies/paper-book-execution-2026-12-27-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_paper_book_declaration.py::PaperBookDeclarationTests.test_the_frozen_study_replays_exactly_and_conforms"
   },
   {
    "version": "payment-router-1.0.0",

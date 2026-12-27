@@ -5572,7 +5572,7 @@
       "text": "Two simple rules: equal slices over time, and slices by the expected trade.",
       "facts": {"First rule in the test plan":"learned:baselines[0]","Second rule in the test plan":"learned:baselines[1]"}
      },
-     "notes": [
+     "notes": ["The learned rule is another version of the model. The version described on this page replays plans and learns nothing.",
       "The figures cover only the orders for which enough could be traded.",
       "Both simple rules trade in the same way in this test, because the expected trade is the same in every part of the trading time. So both differences are equal."
      ],
@@ -5584,6 +5584,7 @@
      "title": "Orders that were completed",
      "metric": "orders-completed",
      "test": "gfm73-synthetic-execution",
+     "notes": ["The learned rule is another version of the model. The version described on this page replays plans and learns nothing."],
      "sample": {
       "facts": {
        "Orders in each run": "seed:measurement.descriptive.fullPopulationCaseCount",
@@ -5884,7 +5885,7 @@
       }
      },
      "period": {"absent":"The made-up markets carry no dates."},
-     "notes": [
+     "notes": ["The learned rule is another version of the model. The version described on this page replays plans and learns nothing.",
       "The figures are recorded as exact fractions and are shown that way.",
       "Equal slices were cheapest in the first market. The learned rule was cheapest in the second."
      ],

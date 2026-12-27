@@ -9350,5 +9350,212 @@
         }
       }
     }
+  },
+  {
+    "id": "paper-book-execution-2026-12-27",
+    "modelDefinitionId": "model-rl-execution-agent",
+    "producer": "gefi_quant.paper_book_execution.replay_paper_execution",
+    "fixtureSha256": "c10ad593972e822c568a701aae56f48a1c26b2ec2c7eed5b842f065ff43bea91",
+    "protocolDigest": "15e012b320df19259ec54e6276d865a6c269a5b2acefacc929dcbd56699df648",
+    "population": [
+      "a_plan_for_part_of_the_order",
+      "buy_in_a_rising_market_at_two_delays",
+      "crossed_quote_rejected",
+      "equal_remainders_take_the_earliest",
+      "everything_arrives_too_late",
+      "falling_price_favours_the_buyer",
+      "little_on_offer",
+      "no_quote_and_no_volume",
+      "nothing_on_offer_is_a_known_zero",
+      "plan_larger_than_the_order_rejected",
+      "position_limit",
+      "proof_required_blocked",
+      "sell_in_a_rising_market",
+      "share_of_volume_is_rounded_down",
+      "whole_shares_by_forecast"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "replay outcome",
+        "denominator": 1
+      },
+      "runs.0.latencyMs": {
+        "unit": "milliseconds",
+        "denominator": 1
+      },
+      "runs.1.latencyMs": {
+        "unit": "milliseconds",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.averageFillPriceMinor": {
+        "unit": "rational minor units of currency per share",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.buckets.0.bindingLimits": {
+        "unit": "names of the limits that stopped a fill",
+        "denominator": 4
+      },
+      "runs.0.schedules.supplied.buckets.1.bindingLimits": {
+        "unit": "names of the limits that stopped a fill",
+        "denominator": 3
+      },
+      "runs.0.schedules.supplied.buckets.0.cancelledIocShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.buckets.0.displayedShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.buckets.0.filledShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.buckets.1.filledShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.closingPositionShares": {
+        "unit": "shares",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.expiredInTransitShares": {
+        "unit": "shares",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.filledShares": {
+        "unit": "shares",
+        "denominator": 9
+      },
+      "runs.0.schedules.supplied.unfilledShares": {
+        "unit": "shares",
+        "denominator": 2
+      },
+      "runs.0.schedules.twap.schedule": {
+        "unit": "shares",
+        "denominator": 2
+      },
+      "runs.0.schedules.vwap.schedule": {
+        "unit": "shares",
+        "denominator": 2
+      },
+      "runs.1.schedules.supplied.expiredInTransitShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "runs.1.schedules.twap.expiredInTransitShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "runs.1.schedules.twap.filledShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.buckets.0.participation": {
+        "unit": "rational fraction",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.completion": {
+        "unit": "rational fraction",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.completionPenaltyMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.executionShortfallMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.feesMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.grossNotionalMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.marketMovementMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.netCashMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 3
+      },
+      "runs.0.schedules.supplied.opportunityCostMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 4
+      },
+      "runs.0.schedules.supplied.quotedSpreadCostMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.totalShortfallMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 4
+      },
+      "runs.0.schedules.twap.totalShortfallMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "runs.1.schedules.supplied.totalShortfallMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "runs.1.schedules.twap.completionPenaltyMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "runs.1.schedules.twap.opportunityCostMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "runs.1.schedules.twap.totalShortfallMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.rewardBps": {
+        "unit": "rational basis points of the order at arrival",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.totalShortfallBps": {
+        "unit": "rational basis points of the order at arrival",
+        "denominator": 2
+      },
+      "runs.1.schedules.twap.penalizedCostBps": {
+        "unit": "rational basis points of the order at arrival",
+        "denominator": 1
+      },
+      "runs.1.schedules.twap.rewardBps": {
+        "unit": "rational basis points of the order at arrival",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "3d21a6b299122fcabbe1ad43ea407c3f84f233fd57ddab0fb35190f821f66fd8",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M73",
+      "algorithmVersion": "paper-book-execution-1.0.0",
+      "unitlessOutcomes": {
+        "crossed_quote_rejected": {
+          "errorCode": "CROSSED_BOOK",
+          "field": "book.quote"
+        },
+        "plan_larger_than_the_order_rejected": {
+          "errorCode": "SCHEDULE_EXCEEDS_ORDER",
+          "field": "schedule"
+        }
+      }
+    }
   }
 ]

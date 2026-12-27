@@ -213,3 +213,41 @@ describe("output rule of strategy-joint-lots-1.0.0 (#187)", () => {
     expect(() => check("two_assets_and_a_gross_limit", { computationStatus: "computed_provisional" })).toThrow();
   });
 });
+
+describe("output rule of paper-book-execution-1.0.0 (#185)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/paper-book-execution-2026-12-27-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}) => checkedOutput("paper-book-execution-1_0_0", "paper-book-execution-1.0.0", recorded(id).input, { ...recorded(id).observed, ...change });
+  const { runs } = recorded("buy_in_a_rising_market_at_two_delays").observed;
+  const withPlan = (name: string, change: Record<string, unknown>) => ({ runs: [{ ...runs[0], schedules: { ...runs[0].schedules, [name]: { ...runs[0].schedules[name], ...change } } }, runs[1]] });
+
+  it.each([
+    ["buy_in_a_rising_market_at_two_delays", "passed", "valuation_output_recorded"],
+    ["everything_arrives_too_late", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "execution-sim-1.0.0" }],
+    ["another currency", { currency: "EUR" }],
+    ["another side", { side: "sell" }],
+    ["another order size", { orderQuantity: 11 }],
+    ["another period", { horizonBuckets: 5 }],
+    ["other position limits", { positionLimits: { openingShares: 0, minimumShares: -20, maximumShares: 21 } }],
+    ["delays in another order", { runs: [runs[1], runs[0]] }],
+    ["a missing delay", { runs: runs.slice(1) }],
+    ["a delay in another unit of time", { runs: [runs[0], { ...runs[1], latencyMs: 1 }] }],
+    ["another plan than the supplied one", withPlan("supplied", { schedule: [5, 4, 1, 0] })],
+    ["shares that are neither filled nor missing", withPlan("vwap", { unfilledShares: 1 })],
+    ["a plan without all its buckets", withPlan("twap", { buckets: [] })],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check("buy_in_a_rising_market_at_two_delays", change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses another model and an unknown status", () => {
+    expect(() => check("buy_in_a_rising_market_at_two_delays", { model: "GF-M75" })).toThrow();
+    expect(() => check("buy_in_a_rising_market_at_two_delays", { computationStatus: "computed" })).toThrow();
+  });
+});

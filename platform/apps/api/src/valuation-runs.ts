@@ -100,6 +100,13 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M73 replays three plans at each supplied delay, sorted by delay.
+const orderReplayInput = z.looseObject({ order: z.looseObject({ side: z.string(), quantity: z.number(), currency: z.string(), minorDigits: z.number() }), book: z.array(z.unknown()),
+  schedule: z.array(z.number()), latencyBuckets: z.array(z.number()), bucketDurationMs: z.number(), position: z.json() });
+const replayedPlan = z.looseObject({ schedule: z.array(z.number()), buckets: z.array(z.unknown()), filledShares: z.number(), unfilledShares: z.number() });
+const orderReplayOutput = z.looseObject({ model: z.literal("GF-M73"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), currency: z.string(), minorDigits: z.number(),
+  side: z.string(), orderQuantity: z.number(), horizonBuckets: z.number(), bucketDurationMs: z.number(), positionLimits: z.json(),
+  runs: z.array(z.looseObject({ latencyBuckets: z.number(), latencyMs: z.number(), schedules: z.strictObject({ supplied: replayedPlan, twap: replayedPlan, vwap: replayedPlan }) })) });
 // GF-M75 returns its assets sorted by name. Targets are absent when nothing is proposed.
 const jointLotsInput = z.looseObject({ covarianceModel: z.looseObject({ modelId: z.string(), version: z.string() }), jointPolicy: z.looseObject({ maxJointCandidates: z.number() }),
   construction: z.looseObject({ portfolio: z.looseObject({ currency: z.string(), navMinor: z.string(), positions: z.array(z.looseObject({ assetId: z.string(), currentShares: z.string() })) }) }) });
@@ -205,6 +212,21 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "paper-book-execution-1_0_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = orderReplayOutput.parse(output), { order, book, schedule, latencyBuckets, bucketDurationMs, position } = orderReplayInput.parse(input);
+    const delays = [...latencyBuckets].sort((a, b) => a - b).map(latencyBuckets => ({ latencyBuckets, latencyMs: latencyBuckets * bucketDurationMs }));
+    if (result.modelVersion !== tag || result.currency !== order.currency || result.minorDigits !== order.minorDigits || result.side !== order.side || result.orderQuantity !== order.quantity
+        || result.horizonBuckets !== book.length || result.bucketDurationMs !== bucketDurationMs || canonical(result.positionLimits) !== canonical(position)
+        || canonical(result.runs.map(({ latencyBuckets, latencyMs }) => ({ latencyBuckets, latencyMs }))) !== canonical(delays)
+        || result.runs.some(run => canonical(run.schedules.supplied.schedule) !== canonical(schedule)
+          || Object.values(run.schedules).some(plan => plan.buckets.length !== book.length || plan.filledShares + plan.unfilledShares !== order.quantity))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    // An order that stays unfinished is a result: each plan says how many shares are missing.
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "strategy-joint-lots-1_0_0") {
     const refusal = proofRefusal.safeParse(output);
