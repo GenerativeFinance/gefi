@@ -86,8 +86,10 @@ try {
   await form.getByRole("button", { name: "Add statement" }).click();
   const claim = form.getByRole("group", { name: "Statement 1" });
   await claim.getByLabel("Statement", { exact: true }).fill("Cash falls below the reserve"); await claim.getByLabel("Who answers for it").fill("finance");
+  const sent = finance.waitForRequest(request => request.method() === "POST" && request.url().endsWith("/funding/applications"));
   await form.getByRole("button", { name: "Save the application" }).click();
   await said(finance, "Saved as a draft.");
+  const firstDraft = (await sent).postDataJSON();
   const selected = page => page.getByRole("article", { name: "Selected application" }), makes = page => part(page, "Prepare").getByRole("button", { name: "Make the file for the funder" });
   const view = selected(finance).getByRole("group", { name: "What the funder would get" });
   assert.match(await view.innerText(), /Other project costs[\s\S]*400\.00/);
@@ -174,6 +176,18 @@ try {
   const end = await state();
   assert.deepEqual([end.stage, end.cashAvailableChangeMinor, end.obligations[0].state], ["awarded", "0", "met"]);
   await finance.screenshot({ path: `${output}/award.png`, fullPage: true });
+
+  // A second draft is dropped with a reason. It stays on record as withdrawn, can no longer be corrected or filed, and the first is untouched.
+  const spare = JSON.parse(JSON.stringify(firstDraft).replaceAll('"pilot"', '"spare"'));
+  assert.equal((await api("finance", `/v1/projects/${project}/funding/applications`, spare)).status, 201);
+  await finance.goto(`${base}/funding/applications?project=${project}&application=spare`);
+  await selected(finance).getByText("Drop this application", { exact: true }).click();
+  await selected(finance).getByLabel("Reason", { exact: true }).fill("The call was cancelled");
+  await selected(finance).getByRole("button", { name: "Withdraw for good" }).click();
+  await said(finance, "Withdrawn.");
+  await part(finance, "Prepare").waitFor({ state: "detached" });
+  assert.equal((await api("finance", `/v1/projects/${project}/funding/applications/spare`)).body.stage, "withdrawn");
+  assert.equal((await state()).stage, "awarded");
 
   // A person whose project access ends loses the content at the next action.
   await open(checker);

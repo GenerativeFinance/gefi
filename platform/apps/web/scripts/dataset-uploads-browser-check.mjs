@@ -66,6 +66,10 @@ try {
   await startFile(uploader, "Synthetic ledger", short);
   await alert(uploader, "The service cannot be reached.");
   assert.equal(await state(uploader).innerText(), "Not completely sent");
+  // It still has time, so the clean-up leaves it alone and says so.
+  await uploader.getByRole("button", { name: "Delete unfinished files that ran out of time" }).click();
+  await said(uploader, "No unfinished file has run out of time.");
+  assert.equal(await uploader.getByRole("list", { name: "Files" }).getByRole("button").count(), 1);
   await uploader.unroute("**/dataset-uploads/*/parts/*");
   await open(uploader);
   await uploader.getByRole("list", { name: "Files" }).getByRole("button").click();

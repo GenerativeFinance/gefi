@@ -210,6 +210,20 @@ try {
   await chair.getByText("An error was recorded in the calculation behind this report.").waitFor();
   await chair.screenshot({ path: `${output}/held-report.png`, fullPage: true });
 
+  // The person who recorded the error cannot clear it. Somebody else can, and only then is the report judged again.
+  const clear = async page => {
+    await page.getByText("Clear the recorded error", { exact: true }).click();
+    await page.getByLabel("Why the run is right", { exact: true }).fill("The receipts were checked again");
+    await page.getByRole("button", { name: "Clear error" }).click();
+  };
+  await clear(chair);
+  await chair.getByRole("alert").getByText("Not done").waitFor();
+  await chair.getByText("An error was recorded in the calculation behind this report.").waitFor();
+  await second.reload({ waitUntil: "networkidle" }); await openReport(second);
+  await clear(second);
+  await second.getByText("Error cleared.").waitFor();
+  await second.getByText("An error was recorded in the calculation behind this report.").waitFor({ state: "detached" });
+
   // A month-end schedule: last month was missed, so it takes an explicit late issue, a review and a separate approval for the reader.
   const month = offset => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + offset); return d.toISOString().slice(0, 7); }, missed = month(-2);
   await finance.reload({ waitUntil: "networkidle" });
@@ -231,6 +245,37 @@ try {
   await row.getByText("Issued", { exact: false }).first().waitFor();
   assert.match(await row.innerText(), /issued late, issued after the next month was due · version 1 · Not released/);
   assert.match(await row.innerText(), /No copy yet\./);
+  // The other closed month is due. The service answers for each month, and prepares a report only from one approved run.
+  await finance.getByRole("button", { name: "Prepare due months that one approved run covers" }).click();
+  await finance.getByRole("status").getByText(new RegExp(`Due months checked\\. ${month(-1)}: `)).waitFor();
+  // Both reviewers release the scheduled report. Its readers' copies are then prepared, and each still needs its own approval.
+  for (const person of ["chair", "risk"]) {
+    const page = await as(person);
+    await page.getByRole("combobox", { name: "Project", exact: true }).selectOption(facts.project);
+    await page.getByTestId(`period-${missed}`).getByRole("button", { name: `Open the ${missed} report` }).click();
+    await status(page).waitFor();
+    await page.getByRole("combobox", { name: /^Your decision/ }).selectOption("approve");
+    await page.getByRole("region", { name: "Review", exact: true }).getByLabel("Reason", { exact: true }).fill("Agrees with the run");
+    await page.getByRole("button", { name: "Record decision" }).click();
+    await page.getByText("Decision recorded.").waitFor();
+    await page.context().close();
+  }
+  await finance.reload({ waitUntil: "networkidle" });
+  await row.getByRole("button", { name: "Prepare readers' copies" }).click();
+  await finance.getByRole("status").getByText(/^Copies prepared\. A reviewer has to approve each one\./).waitFor();
+  assert.doesNotMatch(await row.innerText(), /No copy yet\./);
+  // A copy is revoked, then the report itself is withdrawn: neither can be used again.
+  await row.getByRole("button", { name: `Open the ${missed} report` }).click();
+  await status(finance).waitFor();
+  const copies = finance.getByRole("list", { name: "Copies", exact: true });
+  await copies.getByRole("button", { name: "Revoke" }).click();
+  await finance.getByText("Copy revoked. Files already opened cannot be recalled.").waitFor();
+  assert.equal(await copies.getByRole("button", { name: "Revoke" }).count(), 0);
+  await finance.getByText("Withdraw this report", { exact: true }).click();
+  await finance.getByRole("region", { name: "Corrections" }).getByLabel("Reason", { exact: true }).fill("Prepared for the wrong month");
+  await finance.getByRole("button", { name: "Withdraw for good" }).click();
+  await finance.getByText("Report withdrawn.").waitFor();
+  assert.equal(await status(finance).innerText(), "Not released");
   await finance.getByText("Pause this schedule", { exact: true }).click();
   await finance.getByRole("article", { name: "Board report schedule" }).getByLabel("Reason", { exact: true }).fill("Board is away");
   await finance.getByRole("button", { name: "Pause schedule" }).click();
