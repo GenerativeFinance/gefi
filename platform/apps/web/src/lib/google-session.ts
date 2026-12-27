@@ -182,6 +182,8 @@ export async function startGoogle(request: Request, env: Env = process.env, invi
   target.search = new URLSearchParams({
     client_id: config.clientId, redirect_uri: config.callback, response_type: "code",
     scope: "openid email", state, nonce, code_challenge: challenge, code_challenge_method: "S256",
+    // An invitation names one address, so the person chooses the account even when Google knows only one.
+    ...(invitation ? { prompt: "select_account" } : {}),
   }).toString();
   // Where to return afterwards travels inside the sealed flow cookie, never in the address sent to Google. An invited
   // person has no page to return to.

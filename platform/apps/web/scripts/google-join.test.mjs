@@ -115,3 +115,13 @@ test("the link keeps the invitation after the #, and only a whole one is read ba
   assert.deepEqual(["", "#", "#short", `#${invitation}x`].map(invitationIn), [null, null, null, null]);
   assert.deepEqual([joinProblem("toString"), joinProblem(["a"]), joinProblem(undefined)], [undefined, undefined, undefined]);
 });
+
+test("the join page lets the browser send its origin, and an invited person always chooses the account", async () => {
+  // Under "no-referrer" a browser sends "Origin: null" with the page's own form, which startInvitedGoogle refuses.
+  const page = readFileSync(new URL("../src/app/(public)/join/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /referrer: "same-origin"/);
+  assert.equal((await startInvitedGoogle(form(invitation, "null"), env)).status, 403);
+  const prompt = (response) => new URL(response.headers.get("location")).searchParams.get("prompt");
+  assert.equal(prompt(await startInvitedGoogle(form(invitation), env)), "select_account");
+  assert.equal(prompt(await startGoogle(new Request(`${origin}/api/auth/google/start`), env)), null);
+});

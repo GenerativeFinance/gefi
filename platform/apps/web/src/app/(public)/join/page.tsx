@@ -5,7 +5,10 @@ import { googleEnabled } from "@/lib/google-session";
 import { joinProblem } from "@/lib/m8/join";
 import { runtimeBindings } from "@/lib/runtime-bindings";
 
-export const metadata = { title: "Join your organisation — GeFi", robots: { index: false }, referrer: "no-referrer" as const };
+export const metadata = { title: "Join your organisation — GeFi", robots: { index: false },
+  // Not "no-referrer": the browser would then send this page's form with "Origin: null", and the service refuses that. The token
+  // is after the #, which no referrer carries.
+  referrer: "same-origin" as const };
 
 export default async function Join({ searchParams }: { searchParams: Promise<{ error?: string | string[] }> }) {
   const problem = joinProblem((await searchParams).error);
