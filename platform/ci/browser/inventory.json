@@ -1275,6 +1275,23 @@
       "last_true_pass": null
     },
     {
+      "script": "model-run-browser-check.mjs",
+      "package_script": [
+        "test:model-run-browser"
+      ],
+      "needs": [
+        "GEFI_MODEL_RUN_DATABASE_URL",
+        "GEFI_MODEL_RUN_PYTHON",
+        "WEB_TEST_PORT"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs GEFI_MODEL_RUN_DATABASE_URL, GEFI_MODEL_RUN_PYTHON, WEB_TEST_PORT: no synthetic fixture in CI yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "modules-browser-check.mjs",
       "package_script": [
         "test:modules-browser"
