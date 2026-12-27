@@ -16,7 +16,8 @@ export type FormNode =
   | { kind: "enum"; values: (string | number | null)[] }
   | { kind: "boolean" }
   | { kind: "number"; integer: boolean }
-  | { kind: "text"; format: "amount" | "date" | "text" }
+  /** `decimal` is there when an amount may have decimals. */
+  | { kind: "text"; format: "amount" | "date" | "text"; decimal?: true }
   /** A shape this form cannot draw. It is typed as JSON, and still checked. */
   | { kind: "json" };
 
@@ -120,7 +121,9 @@ export function formNode(schema: unknown, defs: Schema = definitionsOf(schema), 
   if (own.type === "integer" || own.type === "number") return { kind: "number", integer: own.type === "integer" };
   if (own.type === "string") {
     const date = own.format === "date" || accepts(own.pattern, "2028-02-01") && !accepts(own.pattern, "1") && !accepts(own.pattern, "a");
-    return { kind: "text", format: date ? "date" : accepts(own.pattern, "1") && !accepts(own.pattern, "a") ? "amount" : "text" };
+    if (date) return { kind: "text", format: "date" };
+    if (!accepts(own.pattern, "1") || accepts(own.pattern, "a")) return { kind: "text", format: "text" };
+    return { kind: "text", format: "amount", ...(accepts(own.pattern, "1.5") && { decimal: true as const }) };
   }
   return { kind: "json" };
 }
@@ -361,9 +364,10 @@ export function moneyOf(value: unknown): { currency: string; minorDigits: number
   return found.size === 1 && codes.size === 1 ? [...found.values()][0]! : null;
 }
 
-/** Every number in the form that a sensitivity can change, with the place where it stands. */
-export function changeable(node: FormNode, draft: Draft | undefined, path = "", limit = 200): string[] {
-  const found: string[] = [];
+type Place = { path: string; name: string; node: FormNode; entry: string };
+/** Every single value that the form holds, in its order, with the field it stands in. */
+export function filledPlaces(node: FormNode, draft: Draft | undefined, limit = 200): Place[] {
+  const found: Place[] = [];
   const visit = (current: FormNode, entry: Draft | undefined, at: string, name: string) => {
     if (found.length >= limit || entry === undefined) return;
     if (current.kind === "object" && isObject(entry) && "fields" in entry) for (const field of current.fields) visit(field.node, (entry.fields as Record<string, Draft>)[field.name], join(at, field.name), field.name);
@@ -371,16 +375,29 @@ export function changeable(node: FormNode, draft: Draft | undefined, path = "", 
     else if (current.kind === "choice" && isObject(entry) && "option" in entry) {
       const chosen = entry as { option: number; value: Draft }, option = current.options[chosen.option];
       if (option) visit(option.node, chosen.value, at, name);
-    } else if ((current.kind === "number" || current.kind === "text" && current.format === "amount") && name !== "minorDigits" && typeof entry === "string" && /^-?\d+$/.test(entry.trim())) found.push(at);
+    } else if (current.kind !== "fixed" && current.kind !== "json" && typeof entry === "string" && entry.trim() !== "" && name !== "minorDigits") found.push({ path: at, name, node: current, entry });
   };
-  visit(node, draft, path, "");
+  visit(node, draft, "", "");
   return found;
 }
 
-/** A whole number changed by whole percent. The remainder is dropped toward zero, and the caller shows the value used. */
-export function shifted(text: string, percent: number): string {
-  if (!/^-?\d+$/.test(text.trim()) || !Number.isInteger(percent)) throw new Error("not_a_whole_number");
-  return (BigInt(text.trim()) * BigInt(100 + percent) / 100n).toString();
+/** Every number in the form that a sensitivity can change. `decimal` says whether the field takes decimals. */
+export const changeable = (node: FormNode, draft: Draft | undefined) => filledPlaces(node, draft, 1000)
+  .filter(({ node: field, entry }) => (field.kind === "number" || field.kind === "text" && field.format === "amount") && /^-?\d+(\.\d+)?$/.test(entry.trim()))
+  .map(({ path, node: field }) => ({ path, decimal: field.kind === "number" ? !field.integer : "decimal" in field })).slice(0, 200);
+
+/**
+ * A number changed by whole percent. With decimals the new value is exact. Without them the remainder is dropped toward
+ * zero, and the caller shows the value used.
+ */
+export function shifted(text: string, percent: number, decimal = false): string {
+  const [, sign, whole, part = ""] = /^(-?)(\d+)(?:\.(\d+))?$/.exec(text.trim()) ?? [];
+  if (whole === undefined || part && !decimal || !Number.isInteger(percent)) throw new Error("not_a_number_to_change");
+  const product = BigInt(whole + part) * BigInt(100 + percent);
+  if (!decimal) { const value = product / 100n; return value === 0n ? "0" : `${sign}${value}`; }
+  const digits = product.toString().padStart(part.length + 3, "0"), cut = digits.length - part.length - 2;
+  const rest = digits.slice(cut).replace(/0+$/, "");
+  return product === 0n ? "0" : `${sign}${digits.slice(0, cut)}${rest && `.${rest}`}`;
 }
 
 /** Each single value that differs between two inputs. */

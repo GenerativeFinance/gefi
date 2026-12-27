@@ -6,7 +6,7 @@ import { rowField, type ResultTable } from "@gefi/schemas/domain/model-contract"
 import { z } from "zod";
 import { MODEL_RECORD_FILES } from "../site/model-records/index.ts";
 import type { Json } from "./model-run-form.ts";
-import { isFraction, plotOf, tableRows, LONG, readable, type Money } from "./model-run.ts";
+import { exactText, isFraction, plotOf, resultFacts, tableRows, LONG, readable, type Money } from "./model-run.ts";
 
 const pageRecord = z.object({
   version: z.object({ version: z.string() }),
@@ -72,4 +72,34 @@ export function orderedTables(summary: RunSummary | null, declared: ResultTable[
     const naming = main.length ? rest.filter(field => field.name === table.axis?.field || ["id", "name", "startDate"].includes(field.name)) : [];
     return { ...table, fields: [...naming, ...main, ...rest.filter(field => !naming.includes(field))] };
   });
+}
+
+/** One figure of a result, named so that the same figure can be found in another run of the version. */
+export type Figure = { key: string; label: string; name: string; kind: MainResult["kind"] | null; value: Json; main: boolean };
+
+/** What two runs can be compared on: the main results, those in the rows of a table included, and then every other single value. */
+export function figuresOf(summary: RunSummary | null, tables: ResultTable[], output: Record<string, Json>, place: (path: string) => string): Figure[] {
+  const main = mainResults(summary, output).filter(item => !Array.isArray(item.value)).map(item => ({ key: item.path, label: item.label, name: item.name, kind: item.kind, value: item.value, main: true }));
+  const rows = tables.flatMap(table => mainFields(summary, table).flatMap(name => {
+    const label = summary!.main.find(item => item.path === `${table.path}.${name}`)!, id = ["id", "name", table.axis?.field].find(field => field && table.fields.some(item => item.name === field));
+    return tableRows(table, output).slice(0, 50).map(({ group, row }, index) => {
+      const row_ = `${group ? `${group} / ` : ""}${id ? exactText(row[id]) ?? index + 1 : index + 1}`;
+      return { key: `${table.path}#${index}.${name}`, label: `${label.label}: ${row_}`, name: name.split(".").at(-1)!, kind: label.kind, value: (rowField(row, name) ?? null) as Json, main: true };
+    });
+  }));
+  const seen = new Set(main.map(item => item.key));
+  return [...main, ...rows, ...resultFacts(output).filter(fact => !seen.has(fact.path) && fact.name !== "minorDigits")
+    .map(fact => ({ key: fact.path, label: place(fact.path), name: fact.name, kind: null, value: fact.value, main: false }))];
+}
+
+/** The figures of several runs side by side: every main result, and each other figure that is not the same in all of them. */
+export function figureRows(runs: { figures: Figure[]; money: Money }[]): { key: string; label: string; cells: string[] }[] {
+  const all = new Map<string, Figure>();
+  for (const { figures } of runs) for (const figure of figures) if (!all.has(figure.key)) all.set(figure.key, figure);
+  const rows = [...all.values()].map(({ key, label, main }) => ({ key, label, main, cells: runs.map(({ figures, money }) => {
+    const figure = figures.find(item => item.key === key);
+    return !figure ? "No value" : figure.kind ? mainText({ name: figure.name, kind: figure.kind, value: figure.value }, money) : readable(figure.name, figure.value, money);
+  }) }));
+  // A digest differs whenever an input does, so it says nothing about the result.
+  return rows.filter(row => row.main || !/sha256|digest/i.test(row.key) && new Set(row.cells).size > 1).map(({ key, label, cells }) => ({ key, label, cells }));
 }

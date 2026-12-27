@@ -11,7 +11,8 @@ import { currentAccess, statusText } from "@/lib/m8/run-record";
 import { SCOPES, scopeLabel } from "@/lib/m8/review-scopes";
 import { ExportPanel } from "../export/export-panel";
 import { EvidenceItems } from "../run-record/evidence-items";
-import { ClosedState, recordHref, type Closed } from "../run-record/run-record-view";
+import { recordHref } from "@/lib/m8/run-record";
+import { ClosedState, type Closed } from "../run-record/run-record-view";
 import { RequestReview } from "./request-review";
 
 type Page = { kind: "loading" } | Closed | { kind: "reviews"; view: SubjectReviews };

@@ -239,3 +239,8 @@ export function replayRun(link: RecordLink, run: RunRead, key: string, signal?: 
   return cashCall(`${runsPath(link.projectId, run.modelVersionId)}/${encodeURIComponent(link.runId)}/replays`, replay, { method: "POST", signal,
     headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body: canonical({ mode: "exact_replay" }) });
 }
+
+/** The pages of one stored run: its record, and its review with the approved evidence file. */
+export const recordHref = (projectId: string, runId: string, compare?: string) =>
+  `/workspace/runs?${new URLSearchParams({ project: projectId, run: runId, ...(compare ? { compare } : {}) })}`;
+export const reviewHref = (projectId: string, kind: string, id: string) => `/reviews/bundle?${new URLSearchParams({ project: projectId, kind, id })}`;

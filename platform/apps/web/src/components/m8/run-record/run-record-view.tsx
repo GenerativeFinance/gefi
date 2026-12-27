@@ -8,7 +8,7 @@ import { noticeRefusal } from "@/lib/pilot-notice";
 import { guideEntry, guideHref } from "@/lib/site/model-guide-index";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { printedReviewState, readSubjectReviews, type SubjectReviews } from "@/lib/m8/bundle-review";
-import { attemptTree, inputOrigin, NOT_RECORDED, parseRecordLink, readArtifact, readRunRecord, replayRun, runAgain, runModel, runResponseLabel,
+import { attemptTree, inputOrigin, NOT_RECORDED, parseRecordLink, readArtifact, readRunRecord, recordHref, replayRun, reviewHref, runAgain, runModel, runResponseLabel,
   savedRuns, statusText, type RecordLink, type RunRecordState, type SavedRun } from "@/lib/m8/run-record";
 import { compareBundles, printedItems, runStages, strongestReview } from "@/lib/m8/run-bundle";
 import { ExportPanel } from "../export/export-panel";
@@ -30,10 +30,6 @@ async function readEvidence(record: RecordState): Promise<Evidence> {
   }
   return { ok: false, code };
 }
-
-export const recordHref = (projectId: string, runId: string, compare?: string) =>
-  `/workspace/runs?${new URLSearchParams({ project: projectId, run: runId, ...(compare ? { compare } : {}) })}`;
-export const reviewHref = (projectId: string, kind: string, id: string) => `/reviews/bundle?${new URLSearchParams({ project: projectId, kind, id })}`;
 
 const tall = { minHeight: 44 };
 const pathNow = () => window.location.pathname + window.location.search;

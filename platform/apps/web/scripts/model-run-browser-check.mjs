@@ -221,6 +221,50 @@ try {
     await noOverflow();
     await shot("model-run-sensitivity");
 
+    // Two scenarios. A mistake in one stops all of them before anything is sent.
+    const scenarios = page.getByTestId("model-run-scenarios");
+    await scenarios.locator("summary").first().click();
+    await scenarios.getByRole("button", { name: "Add a scenario" }).click();
+    await scenarios.getByRole("textbox", { name: "Name", exact: true }).fill("More cash, less revenue");
+    await scenarios.getByLabel("Input, change 1 of scenario 1").selectOption("openingCashMinor");
+    await scenarios.getByLabel("New value, change 1 of scenario 1").fill("many");
+    before = writes.length;
+    await scenarios.getByRole("button", { name: "Run the base and 1 scenario" }).click();
+    await scenarios.getByText("is not allowed. Opening cash:", { exact: false }).waitFor();
+    const more = "5000", revenue = (BigInt(recorded.input.periods[1].revenueMinor) * 9n / 10n).toString();
+    await scenarios.getByLabel("New value, change 1 of scenario 1").fill(more);
+    await scenarios.getByRole("button", { name: "Change another input" }).click();
+    await scenarios.getByLabel("Input, change 2 of scenario 1").selectOption("openingCashMinor");
+    await scenarios.getByRole("button", { name: "Run the base and 1 scenario" }).click();
+    await scenarios.getByText("changes the same input twice", { exact: false }).waitFor();
+    await scenarios.getByLabel("Input, change 2 of scenario 1").selectOption("periods.1.revenueMinor");
+    await scenarios.getByLabel("New value, change 2 of scenario 1").fill(revenue);
+    await scenarios.getByRole("button", { name: "Add a scenario" }).click();
+    await scenarios.getByLabel("Input, change 1 of scenario 2").selectOption("openingCashMinor");
+    await scenarios.getByRole("button", { name: "Run the base and 2 scenarios" }).click();
+    await scenarios.getByText("Scenario 2 changes nothing", { exact: false }).waitFor();
+    assert.equal(writes.length, before);
+    await scenarios.getByLabel("New value, change 1 of scenario 2").fill(more);
+    await scenarios.getByRole("button", { name: "Run the base and 2 scenarios" }).click();
+    await scenarios.getByText("3 of 3 runs stored.").waitFor();
+    const sent = writes.slice(before).map(item => JSON.parse(item.body).input), both = structuredClone(recorded.input);
+    both.openingCashMinor = more;
+    both.periods[1].revenueMinor = revenue;
+    assert.deepEqual(sent, [recorded.input, both, { ...recorded.input, openingCashMinor: more }]);
+    const figures = page.waitForEvent("download");
+    await scenarios.getByRole("button", { name: "Save this table (CSV)" }).click();
+    const lines = (await readFile(await (await figures).path(), "utf8")).split("\r\n");
+    assert.equal(lines[0], 'Figure,Base,"More cash, less revenue",Scenario 2');
+    assert.ok(lines.length > 5);
+    // The base has the same inputs as a run above and still counts as its own run.
+    assert.equal(new Set(lines[1].split(",")).size, 4);
+    await noOverflow();
+    await shot("model-run-scenarios");
+    // A stored result leads to its record and to its review, where an approved evidence file is offered.
+    const openRun = lines[1].split(",").at(-1), query = await result.getByRole("link", { name: "Open the full record and its evidence" }).getAttribute("href");
+    assert.equal(query, `/workspace/runs?project=${projectId}&run=${openRun}`);
+    assert.equal(await result.getByRole("link", { name: "Ask for a review of this run" }).getAttribute("href"), `/reviews/bundle?project=${projectId}&kind=valuation_run&id=${openRun}`);
+
     // A reload holds nothing. A saved run opens again with its input.
     await page.reload();
     const saved = page.getByRole("list", { name: "Runs that can be opened here" });

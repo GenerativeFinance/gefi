@@ -138,7 +138,7 @@ export function ComparisonTable({ caption, head, rows }: { caption: string; head
     <table className="w-full border-collapse text-sm"><caption className="pb-1 text-left text-xs text-slate-400">{caption}</caption>
       <thead><tr>{head.map(name => <th key={name} scope="col" className={cell}>{name}</th>)}</tr></thead>
       <tbody>{(all ? rows : rows.slice(0, ROWS)).map((row, index) => <tr key={index}>{row.map((text, column) => column === 0
-        ? <th key={column} scope="row" className={`${cell} font-normal`}>{text}</th> : <td key={column} className={`${cell} min-w-28 break-all tabular-nums`}>{text}</td>)}</tr>)}</tbody>
+        ? <th key={column} scope="row" className={`${cell} font-normal`}>{text}</th> : <td key={column} className={`${cell} min-w-28 [overflow-wrap:anywhere] tabular-nums`}>{text}</td>)}</tr>)}</tbody>
     </table></div>
     {rows.length > ROWS && !all && <button type="button" className={runButton} onClick={() => setAll(true)}>Show all {rows.length}</button>}
   </div>;

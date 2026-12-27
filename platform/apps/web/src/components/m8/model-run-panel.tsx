@@ -7,7 +7,10 @@ import { exactText, modelRunBody, moneyOfRun, openModelRun, plotOf, readable, re
 import { readRunSummary, type RunSummary } from "@/lib/m8/model-run-summary";
 import { FAILURE_MESSAGES, type Failure, type Outcome } from "@/lib/m8/project-model-registry";
 import { readValuationHistory, readWorkspaceModels, type ValuationHistoryRow } from "@/lib/m8/valuation-history";
+import { recordHref, reviewHref } from "@/lib/m8/run-record";
+import Link from "next/link";
 import { ModelRunChart } from "./model-run-chart";
+import { ModelRunScenarios } from "./model-run-scenarios";
 import { fieldId, ObjectFields } from "./model-run-fields";
 import { ComparisonTable, ModelRunComparison, ModelRunResult, placeText, runButton, runSelect, runTitle, saveFile } from "./model-run-result";
 
@@ -21,6 +24,7 @@ const STATUS: Record<ShownRun["status"], string> = {
   passed: "The model calculated a result.", inconclusive: "The model gave figures but does not call them a complete result. Do not use them as one.",
   blocked: "The model stopped: its rules do not allow a complete result for these inputs.", failed: "No result was stored for these inputs.", not_run: "The model has not run.",
 };
+const runLink = "inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300";
 const STEPS = [5, 10, 20], POINTS = [-2, -1, 0, 1, 2], MAX_FILE = 512 * 1024;
 
 export function ModelRunPanel({ projectId, tenantId, versionId, canRun, held, onHeld, onStored }: {
@@ -163,6 +167,11 @@ function Workbench({ contract: served, models, summary, scope, canRun, held, onH
       for (const input of inputs) { const run = await store(input, signal); if (!run) return false; show(run, false); each(run); }
       return true;
     })} />}
+    {runnable && model && <ModelRunScenarios form={form} draft={draft} money={money} summary={summary} tables={contract.result.tables} busy={!!busy} check={checked}
+      read={entries => readForm(schema, form, entries)} run={(inputs, each) => task("scenarios", async signal => {
+      for (const input of inputs) { const run = await store(input, signal); if (!run) return false; show(run, false); each(run); }
+      return true;
+    })} />}
     <SavedRuns scope={scope} versionId={served.id} models={models} modelId={model?.id ?? ""} refresh={runs.length} busy={!!busy} onOpen={row => void task("open", async signal => {
       const answer = await openModelRun(scope, served.id, row, signal);
       if (signal.aborted) return;
@@ -184,6 +193,10 @@ function Workbench({ contract: served, models, summary, scope, canRun, held, onH
         </select></label>}
       {other && <ModelRunComparison run={open} other={other} />}
       <ModelRunResult run={open} other={other} tables={contract.result.tables} summary={summary} />
+      {open.receipt && <p className="flex flex-wrap items-center gap-x-4 gap-y-1 break-words text-sm">
+        <Link className={runLink} href={recordHref(scope.projectId, open.runId)}>Open the full record and its evidence</Link>
+        <Link className={runLink} href={reviewHref(scope.projectId, "valuation_run", open.runId)}>Ask for a review of this run</Link>
+        <span>The evidence file can be downloaded after a reviewer has approved this run.</span></p>}
       <details className="text-sm"><summary className="min-h-11 cursor-pointer py-2">Record of this run</summary>
         <dl className="space-y-1 break-all"><dt>Run</dt><dd><code>{open.runId}</code></dd><dt>Manifest</dt><dd><code>{open.manifestId}</code></dd>
           {open.receipt && <><dt>Receipt</dt><dd><code>{open.receipt.id}</code></dd><dt>SHA-256 of the result, checked on this device</dt><dd><code>{open.receipt.artifact.sha256}</code></dd></>}</dl></details>
@@ -251,20 +264,20 @@ function Sensitivity({ form, draft, money, busy, check, run }: { form: ReturnTyp
   const paths = useMemo(() => changeable(form, draft), [form, draft]);
   const [chosen, setChosen] = useState(""), [step, setStep] = useState(10), [figure, setFigure] = useState(""), [note, setNote] = useState("");
   const [points, setPoints] = useState<{ path: string; rows: { percent: number; used: string; run: ShownRun }[] }>({ path: "", rows: [] });
-  const path = paths.includes(chosen) ? chosen : paths[0];
+  const target = paths.find(item => item.path === chosen) ?? paths[0], path = target?.path;
   const nameOf = (at: string) => at.split(".").filter(part => !/^\d+$/.test(part)).at(-1) ?? at;
   const start = () => {
     const base = path === undefined ? undefined : draftAt(draft, path);
-    if (busy || path === undefined || typeof base !== "string") return;
+    if (busy || target === undefined || path === undefined || typeof base !== "string") return;
     const plan: { percent: number; used: string; input: Record<string, Json> }[] = [];
     for (const place of POINTS) {
-      const used = shifted(base, place * step);
+      const used = shifted(base, place * step, target.decimal);
       if (plan.some(item => item.used === used)) continue;
       const input = check(withDraft(draft, path, used));
       if (!input) return setNote(`Nothing was run: with ${readable(nameOf(path), used, money)} the inputs are not allowed.`);
       plan.push({ percent: place * step, used, input });
     }
-    if (plan.length < 2) return setNote("This value is too small to change by whole units, so there is nothing to compare.");
+    if (plan.length < 2) return setNote(target.decimal ? "A share of zero is zero, so there is nothing to compare." : "This value is too small to change by whole units, so there is nothing to compare.");
     setNote("");
     setPoints({ path, rows: [] });
     let done = 0;
@@ -285,9 +298,9 @@ function Sensitivity({ form, draft, money, busy, check, run }: { form: ReturnTyp
     <summary className="min-h-11 cursor-pointer py-2 font-semibold">See how one input changes the result</summary>
     <div className="min-w-0 space-y-3 pt-2">
       <p className="text-sm">This starts up to five runs. All other inputs stay as they are in the form, and every run is stored in this project. It shows the effect of one input, not how likely a change is.</p>
-      {path === undefined ? <p className="text-sm">Fill in the form first. Whole numbers in it can then be changed here.</p> : <>
+      {path === undefined ? <p className="text-sm">Fill in the form first. The numbers in it can then be changed here.</p> : <>
         <div className="flex min-w-0 flex-wrap items-end gap-3">
-          <label className="min-w-0 text-sm">Input to change<select className={runSelect} value={path} onChange={event => setChosen(event.currentTarget.value)}>{paths.map(item => <option key={item} value={item}>{placeText(item)}</option>)}</select></label>
+          <label className="min-w-0 text-sm">Input to change<select className={runSelect} value={path} onChange={event => setChosen(event.currentTarget.value)}>{paths.map(item => <option key={item.path} value={item.path}>{placeText(item.path)}</option>)}</select></label>
           <label className="text-sm">Step<select className={runSelect} value={step} onChange={event => setStep(Number(event.currentTarget.value))}>{STEPS.map(item => <option key={item} value={item}>{item}%</option>)}</select></label>
           <button type="button" className={runButton} aria-disabled={busy} onClick={start}>Start these runs</button>
         </div></>}

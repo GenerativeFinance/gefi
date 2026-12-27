@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { changeable, draftAt, draftOf, emptyDraft, formNode, humanize, inputChanges, moneyOf, readForm, schemaProblems, shifted, unitText, valueOf, withDraft } from "./model-run-form.ts";
+import { changeable, draftAt, draftOf, emptyDraft, filledPlaces, formNode, humanize, inputChanges, moneyOf, readForm, schemaProblems, shifted, unitText, valueOf, withDraft } from "./model-run-form.ts";
 
 const quant = new URL("../../../../../services/quant-engine/", import.meta.url);
 const read = path => JSON.parse(readFileSync(new URL(path, quant), "utf8"));
@@ -81,9 +81,13 @@ test("applies the conditions between fields and refuses a rule it does not know"
 
 test("changes one number by whole percent, and lists what differs", () => {
   assert.deepEqual([shifted("1000", -20), shifted("-999", 10), shifted("9223372036854775807", 0), shifted("3", 10)], ["800", "-1098", "9223372036854775807", "3"]);
+  // A field that takes decimals keeps the exact product; one that does not refuses them.
+  assert.deepEqual([["0.05", 10], ["-1.25", -20], ["100", 5], ["0.0", 5], ["99.5", -100], ["7", 5]].map(([text, percent]) => shifted(text, percent, true)), ["0.055", "-1", "105", "0", "0", "7.35"]);
+  assert.throws(() => shifted("1.5", 10), /not_a_number_to_change/);
+  assert.equal(shifted("-1", -100), "0");
   const schema = schemaOf("project-finance-1.0.0"), node = formNode(schema);
   const { input } = read("tests/reference_studies/project-finance-2026-12-04-observed.json").cases[0], draft = draftOf(node, input);
-  const paths = changeable(node, draft);
+  const paths = changeable(node, draft).map(item => item.path);
   assert.ok(paths.includes("openingCashMinor") && paths.includes("facilities.0.commitmentMinor") && !paths.includes("minorDigits") && !paths.includes("currency"));
   assert.deepEqual(inputChanges(input, readForm(schema, node, withDraft(draft, "openingCashMinor", "5")).input), [{ path: "openingCashMinor", before: input.openingCashMinor, after: "5" }]);
 });
@@ -98,4 +102,14 @@ test("gives an amount a currency only when the value states exactly one", () => 
 test("reads past a comment in a schema, which states no rule", () => {
   const rule = { type: "string", pattern: "^[A-Z]{3}$" };
   for (const value of ["USD", "usd", 3]) assert.deepEqual(schemaProblems({ ...rule, $comment: "The model checks more." }, value), schemaProblems(rule, value));
+});
+
+test("lists the filled values that a scenario can change, choices and dates included", () => {
+  const node = formNode({ type: "object", required: ["currency", "rate", "on", "day", "kind", "fixed", "rows", "minorDigits"], properties: { currency: { type: "string", pattern: "^[A-Z]{3}$" },
+    rate: { type: "string", pattern: "^-?\\d+(\\.\\d+)?$" }, on: { type: "boolean" }, day: { type: "string", format: "date" }, kind: { enum: ["a", "b"] }, fixed: { const: 1 },
+    rows: { type: "array", items: { type: "integer" } }, minorDigits: { type: "integer" } } });
+  const draft = draftOf(node, { currency: "EUR", rate: "0.05", on: true, day: "2028-02-01", kind: "b", fixed: 1, rows: [4, 5], minorDigits: 2 });
+  assert.deepEqual(filledPlaces(node, draft).map(item => [item.path, item.entry]), [["currency", "EUR"], ["rate", "0.05"], ["on", "true"], ["day", "2028-02-01"], ["kind", "b"], ["rows.0", "4"], ["rows.1", "5"]]);
+  assert.deepEqual(changeable(node, draft), [{ path: "rate", decimal: true }, { path: "rows.0", decimal: false }, { path: "rows.1", decimal: false }]);
+  assert.deepEqual(filledPlaces(node, emptyDraft(node)), []);
 });

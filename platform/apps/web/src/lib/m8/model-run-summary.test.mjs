@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { mainFields, mainResults, mainText, orderedTables, readRunSummary } from "./model-run-summary.ts";
+import { figureRows, figuresOf, mainFields, mainResults, mainText, orderedTables, readRunSummary } from "./model-run-summary.ts";
 import { readable } from "./model-run.ts";
 
 const load = path => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
@@ -75,4 +75,17 @@ test("rows and groups are no single result, and the tables start with the main f
   assert.deepEqual(orderedTables(nested, [tables[1]], { rows: [{ pnl: null }, { pnl: { total: half } }] })[0].fields.slice(0, 2), [fields[1], { name: "pnl.total", kind: "fraction", unit: null }]);
   assert.equal(orderedTables(nested, [tables[1]], { rows: [{ pnl: null }] })[0].fields.length, 3);
   assert.deepEqual(mainResults(null, { valueMinor: "1" }), []);
+});
+
+test("sets the figures of several runs side by side, and leaves out what is the same in all", () => {
+  const summary = { main: [{ path: "npvMinor", label: "Net value", kind: "minor_units" }, { path: "rows[].closingMinor", label: "Closing", kind: "minor_units" }], method: record.method };
+  const tables = [{ path: "rows[]", axis: null, fields: [{ name: "id", kind: "text", unit: null }, { name: "closingMinor", kind: "integer", unit: "currency_minor" }] }];
+  const money = { currency: "EUR", minorDigits: 2 }, place = path => path;
+  const of = output => ({ figures: figuresOf(summary, tables, output, place), money });
+  const base = { npvMinor: "100", same: "x", other: 1, inputSha256: "a", rows: [{ id: "p1", closingMinor: "500" }] };
+  assert.deepEqual(figureRows([of(base), of({ ...base, other: 2, inputSha256: "b", rows: [{ id: "p1", closingMinor: "700" }] }), { figures: [], money: null }]), [
+    { key: "npvMinor", label: "Net value", cells: ["1.00 EUR", "1.00 EUR", "No value"] },
+    { key: "rows[]#0.closingMinor", label: "Closing: p1", cells: ["5.00 EUR", "7.00 EUR", "No value"] },
+    { key: "same", label: "same", cells: ["x", "x", "No value"] }, { key: "other", label: "other", cells: ["1", "2", "No value"] }]);
+  assert.deepEqual(figureRows([of(base), of(base)]).map(row => row.key), ["npvMinor", "rows[]#0.closingMinor"]);
 });
