@@ -14,7 +14,7 @@ import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
 import { REVIEW as CASH_REVIEW, REVIEW_ROLES } from "./cash-reviews.js";
 import { createDomainAccess, type VerifiedDomainPrincipal } from "./domain-access.js";
 import { heldRunDigests } from "./institutional-reports.js";
-import { resolveProjectGrants } from "./project-admission.js";
+import { currentCashManifestPolicy, resolveProjectGrants } from "./project-admission.js";
 
 const text = z.string().trim().min(1).max(4000);
 const Key = z.string().regex(/^[A-Za-z0-9:_-]{1,128}$/);
@@ -47,14 +47,20 @@ function mayReview(state: MemoryStore, organizationId: string, projectId: string
 }
 
 /** Digests of this project's cash results that are approved now, by the rules of the cash service. One counted rejection, in
- * any review of the result, a lost reviewer grant or an error recorded against the run (#1556) removes it. */
-export function approvedCashDigests(state: MemoryStore, organizationId: string, projectId: string): string[] {
+ * any review of the result, a lost reviewer grant or an error recorded against the run (#1556) removes it. So does a cash policy that
+ * was revoked, as in a model recall, or that is no longer the one the run was made under. */
+export async function approvedCashDigests(state: MemoryStore, organizationId: string, projectId: string): Promise<string[]> {
   const held = heldRunDigests(state, organizationId, projectId);
   const reviews = state.cashReviews.filter(review => review.organizationId === organizationId && review.projectId === projectId).map(review => ({ review,
     counted: state.cashReviewDecisions.filter(decision => decision.reviewId === review.id && mayReview(state, organizationId, projectId, decision.actorId, CASH_REVIEW)) }));
   const rejected = new Set(reviews.filter(({ counted }) => counted.some(decision => decision.decision === "reject")).map(({ review }) => review.artifactSha256));
-  return reviews.filter(({ review, counted }) => !held.has(review.artifactSha256) && !rejected.has(review.artifactSha256) && review.reviewerIds.every(id => counted.some(decision => decision.actorId === id && decision.decision === "approve")))
-    .map(({ review }) => review.artifactSha256);
+  const approved = reviews.filter(({ review, counted }) => !held.has(review.artifactSha256) && !rejected.has(review.artifactSha256) && review.reviewerIds.every(id => counted.some(decision => decision.actorId === id && decision.decision === "approve")))
+    .map(({ review }) => review), current: string[] = [];
+  for (const review of approved) {
+    const manifest = await verifyManifest(state.runManifests.find(row => row.organizationId === organizationId && row.id === review.manifestId)?.manifest).catch(() => null);
+    if (manifest && await currentCashManifestPolicy(state, { organizationId }, manifest)) current.push(review.artifactSha256);
+  }
+  return current;
 }
 
 /** The gap's runs whose data may not be shared outside the project now. Permission to calculate is not permission to send a
@@ -138,7 +144,7 @@ export function createFundingRecords(repository: Repository, principal: Verified
     // Each reviewer's latest decision on this package counts. One standing refusal is not outvoted by another reviewer.
     const decisions = [...new Map(rowsOf<ReviewRecord>(rows, "review").filter(entry => entry.row.sequence > current.row.sequence).map(entry => [entry.row.actorId, entry])).values()].sort((a, b) => a.row.sequence - b.row.sequence);
     const review = decisions.find(entry => entry.record.decision === "reject") ?? decisions.at(-1);
-    const { application, fundingGap } = current.record, currentRunDigests = approvedCashDigests(tx.state, organizationId, projectId);
+    const { application, fundingGap } = current.record, currentRunDigests = await approvedCashDigests(tx.state, organizationId, projectId);
     const unshareable = await unshareableSources(tx.state, organizationId, projectId, fundingGap, tx.now);
     if (!notice || !review) {
       const reasons = [...unshareable, ...(await previewApplication(application)).problems, ...await gapProblems(application, fundingGap, currentRunDigests)];
