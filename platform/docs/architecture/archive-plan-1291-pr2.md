@@ -1,8 +1,15 @@
 # Prepared change: #1291 PR 2, archive the root claim sources and the August task queue
 
-Status: **prepared, not executed; blocked** (Refs #1291). Prepared 14 December 2026 against `main`
-`7ea8ec5531817c3022e870ff180d952d09533ff6`; preconditions and served status re-checked on
-15 December 2026 against `49803a89`. No file listed here has moved.
+Status: **done on 26 December 2026** (Refs #1291). The sections below are the plan as prepared on 14 and
+15 December 2026 and keep their old paths and line numbers.
+
+- **Preconditions.** #1290 is closed. The owner answered #1254, #1255 part 3 and #1256 on 23 and 24 December.
+  A Worker named `gefi` still exists in Cloudflare; see the last section of
+  [ADR-0001](ADR-0001-canonical-platform.md).
+- **Beyond the plan.** `trust/index.md` and `leaderboard.md` moved too, because they only rendered the moved
+  data. The "Compliance posture" badges in the footer and on `/compliance/` and the penetration-test row in
+  the price table were removed.
+- **Not changed.** `dependency-security.yml` still builds the old site, and that build passes.
 
 ## Preconditions (re-checked 15 December 2026: still blocked)
 

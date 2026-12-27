@@ -8,13 +8,14 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { workspaceRoutes } from "./workspace-routes.mjs";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-contrast";
 mkdirSync(output, { recursive: true });
 const workspace = new URL("../src/app/(workspace)/", import.meta.url);
 const topLevel = [
-  ...readdirSync(workspace, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `/${d.name}`),
+  ...workspaceRoutes(),
   "/models/builder",
   "/reports/cash-receipt",
 ].sort();
@@ -83,10 +84,13 @@ try {
     const focus = await page.evaluate(() => {
       const el = document.activeElement; if (!el || el === document.body) return null;
       const s = getComputedStyle(el);
-      const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); const q = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: q[0], g: q[1], b: q[2] }; };
+      const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); const q = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: q[0], g: q[1], b: q[2], a: q[3] ?? 1 }; };
       const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
-      let bg = null; for (let n = el.parentElement; n && !bg; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(c)) bg = parse(c); }
-      bg ??= { r: 11, g: 14, b: 26 };
+      // Blend translucent layers down to the first opaque one: a 14% tint over the dark page is not a light panel.
+      const layers = [];
+      for (let n = el.parentElement; n; n = n.parentElement) { const c = parse(getComputedStyle(n).backgroundColor); if (c.a > 0) layers.push(c); if (c.a >= 1) break; }
+      let bg = { r: 11, g: 14, b: 26 };
+      for (const l of layers.reverse()) bg = { r: l.r * l.a + bg.r * (1 - l.a), g: l.g * l.a + bg.g * (1 - l.a), b: l.b * l.a + bg.b * (1 - l.a) };
       const o = parse(s.outlineColor); const [x, y] = [lum(o), lum(bg)].sort((m, n) => n - m);
       return { element: (el.textContent || el.getAttribute("aria-label") || el.tagName).trim().slice(0, 40), outline: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`, ratio: Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100 };
     });
