@@ -26,7 +26,7 @@ export function apiRoutes() {
     for (const [, method, path] of text.matchAll(/\bapp\.(get|post|put|delete|patch)\(\s*["'`]([^"'`]+)["'`]/g)) {
       routes.add(`${method.toUpperCase()} ${path.replace(/\$\{(\w+)\}/g, (_, name) => constant(name))}`);
     }
-    for (const [, method] of text.matchAll(/\bapp\.(get|post|put|delete|patch)\(\s*base\b/g)) routes.add(`${method.toUpperCase()} ${constant("base")}`);
+    for (const [, method, name] of text.matchAll(/\bapp\.(get|post|put|delete|patch)\(\s*(base|path)\b/g)) routes.add(`${method.toUpperCase()} ${constant(name)}`);
   }
   return routes;
 }

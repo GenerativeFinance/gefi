@@ -80,7 +80,7 @@ export const burnRequest = (modelVersion, input = burnInput) =>
 export async function startAuthorizedCashApi({ databaseUrl, python }) {
   assert.ok(databaseUrl && python, "database URL and absolute Python path are required");
   const security = {
-    mode: "authenticated", audience: "cash-fixture",
+    mode: "authenticated", identityEnvironment: "dev", audience: "cash-fixture",
     verifyIdentity: async (request) => {
       const subject = subjects[request.headers.get("authorization") ?? ""];
       if (!subject) return { active: false };

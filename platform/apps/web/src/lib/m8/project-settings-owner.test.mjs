@@ -45,7 +45,7 @@ function realOwner() {
   const memory = memoryRepository(state), transaction = (_tenant, work) => memory.transaction(null, work);
   // The project list answers only on the durable store, so this one says it is that store.
   const app = createApp({ kind: "postgres", transaction, administer: transaction, close: async () => {} }, ORGANIZATION, {
-    mode: "authenticated", audience: "project-settings-test",
+    mode: "authenticated", audience: "project-settings-test", identityEnvironment: "dev",
     async verifyIdentity(request) {
       const who = names.find((name) => request.headers.get("authorization") === `Bearer ${PEOPLE[name].token}`), now = Math.floor(Date.now() / 1000);
       return who ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject(who), aud: "project-settings-test", iat: now - 1, exp: now + 60 } } : { active: false };

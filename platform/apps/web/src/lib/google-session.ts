@@ -78,10 +78,17 @@ function redirect(location: string, ...cookies: string[]) {
   return new Response(null, { status: 303, headers });
 }
 
+/** Tells the browser to drop what this site stored in it: drafts and retry keys belong to the person who typed them. */
+function clearStorage(response: Response) {
+  response.headers.set("Clear-Site-Data", '"storage"');
+  return response;
+}
+
 function signInError(clearSession = false, error: "google" | "mfa" | "access" = "google") {
   const cookies = [cookie(FLOW_COOKIE, "", 0)];
   if (clearSession) cookies.push(cookie(SESSION_COOKIE, "", 0));
-  return redirect(`/sign-in?error=${error}`, ...cookies);
+  const response = redirect(`/sign-in?error=${error}`, ...cookies);
+  return clearSession ? clearStorage(response) : response;
 }
 
 // Domain separation gives the browser session its own encryption key, derived
@@ -229,7 +236,8 @@ export async function finishGoogle(request: Request, env: Env = process.env, iss
     if (!(seconds > 0)) return reject();
     const session = await seal(personal ? { id, token, email: payload.email, kind: "personal" } : { id, token, email: payload.email }, config, "session", seconds);
     if (session.length > 3800) return reject();
-    return redirect(allowedReturn(next) ?? (personal ? AFTER_SIGN_IN.personal : memberReturn(next) ?? AFTER_SIGN_IN.member), cookie(FLOW_COOKIE, "", 0), cookie(SESSION_COOKIE, session, seconds));
+    const signedIn = redirect(allowedReturn(next) ?? (personal ? AFTER_SIGN_IN.personal : memberReturn(next) ?? AFTER_SIGN_IN.member), cookie(FLOW_COOKIE, "", 0), cookie(SESSION_COOKIE, session, seconds));
+    return previous && previous.email !== payload.email ? clearStorage(signedIn) : signedIn;
   } catch {
     return reject();
   }
@@ -254,7 +262,7 @@ export function signOutGoogle(request: Request) {
   if (new URL(request.url).origin !== PRODUCTION_ORIGIN || request.headers.get("origin") !== PRODUCTION_ORIGIN) {
     return new Response(null, { status: 403, headers: sessionHeaders });
   }
-  return redirect("/sign-in", cookie(SESSION_COOKIE, "", 0), cookie(FLOW_COOKIE, "", 0));
+  return clearStorage(redirect("/sign-in", cookie(SESSION_COOKIE, "", 0), cookie(FLOW_COOKIE, "", 0)));
 }
 
 /** Sign-out: the same `Origin` check and cookies as `signOutGoogle`, after ending the session in the API. */

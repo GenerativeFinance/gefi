@@ -82,6 +82,13 @@ function CashChart({ record }: { record: RunVersionView }) {
   );
 }
 
+/** The number this page reads in a field, before it is saved: "540.000" is five hundred and forty, not a thousand times that. */
+function reading(id: InputId, text: string): string {
+  const read = readRunwayInput({ id, unit: INPUT_LABELS[id].unit }, text);
+  if (!read.ok) return "Not read as a number yet.";
+  return `Read as ${isRate(id) ? `${Number((read.value * 100).toPrecision(12)).toLocaleString("en-US", { maximumFractionDigits: 10 })}%` : `$${read.value.toLocaleString("en-US", { maximumFractionDigits: 10 })}`}.`;
+}
+
 function ChangeForm({ asks, latest, busy, setBusy, onSaved, onRefusal }: {
   asks: Fetcher; latest: RunVersionView; busy: Busy; setBusy: (busy: Busy) => void; onSaved: (record: RunVersionView) => void; onRefusal: (refusal: Refusal, said: string) => void;
 }) {
@@ -138,9 +145,10 @@ function ChangeForm({ asks, latest, busy, setBusy, onSaved, onRefusal }: {
           <div key={id} className={css.field}>
             <label htmlFor={`personal-change-${id}`}>{FIELD_LABEL[id]}</label>
             <input id={`personal-change-${id}`} type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={text[id]}
-              aria-invalid={errors[id] ? true : undefined} aria-describedby={errors[id] ? `personal-change-${id}-error` : undefined}
+              aria-invalid={errors[id] ? true : undefined} aria-describedby={errors[id] ? `personal-change-${id}-error` : `personal-change-${id}-reading`}
               onChange={(event) => { setText((before) => ({ ...before, [id]: event.target.value })); setProblem(null); }} />
             {errors[id] && <span id={`personal-change-${id}-error`} className={css.muted}>Error: {errors[id]}</span>}
+            <span id={`personal-change-${id}-reading`} className={css.muted} data-testid={`personal-change-${id}-reading`}>{reading(id, text[id])}</span>
           </div>
         ))}
       </div>

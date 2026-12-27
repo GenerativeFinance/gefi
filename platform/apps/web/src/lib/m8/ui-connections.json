@@ -57,6 +57,13 @@
    "error": "could not be read, so no item is shown."
   },
   {
+   "route": "/workspace/jobs",
+   "signIn": "organization session",
+   "loading": "Reading jobs…",
+   "empty": "This project has no jobs.",
+   "error": "The job service did not answer."
+  },
+  {
    "route": "/workspace/personal",
    "signIn": "personal session (off by default)",
    "loading": "Reading the saved run…",
@@ -349,6 +356,30 @@
    "permission": "models:read + runs:read + evidence:read + replay:read + replay:run + runs:write",
    "source": "domain_valuation_replays",
    "test": "run-record-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/jobs",
+   "action": "List a project's jobs",
+   "call": "GET /v1/projects/:projectId/jobs",
+   "permission": "jobs:read",
+   "source": "domain_jobs, domain_job_events",
+   "test": "project-jobs-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/jobs",
+   "action": "Open a job and its history",
+   "call": "GET /v1/projects/:projectId/jobs/:jobId",
+   "permission": "jobs:read",
+   "source": "domain_jobs, domain_job_events",
+   "test": "project-jobs-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/jobs",
+   "action": "Ask for a running job to stop",
+   "call": "POST /v1/projects/:projectId/jobs/:jobId/cancellation",
+   "permission": "owner, admin, analyst, developer; jobs:read + jobs:write",
+   "source": "domain_jobs, domain_job_events",
+   "test": "project-jobs-browser-check.mjs"
   },
   {
    "route": "/venture-round-pack",
@@ -697,9 +728,9 @@
    "state": "Built in the draft #2048. /reports/saved is a recorded example."
   },
   {
-   "need": "Reopen or stop a durable job",
+   "need": "Submit a durable job",
    "api": null,
-   "state": "Built in #2138. /deployments/jobs is a recorded example."
+   "state": "No page and no public route. /workspace/jobs reopens and stops jobs; dispatch waits for #1521."
   },
   {
    "need": "Federation rounds, privacy budget and proof checks",

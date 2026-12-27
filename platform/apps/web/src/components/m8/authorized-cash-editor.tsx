@@ -99,14 +99,22 @@ export function AuthorizedCashEditor(props: Props) {
       const amount = cashAmountMinor(value, props.minorDigits);
       if (!source || source.length > 2000) throw new Error("Give a source for the changed assumption (up to 2000 characters).");
       const body = { modelId: props.modelId, scenarioId: props.scenarioId, key, value: amount, unit: "currency" };
-      const response = await cashCall("/v1/ai/tools/add_assumption", cashChangeResponse, {
-        method: "POST", headers: { "content-type": "application/json", "X-GeFi-Tool-Source": source,
-          "Idempotency-Key": idempotency(JSON.stringify([snapshot.model.version, body, source])) }, body: JSON.stringify(body),
+      const fingerprint = JSON.stringify([snapshot.model.version, body, source]);
+      const send = () => cashCall("/v1/ai/tools/add_assumption", cashChangeResponse, {
+        method: "POST", headers: { "content-type": "application/json", "X-GeFi-Tool-Source": source, "Idempotency-Key": idempotency(fingerprint) }, body: JSON.stringify(body),
       });
+      let response = await send();
+      // The key belongs to an earlier proposal of these values that was cancelled or rejected since. A closed change is not
+      // proposed again, so this is a new proposal, with a key of its own.
+      if (response.ok && response.data.state === "cancelled") {
+        requests.current.delete(fingerprint);
+        response = await send();
+      }
       if (!response.ok) throw new Error(`Proposal not confirmed (${response.error}). Retry to recheck the same request.`);
       acceptChange(response.data);
       markSent(form, typed);
-      if (live.current) setNotice("Change proposed. The current model and historical result are unchanged until an independent review and apply.");
+      if (live.current) setNotice(response.data.state === "approved" ? "You already proposed this change, and it is approved. It is shown below. Nothing new was proposed."
+        : "Change proposed. The current model and historical result are unchanged until an independent review and apply.");
     });
   }
   async function loadChange(event: FormEvent<HTMLFormElement>) {

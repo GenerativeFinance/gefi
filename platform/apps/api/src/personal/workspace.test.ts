@@ -10,8 +10,9 @@ import { createMemoryStore, memoryRepository, type MemoryAudit, type PersonalRun
   type PersonalUnitOfWork, type PersonalWorkspaceRow, type Repository } from "@gefi/db";
 import { FirstVisit, NOTICE_VERSION, PERSONAL_ERRORS, PersonalError, RunList, RunVersionView, WorkspaceView } from "@gefi/schemas/domain/personal-workspace";
 import { createApp } from "../index.js";
+import { createRequestQuota, type RequestQuota } from "../request-quota.js";
 import { isPersonalRoute } from "./routes.js";
-import { WORKSPACE_CAP, checkPersonalSession, createWorkspace, listRuns, personalWorkspacesOffered, readRun, readRunVersion, readWorkspace, saveRun,
+import { WORKSPACE_CAP, checkPersonalSession, createWorkspace, keyedDigest, listRuns, personalWorkspacesOffered, readRun, readRunVersion, readWorkspace, saveRun,
   visitorMark, workspaceLimit } from "./workspace.js";
 
 const TENANT = "12560000-0000-4000-8000-0000000000aa";
@@ -80,12 +81,12 @@ let before: Record<string, string | undefined>;
 beforeEach(() => { before = Object.fromEntries(SWITCHES.map(name => [name, process.env[name]])); for (const name of SWITCHES) delete process.env[name]; });
 afterEach(() => { for (const name of SWITCHES) if (before[name] === undefined) delete process.env[name]; else process.env[name] = before[name]; });
 
-function setup(options: { store?: ReturnType<typeof personalStore>; withPersonal?: boolean; tenant?: string | null } = {}) {
+function setup(options: { store?: ReturnType<typeof personalStore>; withPersonal?: boolean; tenant?: string | null; quota?: RequestQuota } = {}) {
   const store = options.store ?? personalStore(), memory = createMemoryStore();
   // The organisation side is an empty store with no user and no membership; the shipped memory repository serves demo mode only.
   const repository: Repository = { kind: "memory", transaction: async (_tenant, work) => work(memory), close: async () => {},
     ...(options.withPersonal === false ? {} : { personal: store.personal }) };
-  const app = createApp(repository, options.tenant === undefined ? TENANT : options.tenant, security);
+  const app = createApp(repository, options.tenant === undefined ? TENANT : options.tenant, { ...security, quota: options.quota });
   const call = async (method: string, path: string, authorization?: string, body?: unknown, headers: Record<string, string> = {}) => {
     const response = await app.request(path, { method, headers: { ...(authorization ? { authorization } : {}), "content-type": "application/json",
       ...(method === "GET" ? {} : { "idempotency-key": key() }), ...headers }, ...(method === "GET" ? {} : { body: typeof body === "string" ? body : JSON.stringify(body ?? {}) }) });
@@ -131,6 +132,25 @@ describe("the personal switch and the cap", () => {
     for (const path of ["/v1/personal", "/v1/personal/", "/v1/personal/workspace", "/v1/personal/runs/RUN-0001/versions/1"]) expect(isPersonalRoute(path), path).toBe(true);
     for (const path of ["/v1/personalities", "/v1/personal-data", "/v1/Personal/runs", "/v1/members", "/v2/personal/runs", "/personal", "/v1/projects/personal/x", "/v1//personal"])
       expect(isPersonalRoute(path), path).toBe(false);
+  });
+});
+
+describe("the request limit", () => {
+  it("refuses a burst of one person before anything is read or stored, and leaves reading, sign-out and everyone else alone", async () => {
+    process.env.GEFI_PERSONAL_WORKSPACES = "synthetic";
+    const quota = createRequestQuota({ principal: { burst: 2, perMinute: 6 }, institution: { burst: 4, perMinute: 6 } }, () => 0);
+    const store = personalStore(), { call, app } = setup({ store, quota });
+    expect((await call("POST", "/v1/personal/workspace", "Bearer gho_A", { noticeVersion: NOTICE_VERSION })).status).toBe(201);
+    expect((await call("POST", "/v1/personal/runs", "Bearer gho_A", save())).status).toBe(201);
+    const refused = await app.request("/v1/personal/runs", { method: "POST", headers: { authorization: "Bearer gho_A", "content-type": "application/json", "idempotency-key": key() }, body: JSON.stringify(save()) });
+    expect([refused.status, await refused.json(), refused.headers.get("retry-after"), refused.headers.get("cache-control")]).toEqual([429, { error: "too_many_requests" }, "10", "private, no-store"]);
+    expect(store.person("github|9001").runs).toHaveLength(1);
+    expect((await call("GET", "/v1/personal/runs", "Bearer gho_A")).status).toBe(200);
+    expect((await call("POST", "/v1/personal/sessions/current/revocations", "Bearer gho_A", { reason: "signed_out" })).status).not.toBe(429);
+    expect((await call("POST", "/v1/personal/workspace", "Bearer gho_B", { noticeVersion: NOTICE_VERSION })).status).toBe(201);
+    // The organisation's own allowance is untouched.
+    expect(quota.take({ userId: "member", organizationId: TENANT })).toBeNull();
+    expect(quota.size()).toBe(6);
   });
 });
 
@@ -207,8 +227,12 @@ describe("the service functions", () => {
     const saved = saveRun(state, { idempotencyKey: key(), body: save() });
     expect(saved.status).toBe(201);
     const view = RunVersionView.parse(saved.body), engine = exampleRunway(SIX);
-    expect(view).toMatchObject({ displayId: "RUN-0001", version: 1, previousVersion: null, reproduced: true, inputs: SIX,
-      inputDigest: engine.inputDigest, resultDigest: engine.resultDigest, summary: engine.summary });
+    expect(view).toMatchObject({ displayId: "RUN-0001", version: 1, previousVersion: null, reproduced: true, inputs: SIX, summary: engine.summary });
+    // The digests are the engine's, keyed with a random value that no answer and no event holds.
+    const { digestKey } = state.runs[0]!;
+    expect(digestKey).toMatch(/^[a-f0-9]{64}$/);
+    expect([view.inputDigest, view.resultDigest]).toEqual([keyedDigest({ digestKey }, engine.inputDigest), keyedDigest({ digestKey }, engine.resultDigest)]);
+    for (const plain of [engine.inputDigest, engine.resultDigest, digestKey!]) expect(JSON.stringify([saved.body, state.auditEvents])).not.toContain(plain);
     expect(state.runs).toHaveLength(1);
     expect(state.runs[0]).toMatchObject({ runNumber: 1, version: 1, previousId: null, dataClass: "synthetic", engine: "example-runway-1", noticeVersion: NOTICE_VERSION,
       workspaceId: state.workspace!.id, identitySubject: "github|9001", erasedAt: null });
@@ -218,14 +242,20 @@ describe("the service functions", () => {
     expect(withoutIds(JSON.stringify(event))).not.toMatch(/250000|40000|90000|A-0|closingCash|github\||9001|@/);
   });
 
-  it("every vector of the engine saves with the engine's digests", () => {
+  it("two saves of the same figures carry different digests, so neither tells that the other holds the same figures", () => {
+    const state = withWorkspace();
+    for (let n = 0; n < 2; n++) expect(saveRun(state, { idempotencyKey: key(), body: save() }).status).toBe(201);
+    for (const name of ["inputDigest", "resultDigest", "requestDigest", "digestKey"] as const) expect(state.runs[0]![name], name).not.toBe(state.runs[1]![name]);
+  });
+
+  it("every vector of the engine saves with the engine's digests, keyed", () => {
     const vectors = JSON.parse(readFileSync(new URL("../../../../packages/calc/src/example-runway.vectors.json", import.meta.url), "utf8")) as { cases: { id: string; inputs: Record<string, number> }[] };
     expect(vectors.cases.length).toBeGreaterThan(0);
     const state = withWorkspace();
     for (const vector of vectors.cases) {
       const saved = saveRun(state, { idempotencyKey: key(), body: save(vector.inputs) });
       expect(saved.status, vector.id).toBe(201);
-      expect(RunVersionView.parse(saved.body)).toMatchObject({ resultDigest: exampleRunway(vector.inputs).resultDigest, reproduced: true });
+      expect(RunVersionView.parse(saved.body)).toMatchObject({ resultDigest: keyedDigest(state.runs.at(-1)!, exampleRunway(vector.inputs).resultDigest), reproduced: true });
     }
   });
 
@@ -311,7 +341,7 @@ describe("the service functions", () => {
     saveRun(state, { idempotencyKey: key(), body: save({ ...SIX, "A-01": 2 }) });
     state.runs[0] = { ...state.runs[0]!, resultDigest: "f".repeat(64) };
     expect(RunVersionView.parse(readRunVersion(state, "RUN-0001", "1").body).reproduced).toBe(false);
-    state.runs[1] = { ...state.runs[1]!, inputs: null, summary: null, erasedAt: new Date() };
+    state.runs[1] = { ...state.runs[1]!, inputs: null, summary: null, digestKey: null, erasedAt: new Date() };
     expect(readRunVersion(state, "RUN-0002", "1")).toEqual({ status: 404, body: { error: "not_found" } });
     expect(RunList.parse(listRuns(state).body).runs.map(run => run.displayId)).toEqual(["RUN-0001"]);
   });

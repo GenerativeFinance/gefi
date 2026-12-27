@@ -38,7 +38,7 @@ export type RunFacts = Readonly<{
     entries: readonly Readonly<{ name: string; version: RunFact; model: RunFact | null; tested: RunFact | null; fault: RunFact | null }>[];
   }>;
   api: readonly Readonly<{ model: string; id: RunFact; version: RunFact }>[];
-  first: readonly Readonly<{ id: "hosting" | "real_use"; issue: RunFact; state: RunFact }>[];
+  first: readonly Readonly<{ id: "hosting" | "real_use"; issue: RunFact; state: readonly RunFact[] }>[];
   calculator: Readonly<{ model: RunFact; id: RunFact; version: RunFact; tested: readonly RunFact[] }>;
 }>;
 
@@ -57,7 +57,7 @@ const FactsShape: z.ZodType<RunFacts> = z.strictObject({
     entries: z.array(z.strictObject({ name: Text, version: Fact, model: Fact.nullable(), tested: Fact.nullable(), fault: Fact.nullable() })).min(1),
   }),
   api: z.array(z.strictObject({ model: Text, id: Fact, version: Fact })),
-  first: z.array(z.strictObject({ id: z.enum(["hosting", "real_use"]), issue: Fact, state: Fact })).min(1),
+  first: z.array(z.strictObject({ id: z.enum(["hosting", "real_use"]), issue: Fact, state: z.array(Fact).min(1) })).min(1),
   calculator: z.strictObject({ model: Fact, id: Fact, version: Fact, tested: z.array(Fact).min(1) }),
 });
 
@@ -156,7 +156,7 @@ export type ModelRunState = Readonly<{
 }>;
 
 const DECISIONS: Readonly<Record<RunDecision["id"], Readonly<{ title: string; text: string }>>> = Object.freeze({
-  hosting: { title: "Where the platform runs", text: "A proposal says where the API, the calculations and the database would run. It has not been decided." },
+  hosting: { title: "Where the platform runs", text: "Decided on 23 December 2026: the website stays where it is, and the API, the calculations and the database will run together in one region. The region for real use has not been named, and nothing may be set up or paid for yet." },
   real_use: {
     title: "Whether real data may be used",
     text: "No real customer data enters the platform before a security review records the decision \"go\". The review needs evidence for each required check and a test by an outside party.",
@@ -237,7 +237,7 @@ export function modelRunState(key: string, facts: RunFacts = RUN_FACTS): ModelRu
       versions: routed.map((item) => ({ id: item.id.text, version: item.version.text })),
     },
     first: first.map(({ id, issue, state }) => ({
-      id, title: DECISIONS[id].title, issue: issue.text, href: `https://github.com/GenerativeFinance/gefi/issues/${issue.text}`, ...says(DECISIONS[id].text, [state, issue]),
+      id, title: DECISIONS[id].title, issue: issue.text, href: `https://github.com/GenerativeFinance/gefi/issues/${issue.text}`, ...says(DECISIONS[id].text, [...state, issue]),
     })),
     calculator: calculator.model.text !== model ? null
       : says(`The public calculator of this model is a separate calculation: ${calculator.id.text}, version ${calculator.version.text}. The recorded tests ran ${joined(testedVersions)}. They did not measure the calculator.`,

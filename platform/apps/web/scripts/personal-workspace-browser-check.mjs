@@ -280,6 +280,12 @@ try {
     report.steps.push("3 new session: RUN-0001 v1 listed and reopened with 22 months, Nov 2028, −$324,280");
 
     const change = page.getByTestId("personal-change");
+    // The page says what number it reads before anything is saved: a period is a decimal point, not a separator of thousands.
+    const cash = change.getByLabel("Opening cash (USD)"), typed = await cash.inputValue(), readAs = page.getByTestId("personal-change-A-01-reading");
+    for (const [text, said] of [["540.000", "Read as $540."], ["540,000", "Read as $540,000."], ["540.5", "Read as $540.5."], ["five", "Not read as a number yet."]]) {
+      await cash.fill(text); assert.equal(await readAs.innerText(), said, text);
+    }
+    await cash.fill(typed);
     await change.getByLabel("Revenue growth (% a month)").fill("5");
     await change.getByRole("button", { name: "Save as v2" }).click();
     assert.match(await page.getByTestId("personal-change-problem").innerText(), /Not saved\. Tick the box/);

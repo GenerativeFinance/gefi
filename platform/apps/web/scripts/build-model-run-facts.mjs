@@ -203,11 +203,16 @@ export function buildRunFacts({ read = readCommitted } = {}) {
     first: [
       {
         id: "hosting", issue: only(hosting, /^- Decision issue: #(\d+)\./m, "Decision issue"),
-        state: quote(hosting, "Hosting (section 2) and the day-45 rows (sections 6 to 10) are proposals and are not decided."),
+        state: [
+          quote(hosting, "Decided 23 December 2026: (a)."),
+          only(hosting, /^\| \(a\) (Web on Pages; API, workers and PostgreSQL in one managed region) /m, "the decided option"),
+          quote(hosting, "This authorizes no provisioning, spending, deployment or Worker deletion."),
+          quote(hosting, "which one that is has not been recorded"),
+        ],
       },
       {
         id: "real_use", issue: only(gate, /^Owner issue: #(\d+)\./m, "Owner issue"),
-        state: quote(gate, "No real customer financial data enters GeFi before a dated \"go\" record here, with evidence for each P0 row and an external test."),
+        state: [quote(gate, "No real customer financial data enters GeFi before a dated \"go\" record here, with evidence for each P0 row and an external test.")],
       },
     ],
     calculator: {
