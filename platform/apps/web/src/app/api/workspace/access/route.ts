@@ -1,6 +1,7 @@
 import { runtimeBindings } from "@/lib/runtime-bindings";
 import { readGoogleSession } from "@/lib/google-session";
 import { forwardControlRequest } from "@/lib/control-proxy";
+import { accessReason, refusalCode } from "@/lib/m8/workspace-access-state";
 import {
   workspaceIdentity,
   workspaceProjects,
@@ -10,6 +11,13 @@ const headers = { "cache-control": "private, no-store" };
 
 function failure(status: number) {
   return new Response(null, { status, headers });
+}
+
+/** Keeps the refusal's status. Only the reasons the page explains are passed on; any other code stays on the server. */
+async function refusal(response: Response) {
+  const status = accessStatus(response);
+  const code = await refusalCode(response);
+  return accessReason(status, code) ? Response.json({ error: code }, { status, headers }) : failure(status);
 }
 
 export async function GET(request: Request) {
@@ -33,8 +41,7 @@ export async function GET(request: Request) {
     "me",
   ], env);
   if (!identityResponse.ok) {
-    await identityResponse.body?.cancel();
-    return failure(accessStatus(identityResponse));
+    return refusal(identityResponse);
   }
   const identity = workspaceIdentity.safeParse(
     await identityResponse.json().catch(() => null),
@@ -52,8 +59,7 @@ export async function GET(request: Request) {
       // The discovery handler uses this envelope when its membership recheck fails.
       return failure(error?.error === "not_found" ? 403 : 503);
     }
-    await projectResponse.body?.cancel();
-    return failure(accessStatus(projectResponse));
+    return refusal(projectResponse);
   }
   const projects = workspaceProjects.safeParse(
     await projectResponse.json().catch(() => null),

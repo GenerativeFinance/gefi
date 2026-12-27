@@ -138,6 +138,17 @@ console.log(JSON.stringify({ cases, batches, leaks, env, exclusions, journeys: J
 
 
 class JourneyRunnerTests(unittest.TestCase):
+    def test_a_check_gets_tsx_when_a_script_it_imports_loads_typescript(self):
+        files = {"/s/plain.mjs": 'import { x } from "./helper.mjs";', "/s/helper.mjs": 'import { y } from "./plain.mjs";',
+                 "/s/direct.mjs": 'import { z } from "@gefi/schemas";', "/s/page.mjs": 'import { p } from "./people.mjs";',
+                 "/s/people.mjs": 'import { f } from "./fixture.mjs";', "/s/fixture.mjs": 'const app = await load("apps/api/src/index.ts");'}
+        script = (f"import {{ importsTypeScript }} from {json.dumps((BROWSER / 'run-journeys.mjs').as_uri())};"
+                  f"const files = {json.dumps(files)};"
+                  "console.log(JSON.stringify(Object.keys(files).filter((path) => importsTypeScript(path, (file) => files[file]))));")
+        done = subprocess.run([NODE, "--input-type=module", "-e", script], capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(json.loads(done.stdout), ["/s/direct.mjs", "/s/page.mjs", "/s/people.mjs", "/s/fixture.mjs"])
+
     def test_verdicts_and_evidence_scan(self):
         with tempfile.TemporaryDirectory() as tmp:
             evidence = Path(tmp) / "evidence"
@@ -254,6 +265,15 @@ class ShapeTests(unittest.TestCase):
                 for word in ("secrets.", "GITHUB_TOKEN", "github.token", "pull_request_target", "playwright install", "continue-on-error"):
                     self.assertNotIn(word, text)
                 self.assertIn("persist-credentials: false", text)
+
+    def test_the_nightly_workflow_prepares_what_its_checks_need(self):
+        """The first hosted run lacked both, so three checks could not start (#1230)."""
+        text = (ROOT / ".github" / "workflows" / "browser-nightly.yml").read_text()
+        needs = {"pdftotext": "poppler-utils", '".pages"': "build:pages"}
+        for word, step in needs.items():
+            users = [path.name for path in (ROOT / "platform" / "apps" / "web" / "scripts").glob("*-browser-check.mjs") if word in path.read_text()]
+            self.assertTrue(users, word)
+            self.assertRegex(text, r"(?m)^\s+(?:run: .*|pnpm .*)" + step)
 
     def test_the_nightly_workflow_runs_every_batch_exactly_once(self):
         text = (ROOT / ".github" / "workflows" / "browser-nightly.yml").read_text()
