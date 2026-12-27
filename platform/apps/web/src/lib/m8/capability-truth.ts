@@ -57,7 +57,7 @@ export const OWNER_API_READERS: readonly Readonly<{ route: string; page: string;
  */
 export const OWNER_API_READER_EXCEPTIONS: Readonly<Record<string, string>> = {};
 
-const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one", "Twenty-two", "Twenty-three", "Twenty-four"];
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one", "Twenty-two", "Twenty-three", "Twenty-four", "Twenty-five", "Twenty-six", "Twenty-seven", "Twenty-eight"];
 const routeCount = (n: number) => `${COUNT_WORDS[n] ?? String(n)} routes`;
 const viaProxy = OWNER_API_READERS.filter((r) => r.route !== "/workspace").length;
 

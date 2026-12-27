@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { membersResponse, type Member } from "@/lib/m8/access-control";
 import { checkExport, COVERAGE, EXCLUSION, explainAudit, exportResponse, grantRow, grantStanding, joinPage, KIND, listResponse, mayResume, pageResponse, savedText, STANDING, type Checked, type Export, type ExportRow, type Grant, type Listed } from "@/lib/m8/audit-exports";
 import { cashCall } from "@/lib/m8/authorized-cash";
 import { z } from "zod";
 import { Table } from "./dataset-parts";
 import { Choice, field, submit, useSend, utc } from "./funding-parts";
-import { StatePanel } from "./state-panel";
+import { ServiceProblem } from "./service-problem";
 
 const BASE = "/v1/audit-exports", list = (value: string) => { const items = [...new Set(value.split(/[\s,]+/).filter(Boolean))]; return items.length ? items : null; };
 const nextDay = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString();
@@ -31,8 +31,8 @@ export function AuditExports() {
   const administers = listed?.protectedSubjectIds !== undefined, who = (id: string) => id === listed?.readerId ? "you" : members.find(row => row.userId === id)?.displayName ?? <code className="xs">{id}</code>;
   const mine = listed?.grants.filter(grant => grant.auditorId === listed.readerId) ?? [], own = listed?.exports.filter(item => mine.some(grant => grant.grantId === item.grantId)) ?? [];
   return <div className="col" style={{ gap: 16, minWidth: 0 }}>
-    <div role="alert">{error && <StatePanel title="Not done" tone="error">{explainAudit(error)}</StatePanel>}</div>
-    <p role="status" className="sm">{message}</p>
+    <div role="alert">{error && <Suspense fallback={null}><ServiceProblem code={error} explain={explainAudit} onRetry={listed ? undefined : () => { setError(""); void refresh(); }} /></Suspense>}</div>
+    <p role="status" className="sm">{listed || error ? message : "Loading…"}</p>
     {listed && <>
       {administers && <section className="card col" aria-labelledby="give"><h2 className="b" id="give">Who may export the audit history</h2>
         {listed.grants.length ? <ul className="col sm" aria-label="Access given">{listed.grants.map(grant => <li key={grant.grantId}>{who(grant.auditorId)}: {STANDING[grantStanding(grant, now)]}, {utc(grant.from)} to {utc(grant.until)}. {grant.subjectTypes.map(kind => KIND[kind] ?? kind).join(", ")}. Policy {grant.policyRevision}.

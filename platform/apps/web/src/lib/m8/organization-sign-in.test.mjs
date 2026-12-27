@@ -6,6 +6,8 @@ test("return address keeps the PRJ-014 project link", () => {
   assert.equal(safeReturnPath("/workspace/access?project=PRJ-014"), "/workspace/access?project=PRJ-014");
   assert.equal(safeReturnPath("/workspace/models?project=PRJ-014&version=MDL-0007-v1.3"), "/workspace/models?project=PRJ-014&version=MDL-0007-v1.3");
   assert.equal(safeReturnPath("/home"), "/home");
+  for (const page of ["/funding/applications", "/governance/controls?project=PRJ-014", "/admin/access", "/admin/activity/exports"]) assert.equal(safeReturnPath(page), page);
+  for (const page of ["/admin", "/admin/settings", "/funding", "/governance/controls-2"]) assert.equal(safeReturnPath(page), DEFAULT_RETURN_PATH, page);
 });
 
 test("return address refuses other sites, ambiguous values and non-workspace paths", () => {

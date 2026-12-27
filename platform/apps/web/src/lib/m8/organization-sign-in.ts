@@ -7,7 +7,8 @@ export const SIGN_IN_PATH = "/workspace/access/sign-in";
 export const DEFAULT_RETURN_PATH = "/workspace/access";
 
 /** GeFi pages a person may come back to after sign-in. Anything else returns to the access page. */
-const RETURN_PREFIXES = ["/workspace", "/home", "/models", "/reviews", "/reports", "/data", "/evidence", "/scenarios", "/venture-round-pack"];
+const RETURN_PREFIXES = ["/workspace", "/home", "/models", "/reviews", "/reports", "/data", "/evidence", "/scenarios", "/venture-round-pack",
+  "/funding/applications", "/governance/controls", "/admin/access", "/admin/activity"];
 
 /**
  * The return address is a same-origin GeFi path, never a full URL: one value, starting with a single "/", with no

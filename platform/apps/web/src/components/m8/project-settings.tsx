@@ -410,7 +410,7 @@ function ProjectPanel({ view, page: { landing, draft, send, show } }: { view: Pr
       {administers ? (
         <section className="card col" style={{ gap: 12 }} aria-labelledby="project-rename">
           <h3 id="project-rename" className="text-base font-semibold">{names.name ? "Rename this project" : "Name this project"}</h3>
-          <p>The project ID stays the same, so runs, reports and evidence still point to this project. For now, other pages show this ID and not the name.</p>
+          <p>The project ID stays the same, so runs, reports and evidence still point to this project. Pages that list your projects show the new name. Records made earlier keep the ID.</p>
           <form className="col" style={{ gap: 12 }} onSubmit={rename} noValidate>
             {renameNote && renameNote.tone !== "ok" && <NoteBox note={renameNote} box={renameBox} busy={busy} />}
             <div className="flex flex-col gap-1">

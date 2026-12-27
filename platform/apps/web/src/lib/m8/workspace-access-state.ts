@@ -16,6 +16,10 @@ export function accessOutcome(status: number | null, { online, hadSession }: { o
   return "unavailable";
 }
 
+/** Refusal codes that mean "sign in again": no session, or one that expired or was ended. Every other refusal is an answer. */
+const ENDED = new Set(["session_required", "session_revoked", "unauthorized", "verified_identity_required"]);
+export const endedSession = (code: string) => ENDED.has(code);
+
 /** Minute precision, UTC: "14:05 UTC". */
 export function formatCheckedAt(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -106,7 +110,8 @@ const ACCESS = "/workspace/access";
 
 /** Header text for the three service pages. `path` is the current path and query, used as the return address. */
 export function serviceHeader(view: ServiceSessionView, path: string): ServiceHeader {
-  const onAccessPage = path === ACCESS || path.startsWith(`${ACCESS}?`) || path.startsWith(`${ACCESS}/`);
+  // These two offer the sign-in themselves. The other pages below /workspace/access need the way back.
+  const onAccessPage = path === ACCESS || path.startsWith(`${ACCESS}?`) || path.startsWith(`${ACCESS}/sign-in`);
   const signIn = onAccessPage ? null : { label: "Sign in through your organization", href: signInHref(path) };
   const plain = { project: NO_PROJECT, projectHref: ACCESS };
   switch (view.outcome) {

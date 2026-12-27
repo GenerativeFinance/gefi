@@ -4,7 +4,7 @@ import { Shell } from "@/components/m8/shell";
 export const metadata = { title: "Control register — GeFi" };
 
 export default function ControlRegisterPage() {
-  return <Shell active="governance" crumbs={["Governance", "Control register"]} role="Project member" serviceScope axes={[
+  return <Shell active="controls" crumbs={["Governance", "Control register"]} role="Project member" serviceScope axes={[
     { icon: "db", label: "Data", value: "Made-up obligations of a project" },
     { icon: "shield", label: "Limit", value: "Reviewers' records, not a certification" },
     { icon: "flag", label: "Environment", value: "Owner API · deployment not asserted" },

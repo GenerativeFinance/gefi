@@ -3,11 +3,33 @@ import { PILOT_ENTRY_KEYS, entryVisible, type WebMode } from "../pilot-notice.ts
 /** aliases: fixed everyday words for a page (G01-S10), matched like the label and address. */
 export type NavItem = { key: string; icon: string; label: string; href: string; aliases?: readonly string[] };
 
+/** secondary: the group is folded until one of its pages is open. */
 export type NavGroup = { group: string; secondary?: boolean; items: NavItem[] };
 export const NAV: NavGroup[] = [
   { group: "Workspace", items: [
     { key: "home", icon: "home", label: "Home", href: "/home", aliases: ["start", "overview", "dashboard", "resume"] },
     { key: "projects", icon: "folder", label: "Projects", href: "/workspace/access", aliases: ["access", "sign", "in", "organization", "organisation", "membership", "grants", "login"] },
+  ] },
+  // Pages that read and change records through the owner API. Each one checks access itself, so a link promises nothing.
+  { group: "Project records", secondary: true, items: [
+    { key: "authorized-models", icon: "cube", label: "Authorized models", href: "/workspace/models", aliases: ["project", "models", "versions", "permitted"] },
+    { key: "model-uses", icon: "eye", label: "Models in use", href: "/workspace/model-uses", aliases: ["approval", "suspend", "monitoring", "fallback", "objection", "risk", "register", "validation", "expired"] },
+    { key: "dataset-uploads", icon: "db", label: "Files for a dataset", href: "/data/uploads", aliases: ["upload", "import", "csv", "ledger", "reconcile"] },
+    { key: "dataset-runs", icon: "flask", label: "Run with a dataset", href: "/workspace/datasets", aliases: ["snapshot", "correction", "rerun"] },
+    { key: "run-record", icon: "doc", label: "Run record", href: "/workspace/runs", aliases: ["run", "record", "evidence", "reproduce", "replay"] },
+    { key: "round-pack", icon: "wave", label: "Venture round pack", href: "/venture-round-pack", aliases: ["venture", "valuation", "pre-money", "runway", "round"] },
+    { key: "authorized-cash", icon: "eye", label: "Authorized cash review", href: "/reviews/cash", aliases: ["cash", "runs", "review", "permitted"] },
+    { key: "evidence-review", icon: "shield", label: "Evidence review", href: "/reviews/bundle", aliases: ["evidence", "bundle", "approve", "pack"] },
+    { key: "project-jobs", icon: "pulse", label: "Project jobs", href: "/workspace/jobs", aliases: ["jobs", "queue", "progress", "cancel"] },
+    { key: "institutional-reports", icon: "doc", label: "Board and risk reports", href: "/reports/institutional", aliases: ["board", "committee", "month-end", "schedule", "copies"] },
+    { key: "funding-applications", icon: "coin", label: "Funding applications", href: "/funding/applications", aliases: ["grant", "gap", "award", "milestone", "funder"] },
+    { key: "controls", icon: "shield", label: "Control register", href: "/governance/controls", aliases: ["obligation", "control", "exception", "compliance", "test"] },
+  ] },
+  { group: "Your organisation", secondary: true, items: [
+    { key: "organisation-people", icon: "users", label: "Organisation people", href: "/workspace/access/people", aliases: ["organization", "members", "roles", "invite", "invitation", "remove"] },
+    { key: "access-changes", icon: "gavel", label: "Access changes and reviews", href: "/admin/access", aliases: ["temporary", "elevation", "permission", "revoke", "review"] },
+    { key: "activity", icon: "doc", label: "Activity", href: "/admin/activity", aliases: ["audit", "log", "history", "activity"] },
+    { key: "audit-exports", icon: "shield", label: "Audit exports", href: "/admin/activity/exports", aliases: ["auditor", "download", "protected", "history"] },
   ] },
   { group: "Data", items: [
     { key: "data", icon: "db", label: "Datasets", href: "/data", aliases: ["data", "inputs", "snapshots", "files"] },
@@ -54,20 +76,6 @@ export const SEARCH_ONLY: (NavItem & { section: string; after: string })[] = [
     aliases: ["rights", "permission", "licence", "license", "permitted", "use", "consent", "provider", "data", "owner"] },
   { key: "connector-recovery", icon: "plug", label: "Connector recovery", href: "/data/connector-recovery", section: "Data", after: "rights",
     aliases: ["connection", "reconnect", "credential", "expired", "provider", "supplier", "vendor"] },
-  { key: "authorized-models", icon: "cube", label: "Authorized models", href: "/workspace/models", section: "Models", after: "registry",
-    aliases: ["project", "models", "versions", "permitted"] },
-  { key: "model-uses", icon: "shield", label: "Models in use", href: "/workspace/model-uses", section: "Governance", after: "review",
-    aliases: ["model", "risk", "register", "suspend", "validation", "expired"] },
-  { key: "run-record", icon: "doc", label: "Run record", href: "/workspace/runs", section: "Models", after: "authorized-models",
-    aliases: ["run", "record", "evidence", "reproduce", "replay"] },
-  { key: "round-pack", icon: "wave", label: "Venture round pack", href: "/venture-round-pack", section: "Models", after: "run-record",
-    aliases: ["venture", "valuation", "pre-money", "runway", "round"] },
-  { key: "authorized-cash", icon: "eye", label: "Authorized cash review", href: "/reviews/cash", section: "Governance", after: "review",
-    aliases: ["cash", "runs", "review", "permitted"] },
-  { key: "evidence-review", icon: "shield", label: "Evidence review", href: "/reviews/bundle", section: "Governance", after: "authorized-cash",
-    aliases: ["evidence", "bundle", "approve", "pack"] },
-  { key: "activity", icon: "doc", label: "Activity", href: "/admin/activity", section: "More", after: "admin",
-    aliases: ["audit", "log", "history", "activity"] },
   { key: "jobs", icon: "rocket", label: "Job history", href: "/deployments/jobs", section: "Advanced operations", after: "deploy",
     aliases: ["jobs", "training", "queue", "runs", "history"] },
 ];
@@ -109,21 +117,23 @@ const fold = (text: string) => text.toLocaleLowerCase("en-US");
 
 /**
  * Local route search only: no private objects, API requests or durable state. Every typed word must appear, ignoring
- * case, in the page label, its address or its everyday words. Pages matched by name or address come first; a page that
+ * case, in the page label, its address or its everyday words. The page whose address is the query comes first,
+ * then pages matched by name or address; a page that
  * needed an everyday word says which one (matchedBy). Page order is kept inside each group.
  */
 export function searchDestinations(query: string, pages: readonly SearchPage[] = SEARCH_PAGES): SearchHit[] {
   const words = fold(query).trim().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
-  const named: SearchHit[] = [], bySynonym: SearchHit[] = [];
+  const exact: SearchHit[] = [], named: SearchHit[] = [], bySynonym: SearchHit[] = [];
+  const address = `/${words.join("-")}`;
   for (const page of pages) {
     const name = fold(`${page.label} ${page.href}`);
     const synonyms = fold((page.aliases ?? []).join(" "));
     if (!words.every(word => name.includes(word) || synonyms.includes(word))) continue;
     const matchedBy = words.find(word => !name.includes(word)) ?? null;
-    (matchedBy ? bySynonym : named).push({ ...page, matchedBy });
+    (matchedBy ? bySynonym : page.href === address ? exact : named).push({ ...page, matchedBy });
   }
-  return [...named, ...bySynonym];
+  return [...exact, ...named, ...bySynonym];
 }
 
 /** "1 page found", "3 pages found". */

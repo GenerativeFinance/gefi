@@ -239,7 +239,7 @@ const parts = {
     const it = await visit(run, "owner", address(RUNWAY)), rename = it.button("Rename project"), problem = it.root.locator("#project-name-problem");
     await it.is("project");
     assert.equal(await it.field.inputValue(), "Cash runway plan", "the field starts with the current name");
-    assert.match(await it.text(), /The project ID stays the same, so runs, reports and evidence still point to this project\. For now, other pages show this ID and not the name\./);
+    assert.match(await it.text(), /The project ID stays the same, so runs, reports and evidence still point to this project\. Pages that list your projects show the new name\. Records made earlier keep the ID\./);
     await it.look("project");
     await it.press(rename);
     assert.equal(await problem.innerText(), "This is already the name of the project. Nothing was sent.");
@@ -283,10 +283,9 @@ const parts = {
     await it.press(it.button("Name project"));
     await it.done.waitFor();
     assert.equal(await it.done.innerText(), "Renamed. The project is now called “Treasury forecast” (version 1).");
-    // As the page says, the other pages show the ID and not the name.
+    // As the page says, the list of projects shows the new names.
     await it.page.goto(`${base}/workspace/access`);
-    await it.page.getByRole("cell", { name: UNNAMED }).first().waitFor();
-    assert.doesNotMatch(await it.page.locator("body").innerText(), /Treasury forecast|Cash runway 2027/);
+    for (const name of ["Treasury forecast", "Cash runway 2027"]) await it.page.getByRole("cell", { name }).first().waitFor();
     await it.context.close();
     return ["owner names Cash runway 2027 on 3", "owner names Treasury forecast on 0"];
   },

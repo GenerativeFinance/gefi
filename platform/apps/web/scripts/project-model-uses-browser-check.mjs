@@ -62,7 +62,7 @@ clock.aheadMs = 0;
 
 // The API. `fault` breaks one matching request: "before" loses it, "after" loses only its answer, "down" is a 503.
 const subjects = Object.fromEntries(PEOPLE.map(person => [`Bearer gho_${person}`, principal(LENDER, person).subject]));
-const app = createApp(repository, LENDER, { mode: "authenticated", audience: "model-uses", verifyIdentity: async request => {
+const app = createApp(repository, LENDER, { mode: "authenticated", identityEnvironment: "dev", audience: "model-uses", verifyIdentity: async request => {
   const sub = subjects[request.headers.get("authorization") ?? ""], iat = Math.floor(Date.now() / 1000);
   return sub ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub, aud: "model-uses", iat, exp: iat + 60 } } : { active: false };
 } });
