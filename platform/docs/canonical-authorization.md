@@ -318,6 +318,25 @@ recorded outside GeFi. Look at `GET /v1/access-elevations` in each access review
 **Not covered.** An owner can still make someone an owner or admin alone, through the member routes. Whether that also needs
 a second person is an open owner decision.
 
+### Trying an access change first (#1517)
+
+These routes show what a change would end, and then make exactly that change. They cover a role change, a removal from the
+organisation and one revoked project grant. The direct routes above and below still work.
+
+| Route | Effect | Refusals |
+| --- | --- | --- |
+| `POST /v1/access-changes/trials`, `{kind: "role", userId, role}`, `{kind: "removal", userId}` or `{kind: "grant_revocation", userId, projectId}` | The plan, its `planSha256` and the number of sessions that would end. Writes nothing. | The same as the change |
+| `POST /v1/access-changes` with `Idempotency-Key`, `{change, planSha256}` | 201 with a receipt. The same key and body return the same receipt with 200. | 400 `invalid_idempotency_key`, `validation_failed`; 409 `access_changed_since_trial`, `nothing_to_change`, `idempotency_conflict`; otherwise those of the direct route |
+| `GET /v1/access-changes` | Every receipt | |
+
+- `plan.ends` lists projects, report copies the person can open, active report schedules that name them, reports waiting for
+  their decision, and unfinished jobs they could follow. A project whose access only shrank is listed as it was before.
+- The trial runs the code of the change on a copy, so the two cannot differ. The change is refused if the plan has changed since.
+- The plan names records by id only, including records of projects the administrator cannot open.
+- **Jobs belong to the project.** The person can no longer see or cancel them, but the jobs keep running.
+- **Not in the plan:** a report copy whose only approver leaves waits for a new approval. Reports state this themselves.
+- Records keep the person's id as author and reviewer. The receipts are kept like audit events.
+
 ### Members and invitations (#1276)
 
 Owners and admins manage who belongs to the organisation. There is no open sign-up: an account is created only when an

@@ -6,6 +6,7 @@ import { registerProjectNameRoutes } from "./project-names.js";
 import { registerProjectRoutes } from "./project-routes.js";
 import { registerModelVersionRoutes } from "./model-version-routes.js";
 import { registerProjectGrantRoutes } from "./project-grant-routes.js";
+import { registerAccessChangeRoutes } from "./access-changes.js";
 import { registerAccessElevationRoutes } from "./access-elevations.js";
 import { registerAccessReviewRoutes } from "./access-review.js";
 import { registerMemberRoutes } from "./member-routes.js";
@@ -408,6 +409,7 @@ export function createApp(
   registerProjectRoutes(app);
   registerProjectGrantRoutes(app);
   registerAccessElevationRoutes(app);
+  registerAccessChangeRoutes(app);
   registerAccessReviewRoutes(app);
   registerMemberRoutes(app);
   registerToolRoutes(app, demo, tenantId);

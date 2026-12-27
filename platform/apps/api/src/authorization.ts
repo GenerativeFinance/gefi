@@ -200,7 +200,8 @@ export function isInvitationAcceptanceRoute(method: string, path: string) {
 
 /** Members, roles and invitations (#1276). These run in the member administration transaction. */
 export function isMemberAdministrationRoute(method: string, path: string) {
-  return method === "GET" && (path === "/v1/members" || path === "/v1/invitations") ||
+  return method === "GET" && (path === "/v1/members" || path === "/v1/invitations" || path === "/v1/access-changes") ||
+    method === "POST" && (path === "/v1/access-changes" || path === "/v1/access-changes/trials") ||
     method === "PUT" && /^\/v1\/members\/[^/]+$/.test(path) ||
     method === "POST" && (path === "/v1/invitations" || /^\/v1\/(members\/[^/]+\/removal|invitations\/[^/]+\/revocations)$/.test(path));
 }

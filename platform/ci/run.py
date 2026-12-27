@@ -105,6 +105,7 @@ POSTGRES_FIXTURES = {
         "postgres-institutional-reports": "tests/institutional-reports.test.ts",
         "postgres-institutional-reports-restore": "tests/institutional-reports-restore.test.ts",
         "postgres-institutional-schedules": "tests/institutional-schedules.test.ts",
+        "postgres-access-changes": "tests/access-changes.test.ts",
         "postgres-funding-gaps": "tests/funding-gaps.test.ts",
         "postgres-institutional-journey": "tests/institutional-journey.test.ts",
         "postgres-institutional-journey-restore": "tests/institutional-journey-restore.test.ts",
@@ -316,6 +317,15 @@ POSTGRES_LIVE_CASES = {
         "refuses a direct writer who issues a period twice or names another report",
         "sweeps a due period only when exactly one approved run covers it, once however many sweepers ask",
         "stops the remaining copies when the data provider withdraws before delivery",
+    )),
+    "postgres-access-changes": tuple("changing one person's access on PostgreSQL " + case for case in (
+        "shows what a removal would end, and changes nothing",
+        "makes the confirmed change once, keeps the receipt, and closes everything it named",
+        "ends one project and leaves the rest when only a grant is revoked",
+        "asks again when the access changed after the trial",
+        "names the projects a person no longer manages after a role change",
+        "refuses the last owner, a stronger role, a stranger and an incomplete request",
+        "is held to the same rules by the database, and a receipt cannot be changed",
     )),
     "postgres-institutional-journey": tuple("one institution's case on stored records " + case for case in (
         "calculates on authorized data, and a report waits for its reviewers",

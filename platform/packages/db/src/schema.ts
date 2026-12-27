@@ -1270,6 +1270,21 @@ export const domainFundingGaps = pgTable("domain_funding_gaps", {
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
 ]);
 
+/** What one change of a person's access ended (#1517). Its rules are triggers in the migration. */
+export const domainAccessChangeReceipts = pgTable("domain_access_change_receipts", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  userId: uuid("user_id").notNull().references(() => users.id),
+  kind: text("kind").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  plan: jsonb("plan").notNull(),
+  planSha256: text("plan_sha256").notNull(),
+  sessionsEnded: integer("sessions_ended").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [unique("domain_access_change_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey)]);
+
 /** Temporary access that a second person approves (#1517). Its rules are triggers in the migration. */
 export const domainAccessElevations = pgTable("domain_access_elevations", {
   id: uuid("id").primaryKey(),

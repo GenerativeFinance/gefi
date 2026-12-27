@@ -145,6 +145,7 @@ export type MemoryStore = {
   fundingGaps: FundingGapRow[];
   datedViews: DatedViewRow[];
   accessElevations: AccessElevationRow[];
+  accessChangeReceipts: AccessChangeReceiptRow[];
   modelActivations: ModelActivationRow[];
   modelActivationRevocations: ModelActivationRevocationRow[];
   modelUseThresholds: ModelUseThresholdRow[];
@@ -241,6 +242,7 @@ export function createMemoryStore(): MemoryStore {
   fundingGaps: [],
   datedViews: [],
   accessElevations: [],
+  accessChangeReceipts: [],
   modelActivations: [],
   modelActivationRevocations: [],
   modelUseThresholds: [],
@@ -445,6 +447,12 @@ export type CashRunRow = {
   inputHash: string;
   createdBy: string;
   createdAt: Date;
+};
+
+/** What one change of a person's access ended (#1517). */
+export type AccessChangeReceiptRow = {
+  id: string; organizationId: string; userId: string; kind: "role" | "removal" | "grant_revocation"; actorId: string; plan: unknown; planSha256: string;
+  sessionsEnded: number; idempotencyKey: string; inputHash: string; createdAt: Date;
 };
 
 /** One event of a request for temporary access (#1517). */
