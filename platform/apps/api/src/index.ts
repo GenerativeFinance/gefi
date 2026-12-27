@@ -25,6 +25,7 @@ import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
 import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isEvidenceReviewRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isJobRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationReplayRoute, isValuationRunRoute, type ApiSecurity, type Principal, type VerifiedIdentity } from "./authorization.js";
+import { receiveBody } from "./request-body.js";
 import { isQuotaRoute } from "./request-quota.js";
 import { Hono, type Context } from "hono";
 import { Id, canonical } from "@gefi/schemas/domain/common";
@@ -146,6 +147,7 @@ export function createApp(
         identity = await verifiedIdentity(c.req.raw, security);
         subject = identity.subject;
       }
+      if (!await receiveBody(c.req)) { c.res = c.json({ error: "request_too_large" }, 413); return; }
       const administers = isProjectAdministrationRoute(c.req.method, c.req.path);
       if (administers && !repository.administer) throw new AccessError(503, "project_access_unavailable");
       const joins = isInvitationAcceptanceRoute(c.req.method, c.req.path), membership = joins || isMemberAdministrationRoute(c.req.method, c.req.path);

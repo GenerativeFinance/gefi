@@ -215,6 +215,38 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
     }
   });
 
+  it("keeps serving the institution while one member's request body is still arriving", async () => {
+    let finish!: () => void;
+    const body = new ReadableStream<Uint8Array>({ start(controller) {
+      controller.enqueue(new TextEncoder().encode('{"organizationId":'));
+      finish = () => { controller.enqueue(new TextEncoder().encode(`"${orgB}"}`)); controller.close(); };
+    } });
+    const headers = { authorization: "Bearer gho_A", "content-type": "application/json" };
+    const slow = Promise.resolve(app.request("/v1/models", { method: "POST", headers: { ...headers, "idempotency-key": randomUUID() }, body, duplex: "half" } as RequestInit));
+    await new Promise(resolve => setTimeout(resolve, 200));
+    const read = Promise.resolve(app.request("/v1/auth/me", { headers })).then(response => response.status);
+    const answer = await Promise.race([read, new Promise(resolve => setTimeout(resolve, 3_000, "waited for the body"))]);
+    finish();
+    // The slow request is then answered as usual.
+    expect((await slow).status).toBe(404);
+    await read;
+    expect(answer).toBe(200);
+  }, 15_000);
+
+  it("refuses a body over one megabyte on every kind of route, before it reaches the database", async () => {
+    const before = await admin`select count(*)::int as n from audit_events`, authorization = "Bearer gho_A", large = JSON.stringify({ filler: "x".repeat(1024 * 1024) });
+    const chunked = () => new ReadableStream<Uint8Array>({ start(controller) { for (let n = 0; n < 32; n++) controller.enqueue(new Uint8Array(64 * 1024)); controller.close(); } });
+    for (const path of ["/v1/models", `/v1/models/${modelA}/scenarios`, "/v1/projects/project-alpha/jobs/job/observations", "/v1/browser-sessions"]) {
+      for (const body of [large, chunked()]) {
+        const response = await app.request(path, { method: "POST", headers: { authorization, "content-type": "application/json", "idempotency-key": randomUUID() }, body, duplex: "half" } as RequestInit);
+        expect([path, response.status, await response.json()]).toEqual([path, 413, { error: "request_too_large" }]);
+      }
+      // Who is asking comes first.
+      expect((await app.request(path, { method: "POST", headers: { "content-type": "application/json" }, body: large })).status).toBe(401);
+    }
+    expect(await admin`select count(*)::int as n from audit_events`).toEqual(before);
+  });
+
   async function assertRepositoryRole(role: string, bypass: boolean) {
     const sessions = await admin`select distinct a.usename::text as role, r.rolbypassrls or r.rolsuper as bypass from pg_stat_activity a
       join pg_roles r on r.rolname = a.usename where a.datname = current_database() and a.pid <> pg_backend_pid() and a.backend_type = 'client backend'`;
