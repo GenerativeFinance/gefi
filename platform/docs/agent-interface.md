@@ -30,8 +30,19 @@ and give it one existing route.
 - Text inside a result can come from a customer's file. The server tells the agent that it is data, but the agent may still follow it.
   This is why a proposal needs a second person.
 
+## Receipts
+
+Each tool call leaves one receipt, an audit event of kind `agent.tool.called` with the subject type `tool_call`. Only the person who made
+the call sees it in `GET /v1/audit`; an owner does not. The receipt names the tool, whether it reads or changes, the route, its HTTP status,
+and two SHA-256 digests: one of the tool input as JSON and one of the result text. **It keeps no input or result.** The agent receives the
+same receipt, with its audit id, in the result's `_meta["gefi/receipt"]`.
+
+If the receipt cannot be stored, the agent gets `agent_receipt_unavailable` and no result. A change has by then already run on its own
+route and left that route's audit event. Sending the same idempotency key again returns it with a receipt and changes nothing more.
+
 ## Not done
 
 - Credentials for an agent alone, with fewer rights than the person. Today it holds all the rights that the tools above can use.
 - Sign-in discovery. The client must be given the person's token and, for a Google sign-in, the session id in `X-GeFi-Session`.
-- An audit event for reads. The API does not record a person's reads either.
+- A budget for agents apart from the person's request limit. Every message and every run already counts against that limit.
+- A user-visible history page. The receipts are in `GET /v1/audit` for their caller, but no screen lists them yet.

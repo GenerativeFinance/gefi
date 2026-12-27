@@ -234,7 +234,15 @@ export function createApp(
 
   registerBrowserSessionRoutes(app);
   registerPilotNoticeRoutes(app, staging);
-  registerAgentRoutes(app, { enabled: security?.mode === "authenticated" && security.agents === true, allowedOrigins });
+  // Each agent tool call leaves one receipt, visible only to its caller (subject type tool_call), with digests and no content.
+  registerAgentRoutes(app, { enabled: security?.mode === "authenticated" && security.agents === true, allowedOrigins,
+    record: async (principal, receipt) => {
+      const id = randomUUID();
+      await repository.transaction(tenantId, async store => {
+        appendAuditEvent(store, { id, organizationId: principal.organizationId, actorId: principal.userId, kind: "agent.tool.called", subjectType: "tool_call", subjectId: id, payload: receipt });
+      });
+      return id;
+    } });
 
   // --- Organizations / models ---
   app.post("/v1/organizations", async (c) => {

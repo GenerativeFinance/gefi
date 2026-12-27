@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -197,4 +197,53 @@ describe.skipIf(!url)("agent interface against PostgreSQL", () => {
     const answer = await post("owner", { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "propose_model", arguments: { projectId: "alpha", idempotencyKey: "q", name: "Late" } } }, { "mcp-protocol-version": "2025-11-25" }, { quota: spent });
     expect(await answer.text()).toContain("retryAfterSeconds"); // The change itself counts too.
   });
+  it("leaves one receipt for each tool call, visible only to its caller, with digests and no content", async () => {
+    const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
+    const receiptOf = async (person: Person, name: string, args: Record<string, unknown>) => {
+      const result = await (await agent(person)).client.callTool({ name, arguments: args });
+      return { result, text: (result.content as { text: string }[])[0]!.text, receipt: (result._meta as any)?.["gefi/receipt"] };
+    };
+    const read = await receiptOf("analyst", "list_jobs", { projectId: "alpha" });
+    expect(read.receipt).toEqual({ schema: "gefi.agent.tool-receipt.v1", tool: "list_jobs", effect: "read", method: "GET", path: "/v1/projects/alpha/jobs", httpStatus: 200,
+      inputSha256: sha256(JSON.stringify({ projectId: "alpha" })), resultSha256: sha256(read.text), auditId: expect.stringMatching(/^[0-9a-f-]{36}$/) });
+    const change = await receiptOf("analyst", "propose_model", { projectId: "alpha", idempotencyKey: "receipt-1", name: "Receipted" });
+    expect(change.receipt).toMatchObject({ tool: "propose_model", effect: "change", method: "POST", path: "/v1/ai/tools/create_model" });
+    const refused = await receiptOf("ungranted", "list_jobs", { projectId: "alpha" });
+    expect([refused.result.isError, refused.receipt.httpStatus >= 400]).toEqual([true, true]);
+
+    const { auditId, ...stored } = read.receipt;
+    const [row] = await sql`select kind, actor_id, subject_type, subject_id, payload from audit_events where id = ${auditId}`;
+    expect({ ...row, payload: Object.fromEntries(Object.entries(row!.payload).filter(([key]) => key in stored)) })
+      .toEqual({ kind: "agent.tool.called", actor_id: ids.analyst, subject_type: "tool_call", subject_id: auditId, payload: stored });
+    expect(JSON.stringify(row!.payload)).not.toContain("Receipted"); // Digests only: no input or result is kept.
+    const [proposal] = await sql`select payload from audit_events where id = ${change.receipt.auditId}`;
+    expect(JSON.stringify(proposal!.payload)).not.toContain("Receipted");
+
+    // A viewer may not read the feed at all (403); anyone who can sees only their own tool calls.
+    const feed = async (person: Person) => { const answer = await http(person, "GET", "/v1/audit"); expect([200, 403]).toContain(answer.status); return ((answer.body.items ?? []) as { id: string }[]).map(item => item.id); };
+    expect(await feed("analyst")).toEqual(expect.arrayContaining([read.receipt.auditId, change.receipt.auditId]));
+    for (const person of ["owner", "viewer", "ungranted"] as const) expect(await feed(person)).not.toContain(read.receipt.auditId);
+    expect((await http("owner", "GET", "/v1/audit")).status).toBe(200); // The owner can read the feed, and still does not see it.
+  }, 30_000);
+
+  it("withholds the result when its receipt cannot be kept, and a change is then safe to retry", async () => {
+    // The same database, with every transaction that writes an agent receipt refused.
+    const refusing = { ...repo, transaction: (tenant: string | null, work: (state: any) => Promise<unknown>) => repo.transaction(tenant, async state => {
+      const before = state.auditEvents.length, value = await work(state);
+      if (state.auditEvents.slice(before).some((event: { kind: string }) => event.kind === "agent.tool.called")) throw new Error("audit_unavailable");
+      return value;
+    }) } as typeof repo;
+    const app = createApp(refusing, ORG, security(undefined, true));
+    const receipts = async () => (await sql`select count(*)::int as n from audit_events where kind = 'agent.tool.called'`)[0]!.n;
+    const before = await receipts(), { call } = await agent("analyst", { app });
+    expect(await call("list_jobs", { projectId: "alpha" })).toMatchObject({ failed: true, body: { error: "agent_receipt_unavailable" } });
+    const proposal = { projectId: "alpha", idempotencyKey: "receipt-2", name: "Unreceipted" };
+    expect(await call("propose_model", proposal)).toMatchObject({ failed: true, body: { error: "agent_receipt_unavailable" } });
+    expect(await receipts()).toBe(before);
+    // The proposal itself ran on its own route. The same key returns it, now with a receipt, and adds nothing.
+    const stored = (await sql`select id from tool_changes where args->>'name' = 'Unreceipted'`).map(row => row.id);
+    expect(stored).toHaveLength(1);
+    expect((await (await agent("analyst")).call("propose_model", proposal)).body.id).toBe(stored[0]);
+    expect(await receipts()).toBe(before + 1);
+  }, 30_000);
 });
