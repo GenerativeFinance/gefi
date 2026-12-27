@@ -222,6 +222,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "The subject-scoped feed (#1085) and the /admin entry link (#1194) are on main. Needs a provisioned owner API with browser sign-in (#61); the check injects a bearer credential for synthetic identities against the real GET /v1/audit handler on an in-memory store.",
   },
   {
+    id: "access-control",
+    operation: "Show what a change of someone's access ends, make exactly that change with a receipt, decide on temporary project access as a second person, and record an access review",
+    route: "/admin/access",
+    endpoint: "/api/control/v1/access-changes/**, /api/control/v1/access-elevations/** and /api/control/v1/access-reviews",
+    evidence: "scripts/access-control-browser-check.mjs",
+    environment: "local Next.js + owner API on PostgreSQL",
+    operatorAction: "Requires PostgreSQL and the owner API; identity is fixture bearer tokens, not a login.",
+  },
+  {
     id: "personal-workspace",
     operation: "Create My workspace (Only you), save a run of the six-input runway example with consent, list saved runs, reopen one and save a new version; say that saving is not offered when the deployment refuses",
     route: "/workspace/personal",
