@@ -1,0 +1,227 @@
+// #1542: the contract-driven model run screen against the real API, PostgreSQL and the pinned Python models.
+// Run with tsx after `next build`. It needs an empty database whose name ends in _test, and Python 3.11 or later:
+//   GEFI_MODEL_RUN_DATABASE_URL=postgres://…/x_test GEFI_MODEL_RUN_PYTHON=/usr/bin/python3.11 CHROMIUM_EXECUTABLE_PATH=… \
+//     pnpm test:model-run-browser
+// All inputs are the recorded synthetic studies. The identity is a bearer token that the check adds to each request.
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createHash, randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { mkdirSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { setTimeout as wait } from "node:timers/promises";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { join } from "node:path";
+import { chromium } from "playwright";
+
+const database = process.env.GEFI_MODEL_RUN_DATABASE_URL, python = process.env.GEFI_MODEL_RUN_PYTHON;
+assert.ok(database && new URL(database).pathname.endsWith("_test") && python, "set an empty *_test database and the Python to use");
+const evidence = process.env.WEB_TEST_EVIDENCE;
+if (evidence) mkdirSync(evidence, { recursive: true });
+const root = fileURLToPath(new URL("../../../", import.meta.url));
+const load = path => import(pathToFileURL(join(root, path)).href);
+const fromDb = createRequire(join(root, "packages/db/package.json"));
+const postgres = fromDb("postgres"), { drizzle } = fromDb("drizzle-orm/postgres-js"), { migrate } = fromDb("drizzle-orm/postgres-js/migrator");
+const { postgresRepository } = await load("packages/db/src/repository.ts");
+const { createApp } = await load("apps/api/src/index.ts");
+const { valuationOptionsFromEnvironment } = await load("apps/api/src/valuation-producer.ts");
+const { admissionBundleOptionsFromEnvironment } = await load("apps/api/src/admission-bundle-runtime.ts");
+const sha = bytes => createHash("sha256").update(bytes).digest("hex");
+const text = path => readFile(join(root, path));
+
+const org = randomUUID(), user = randomUUID(), model = randomUUID(), subject = "github|15421", authorization = "Bearer gho_modelRunBrowser";
+const sql = postgres(database, { onnotice: () => {} }), repo = postgresRepository(database);
+const VERSIONS = [
+  { id: "project-finance-1_0_0", experiment: "GF-M42", study: "project-finance-2026-12-04" },
+  { id: "growth-equity-1_0_0", experiment: "GF-M29", study: "growth-equity-2026-12-04" },
+];
+const report = [], writes = [];
+let next, browser, server;
+try {
+  const producers = await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: python });
+  const app = createApp(repo, org, { mode: "authenticated", identityEnvironment: "dev", audience: "model-runs", verifyIdentity: async request => {
+    if (request.headers.get("authorization") !== authorization) return { active: false };
+    const iat = Math.floor(Date.now() / 1000) - 1;
+    return { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "model-runs", iat, exp: iat + 60 } };
+  } }, undefined, undefined, undefined, undefined, undefined, await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root }), undefined, producers);
+  await migrate(drizzle(sql), { migrationsFolder: join(root, "packages/db/drizzle") });
+  await sql`insert into organizations(id,name,slug) values (${org},'Model runs','model-runs')`;
+  await sql`insert into users(id,email,display_name,identity_subject) values (${user},'model-runs@example.test','Owner',${subject})`;
+  await sql`insert into memberships(organization_id,user_id,role) values (${org},${user},'owner')`;
+  const call = (path, key, body) => app.request(path, { method: "POST", headers: { authorization, "content-type": "application/json", "idempotency-key": key }, body: JSON.stringify(body) });
+  const { projectId } = await (await call("/v1/projects", "model-runs", { name: "Model runs" })).json();
+  await repo.transaction(org, async state => {
+    const content = '{"fixture":"model-runs"}', artifact = randomUUID(), stamp = new Date(), hash = sha(content);
+    state.models.push({ id: model, organizationId: org, projectId, name: "Synthetic study", version: 1, status: "draft", contentHash: hash, createdAt: stamp, updatedAt: stamp });
+    state.artifacts.push({ id: artifact, organizationId: org, modelId: model, modelVersion: 1, kind: "version_snapshot", content, sha256: hash, mediaType: "application/json", createdBy: user, createdAt: stamp });
+    state.modelVersions.push({ id: randomUUID(), modelId: model, version: 1, contentHash: hash, artifactUri: `/v1/artifacts/${artifact}`, createdAt: stamp });
+  });
+  for (const { id, experiment } of VERSIONS) {
+    const bundle = await text(`ci/fixtures/gfm-admission-${experiment}.json`), base = `/v1/projects/${projectId}/model-registry/${id}`;
+    const adopted = await app.request(`/v1/projects/${projectId}/model-evidence/admission-bundles`, { method: "POST",
+      headers: { authorization, "content-type": "application/json", "x-content-sha256": sha(bundle) }, body: new Uint8Array(bundle) });
+    assert.equal(adopted.status, 201);
+    const { resultId } = await adopted.json();
+    assert.equal((await call(base, "", { experimentResultId: resultId })).status, 201);
+    // The second version stays without an activation, so the screen must not offer to run it.
+    if (id === VERSIONS[0].id) assert.equal((await call(`${base}/activations`, `${experiment}-activation`, { capability: "deterministic", experimentResultId: resultId,
+      permittedUse: ["Reproduce the recorded study"], limitations: ["Synthetic inputs"], reason: "Browser check" })).status, 201);
+  }
+  let failNext = null;
+  server = createServer(async (incoming, outgoing) => {
+    try {
+      const chunks = [];
+      for await (const chunk of incoming) chunks.push(chunk);
+      const body = Buffer.concat(chunks);
+      if (incoming.method !== "GET") writes.push({ url: incoming.url, key: incoming.headers["idempotency-key"], body: body.toString() });
+      const response = await app.request(incoming.url, { method: incoming.method, headers: incoming.headers, ...(body.length && { body }) });
+      const answer = Buffer.from(await response.arrayBuffer());
+      if (incoming.method !== "GET" && failNext) { const status = failNext; failNext = null; outgoing.writeHead(status, { "content-type": "application/json" }); return outgoing.end('{"error":"lost"}'); }
+      outgoing.writeHead(response.status, Object.fromEntries(response.headers));
+      outgoing.end(answer);
+    } catch (error) { outgoing.destroy(error); }
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const port = process.env.WEB_TEST_PORT ?? "39215", web = `http://127.0.0.1:${port}`, page$ = id => `${web}/workspace/models?project=${projectId}&version=${id}`;
+  next = spawn(process.execPath, [createRequire(import.meta.url).resolve("next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", port], {
+    cwd: fileURLToPath(new URL("..", import.meta.url)), env: { ...process.env, GEFI_MODE: "demo", API_INTERNAL_URL: `http://127.0.0.1:${server.address().port}` }, stdio: ["ignore", "pipe", "pipe"] });
+  let log = "", ready = false;
+  for (const stream of [next.stdout, next.stderr]) stream.on("data", chunk => { log += chunk; });
+  for (let i = 0; i < 150 && next.exitCode === null && !ready; i++) { ready = await fetch(web).then(response => response.ok, () => false); if (!ready) await wait(200); }
+  assert.ok(ready, log);
+
+  const study = JSON.parse(await text(`services/quant-engine/tests/reference_studies/${VERSIONS[0].study}-observed.json`)).cases;
+  const recorded = study.find(item => item.observed.computationStatus === "computed"), refused = study.find(item => item.id === "broken-period-grid");
+  const asFile = value => ({ name: "inputs.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(value)) });
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH, headless: true });
+  for (const width of [1440, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, acceptDownloads: true, deviceScaleFactor: 2 }), errors = [];
+    const page = await context.newPage();
+    page.on("pageerror", error => errors.push(String(error)));
+    await context.route(/\/api\/(workspace\/access|control\/)/, route => route.continue({ headers: { ...route.request().headers(), authorization } }));
+    const shot = name => evidence ? page.screenshot({ path: join(evidence, `${name}-${width}.png`), fullPage: true }) : null;
+    const noOverflow = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `the page scrolls sideways at ${width}`);
+
+    await page.goto(page$(VERSIONS[1].id));
+    const panel = page.getByTestId("model-run-panel"), message = page.getByTestId("model-run-message"), result = page.getByTestId("model-run-result");
+    await panel.getByText("This version cannot be run in this project now.", { exact: false }).waitFor();
+    assert.equal(await panel.getByRole("button", { name: "Run the model" }).count(), 0);
+
+    await page.goto(page$(VERSIONS[0].id));
+    const run = panel.getByRole("button", { name: "Run the model" });
+    await run.waitFor();
+    // An empty form is refused on the page: the first field has the focus, and nothing is sent.
+    let before = writes.length;
+    await run.click();
+    await message.getByText("Nothing was run.", { exact: false }).waitFor();
+    await page.waitForFunction(() => document.activeElement?.id.startsWith("run-input-"));
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute("aria-invalid")), "true");
+    assert.equal(writes.length, before);
+    await shot("model-run-empty");
+
+    const files = panel.locator('input[type="file"]');
+    await files.setInputFiles(asFile({ currency: "USD" }));
+    await message.getByText("are in the form", { exact: false }).waitFor();
+    await files.setInputFiles(asFile({ ...recorded.input, unknownField: 1 }));
+    await message.getByText("do not fit this version", { exact: false }).waitFor();
+    await files.setInputFiles(asFile(recorded.input));
+    await message.getByText("Nothing was run", { exact: false }).waitFor();
+    // The answer to the first request is lost. The same key goes out again, and the service keeps one run.
+    failNext = 503;
+    await run.click();
+    await message.getByText("(lost)", { exact: false }).waitFor();
+    await run.click();
+    await page.getByTestId("model-run-status").getByText("Calculated.").waitFor();
+    const [first, second] = writes.slice(-2);
+    assert.equal(first.key, second.key);
+    assert.equal(first.body, second.body);
+    assert.deepEqual(JSON.parse(second.body).input, recorded.input);
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "model-run-result");
+    const saving = page.waitForEvent("download");
+    await result.getByRole("button", { name: "Save the stored result (JSON)" }).click();
+    const kept = await readFile(await (await saving).path());
+    assert.deepEqual(JSON.parse(kept).output, recorded.observed);
+    const digest = await sql`select receipt->'artifact'->>'sha256' as sha from domain_run_outputs where receipt->>'runId' = ${JSON.parse(kept).runId}`;
+    assert.deepEqual(digest.map(row => row.sha), [sha(kept)]);
+    assert.ok(await result.locator("figure svg[role=img]").count() > 0, "a chart is drawn");
+    const table = page.waitForEvent("download");
+    await result.getByRole("button", { name: "Save this table (CSV)" }).first().click();
+    assert.ok((await readFile(await (await table).path(), "utf8")).split("\r\n").length > 2);
+    await result.getByRole("button", { name: "Calculate it again and compare" }).click();
+    await page.getByTestId("model-run-replay").getByText("exactly the same bytes", { exact: false }).waitFor();
+    await noOverflow();
+    await shot("model-run-result");
+
+    // A changed input is a second run, and the two are compared.
+    const cash = page.locator("#run-input-openingCashMinor"), old = await cash.inputValue(), changed = (BigInt(old) + 12345n).toString();
+    await cash.fill(changed);
+    await run.click();
+    const comparison = page.getByTestId("model-run-comparison");
+    await comparison.waitFor();
+    await comparison.getByRole("rowheader", { name: "Opening cash", exact: true }).first().waitFor();
+    assert.ok((await comparison.innerText()).includes("123.45 USD"));
+    await noOverflow();
+    await shot("model-run-comparison");
+
+    // The model's own refusal is stored with its reason and no figures.
+    await files.setInputFiles(asFile(refused.input));
+    await message.getByText("Nothing was run", { exact: false }).waitFor();
+    before = writes.length;
+    await run.click();
+    await page.getByTestId("model-run-status").getByText(refused.observed.errorCode).waitFor();
+    assert.equal(writes.length, before + 1);
+    assert.equal(await page.getByTestId("model-run-facts").count(), 0);
+
+    await files.setInputFiles(asFile(recorded.input));
+    const sensitivity = page.getByTestId("model-run-sensitivity");
+    await sensitivity.locator("summary").first().click();
+    // This study opens with no cash: a share of zero is no change, and nothing is sent.
+    before = writes.length;
+    await sensitivity.getByLabel("Input to change").selectOption("openingCashMinor");
+    await sensitivity.getByRole("button", { name: "Start these runs" }).click();
+    await sensitivity.getByText("too small to change", { exact: false }).waitFor();
+    assert.equal(writes.length, before);
+    await sensitivity.getByLabel("Input to change").selectOption("periods.1.revenueMinor");
+    before = writes.length;
+    await sensitivity.getByRole("button", { name: "Start these runs" }).click();
+    await sensitivity.getByText("5 runs stored", { exact: false }).waitFor();
+    assert.equal(writes.length, before + 5);
+    assert.equal(await sensitivity.locator("figure svg[role=img]").count(), 1);
+    await noOverflow();
+    await shot("model-run-sensitivity");
+
+    // A reload holds nothing. A saved run opens again with its input.
+    await page.reload();
+    const saved = page.getByRole("list", { name: "Runs that can be opened here" });
+    await saved.getByRole("button").last().click();
+    await result.waitFor();
+    assert.ok(await result.getByRole("button", { name: "Put its inputs in the form" }).count() === 1);
+    // What is typed stays while another tab is open. The project's results do not stay on the page.
+    await page.locator("#run-input-openingCashMinor").fill("777");
+    await page.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" }); document.dispatchEvent(new Event("visibilitychange")); });
+    await result.waitFor({ state: "detached" });
+    await page.evaluate(() => { delete document.visibilityState; document.dispatchEvent(new Event("visibilitychange")); });
+    await page.locator("#run-input-openingCashMinor").waitFor();
+    assert.equal(await page.locator("#run-input-openingCashMinor").inputValue(), "777");
+    // Access that ends takes the form and every result away.
+    await sql`update memberships set role='viewer' where user_id=${user}`;
+    await sql`update domain_project_grants set revoked_at=now() where user_id=${user}`;
+    await page.reload();
+    await page.getByTestId("registry-access-status").getByText(/no authorized projects|authorized project/).waitFor();
+    assert.equal(await panel.count(), 0);
+    await sql`update domain_project_grants set revoked_at=null where user_id=${user}`;
+    await sql`update memberships set role='owner' where user_id=${user}`;
+    assert.deepEqual(errors, []);
+    report.push({ width, writes: writes.length });
+    await context.close();
+  }
+  console.log(JSON.stringify({ result: "passed", report }));
+} finally {
+  await browser?.close();
+  next?.kill();
+  server?.close();
+  await Promise.allSettled([repo.close(), sql.end()]);
+}

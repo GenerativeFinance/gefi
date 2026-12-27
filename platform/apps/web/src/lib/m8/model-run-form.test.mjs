@@ -1,0 +1,85 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+import { changeable, draftAt, draftOf, emptyDraft, formNode, humanize, inputChanges, moneyOf, readForm, schemaProblems, shifted, unitText, valueOf, withDraft } from "./model-run-form.ts";
+
+const quant = new URL("../../../../../services/quant-engine/", import.meta.url);
+const read = path => JSON.parse(readFileSync(new URL(path, quant), "utf8"));
+const tags = readdirSync(new URL("declarations/", quant)).filter(name => name.endsWith(".json") && !name.endsWith("-example.json")).map(name => name.slice(0, -5)).sort();
+const producers = readFileSync(new URL("../../../../api/src/valuation-producer.ts", import.meta.url), "utf8");
+const runnable = [...producers.matchAll(/^ {2}"([a-z0-9-]+-\d+_\d+_\d+)": \{[\s\S]*?tag: "([^"]+)"/gm)].map(match => match[2]);
+const studies = readdirSync(new URL("tests/reference_studies/", quant)).filter(name => name.endsWith("-observed.json"));
+const schemaOf = tag => read(`declarations/${tag}.json`).inputSchema;
+const kinds = node => [node.kind, ...(node.kind === "object" ? node.fields.flatMap(field => kinds(field.node))
+  : node.kind === "list" ? kinds(node.item) : node.kind === "choice" ? node.options.flatMap(option => kinds(option.node)) : [])];
+
+test("draws a form for every published declaration, and typed fields for every version the API can run", () => {
+  assert.ok(runnable.length >= 18, `${runnable.length} runnable versions found`);
+  for (const tag of tags) assert.doesNotThrow(() => emptyDraft(formNode(schemaOf(tag))), tag);
+  for (const tag of runnable) assert.ok(!kinds(formNode(schemaOf(tag))).includes("json"), `${tag} has a field the form cannot draw`);
+});
+
+test("reopens recorded study inputs of the runnable versions without changing a value", () => {
+  let reopened = 0;
+  const covered = new Set();
+  for (const name of studies) {
+    const study = read(`tests/reference_studies/${name}`);
+    for (const { input, observed } of Array.isArray(study.cases) ? study.cases : []) {
+      if (!input || !observed) continue;
+      for (const tag of runnable) {
+        const schema = schemaOf(tag);
+        if (schemaProblems(schema, input).length) continue;
+        const node = formNode(schema), result = readForm(schema, node, draftOf(node, input));
+        assert.deepEqual(result.problems, [], `${name} ${tag}`);
+        assert.deepEqual(result.input, input, `${name} ${tag}`);
+        reopened += 1;
+        covered.add(tag);
+      }
+    }
+  }
+  assert.ok(reopened > 100, `${reopened} inputs reopened`);
+  // The fund model has its own form (#1290); its studies hold parts of the request, not the whole one.
+  assert.deepEqual(runnable.filter(tag => !covered.has(tag)), ["fund-cash-model-1.0.0"]);
+});
+
+test("names what is wrong and where, and sends nothing that the schema refuses", () => {
+  const schema = schemaOf("project-finance-1.0.0"), node = formNode(schema);
+  const { input } = read("tests/reference_studies/project-finance-2026-12-04-observed.json").cases[0], draft = draftOf(node, input);
+  const paths = change => readForm(schema, node, change).problems.map(item => item.path);
+  assert.ok(readForm(schema, node, emptyDraft(node)).problems.length > 5);
+  assert.equal(readForm(schema, node, emptyDraft(node)).input, null);
+  assert.deepEqual(paths(withDraft(draft, "openingCashMinor", "1,000")), ["openingCashMinor"]);
+  assert.deepEqual(paths(withDraft(draft, "openingCashMinor", "007")), ["openingCashMinor"]);
+  assert.deepEqual(paths(withDraft(draft, "periods.1.startDate", "2027-02-30")), ["periods.1.startDate"]);
+  assert.deepEqual(paths(withDraft(draft, "facilities.0.spreadPpm", "1.5")), ["facilities.0.spreadPpm"]);
+  assert.deepEqual(paths(withDraft(draft, "facilities", { items: [] })), ["facilities"]);
+  assert.throws(() => draftOf(node, { ...input, extra: 1 }), /input_shape_mismatch/);
+  assert.equal(draftAt(withDraft(draft, "periods.1", undefined), "periods.1.startDate"), input.periods[2].startDate);
+});
+
+test("applies the conditions between fields and refuses a rule it does not know", () => {
+  const { input } = read("tests/reference_studies/irrbb-2026-12-04-observed.json").cases.find(item => !item.observed.errorCode), schema = schemaOf("irrbb-1.0.0");
+  const index = input.instruments.findIndex(item => item.kind === "fixed"), wrong = structuredClone(input);
+  wrong.instruments[index].spreadPpm = 100;
+  assert.deepEqual(schemaProblems(schema, wrong).map(item => item.path), [`instruments.${index}.spreadPpm`]);
+  assert.throws(() => schemaProblems({ type: "string", contentEncoding: "base64" }, "a"), /schema_unsupported/);
+  // A text of digits too long for a safe number stays exact as an amount and is refused as a whole number.
+  assert.equal(valueOf({ kind: "text", format: "amount" }, "9223372036854775807").value, "9223372036854775807");
+  assert.equal(valueOf({ kind: "number", integer: true }, "9223372036854775807").problems.length, 1);
+});
+
+test("changes one number by whole percent, and lists what differs", () => {
+  assert.deepEqual([shifted("1000", -20), shifted("-999", 10), shifted("9223372036854775807", 0), shifted("3", 10)], ["800", "-1098", "9223372036854775807", "3"]);
+  const schema = schemaOf("project-finance-1.0.0"), node = formNode(schema);
+  const { input } = read("tests/reference_studies/project-finance-2026-12-04-observed.json").cases[0], draft = draftOf(node, input);
+  const paths = changeable(node, draft);
+  assert.ok(paths.includes("openingCashMinor") && paths.includes("facilities.0.commitmentMinor") && !paths.includes("minorDigits") && !paths.includes("currency"));
+  assert.deepEqual(inputChanges(input, readForm(schema, node, withDraft(draft, "openingCashMinor", "5")).input), [{ path: "openingCashMinor", before: input.openingCashMinor, after: "5" }]);
+});
+
+test("gives an amount a currency only when the value states exactly one", () => {
+  assert.deepEqual(moneyOf({ a: [{ currency: "EUR", minorDigits: 2 }] }), { currency: "EUR", minorDigits: 2 });
+  assert.equal(moneyOf({ currency: "EUR", minorDigits: 2, assetCurrency: "USD" }), null);
+  assert.equal(moneyOf({ currency: "EUR" }), null);
+  assert.deepEqual([humanize("openingCashMinor"), humanize("sponsorIrr"), humanize("endExclusive"), unitText("spreadPpm"), unitText("periods")], ["Opening cash", "Sponsor IRR", "End (not included)", "parts per million", null]);
+});
