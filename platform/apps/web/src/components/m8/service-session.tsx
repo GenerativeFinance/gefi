@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { accessOutcome, serviceHeader, type ServiceHeader, type ServiceSessionView } from "@/lib/m8/workspace-access-state";
+import { accessOutcome, refusalCode, serviceHeader, type ServiceHeader, type ServiceSessionView } from "@/lib/m8/workspace-access-state";
 
 /**
  * Reads the query string for the header's return address. Only this reader sits inside the Suspense boundary, so
@@ -46,7 +46,9 @@ export function useServiceSession(asks: boolean): { header: ServiceHeader; publi
     (async () => {
       try {
         const response = await fetch("/api/workspace/access", { cache: "no-store", signal: request.signal });
-        const outcome = accessOutcome(response.status, { online: navigator.onLine, hadSession: false });
+        const code = response.ok ? null : await refusalCode(response);
+        if (request.signal.aborted) return;
+        const outcome = accessOutcome(response.status, { online: navigator.onLine, hadSession: false }, code);
         if (outcome !== "current") return setView({ outcome });
         const body = (await response.json().catch(() => null)) as { userId?: unknown; projectIds?: unknown } | null;
         if (request.signal.aborted) return;

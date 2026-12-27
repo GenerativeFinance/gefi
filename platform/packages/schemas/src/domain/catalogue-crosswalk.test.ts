@@ -7,8 +7,8 @@ import { catalogueFreeze, checkCrosswalk, checkFreeze, crosswalkEntry, identityC
 
 const hash = (c: string) => c.repeat(64);
 /** The historical screens, read from the committed build ledger. */
-const ledger = readFileSync(new URL("../../../../../tasks/BUILD-LEDGER.md", import.meta.url), "utf8");
-const screens = [...ledger.matchAll(/^\| \[.\] \| (\d+) \| ([^|]*?) \(`([a-z0-9-]+)`\)/gm)].map((m): OutsideRecord => ({ population: "historical_screen", originalId: m[1]!, locator: "tasks/BUILD-LEDGER.md", name: m[2]!, slug: m[3]!, definitionDigest: null }));
+const ledger = readFileSync(new URL("../../../../../tasks/archive/2026-08-claude-design-queue/BUILD-LEDGER.md", import.meta.url), "utf8");
+const screens = [...ledger.matchAll(/^\| \[.\] \| (\d+) \| ([^|]*?) \(`([a-z0-9-]+)`\)/gm)].map((m): OutsideRecord => ({ population: "historical_screen", originalId: m[1]!, locator: "tasks/archive/2026-08-claude-design-queue/BUILD-LEDGER.md", name: m[2]!, slug: m[3]!, definitionDigest: null }));
 
 describe("committed records", () => {
   it("joins all 92 historical model screens by slug", () => {
