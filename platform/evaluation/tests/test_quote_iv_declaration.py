@@ -24,7 +24,7 @@ from gefi_quant.quote_iv import quote_iv  # noqa: E402
 
 NAME = "quote-iv-black76-1.0.0"
 # Study inputs that the declared form refuses before a run. The program lists such a quote as excluded.
-REFUSED_BY_THE_FORM = {"unsupported-contract", "negative-year-fraction-at-expiry"}
+REFUSED_BY_THE_FORM = {"unsupported-contract", "invalid-calendar", "negative-year-fraction-at-expiry"}
 
 
 def at_the_money(forward, discount, volatility, years):
