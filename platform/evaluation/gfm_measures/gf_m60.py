@@ -149,7 +149,8 @@ def differs(a, b, limits, money, factor=1, name=''):
     if isinstance(a, list) and isinstance(b, list):
         return len(a) != len(b) or any(differs(x, y, limits, money, factor, name) for x, y in zip(a, b))
     if isinstance(a, float) and isinstance(b, float):
-        return abs(D(a) * (factor if name in MONEY else 1) - D(b)) > (D(limits['hedgeFaceRelative']) * abs(D(b)) if name == 'exactHedgeFace' else money if name in MONEY else D(limits['pricePer100']))
+        # exact fractions: a decimal of 50 digits would round one side of two equal numbers
+        return abs(F(a) * (factor if name in MONEY else 1) - F(b)) > F(D(limits['hedgeFaceRelative']) * abs(D(b)) if name == 'exactHedgeFace' else money if name in MONEY else D(limits['pricePer100']))
     return a != b
 
 
@@ -185,6 +186,7 @@ def at_original_marks(out, data):
     keep = []
     for path, supplied in zip(out['paths'], data['paths']):
         dates = {m['date'] for m in supplied['marks']}
+        path = {**path, 'cashFlows': sorted(path['cashFlows'], key=lambda f: (f['date'], f['leg']))}  # the model lists them by interval
         keep.append({k: [m for m in v if m['date'] in dates] if k == 'marks' else v for k, v in path.items() if k not in ('maxDrawdown', 'peakMarginDemand', 'maxAbsResidualDv01')})
     return keep
 
