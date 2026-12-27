@@ -22,7 +22,6 @@ export function usePublishServiceSession(): Publish {
 const PAGES: Record<string, string> = {
   "/workspace": "Model workspace",
   "/workspace/access": "Authorized workspace",
-  "/workspace/access/sign-in": "Sign in through your organization",
   "/workspace/access/settings": "Project name and archive",
   "/workspace/models": "Authorized models",
   "/workspace/runs": "Run record",
@@ -39,7 +38,7 @@ const SERVICE_AXES: Axis[] = [
 ];
 
 /** Service pages without an access reader of their own. */
-const SELF_CHECKED = new Set(["/workspace", "/workspace/access/sign-in", "/workspace/access/project", "/workspace/access/people", "/workspace/runs"]);
+const SELF_CHECKED = new Set(["/workspace", "/workspace/access/project", "/workspace/access/people", "/workspace/runs"]);
 
 export function ServiceFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();

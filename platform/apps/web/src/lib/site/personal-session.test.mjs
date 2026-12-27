@@ -156,7 +156,7 @@ test("return after sign-in: the two listed paths are honoured, for a person and 
 });
 
 const UNLISTED = [
-  "", "/", "/workspace", "/workspace/access", "/workspace/personal/", "/workspace/personal?step=report", "/workspace/personal?step=save&x=1",
+  "", "/", "/workspace/access", "/workspace/personal/", "/workspace/personal?step=report", "/workspace/personal?step=save&x=1",
   "/workspace/personal?step=save#x", "/workspace/personal#x", "/workspace/personal?run=RUN-0001&v=1", "/Workspace/Personal", " /workspace/personal", "/workspace/personal ",
   "/workspace/personal/../access", "/workspace/personal/..%2f..%2fadmin", "/sign-in",
   // A full address, a scheme-relative one, a backslash and control characters.
@@ -198,6 +198,17 @@ test("return after sign-in: anything else falls back to the usual page, and next
     // The flow cookie is sealed: the path is not readable in it.
     assert.equal(/workspace|personal/.test(flow.flow), false);
   }
+});
+
+test("a member returns to the workspace page that asked for the sign-in; a personal session never does", async (t) => {
+  const services = fakeServices(t, { personal: true }), page = "/reviews/bundle?project=PRJ-014&run=RUN-1", query = `?next=${encodeURIComponent(page)}`;
+  const asMember = await signIn(services, member, query);
+  assert.equal(asMember.location, page);
+  assert.ok(asMember.session);
+  assert.equal(asMember.flow.target.href.includes("PRJ-014"), false, "the address is not sent to Google");
+  assert.equal((await signIn(services, person, query)).location, WORKSPACE);
+  for (const bad of ["/reviews/../admin", "//evil.example", "/admin", "/api/auth/sign-out"])
+    assert.equal((await signIn(services, member, `?next=${encodeURIComponent(bad)}`)).location, ACCESS, bad);
 });
 
 test("the return address is bound to the sealed flow: a callback cannot add or change it", async (t) => {
@@ -338,8 +349,8 @@ test("the sign-in page offers My workspace, carries only a listed return address
   assert.match(choices, /href="\/contact\?topic=access">Request access<\/Link>/);
   // The address given to the start route is built from the checked value only.
   assert.match(page, /const next = allowedReturn\(query\.next\);/);
-  assert.match(page, /<SignInChoices enabled=\{enabled\} next=\{next\} \/>/);
-  assert.equal(/query\.next/.test((page + choices).replace("allowedReturn(query.next)", "")), false, "the raw value is used nowhere else");
+  assert.match(page, /<SignInChoices enabled=\{enabled\} next=\{next\} back=\{back\} \/>/);
+  assert.equal(/query\.next/.test((page + choices).replace("allowedReturn(query.next)", "").replace("memberReturn(query.next)", "")), false, "the raw value is used nowhere else");
   assert.equal(/personal-workspace|components\/m8\/personal|\/api\/control/.test(page + choices), false);
 });
 
@@ -429,6 +440,16 @@ test("a listed return address is carried, and any other value leaves no trace on
     }
     for (const next of [...UNLISTED, undefined, [WORKSPACE], [SAVE, SAVE]]) assert.equal((await signInPage(t, { offered, search: { next } })).html, plain, JSON.stringify(next));
   }
+});
+
+test("the page a member came from is carried to the member's sign-in only, and offered again once signed in", async (t) => {
+  const back = "/workspace/runs?project=PRJ-014&run=RUN-1";
+  const { links } = await signInPage(t, { offered: true, search: { next: back } });
+  assert.deepEqual(links.filter(([name]) => name.includes("Google")), [["Continue with Google", "/api/auth/google/start?next=%2Fworkspace%2Fpersonal"],
+    ["Sign in as a member with Google", `/api/auth/google/start?${new URLSearchParams({ next: back })}`]]);
+  const off = await signInPage(t, { offered: false, search: { next: back } });
+  assert.match(off.text, /Sign-in is not available on this site today\./);
+  assert.deepEqual(off.links.filter(([name]) => name.includes("Google")), []);
 });
 
 test("each known sign-in error is announced with its own sentence, and an unknown code says nothing", async (t) => {

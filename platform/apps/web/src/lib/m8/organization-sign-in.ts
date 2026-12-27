@@ -1,27 +1,13 @@
 /**
- * Organization sign-in hand-off (G01-S05, #95 with identity under #61). No identity service is connected, so this
- * module only checks the address a person typed and the place they return to. It sends nothing and signs nobody in.
+ * Where a member returns after signing in (#95, #1276). The workspace links to SIGN_IN_PATH, which forwards to /sign-in with
+ * the return address. This module only checks that address. It sends nothing and signs nobody in.
  */
 
 export const SIGN_IN_PATH = "/workspace/access/sign-in";
 export const DEFAULT_RETURN_PATH = "/workspace/access";
 
-/** One @ with text on both sides and a dot in the domain. Only the domain would be used to find the organization. */
-const WORK_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-
-export function isWorkEmail(value: string): boolean {
-  return WORK_EMAIL.test(value.trim());
-}
-
-/** The part after the @, lower-cased; null when the address is not a work e-mail. */
-export function emailDomain(value: string): string | null {
-  const text = value.trim();
-  if (!isWorkEmail(text)) return null;
-  return text.slice(text.lastIndexOf("@") + 1).toLowerCase();
-}
-
 /** GeFi pages a person may come back to after sign-in. Anything else returns to the access page. */
-const RETURN_PREFIXES = ["/workspace", "/home", "/models", "/reviews", "/reports", "/data", "/evidence", "/scenarios"];
+const RETURN_PREFIXES = ["/workspace", "/home", "/models", "/reviews", "/reports", "/data", "/evidence", "/scenarios", "/venture-round-pack"];
 
 /**
  * The return address is a same-origin GeFi path, never a full URL: one value, starting with a single "/", with no
@@ -43,6 +29,15 @@ export function safeReturnPath(raw: string | string[] | null | undefined): strin
   if (path.startsWith(SIGN_IN_PATH)) return DEFAULT_RETURN_PATH;
   if (!RETURN_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) return DEFAULT_RETURN_PATH;
   return `${path}${url.search}`;
+}
+
+/**
+ * `value` when it is already a safe return address, character for character; otherwise undefined. Nothing is repaired.
+ * DEFAULT_RETURN_PATH needs no address, and My workspace has its own list (`allowedReturn` in google-session.ts).
+ */
+export function memberReturn(value: unknown): string | undefined {
+  if (typeof value !== "string" || value === DEFAULT_RETURN_PATH || /^\/workspace\/personal(?![\w-])/.test(value)) return undefined;
+  return safeReturnPath(value) === value ? value : undefined;
 }
 
 /** Link to the organization sign-in page that brings the person back to `returnPath` afterwards. */
