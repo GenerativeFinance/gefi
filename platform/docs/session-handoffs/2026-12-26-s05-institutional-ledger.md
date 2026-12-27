@@ -31,6 +31,11 @@ Each PR contains the ones above it. Use merge commits. They include main `586c28
 | #2215 | `/governance/controls`: control register | #1555 |
 | #2218 | `/admin/activity/exports`: audit exports with a file check | #1557 |
 | #2220 | The rehearsal in the browser, and figures that leave with the data (below) | #1579, #1537 |
+| `s13-cash-data` | `/data/cash-plan`: ask to use accepted files in a cash model, a second person decides, end it, and calculate a scenario. It has migration 0080 | #1536, #1537 |
+
+**Files for a cash model.** Before, only an operator could allow a file, in the database, and a model's first run had no page. Now a person with `models:write` asks, and a person with `results:review` who neither asked nor sent a file decides within 7 days. Either kind of person can end it at once. When a later file replaces an earlier one, results made with the earlier file stay readable while that file is still permitted. Ending the permission, withdrawing a file or recalling the model still withholds them, and a new approval does not bring back what an end withheld. The rehearsal now does every step on a page, except the exit package and the restore, which are operator commands.
+
+Not covered: the amounts of a calculation are entered by a person. No service reads them from the file or compares the two.
 
 Numbers held by other open PRs: #2051 and #1972 use 0056 and 0057, #2130 uses 0058, #2111 uses 0060 and 0061, #2154 uses 0063 and 0064. The journal must stay in time order. If a lower number merges after this stack, its journal time must be moved later.
 

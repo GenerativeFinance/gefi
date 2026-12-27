@@ -146,6 +146,7 @@ export type MemoryStore = {
   fundingGaps: FundingGapRow[];
   datedViews: DatedViewRow[];
   accessElevations: AccessElevationRow[];
+  cashDataChanges: CashDataChangeRow[];
   accessChangeReceipts: AccessChangeReceiptRow[];
   modelActivations: ModelActivationRow[];
   modelActivationRevocations: ModelActivationRevocationRow[];
@@ -243,6 +244,7 @@ export function createMemoryStore(): MemoryStore {
   fundingGaps: [],
   datedViews: [],
   accessElevations: [],
+  cashDataChanges: [],
   accessChangeReceipts: [],
   modelActivations: [],
   modelActivationRevocations: [],
@@ -454,6 +456,12 @@ export type CashRunRow = {
 export type AccessChangeReceiptRow = {
   id: string; organizationId: string; userId: string; kind: "role" | "removal" | "grant_revocation"; actorId: string; plan: unknown; planSha256: string;
   sessionsEnded: number; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+
+/** Asking for, deciding on and ending the use of accepted files by a cash model (#1536). */
+export type CashDataChangeRow = {
+  id: string; organizationId: string; projectId: string; changeId: string; kind: "requested" | "approved" | "declined" | "ended"; actorId: string;
+  record: unknown; idempotencyKey: string; inputHash: string; createdAt: Date;
 };
 
 /** One event of a request for temporary access (#1517). */

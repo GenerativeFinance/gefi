@@ -114,6 +114,12 @@ export function isDatasetUploadRoute(method: string, path: string) {
     method === "POST" && new RegExp(`${uploads}(?:/expirations|/[^/]+/(?:parts/[^/]+|completion|checks|reviews|withdrawal))?$|${views}$`).test(path);
 }
 
+/** Which accepted files a cash model may use (#1536). The service checks project grants; the route only keeps support staff out. */
+export function isCashDataRoute(method: string, path: string) {
+  return method === "GET" && /^\/v1\/projects\/[^/]+\/cash-data$/.test(path) ||
+    method === "POST" && /^\/v1\/projects\/[^/]+\/cash-data\/(?:requests(?:\/[^/]+\/decisions)?|policies\/[^/]+\/end)$/.test(path);
+}
+
 /** The stored control register of one project (#1555). The service checks project grants; the route only keeps support staff out. */
 export function isControlRoute(method: string, path: string) {
   const register = /^\/v1\/projects\/[^/]+\/control-register/.source;
@@ -234,7 +240,7 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
-  if (isControlRoute(method, path) || isFundingRoute(method, path) || isDatasetUploadRoute(method, path) || isAuditExportRoute(method, path)) {
+  if (isControlRoute(method, path) || isFundingRoute(method, path) || isDatasetUploadRoute(method, path) || isCashDataRoute(method, path) || isAuditExportRoute(method, path)) {
     if (principal.role === "support") throw new AccessError(403, "permission_denied");
     return;
   }

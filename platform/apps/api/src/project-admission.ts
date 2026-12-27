@@ -53,7 +53,20 @@ export function createProvisionedDatasetRepository(repository: Repository, princ
   return createDatasetRepository(repository, principal, { ...datasetAuthority, now, sources });
 }
 
-async function resolveCashPolicy(state: MemoryStore, actor: Pick<Principal, "organizationId">, identity: CashIdentity) {
+type CashTerms = Pick<MemoryStore["cashPolicies"][number], "currency" | "minorDigits" | "snapshotIds">;
+
+/** The terms a policy had before a second person replaced its files (#1536), newest first. A result made under them stays readable while
+ * its own files are still permitted. Ending the policy closes that history: what is approved afterwards starts a new one. */
+function replacedTerms(state: MemoryStore, policy: MemoryStore["cashPolicies"][number]): CashTerms[] {
+  const terms: CashTerms[] = [], approved = state.cashDataChanges.filter(row => row.kind === "approved" && row.organizationId === policy.organizationId && row.projectId === policy.projectId)
+    .flatMap(row => (row.record as { policies: { policyId: string; previous: CashTerms | null }[] }).policies.filter(entry => entry.policyId === policy.id).map(entry => ({ at: row.createdAt.getTime(), previous: entry.previous })))
+    .sort((a, b) => b.at - a.at);
+  for (const { previous } of approved) { if (!previous) break; terms.push(previous); }
+  return terms;
+}
+
+/** The policy in force. For a result that names the policy it was made under, that policy instead, if it was only replaced since. */
+async function resolveCashPolicy(state: MemoryStore, actor: Pick<Principal, "organizationId">, identity: CashIdentity, madeUnder?: string) {
   const scope = { tenantId: actor.organizationId, projectId: identity.projectId };
   if (!activeProject(state, actor, scope.projectId)) return;
   const policy = state.cashPolicies.find(row => row.organizationId === scope.tenantId && row.projectId === scope.projectId &&
@@ -61,14 +74,22 @@ async function resolveCashPolicy(state: MemoryStore, actor: Pick<Principal, "org
     row.revokedAt === null);
   if (!policy) return;
   const now = new Date();
-  const datasets = [];
-  for (const snapshot of policy.snapshotIds) {
-    const decision = currentDatasetUse(state, scope, snapshot, "derived_artifact", "derived_artifact", now);
-    if (decision.status !== "permitted") return;
-    datasets.push(decision.binding);
+  const bound = async ({ currency, minorDigits, snapshotIds }: CashTerms) => {
+    const datasets = [];
+    for (const snapshot of snapshotIds) {
+      const decision = currentDatasetUse(state, scope, snapshot, "derived_artifact", "derived_artifact", now);
+      if (decision.status !== "permitted") return;
+      datasets.push(decision.binding);
+    }
+    return { currency, minorDigits, datasets, policyDigest: await digest("cash-project-policy", { id: policy.id, identity, currency, minorDigits, datasets }) };
+  };
+  const current = await bound(policy);
+  if (madeUnder === undefined || current && await digest("cash-policy-v1", current) === madeUnder) return current;
+  for (const terms of replacedTerms(state, policy)) {
+    const earlier = await bound(terms);
+    if (earlier && await digest("cash-policy-v1", earlier) === madeUnder) return earlier;
   }
-  const { id, currency, minorDigits } = policy;
-  return { currency, minorDigits, datasets, policyDigest: await digest("cash-project-policy", { id, identity, currency, minorDigits, datasets }) };
+  return current;
 }
 
 export async function currentCashManifestPolicy(state: MemoryStore, actor: Pick<Principal, "organizationId">, manifest: RunManifest) {
@@ -79,7 +100,7 @@ export async function currentCashManifestPolicy(state: MemoryStore, actor: Pick<
   if (typeof modelVersion !== "number") return false;
   const policy = await resolveCashPolicy(state, actor, {
     projectId: row.projectId, modelId: row.modelId, scenarioId: row.scenarioId, modelVersion,
-  });
+  }, typeof policyIdentity === "string" ? policyIdentity : undefined);
   return policy !== undefined && await digest("cash-policy-v1", policy) === policyIdentity;
 }
 

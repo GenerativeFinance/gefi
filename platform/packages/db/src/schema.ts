@@ -1285,6 +1285,26 @@ export const domainAccessChangeReceipts = pgTable("domain_access_change_receipts
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
 }, table => [unique("domain_access_change_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey)]);
 
+/** Asking for, deciding on and ending the use of accepted files by a cash model (#1536). Its rules are triggers in the migration. */
+export const domainCashDataChanges = pgTable("domain_cash_data_changes", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  changeId: uuid("change_id").notNull(),
+  kind: text("kind").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  record: jsonb("record").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_cash_data_change_once").on(table.organizationId, table.changeId, table.kind),
+  unique("domain_cash_data_change_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  uniqueIndex("domain_cash_data_change_decision").on(table.organizationId, table.changeId).where(sql`${table.kind} in ('approved','declined')`),
+  foreignKey({ name: "domain_cash_data_change_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
 /** Temporary access that a second person approves (#1517). Its rules are triggers in the migration. */
 export const domainAccessElevations = pgTable("domain_access_elevations", {
   id: uuid("id").primaryKey(),

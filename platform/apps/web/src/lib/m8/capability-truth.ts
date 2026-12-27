@@ -35,6 +35,7 @@ export const OWNER_API_READERS: readonly Readonly<{ route: string; page: string;
   { route: "/reviews/record", page: "apps/web/src/app/(workspace)/reviews/record/page.tsx", reader: "GovernanceReviewReader", call: "GET /v1/governance/reviews/{id}" },
   { route: "/reports/documents", page: "apps/web/src/app/(workspace)/reports/documents/page.tsx", reader: "GroundedDocumentWorkflow", call: "GET /v1/auth/me, /v1/projects; /v1/generative/** (document routes)" },
   { route: "/data/uploads", page: "apps/web/src/app/(workspace)/data/uploads/page.tsx", reader: "DatasetUploads", call: "/v1/projects/{id}/dataset-uploads/**, /v1/projects/{id}/dated-views/**" },
+  { route: "/data/cash-plan", page: "apps/web/src/app/(workspace)/data/cash-plan/page.tsx", reader: "CashPlan", call: "/v1/projects/{id}/cash-data/**; POST /v1/financial/cash-runs" },
   { route: "/reports/institutional", page: "apps/web/src/app/(workspace)/reports/institutional/page.tsx", reader: "InstitutionalReports", call: "/v1/projects/{id}/reports/**, /v1/report-copies/**" },
   { route: "/reports/scenario-narratives", page: "apps/web/src/app/(workspace)/reports/scenario-narratives/page.tsx", reader: "ScenarioNarrativeReader", call: "GET /v1/auth/me, /v1/projects; /v1/generative/** (scenario narrative routes)" },
   { route: "/admin/access", page: "apps/web/src/app/(workspace)/admin/access/page.tsx", reader: "AccessControl", call: "/v1/access-changes/**, /v1/access-elevations/**, /v1/access-reviews" },

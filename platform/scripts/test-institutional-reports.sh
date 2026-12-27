@@ -46,6 +46,10 @@ TEST_SCHEDULE_DATABASE_URL=postgresql:///gefi_schedules \
 TEST_ACCESS_CHANGE_DATABASE_URL=postgresql:///gefi_access_changes \
   run_suite postgres-access-changes tests/access-changes.test.ts
 
+"$pg_bin/createdb" gefi_cash_data
+TEST_CASH_DATA_DATABASE_URL=postgresql:///gefi_cash_data \
+  run_suite postgres-cash-data tests/cash-data.test.ts
+
 "$pg_bin/createdb" gefi_gaps
 TEST_GAP_DATABASE_URL=postgresql:///gefi_gaps \
   run_suite postgres-funding-gaps tests/funding-gaps.test.ts

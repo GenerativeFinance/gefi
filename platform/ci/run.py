@@ -107,6 +107,7 @@ POSTGRES_FIXTURES = {
         "postgres-institutional-reports-restore": "tests/institutional-reports-restore.test.ts",
         "postgres-institutional-schedules": "tests/institutional-schedules.test.ts",
         "postgres-access-changes": "tests/access-changes.test.ts",
+        "postgres-cash-data": "tests/cash-data.test.ts",
         "postgres-funding-gaps": "tests/funding-gaps.test.ts",
         "postgres-institutional-journey": "tests/institutional-journey.test.ts",
         "postgres-institutional-journey-restore": "tests/institutional-journey-restore.test.ts",
@@ -327,6 +328,15 @@ POSTGRES_LIVE_CASES = {
         "names the projects a person no longer manages after a role change",
         "refuses the last owner, a stronger role, a stranger and an incomplete request",
         "is held to the same rules by the database, and a receipt cannot be changed",
+    )),
+    "postgres-cash-data": tuple("files a cash model may use on PostgreSQL " + case for case in (
+        "calculates nothing until a second person has allowed the file, and one person cannot do both",
+        "keeps last month's report released when next month's file replaces the file, and calculates on the new one",
+        "ends the use at once, withholds every result, and does not bring back what ended when files are allowed again",
+        "refuses a request that no longer holds: a withdrawn file, a lapsed request, a requester who lost access, a wrong currency",
+        "lets only somebody other than the file's sender decide, whoever asked",
+        "tells nobody outside the project, or in another institution, that anything is here",
+        "is held to the same rules by the database, keeps its history, and names every step without its words",
     )),
     "postgres-institutional-journey": tuple("one institution's case on stored records " + case for case in (
         "calculates on authorized data, and a report waits for its reviewers",

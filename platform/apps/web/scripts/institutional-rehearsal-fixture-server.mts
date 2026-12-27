@@ -1,6 +1,5 @@
 /** #1579: the real API over PostgreSQL for institutional-rehearsal-browser-check.mjs, with two synthetic institutions. The paths under
- * /__fixture/operator do what an operator does without a screen: approve the data a cash policy may use, export the exit package, and
- * restore the database into a new one and serve that. It drops and re-migrates a disposable database whose name must end in _test.
+ * /__fixture/operator do what an operator does without a screen: export the exit package, and restore the database into a new one and serve that. It drops and re-migrates a disposable database whose name must end in _test.
  * Run from platform/apps/api:
  *   REPORT_FIXTURE_DATABASE_URL=postgres://…/rehearsal_test REHEARSAL_PG_BIN=/usr/lib/postgresql/16/bin TEST_REPORT_PYTHON=/abs/python3 \
  *     node_modules/.bin/tsx ../web/scripts/institutional-rehearsal-fixture-server.mts [port]
@@ -40,8 +39,9 @@ await provision(admin, repository, opened.producer); await provisionOther(admin,
 const scope = { tenantId: ORG, projectId: INTERNAL }, datasets = createProvisionedDatasetRepository(repository, { organizationId: ORG, subject: subject('finance') });
 await datasets.register(dataset(ORG, { id: 'cash-ledger', scope, providerId: 'fixture', name: 'Our cash ledger' }));
 await datasets.policy(policy(1, { id: 'cash-ledger-1', datasetId: 'cash-ledger', scope, providerId: 'fixture' }));
-await admin`insert into domain_cash_policies(organization_id, project_id, model_id, scenario_id, model_version, currency, minor_digits, snapshot_ids) values (${ORG}, ${INTERNAL}, ${journey.model}, ${journey.scenarios.downside.id}, 1, 'USD', 2, ARRAY['snapshot-1'])`;
-await admin`update domain_project_grants set permissions = permissions || '{datasets:read}' where project_id = ${INTERNAL} and user_id = ${id('risk')}`;
+// No operator has allowed any file for the cash model here: people do that on its page.
+await admin`delete from domain_cash_policies where project_id = ${INTERNAL}`;
+await admin`update domain_project_grants set permissions = permissions || '{datasets:read}' where project_id = ${INTERNAL} and user_id in (${id('risk')}, ${id('chair')})`;
 
 // The second institution, where some of the same people work, has an approved result and a released report of its own.
 const other = (await openApp(repository, { tenant: OTHER })).call, theirRun = await approvedRun(other, 'base', 'other-base', true, PROJECT, undefined, OTHER_MODEL);
@@ -56,9 +56,8 @@ async function secondInstitution() {
   return { rows, report: (await call('chair', 'GET', `/v1/projects/${PROJECT}/reports/${theirs.reportId}`)).body.status as string };
 }
 const operator: Record<string, (query: URLSearchParams) => Promise<unknown>> = {
-  '/facts': async () => ({ project: INTERNAL, model: journey.model, scenarios: { base: journey.scenarios.base.id, downside: journey.scenarios.downside.id }, inputs: { base: scenarioInputs.base, downside: scenarioInputs.downside }, people: { finance: id('finance'), chair: id('chair'), risk: id('risk'), board: id('board'), audit: id('audit') } }),
+  '/facts': async () => ({ project: INTERNAL, model: journey.model, scenarios: { base: journey.scenarios.base.id, downside: journey.scenarios.downside.id }, names: { base: journey.scenarios.base.name, downside: journey.scenarios.downside.name }, inputs: { base: scenarioInputs.base, downside: scenarioInputs.downside }, people: { finance: id('finance'), chair: id('chair'), risk: id('risk'), board: id('board'), audit: id('audit') } }),
   '/second-institution': secondInstitution,
-  '/operator/allow-data': async query => ({ policies: (await admin`update domain_cash_policies set snapshot_ids = ARRAY[${query.get('snapshot')!}] where organization_id = ${ORG} and project_id = ${INTERNAL}`).count }),
   '/operator/exit': async () => {
     const folder = mkdtempSync(join(tmpdir(), 'gefi-rehearsal-exit-'));
     try { const left = await exportTenant({ url: serving, organizationId: ORG, folder: join(folder, 'package') }), read = readPackage(left.folder, '--sha256', left.sha256); return { ok: read.status === 0, tables: left.manifest.tables, withheld: left.manifest.withheldValues.length }; }

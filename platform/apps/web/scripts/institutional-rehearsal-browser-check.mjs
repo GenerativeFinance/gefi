@@ -1,7 +1,7 @@
 // #1579: one synthetic institution's case, walked by its people through the real pages, the real web relay and the real API on PostgreSQL
 // (institutional-rehearsal-fixture-server.mts, see its header): file → checks → second person → run and challenger → review → report →
 // audit export → a reviewer leaves → the file is withdrawn → database restore → exit package. A second institution must not change at all.
-// Two steps have no page and are done as the operator or over the API, and the record says so: approving data for a cash policy, and a model's first run.
+// People do every step on a page. Only the exit package and the restore are an operator's commands.
 //   API_INTERNAL_URL=http://127.0.0.1:4406 next start …; then
 //   WEB_TEST_URL=http://127.0.0.1:3000 FIXTURE_URL=http://127.0.0.1:4406 node scripts/institutional-rehearsal-browser-check.mjs
 // It writes rehearsal.json: seconds per step, refusals expected and seen, and what was not measured. It is evidence, not a release decision.
@@ -38,6 +38,7 @@ async function as(person, path) {
 const part = (page, name) => page.getByRole("region", { name, exact: true }), said = (page, text) => page.getByRole("status").getByText(text).first().waitFor(), alert = (page, text) => page.getByRole("alert").getByText(text).first().waitFor();
 const choose = (page, name, value) => page.getByRole("combobox", { name, exact: true }).selectOption(value);
 async function files(person) { const page = await as(person, "/data/uploads"); await choose(page, "Project", project); await page.getByText("Send a file", { exact: true }).waitFor(); return page; }
+async function cashPlan(person) { const page = await as(person, "/data/cash-plan"); await choose(page, "Project", project); await part(page, "Models and scenarios").waitFor(); return page; }
 async function openFile(person) { const page = await files(person); await page.getByRole("list", { name: "Files" }).getByRole("button").first().click(); return page; }
 async function decideFile(person) {
   const page = await openFile(person);
@@ -81,11 +82,22 @@ try {
   await finance.getByRole("button", { name: "Compare", exact: true }).click(); await said(finance, "The file agrees with your totals."); step("Compare it with the books", "finance");
   const waiting = (await api("finance", "GET", `/v1/projects/${project}/dataset-uploads`)).body, upload = (waiting.items ?? waiting.uploads ?? waiting)[0].id, snapshot = `upload-${upload}`;
   await decideFile("risk"); await said(pages.risk, "Accepted. It is now a version of the dataset."); step("Accept it as a second person", "risk");
-  await operator(`/operator/allow-data?snapshot=${snapshot}`); record.withoutPage.push("Allow the accepted file for the cash policy: only an operator can, in the database"); step("Allow the file for the model", "operator");
+  // One person asks to use the file for the plan and its challenger, and a second one decides after reading what changes.
+  finance = await cashPlan("finance"); await finance.getByText("No file is allowed yet").first().waitFor(); const ask = part(finance, "Ask to use files");
+  for (const name of Object.values(facts.names)) await ask.getByRole("checkbox", { name, exact: true }).check();
+  await ask.getByRole("checkbox", { name: new RegExp(snapshot.slice(-8)) }).check(); await ask.getByLabel("What you need them for").fill("Month-end plan"); await ask.getByRole("button", { name: "Ask for a decision" }).click(); await said(finance, "Your request is recorded.");
+  assert.equal(await finance.getByRole("button", { name: "Record decision" }).count(), 0, "nobody decides their own request"); refused("Decide on one's own request", await finance.getByTestId("request").getByText(/^(Someone|You)/).innerText()); step("Ask to use the file in the cash model", "finance");
+  const second = await cashPlan("risk"), request = second.getByTestId("request"); assert.match(await request.innerText(), /calculations become possible/); await request.getByRole("radio", { name: "Allow these files" }).check(); await request.getByLabel("Why").fill("The file is the accepted one"); await request.getByRole("button", { name: "Record decision" }).click(); await said(second, "Your decision is recorded."); step("Allow it as a second person", "risk");
 
-  // The plan and a challenger on the same file. A model's first run has no page here, so both start over the API; the rest is done on the page.
-  const start = async scenario => { const made = await api("finance", "POST", "/v1/financial/cash-runs", { modelId: facts.model, modelVersion: 1, scenarioId: facts.scenarios[scenario], projectId: project, proofRequired: false, input: { ...facts.inputs[scenario], startDate: month(1) } }); assert.equal(made.status, 200, JSON.stringify(made.body)); return made.body.runId; };
-  const runs = [await start("base"), await start("downside")]; record.withoutPage.push("Start a model's first run: over the API on this branch"); step("Calculate the plan and a challenger", "finance over the API");
+  // The plan and a challenger on the same file, both started on the page.
+  finance = await cashPlan("finance");
+  const start = async scenario => {
+    const card = finance.getByRole("article", { name: facts.names[scenario], exact: true }), input = facts.inputs[scenario], major = minor => (Number(minor) / 100).toFixed(2);
+    await card.getByText(`Calculate ${facts.names[scenario]}`, { exact: true }).click(); await card.getByLabel("First month").fill(month(1).slice(0, 7)); await card.getByLabel("Number of months").fill(String(input.horizonMonths));
+    await card.getByLabel(/^Cash at the start/).fill(major(input.openingCashMinor)); await card.getByLabel(/^Lowest cash you accept/).fill(major(input.thresholdMinor)); await card.getByRole("button", { name: "Calculate", exact: true }).click();
+    await finance.getByTestId("calculated").getByText(facts.names[scenario]).waitFor(); return new URL(await finance.getByTestId("calculated").getByRole("link").getAttribute("href"), base).searchParams.get("run");
+  };
+  const runs = [await start("base"), await start("downside")]; step("Calculate the plan and a challenger", "finance");
   const plan = await reviewRun(runs[0]); step("Two reviewers approve the plan", "finance, chair, risk");
   const challenger = await reviewRun(runs[1]); step("Two reviewers approve the challenger", "finance, chair, risk");
   assert.notEqual(plan.closing, challenger.closing); record.figures = { plan: plan.closing, challenger: challenger.closing };
