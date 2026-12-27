@@ -11,6 +11,7 @@ import { ValuationHistory } from "./valuation-history";
 import { emptyRunwayDraft, RunwayRunPanel, type RunwayDraft } from "./runway-run-panel";
 import { SelectedRunPanel, type RunGate } from "./selected-run-panel";
 import { usePublishServiceSession } from "./service-frame";
+import { useProjectLabels } from "./use-project-names";
 import { runwayDefinitionId, runwayVersionId } from "@/lib/m8/runway-run";
 import { workspaceAccess, type WorkspaceAccess } from "@/lib/m8/workspace-access";
 import { FundCashRunner } from "./fund-cash-runner";
@@ -248,6 +249,7 @@ export function ProjectModelRegistry() {
     setAttempt((n) => n + 1);
   };
   const session = access.kind === "ok" ? access.data : null;
+  const projects = useProjectLabels(session?.projectIds);
   const runwayOwner = session ? JSON.stringify([session.organizationId, session.userId, projectId, versionId]) : null;
   // A change of organization, user, project or version drops the previous draft for good instead of keeping it out of sight.
   if (runwayOwner !== null && heldRunway.owner !== runwayOwner) setHeldRunway({ owner: runwayOwner, draft: emptyRunwayDraft });
@@ -323,7 +325,7 @@ export function ProjectModelRegistry() {
           }}
         >
           <option value="">Select a project</option>
-          {session?.projectIds.map((id) => <option key={id} value={id}>{id}</option>)}
+          {session?.projectIds.map((id) => <option key={id} value={id}>{projects.label(id)}</option>)}
         </select>
       </section>
 

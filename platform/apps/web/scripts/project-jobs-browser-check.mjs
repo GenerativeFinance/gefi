@@ -28,6 +28,7 @@ try {
       if (state.status !== 200) return route.fulfill({ status: state.status, json: { error: "not_found" } });
       return route.fulfill({ json: path.endsWith("/jobs") ? { total: 1, jobs: [state.now] } : state.now });
     });
+    await context.route("**/api/control/v1/projects/northwind/name", route => route.fulfill({ json: { projectId: "northwind", name: "Northwind plan" } }));
     const fits = async step => {
       const [content, view] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
       assert.ok(content <= view, `${step} at ${width}/${zoom}: ${content} > ${view}`);
@@ -36,6 +37,7 @@ try {
     const focused = () => page.evaluate(() => document.activeElement?.textContent);
 
     await page.goto(`${base}/workspace/jobs?project=northwind`);
+    await page.getByText("1 job in Northwind plan · northwind", { exact: true }).waitFor();
     await page.getByRole("link", { name: "northwind-gf-m38" }).focus();
     await page.keyboard.press("Enter");
     await page.getByText("A worker holds this job.").waitFor();
@@ -68,6 +70,7 @@ try {
     state.now = job();
     state.cancel = route => { state.now = completed; return route.fulfill({ json: completed }); };
     await second.goto(`${base}/workspace/jobs?project=northwind&job=northwind-gf-m38`);
+    await second.getByRole("link", { name: "All jobs in Northwind plan · northwind" }).waitFor();
     await second.getByRole("button", { name: "Stop this job" }).click();
     await second.getByRole("button", { name: "Yes, stop it" }).click();
     await second.getByText("The job had already completed, so nothing was cancelled.").waitFor();

@@ -10,12 +10,14 @@ import {
 } from "@/lib/m8/workspace-access";
 import { accessMessage, accessOutcome, formatCheckedAt } from "@/lib/m8/workspace-access-state";
 import { signInHref } from "@/lib/m8/organization-sign-in";
+import { canAdminister } from "@/lib/m8/project-settings";
 import { firstSentence } from "@/lib/m8/access-states";
 import { MY_WORKSPACE_ENTRY, PERSONAL_HREF } from "@/lib/site/public-entry";
 
 import { currentWorkspaceSelection, workspaceProjectHint, workspaceProjectHref, type WorkspaceSelection as Selection } from "@/lib/m8/workspace-project-link";
 import { useWorkspace } from "./workspace-provider";
 import { usePublishServiceSession } from "./service-frame";
+import { useProjectLabels } from "./use-project-names";
 type Ready = {
   kind: "ready";
   query: string;
@@ -30,6 +32,13 @@ type AccessState =
   /** Offline keeps the last successful answer of this page, shown with its time and without next-step links. */
   | { kind: "offline"; snapshot: Ready | null }
   | Ready;
+
+/** The pages of one project. Only an owner or administrator can use the last two; the service decides again on each. */
+const projectPages = (roles: readonly string[]) => [
+  ["/workspace/models", "Inspect project model versions"], ["/workspace/datasets", "Run with a dataset snapshot"],
+  ["/venture-round-pack", "Open the venture round pack"], ["/reviews/cash", "Inspect authorized cash runs"], ["/workspace/jobs", "Inspect project jobs"],
+  ...(canAdminister(roles) ? [["/workspace/access/project", "Choose who can open it"], ["/workspace/access/settings", "Rename or archive it"]] as const : []),
+] as const;
 
 export function WorkspaceAccessPanel({ confirmAssumptionDiscard = false, entryActions = false }: {
   confirmAssumptionDiscard?: boolean;
@@ -161,6 +170,7 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard, entryActions }: { con
   const ready = state.kind === "ready" && state.query === query ? state : null;
   const snapshot = state.kind === "offline" && state.snapshot?.query === query ? state.snapshot : null;
   const shown = ready ?? snapshot;
+  const projects = useProjectLabels(shown?.access.projectIds);
   const hint = workspaceProjectHint(query);
   const hintId = hint.kind === "project" ? hint.projectId : null;
   const hasProjects = Boolean(ready?.access.projectIds.length);
@@ -326,16 +336,14 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard, entryActions }: { con
           </div>
         </dl>
       )}
-      {shown && <p className="text-sm">Identifiers are shown because this response supplies no approved display names. These workspace roles and project IDs do not specify a project role, permission list or authority to change access. No administrative operation is authorized by this reader.</p>}
+      {shown && <p className="text-sm">These workspace roles and projects do not say what you may do in a project. Each page asks the service again.</p>}
       {shown?.selection && (
         <section className="flex flex-col gap-2" aria-labelledby="permitted-next-step">
           <h3 id="permitted-next-step" className="font-semibold">Next supported actions</h3>
           {ready ? <>
-            <p className="text-sm">Continue with this project. Each page checks your current access before showing its model versions, cash runs or jobs.</p>
+            <p className="text-sm">Continue with <span className="break-all font-semibold">{projects.label(shown.selection.projectId)}</span>. Each page checks your current access before it shows anything.</p>
             <div className="flex flex-wrap gap-3">
-              <Link className="inline-block rounded-md border border-slate-500 px-3 py-2 text-sm text-cyan-300" href={workspaceProjectHref("/workspace/models", shown.selection.projectId)}>Inspect project model versions</Link>
-              <Link className="inline-block rounded-md border border-slate-500 px-3 py-2 text-sm text-cyan-300" href={workspaceProjectHref("/reviews/cash", shown.selection.projectId)}>Inspect authorized cash runs</Link>
-              <Link className="inline-block rounded-md border border-slate-500 px-3 py-2 text-sm text-cyan-300" href={workspaceProjectHref("/workspace/jobs", shown.selection.projectId)}>Inspect project jobs</Link>
+              {projectPages(shown.access.roles).map(([path, text]) => <Link key={path} className={linkClass} href={workspaceProjectHref(path, shown.selection!.projectId)}>{text}</Link>)}
             </div>
           </> : <>
             <p className="text-sm">Unavailable while offline: access to {shown.selection.projectId} cannot be checked again until the connection returns.</p>
@@ -373,7 +381,7 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard, entryActions }: { con
           <option value="">Select a project</option>
           {shown?.access.projectIds.map((projectId) => (
             <option key={projectId} value={projectId}>
-              {projectId}
+              {projects.label(projectId)}
             </option>
           ))}
         </select>
@@ -382,7 +390,7 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard, entryActions }: { con
         <div role="region" aria-label="Projects returned for this session" tabIndex={0} className="min-w-0 overflow-x-auto rounded-md border border-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">
           <table className="w-full min-w-[30rem] text-left text-sm">
             <caption className="px-3 py-2 text-left text-xs text-slate-300">
-              Name shows an em dash: the access answer has no approved display name, so projects are listed by ID.
+              A dash means that the project has no name yet, or that its name could not be read. Names can repeat; IDs cannot.
             </caption>
             <thead>
               <tr className="border-b border-slate-700">
@@ -396,7 +404,7 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard, entryActions }: { con
               {shown.access.projectIds.map((projectId) => (
                 <tr key={projectId} className="border-b border-slate-800 align-top">
                   <td className="max-w-[12rem] break-all px-3 py-2 font-mono">{projectId}</td>
-                  <td className="px-3 py-2"><span aria-hidden="true">—</span><span className="sr-only">No approved display name</span></td>
+                  <td className="px-3 py-2 break-words">{projects.name(projectId) ?? <><span aria-hidden="true">—</span><span className="sr-only">No name</span></>}</td>
                   <td className="px-3 py-2">{ready ? `Granted · ${checkedAt}` : `Granted at ${checkedAt} · not rechecked`}</td>
                   <td className="px-3 py-2">
                     {ready
@@ -423,8 +431,8 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard, entryActions }: { con
           <h3 id="project-switch-title" className="text-lg font-semibold">Discard unsaved assumptions?</h3>
           <p id="project-switch-description" className="my-3 break-words text-sm">
             The Atlas Runway Plan demo has unsaved assumption edits in this tab. Choose “Discard assumptions and switch” to open{" "}
-            <span className="break-all">{switchTarget?.projectId}</span> without them, or “Keep assumptions” to stay in{" "}
-            <span className="break-all">{ready?.selection?.projectId ?? "the current project"}</span> and keep editing.
+            <span className="break-all">{switchTarget && projects.label(switchTarget.projectId)}</span> without them, or “Keep assumptions” to stay in{" "}
+            <span className="break-all">{ready?.selection ? projects.label(ready.selection.projectId) : "the current project"}</span> and keep editing.
           </p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className="rounded-md border border-slate-500 px-3 py-2 text-sm" onClick={dismissSwitch}>Keep assumptions</button>

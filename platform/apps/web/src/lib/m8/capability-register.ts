@@ -42,6 +42,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Provision browser sign-in (#61). Owner authentication and PostgreSQL persistence (#58, #59) are closed; until a login exists, the check injects a bearer credential.",
   },
   {
+    id: "project-names",
+    operation: "Show the stored name of each project that the session can open; print the ID alone when there is no name or it cannot be read",
+    route: "/admin",
+    endpoint: "GET /api/control/v1/projects/:projectId/name",
+    evidence: "scripts/workspace-access-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "Provision browser sign-in (#61) and repeat with a real tenant session.",
+  },
+  {
     id: "cash-artifact",
     operation: "Download the selected cash run's stored artifact and refuse a superseded one",
     route: "/workspace",
