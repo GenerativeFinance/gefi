@@ -1,0 +1,331 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M37",
+  "slug": "follow-on-advisor",
+  "views": [
+    {
+      "id": "gain-by-split",
+      "title": "Gain or loss of each way to split money between two companies",
+      "shows": "For a made-up fund that can put more money into two of its companies, the gain or loss of every split in a bad and in a good future.",
+      "doesNotShow": "It does not show which split to choose, because the model leaves that decision to people.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Split of the money",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "allocationId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/follow-on-portfolio-2026-12-04-observed.json",
+          "sha256": "1280d860e139eb2706ab576fbadf5541f14d41ebbb206ad1b520625e0925b8af"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.allocations",
+          "recorded": 9,
+          "kept": 9,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "bad",
+          "label": "Bad future",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "scenarios[0].incrementalNetExactMinor",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "good",
+          "label": "Good future",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "scenarios[1].incrementalNetExactMinor",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "spent",
+          "label": "Money put in",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "investedMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "possible",
+          "label": "Fits the money that is left",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "feasibilityStatus",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"A=none|B=none","name":"Nothing in either company","at":[0],"values":["0/1","0/1"],"cells":["0","feasible"]},
+        {"order":"A=none|B=half","name":"Half in the second","at":[1],"values":["-40/1","200/1"],"cells":["100","feasible"]},
+        {"order":"A=none|B=full","name":"All in the second","at":[2],"values":["-80/1","400/1"],"cells":["200","feasible"]},
+        {"order":"A=half|B=none","name":"Half in the first","at":[3],"values":["10/1","50/1"],"cells":["50","feasible"]},
+        {"order":"A=half|B=half","name":"Half in both","at":[4],"values":["-30/1","250/1"],"cells":["150","feasible"]},
+        {"order":"A=half|B=full","name":"Not possible: half in the first, all in the second","at":[5],"values":["-70/1","450/1"],"cells":["250","infeasible_excluded_from_ranking"]},
+        {"order":"A=full|B=none","name":"All in the first","at":[6],"values":["20/1","100/1"],"cells":["100","feasible"]},
+        {"order":"A=full|B=half","name":"All in the first, half in the second","at":[7],"values":["-20/1","300/1"],"cells":["200","feasible"]},
+        {"order":"A=full|B=full","name":"Not possible: all in both","at":[8],"values":["-60/1","500/1"],"cells":["300","infeasible_excluded_from_ranking"]}
+      ]
+    },
+    {
+      "id": "largest-regret",
+      "title": "Largest gain missed by each split, compared with the best one",
+      "shows": "For each split, the larger of its two gaps to the best split, one for the bad and one for the good future, where a small bar is better.",
+      "doesNotShow": "It does not show how likely the two futures are.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Split of the money",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "allocationId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/follow-on-portfolio-2026-12-04-observed.json",
+          "sha256": "1280d860e139eb2706ab576fbadf5541f14d41ebbb206ad1b520625e0925b8af"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.allocations",
+          "recorded": 9,
+          "kept": 9,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "missed",
+          "label": "Largest gain missed",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "maxRegretExactMinor",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A split that costs more than the money left is not compared.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"A=none|B=none","name":"Nothing in either company","at":[0],"values":["400/1"],"cells":[]},
+        {"order":"A=none|B=half","name":"Half in the second","at":[1],"values":["200/1"],"cells":[]},
+        {"order":"A=none|B=full","name":"All in the second","at":[2],"values":["100/1"],"cells":[]},
+        {"order":"A=half|B=none","name":"Half in the first","at":[3],"values":["350/1"],"cells":[]},
+        {"order":"A=half|B=half","name":"Half in both","at":[4],"values":["150/1"],"cells":[]},
+        {"order":"A=half|B=full","name":"Not possible: half in the first, all in the second","at":[5],"values":[null],"cells":[]},
+        {"order":"A=full|B=none","name":"All in the first","at":[6],"values":["300/1"],"cells":[]},
+        {"order":"A=full|B=half","name":"All in the first, half in the second","at":[7],"values":["100/1"],"cells":[]},
+        {"order":"A=full|B=full","name":"Not possible: all in both","at":[8],"values":[null],"cells":[]}
+      ]
+    },
+    {
+      "id": "possible-splits",
+      "title": "Number of splits that are possible, by tested case",
+      "shows": "For each made-up fund, how many splits of the money keep all the rules, such as the money that is left and the limit for one company.",
+      "doesNotShow": "It does not show how good the splits are.",
+      "form": "bars",
+      "unit": "possible splits",
+      "units": [
+        {
+          "label": "possible splits",
+          "stated": []
+        },
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/follow-on-portfolio-2026-12-04-observed.json",
+          "sha256": "1280d860e139eb2706ab576fbadf5541f14d41ebbb206ad1b520625e0925b8af"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "possible",
+          "label": "Possible splits",
+          "role": "result",
+          "unit": "possible splits",
+          "list": 0,
+          "field": "observed.feasibleAllocationCount",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "left",
+          "label": "Money left to put in",
+          "role": "note",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.reservesMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A refused input has no result, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"two-company-reference-ranking","name":"Two companies, two futures","at":[0],"values":["7"],"cells":["200"]},
+        {"order":"minimax-regret-and-upside-profile","name":"Only the good future counts","at":[1],"values":["7"],"cells":["200"]},
+        {"order":"downside-profile-path-sensitivity","name":"The bad future counts most","at":[2],"values":["7"],"cells":["200"]},
+        {"order":"dated-irr-mixed-exit-dates","name":"Companies sold on different dates","at":[3],"values":["7"],"cells":["200"]},
+        {"order":"concentration-limit-excludes-b","name":"Low limit for one company","at":[4],"values":["3"],"cells":["200"]},
+        {"order":"insufficient-reserves-competing-needs","name":"Less money left","at":[5],"values":["4"],"cells":["120"]},
+        {"order":"invalid-profile-weights","name":"Input refused: weights do not add up","at":[6],"values":[null],"cells":[null]},
+        {"order":"invalid-misaligned-exits","name":"Input refused: futures in a different order","at":[7],"values":[null],"cells":[null]}
+      ]
+    }
+  ]
+}

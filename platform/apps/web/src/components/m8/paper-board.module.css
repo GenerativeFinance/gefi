@@ -26,8 +26,6 @@
 .cards dd { margin: 0; overflow-wrap: anywhere; }
 .search { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
 .search label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; flex: 1 1 220px; min-width: 0; }
-.chart { display: flex; flex-direction: column; gap: 8px; }
-.chart svg { width: 100%; height: auto; max-height: 260px; display: block; }
 .gate { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px dashed var(--ln2); border-radius: var(--r); background: var(--bg); }
 .gate dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 6px 12px; margin: 0; font-size: 13px; }
 .gate dd { margin: 0; overflow-wrap: anywhere; }
@@ -39,6 +37,9 @@
 .actions a, .actions button, .rowAct { min-height: 44px; display: inline-flex; align-items: center; }
 .rowActs { display: flex; flex-wrap: wrap; gap: 6px; }
 .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (max-width: 700px), (pointer: coarse) {
+  .nav a { min-height: 44px; }
+}
 @media (max-width: 480px) {
   .cards dl, .gate dl { grid-template-columns: minmax(0, 1fr); }
   .picker label { flex: 1 1 100%; }

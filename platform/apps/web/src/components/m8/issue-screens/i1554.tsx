@@ -1092,7 +1092,8 @@ function View({ v }: { v: Values }) {
                         </button>
                       </div>
                       <p id="hc1554" style={st.tinyMuted}>
-                        Unavailable until a policy is approved.
+                        Unavailable in the pilot. Someone without access may get a total from private data only if the data owner approves
+                        that share: the person, the purpose and the end date.
                       </p>
                     </div>
                     <div style={st.stack6min}>

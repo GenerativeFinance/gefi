@@ -92,7 +92,7 @@ try {
     const revisedRun = new URL(page.url()).searchParams.get("run");
     await journey.getByRole("link", { name: "Review packet" }).click();
     await page.waitForURL((url) => url.pathname === "/reviews" && url.searchParams.get("run") === revisedRun);
-    const revisedSource = draft.getByRole("link", { name: `Frozen ${revisedRun}/A-03 assumption` });
+    const revisedSource = draft.getByRole("link", { name: "Frozen Custom 3% growth/A-03 assumption" });
     await revisedSource.waitFor();
     assert.match(await draft.innerText(), /ASM-0007 session revision 1/);
     assert.equal(await saved.count(), 0);
