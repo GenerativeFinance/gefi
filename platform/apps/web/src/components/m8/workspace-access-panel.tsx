@@ -11,6 +11,7 @@ import {
 import { accessMessage, accessOutcome, formatCheckedAt } from "@/lib/m8/workspace-access-state";
 import { signInHref } from "@/lib/m8/organization-sign-in";
 import { firstSentence } from "@/lib/m8/access-states";
+import { MY_WORKSPACE_ENTRY, PERSONAL_HREF } from "@/lib/site/public-entry";
 
 import { currentWorkspaceSelection, workspaceProjectHint, workspaceProjectHref, type WorkspaceSelection as Selection } from "@/lib/m8/workspace-project-link";
 import { useWorkspace } from "./workspace-provider";
@@ -281,6 +282,14 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard, entryActions }: { con
                 <p id={`${entryId}-request`} className="text-sm">Tell GeFi which organization you belong to and what you need. Sending a request grants no access.</p>
                 <Link className={`${linkClass} w-full justify-center sm:w-auto sm:self-start`} href="/contact?topic=access" aria-describedby={`${entryId}-request`}>
                   Request access
+                </Link>
+              </li>
+            )}
+            {entry !== "unavailable" && entry !== "offline" && (
+              <li className="flex flex-col gap-2 rounded-md border border-slate-700 p-3">
+                <p id={`${entryId}-personal`} className="text-sm">{MY_WORKSPACE_ENTRY}</p>
+                <Link className={`${linkClass} w-full justify-center sm:w-auto sm:self-start`} href={PERSONAL_HREF} aria-describedby={`${entryId}-personal`}>
+                  Open My workspace
                 </Link>
               </li>
             )}

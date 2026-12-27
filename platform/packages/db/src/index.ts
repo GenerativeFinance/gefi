@@ -2,6 +2,7 @@ export * from "./schema";
 export * from "./repository";
 export * from "./tenant-client";
 export * from "./migration-state";
+export * from "./personal-store";
 
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";

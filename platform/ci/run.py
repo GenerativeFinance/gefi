@@ -39,6 +39,7 @@ POSTGRES_FIXTURES = {
         "postgres-access-review": "tests/access-review.test.ts",
         "postgres-access-elevations": "tests/access-elevations.test.ts",
         "postgres-member-administration": "tests/member-administration.test.ts",
+        "postgres-personal-workspace": "tests/personal-workspace.test.ts",
         "postgres-job-dispatch": "tests/job-dispatch.test.ts",
         "postgres-output-store": "tests/output-store.test.ts",
         "postgres-recovery-checkpoint": "tests/recovery-checkpoint.test.ts",

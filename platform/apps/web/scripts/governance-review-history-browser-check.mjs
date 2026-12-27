@@ -27,7 +27,7 @@ const state = createMemoryStore();
 const memory = memoryRepository(state);
 const organizationId = randomUUID();
 const createdAt = new Date();
-const actors = Object.fromEntries([["developer", "developer"], ["reviewer", "reviewer"], ["releaser", "admin"], ["viewer", "viewer"], ["support", "support"]].map(([name, role], index) => {
+const actors = Object.fromEntries([["developer", "developer"], ["reviewer", "reviewer"], ["releaser", "admin"], ["viewer", "viewer"], ["support", "support"], ["reviewerTwo", "reviewer"]].map(([name, role], index) => {
   const id = randomUUID();
   const subject = "github|" + (500 + index);
   state.users.push({ id, email: `history-${index}@example.test`, displayName: name, identitySubject: subject, disabledAt: null, createdAt });
@@ -228,14 +228,80 @@ try {
     await record.getByRole("heading", { name: "Executed, then withdrawn" }).waitFor();
     assert.deepEqual(await recordedIds(), before);
 
-    // 5. Restart: a new request for the current scope. The reviewer approves it from the page by keyboard.
+    // 5. Restart: a new request for the current scope, sent from the page form (#1551). The reviewer approves it by keyboard.
     let artifactId = state.artifacts.find((row) => row.modelId === first.modelId).id;
     if (kind === "model") {
       const refused = await call(actors.developer, "/v1/governance/reviews", { modelId: first.modelId, artifactId, intendedUse: "Synthetic research only", reviewerIds: [actors.reviewer.id], reason: "Restart with the earlier artifact" });
       assert.equal(refused.status, 409);
-      artifactId = addArtifact(first.modelId, 2);
     }
-    const restarted = await request(first.modelId, artifactId, `Restart review after ${kind} drift`);
+    const newReview = page.getByRole("region", { name: "Request a new review" });
+    const requestOutcome = page.getByLabel("New review request outcome");
+    const reviewsNow = () => state.governanceReviews.filter((row) => row.modelId === first.modelId).length;
+    const restartReason = `Restart review after ${kind} drift`;
+    const send = async () => {
+      await newReview.getByRole("button", { name: "Request new review" }).focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => !document.querySelector('[aria-labelledby="new-review-heading"][aria-busy="true"]'));
+    };
+    // The stale record is still open as the admin. Nothing is prefilled except the earlier artifact, and nobody is reassigned.
+    assert.equal(await newReview.getByLabel("Artifact ID").inputValue(), artifactId);
+    assert.equal(await newReview.getByLabel(/^Reviewer member IDs/).inputValue(), "");
+    assert.equal(await newReview.getByLabel("Reason for the new review").inputValue(), "");
+    assert.match(await newReview.innerText(), /No earlier decision is copied, and this record stays unchanged\..*cannot review it/s);
+    assert.match(await newReview.locator("#new-review-reviewers-help").innerText(), /can read the new review record/);
+    assert.match(await newReview.getByLabel(/^Reviewer member IDs/).getAttribute("aria-describedby"), /new-review-reviewers-help/);
+    // An empty form sends nothing and names the field.
+    await send();
+    await newReview.getByRole("alert").filter({ hasText: "Enter at least one reviewer member ID." }).waitFor();
+    assert.ok(await newReview.getByLabel(/^Reviewer member IDs/).evaluate((el) => el === document.activeElement), "focus moves to the field to correct");
+    assert.equal(reviewsNow(), 1);
+    await newReview.getByLabel(/^Reviewer member IDs/).fill(actors.reviewer.id);
+    await newReview.getByLabel("Reason for the new review").fill(restartReason);
+    await newReview.getByRole("button", { name: "Add the earlier review ID to the reason" }).click();
+    assert.equal(await newReview.getByLabel("Reason for the new review").inputValue(), `${restartReason} Earlier review: ${first.id}.`);
+    // A member whose role cannot submit is refused by the service; nothing is recorded and the text is kept.
+    actor = actors.reviewer;
+    await send();
+    await requestOutcome.getByText(/Request refused/).waitFor();
+    assert.match(await requestOutcome.innerText(), /role cannot request a review.*No review was requested/s);
+    assert.ok(await requestOutcome.evaluate((el) => el === document.activeElement), "focus moves to the request outcome");
+    assert.equal(reviewsNow(), 1);
+    actor = actors.developer;
+    if (kind === "model") {
+      // The earlier artifact belongs to version 1: a definite refusal, then the artifact of the current version.
+      await send();
+      await requestOutcome.getByText(/earlier version of the model/).waitFor();
+      assert.equal(reviewsNow(), 1);
+      artifactId = addArtifact(first.modelId, 2);
+      await newReview.getByLabel("Artifact ID").fill(artifactId);
+    }
+    if (kind === "dataset") {
+      // The owner records the review but its answer is lost: never shown as done, and the text is kept.
+      await page.route(base + "/api/control/v1/governance/reviews", async (route) => {
+        await route.fetch({ headers: { ...route.request().headers(), authorization: actor.token } });
+        return route.abort();
+      }, { times: 1 });
+      await send();
+      await requestOutcome.getByText(/Outcome not confirmed/).waitFor();
+      assert.match(await requestOutcome.innerText(), /may or may not have been recorded.*no list of reviews.*can create a second review/s);
+      assert.equal(await newReview.getByLabel("Reason for the new review").inputValue(), `${restartReason} Earlier review: ${first.id}.`);
+      await record.getByRole("heading", { name: "Stale · a new review is required" }).waitFor();
+      assert.equal(reviewsNow(), 2, "the owner did record the request whose answer was lost");
+    } else {
+      await send();
+      await page.getByLabel("Review read outcome").getByText(/New review recorded/).waitFor();
+      await record.getByRole("heading", { name: "Submitted · awaiting review" }).waitFor();
+      assert.equal(reviewsNow(), 2, "exactly one new review");
+    }
+    const created = state.governanceReviews.filter((row) => row.modelId === first.modelId).at(-1);
+    const restarted = created.id;
+    assert.deepEqual([created.artifactId, created.reviewerIds, created.reason, created.requestedBy],
+      [artifactId, [actors.reviewer.id], `${restartReason} Earlier review: ${first.id}.`, actors.developer.id]);
+    if (kind !== "dataset") {
+      assert.equal(new URL(page.url()).searchParams.get("review"), restarted, "the new record is opened by its own ID");
+      assert.match(await page.getByLabel("Review read outcome").innerText(), new RegExp(`recorded review ${restarted}\\. No earlier decision was copied, and review ${first.id} is unchanged`));
+      assert.equal(await newReview.count(), 0, "a pending review offers no new request");
+    }
     actor = actors.reviewer;
     await open(restarted);
     await record.getByRole("heading", { name: "Submitted · awaiting review" }).waitFor();
@@ -257,6 +323,49 @@ try {
     const original = state.governanceEvents.filter((event) => event.reviewId === first.id).map((event) => event.id);
     assert.deepEqual([...original].sort(), [...before].sort());
 
+    // 6b. #1551: both assigned reviewers approve, then one loses membership. The service reports "pending";
+    //     the page says why, offers no decision, keeps the finding form and offers a new review.
+    {
+      const modelId = randomUUID();
+      state.models.push({ id: modelId, organizationId, name: "Synthetic quorum " + kind, version: 1, status: "draft", contentHash: null, createdAt, updatedAt: createdAt });
+      observations.set(modelId, freshObservation());
+      const submitted = await call(actors.developer, "/v1/governance/reviews", { modelId, artifactId: addArtifact(modelId, 1), intendedUse: "Synthetic research only", reviewerIds: [actors.reviewer.id, actors.reviewerTwo.id], reason: "Two reviewers " + kind });
+      assert.equal(submitted.status, 201, JSON.stringify(submitted.body));
+      const quorumId = submitted.body.review.id;
+      assert.equal((await call(actors.reviewer, `/v1/governance/reviews/${quorumId}/decisions`, { decision: "approve", reason: "First independent check" })).status, 200);
+      actor = actors.releaser;
+      await open(quorumId);
+      await record.getByRole("heading", { name: "Submitted · awaiting review" }).waitFor();
+      await record.getByRole("heading", { name: "Assigned reviewers · 1 of 2 recorded an approval" }).waitFor();
+      const assigned = record.getByRole("list", { name: "Assigned reviewers" });
+      assert.match(await assigned.innerText(), new RegExp(`${actors.reviewer.id} · approved · .* UTC\\s+${actors.reviewerTwo.id} · no decision yet`));
+      const decisionForm = page.getByRole("form", { name: "Record a decision" });
+      assert.match(await decisionForm.locator("#decision-limits").innerText(), /Approve is unconditional\..*not checked\..*blocking finding/s);
+      assert.match(await decisionForm.getByLabel("Decision reason").getAttribute("aria-describedby"), /^decision-limits/);
+      assert.equal((await call(actors.reviewerTwo, `/v1/governance/reviews/${quorumId}/decisions`, { decision: "approve", reason: "Second independent check" })).status, 200);
+      await open(quorumId);
+      await record.getByRole("heading", { name: "Approved by the assigned reviewers" }).waitFor();
+      const membership = state.memberships.findIndex((row) => row.userId === actors.reviewerTwo.id);
+      const [removed] = state.memberships.splice(membership, 1);
+      await open(quorumId);
+      await record.getByRole("heading", { name: "Submitted · recorded approvals are not all counted now" }).waitFor();
+      await record.getByRole("heading", { name: "Assigned reviewers · 2 of 2 recorded an approval" }).waitFor();
+      assert.match(await effective.innerText(), /Every assigned reviewer approved, but the service does not count all of them now.*does not say which reviewer/s);
+      assert.match((await record.innerText()).replace(/\s+/g, " "), /Who acts next ?Organization administrator: .*Otherwise, request a new review\./);
+      assert.equal(await page.getByRole("button", { name: /^Record (approval|rejection)$/ }).count(), 0, "no decision is offered once everyone has decided");
+      await page.getByRole("heading", { name: "No further decision can be recorded" }).waitFor();
+      await page.getByRole("form", { name: "Record a finding" }).waitFor();
+      await newReview.waitFor();
+      assert.equal(await newReview.getByLabel(/^Reviewer member IDs/).inputValue(), "", "earlier reviewers are shown, never prefilled");
+      assert.equal((await recordedIds()).length, 3);
+      // The state reverses when the reviewer counts again.
+      state.memberships.splice(membership, 0, removed);
+      await open(quorumId);
+      await record.getByRole("heading", { name: "Approved by the assigned reviewers" }).waitFor();
+      assert.equal(await newReview.count(), 0);
+      checked.push(`${width}: uncounted approval explained, no decision offered, reversible`);
+    }
+
     // 7. A viewer still cannot reach either review.
     actor = actors.viewer;
     await open(restarted);
@@ -269,6 +378,15 @@ try {
     await open(first.id);
     await record.getByRole("heading", { name: "Executed, then withdrawn" }).waitFor();
     if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/review-history-${width}.png`, fullPage: true });
+    if (width === 390) {
+      // The request form on the stale record fits a 320 px screen and keeps 44 px targets.
+      await page.setViewportSize({ width: 320, height: 800 });
+      const narrow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert.ok(narrow <= 0, `no horizontal overflow at 320 (${narrow}px)`);
+      for (const control of await page.getByRole("region", { name: "Request a new review" }).locator("input, textarea, button").all())
+        assert.ok((await control.boundingBox()).height >= 44, "44 px target: " + await control.evaluate((el) => el.name || el.textContent));
+      checked.push("320: new review form fits");
+    }
     assert.deepEqual(errors, []);
     checked.push(`${width}/${kind}`);
     await page.close();

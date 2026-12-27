@@ -1,0 +1,330 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M33",
+  "slug": "vc-portfolio-tracker",
+  "views": [
+    {
+      "id": "value-by-company",
+      "title": "Money put in, money returned, value still held and gain, by company",
+      "shows": "For each company of a made-up venture fund, the money put in, the money already returned, the recorded value of what is still held, and the gain or loss.",
+      "doesNotShow": "It does not show what a company could be sold for, because the value still held is an estimate given to the model.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.netReport.gross.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.netReport.gross.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Company",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "positionId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/vc-portfolio-attribution-2026-12-04-observed.json",
+          "sha256": "2a6bff25fb9c0f34bc390d2dd623f84440e79c1599ef8ebd25471da0776e386a"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.positions",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "invested",
+          "label": "Money put in",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "investedMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "returned",
+          "label": "Money returned",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "realisedMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "held",
+          "label": "Value still held",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "unrealisedMarkMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "gain",
+          "label": "Gain or loss",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "gainMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"A","name":"Company A","at":[0],"values":["350","120","480","250"],"cells":[]},
+        {"order":"B","name":"Company B","at":[1],"values":["100","0","0","-100"],"cells":[]},
+        {"order":"C","name":"Company C","at":[2],"values":["600","0","720","120"],"cells":[]}
+      ]
+    },
+    {
+      "id": "fund-cash",
+      "title": "Cash in the fund by date",
+      "shows": "The cash left in the made-up venture fund after each payment.",
+      "doesNotShow": "It does not show the days between two payments, so the line between two dates is only a drawing aid.",
+      "form": "line",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.netReport.gross.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.netReport.gross.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": "The first date stands on two rows: the opening cash, and the cash after the first payment."
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/vc-portfolio-attribution-2026-12-04-observed.json",
+          "sha256": "2a6bff25fb9c0f34bc390d2dd623f84440e79c1599ef8ebd25471da0776e386a"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.netReport.gross.cashPoints",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "cash",
+          "label": "Cash in the fund",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "cashMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "kind",
+          "label": "Kind of row",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "kind",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0],"values":["1000"],"cells":["opening"]},
+        {"order":"2026-01-01","at":[1],"values":["800"],"cells":["posting"]},
+        {"order":"2026-02-01","at":[2],"values":["700"],"cells":["posting"]},
+        {"order":"2026-03-01","at":[3],"values":["100"],"cells":["posting"]},
+        {"order":"2026-06-01","at":[4],"values":["450"],"cells":["posting"]},
+        {"order":"2026-09-01","at":[5],"values":["450"],"cells":["posting"]},
+        {"order":"2026-12-01","at":[6],"values":["570"],"cells":["posting"]},
+        {"order":"2026-12-15","at":[7],"values":["270"],"cells":["posting"]}
+      ]
+    },
+    {
+      "id": "value-for-money-by-case",
+      "title": "Value for each unit of money put in, by tested case",
+      "shows": "For each made-up fund, the money already returned plus the value still held, divided by the money put in, for the investors of the fund and for the companies alone.",
+      "doesNotShow": "It does not show how long the money was tied up, so it is not a yearly return.",
+      "form": "bars",
+      "unit": "value divided by the money put in",
+      "units": [
+        {
+          "label": "value divided by the money put in",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/vc-portfolio-attribution-2026-12-04-observed.json",
+          "sha256": "2a6bff25fb9c0f34bc390d2dd623f84440e79c1599ef8ebd25471da0776e386a"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "before",
+          "label": "Investors, before fees",
+          "role": "result",
+          "unit": "value divided by the money put in",
+          "list": 0,
+          "field": "observed.fundLink.grossTvpi",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "after",
+          "label": "Investors, after fees and the share of the managers",
+          "role": "result",
+          "unit": "value divided by the money put in",
+          "list": 0,
+          "field": "observed.netChain.netTvpi",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "companies",
+          "label": "Companies alone",
+          "role": "result",
+          "unit": "value divided by the money put in",
+          "list": 0,
+          "field": "observed.portfolio.moic",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A number is missing where no money was paid in, where the recorded share of the managers is larger than the money paid out to the investors, and where the input was refused.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"three-position-attribution-and-net-chain","name":"Fund with fees","at":[0],"values":["59/50","116/105","44/35"],"cells":[]},
+        {"order":"concentration-nav-and-cost-empty-ledger","name":"Same fund without fees","at":[1],"values":["59/50","59/50","44/35"],"cells":[]},
+        {"order":"full-write-off-nav-concentration-unavailable","name":"All money lost","at":[2],"values":["0/1","0/1","0/1"],"cells":[]},
+        {"order":"recycled-proceeds-deployment-above-one","name":"Returned money put in again","at":[3],"values":["23/10","23/10","35/22"],"cells":[]},
+        {"order":"zero-paid-in-unavailable","name":"No money paid in yet","at":[4],"values":[null,null,null],"cells":[]},
+        {"order":"zero-cost-position-and-tied-largest","name":"One company without cost and without value","at":[5],"values":["13/10","13/10","2/1"],"cells":[]},
+        {"order":"infeasible-carry-net-chain-not-computed","name":"Same fund, recorded share of the managers too large","at":[6],"values":["59/50",null,"44/35"],"cells":[]},
+        {"order":"invalid-attribution-policy","name":"Input refused: unknown way to split the gain","at":[7],"values":[null,null,null],"cells":[]}
+      ]
+    }
+  ]
+}

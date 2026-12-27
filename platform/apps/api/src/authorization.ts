@@ -173,7 +173,7 @@ export function isJobRoute(method: string, path: string) {
 
 export function isProjectEvidenceRoute(method: string, path: string) {
   return method === "GET" && (/^\/v1\/projects\/[^/]+\/(model-registry|datasets)(?:\/[^/]+)?$/.test(path) ||
-    /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path) ||
+    /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/(runs|contract)$/.test(path) ||
     /^\/v1\/projects\/[^/]+\/(runs|attempts|receipts|experiments|evidence)\/[^/]+(?:\/(artifact|publication))?$/.test(path) ||
     // #82: a receipt's producer warnings use the same authorized artifact read as /artifact.
     /^\/v1\/projects\/[^/]+\/receipts\/[^/]+\/warnings$/.test(path));
