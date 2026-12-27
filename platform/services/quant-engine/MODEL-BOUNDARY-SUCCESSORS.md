@@ -45,3 +45,20 @@ The proposal, equal weight and constrained minimum variance each stop at their o
 Version 1.0.0 subtracts two binary yields. In 80 of 315 cases where both yields moved by the same amount, it called the unchanged spread `non_convergence_widened`. In 238 of 315 cases where the spread met the target exactly, it did not report `converged`. Prices, amounts, risk figures and refusals were not affected, and version 1.0.1 returns the same ones.
 
 **Not yet approved.** The rule needs the repository owner's review (#172). Version 1.0.0, its declaration and its results stay unchanged.
+
+## GF-M58 pair replay with financing 1.1.0
+
+`gefi_quant.pairs_financing_110.pairs_financing` replaces the signal and the ledger of version 1.0.0 with one exact calculation. It takes the same input.
+
+Version 1.0.0 fits the hedge in binary floating point and calls a price constant only when its variation is below 1e-300. The mean of equal prices is often one rounding step away from the price, so the variation is about 1e-27 and the fit is accepted. In a check of 1,500 replays with a leg that never moves, 231 traded on such a hedge ratio, and the largest was 44.8. The declaration of 1.0.0 says that these bars make no decision. A second limit, 1e-12 for the residuals, has the same weakness: at prices near 4,650 it accepted 1,120 of 2,000 windows that lie exactly on a line.
+
+Version 1.1.0 keeps the supplied decimals as exact numbers:
+
+- A window without price movement, or without residuals, is recognised exactly. The bar is listed with the reason and makes no decision.
+- `z` is compared with its limits through exact squares, so a value exactly at a limit counts as in the rules.
+- The locked hedge is the fitted slope rounded to 12 decimals, half to even. Every amount after that is an exact decimal and is written as a string.
+- The result lists every decision with its `z`. An evaluation may have at most 2,000 bars (`EVALUATION_TOO_LONG`).
+
+For ordinary prices the schedule, the refusals and the amounts are those of 1.0.0, within 1e-8. The test compares 60 replays.
+
+**Not yet approved.** The rules need the repository owner's review (#170). The versions `pairs-trading-1.0.0` and `pairs-financing-ledger-1.0.0`, their declarations and their results stay unchanged.
