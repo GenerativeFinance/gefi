@@ -1,0 +1,114 @@
+{
+ "model": "GF-M63",
+ "module": "gefi_quant/calendar_spread_110.py",
+ "producerVersion": "calendar-spread-1.1.0",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. No evaluation test imports this producer. acceptedEscape gives the proposed reason why a fault cannot change a result. The owner has not accepted it.",
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "forwards-text",
+   "equal",
+   "day-count"
+  ],
+  "caughtOnlyByEvaluationTests": []
+ },
+ "measured": {
+  "date": "2026-12-25",
+  "baseCommit": "5c343e111",
+  "testFiles": [
+   "test_calendar_spread_110",
+   "test_calendar_spread_rules_and_limits"
+  ]
+ },
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "calendar_spread_110.py",
+   "old": "if c['contractType'] != 'option':",
+   "new": "if c['contractType'] != 'option':",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "contract",
+   "rule": "futures have no volatility order",
+   "file": "calendar_spread_110.py",
+   "old": "if c['contractType'] != 'option':",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_calendar_spread_110.VarianceOrderTests.test_not_applied_where_it_is_not_an_arbitrage",
+    "test_calendar_spread_110.VarianceOrderTests.test_the_rest_is_1_0_1"
+   ]
+  },
+  {
+   "id": "forwards",
+   "rule": "different forwards are not compared",
+   "file": "calendar_spread_110.py",
+   "old": "if Fraction(near['forward']) != Fraction(far['forward']):",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_calendar_spread_110.VarianceOrderTests.test_not_applied_where_it_is_not_an_arbitrage"
+   ]
+  },
+  {
+   "id": "forwards-text",
+   "rule": "equal forwards may be written differently",
+   "file": "calendar_spread_110.py",
+   "old": "if Fraction(near['forward']) != Fraction(far['forward']):",
+   "new": "if near['forward'] != far['forward']:",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.VarianceRule.test_equal_forwards_may_be_written_differently"
+   ]
+  },
+  {
+   "id": "variance-square",
+   "rule": "variance is volatility squared",
+   "file": "calendar_spread_110.py",
+   "old": "Fraction(leg['volatility']) ** 2 * t",
+   "new": "Fraction(leg['volatility']) * t",
+   "expectedFailingTests": [
+    "test_calendar_spread_110.VarianceOrderTests.test_boundary",
+    "test_calendar_spread_rules_and_limits.VarianceRule.test_equal_total_variance_is_allowed"
+   ]
+  },
+  {
+   "id": "falls",
+   "rule": "a falling total variance is refused",
+   "file": "calendar_spread_110.py",
+   "old": "if total[1] < total[0]:",
+   "new": "if total[1] < total[0] * Fraction(99, 100):",
+   "expectedFailingTests": [
+    "test_calendar_spread_110.VarianceOrderTests.test_boundary"
+   ]
+  },
+  {
+   "id": "equal",
+   "rule": "an equal total variance is allowed",
+   "file": "calendar_spread_110.py",
+   "old": "if total[1] < total[0]:",
+   "new": "if total[1] <= total[0]:",
+   "expectedFailingTests": [
+    "test_calendar_spread_rules_and_limits.VarianceRule.test_equal_total_variance_is_allowed"
+   ]
+  },
+  {
+   "id": "forward-time",
+   "rule": "the forward variance is per year between expiries",
+   "file": "calendar_spread_110.py",
+   "old": "/ (years[1] - years[0])",
+   "new": "/ years[1]",
+   "expectedFailingTests": [
+    "test_calendar_spread_110.VarianceOrderTests.test_boundary"
+   ]
+  },
+  {
+   "id": "day-count",
+   "rule": "time is actual days over 365",
+   "file": "calendar_spread_110.py",
+   "old": "- start).days, 365)",
+   "new": "- start).days, 360)",
+   "expectedFailingTests": [],
+   "acceptedEscape": "Both expiries use the same year length, which cancels in the comparison and in the forward variance."
+  }
+ ]
+}
