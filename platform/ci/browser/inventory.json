@@ -346,6 +346,19 @@
       "last_true_pass": null
     },
     {
+      "script": "content-policy-browser-check.mjs",
+      "package_script": [
+        "test:content-policy-browser"
+      ],
+      "needs": [],
+      "runner": "self_hosted",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-self-hosted",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "contrast-browser-check.mjs",
       "package_script": [
         "test:contrast-browser"
@@ -451,10 +464,10 @@
         "DATASET_BROWSER_DENIED_AUTHORIZATION",
         "DATASET_BROWSER_FIXTURE_AUTHORIZATION"
       ],
-      "runner": "url",
+      "runner": "external",
       "owner": "unassigned: owner decision on #1230",
-      "batch": "nightly-url-02",
-      "skip_reason": null,
+      "batch": null,
+      "skip_reason": "needs DATASET_BROWSER_DENIED_AUTHORIZATION, DATASET_BROWSER_FIXTURE_AUTHORIZATION: no synthetic fixture in CI yet",
       "next_review": null,
       "last_true_pass": null
     },
@@ -707,8 +720,8 @@
       "needs": [],
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
-      "batch": "nightly-url-11",
-      "skip_reason": null,
+      "batch": null,
+      "skip_reason": "needs serve-fund-cash-fixture.mts (its own PostgreSQL database, Python and API, and a web app on that API): no synthetic fixture in CI yet",
       "next_review": null,
       "last_true_pass": null
     },
@@ -1488,6 +1501,17 @@
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-13",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "project-jobs-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-12",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null

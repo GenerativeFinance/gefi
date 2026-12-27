@@ -104,6 +104,7 @@ belongs in the #1287 review.
 | `unchanged_inputs` | 409 | The inputs equal the latest version |
 | `notice_required` | 409 | The notice version is out of date |
 | `run_limit_reached` | 409 | 200 versions are kept per workspace |
+| `too_many_requests` | 429 | More changes in a short time than one person may make (#1524). Nothing was read or changed. `Retry-After` gives the seconds to wait. Reading, signing in and signing out never count, and none of it uses the organization's allowance |
 | `workspace_changed` | 409 | The request names another workspace, or another person's mark, than the signed-in person's. Nothing was read, saved, made or erased |
 | `invalid_request`, `idempotency_key_required` | 400 | The request could not be read. Nothing was stored |
 | `payload_too_large` | 413 | The request is over 16 KiB. Nothing was stored |
@@ -159,6 +160,7 @@ Given by the owner on 25 Dec 2026. Counsel has not reviewed any of them.
   the customer-data gate (#1287) lets anything but synthetic figures in.
 - **A page open in another tab.** It keeps showing a run that was erased meanwhile until it is loaded again, and a new version can still
   be saved from it. That version holds figures under the erased run's number, and the list shows it. Erasing the run again removes them.
-- **Exit packages.** An organization export must list the five personal tables as withheld, or the export stops.
+- **Exit packages.** An organization's exit package lists the five personal tables as withheld, with their row counts only.
+  No personal row leaves in it, and it does not close a personal workspace or a personal session.
 - **"Built" is not "live".** Until the owner sets the secrets, a staging owner API and the switch, none of this is reachable on
   gefi.io.

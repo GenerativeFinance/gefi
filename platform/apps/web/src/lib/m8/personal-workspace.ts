@@ -103,6 +103,7 @@ export function notOfferedReason(status: number, code: string): string {
 export function personalOutcome(kind: Kind, status: number, code: string, visitor?: string): Refusal | { kind: "ok" } {
   if (status === 200 || status === 201) return { kind: "ok" };
   if (status === 401) return { kind: "signed_out" };
+  if (kind === "write" && status === 429) return { kind: "refused", status, code, reason: "Too many changes in a short time. Nothing was changed. Wait a minute, then try again." };
   if (status === PERSONAL_ERRORS.workspace_changed && code === "workspace_changed") return { kind: "changed" };
   // Only the contract's own answer counts as "no record". A bare 404 means the routes are not there.
   if (status === 404 && code === "not_found") {

@@ -2,7 +2,10 @@
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
-import { bundle, archivedBundle, curveHash } from "./irrbb-receipt-fixture.mjs";
+import "./ts-extension-hook.mjs";
+
+// Loaded after the hook, which resolves the extensionless imports of @gefi/schemas on plain Node.
+const { bundle, archivedBundle, curveHash } = await import("./irrbb-receipt-fixture.mjs");
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3244";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-s14-194-receipt-browser";

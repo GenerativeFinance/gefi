@@ -27,7 +27,7 @@ const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 let db: ReturnType<typeof postgres>, repo: ReturnType<typeof postgresRepository>, observation: GovernanceObservation;
 const baseObservation = (): GovernanceObservation => ({ supported: true, manifestDigest: sha('synthetic manifest fixture'), datasetDigests: [sha('public synthetic dataset')], policyDigest: sha('fixture research policy'), proof: { status: 'passed', artifactDigest: sha('synthetic proof fixture, not a native proof') }, evaluation: { status: 'passed', artifactDigest: sha('synthetic evaluation fixture') }, monitoringPolicyDigest: sha('fixture monitoring policy'), allowedEnvironments: ['research', 'paper'] });
 const adapter: GovernanceAdapter = { inspect: () => structuredClone(observation) };
-const security: ApiSecurity = { mode: 'authenticated', audience: 'gefi-fixture', verifyIdentity: async (request) => { const i = Number(request.headers.get('authorization')?.split('_').at(-1)); const now = Math.floor(Date.now() / 1000); return { active: true, credential_type: 'user', claims: { iss: 'https://github.com', sub: `github|${101 + i}`, aud: 'gefi-fixture', iat: now - 1, exp: now + 120 } }; } };
+const security: ApiSecurity = { mode: 'authenticated', identityEnvironment: 'dev', audience: 'gefi-fixture', verifyIdentity: async (request) => { const i = Number(request.headers.get('authorization')?.split('_').at(-1)); const now = Math.floor(Date.now() / 1000); return { active: true, credential_type: 'user', claims: { iss: 'https://github.com', sub: `github|${101 + i}`, aud: 'gefi-fixture', iat: now - 1, exp: now + 120 } }; } };
 const app = () => createApp(repo, org, security, undefined, adapter);
 async function request(i: number, path: string, method = 'GET', body?: unknown, key = 'fixture', instance = app()) {
     return instance.request('/v1' + path, { method, headers: { authorization: `Bearer gho_${i}`, 'content-type': 'application/json', 'Idempotency-Key': key }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
@@ -74,6 +74,23 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
         expect(detail.releases.every((r: {
             executionState: string;
         }) => r.executionState === 'not_executed')).toBe(true);
+    });
+    // #1275: the decision made through the route is sealed in the audit chain, so editing its row afterwards is found.
+    it('names a decision that was edited after it was recorded', async () => {
+        const r = await approved();
+        const [decision] = await db `select id, reason from governance_events where review_id=${r.id} and kind='decision.recorded'`;
+        const [event] = await db `select id, payload from audit_events where payload->>'eventId'=${decision!.id}`;
+        expect(event!.payload.record).toMatchObject({ table: 'governance_events', id: decision!.id });
+        const chain = async () => (await verifyAuditChains(url!)).organizations.find(row => row.organizationId === org)!;
+        const edit = (reason: string) => db.begin(async tx => {
+            await tx `select set_config('session_replication_role', 'replica', true)`;
+            await tx `update governance_events set reason=${reason} where id=${decision!.id}`;
+        });
+        expect((await chain()).ok).toBe(true);
+        await edit('Another reason');
+        try { expect((await chain()).broken).toMatchObject({ reason: 'record_changed', eventId: event!.id }); }
+        finally { await edit(decision!.reason); }
+        expect((await chain()).ok).toBe(true);
     });
     it('rejects self-review and caller-provided approval/evidence fields', async () => {
         const input = { modelId: model, artifactId: artifact, intendedUse: 'fixture', reviewerIds: [users[1]], reason: 'fixture' };
