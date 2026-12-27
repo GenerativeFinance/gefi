@@ -1,6 +1,6 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { decisionHref, readOpenWork, workItems } from "./open-work.ts";
+import { decisionHref, readOpenWork, recordIn, workItems } from "./open-work.ts";
 
 const id = (n) => `00000000-0000-4000-8000-00000000000${n}`, project = "atlas";
 const real = globalThis.fetch;
@@ -14,6 +14,12 @@ test("each decision opens exactly its own record", () => {
   assert.equal(decisionHref({ kind: "evidence", id: id(2), projectId: project, subject: { kind: "valuation_run", id: id(3), scope: "result" } }), `/reviews/bundle?project=atlas&kind=valuation_run&id=${id(3)}`);
   assert.equal(decisionHref({ kind: "report_copy", id: id(4), projectId: project, reportId: id(5) }), `/reports/institutional?project=atlas&report=${id(5)}`);
   assert.equal(decisionHref({ kind: "funding_package", id: id(6), projectId: project }), `/funding/applications?project=atlas&application=${id(6)}`);
+});
+
+test("an address names one record, by UUID or by the name of an application", () => {
+  assert.equal(recordIn(`?project=atlas&report=${id(1)}`, "report"), id(1));
+  assert.equal(recordIn("?project=atlas&application=pilot", "application"), "pilot");
+  for (const search of ["", "?application=", "?application=a&application=b", "?application=../reports", "?application=a%2Fb"]) assert.equal(recordIn(search, "application"), "", search);
 });
 
 test("overdue questions come first, and a copy that was opened or has ended does not wait", () => {
