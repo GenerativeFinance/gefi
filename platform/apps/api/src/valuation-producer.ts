@@ -204,6 +204,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
+  "stat-arb-causal-1_0_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-statistical-arbitrage-engine", module: "stat_arb_causal", entry: "stat_arb_causal", tag: "stat-arb-causal-1.0.0",
+    declarationDigest: "7050aa5e257e84073ade247f343ceef8cc80a4fed54006f586f7943f5aa2afbe",
+    dependencies: ["reference_common", "stat_arb", "strategy_common"],
+  },
   "pairs-financing-ledger-1_1_0": {
     // GF-M58 replays trades on supplied prices. Version 1.0.0 trades on rounding noise, so it is not offered.
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
@@ -360,6 +366,8 @@ const moduleHashes: Record<string, string> = {
   strategy_joint_lots: "0b62741056429ad7bc7e6e0e110754bc5b96a585eba3197670b98c9316b10329",
   strategy_nonlinear_costs: "8377de2812ff2bec9769719930d3caf97d0b347a8088598b38770632a1a2003c",
   strategy_outcomes: "71d8ab995cde84839c4f6611baf0c524e045005e560516daaeeee0db233e6b4a",
+  stat_arb: "0eaaf02e42082d89998cf80d22c10d345487b8e36455912c96b137013ab2f8cf",
+  stat_arb_causal: "9418e10416921aaa12977bf314b627c9cc2ee2735f3f1a556fb9ece5b057e397",
   strategy_common: "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4",
   fixed_income_arb: "be96cc8151ebf5951fb79c577fcbaa2d5cc1973e2d56fb809138e3c39e479f03",
   fixed_income_arb_101: "2aa852f4c639335b1a9f967a8b67efbd42295fea959d19d15f284b17572e90ff",

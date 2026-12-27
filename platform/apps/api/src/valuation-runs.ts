@@ -100,6 +100,13 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M57 lists one row for each bar of every test range, and the limit that the training bars chose for it.
+const barRange = z.looseObject({ start: z.number(), end: z.number() });
+const basketReplayInput = z.looseObject({ currency: z.string(), folds: z.array(z.looseObject({ train: barRange, test: barRange })), fillDelayBars: z.number(), annualizationPeriods: z.number(), thresholdCandidates: z.array(z.string()) });
+const basketReplayOutput = z.looseObject({ model: z.literal("GF-M57"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_only"), currency: z.string(),
+  separation: z.looseObject({ fillDelayBars: z.number(), annualizationPeriods: z.number() }), summary: z.looseObject({ observations: z.number() }),
+  folds: z.array(z.looseObject({ train: z.array(z.number()), test: z.array(z.number()), selectedThreshold: z.number(), candidateScores: z.array(z.looseObject({ threshold: z.number() })),
+    rows: z.array(z.looseObject({ fillBar: z.number(), returnEndBar: z.number() })) })) });
 // GF-M58 lists every decision, trade and bar of the replayed range, in the order of the bars.
 const pairReplayInput = z.looseObject({ currency: z.string(), signal: z.looseObject({ evaluation: z.looseObject({ start: z.number(), end: z.number() }), fillDelayBars: z.number(),
   adfCriticalValue: z.string(), controlPairs: z.array(z.looseObject({ id: z.string() })) }) });
@@ -219,6 +226,24 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "stat-arb-causal-1_0_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = basketReplayOutput.parse(output), { currency, folds, fillDelayBars, annualizationPeriods, thresholdCandidates } = basketReplayInput.parse(input);
+    const bars = folds.reduce((sum, { test }) => sum + test.end - 1 - test.start, 0), limits = thresholdCandidates.map(Number);
+    if (result.modelVersion !== tag || result.currency !== currency || result.separation.fillDelayBars !== fillDelayBars || result.separation.annualizationPeriods !== annualizationPeriods
+        || result.folds.length !== folds.length || result.summary.observations !== bars
+        || result.folds.some((fold, index) => {
+          const { train, test } = folds[index]!;
+          return canonical([fold.train, fold.test]) !== canonical([[train.start, train.end], [test.start, test.end]])
+            || canonical(fold.candidateScores.map(({ threshold }) => threshold)) !== canonical(limits) || !limits.includes(fold.selectedThreshold)
+            || fold.rows.length !== test.end - 1 - test.start || fold.rows.some((row, step) => row.fillBar !== test.start + step || row.returnEndBar !== row.fillBar + 1);
+        })) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    // A bar without a basket is a result: its row gives the reason.
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "pairs-financing-ledger-1_1_0") {
     const refusal = proofRefusal.safeParse(output);

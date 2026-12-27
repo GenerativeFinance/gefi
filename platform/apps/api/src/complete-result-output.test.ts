@@ -289,3 +289,40 @@ describe("output rule of pairs-financing-ledger-1.1.0 (#170)", () => {
     expect(() => check(usual, { executionStatus: "executed" })).toThrow();
   });
 });
+
+describe("output rule of stat-arb-causal-1.0.0 (#169)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/stat-arb-hand-2026-12-27-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}) => checkedOutput("stat-arb-causal-1_0_0", "stat-arb-causal-1.0.0", recorded(id).input, { ...recorded(id).observed, ...change });
+  const usual = "two_names_that_swing_back", { folds, summary, separation } = recorded(usual).observed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["no_loan_for_the_sold_name", "passed", "valuation_output_recorded"],
+    ["no_signal_above_the_limit", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["an earlier version", { modelVersion: "stat-arb-1.0.0" }],
+    ["another currency", { currency: "EUR" }],
+    ["another delay", { separation: { ...separation, fillDelayBars: 1 } }],
+    ["another number of bars in a year", { separation: { ...separation, annualizationPeriods: 365 } }],
+    ["a missing test range", { folds: [] }],
+    ["another training range", { folds: [{ ...folds[0], train: [2, 21] }] }],
+    ["a limit that nobody supplied", { folds: [{ ...folds[0], selectedThreshold: 0.7 }] }],
+    ["results of other limits", { folds: [{ ...folds[0], candidateScores: folds[0].candidateScores.slice(1) }] }],
+    ["a missing bar", { folds: [{ ...folds[0], rows: folds[0].rows.slice(1) }] }],
+    ["bars in another order", { folds: [{ ...folds[0], rows: [...folds[0].rows].reverse() }] }],
+    ["a total over other bars", { summary: { ...summary, observations: 4 } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses another model and an unknown status", () => {
+    expect(() => check(usual, { model: "GF-M58" })).toThrow();
+    expect(() => check(usual, { executionStatus: "executed" })).toThrow();
+  });
+});
