@@ -25,6 +25,7 @@ export const ERASE_LATER_TEXT = "Open the saved run and go to \u201cErase this r
 
 const ERASE_REFUSALS: Record<string, string> = {
   personal_store_failed: "The workspace service could not do this just now. Nothing was erased. You can try again.",
+  too_many_requests: "Too many changes in a short time. Nothing was erased. Wait a minute, then try again.",
   version_conflict: "A newer version of this run exists. Nothing was erased. Load the page again, so that you see every version before you choose.",
 };
 const UNCONFIRMED = "The request was cut off or the answer could not be read. The figures may or may not be removed. Trying again is safe: a repeat changes nothing.";

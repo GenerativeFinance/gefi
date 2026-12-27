@@ -23,7 +23,7 @@ try {
 } finally { await sql.end(); }
 const { createRuntime } = await import(pathToFileURL(resolve(platform, "apps/api/src/runtime.ts")).href);
 const runtime = createRuntime({ GEFI_MODE: "demo", GEFI_ORGANIZATION_ID: org, DATABASE_URL: database.href }, {
-  mode: "authenticated", audience: "admin-fixture",
+  mode: "authenticated", identityEnvironment: "dev", audience: "admin-fixture",
   verifyIdentity: async req => {
     if (req.headers.get("authorization") !== "Bearer gho_cashowner") return { active: false };
     const iat = Math.floor(Date.now() / 1000);

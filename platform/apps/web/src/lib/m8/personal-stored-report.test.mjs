@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { CreateReportRequest, NewReportVersionRequest, REPORT_ERRORS, ReportList, ReportVersionView } from "@gefi/schemas/domain/personal-report";
+import { PERSONAL_ERRORS } from "@gefi/schemas/domain/personal-workspace";
 import { personalOwner } from "../../../scripts/fixtures/personal-owner.mjs";
 import { createWorkspace, personalKeys, saveProblem } from "./personal-workspace.ts";
 import { CONTENT_CHOICES, DRAFTS_KEPT_TEXT, NOT_STORED_TEXT, downloadNote, partNames, reopenChoices, sameChoices } from "./personal-report.ts";
@@ -191,7 +192,7 @@ test("every refusal is a plain state with its reason, and none of them reads as 
   // Each named refusal of the draft routes has its own words, and the contract lists it as a 409.
   for (const [code, words] of [["run_erased", /figures of this run were erased/], ["run_not_reproduced", /did not get the stored result/], ["audience_unavailable", /\u201cOnly you\u201d and for no other/],
     ["unchanged_report", /already holds exactly these choices/], ["report_limit_reached", /at most 200 report versions/]]) {
-    assert.equal(REPORT_ERRORS[code], 409);
+    assert.equal({ ...PERSONAL_ERRORS, ...REPORT_ERRORS }[code], 409);
     const outcome = draftOutcome("write", 409, code);
     assert.equal(outcome.kind, "refused");
     assert.match(outcome.reason, words);

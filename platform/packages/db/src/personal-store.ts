@@ -31,6 +31,9 @@ export type PersonalRunRow = {
   /** The six numbers A-01 to A-06; null only after the figures were erased. */
   inputs: Record<string, number> | null;
   summary: Record<string, unknown> | null;
+  /** The random key of the three digests of this row that cover figures: 32 bytes as hex. Null only after the figures were
+   * erased: without it nobody can check a guess at the erased figures against a digest that stays. Never in an answer or event. */
+  digestKey: string | null;
   inputDigest: string; resultDigest: string;
   dataClass: string; noticeVersion: string; consentedAt: Date;
   requestKeyDigest: string; requestDigest: string;
@@ -91,7 +94,7 @@ export type PersonalState = {
   /** Personal workspaces in this partition, for the enrolment cap. */
   readonly workspaceCount: number;
   /** Every version of every run of the caller, oldest first. Push a row to save a version. To erase a run, set
-   * `erasedAt` and null `inputs` and `summary` on every version of it; nothing else of a stored row may change. */
+   * `erasedAt` and null `inputs`, `summary` and `digestKey` on every version of it; nothing else of a stored row may change. */
   runs: PersonalRunRow[];
   /** Every version of every stored report draft of the caller, oldest first. Push a row to store a version. The
    * PostgreSQL unit of work always provides it; a store without the report tables leaves it out. */
