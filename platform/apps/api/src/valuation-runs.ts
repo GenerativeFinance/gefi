@@ -88,6 +88,11 @@ const portfolioOutput = moneyContext.extend({ model: z.enum(["GF-M02", "GF-M70"]
     "unavailable_zero_target_risk_budget", "unavailable_original_zero_risk", "unavailable_zero_risk", "unavailable_singular_covariance", "solver_failed"]) });
 const portfolioInput = moneyContext.extend({ period: z.json(), assetIds: z.array(z.string()) });
 
+// GF-M07 names each day it played and each asset it was given. It stops on the day of the first payment that cannot be met.
+const liquidityOutput = moneyContext.extend({ model: z.literal("GF-M07"), modelVersion: z.string(), scenario: z.json(), settlementOrder: z.string(),
+  daysCovered: z.number(), periods: z.array(z.looseObject({ date: z.string() })).min(1), collateral: z.unknown(),
+  computationStatus: z.enum(["computed_provisional", "truncated_first_unmet_obligation"]), firstUnmetObligation: z.looseObject({ date: z.string() }).nullable() });
+
 // GF-M61 and GF-M65 return the input they used, and no currency exponent or no currency at all.
 const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.string(), z.json()),
   permittedUse: z.enum(["research_signal_only_no_execution", "research_simulation_only"]) }).and(z.union([
@@ -170,6 +175,22 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     // A search that ends before it is close enough says nothing about the portfolio. Limits that cannot be met do.
     return found ? { status: "passed", reason: "valuation_output_recorded" } as const
       : { status: result.computationStatus === "solver_failed" ? "inconclusive" : "blocked", reason: result.computationStatus } as const;
+  }
+  if (versionId === "liquidity-stress-1_0_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = liquidityOutput.parse(output), expected = moneyContext.parse(input), unmet = result.firstUnmetObligation;
+    const horizon = (Date.parse(String(input.horizonEndExclusive)) - Date.parse(String(input.asOfDate))) / 86_400_000;
+    if (result.modelVersion !== tag || result.currency !== expected.currency || result.minorDigits !== expected.minorDigits
+        || canonical(result.scenario) !== canonical(input.scenario) || result.settlementOrder !== input.settlementOrder
+        || canonical(idsOf(result.collateral, "id")) !== canonical(idsOf(input.collateral, "id"))
+        || (unmet === null) !== (result.computationStatus === "computed_provisional") || result.periods[0]!.date !== input.asOfDate
+        || (unmet ? result.periods.at(-1)!.date !== unmet.date || result.periods.length !== result.daysCovered + 1 || result.daysCovered >= horizon
+          : result.periods.length !== horizon || result.daysCovered !== horizon)) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
+    return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "depeg-monitor-1_0_0") {
     const refusal = proofRefusal.safeParse(output), summary = refusal.success ? refusal.data : depegOutput.parse(output);

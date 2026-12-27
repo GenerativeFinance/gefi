@@ -84,6 +84,8 @@ const MODELS: Model[] = [
   { experiment: "GF-M70", versionId: "risk-parity-1_0_1", tag: "risk-parity-1.0.1", study: "risk-parity-scaled-2026-12-03", passes: "computed_provisional",
     // Weights of two assets that must both stay under two fifths cannot add up to one.
     blocked: { input: cases => ({ ...cases[0]!.input, limits: { ...(cases[0]!.input.limits as Input), upper: ["0.4", "0.4"] } }), reason: "infeasible_exact_risk_budgets_under_limits" } },
+  { experiment: "GF-M07", versionId: "liquidity-stress-1_0_0", tag: "liquidity-stress-1.0.0", study: "liquidity-2026-12-03", passes: "computed_provisional",
+    blocked: { input: cases => cases.find(entry => entry.id === "clustered")!.input, reason: "truncated_first_unmet_obligation" } },
 ];
 /** Every number to 11 decimals, so that two computers agree on it. */
 const rounded = (value: unknown): unknown => typeof value === "number" ? Math.round(value * 1e11) / 1e11 + 0 : Array.isArray(value) ? value.map(rounded)
@@ -275,6 +277,9 @@ if (!database) {
     }, 120_000);
     it("GF-M70 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[26]!)).toEqual({ passed: 5, blocked: 5, refused: 0 });
+    }, 120_000);
+    it("GF-M07 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[27]!)).toEqual({ passed: 4, blocked: 5, refused: 1 });
     }, 120_000);
   });
 }

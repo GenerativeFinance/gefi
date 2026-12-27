@@ -1,0 +1,327 @@
+{
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "asOfDate": "2027-01-04",
+    "horizonEndExclusive": "2027-01-14",
+    "openingCashMinor": "50000000",
+    "openingRestrictedMinor": "10000000",
+    "flows": [
+      {
+        "id": "customers",
+        "currency": "USD",
+        "settlementDate": "2027-01-05",
+        "kind": "inflow",
+        "account": "free",
+        "amountMinor": "40000000",
+        "sourceId": "made-up-plan",
+        "collateralId": null
+      },
+      {
+        "id": "payroll",
+        "currency": "USD",
+        "settlementDate": "2027-01-06",
+        "kind": "outflow",
+        "account": "free",
+        "amountMinor": "25000000",
+        "sourceId": "made-up-plan",
+        "collateralId": null
+      },
+      {
+        "id": "escrow-release",
+        "currency": "USD",
+        "settlementDate": "2027-01-08",
+        "kind": "release_restricted",
+        "account": "restricted",
+        "amountMinor": "10000000",
+        "sourceId": "made-up-plan",
+        "collateralId": null
+      },
+      {
+        "id": "suppliers",
+        "currency": "USD",
+        "settlementDate": "2027-01-08",
+        "kind": "outflow",
+        "account": "free",
+        "amountMinor": "35000000",
+        "sourceId": "made-up-plan",
+        "collateralId": null
+      }
+    ],
+    "collateral": [
+      {
+        "id": "bill",
+        "currency": "USD",
+        "faceMinor": "20000000",
+        "pledged": false,
+        "maturityDate": "2027-01-06",
+        "monetizationDate": "2027-01-06",
+        "fundingSourceId": "bill-sale"
+      }
+    ],
+    "scenario": {
+      "id": "late-and-smaller",
+      "ownerId": "made-up-owner",
+      "sourceId": "made-up-scenario",
+      "effectiveDate": "2027-01-01",
+      "inflowMultiplier": "0.8",
+      "outflowMultiplier": "1.1",
+      "inflowDelayDays": 2,
+      "collateralHaircut": "0.05"
+    },
+    "settlementOrder": "inflows_before_outflows",
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M07",
+    "modelVersion": "liquidity-stress-1.0.0",
+    "configurationSha256": "87bc2b4e77c160832950283804b0871c34e3da4cb37f2501025f75fceb26972d",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "currency": "USD",
+    "minorDigits": 2,
+    "scenario": {
+      "id": "late-and-smaller",
+      "ownerId": "made-up-owner",
+      "sourceId": "made-up-scenario",
+      "effectiveDate": "2027-01-01",
+      "inflowMultiplier": "0.8",
+      "outflowMultiplier": "1.1",
+      "inflowDelayDays": 2,
+      "collateralHaircut": "0.05"
+    },
+    "computationStatus": "computed_provisional",
+    "settlementOrder": "inflows_before_outflows",
+    "tiePolicy": "lexicographic_id_within_event_priority",
+    "defaultPolicy": "stop_before_unfunded_indivisible_obligation_no_implicit_borrowing",
+    "roundingPolicy": "half_even_stressed_contracts_floor_collateral_proceeds",
+    "daysCovered": 10,
+    "firstUnmetObligation": null,
+    "periods": [
+      {
+        "date": "2027-01-04",
+        "free": {
+          "openingMinor": "50000000",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "50000000"
+        },
+        "restricted": {
+          "openingMinor": "10000000",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "10000000"
+        },
+        "settledIds": [],
+        "scheduledFreeOutflowsMinor": "0",
+        "paidFlowReconciliationResidualMinor": "0",
+        "contractualCoverageRatio": null
+      },
+      {
+        "date": "2027-01-05",
+        "free": {
+          "openingMinor": "50000000",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "50000000"
+        },
+        "restricted": {
+          "openingMinor": "10000000",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "10000000"
+        },
+        "settledIds": [],
+        "scheduledFreeOutflowsMinor": "0",
+        "paidFlowReconciliationResidualMinor": "0",
+        "contractualCoverageRatio": null
+      },
+      {
+        "date": "2027-01-06",
+        "free": {
+          "openingMinor": "50000000",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "27500000",
+          "closingMinor": "22500000"
+        },
+        "restricted": {
+          "openingMinor": "10000000",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "10000000"
+        },
+        "settledIds": [
+          "payroll"
+        ],
+        "scheduledFreeOutflowsMinor": "27500000",
+        "paidFlowReconciliationResidualMinor": "0",
+        "contractualCoverageRatio": {
+          "numerator": "20",
+          "denominator": "11"
+        }
+      },
+      {
+        "date": "2027-01-07",
+        "free": {
+          "openingMinor": "22500000",
+          "availableInflowsMinor": "32000000",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "54500000"
+        },
+        "restricted": {
+          "openingMinor": "10000000",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "10000000"
+        },
+        "settledIds": [
+          "customers"
+        ],
+        "scheduledFreeOutflowsMinor": "0",
+        "paidFlowReconciliationResidualMinor": "0",
+        "contractualCoverageRatio": null
+      },
+      {
+        "date": "2027-01-08",
+        "free": {
+          "openingMinor": "54500000",
+          "availableInflowsMinor": "25200000",
+          "paidOutflowsMinor": "38500000",
+          "closingMinor": "41200000"
+        },
+        "restricted": {
+          "openingMinor": "10000000",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "10000000",
+          "closingMinor": "0"
+        },
+        "settledIds": [
+          "bill",
+          "escrow-release",
+          "suppliers"
+        ],
+        "scheduledFreeOutflowsMinor": "38500000",
+        "paidFlowReconciliationResidualMinor": "0",
+        "contractualCoverageRatio": {
+          "numerator": "797",
+          "denominator": "385"
+        }
+      },
+      {
+        "date": "2027-01-09",
+        "free": {
+          "openingMinor": "41200000",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "41200000"
+        },
+        "restricted": {
+          "openingMinor": "0",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "0"
+        },
+        "settledIds": [],
+        "scheduledFreeOutflowsMinor": "0",
+        "paidFlowReconciliationResidualMinor": "0",
+        "contractualCoverageRatio": null
+      },
+      {
+        "date": "2027-01-10",
+        "free": {
+          "openingMinor": "41200000",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "41200000"
+        },
+        "restricted": {
+          "openingMinor": "0",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "0"
+        },
+        "settledIds": [],
+        "scheduledFreeOutflowsMinor": "0",
+        "paidFlowReconciliationResidualMinor": "0",
+        "contractualCoverageRatio": null
+      },
+      {
+        "date": "2027-01-11",
+        "free": {
+          "openingMinor": "41200000",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "41200000"
+        },
+        "restricted": {
+          "openingMinor": "0",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "0"
+        },
+        "settledIds": [],
+        "scheduledFreeOutflowsMinor": "0",
+        "paidFlowReconciliationResidualMinor": "0",
+        "contractualCoverageRatio": null
+      },
+      {
+        "date": "2027-01-12",
+        "free": {
+          "openingMinor": "41200000",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "41200000"
+        },
+        "restricted": {
+          "openingMinor": "0",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "0"
+        },
+        "settledIds": [],
+        "scheduledFreeOutflowsMinor": "0",
+        "paidFlowReconciliationResidualMinor": "0",
+        "contractualCoverageRatio": null
+      },
+      {
+        "date": "2027-01-13",
+        "free": {
+          "openingMinor": "41200000",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "41200000"
+        },
+        "restricted": {
+          "openingMinor": "0",
+          "availableInflowsMinor": "0",
+          "paidOutflowsMinor": "0",
+          "closingMinor": "0"
+        },
+        "settledIds": [],
+        "scheduledFreeOutflowsMinor": "0",
+        "paidFlowReconciliationResidualMinor": "0",
+        "contractualCoverageRatio": null
+      }
+    ],
+    "unprocessedEvents": [],
+    "collateral": [
+      {
+        "id": "bill",
+        "faceMinor": "20000000",
+        "fundingSourceId": "bill-sale",
+        "proceedsMinor": "15200000",
+        "maturityDate": "2027-01-06",
+        "cashDate": "2027-01-08",
+        "state": "monetized_once"
+      }
+    ],
+    "closingFreeMinor": "41200000",
+    "closingRestrictedMinor": "0",
+    "regulatory": {
+      "LCR": null,
+      "NSFR": null,
+      "reason": "approved_jurisdiction_rule_pack_required"
+    }
+  }
+}

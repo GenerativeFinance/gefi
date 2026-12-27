@@ -148,6 +148,13 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "a2a8ce4a69d68be76dff768f99252f3e0e04e382a226d99f5a7a00d0c9b33466",
     dependencies: ["portfolio_math", "reference_common"],
   },
+  "liquidity-stress-1_0_0": {
+    // GF-M07 plays supplied payments day by day and stops before the first one that cannot be met. It moves no money.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-liquidity-stress-engine", module: "liquidity_stress", tag: "liquidity-stress-1.0.0",
+    declarationDigest: "bc79063873347c0a5d406cf90c921c6b88e624c1c36dbd9cf811c7c54a52982f",
+    dependencies: ["cash", "reference_common"],
+  },
   "risk-parity-1_0_1": {
     // GF-M70 finds the weights that match supplied shares of the risk. It places no order and borrows nothing.
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
@@ -299,6 +306,7 @@ const moduleHashes: Record<string, string> = {
   vc_valuation: "9da59aef0cb1cd99f89cbb0e894e8a52cf41cacff189fe75d05d7bcc87e06017",
   growth_equity: "4242d56e7b11b3cd481e3c66a440baa698fd2aee034b03d63a3eb711e3c695a3",
   vc_portfolio: "0807d67ce6a7a6db3c3935e51c8c152bbed3fddd7b77999a3c179a15a00f5393",
+  liquidity_stress: "875cc18907b8bbf16675e5d6d36856b860f54daa5a676d47a4bf14da8ddfc208",
   portfolio_math: "c4e6a30f885ef5b8a05f5504730c5af1666bee880b0ca8c6ad8dfd0555fc51fc",
   portfolio_optimiser: "129680e6fb75180270c2426a5394f5647df3b2ef79d624240dd97366b0bb01e3",
   risk_parity: "673ebe12a7a8e1ee2548ce1bd29b045480f00cc29d3a730d8b0bdcf996983bf8",

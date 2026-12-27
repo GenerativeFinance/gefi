@@ -111,3 +111,33 @@ describe.each([
     expect(() => checkedOutput(versionId, tag, input, { ...refusal, modelVersion: "0.9.0" })).toThrow();
   });
 });
+
+describe("output rule of liquidity-stress-1.0.0 (#120)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/liquidity-2026-12-03-observed.json", import.meta.url), "utf8"));
+  const [met, unmet] = ["collateral_haircut", "clustered"].map(id => cases.find((entry: { id: string }) => entry.id === id));
+  const check = ({ input, observed }: typeof met, change: Record<string, unknown> = {}) => checkedOutput("liquidity-stress-1_0_0", "liquidity-stress-1.0.0", input, { ...observed, ...change });
+
+  it("passes a run that reached the end, and blocks one that stopped at a payment", () => {
+    expect(check(met)).toEqual({ status: "passed", reason: "valuation_output_recorded" });
+    expect(check(unmet)).toEqual({ status: "blocked", reason: "truncated_first_unmet_obligation" });
+    const refusal = { modelVersion: "liquidity-stress-1.0.0", computationStatus: "blocked", code: "UNSUPPORTED_CAPABILITY" };
+    expect(checkedOutput("liquidity-stress-1_0_0", "liquidity-stress-1.0.0", met.input, refusal)).toEqual({ status: "blocked", reason: "UNSUPPORTED_CAPABILITY" });
+  });
+
+  it.each([
+    ["another version", met, { modelVersion: "liquidity-stress-1.1.0" }],
+    ["another currency", met, { currency: "EUR" }],
+    ["another money unit", met, { minorDigits: 0 }],
+    ["another stress", met, { scenario: { ...met.observed.scenario, outflowMultiplier: "9" } }],
+    ["another order of settlement", met, { settlementOrder: "outflows_before_inflows" }],
+    ["a missing asset", met, { collateral: [] }],
+    ["a missing day", met, { periods: met.observed.periods.slice(0, -1) }],
+    ["a later start", met, { periods: [{ date: "2024-02-29" }, ...met.observed.periods.slice(1)] }],
+    ["a wrong number of days", met, { daysCovered: 1 }],
+    ["an unmet payment that reads as complete", unmet, { computationStatus: "computed_provisional" }],
+    ["a stop without its payment", unmet, { firstUnmetObligation: null }],
+    ["a stop on another day", unmet, { firstUnmetObligation: { ...unmet.observed.firstUnmetObligation, date: "2024-03-02" } }],
+  ])("refuses %s", (_label, entry, change) => {
+    expect(() => check(entry, change)).toThrow("valuation_output_identity_mismatch");
+  });
+});
