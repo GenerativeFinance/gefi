@@ -22,7 +22,7 @@ const grantFor = (auditor: Person, change: object = {}) => ({ auditorId: personI
 
 describe.skipIf(!url)("audit exports on PostgreSQL", () => {
   let admin: postgres.Sql, direct: postgres.Sql, repository: Repository, app: ReturnType<typeof createApp>;
-  const security: ApiSecurity = { mode: "authenticated", audience: "audit-fixture", verifyIdentity: async request => {
+  const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev", audience: "audit-fixture", verifyIdentity: async request => {
     const token = request.headers.get("authorization")?.replace(/^Bearer gho_/, "") as Person | undefined, iat = Math.floor(Date.now() / 1000);
     return token && PEOPLE.includes(token) ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject(token), aud: "audit-fixture", iat, exp: iat + 60 } } : { active: false };
   } };

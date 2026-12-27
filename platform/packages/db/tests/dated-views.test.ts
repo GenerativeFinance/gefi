@@ -24,7 +24,7 @@ describe.skipIf(!url)("dated input views on PostgreSQL", () => {
   let admin: postgres.Sql, direct: postgres.Sql, repository: Repository, second: Repository, app: ReturnType<typeof createApp>, other: ReturnType<typeof createApp>, version = 1;
   /** The first release, its cutoff and view, then the revision, its cutoff and view. */
   const e03 = {} as { firstFile: string; firstCutoff: string; first: string; revisedFile: string; revisedCutoff: string; revised: string };
-  const security: ApiSecurity = { mode: "authenticated", audience: "dated-fixture", verifyIdentity: async request => {
+  const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev", audience: "dated-fixture", verifyIdentity: async request => {
     const token = request.headers.get("authorization")?.replace(/^Bearer gho_/, "") as Person | undefined, iat = Math.floor(Date.now() / 1000);
     return token && PEOPLE.includes(token) ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject(token), aud: "dated-fixture", iat, exp: iat + 60 } } : { active: false };
   } };

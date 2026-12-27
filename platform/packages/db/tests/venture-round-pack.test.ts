@@ -85,7 +85,7 @@ if (!database) {
       if (!python || !bundles) throw new Error("TEST_VENTURE_ROUND_PACK_PYTHON and TEST_VENTURE_ROUND_PACK_BUNDLES are required");
       producers = (await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: python }))!;
       const security: ApiSecurity = {
-        mode: "authenticated", audience: "venture-round-pack-test",
+        mode: "authenticated", identityEnvironment: "dev", audience: "venture-round-pack-test",
         verifyIdentity: async req => [token, analystHeaders.Authorization].includes(req.headers.get("authorization")!)
           ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: req.headers.get("authorization") === token ? subject : "github|12792", aud: "venture-round-pack-test",
             iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }
