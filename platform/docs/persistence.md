@@ -39,12 +39,13 @@ pending authenticated startup and genuine verification.
 
 ## One turn at a time for each organisation
 
-PostgreSQL runs one transaction of an organisation at a time, under a lock. In each API process, a request therefore waits for its organisation's
-turn **before** it takes one of the ten database connections. One busy organisation then holds one connection, not all of them.
+PostgreSQL runs one transaction of an organisation at a time, under a lock. The repository therefore lets a unit of work wait for its
+organisation's turn **before** it takes one of its ten database connections, so an organisation holds one connection and not all of them.
 
-- Requests of one organisation run in the order in which they arrived, and a failed one does not hold up the next.
-- The queue has no length limit, and a slow request still delays the others of its own organisation.
-- Each API process has its own queue and its own ten connections. More than ten organisations at work at once still wait for each other.
+- An API process serves one organisation today, so this shortens its queue and leaves database connections free. It would also keep one
+  organisation from blocking the others in a process that served several.
+- Work of one organisation runs in the order in which it arrived, and a failure does not hold up the next.
+- The queue has no length limit, and slow work still delays the rest of its own organisation.
 
 ## Transaction and storage contract
 
