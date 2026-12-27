@@ -71,7 +71,33 @@ try {
     await growthField.fill("abc");
     assert.equal(await region.getByTestId("reading-A-03").count(), 0);
     await region.getByRole("button", { name: "Calculate local snapshot" }).click();
-    await region.getByText("Enter a percentage as a number, such as 3 or 2.5").waitFor();
+    // The field error is the only copy of the message after Calculate.
+    await region.getByText("Enter a percentage such as 3 or 2.5. Use a period for decimals").waitFor();
+    assert.equal(await region.getByTestId("unread-A-03").count(), 0);
+    // #1535: a decimal comma is refused while typing, with a one-step correction that only a click applies.
+    await growthField.fill("2,5");
+    await region.getByTestId("unread-A-03").filter({ hasText: /^Not read\. Enter a percentage/ }).waitFor();
+    assert.equal(await growthField.inputValue(), "2,5");
+    assert.equal(await region.getByRole("alert").count(), 0);
+    const useDecimal = region.getByRole("button", { name: "Use 2.5%", exact: true });
+    assert.ok((await useDecimal.boundingBox()).height >= 44);
+    await growthField.focus();
+    await page.keyboard.press("Tab");
+    assert.equal(await useDecimal.evaluate((element) => element === document.activeElement), true);
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.activeElement?.id === "draft-A-03");
+    assert.equal(await growthField.inputValue(), "2.5");
+    assert.equal(await region.getByTestId("reading-A-03").textContent(), "Read as 2.5% per month · calculated as 0.025");
+    assert.equal(await useDecimal.count(), 0);
+    // USD shows its reading, and a comma that does not group in threes gets no guess.
+    const cashField = region.locator("#draft-A-01");
+    const cashText = await cashField.inputValue();
+    await cashField.fill("5,40,000");
+    await region.getByTestId("unread-A-01").filter({ hasText: /^Not read\. Enter USD/ }).waitFor();
+    assert.equal(await region.getByRole("button", { name: /^Use / }).count(), 0);
+    await cashField.fill("5,400,000");
+    assert.equal(await region.getByTestId("reading-A-01").textContent(), "Read as USD 5,400,000");
+    await cashField.fill(cashText);
     await growthField.fill("3");
     assert.equal(
       await region.getByTestId("reading-A-03").textContent(),
@@ -80,15 +106,21 @@ try {
     await growthField.press("Enter");
     await page.waitForURL(/run=LOCAL-RUN-/);
     const runId = new URL(page.url()).searchParams.get("run");
+    // The header's data label follows the runs this tab holds: here the reader's own run, after the reload below only the sample.
+    const dataLabel = () => page.locator(".scope-wide .ax").first().textContent();
     const closing = await page.getByTestId("selected-closing").textContent();
+    assert.equal(await dataLabel(), "DataCalculated in this tab · not saved");
     // 3% per month gives the same closing cash as calculating with the canonical 0.03.
     assert.equal(closing.trim(), "−927,715");
     await page
       .getByRole("region", { name: "Connected financial demo" })
       .getByTestId("differs-A-03")
-      .filter({ hasText: `A-03 Revenue growth: 3% per month (${runId}) vs` })
+      .filter({ hasText: "A-03 Revenue growth: 3% per month (Custom 3% growth) vs" })
       .waitFor();
-    await page.getByText(`For ${runId}, A-03 is 3% per month.`).waitFor();
+    await page.getByText("For Custom 3% growth, A-03 is 3% per month.").waitFor();
+    // The name stands for the run; its exact ID stays readable once, with a button that copies it.
+    assert.equal(await region.getByText(runId, { exact: true }).filter({ visible: true }).count(), 1);
+    await region.getByRole("button", { name: `Copy ID ${runId}` }).waitFor();
     await region.getByRole("link", { name: "Scenarios", exact: true }).click();
     await page.waitForURL(/scenarios.*LOCAL-RUN-/);
     const selection = () => new URL(page.url()).searchParams;
@@ -97,6 +129,7 @@ try {
     await region.getByRole("button", { name: "Swap base and comparison" }).click();
     await page.waitForURL((url) => url.searchParams.get("run") === "RUN-2291" && url.searchParams.get("compare") === runId);
     await region.getByTestId("comparison-signed").getByText("USD +2,124,028", { exact: true }).waitFor();
+    assert.equal(await dataLabel(), "DataCalculated in this tab · not saved");
     await region.getByRole("button", { name: "Swap base and comparison" }).click();
     await page.waitForURL((url) => url.searchParams.get("run") === runId && url.searchParams.get("compare") === "RUN-2291");
     await region.getByTestId("comparison-signed").getByText("USD −2,124,028", { exact: true }).waitFor();
@@ -143,7 +176,7 @@ try {
     await page.waitForURL((url) => url.pathname === "/reports" && url.searchParams.get("run") === runId);
     assert.equal(selection().get("run"), runId);
     assert.equal(selection().get("compare"), "RUN-2291");
-    await region.getByRole("link", { name: `How closing cash is calculated for ${runId}` }).click();
+    await region.getByRole("link", { name: "How closing cash is calculated for Custom 3% growth" }).click();
     await page.waitForURL((url) => url.pathname === "/learn" && url.searchParams.get("from-compare") === "RUN-2291");
     await page.goBack();
     await page.waitForURL((url) => url.pathname === "/reports" && url.searchParams.get("run") === runId && url.searchParams.get("compare") === "RUN-2291");
@@ -256,6 +289,7 @@ try {
     await page.waitForURL((url) => url.searchParams.get("run") === "RUN-2291" && url.searchParams.get("compare") === runId);
     await page.reload();
     await region.getByText(`Comparison run ${runId} is not available`, { exact: false }).first().waitFor();
+    assert.equal(await dataLabel(), "DataDemo fixture");
     const reviewLink = region.getByRole("link", { name: "Review packet", exact: true });
     assert.equal(new URL(await reviewLink.getAttribute("href"), base).searchParams.get("compare"), runId);
     await reviewLink.click();
@@ -315,6 +349,34 @@ try {
       reload: "explicitly unavailable",
     });
   }
+  // #1535 on the public form: say an entry was not read before Calculate, and correct it in one step.
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto(base + "/explore/models/cash-flow-runway#try");
+  const publicGrowth = page.locator("#try-A-03");
+  await publicGrowth.fill("3");
+  await page.getByRole("button", { name: "Calculate", exact: true }).click();
+  const publicDownload = page.getByRole("button", { name: "Download result (JSON)" });
+  await publicDownload.waitFor();
+  await publicGrowth.fill("2,5");
+  await page.getByTestId("unread-A-03").filter({ hasText: /^Not read\. Enter a percentage/ }).waitFor();
+  assert.equal(await page.getByRole("alert", { name: "Nothing was calculated." }).count(), 0);
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    true,
+  );
+  await publicGrowth.focus();
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Use 2.5%");
+  assert.ok((await page.getByRole("button", { name: "Use 2.5%", exact: true }).boundingBox()).height >= 44);
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.activeElement?.id === "try-A-03");
+  assert.equal(await publicGrowth.inputValue(), "2.5");
+  await page.getByText("Read as 2.5% per month (0.025 in the calculation).", { exact: true }).waitFor();
+  assert.equal(await publicDownload.isDisabled(), true);
+  assert.equal(await page.locator("#try-A-01-reading").textContent(), "Read as USD 5,400,000.");
+  await page.getByRole("button", { name: "Calculate", exact: true }).click();
+  await page.waitForFunction(() => document.activeElement?.id === "try-result-h");
+  assert.equal(await publicDownload.isDisabled(), false);
   await page.goto(base + "/models?source=persisted");
   await page
     .getByRole("heading", { name: "Persisted registry unavailable" })
@@ -323,6 +385,56 @@ try {
     await page.getByRole("link", { name: "Open model", exact: true }).count(),
     0,
   );
+  // #1542: the recorded three-statement reference sits beside the runway journey and keeps the selected run.
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + "/models/builder?model=MDL-0007&source=demo&run=RUN-2291");
+    const reference = page.getByTestId("three-statement-reference");
+    const cash = reference.getByRole("region", { name: "How cash moves from opening to closing" });
+    const choose = reference.getByLabel("Recorded three-statement case");
+    const show = reference.getByRole("button", { name: "Show this case" });
+    const row = async (region, name) => (await region.getByRole("row", { name }).innerText()).replace(/\s+/g, " ").trim();
+    await reference.getByText(/It is not MDL-0007, the run selected above or your company/).waitFor();
+    assert.equal(await row(cash, /^Closing cash/), "Closing cash USD 9,875 USD 29,500");
+    const checksTable = reference.getByRole("region", { name: "Three-statement checks" });
+    assert.match(await row(checksTable, /^Balance sheet balances/), /Passes Year 1 difference USD 0; Year 2 difference USD 0$/);
+    await reference.getByText("The three statements", { exact: true }).press("Enter");
+    assert.equal(await row(reference.getByRole("region", { name: "Balance sheet at year end" }), /^Total assets/), "Total assets USD 81,875 USD 88,500");
+    for (const control of [choose, show]) assert.ok((await control.boundingBox()).height >= 44);
+
+    for (const [id, heading] of [["interest-never-settles", /never settles/], ["credit-line-too-small", /more than the credit line/], ["money-does-not-match", /does not equal money used/]]) {
+      await choose.selectOption(id);
+      await show.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForURL((url) => url.searchParams.get("statements") === id);
+      await reference.getByRole("heading", { name: heading }).waitFor();
+      await page.waitForFunction(() => document.activeElement?.id === "three-statement-result");
+      assert.equal(await page.locator("select[name=statements]").count(), 1, "choosing a case leaves one form");
+      assert.equal(new URL(page.url()).searchParams.get("run"), "RUN-2291");
+      assert.equal(await cash.count(), 0);
+      assert.equal(await reference.getByRole("region", { name: "Money raised and money used" }).count(), 0);
+      assert.equal(await reference.getByText("The three statements", { exact: true }).count(), 0);
+    }
+    for (const query of ["statements=missing", "statements=worked-case&statements=credit-line-needed"]) {
+      await page.goto(`${base}/models/builder?${query}`);
+      await reference.getByRole("heading", { name: "Three-statement case unavailable" }).waitFor();
+      assert.equal(await reference.getByRole("table").count(), 0);
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+    await choose.selectOption("credit-line-needed");
+    await show.click();
+    await reference.getByRole("heading", { name: /^Credit line needed\. Yes/ }).waitFor();
+    assert.equal(await row(cash, /^Closing cash/), "Closing cash USD 20,000 USD 28,710");
+    // Choosing a case keeps the way back from the worked example.
+    await page.goto(base + "/models/builder?model=MDL-0007&source=demo&run=RUN-2291&from-run=RUN-2292&from-view=scenarios");
+    await page.getByTestId("worked-example-banner").waitFor();
+    await choose.selectOption("credit-line-needed");
+    await show.click();
+    await reference.getByRole("heading", { name: /^Credit line needed\. Yes/ }).waitFor();
+    await page.getByTestId("worked-example-banner").waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("from-run"), "RUN-2292");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+  }
   await page.goto(base + "/models/builder?model=MDL-0009");
   await page
     .getByRole("heading", { name: "Atlas DCF valuation is unavailable" })

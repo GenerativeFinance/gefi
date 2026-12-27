@@ -1,0 +1,83 @@
+name: Browser CI (informational)
+
+# #1230 steps 1 and 2: real pages in a real browser, on the bundle Cloudflare Pages would serve. Informational: it is
+# not in Platform / Required and no ruleset names it. Promotion is the owner's decision, after a 30-PR pilot (#966).
+# It holds no credential and never runs in pages-verify.yml. platform/ci/browser/README.md says how to run it locally.
+on:
+  pull_request:
+    # The same list as PR_PATHS in platform/ci/browser/selection.py (test_browser_workflow.py compares them).
+    paths:
+      - "platform/apps/web/**"
+      - "platform/packages/schemas/**"
+      - "platform/contracts/**"
+      - "platform/ci/browser/**"
+      - "platform/infra/pages/**"
+      - "platform/package.json"
+      - "platform/pnpm-lock.yaml"
+      - "platform/pnpm-workspace.yaml"
+      - ".github/workflows/browser-ci.yml"
+      - "!platform/apps/web/docs/**"
+      - "!platform/apps/web/**/*.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    name: Browser / Preview and journeys (informational)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      # The runner image's own Chromium. Nothing is downloaded (#1230, owner decision 3). Not its Google Chrome: since
+      # version 137 that ignores --load-extension, which the 200% zoom check needs.
+      CHROMIUM_EXECUTABLE_PATH: /usr/bin/chromium
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: platform/.node-version
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: "10.33.3"
+      # The version platform-ci runs the same runway fixture with.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.14"
+      - name: Build the web app and its Pages bundle once
+        working-directory: platform
+        run: |
+          "$CHROMIUM_EXECUTABLE_PATH" --version
+          pnpm install --frozen-lockfile
+          pnpm --filter @gefi/web build:pages
+      - name: Pages bundle on loopback, HTTP and browser smoke
+        working-directory: platform/apps/web
+        run: |
+          ./node_modules/.bin/wrangler pages dev .pages --ip 127.0.0.1 --port 8788 --compatibility-date 2026-12-01 \
+            --compatibility-flags nodejs_compat --compatibility-flags fetch_redirect_error > "$RUNNER_TEMP/pages-dev.log" 2>&1 &
+          for attempt in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:8788/home 2>/dev/null && break; sleep 1; done
+          node ../../infra/pages/smoke.mjs http://127.0.0.1:8788
+          node ../../ci/browser/preview-browser-smoke.mjs http://127.0.0.1:8788 "$RUNNER_TEMP/browser-evidence/preview"
+      - name: Journeys against the same build
+        if: ${{ !cancelled() }}
+        working-directory: platform
+        # The runner image has PostgreSQL 16. With the runway fixture up, no journey may be excluded.
+        run: >-
+          ci/browser/runway-fixture.sh
+          node ci/browser/run-journeys.mjs --require-all --evidence "$RUNNER_TEMP/browser-evidence/journeys" --revision "$GITHUB_SHA"
+      - name: Evidence of a failure (synthetic data, scanned by the runner)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/browser-evidence/
+            ${{ runner.temp }}/pages-dev.log
+          if-no-files-found: ignore
+          retention-days: 3

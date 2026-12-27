@@ -1,15 +1,22 @@
 import { bytesDigest, canonical, Digest, Id, Scope, Status, Timestamp } from "@gefi/schemas/domain/common";
-import { DataPolicy, Dataset } from "@gefi/schemas/domain/datasets";
+import { DataPolicy, DataUse, Dataset } from "@gefi/schemas/domain/datasets";
 import { Attempt, DatasetBinding, OutputReceipt, RunManifest, verifyManifest } from "@gefi/schemas/domain/manifests";
 import { z } from "zod";
 import { failureFor, type Outcome } from "./project-model-registry";
 import { workspaceAccess } from "./workspace-access";
 
+// The owner service on main reports the source a snapshot was admitted under. An older deployed service omits the field,
+// so it is optional; when it is present its shape is exact, and any other shape makes the whole read "malformed".
+const snapshotSource = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("recorded"), sourceId: Id, termsVersion: Id, retrievedAt: Timestamp, sha256: Digest }).strict(),
+  z.object({ status: z.literal("source_not_recorded") }).strict(),
+]);
 const snapshotMetadata = z.object({
   id: Id, datasetId: Id, snapshotDigest: Digest, schemaDigest: Digest, policyDigest: Digest,
   asOf: Timestamp, interval: z.object({ start: Timestamp, end: Timestamp }),
   parentSnapshotId: Id.nullable(), correctionReason: z.string().min(1).nullable(),
   recordCount: z.number().int().positive(), quality: z.array(z.object({ checkId: Id, status: Status })).min(1),
+  source: snapshotSource.optional(),
 });
 
 const availableDatasets = z.object({ datasets: z.array(Dataset).max(50), next: Id.nullable() });
@@ -25,6 +32,13 @@ const decision = z.discriminatedUnion("status", [
     permittedOutput: z.literal("derived_artifact"), binding: DatasetBinding }),
 ]);
 const snapshotUse = z.object({ dataset: Dataset, snapshot: snapshotMetadata, policy: currentPolicy.nullable(), decision });
+// A question about any use and output the service knows. Kept apart from `snapshotUse`: its answer never feeds a run.
+const DataOutput = DataPolicy.shape.permittedOutputs.element;
+const askedDecision = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("blocked"), reason: Id, existingArtifactAction: DataPolicy.shape.existingArtifactAction.nullish() }),
+  z.object({ status: z.literal("permitted"), boundary: Dataset.shape.storageBoundary, permittedOutput: DataOutput, binding: DatasetBinding }),
+]);
+const askedUse = z.object({ dataset: Dataset, snapshot: snapshotMetadata, policy: currentPolicy.nullable(), decision: askedDecision });
 const modelList = z.object({ items: z.array(z.object({
   id: z.uuid(), name: z.string().min(1), projectId: Id, organizationId: z.uuid(), version: z.number().int().positive().safe(),
 })) });
@@ -41,6 +55,28 @@ const invalid = { kind: "malformed", status: 200 } as const;
 
 export const datasetRunVersions = new Set(["liquidation-1_0_0", "real-options-1_0_0"]);
 export type SnapshotUse = z.infer<typeof snapshotUse>;
+export type SnapshotMetadata = z.infer<typeof snapshotMetadata>;
+export type DataUseName = z.infer<typeof DataUse>;
+export type DataOutputName = z.infer<typeof DataOutput>;
+export type SnapshotUseDecision = z.infer<typeof askedUse> & { asked: { use: DataUseName; output: DataOutputName } };
+
+/** The five uses and five outputs the owner service decides on, in its own terms. It has no notion of reader, place or purpose. */
+export const DATA_USE_WORDS: Record<DataUseName, string> = {
+  training: "Training a model",
+  evaluation: "Evaluating a model",
+  synthetic_release: "Releasing synthetic data",
+  derived_artifact: "Producing a derived result, such as a valuation",
+  marketplace_redistribution: "Redistribution through a marketplace",
+};
+export const DATA_OUTPUT_WORDS: Record<DataOutputName, string> = {
+  commitment: "A commitment: a digest of the data, not the data",
+  aggregate_metrics: "Aggregate figures",
+  synthetic_records: "Synthetic records",
+  derived_artifact: "A derived result",
+  raw_records: "The raw records",
+};
+export const DATA_USES = DataUse.options;
+export const DATA_OUTPUTS = DataOutput.options;
 export type RunContext = { scope: Scope; versionId: string; definitionId: string; modelId: string; modelVersion: number };
 export type RunSubmission = z.infer<typeof savedRun>;
 
@@ -118,6 +154,65 @@ export async function readRunSnapshotUse(scope: Scope, id: string, snapshotId: s
   return response;
 }
 
+/**
+ * Asks the owner service about one use and output for one snapshot. Read-only: nothing is sent, shared or granted, and
+ * the answer is never passed to `prepareDatasetRun`. The same scope, identity and digest checks as the run read apply.
+ */
+export async function readSnapshotUseDecision(scope: Scope, id: string, snapshotId: string, use: DataUseName, output: DataOutputName,
+  signal: AbortSignal, fetcher = fetch): Promise<Outcome<SnapshotUseDecision>> {
+  const query = new URLSearchParams({ snapshotId, use, output });
+  const response = await read(`${dataset(scope, id)}?${query}`, askedUse, signal, fetcher);
+  if (response.kind !== "ok") return response;
+  const { dataset: source, snapshot, decision: rights, policy } = response.data;
+  if (!sameScope(source.scope, scope) || source.id !== id || snapshot.datasetId !== id || snapshot.id !== snapshotId
+      || (policy && (!sameScope(policy.scope, scope) || policy.datasetId !== id || policy.providerId !== source.providerId))) return invalid;
+  if (rights.status === "permitted") {
+    const binding = rights.binding;
+    if (!policy || policy.revoked || !policy.permittedUses.includes(use) || !policy.permittedOutputs.includes(output)
+        || rights.permittedOutput !== output || rights.boundary !== source.storageBoundary
+        || binding.datasetId !== id || binding.snapshotId !== snapshotId
+        || binding.snapshotDigest !== snapshot.snapshotDigest || binding.schemaDigest !== snapshot.schemaDigest
+        || binding.policyDigest !== policy.policyDigest) return invalid;
+  }
+  return { kind: "ok", data: { ...response.data, asked: { use, output } } };
+}
+
+export type SnapshotTiming = "available" | "after_valuation_date" | "after_device_clock";
+
+/**
+ * The owner service's two time checks on a snapshot, in its order (apps/api/src/dataset-rights.ts, bindFinancialSnapshotInput):
+ * an as-of later than the clock is refused first; then the as-of must fall before the first instant after the UTC valuation date.
+ * `prepareDatasetRun` calls this without a clock, and the page calls it with this device's clock, so the two cannot differ on the date rule.
+ * The device clock is only a hint: the service's own clock decides.
+ */
+export function snapshotTiming(asOf: string, valuationDate: string | null, deviceNow?: Date): SnapshotTiming {
+  const at = Date.parse(asOf);
+  if (deviceNow && at > deviceNow.getTime()) return "after_device_clock";
+  if (valuationDate !== null && new Date(at).toISOString().slice(0, 10) > valuationDate) return "after_valuation_date";
+  return "available";
+}
+
+/**
+ * One line per snapshot of the loaded page: its timing against the date, and any snapshot ON THE SAME PAGE that names it
+ * as the one it corrects. A correction held on another page is not claimed either way.
+ */
+export function snapshotAvailability(snapshots: Pick<SnapshotMetadata, "id" | "asOf" | "parentSnapshotId">[],
+  valuationDate: string | null, deviceNow: Date) {
+  return snapshots.map(row => ({
+    id: row.id, asOf: row.asOf, corrects: row.parentSnapshotId, timing: snapshotTiming(row.asOf, valuationDate, deviceNow),
+    correctedBy: snapshots.filter(other => other.parentSnapshotId === row.id).map(other => ({ id: other.id, asOf: other.asOf })),
+  }));
+}
+
+/** The UTC valuation date inside the typed input once it parses as the committed input; otherwise null. */
+export function inputValuationDate(rawInput: string): string | null {
+  try {
+    return committedInput.parse(JSON.parse(rawInput)).valuationDate as string;
+  } catch {
+    return null;
+  }
+}
+
 export function runSelectionBlock(value: SnapshotUse) {
   if (value.decision.status === "blocked") return value.decision.reason;
   if (value.dataset.storageBoundary === "participant_local") return "participant_local";
@@ -133,7 +228,7 @@ export function prepareDatasetRun(context: RunContext, selection: SnapshotUse, r
   try {
     const input = committedInput.parse(JSON.parse(rawInput));
     const valuationDate = input.valuationDate as string;
-    if (new Date(selection.snapshot.asOf).toISOString().slice(0, 10) > valuationDate) {
+    if (snapshotTiming(selection.snapshot.asOf, valuationDate) === "after_valuation_date") {
       return { error: "dataset_after_valuation_date" } as const;
     }
     const body = canonical({

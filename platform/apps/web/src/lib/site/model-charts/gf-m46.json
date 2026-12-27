@@ -1,0 +1,220 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M46",
+  "slug": "re-acquisition-underwriter",
+  "views": [
+    {
+      "id": "sale-by-case",
+      "title": "Money left for the investor when a rented building is sold, by tested case",
+      "shows": "For each made-up building bought with a loan, the money from its sale and the part left for the investor after the loan is repaid, where a bar below zero is money that is missing.",
+      "doesNotShow": "It does not show a forecast of prices, because the rent and the sale price are assumptions.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        },
+        {
+          "label": "gain per year, where 1 is one hundred percent",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested building",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/real-estate-2026-12-04-observed.json",
+          "sha256": "8b5bfbfe2f91853f493cbc4b07bfa63f0c0d54e99a4ffbc814601c1b6acf8175"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "sale",
+          "label": "Money from the sale",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.exit.netSaleMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "left",
+          "label": "Left for the investor",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.exit.equityExitAfterPayoffRequirementMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "loan",
+          "label": "Loan to repay",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.outstandingDebtAndArrearsBeforeExitMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "yearly",
+          "label": "Gain per year",
+          "role": "result",
+          "unit": "gain per year, where 1 is one hundred percent",
+          "list": 0,
+          "field": "observed.exit.investorIrr.annualRate",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A stopped case has no sale, a sale below the loan has no gain per year, and a refused input is not calculated.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-levered-two-year-hold","name":"Always rented, sold at the price paid","at":[0],"values":["1000","400"],"cells":["600","0.10000000000022363"]},
+        {"order":"year-one-vacancy","name":"Partly empty in the first year","at":[1],"values":["1000","400"],"cells":["600","0.0741067629173733"]},
+        {"order":"selling-cost-two-percent","name":"Sale has a cost","at":[2],"values":["980","380"],"cells":["600","0.07591422643431353"]},
+        {"order":"equity-shortfall-blocks-path","name":"Stopped: too little own money","at":[3],"values":[null,null],"cells":["660",null]},
+        {"order":"exit-below-payoff","name":"Sold for less than the loan","at":[4],"values":["200","-400"],"cells":["600",null]},
+        {"order":"noi-after-interest-policy","name":"Input refused: income counted after interest","at":[5],"values":[null,null],"cells":[null,null]},
+        {"order":"non-prepayable-loan-at-exit","name":"Input refused: loan may not be repaid early","at":[6],"values":[null,null],"cells":[null,null]}
+      ]
+    },
+    {
+      "id": "money-by-date",
+      "title": "Money that the investor puts in and gets back, by date",
+      "shows": "For the first building, the money the investor puts in at the start, shown below zero, and the money that comes back each year and at the sale.",
+      "doesNotShow": "It does not show the rent of single months.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/real-estate-2026-12-04-observed.json",
+          "sha256": "8b5bfbfe2f91853f493cbc4b07bfa63f0c0d54e99a4ffbc814601c1b6acf8175"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.investorCashFlows",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "money",
+          "label": "Money in or out",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "amountMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"2026-01-01","at":[0],"values":["-400"],"cells":[]},
+        {"order":"2027-01-01","at":[1],"values":["40"],"cells":[]},
+        {"order":"2028-01-01","at":[2],"values":["440"],"cells":[]}
+      ]
+    }
+  ]
+}

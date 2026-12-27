@@ -11,6 +11,7 @@ import {
 import { accessMessage, accessOutcome, formatCheckedAt } from "@/lib/m8/workspace-access-state";
 import { signInHref } from "@/lib/m8/organization-sign-in";
 import { firstSentence } from "@/lib/m8/access-states";
+import { MY_WORKSPACE_ENTRY, PERSONAL_HREF } from "@/lib/site/public-entry";
 
 import { currentWorkspaceSelection, workspaceProjectHint, workspaceProjectHref, type WorkspaceSelection as Selection } from "@/lib/m8/workspace-project-link";
 import { useWorkspace } from "./workspace-provider";
@@ -284,6 +285,14 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard, entryActions }: { con
                 </Link>
               </li>
             )}
+            {entry !== "unavailable" && entry !== "offline" && (
+              <li className="flex flex-col gap-2 rounded-md border border-slate-700 p-3">
+                <p id={`${entryId}-personal`} className="text-sm">{MY_WORKSPACE_ENTRY}</p>
+                <Link className={`${linkClass} w-full justify-center sm:w-auto sm:self-start`} href={PERSONAL_HREF} aria-describedby={`${entryId}-personal`}>
+                  Open My workspace
+                </Link>
+              </li>
+            )}
             <li className="flex flex-col gap-2 rounded-md border border-slate-700 p-3">
               <p id={`${entryId}-demo`} className="text-sm">Look around with fictional Northwind Analytics (demo) records. Nothing there is saved or grants access.</p>
               <Link className={`${linkClass} w-full justify-center sm:w-auto sm:self-start`} href="/home" aria-describedby={`${entryId}-demo`}>
@@ -322,10 +331,11 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard, entryActions }: { con
         <section className="flex flex-col gap-2" aria-labelledby="permitted-next-step">
           <h3 id="permitted-next-step" className="font-semibold">Next supported actions</h3>
           {ready ? <>
-            <p className="text-sm">Continue with this project. Each page checks your current access before showing its model versions or cash runs.</p>
+            <p className="text-sm">Continue with this project. Each page checks your current access before showing its model versions, cash runs or jobs.</p>
             <div className="flex flex-wrap gap-3">
               <Link className="inline-block rounded-md border border-slate-500 px-3 py-2 text-sm text-cyan-300" href={workspaceProjectHref("/workspace/models", shown.selection.projectId)}>Inspect project model versions</Link>
               <Link className="inline-block rounded-md border border-slate-500 px-3 py-2 text-sm text-cyan-300" href={workspaceProjectHref("/reviews/cash", shown.selection.projectId)}>Inspect authorized cash runs</Link>
+              <Link className="inline-block rounded-md border border-slate-500 px-3 py-2 text-sm text-cyan-300" href={workspaceProjectHref("/workspace/jobs", shown.selection.projectId)}>Inspect project jobs</Link>
             </div>
           </> : <>
             <p className="text-sm">Unavailable while offline: access to {shown.selection.projectId} cannot be checked again until the connection returns.</p>

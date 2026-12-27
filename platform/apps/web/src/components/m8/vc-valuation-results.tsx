@@ -5,6 +5,7 @@ import Link from "next/link";
 import evidence from "@/lib/m8/vc-valuation-evidence.json";
 import { formatMinor, ratioText } from "@/lib/m8/report-format";
 import { VC_REFUSAL_MESSAGES } from "@/lib/m8/vc-valuation-refusals";
+import { VENTURE_SENSITIVITY } from "@/lib/m8/venture-sensitivity-view";
 
 const SOURCE = "https://github.com/GenerativeFinance/gefi/blob/2abe4c40457c3ecf4fc5372892b9a078a11c73db/platform";
 const labels = {
@@ -133,6 +134,35 @@ export function VcValuationResults() {
         </div>
         <p className="sm mu">These scenario ranges carry no probability or market-price estimate.</p>
       </div>
+      <section className="col" aria-labelledby="vc-one-at-a-time" data-testid="vc-one-at-a-time" style={{ gap: 6, minWidth: 0 }}>
+        <h3 className="b" id="vc-one-at-a-time">What moves the valuation, one assumption at a time</h3>
+        <p className="sm" style={{ maxWidth: "72ch" }}>
+          Base case: {VENTURE_SENSITIVITY.base} This table always uses that case. It does not follow the reference case chosen above.
+        </p>
+        <p className="sm mu" style={{ maxWidth: "72ch" }}>
+          This is a separate synthetic replay. It is not one of the {evidence.executions} registered executions.
+        </p>
+        <div className="tw" tabIndex={0} role="region" aria-label="Valuation by changed assumption" style={{ minWidth: 0 }}>
+          <table className="tbl">
+            <caption className="sm" style={{ textAlign: "left", padding: "8px 10px" }}>Post-money value when one assumption changes, including rows with no valuation</caption>
+            <thead><tr><th scope="col">Changed value</th><th scope="col" className="r">Post-money</th><th scope="col" className="r">Change from base</th><th scope="col">Status</th></tr></thead>
+            {VENTURE_SENSITIVITY.groups.map(group => <tbody key={group.driver}>
+              <tr><th scope="rowgroup" colSpan={4} className="b">{group.label}</th></tr>
+              {group.rows.map(row => <tr key={row.value}>
+                <th scope="row">{row.value}</th>
+                <td className="r num">{row.postMoney}</td>
+                <td className="r num">{row.change}</td>
+                <td><span className={`chip ${row.status === "Base case" ? "inf" : row.status === "Calculated" ? "" : row.status === "Undefined" ? "wa" : "bad"}`}>{row.status}</span>
+                  {row.reason && <p className="sm" style={{ marginTop: 4 }}>{row.reason}</p>}</td>
+              </tr>)}
+            </tbody>)}
+          </table>
+        </div>
+        <ul className="sm mu" style={{ paddingLeft: 18 }}>{VENTURE_SENSITIVITY.assumptions.map(item => <li key={item}>{item}</li>)}</ul>
+        <h4 className="b sm">What this table does not cover</h4>
+        <ul className="sm" style={{ paddingLeft: 18 }}>{VENTURE_SENSITIVITY.unsupported.map(item => <li key={item}>{item[0].toUpperCase() + item.slice(1)}</li>)}</ul>
+        <p className="xs mu any">Recorded with {VENTURE_SENSITIVITY.version} and {VENTURE_SENSITIVITY.modelVersion} · input <code>{VENTURE_SENSITIVITY.inputSha256}</code></p>
+      </section>
       <details className="sm" style={{ overflowWrap: "anywhere" }}>
         <summary>Study and version evidence</summary>
         <p>{evidence.study} · {evidence.experimentVersion} {evidence.experimentStatus} · {evidence.checks} reference checks in {evidence.executions} executions.</p>

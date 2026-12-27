@@ -1,0 +1,127 @@
+{
+  "schema": "gefi.grant-eligibility-view.v1",
+  "scope": "public_synthetic_reference_only",
+  "producers": [
+    {
+      "path": "evaluation/grant_eligibility_reference.py",
+      "sourceRevision": "25bf0fdd38b53740d0a6ca279af4517381406266",
+      "sha256": "5bb29271cfb4cdf4a5241ce97e6f452382dbc687e07f282281d46832e8ab9679"
+    },
+    {
+      "path": "evaluation/grant_notice_reference.py",
+      "sourceRevision": "32a0562f1c990478c74fde9405fcf44315eb5fd8",
+      "sha256": "b92f5bc10b23dcb2d99532d45f5fb050ffa4710c5c8e6a2d353bc7d75ae51310"
+    }
+  ],
+  "plan": {
+    "path": "evaluation/fixtures/grant-eligibility-view-v1.json",
+    "sha256": "c926ab8a1c769029c85a47827802ae572bdcb75d0cf72db78481f7f1699c2562"
+  },
+  "noticePlan": {
+    "path": "evaluation/fixtures/grant-notice-view-v1.json",
+    "sha256": "27d30b9b703b42dc8f092944803aa4e85ad5e113d67bd550425a46674b452391"
+  },
+  "settings": {
+    "maximumAgeSeconds": 86400
+  },
+  "cases": [
+    {
+      "id": "all-met",
+      "label": "Every listed condition is met",
+      "input": {
+        "json": "{\n  \"atStep\": \"first-refresh-eu\",\n  \"asOf\": \"2026-10-06T13:05:00Z\",\n  \"maximumAgeSeconds\": 86400,\n  \"notice\": {\n    \"source\": \"grants_gov\",\n    \"noticeId\": \"SYNTHETIC-US-001\",\n    \"revision\": \"original\"\n  },\n  \"profile\": {\n    \"projectId\": \"fixture-profile-a\",\n    \"revision\": \"profile-v1\",\n    \"geography\": \"US\",\n    \"applicantType\": \"university\",\n    \"currency\": \"USD\",\n    \"minorDigits\": 2,\n    \"budgetMinor\": \"4000000\",\n    \"matchingMinor\": \"1000000\"\n  }\n}\n",
+        "sha256": "c2e443587bf7a44321488ef725840dd7f7bfa3aac92c9d8d2cca4c98da9423ce"
+      },
+      "outcome": {
+        "json": "{\n  \"notice\": {\n    \"source\": \"grants_gov\",\n    \"noticeId\": \"SYNTHETIC-US-001\",\n    \"revision\": \"original\"\n  },\n  \"projectId\": \"fixture-profile-a\",\n  \"profileRevision\": \"profile-v1\",\n  \"sourceState\": \"current_open_notice\",\n  \"outcome\": \"met\",\n  \"conditions\": [\n    {\n      \"noticeField\": \"geography\",\n      \"profileFields\": [\n        \"geography\"\n      ],\n      \"outcome\": \"met\",\n      \"reason\": \"The profile value is listed in the notice.\"\n    },\n    {\n      \"noticeField\": \"applicantTypes\",\n      \"profileFields\": [\n        \"applicant_type\"\n      ],\n      \"outcome\": \"met\",\n      \"reason\": \"The profile value is listed in the notice.\"\n    },\n    {\n      \"noticeField\": \"award.currency+minorDigits\",\n      \"profileFields\": [\n        \"currency\",\n        \"minor_digits\"\n      ],\n      \"outcome\": \"met\",\n      \"reason\": \"Currency and minor-unit scale agree.\"\n    },\n    {\n      \"noticeField\": \"matchingBps\",\n      \"profileFields\": [\n        \"budget_minor\",\n        \"matching_minor\",\n        \"currency\",\n        \"minor_digits\"\n      ],\n      \"outcome\": \"met\",\n      \"reason\": \"The stated matching amount meets the notice minimum.\"\n    }\n  ]\n}\n",
+        "sha256": "ad6fc03c89f8cbeba8a7e2d465bbb680e0ad9410b4385c2bdf3312bee799a259"
+      }
+    },
+    {
+      "id": "matching-one-cent-short",
+      "label": "Matching funds are one cent short",
+      "input": {
+        "json": "{\n  \"atStep\": \"first-refresh-eu\",\n  \"asOf\": \"2026-10-06T13:05:00Z\",\n  \"maximumAgeSeconds\": 86400,\n  \"notice\": {\n    \"source\": \"grants_gov\",\n    \"noticeId\": \"SYNTHETIC-US-001\",\n    \"revision\": \"original\"\n  },\n  \"profile\": {\n    \"projectId\": \"fixture-profile-a\",\n    \"revision\": \"profile-v2\",\n    \"geography\": \"US\",\n    \"applicantType\": \"university\",\n    \"currency\": \"USD\",\n    \"minorDigits\": 2,\n    \"budgetMinor\": \"4000000\",\n    \"matchingMinor\": \"999999\"\n  }\n}\n",
+        "sha256": "e534f5ca4aea199cdef848be4abbf4634041abad7e217fe597666287ad2b2b28"
+      },
+      "outcome": {
+        "json": "{\n  \"notice\": {\n    \"source\": \"grants_gov\",\n    \"noticeId\": \"SYNTHETIC-US-001\",\n    \"revision\": \"original\"\n  },\n  \"projectId\": \"fixture-profile-a\",\n  \"profileRevision\": \"profile-v2\",\n  \"sourceState\": \"current_open_notice\",\n  \"outcome\": \"unmet\",\n  \"conditions\": [\n    {\n      \"noticeField\": \"geography\",\n      \"profileFields\": [\n        \"geography\"\n      ],\n      \"outcome\": \"met\",\n      \"reason\": \"The profile value is listed in the notice.\"\n    },\n    {\n      \"noticeField\": \"applicantTypes\",\n      \"profileFields\": [\n        \"applicant_type\"\n      ],\n      \"outcome\": \"met\",\n      \"reason\": \"The profile value is listed in the notice.\"\n    },\n    {\n      \"noticeField\": \"award.currency+minorDigits\",\n      \"profileFields\": [\n        \"currency\",\n        \"minor_digits\"\n      ],\n      \"outcome\": \"met\",\n      \"reason\": \"Currency and minor-unit scale agree.\"\n    },\n    {\n      \"noticeField\": \"matchingBps\",\n      \"profileFields\": [\n        \"budget_minor\",\n        \"matching_minor\",\n        \"currency\",\n        \"minor_digits\"\n      ],\n      \"outcome\": \"unmet\",\n      \"reason\": \"The stated matching amount is below the notice minimum.\"\n    }\n  ]\n}\n",
+        "sha256": "5a2294b2671ba90cb3f6f563d0551f41b692eaf769403ffe968abab8b709e11f"
+      }
+    },
+    {
+      "id": "matching-missing",
+      "label": "The profile gives no matching amount",
+      "input": {
+        "json": "{\n  \"atStep\": \"first-refresh-eu\",\n  \"asOf\": \"2026-10-06T13:05:00Z\",\n  \"maximumAgeSeconds\": 86400,\n  \"notice\": {\n    \"source\": \"grants_gov\",\n    \"noticeId\": \"SYNTHETIC-US-001\",\n    \"revision\": \"original\"\n  },\n  \"profile\": {\n    \"projectId\": \"fixture-profile-a\",\n    \"revision\": \"profile-v3\",\n    \"geography\": \"US\",\n    \"applicantType\": \"university\",\n    \"currency\": \"USD\",\n    \"minorDigits\": 2,\n    \"budgetMinor\": \"4000000\",\n    \"matchingMinor\": null\n  }\n}\n",
+        "sha256": "0a3af932eca0136d4d1ba3644b784537c8700170c88a5f73131b266a857661c6"
+      },
+      "outcome": {
+        "json": "{\n  \"notice\": {\n    \"source\": \"grants_gov\",\n    \"noticeId\": \"SYNTHETIC-US-001\",\n    \"revision\": \"original\"\n  },\n  \"projectId\": \"fixture-profile-a\",\n  \"profileRevision\": \"profile-v3\",\n  \"sourceState\": \"current_open_notice\",\n  \"outcome\": \"unknown\",\n  \"conditions\": [\n    {\n      \"noticeField\": \"geography\",\n      \"profileFields\": [\n        \"geography\"\n      ],\n      \"outcome\": \"met\",\n      \"reason\": \"The profile value is listed in the notice.\"\n    },\n    {\n      \"noticeField\": \"applicantTypes\",\n      \"profileFields\": [\n        \"applicant_type\"\n      ],\n      \"outcome\": \"met\",\n      \"reason\": \"The profile value is listed in the notice.\"\n    },\n    {\n      \"noticeField\": \"award.currency+minorDigits\",\n      \"profileFields\": [\n        \"currency\",\n        \"minor_digits\"\n      ],\n      \"outcome\": \"met\",\n      \"reason\": \"Currency and minor-unit scale agree.\"\n    },\n    {\n      \"noticeField\": \"matchingBps\",\n      \"profileFields\": [\n        \"budget_minor\",\n        \"matching_minor\",\n        \"currency\",\n        \"minor_digits\"\n      ],\n      \"outcome\": \"unknown\",\n      \"reason\": \"A compatible positive budget and matching amount are required.\"\n    }\n  ]\n}\n",
+        "sha256": "c04b57911767a72febbf10a9b016c7dc22235f00de508d1936f7517b643653aa"
+      }
+    },
+    {
+      "id": "currency-differs",
+      "label": "The profile is in another currency",
+      "input": {
+        "json": "{\n  \"atStep\": \"first-refresh-eu\",\n  \"asOf\": \"2026-10-06T13:05:00Z\",\n  \"maximumAgeSeconds\": 86400,\n  \"notice\": {\n    \"source\": \"grants_gov\",\n    \"noticeId\": \"SYNTHETIC-US-001\",\n    \"revision\": \"original\"\n  },\n  \"profile\": {\n    \"projectId\": \"fixture-profile-a\",\n    \"revision\": \"profile-v4\",\n    \"geography\": \"US\",\n    \"applicantType\": \"university\",\n    \"currency\": \"EUR\",\n    \"minorDigits\": 2,\n    \"budgetMinor\": \"4000000\",\n    \"matchingMinor\": \"1000000\"\n  }\n}\n",
+        "sha256": "7971ecb732342c258df356e6fabc4304f77d0f664f5c9cfee5d8ad5537f859b7"
+      },
+      "outcome": {
+        "json": "{\n  \"notice\": {\n    \"source\": \"grants_gov\",\n    \"noticeId\": \"SYNTHETIC-US-001\",\n    \"revision\": \"original\"\n  },\n  \"projectId\": \"fixture-profile-a\",\n  \"profileRevision\": \"profile-v4\",\n  \"sourceState\": \"current_open_notice\",\n  \"outcome\": \"unknown\",\n  \"conditions\": [\n    {\n      \"noticeField\": \"geography\",\n      \"profileFields\": [\n        \"geography\"\n      ],\n      \"outcome\": \"met\",\n      \"reason\": \"The profile value is listed in the notice.\"\n    },\n    {\n      \"noticeField\": \"applicantTypes\",\n      \"profileFields\": [\n        \"applicant_type\"\n      ],\n      \"outcome\": \"met\",\n      \"reason\": \"The profile value is listed in the notice.\"\n    },\n    {\n      \"noticeField\": \"award.currency+minorDigits\",\n      \"profileFields\": [\n        \"currency\",\n        \"minor_digits\"\n      ],\n      \"outcome\": \"unknown\",\n      \"reason\": \"Currency or minor-unit scale differs and no reviewed conversion is supplied.\"\n    },\n    {\n      \"noticeField\": \"matchingBps\",\n      \"profileFields\": [\n        \"budget_minor\",\n        \"matching_minor\",\n        \"currency\",\n        \"minor_digits\"\n      ],\n      \"outcome\": \"unknown\",\n      \"reason\": \"A compatible positive budget and matching amount are required.\"\n    }\n  ]\n}\n",
+        "sha256": "3ececce8975bbdf346718fa41a3d0bb7239dd0a48a4649bb16ddf99cf3194672"
+      }
+    },
+    {
+      "id": "applicant-type-outside",
+      "label": "The applicant type is not on the notice's list",
+      "input": {
+        "json": "{\n  \"atStep\": \"first-refresh-eu\",\n  \"asOf\": \"2026-10-06T13:05:00Z\",\n  \"maximumAgeSeconds\": 86400,\n  \"notice\": {\n    \"source\": \"grants_gov\",\n    \"noticeId\": \"SYNTHETIC-US-001\",\n    \"revision\": \"original\"\n  },\n  \"profile\": {\n    \"projectId\": \"fixture-profile-a\",\n    \"revision\": \"profile-v5\",\n    \"geography\": \"US\",\n    \"applicantType\": \"company\",\n    \"currency\": \"USD\",\n    \"minorDigits\": 2,\n    \"budgetMinor\": \"4000000\",\n    \"matchingMinor\": \"1000000\"\n  }\n}\n",
+        "sha256": "8212f782be11f7a32386b5981c51ac105d0e7edd617762f569243f6c7c5d2df3"
+      },
+      "outcome": {
+        "json": "{\n  \"notice\": {\n    \"source\": \"grants_gov\",\n    \"noticeId\": \"SYNTHETIC-US-001\",\n    \"revision\": \"original\"\n  },\n  \"projectId\": \"fixture-profile-a\",\n  \"profileRevision\": \"profile-v5\",\n  \"sourceState\": \"current_open_notice\",\n  \"outcome\": \"unmet\",\n  \"conditions\": [\n    {\n      \"noticeField\": \"geography\",\n      \"profileFields\": [\n        \"geography\"\n      ],\n      \"outcome\": \"met\",\n      \"reason\": \"The profile value is listed in the notice.\"\n    },\n    {\n      \"noticeField\": \"applicantTypes\",\n      \"profileFields\": [\n        \"applicant_type\"\n      ],\n      \"outcome\": \"unmet\",\n      \"reason\": \"The profile value is outside the listed scope.\"\n    },\n    {\n      \"noticeField\": \"award.currency+minorDigits\",\n      \"profileFields\": [\n        \"currency\",\n        \"minor_digits\"\n      ],\n      \"outcome\": \"met\",\n      \"reason\": \"Currency and minor-unit scale agree.\"\n    },\n    {\n      \"noticeField\": \"matchingBps\",\n      \"profileFields\": [\n        \"budget_minor\",\n        \"matching_minor\",\n        \"currency\",\n        \"minor_digits\"\n      ],\n      \"outcome\": \"met\",\n      \"reason\": \"The stated matching amount meets the notice minimum.\"\n    }\n  ]\n}\n",
+        "sha256": "050d6ddbfe4678f8f4e9852e406dad23cee073b25b21019343a380d48074b028"
+      }
+    },
+    {
+      "id": "notice-replaced",
+      "label": "The notice has a newer revision",
+      "input": {
+        "json": "{\n  \"atStep\": \"amendment\",\n  \"asOf\": \"2026-10-10T13:00:00Z\",\n  \"maximumAgeSeconds\": 86400,\n  \"notice\": {\n    \"source\": \"grants_gov\",\n    \"noticeId\": \"SYNTHETIC-US-001\",\n    \"revision\": \"original\"\n  },\n  \"profile\": {\n    \"projectId\": \"fixture-profile-a\",\n    \"revision\": \"profile-v1\",\n    \"geography\": \"US\",\n    \"applicantType\": \"university\",\n    \"currency\": \"USD\",\n    \"minorDigits\": 2,\n    \"budgetMinor\": \"4000000\",\n    \"matchingMinor\": \"1000000\"\n  }\n}\n",
+        "sha256": "656cb2fd0d0b18fb86741a2806b35631c451fc1de35105e3bb532ae2a53bca6d"
+      },
+      "outcome": {
+        "json": "{\n  \"notice\": {\n    \"source\": \"grants_gov\",\n    \"noticeId\": \"SYNTHETIC-US-001\",\n    \"revision\": \"original\"\n  },\n  \"projectId\": \"fixture-profile-a\",\n  \"profileRevision\": \"profile-v1\",\n  \"sourceState\": \"superseded_notice\",\n  \"outcome\": \"unknown\",\n  \"conditions\": []\n}\n",
+        "sha256": "8194dafec324f0242dd15606dff51586fdacda65af123f44c32599063d688c16"
+      }
+    },
+    {
+      "id": "forecast-notice",
+      "label": "The notice is only a forecast",
+      "input": {
+        "json": "{\n  \"atStep\": \"first-refresh-eu\",\n  \"asOf\": \"2026-10-06T13:05:00Z\",\n  \"maximumAgeSeconds\": 86400,\n  \"notice\": {\n    \"source\": \"eu_funding_tenders\",\n    \"noticeId\": \"SYNTHETIC-EU-001\",\n    \"revision\": \"forecast-1\"\n  },\n  \"profile\": {\n    \"projectId\": \"fixture-profile-a\",\n    \"revision\": \"profile-v1\",\n    \"geography\": \"US\",\n    \"applicantType\": \"university\",\n    \"currency\": \"USD\",\n    \"minorDigits\": 2,\n    \"budgetMinor\": \"4000000\",\n    \"matchingMinor\": \"1000000\"\n  }\n}\n",
+        "sha256": "73470e50b99bcee794fb4ba107c0890c91f98ca277f11f276b80ae11d11e83a9"
+      },
+      "outcome": {
+        "json": "{\n  \"notice\": {\n    \"source\": \"eu_funding_tenders\",\n    \"noticeId\": \"SYNTHETIC-EU-001\",\n    \"revision\": \"forecast-1\"\n  },\n  \"projectId\": \"fixture-profile-a\",\n  \"profileRevision\": \"profile-v1\",\n  \"sourceState\": \"forecast\",\n  \"outcome\": \"unknown\",\n  \"conditions\": []\n}\n",
+        "sha256": "4f1bf8d56c11a3718a375594a6719e7627a62fc2f5d2327e72b33ba65d3f9c48"
+      }
+    }
+  ],
+  "discovery": [
+    {
+      "id": "both-sources",
+      "label": "Both invented notices after the first two refreshes",
+      "input": {
+        "json": "{\n  \"atStep\": \"first-refresh-eu\",\n  \"asOf\": \"2026-10-06T13:05:00Z\",\n  \"maximumAgeSeconds\": 86400\n}\n",
+        "sha256": "f260c2b8a45571cdcc4a27c9d76d723c09293ad0c6bff97ddc6ee687f2e68f5e"
+      },
+      "outcome": {
+        "json": "[\n  {\n    \"source\": \"grants_gov\",\n    \"noticeId\": \"SYNTHETIC-US-001\",\n    \"revision\": \"original\",\n    \"sponsor\": \"Fictional US Research Office\",\n    \"closesText\": \"2026-11-02T17:00:00\",\n    \"closesInstantUtc\": \"2026-11-02T22:00:00Z\",\n    \"state\": \"current_open_notice\"\n  },\n  {\n    \"source\": \"eu_funding_tenders\",\n    \"noticeId\": \"SYNTHETIC-EU-001\",\n    \"revision\": \"forecast-1\",\n    \"sponsor\": \"Fictional European Methods Programme\",\n    \"closesText\": \"2026-11-02\",\n    \"closesInstantUtc\": null,\n    \"state\": \"forecast\"\n  }\n]\n",
+        "sha256": "c2ce24730bc721ba0d90fad82653aa14df562327bb7fcba1baae19edde9e610e"
+      }
+    }
+  ]
+}
