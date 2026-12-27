@@ -50,7 +50,7 @@ describe.skipIf(!url)("changing one person's access on PostgreSQL", () => {
       timeZone: "America/New_York", localTime: "17:00", calendarId: "us-fictional", holidays: [], skippedTime: "shift_forward", repeatedTime: "first", maximumSnapshotAgeHours: 24, paused: false, recipients: [reader("board"), reader("bank")] });
     expect(schedule.status).toBe(201); scheduleId = schedule.body.scheduleId;
     await admin`insert into browser_sessions(id, organization_id, user_id, identity_subject, sign_in_digest, created_at, expires_at)
-      select ${randomUUID()}, ${ORG}, id, identity_subject, ${"d".repeat(64)}, now(), now() + interval '30 minutes' from users where id = ${id("chair")}`;
+      select ${randomUUID()}, ${ORG}, id, identity_subject, ${"d".repeat(64)}, date_trunc('milliseconds', now()), now() + interval '30 minutes' from users where id = ${id("chair")}`;
   }, 120_000);
   afterAll(async () => { await repository?.close(); await admin?.end(); });
 
@@ -72,6 +72,7 @@ describe.skipIf(!url)("changing one person's access on PostgreSQL", () => {
     for (const person of ["board", "chair"] as const) {
       const what = { kind: "removal", userId: id(person) }, { body: { plan, planSha256 } } = await trial("finance", what), key = `remove-${person}`;
       const answers = await Promise.all(Array.from({ length: 4 }, () => change("finance", what, planSha256, key)));
+      expect(answers.map(row => row.body.error).filter(Boolean), person).toEqual([]);
       expect(answers.map(row => row.status).sort()).toEqual([200, 200, 200, 201]);
       expect(answers[0]!.body).toMatchObject({ plan, planSha256, by: id("finance"), sessionsEnded: person === "chair" ? 1 : 0 });
       expect(new Set(answers.map(row => row.body.receiptId)).size).toBe(1);
