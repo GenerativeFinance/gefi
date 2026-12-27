@@ -6,22 +6,24 @@ All data in this work is synthetic. No application was submitted, no funder cont
 
 ## Open stack, in merge order
 
-Each PR contains the ones above it. Use merge commits. On 27 December all hosted checks of #2177 passed on `8914b7e3e`, and the required check of #2164 on `a9696619e`. The heads above are newer: they include main `8741668db`, and their hosted checks have not run yet.
+Each PR contains the ones above it. Use merge commits. They include main `8741668db`.
+
+**Hosted checks, 27 December.** On the heads before these, every check passed on all six except the image scan. That scan fails on every branch, because one shared base image has a high finding with a fix. #2167 fixes it and is open. On the heads below, #2164 has finished with the same result, and each of the other five had one check still running when this was written.
 
 | PR | Head | Migration | What it adds |
 |---|---|---|---|
-| #2164 | `918106a64` | 0065 to 0068 | Joins #2126, #2131, #2135 and #2137 (funding, reports, schedules, control register) to main |
-| #2170 | `d61139634` | 0069 | Stored upload quarantine (#1536) |
-| #2173 | `e2037ae1b` | 0070 | Bounded audit exports (#1557) |
-| #2177 | `cbca60584` | 0071 | Funding gaps calculated from approved cash results (#1568) |
-| #2179 | `95d20ec49` | 0072 | Dated CSV uploads and stored dated views (#1538) |
-| #2184 | `d4bec68c8` | none | Journey from an uploaded file to an audit export and the exit (#1579), with two fixes to the exit export |
+| #2164 | `3cad1f3f1` | 0065 to 0068 | Joins #2126, #2131, #2135 and #2137 (funding, reports, schedules, control register) to main |
+| #2170 | `d2635b8be` | 0069 | Stored upload quarantine (#1536) |
+| #2173 | `3ff40adb6` | 0070 | Bounded audit exports (#1557) |
+| #2177 | `3293f8ae3` | 0071 | Funding gaps calculated from approved cash results (#1568) |
+| #2179 | `368eb008b` | 0072 | Dated CSV uploads and stored dated views (#1538) |
+| #2184 | `74f7d55c0` | none | Journey from an uploaded file to an audit export and the exit (#1579), with two fixes to the exit export |
 
 Numbers held by other open PRs: #2051 and #1972 use 0056 and 0057, #2130 uses 0058, #2111 uses 0060 and 0061, #2154 uses 0063 and 0064. The journal must stay in time order. If a lower number merges after this stack, its journal time must be moved later.
 
 ## Local results
 
-Every suite below was run again on the new heads and passes. Row-level security, routes and the exit export are 197 cases on the last head.
+The last two rows are the current heads of #2164 and #2184. The earlier rows are older heads, and each suite was run again after main was merged on 27 December.
 
 PostgreSQL 16 on an unprivileged user, Node 22. Hosted CI uses Node 24.
 
@@ -34,6 +36,8 @@ PostgreSQL 16 on an unprivileged user, Node 22. Hosted CI uses Node 24.
 | `8914b7e3e` | row-level security and routes; schemas; API | 178, 953 and 833 pass |
 | `c9919e080` | uploads and dated views; dataset rights; funding records | 15, 22 and 20 pass |
 | `c9919e080` | row-level security and routes; schemas; API | 182, 962 and 833 pass |
+| `3cad1f3f1` | funding records and routes; reports, schedules, journey, restore; API | 20, 42 and 847 pass |
+| `74f7d55c0` | funding records, routes; reports, schedules, funding gaps, journey, restore; CI unit tests | 20, 55 and 2,362 pass |
 
 ## Defects found
 
@@ -41,32 +45,34 @@ PostgreSQL 16 on an unprivileged user, Node 22. Hosted CI uses Node 24.
 
 **Cleared uploads.** In #2170, once retention cleared one upload's records, listing and completing uploads failed for the whole project. #2179 fixes it.
 
+**Recalled model.** After a model's cash policy was revoked, its report stopped, but a funding package on the same run could still be exported. #2164 and #2177 now use the cash service's rule. The #1579 rehearsal found it.
+
 **Exit export.** Main now stops an exit at any unclassified table. This stack adds eight tables, and Git merged that without a conflict. Each PR now classifies its own tables.
 
 ## Issues
 
-"Not audited" means the PRs were matched by their references only. Their criteria have not been checked one by one.
+The rows below were checked against main `8741668db` on 27 December: #61, #83, #85, #1231, #1266, #1269, #1275, #1276, #1517, #1574, #1575 and #1576. The check read the code, the test names and the recorded results. It is not the independent review that closing needs.
 
 ### Identity and tenancy
 
 | Issue | Where it stands | Next step or blocker |
 |---|---|---|
-| #61 | On main; no open PR names it | Not audited |
-| #83 | #1899 open | Not audited |
-| #1231 | #2145, #2151 open | Not audited |
-| #1275 | Hash chain on main; #2113, #2148, #2151 open | Not audited |
-| #1276 | Projects, members, invitations and grants on main; #2134, #2143, #2148 open | Not audited |
-| #1517 | Access review in #1903 | Not audited |
-| #1518 | Exit export on main; freeze and restore check in #2154. The stack adds its tables and uploaded files | Not audited |
+| #61 | Sign-in, relay and refusals on main, on fixture providers. Tenant isolation and outage tests on main | Hosted sign-in needs the owner: OAuth settings, secrets and a relay deployment |
+| #83 | Governance reviews on main: a stale scope, a failed or missing proof or evaluation and a wrong actor are refused (`governance.test.ts`). One review per evidence bundle (#1899) is on main too | Criterion 4: no deployment adapter is configured, so nothing has really been promoted. Owner decision, then an independent review |
+| #1231 | Every sign-in state has a named test. Cases SR-01 to SR-04 cover stored cash, fund-cash and valuation runs. All on main | Check the dataset-rights part surface by surface, then an independent review |
+| #1275 | **Closed** 27 December, with hosted results | None |
+| #1276 | **Closed** 27 December, with hosted results | None |
+| #1517 | The access review is on main, but the head of #1903 has one more commit. No enterprise identity connection, group mapping, dry run or second approver for elevated access exists | Three of four criteria are not built. The identity provider is the owner's choice |
+| #1518 | Exit export on main. Freeze and restore check in #2154. The stack adds its tables and uploaded files | #2154 |
 
 ### Financial data
 
 | Issue | Where it stands | Next step or blocker |
 |---|---|---|
-| #85 | Snapshots, policies and lapses on main | Not audited. #2170 blocks a snapshot whose file was withdrawn |
+| #85 | Snapshots, corrections, lapsed rights and their recorded handling on main. #2170 blocks a snapshot whose file was withdrawn | The owner must say whether a declared input origin meets criterion 1 (proposed 14 December). Carrying out a deletion stays with an operator |
 | #1252 | Register on main; #2123 open | Counsel reviews each source |
 | #1253 | Tested rule in #2164 | No scheduled retention job (#1521). Counsel reviews the retention table |
-| #1266 | On main; #1926 open | Not audited |
+| #1266 | Cash (#1435) and valuation (#1926) paths are on main with tests for every code criterion. #1926 still shows as open, but its head is in main | The owner's reading of #85, criterion 1. Then an independent review |
 | #1536 | #2170 and #2179, CSV only | Workbooks, an isolated job (#1521), a timer for expiry |
 | #1537 | Rule in #2164. Enforced for calculation, reports, uploads, dated views, funding gaps and funding exports | AI use and the remaining export paths |
 | #1538 | #2179 stores views over admitted files | No run reads a view yet; backtest inputs are in #2051 |
@@ -93,20 +99,20 @@ PostgreSQL 16 on an unprivileged user, Node 22. Hosted CI uses Node 24.
 | #1568 | #2177 | Fees, repayment, debt limits and dilution; GF-M42 to GF-M44 |
 | #1569, #1571, #1572, #1573 | Stored, served and tested in #2164 | Independent review and a screen |
 | #1570 | Tested rule in #2164 | Stored sponsorships and bounties |
-| #1576 | #2047 open, synthetic invoice | Not audited |
+| #1576 | #2047: an offline reference on synthetic events. The API makes none of the entitlement checks | Start condition not met: no approved pilot or test billing. The owner confirms the billable unit (a job or an attempt) |
 | #1233 | No PR runs the fixture | The owner names the component under test |
 
 ### AI, assurance and qualification
 
 | Issue | Where it stands | Next step or blocker |
 |---|---|---|
-| #1574 | #2140 open | Not audited |
-| #1575 | #2130 open, conflicts with main | Not audited |
+| #1574 | The gate, the operation list and 18 + 12 cases are on main. The gate is off and connected to no route or provider. #2140 is open | An approved provider and counsel (#1257). The case texts are ours, because the R25 set is not in the repository. Accuracy is not measured |
+| #1575 | Rules for mapping, explanation, scenario and draft are on main, with no route. Storage is in #2130, which is open | #2130 needs main merged. Real suggestions wait on #1574 |
 | #1577 | No open PR | Offline receipt check and a two-architecture run |
 | #1578 | Synthetic part on main (#1948) | Federation is deferred by the owner (1257-6) |
-| #1269 | No open PR names it | Not audited |
+| #1269 | On main. Session 06 checked every criterion on 25 December: all met except the agreed merge order, partly met | The owner accepts that row, then it can close |
 | #1270 | #2156 and #2044 mention it | A human engineer outside the programme for the final reproduction |
-| #1579 | Journey test in #2164; #1914 open | Upload, backtest, audit export and tenant exit are not in one rehearsal yet |
+| #1579 | #2184: own file, reports, funding, correction, audit export, exit and restore, a failed calculation, a request limit, a recalled model, shutdown and a second institution | A challenger run, measured thresholds, a spending cap on a job, and the freeze from #2154 |
 
 ### Owner decisions and trackers
 
@@ -134,9 +140,9 @@ The platform treats each missing item as a refusal: only fictional funders, only
 ## Next, in order
 
 1. #2154 and other PRs that add tables must classify them for the exit export too.
-2. Read the hosted checks of the five PRs and fix what they find.
+2. After #2167 merges: merge main into the stack and into this branch, then read the hosted checks.
 3. #1538: bind a stored view to a backtest once #2051 is on main.
-4. #1579, after #2184: a backtest or challenger, a failed job, a cap breach, a recalled model, rollback, and the freeze from #2154.
+4. #1579, after #2184: a challenger run, a spending cap on a job, measured thresholds, and the freeze from #2154.
 5. #1257 (owner and counsel): may results from an institution's own uploaded data be passed on? Until then no report copy or funding package can be made from them.
 6. #1537 on AI use, then #1558, #1567, #1570 and #1540.
-7. Audit the issues marked "Not audited" criterion by criterion.
+7. #1517: dry-run provisioning and a second approver for elevated access. Neither needs the identity provider.
