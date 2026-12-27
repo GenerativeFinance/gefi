@@ -19,13 +19,13 @@
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
     "noAdmittedEvidence": 31,
-    "declaredVersions": 151,
+    "declaredVersions": 154,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 4,
     "studyOutcomeDisagreementPairs": 5,
-    "modelsWithRoutedApiVersion": 22,
+    "modelsWithRoutedApiVersion": 25,
     "ownersAssigned": 0
   },
   "models": [
@@ -1275,10 +1275,20 @@
         "merger-accrual-2026-12-04",
         "merger-forecast-2026-12-04"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "merger-1.0.0",
+          "file": "merger-1.0.0.json",
+          "sha256": "9979b05fcad8e85fec5757a17af4155f7a37947250c76a47e56c221313c43efa",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "merger-1_0_0"
+      ],
       "issue": 134,
       "owner": "unassigned"
     },
@@ -1333,10 +1343,20 @@
         "accretion-forecast-2026-12-04",
         "accretion-sensitivity-2026-12-04"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "accretion-dilution-1.0.0",
+          "file": "accretion-dilution-1.0.0.json",
+          "sha256": "3edeac27d65a3551b9e1f8daac41e985bb6c24d916ebaaa7b7d6275b8808fd37",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "accretion-dilution-1_0_0"
+      ],
       "issue": 135,
       "owner": "unassigned"
     },
@@ -1371,10 +1391,20 @@
       "referencePlans": [
         "lbo-2026-12-04"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "lbo-1.0.0",
+          "file": "lbo-1.0.0.json",
+          "sha256": "c75fdd4afb2606592fbc2e5b3e1e2aa9cfb23c62a2776b095537ced72b30c4f0",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "lbo-1_0_0"
+      ],
       "issue": 136,
       "owner": "unassigned"
     },
