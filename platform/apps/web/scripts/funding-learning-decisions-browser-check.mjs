@@ -252,6 +252,7 @@ try {
     await page.getByLabel("Report concern").fill("The prompt does not say which growth rates were compared.");
     await page.getByRole("button", { name: "Keep an unsubmitted report draft" }).click();
     await page.getByText("Kept in page memory only. No moderator was contacted; reloading clears this draft.").waitFor();
+    await page.locator("main:has(h1) dl").first().filter({ hasText: /1 · kept in page memory only/ }).waitFor(); // The count follows the message.
     assert.match(await page.locator("main:has(h1) dl").first().innerText(), /Report drafts\s+1 · kept in page memory only/);
     if (width !== 1440) await page.screenshot({ path: `${output}/groups-${width}.png`, fullPage: true });
 
