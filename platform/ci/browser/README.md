@@ -258,7 +258,7 @@ fixed here:
 `inventory.json` assigns every script:
 
 - `pr-journeys`: the five above.
-- `nightly-url-01` … `nightly-url-12`: about twelve scripts each, which need only a served build.
+- `nightly-url-01` … `nightly-url-14`: about twelve scripts each, which need only a served build.
 - `nightly-self-hosted`: scripts that start their own fixture servers.
 - No batch, with a named `skip_reason`: scripts that need a database, a Python service or another worktree.
 

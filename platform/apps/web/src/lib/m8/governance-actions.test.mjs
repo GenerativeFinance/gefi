@@ -58,3 +58,18 @@ test("only a confirmed 2xx body is recorded; each refusal code is named", () => 
   assert.equal(actionOutcome("finding", null, null).tone, "unknown");
   assert.equal(actionOutcome("finding", 503, { error: "evidence_adapter_unavailable" }).tone, "refused");
 });
+
+test("no decision is offered once every assigned reviewer has decided; findings stay open", () => {
+  const decided = (effectiveStatus, ...actors) => ({ ...record(effectiveStatus),
+    review: { id: reviewId, requestedBy: "a", reviewerIds: ["r1", "r2"] },
+    decisions: actors.map((actorId) => ({ actorId, decision: "approve", createdAt: "2026-12-20T10:00:00.000Z" })) });
+  const one = offeredActions(decided("pending", "r1"));
+  assert.deepEqual([one.approve, one.reject, one.decisionClosed], [true, true, null]);
+  const all = offeredActions(decided("pending", "r1", "r2"));
+  assert.deepEqual([all.approve, all.reject, all.finding, all.closedReason], [false, false, true, null]);
+  assert.match(all.decisionClosed, /does not count all of those approvals now.*request a new review/);
+  const open = offeredActions(decided("findings_open", "r1", "r2"));
+  assert.deepEqual([open.approve, open.reject, open.finding], [false, false, true]);
+  assert.match(open.decisionClosed, /findings can still be resolved/);
+  assert.equal(offeredActions(decided("approved", "r1", "r2")).decisionClosed, null);
+});

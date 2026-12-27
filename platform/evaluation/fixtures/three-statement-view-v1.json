@@ -1,0 +1,56 @@
+{
+  "schema": "gefi.three-statement-view-plan.v1",
+  "scope": "public_synthetic_reference_only",
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/three_statement.py",
+    "sourceRevision": "2cccac364394da8207878b9885fe03c902203324",
+    "sha256": "4398f229bfd797d6ef7c83dc1b81f56906b07a6111f2ea6e4366ba5ae9258b28"
+  },
+  "input": {
+    "modelId": "synthetic-maker",
+    "currency": "USD",
+    "minorDigits": 0,
+    "opening": {
+      "cashMinor": "10000",
+      "receivablesMinor": "10000",
+      "inventoryMinor": "5000",
+      "ppeMinor": "30000",
+      "payablesMinor": "5000",
+      "termDebtMinor": "20000",
+      "revolverMinor": "0",
+      "paidInCapitalMinor": "20000",
+      "retainedEarningsMinor": "10000"
+    },
+    "sources": { "newDebtMinor": "40000", "newEquityMinor": "10000", "cashUsedMinor": "2000" },
+    "uses": { "repayDebtMinor": "20000", "assetPurchaseMinor": "30000", "feesMinor": "2000" },
+    "terms": {
+      "monthsPerPeriod": 12,
+      "receivableDays": 36,
+      "inventoryDays": 36,
+      "payableDays": 36,
+      "openingPpePeriods": 3,
+      "assetLifePeriods": 5,
+      "interestBps": 1000,
+      "interestBasis": "average",
+      "taxBps": 2500,
+      "minimumCashMinor": "0",
+      "revolverLimitMinor": "100000",
+      "maxIterations": 200
+    },
+    "periods": [
+      { "id": "Y1", "revenueMinor": "120000", "costOfSalesMinor": "60000", "operatingExpenseMinor": "30000", "capexMinor": "10000", "debtRepaymentMinor": "10000" },
+      { "id": "Y2", "revenueMinor": "150000", "costOfSalesMinor": "80000", "operatingExpenseMinor": "30000", "capexMinor": "0", "debtRepaymentMinor": "10000" }
+    ]
+  },
+  "cases": [
+    { "id": "worked-case", "label": "Worked case", "changes": [] },
+    { "id": "credit-line-needed", "label": "Credit line needed", "changes": [["terms", "minimumCashMinor", "20000"]] },
+    { "id": "credit-line-too-small", "label": "Credit line too small", "changes": [["terms", "minimumCashMinor", "20000"], ["terms", "revolverLimitMinor", "10000"]] },
+    {
+      "id": "interest-never-settles",
+      "label": "Interest never settles",
+      "changes": [["terms", "minimumCashMinor", "20000"], ["terms", "interestBps", 30000], ["terms", "revolverLimitMinor", "9000000000000000000"]]
+    },
+    { "id": "money-does-not-match", "label": "Money raised does not match", "changes": [["sources", "newEquityMinor", "9999"]] }
+  ]
+}

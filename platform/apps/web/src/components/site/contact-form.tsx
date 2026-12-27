@@ -16,7 +16,7 @@ import { useBrowserOffline } from "./use-browser-offline";
  * or not; offline, nothing is sent and the entries stay.
  */
 const TOPICS = [
-  { id: "access", label: "Access to save work and use my own data" },
+  { id: "access", label: "Access to save work", hint: "Using your own company data is a separate, later step." },
   { id: "demo", label: "A call back to see a demo (nothing is booked until you confirm a time)" },
   { id: "model", label: "Suggest a model" },
   { id: "privacy", label: "A privacy question" },
@@ -93,9 +93,9 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
         <legend className="b" style={{ marginBottom: 10 }}>What do you need?</legend>
         <div className="stack" style={{ gap: 4 }}>
           {TOPICS.map((t) => (
-            <label key={t.id} className="row" style={{ gap: 10, minHeight: 44, flexWrap: "nowrap" }}>
+            <label key={t.id} className="row" style={{ gap: 10, minHeight: 44, padding: "4px 0", flexWrap: "nowrap" }}>
               <input type="radio" name="topic" value={t.id} checked={topic === t.id} onChange={() => setTopic(t.id)} />
-              {t.label}
+              <span>{t.label}{t.hint && <span className="sm mu" style={{ display: "block" }}>{t.hint}</span>}</span>
             </label>
           ))}
         </div>
