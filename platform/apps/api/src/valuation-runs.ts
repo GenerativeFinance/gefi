@@ -100,6 +100,11 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M08 lists one row for each month of the supplied path.
+const mortgagePathInput = z.looseObject({ loan: z.looseObject({ id: z.string(), servicerId: z.string(), vintage: z.string(), currency: z.string(), remainingTermMonths: z.number(), loanAgeMonths: z.number() }),
+  scenario: z.looseObject({ id: z.string(), sourceId: z.string(), asOfDate: z.string(), months: z.array(z.looseObject({ month: z.string() })) }), horizonMonths: z.number() });
+const mortgagePathOutput = z.looseObject({ model: z.literal("GF-M08"), modelVersion: z.string(), computationStatus: z.literal("completed"), loanId: z.string(), servicerId: z.string(), vintage: z.string(), currency: z.string(),
+  scenario: z.unknown(), periods: z.array(z.looseObject({ month: z.number(), calendarMonth: z.string(), loanAgeMonths: z.number() })), terminal: z.looseObject({ massConserved: z.literal(true), survivorsMatured: z.boolean() }) });
 // GF-M50 lists one row for each payment date, with every note by rank and every test in the supplied order.
 const noteWaterfallInput = z.looseObject({ currency: z.string(), minorDigits: z.number(), closingDate: z.string(), waterfallVersion: z.string(),
   tranches: z.array(z.looseObject({ id: z.string(), priority: z.number(), openingBalanceMinor: z.string() })), triggers: z.array(z.looseObject({ id: z.string() })),
@@ -234,6 +239,18 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "mortgage-hazard-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = mortgagePathOutput.parse(output), { loan, scenario, horizonMonths } = mortgagePathInput.parse(input), months = scenario.months.map(({ month }) => month);
+    if (result.modelVersion !== tag || canonical([result.loanId, result.servicerId, result.vintage, result.currency]) !== canonical([loan.id, loan.servicerId, loan.vintage, loan.currency])
+        || canonical(result.scenario) !== canonical({ id: scenario.id, sourceId: scenario.sourceId, asOfDate: scenario.asOfDate, firstMonth: months[0], lastMonth: months.at(-1) })
+        || horizonMonths !== months.length || result.periods.length !== horizonMonths || result.terminal.survivorsMatured !== (horizonMonths === loan.remainingTermMonths)
+        || result.periods.some((row, index) => row.month !== index + 1 || row.calendarMonth !== months[index] || row.loanAgeMonths !== loan.loanAgeMonths + index + 1)) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "securitization-1_2_0") {
     const refusal = proofRefusal.safeParse(output);

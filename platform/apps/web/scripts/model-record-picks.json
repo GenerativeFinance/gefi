@@ -282,46 +282,140 @@
   },
   "GF-M08": {
    "version": {
-    "file": "mortgage-hazard-1.0.0.json",
-    "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded study of made-up mortgages measured this one, and that study failed. The newer version takes one market rate and one house price index for each month. Its file says that it was not studied.",
-    "measuredIn": ["platform/evaluation/protocols/gfm08-mortgage-competing-risk-v1.json"],
-    "others": ["mortgage-hazard-1.1.0.json"]
+    "file": "mortgage-hazard-1.1.0.json",
+    "chosenBy": "admitted",
+    "others": [
+     "mortgage-hazard-1.0.0.json"
+    ]
    },
    "question": [
-    {"kind":"study","file":"platform/evaluation/protocols/gfm08-mortgage-competing-risk-v1.json"},
-    {"kind":"use_case","at":"estimate-credit-losses","model":"mortgage-default-prepay"}
+    {
+     "kind": "study",
+     "file": "platform/evaluation/gfm_protocols/GF-M08.json",
+     "at": "researchQuestion.question"
+    },
+    {
+     "kind": "use_case",
+     "at": "estimate-credit-losses",
+     "model": "mortgage-default-prepay"
+    }
    ],
    "outputs": [
-    {"path":"terminal.cumulativeDefault","label":"Chance that the loan has defaulted by the end","kind":"probability","unit":"rounding.probabilities","words":"Internal probability allocations use a half-even 1e-40 grid, with exact mass and balance reconciliation before display."},
-    {"path":"terminal.cumulativePrepay","label":"Chance that the loan was paid off early","kind":"probability","unit":"rounding.probabilities","words":"Internal probability allocations use a half-even 1e-40 grid, with exact mass and balance reconciliation before display."},
-    {"path":"totalsMinor.loss","label":"Expected loss over all months","kind":"minor_units","unit":"units.money"}
+    {
+     "path": "terminal.cumulativeDefault",
+     "label": "Chance that the loan has defaulted by the end",
+     "kind": "probability",
+     "unit": "rounding.probabilities",
+     "words": "Internal probability allocations use a half-even 1e-40 grid, with exact mass and balance reconciliation before display."
+    },
+    {
+     "path": "terminal.cumulativePrepay",
+     "label": "Chance that the loan was paid off early",
+     "kind": "probability",
+     "unit": "rounding.probabilities",
+     "words": "Internal probability allocations use a half-even 1e-40 grid, with exact mass and balance reconciliation before display."
+    },
+    {
+     "path": "totalsMinor.loss",
+     "label": "Expected loss over all months",
+     "kind": "minor_units",
+     "unit": "units.money"
+    }
    ],
    "inputs": [
-    {"path":"loan.balanceMinor","label":"Loan balance","kind":"minor_units","unit":"units.money"},
-    {"path":"loan.noteRatePercent","label":"Interest rate of the loan","kind":"percent","unit":"units.scenario","words":"Annual rates expressed in percentage units (6.5 means 6.5%)"},
-    {"path":"loan.propertyValueMinor","label":"Value of the property","kind":"minor_units","unit":"units.money"},
-    {"path":"scenario.marketRatePercent","label":"Market interest rate","kind":"percent","unit":"units.scenario","words":"Annual rates expressed in percentage units (6.5 means 6.5%)"},
-    {"path":"scenario.lossSeverity","label":"Share of the balance lost in a default","kind":"number","unit":"units.scenario","words":"loss severity in [0,1]"}
+    {
+     "path": "loan.balanceMinor",
+     "label": "Loan balance",
+     "kind": "minor_units",
+     "unit": "units.money"
+    },
+    {
+     "path": "loan.noteRatePercent",
+     "label": "Interest rate of the loan",
+     "kind": "percent",
+     "unit": "units.scenario",
+     "words": "Market rates are annual percentages (6.5 means 6.5%)."
+    },
+    {
+     "path": "loan.propertyValueMinor",
+     "label": "Value of the property",
+     "kind": "minor_units",
+     "unit": "units.money"
+    },
+    {
+     "path": "scenario.months",
+     "label": "Market rate and house-price level of each month",
+     "kind": "rows"
+    },
+    {
+     "path": "scenario.lossSeverity",
+     "label": "Share of the balance lost in a default",
+     "kind": "number",
+     "unit": "units.scenario",
+     "words": "Loss severity is in [0,1]."
+    }
    ],
    "method": {
-    "give": "You give one loan, the value of the property, a model with its coefficients, and a scenario for interest rates and house prices.",
-    "does": "Each month the calculation splits the remaining chance into three parts: the loan defaults, is paid off early, or goes on. The split depends on the age of the loan, the balance against the property value, and the gap between the loan rate and the market rate.",
+    "give": "You give one loan, the value of the property, the coefficients for default and early repayment, and a market rate and a house-price level for each month.",
+    "does": "Each month the calculation splits the remaining chance into three parts: the loan defaults, is paid off early, or goes on. The split depends on the age of the loan, the balance against the property value of that month, and the gap between the loan rate and the market rate of that month.",
     "get": "You get the monthly chances, the expected interest, principal, recovery and loss, and the totals over all months.",
     "rules": [
-     {"file":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","quote":"Hazard model: a monthly multinomial-logit competing-risk model (default, prepay). The inputs are loan age, LTV (scheduled balance over the shocked property value, posted per month) and rate incentive."},
-     {"file":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","quote":"Mass conservation: period event masses sit on a 1e-40 grid, so S + CIF_d + CIF_p = 1 holds exactly."},
-     {"file":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","quote":"Default flows: a defaulting loan pays nothing that month. Its loss is lossSeverity × the opening balance, with same-month recovery and no lag."}
+     {
+      "file": "platform/services/quant-engine/declarations/mortgage-hazard-1.1.0.json",
+      "quote": "the property value in a month is the loan's property value times index / baseHousePriceIndex.",
+      "at": "units.scenario"
+     },
+     {
+      "file": "platform/services/quant-engine/declarations/mortgage-hazard-1.1.0.json",
+      "quote": "No month is interpolated or carried forward.",
+      "at": "missingValues.path"
+     },
+     {
+      "file": "platform/services/quant-engine/declarations/mortgage-hazard-1.1.0.json",
+      "quote": "The hazard form is that of 1.0.0, whose registered synthetic final study failed.",
+      "at": "limitations[0]"
+     }
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/mortgage-hazard-1.0.0-example.json",
-    "inputs": [{"path":"loan.remainingTermMonths","label":"Months left on the loan","kind":"duration","unit":"inputSchema.properties.loan.required[7]","words":"Months"}],
+    "file": "platform/services/quant-engine/tests/reference_studies/mortgage-path-hand-2026-12-27-observed.json",
+    "input": "cases[a_third_defaults_a_third_repays].input",
+    "output": "cases[a_third_defaults_a_third_repays].observed",
+    "working": [
+     "cases[a_third_defaults_a_third_repays].reference"
+    ],
+    "inputs": [
+     {
+      "path": "loan.balanceMinor",
+      "label": "Loan in the example",
+      "kind": "minor_units"
+     },
+     {
+      "path": "scenario.lossSeverity",
+      "label": "Part of a defaulted loan that is lost",
+      "kind": "number"
+     }
+    ],
     "outputs": [
-     {"path":"terminal.survival","label":"Chance that the loan ran to the end","kind":"probability"},
-     {"path":"scheduledPaymentMinor","label":"Regular monthly payment","kind":"minor_units"},
-     {"path":"totalsMinor.interest","label":"Expected interest over all months","kind":"minor_units"}
-    ]
+     {
+      "path": "totalsMinor.defaultedBalance",
+      "label": "Expected balance that defaults",
+      "kind": "minor_units"
+     },
+     {
+      "path": "totalsMinor.recovery",
+      "label": "Expected money recovered after default",
+      "kind": "minor_units"
+     },
+     {
+      "path": "terminal.survival",
+      "label": "Chance that the loan ran to the end",
+      "kind": "probability"
+     }
+    ],
+    "origin": {
+     "at": "scope"
+    }
    }
   },
   "GF-M09": {

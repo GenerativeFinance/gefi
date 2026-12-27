@@ -31,6 +31,7 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M23 LBO | `lbo-1_0_0` | `lbo-1.0.0.json` |
 | GF-M28 Purchase price allocation | `purchase-allocation-1_0_0` | `purchase-allocation-1.0.0.json` |
 | GF-M49 Working capital | `working-capital-1_0_0` | `working-capital-accounting-1.0.0.json` |
+| GF-M08 Mortgage default and prepayment | `mortgage-hazard-1_1_0` | `mortgage-hazard-1.1.0.json` |
 | GF-M50 Securitization | `securitization-1_2_0` | `securitization-1.2.0.json` |
 | GF-M57 Statistical arbitrage | `stat-arb-causal-1_0_0` | `stat-arb-causal-1.0.0.json` |
 | GF-M58 Pairs trading | `pairs-financing-ledger-1_1_0` | `pairs-financing-ledger-1.1.0.json` |
@@ -101,6 +102,7 @@ fees cannot be paid at any price. Otherwise it is `passed`, and prices marked `b
 | GF-M23 | Sources and uses differ at entry (`blocked_entry_funding`), or the debt cannot be paid before the exit (`blocked_debt_funding`) | The exit value is supplied, and lenders may still lose money: read `solvencyStatus` before the return |
 | GF-M28 | A supplied value is unresolved (`blocked_unresolved_valuations`), or the price is below the net assets (`bargain_review_required`) | The allocation is provisional. Nobody has checked the fair values, useful lives or deferred tax |
 | GF-M49 | Never | Every flow is supplied, so it is not a forecast. The separate GF-M49 forecast study failed |
+| GF-M08 | A proof is requested (`UNSUPPORTED_CAPABILITY`) | The caller supplies the coefficients and the path of market rates and house prices. Nothing is estimated or forecast. The final study of version 1.0.0, which has the same form of chances, failed on future months and new servicers. A default and its recovery fall in the same month |
 | GF-M50 | A proof is requested (`UNSUPPORTED_CAPABILITY`). A loss, a failed test or a note without a yield is a result, and its row gives the amount or the reason | Supplied cash of a pool, or constant rates. Nothing is fitted to real loans. The collateral test counts the principal cash of the date. A deal at every limit at once (480 periods, 12 notes, 24 tests) is larger than the 4 MiB that a run may store, and is refused |
 | GF-M57 | A proof is requested (`UNSUPPORTED_CAPABILITY`). A bar without a basket is a result, and its row gives the reason | Supplied prices, loan flags and rates. One market factor. Every basket is filled in full at the closing price, and results are added up, not compounded. A market that grows at an almost constant rate gives very large betas, and the exposure limit then leaves every basket out |
 | GF-M58 | A proof is requested (`UNSUPPORTED_CAPABILITY`). A trade without a loan or above the size limit is a result, and its row says so | Supplied prices, loan terms and rates, at most 2,000 replayed bars. Every trade is filled in full at the closing price. Versions `pairs-trading-1.0.0` and `pairs-financing-ledger-1.0.0` can trade on rounding errors and cannot be run here |

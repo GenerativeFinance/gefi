@@ -60,6 +60,7 @@ const EXAMPLES = [
   { id: "pairs-financing-ledger-1_1_0", experiment: "GF-M58", declaration: "pairs-financing-ledger-1.1.0" },
   { id: "stat-arb-causal-1_0_0", experiment: "GF-M57", declaration: "stat-arb-causal-1.0.0" },
   { id: "securitization-1_2_0", experiment: "GF-M50", declaration: "securitization-1.2.0" },
+  { id: "mortgage-hazard-1_1_0", experiment: "GF-M08", declaration: "mortgage-hazard-1.1.0" },
   { id: "merger-arbitrage-spread-1_0_0", experiment: "GF-M61", declaration: "merger-arbitrage-spread-1.0.0" },
   { id: "avellaneda-stoikov-replay-1_0_0", experiment: "GF-M65", declaration: "avellaneda-stoikov-replay-1.0.0" },
   { id: "deposit-behavior-1_0_0", experiment: "GF-M83", study: "deposit-behavior-2026-12-04" },

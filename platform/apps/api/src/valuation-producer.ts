@@ -204,6 +204,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
+  "mortgage-hazard-1_1_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-mortgage-default-prepay", module: "mortgage_dated_path", entry: "project_mortgage_path", tag: "mortgage-hazard-1.1.0",
+    declarationDigest: "82c5e998a833861e8b0ec3ed7e96d50f17ab9860eb9a03ea052a0fe22e9896b7",
+    dependencies: ["forecast_common", "glm_fit", "mortgage_hazard", "reference_common"],
+  },
   "securitization-1_2_0": {
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
     definitionId: "model-securitization-modeler", module: "securitization_120", entry: "model_securitization", tag: "securitization-1.2.0",
@@ -372,6 +378,10 @@ const moduleHashes: Record<string, string> = {
   strategy_joint_lots: "0b62741056429ad7bc7e6e0e110754bc5b96a585eba3197670b98c9316b10329",
   strategy_nonlinear_costs: "8377de2812ff2bec9769719930d3caf97d0b347a8088598b38770632a1a2003c",
   strategy_outcomes: "71d8ab995cde84839c4f6611baf0c524e045005e560516daaeeee0db233e6b4a",
+  forecast_common: "ef8438dcbc7be2adc02c7bb952f5ee4d3058a35b41af9f8ef7192551f1590fb9",
+  glm_fit: "68504c989576fe258942c7ee6f199e20ab07165fe77c87191ee718607163dc77",
+  mortgage_dated_path: "beaa408b384998d68c0b4df6923ad446c7a0915b4ed90c23c4fbfac7299ff417",
+  mortgage_hazard: "ff61cae7f4f61ec60b6376c5fb18164ed8e95ea7bcc536a06fdf52e2b7489f1d",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

@@ -364,3 +364,37 @@ describe("output rule of securitization-1.2.0 (#162)", () => {
     expect(() => check(usual, { periods: [{ ...periods[0], conservationResidualMinor: "1" }, periods[1]] })).toThrow();
   });
 });
+
+describe("output rule of mortgage-hazard-1.1.0 (#121)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/mortgage-path-hand-2026-12-27-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}) => checkedOutput("mortgage-hazard-1_1_0", "mortgage-hazard-1.1.0", recorded(id).input, { ...recorded(id).observed, ...change });
+  const usual = "a_third_defaults_a_third_repays", { periods, scenario, terminal } = recorded(usual).observed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["older_loans_repay_more_often", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["an earlier version", { modelVersion: "mortgage-hazard-1.0.0" }],
+    ["another loan", { loanId: "another-loan" }],
+    ["another currency", { currency: "EUR" }],
+    ["another scenario", { scenario: { ...scenario, id: "another-path" } }],
+    ["another first month", { scenario: { ...scenario, firstMonth: "2024-11" } }],
+    ["a missing month", { periods: periods.slice(1) }],
+    ["months in another order", { periods: [...periods].reverse() }],
+    ["another age of the loan", { periods: [{ ...periods[0], loanAgeMonths: 1 }, ...periods.slice(1)] }],
+    ["another end of the loan", { terminal: { ...terminal, survivorsMatured: false } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses another model, and chances that do not add up", () => {
+    expect(() => check(usual, { model: "GF-M50" })).toThrow();
+    expect(() => check(usual, { terminal: { ...terminal, massConserved: false } })).toThrow();
+  });
+});
