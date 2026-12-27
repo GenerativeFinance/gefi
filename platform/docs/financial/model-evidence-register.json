@@ -11,21 +11,21 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 49,
-    "experimentPassed": 48,
+    "withExperiment": 52,
+    "experimentPassed": 51,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
-    "noAdmittedEvidence": 29,
-    "declaredVersions": 158,
+    "noAdmittedEvidence": 26,
+    "declaredVersions": 161,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 4,
     "studyOutcomeDisagreementPairs": 5,
-    "modelsWithRoutedApiVersion": 31,
+    "modelsWithRoutedApiVersion": 34,
     "ownersAssigned": 0
   },
   "models": [
@@ -2064,15 +2064,41 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
-      "declaredVersions": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "064cc1697f06a0c28408b98ccd524c4ac6e1d7274314b86270f03c3186742d91",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "cap-table-s04-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "cap-table-s04-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "cap-table-1.0.0",
+          "file": "cap-table-1.0.0.json",
+          "sha256": "85be67ab4775d598ca827abc9a957704588146f44b3b931ba8b5d835992efb77",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
-      "issue": null,
+      "routedApiVersions": [
+        "cap-table-1_0_0"
+      ],
+      "issue": 147,
       "owner": "unassigned"
     },
     {
@@ -2182,15 +2208,41 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
-      "declaredVersions": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "0da5dbaa610fe4ea8439cc8a21ea1bcdcd1c40b0c5f59709dfb0d94d6f33b93d",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "follow-on-s04-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "follow-on-s04-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "follow-on-1.0.0",
+          "file": "follow-on-1.0.0.json",
+          "sha256": "50bf18b07869be47fc25a41340ac72907dc455a290b19da9cd337563e7dd7c7b",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
-      "issue": null,
+      "routedApiVersions": [
+        "follow-on-1_0_0"
+      ],
+      "issue": 150,
       "owner": "unassigned"
     },
     {
@@ -2387,15 +2439,41 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
-      "declaredVersions": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "1b3c7945cdd78f78ba54e95457a820e5c38ece82a8aae54594c7714bbbbd6345",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "capital-budgeting-101-2026-12-15",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "capital-budgeting-101-2026-12-15"
+      ],
+      "declaredVersions": [
+        {
+          "version": "capital-budgeting-1.0.1",
+          "file": "capital-budgeting-1.0.1.json",
+          "sha256": "44e8421c619e589d7d0f5234240063a6df36a74f95d94bce8164da626a31b91b",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
-      "issue": null,
+      "routedApiVersions": [
+        "capital-budgeting-1_0_1"
+      ],
+      "issue": 153,
       "owner": "unassigned"
     },
     {
