@@ -19,7 +19,7 @@ reserves, calls once and settles.
 
 | Action | Who | How |
 |---|---|---|
-| Set the allowance, add or take back a credit | GeFi's operator | `apps/api/src/token-allowance-cli.ts` |
+| Set the allowance, add or take back a credit, settle an unanswered call | GeFi's operator | `apps/api/src/token-allowance-cli.ts` |
 | Read usage by member, project and model | Owner, admin | `GET /v1/usage/tokens?month=YYYY-MM` |
 | Reserve tokens | A member with access to the project | Inside the API only. There is no route |
 
@@ -44,4 +44,3 @@ The recorded answers are private prices, no trials, and a fixed fee invoiced out
 
 - A Stripe subscription does not set an allowance, and buying credits online does not exist.
 - No page shows this yet.
-- The operator command cannot settle an unsettled operation yet.

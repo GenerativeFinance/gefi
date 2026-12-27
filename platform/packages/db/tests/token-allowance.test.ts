@@ -176,6 +176,8 @@ describe.skipIf(!url)("token allowances against PostgreSQL", () => {
     expect(await cli("credit", "pack-1", "201", "never", "synthetic-invoice")).toMatchObject({ code: 1, err: "credit_conflict\n" });
     expect(await cli("plan", month, "1e6", "slip")).toMatchObject({ code: 1, err: "invalid value\n" });
     expect((await cli("plan", month)).code).toBe(3);
+    await createTokenAllowance(repo, ORG).reserve(people.analyst, operation(100, "unanswered"));
+    expect(JSON.parse((await cli("settle", "unanswered", "60", "5")).out)).toMatchObject({ remainingTokens: 4_935, usedTokens: 65, unsettled: [] });
     expect(await verifyAuditChains(url!)).toMatchObject({ ok: true });
   }, 60_000);
 });

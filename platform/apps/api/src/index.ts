@@ -28,7 +28,6 @@ import type { ValuationProducers } from "./valuation-producer.js";
 import {registerBillingRoutes,type BillingOptions} from "./billing.js";
 import {registerGovernanceRoutes,type GovernanceAdapter} from "./governance.js";
 import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
-import { tokenReport } from "./token-allowance.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
@@ -49,6 +48,7 @@ import {
   createBudget,
 } from "./privacy-budget.js";
 import { verifyClientUpdateProof, verifyAggregationProof } from "./zk-verify-client.js";
+import { tokenReport } from "./token-allowance.js";
 import type { Readiness } from "./readiness.js";
 import { visibleAuditEvents } from "./audit-visibility.js";
 
