@@ -12,14 +12,15 @@ import { createApp } from "../../../apps/api/src/index.js";
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
 import { postgresRepository } from "../src/repository.js";
 
-// Models whose registered experiment passed, run in one project on their recorded synthetic study (#142, #143, #154, #155, #157, #158, #159). Each needs
+// Models whose registered experiment passed, run in one project on their recorded synthetic study (#141 to #143, #154, #155, #157 to #159, #161, #195, #202). Each needs
 // its adopted evidence, its version and an activation, in that order. scripts/test-project-evidence.sh starts the database.
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (path: string) => readFileSync(join(root, path));
 const hash = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
 type Input = Record<string, unknown>;
 type Case = { id: string; input: Input; observed: Record<string, unknown> };
-type Model = { experiment: string; versionId: string; tag: string; study: string; passes?: string;
+type Model = { experiment: string; versionId: string; tag: string; declaration?: string; study: string; passes?: string;
+  entry?: (recorded: Case) => Case;
   blocked?: { input: (cases: Case[]) => Input; reason: string } };
 const MODELS: Model[] = [
   { experiment: "GF-M29", versionId: "growth-equity-1_0_0", tag: "growth-equity-1.0.0", study: "growth-equity-2026-12-04",
@@ -41,14 +42,27 @@ const MODELS: Model[] = [
   { experiment: "GF-M46", versionId: "re-underwriting-1_0_0", tag: "re-underwriting-1.0.0", study: "real-estate-2026-12-04", passes: "funded_scenario",
     blocked: { input: cases => cases.find(entry => entry.id === "exit-below-payoff")!.input, reason: "unfunded_scenario" } },
   { experiment: "GF-M47", versionId: "lease-buy-1_0_0", tag: "lease-buy-1.0.0", study: "lease-buy-2026-12-04" },
+  { experiment: "GF-M28", versionId: "purchase-allocation-1_0_0", tag: "purchase-allocation-1.0.0", study: "purchase-allocation-2026-12-04", passes: "computed_provisional",
+    blocked: { input: cases => cases.find(entry => entry.id === "bargain-review")!.input, reason: "bargain_review_required" } },
+  // The study measured one period at a time. The declared entry takes a list, so each case is sent as a forecast of one period.
+  { experiment: "GF-M49", versionId: "working-capital-1_0_0", tag: "working-capital-1.0.0", declaration: "working-capital-accounting-1.0.0", study: "working-capital-2026-12-04",
+    entry: ({ id, input: { currency, minorDigits, opening, ...period }, observed }) => ({ id, input: { currency, minorDigits, opening, periods: [period] },
+      observed: "errorCode" in observed ? observed : { model: "GF-M49", modelVersion: "working-capital-1.0.0", experimentStatus: "not_run",
+        method: "explicit_driver_accounting_baseline", periods: [observed], closing: observed.closing } }) },
+  { experiment: "GF-M83", versionId: "deposit-behavior-1_0_0", tag: "deposit-behavior-1.0.0", study: "deposit-behavior-2026-12-04" },
+  { experiment: "GF-M90", versionId: "lp-treasury-1_0_0", tag: "lp-treasury-1.0.0", study: "treasury-2026-12-03", passes: "computed_provisional",
+    blocked: { input: cases => cases.find(entry => entry.id === "delayed-distribution")!.input, reason: "infeasible_scenario_constraints" } },
 ];
-const casesOf = ({ study }: Model): Case[] => JSON.parse(read(`services/quant-engine/tests/reference_studies/${study}-observed.json`).toString()).cases;
+const casesOf = ({ study, entry }: Model): Case[] => {
+  const { cases } = JSON.parse(read(`services/quant-engine/tests/reference_studies/${study}-observed.json`).toString()) as { cases: Case[] };
+  return entry ? cases.map(entry) : cases;
+};
 
 function verifyPins() {
-  for (const { experiment, versionId, tag } of MODELS) {
+  for (const { experiment, versionId, tag, declaration } of MODELS) {
     const bundle = JSON.parse(read(`ci/fixtures/gfm-admission-${experiment}.json`).toString());
     expect(bundle, experiment).toMatchObject({ experimentId: experiment, status: "passed", producer: { modelVersionId: versionId, version: tag } });
-    expect(JSON.parse(read(`services/quant-engine/declarations/${tag}.json`).toString()).producer, experiment)
+    expect(JSON.parse(read(`services/quant-engine/declarations/${declaration ?? tag}.json`).toString()).producer, experiment)
       .toMatchObject({ modelVersionId: versionId, sha256: bundle.producer.engine.sha256 });
   }
 }
@@ -130,7 +144,7 @@ if (!database) {
         }
         const { wire, output } = await outputOf(response);
         expect(output, id).toEqual(observed);
-        expect(wire, id).toMatchObject((observed.computationStatus ?? "computed") === (member.passes ?? "computed") ? { status: "passed" } : { status: "blocked", reason: observed.computationStatus });
+        expect(wire, id).toMatchObject((observed.computationStatus ?? "computed") === (member.passes ?? "computed") ? { status: "passed" } : { status: "blocked", reason: observed.code ?? observed.computationStatus });
         seen[wire.status as "passed" | "blocked"]++;
       }
       // A result that stops for missing funds or terms is kept, and never reads as passed.
@@ -163,6 +177,18 @@ if (!database) {
     }, 120_000);
     it("GF-M47 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[6]!)).toEqual({ passed: 4, blocked: 0, refused: 2 });
+    }, 120_000);
+    it("GF-M28 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[7]!)).toEqual({ passed: 3, blocked: 2, refused: 2 });
+    }, 120_000);
+    it("GF-M49 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[8]!)).toEqual({ passed: 4, blocked: 0, refused: 2 });
+    }, 120_000);
+    it("GF-M83 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[9]!)).toEqual({ passed: 5, blocked: 1, refused: 1 });
+    }, 120_000);
+    it("GF-M90 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[10]!)).toEqual({ passed: 10, blocked: 6, refused: 3 });
     }, 120_000);
   });
 }
