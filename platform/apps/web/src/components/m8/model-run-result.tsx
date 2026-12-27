@@ -47,7 +47,9 @@ function TableView({ table, run, other, first }: { table: ResultTable; run: Show
   const [all, setAll] = useState(false), [chosen, setChosen] = useState(""), [group, setGroup] = useState("");
   if (!rows.length) return <p className="text-sm">{placeText(table.path)}: this run has no rows.</p>;
   const series = resultSeries(table, run.output).filter(item => new Set(item.points.filter(point => point.plot !== null && point.x !== null).map(point => point.x)).size > 1);
-  const fields = [...new Set(series.map(item => item.field))], field = [chosen, first].find(name => name && fields.includes(name)) ?? fields[0];
+  const fields = [...new Set(series.map(item => item.field))];
+  // Without a main result in this table, the balance at the end of each period says more than the first column.
+  const field = [chosen, first, fields.find(name => /(^|\.)closing[A-Z]/.test(name))].find(name => name && fields.includes(name)) ?? fields[0];
   const groups = [...new Set(series.filter(item => item.field === field).map(item => item.group))];
   // The two runs of a comparison share one group, so a line's colour always means the run there.
   const single = groups.length > MAX_LINES || other !== null && groups.length > 1, only = single ? groups.includes(group) ? group : groups[0]! : null;

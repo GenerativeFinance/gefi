@@ -240,6 +240,13 @@ try {
       await result.getByRole("button", { name: "Save the stored result (JSON)" }).click();
       const { output } = JSON.parse(await readFile(await (await kept).path()));
       assert.deepEqual(rounded ? near(output) : output, rounded ? near(example.output) : example.output, id);
+      if (id === "liquidity-stress-1_0_0") {
+        // Free and restricted cash are groups of values in each day's row. The table shows them, and the free balance is drawn first.
+        const days = result.getByRole("region", { name: "Periods, exact values" });
+        assert.equal(await days.getByRole("columnheader", { name: "Restricted / Closing", exact: true }).count(), 1);
+        assert.equal(await result.getByRole("combobox", { name: "Value to draw" }).first().inputValue(), "free.closingMinor");
+        assert.ok(await days.getByRole("row").last().getByRole("cell", { name: "412,000.00 USD", exact: true }).count() >= 1);
+      }
       // The screen leaves the echoed inputs out, so it must not call their lists empty.
       assert.equal(await result.getByText(/^Input \//).count(), 0, id);
       await noOverflow();
