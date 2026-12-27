@@ -97,7 +97,7 @@ def replay(data):
             tests.append((t['id'], top, bottom, 'not_applicable' if not bottom else 'failed' if sign * (top * MILLION - t['thresholdPpm'] * bottom) > 0 else 'passed', len(above)))
         failed = [t for t in tests if t[3] == 'failed']
         cut = min((t[4] for t in failed), default=len(order))
-        cause = next((t[0] for t in failed if t[4] == cut), None)
+        cause = min((t[0] for t in failed if t[4] == cut), default=None)
         opening = dict(owed)
         line = {i: dict.fromkeys(('interest', 'principal', 'arrears', 'returned', 'loss'), 0) for i in order}
         fee_paid = meet(fee, 'interest', 'reserve')
@@ -150,23 +150,36 @@ def same_ratio(said, own):
 def right_yield(data, own, name, said):
     """the declared reason, or a rate that discounts the receipts to the price"""
     pricing = data.get('investorPricing') or {'purchasePricesMinor': {}}
+    answer = tuple(said.get(k) for k in ('status', 'reason', 'annualRate'))
     price, note = pricing['purchasePricesMinor'].get(name), own['notes'][name]
     if price is None:
         return said == {'status': 'unavailable', 'reason': 'PURCHASE_PRICE_REQUIRED'}
     if said.get('purchasePriceMinor') != price:
         return False
     if note['closingBalanceMinor'] or note['interestShortfallMinor']:
-        return (said['status'], said['reason']) == ('unavailable', 'OUTSTANDING_CLAIM_AT_HORIZON')
+        return answer[:2] == ('unavailable', 'OUTSTANDING_CLAIM_AT_HORIZON')
     flows = [((day - date.fromisoformat(pricing['settlementDate'])).days, a + b) for day, a, b in own['receipts'][name] if a + b]
     if not flows:
-        return (said['status'], said['reason']) == ('undefined', 'no_opposite_sign_cashflows')
-    if said['status'] != 'unique' or said['annualRate'] <= -1:
-        return False
+        return answer[:2] == ('undefined', 'no_opposite_sign_cashflows')
     with localcontext() as context:
         context.prec = 50
-        growth = 1 + Decimal(said['annualRate'])
-        worth = sum(amount * growth ** (-Decimal(days) / 365) for days, amount in flows)
-        return abs(worth - int(price)) <= Decimal(price) / 10 ** 9
+        price = Decimal(price)
+
+        def worth(log_growth):
+            return sum(amount * (-log_growth * days / 365).exp() for days, amount in flows)
+
+        def fits(rate):
+            return rate > -1 and abs(worth((1 + Decimal(rate)).ln()) - price) <= price / 10 ** 9
+        if answer[0] == 'unique':
+            return answer[2] is not None and fits(answer[2])
+        low, high = Decimal(-32), Decimal(32)  # the declared search range for the logarithm of the yearly growth
+        if not worth(low) >= price >= worth(high):
+            return answer == ('inconclusive', 'root_outside_declared_log_rate_bounds', None)
+        for _ in range(140):
+            middle = (low + high) / 2
+            low, high = (middle, high) if worth(middle) > price else (low, middle)
+        # Without a rate, the nearest binary number must really fail to give the price.
+        return answer == ('inconclusive', 'rate_too_close_to_total_loss', None) and not fits(float(low.exp() - 1))
 
 
 def compare(data, out):

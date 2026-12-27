@@ -5,10 +5,11 @@ then fails the test although every note is better covered. Here the numerator is
 scheduled principal, prepayments and recoveries collected in it, all of which goes to the notes on the same date.
 Every other rule is that of 1.1.0, and a deal without a collateral test gives the same cash.
 """
+from decimal import Decimal, localcontext
 from fractions import Fraction
 
 from . import securitization as earlier
-from .cash import NumericalError
+from .cash import NumericalError, day
 from .reference_common import blocked, fields, metadata, ratio
 from .waterfall import largest_remainder
 
@@ -63,8 +64,9 @@ def _waterfall(pool, fees, reserve_terms, tranches, triggers, version):
             tests.append({"id": trigger["id"], "kind": trigger["kind"], "trancheId": trigger["trancheId"], "thresholdPpm": str(trigger["threshold"]),
                           "numeratorMinor": str(numerator), "denominatorMinor": str(denominator),
                           "ratio": earlier._ratio_or_none(numerator, denominator), "state": _state(trigger, numerator, denominator)})
-        # The most senior failed test cuts off the interest of every tranche below it. Of two on one tranche the first counts.
-        breach = min((t for t in tests if t["state"] == "failed"), key=lambda t: order.index(t["trancheId"]), default=None)
+        # The most senior failed test cuts off the interest of every tranche below it. Of two on one tranche the id
+        # decides which is named, so the order of the list does not matter.
+        breach = min((t for t in tests if t["state"] == "failed"), key=lambda t: (order.index(t["trancheId"]), t["id"]), default=None)
         entitled = order if breach is None else order[:order.index(breach["trancheId"]) + 1]
 
         def supported(due, funds):
@@ -160,6 +162,15 @@ def _waterfall(pool, fees, reserve_terms, tranches, triggers, version):
             "feeArrearsMinor": str(fee_arrears), "_cash": cash}
 
 
+def _reproduces(rate, price, settled, receipts):
+    """whether the receipts, discounted at the reported binary rate, give the price to one part in a billion"""
+    with localcontext() as context:
+        context.prec = 50
+        growth = 1 + Decimal(rate)
+        worth = sum(value * growth ** (-Decimal((day(when, "date") - settled).days) / YEAR) for when, value in receipts if value) if growth > 0 else 0
+        return abs(worth - price) <= Decimal(price) / 10 ** 9
+
+
 def model_securitization(c):
     fields(c, earlier.DEAL_FIELDS + " pool" + (" investorPricing" if isinstance(c, dict) and "investorPricing" in c else ""), "securitization")
     meta = metadata(c, MODEL, VERSION)
@@ -174,7 +185,14 @@ def model_securitization(c):
     if sum(t["balance"] for t in tranches) > pool["opening"]:
         raise NumericalError("NOTES_EXCEED_COLLATERAL", "tranches")
     result = _waterfall(pool, fees, reserve, tranches, triggers, c["waterfallVersion"])
+    receipts = result["_cash"]
     earlier._realised_yields(c, closing, tranches, result)
+    for row in result["tranches"]:
+        found = row["realisedYield"]
+        # Close to a total loss within days, a yearly rate is so near -1 that a binary number cannot hold it.
+        if found["status"] == "unique" and not _reproduces(found["annualRate"], int(found["purchasePriceMinor"]), day(c["investorPricing"]["settlementDate"], "settlementDate"), receipts[row["trancheId"]]):
+            row["realisedYield"] = {"status": "inconclusive", "reason": "rate_too_close_to_total_loss", "annualRate": None,
+                                    "purchasePriceMinor": found["purchasePriceMinor"], "basis": found["basis"]}
     result.pop("_cash", None)
     return {**meta, "computationStatus": "computed", "currency": c["currency"], "minorDigits": c["minorDigits"],
             "waterfallVersion": c["waterfallVersion"], "dayCountConvention": earlier.DAY_COUNT, "poolModel": c["pool"]["kind"],

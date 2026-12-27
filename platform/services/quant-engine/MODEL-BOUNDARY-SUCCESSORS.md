@@ -71,6 +71,10 @@ Version 1.1.0 divides the pool after the period's repayments by the notes before
 
 Version 1.2.0 adds the scheduled principal, prepayments and recoveries of the period to the numerator. All of that cash goes to the notes on the same date. Everything else stays as declared, including this: without a failed test, excess interest leaves the deal before a loss of the same date is written down. A deal without a collateral test gives the same amounts in both versions.
 
-A tranche without a price now reports `PURCHASE_PRICE_REQUIRED` in place of `PRICE_AND_DATED_IRR_POLICY_REQUIRED`.
+Three answers are more exact:
+
+- A tranche without a price reports `PURCHASE_PRICE_REQUIRED` in place of `PRICE_AND_DATED_IRR_POLICY_REQUIRED`.
+- A yield is reported only when the reported number discounts the receipts to the price, to one part in a billion. Close to a total loss within weeks it does not, and the answer is `rate_too_close_to_total_loss`.
+- When two tests on the same tranche fail together, the one whose id comes first in the alphabet is named as the cause. Version 1.1.0 names the first in the list.
 
 **Not yet approved.** The rule needs the repository owner's review (#162). Version 1.1.0, its declarations, studies and results stay unchanged.

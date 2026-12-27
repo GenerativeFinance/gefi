@@ -82,6 +82,26 @@ class Securitization120Study(unittest.TestCase):
                 held = sum(int(period["pool"][k]) for k in ("endingBalanceMinor", *COLLECTED))
                 self.assertTrue(all(int(test["numeratorMinor"]) == held for test in period["triggerTests"]))
 
+    def test_the_named_cause_does_not_depend_on_the_order_of_the_tests(self):
+        deal = copy.deepcopy(SPEC["cases"][1]["input"])
+        deal["triggers"].append({"id": "a-second-cover", "kind": "overcollateralization", "trancheId": "junior", "thresholdPpm": 1_100_000})
+        for triggers in (deal["triggers"], deal["triggers"][::-1]):
+            self.assertEqual(current.model_securitization({**deal, "triggers": triggers})["firstDiversion"]["cause"], "a-second-cover")
+
+    def test_a_yield_is_reported_only_when_it_gives_the_price(self):
+        # All cash comes 31 days after the purchase. Yearly growth is (cash / price) ** (365 / 31).
+        deal = copy.deepcopy(SPEC["cases"][0]["input"])
+        deal.update(tranches=[{**deal["tranches"][0], "openingBalanceMinor": "50000", "couponPpmAnnual": 0}], triggers=[])
+        deal["pool"]["periods"] = [{**deal["pool"]["periods"][0], "date": "2025-02-01", "interestMinor": "0", "scheduledPrincipalMinor": "50000", "prepaymentMinor": "0"}]
+        found = {}
+        for price in ("50000", "60000", "300000", "1000000"):
+            deal["investorPricing"] = {"settlementDate": "2025-01-01", "purchasePricesMinor": {"senior": price}}
+            found[price] = current.model_securitization(deal)["tranches"][0]["realisedYield"]
+        self.assertLess(abs(found["50000"]["annualRate"]), 1e-12)
+        self.assertAlmostEqual(found["60000"]["annualRate"], (5 / 6) ** (365 / 31) - 1, 12)
+        self.assertEqual([(found[p]["status"], found[p]["reason"], found[p]["annualRate"]) for p in ("300000", "1000000")],
+                         [("inconclusive", "rate_too_close_to_total_loss", None), ("inconclusive", "root_outside_declared_log_rate_bounds", None)])
+
 
 if __name__ == "__main__":
     unittest.main()
