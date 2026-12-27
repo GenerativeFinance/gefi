@@ -3,38 +3,57 @@
  "id": "GF-M37",
  "slug": "follow-on-advisor",
  "name": "Follow-On Advisor",
- "version": {"state":"absent","sentence":"No version of this model is declared."},
- "question": {"state":"absent","sentence":"No research question is recorded for this model yet."},
+ "version": {
+  "state": "described",
+  "version": "follow-on-1.0.0",
+  "file": "follow-on-1.0.0.json",
+  "source": 1,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/follow_on.py","entry":"gefi_quant.follow_on.follow_on"}
+ },
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"Do the ownership, gains, returns and compared choices of the follow-on engine equal a recomputation from company values, with the best set found one company at a time?","source":0,"place":"researchQuestion.question"},
+  "others": []
+ },
  "outputs": {
-  "state": "names_only",
-  "sentence": "No output is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "state": "declared",
   "main": [
    {"path":"selectedChoices[].choice","label":"Choice for each company","kind":"status","unit":null},
-   {"path":"objectiveExactMinor","label":"Weighted gain of the choice, after its cost","kind":"number","unit":null},
-   {"path":"remainingReserveMinor","label":"Reserve that is left","kind":"number","unit":null},
+   {"path":"objectiveExactMinor","label":"Weighted gain of the choice, after its cost","kind":"minor_units","unit":{"text":"Money is a whole number of minor units of one currency, written as text. minorDigits is 2 for dollars and cents.","place":"units.money"}},
+   {"path":"remainingReserveMinor","label":"Reserve that is left","kind":"minor_units","unit":{"text":"Money is a whole number of minor units of one currency, written as text. minorDigits is 2 for dollars and cents.","place":"units.money"}},
    {"path":"comparisons[].options","label":"Every choice side by side","kind":"rows","unit":null}
   ],
-  "all": {"currency":"string","minorDigits":"integer","comparisons":"array","selectedChoices":"array","committedReserveMinor":"string","remainingReserveMinor":"string","budgetResidualMinor":"string","objectiveExactMinor":"object","scenarioRegretExactMinor":"array","feasibleAllocations":"integer","objectiveWeightsAreProbabilities":"boolean","decisionStatus":"string","concentrationBasis":"string"},
-  "housekeeping": ["model","modelVersion","experimentStatus","assurance"],
-  "source": 0
+  "all": {"currency":"string","minorDigits":"integer","comparisons":"array","selectedChoices":"array","committedReserveMinor":"string","remainingReserveMinor":"string","objectiveExactMinor":"object","scenarioRegretExactMinor":"array","feasibleAllocations":"integer"},
+  "housekeeping": ["model","modelVersion","experimentStatus","assurance","budgetResidualMinor","objectiveWeightsAreProbabilities","decisionStatus","concentrationBasis"],
+  "source": 1
  },
  "inputs": {
-  "state": "names_only",
-  "sentence": "No input is declared for this model. These names come from a recorded test, and no unit is declared for them.",
+  "state": "declared",
   "main": [
-   {"path":"reservesMinor","label":"Reserve of the fund","kind":"number","unit":null},
-   {"path":"companies[].preMoneyMinor","label":"Value of each company before the round","kind":"number","unit":null},
-   {"path":"companies[].maxParticipationMinor","label":"Largest amount the fund may invest","kind":"number","unit":null},
-   {"path":"maxPositionNavPpm","label":"Largest share of the fund in one company, in millionths","kind":"number","unit":null},
+   {"path":"reservesMinor","label":"Reserve of the fund","kind":"minor_units","unit":{"text":"Money is a whole number of minor units of one currency, written as text. minorDigits is 2 for dollars and cents.","place":"units.money"}},
+   {"path":"companies[].preMoneyMinor","label":"Value of each company before the round","kind":"minor_units","unit":{"text":"Money is a whole number of minor units of one currency, written as text. minorDigits is 2 for dollars and cents.","place":"units.money"}},
+   {"path":"companies[].maxParticipationMinor","label":"Largest amount the fund may invest","kind":"minor_units","unit":{"text":"Money is a whole number of minor units of one currency, written as text. minorDigits is 2 for dollars and cents.","place":"units.money"}},
+   {"path":"maxPositionNavPpm","label":"Largest share of the fund in one company","kind":"parts_per_million","unit":{"text":"objectiveWeightPpm and maxPositionNavPpm are in millionths: 1000000 is the whole. The weights are chosen by the user and are not probabilities.","place":"units.weights"}},
    {"path":"scenarios","label":"Exit cases with their weights","kind":"rows","unit":null}
   ],
-  "all": {"currency":"string","minorDigits":"integer","decisionDate":"string","reservesMinor":"string","fundNavMinor":"string","maxPositionNavPpm":"integer","roundPolicy":"string","objective":"string","scenarios":"array","companies":"array"},
-  "housekeeping": [],
-  "source": 0
+  "all": {"currency":"string","minorDigits":"integer","decisionDate":"string","reservesMinor":"string","fundNavMinor":"string","maxPositionNavPpm":"integer","scenarios":"array","companies":"array"},
+  "housekeeping": ["roundPolicy","objective"],
+  "source": 1
  },
  "units": {
   "state": "recorded",
-  "items": [{"text":"money is canonical int64 minor-unit strings, ratios/shares exact Fraction.","source":1,"place":"GF-M37 partial numerical slice — follow-on-1.0.0"}]
+  "items": [
+   {"text":"Money is a whole number of minor units of one currency, written as text. minorDigits is 2 for dollars and cents.","source":1,"place":"units.money"},
+   {"text":"Fields with ExactMinor in the name are exact fractions in minor units.","source":1,"place":"units.exactMoney"},
+   {"text":"ownership, concentration and incrementalMoic are exact fractions. An incrementalMoic of 2 means that the new money doubles.","source":1,"place":"units.ratios"},
+   {"text":"objectiveWeightPpm and maxPositionNavPpm are in millionths: 1000000 is the whole. The weights are chosen by the user and are not probabilities.","source":1,"place":"units.weights"},
+   {"text":"incrementalIrr.annualRate is a decimal rate per year on ACT/365F, with the interval that holds it.","source":1,"place":"units.returns"},
+   {"text":"heldUnits and preRoundUnits are whole numbers of shares.","source":1,"place":"units.shares"},
+   {"text":"feasibleAllocations is a whole number.","source":1,"place":"units.counts"}
+  ]
  },
  "method": {
   "state": "recorded",
@@ -42,14 +61,14 @@
   "does": "The calculation compares three choices for each company: nothing, half or the full amount. It tries every mix that fits the reserve and the limit for one company, and keeps the mix with the highest weighted gain.",
   "get": "You get the choice for each company, the reserve that is left, the ownership and gain of every choice, and how much more the best mix would have gained in each exit case. It is a comparison, not an approved investment decision.",
   "rules": [
-   {"text":"Three choices per company are none/half/full of an explicitly supplied contractual maximum, rounded half-even to a spend minor unit.","source":1,"place":"GF-M37 partial numerical slice — follow-on-1.0.0"},
-   {"text":"Price=pre-money/ pre-round units; total issuance=total round/price.","source":1,"place":"GF-M37 partial numerical slice — follow-on-1.0.0"},
-   {"text":"Objective is undiscounted weighted incremental net exit proceeds","source":1,"place":"GF-M37 partial numerical slice — follow-on-1.0.0"}
+   {"text":"Three choices per company are none/half/full of an explicitly supplied contractual maximum, rounded half-even to a spend minor unit.","source":3,"place":"GF-M37 partial numerical slice — follow-on-1.0.0"},
+   {"text":"Price=pre-money/ pre-round units; total issuance=total round/price.","source":3,"place":"GF-M37 partial numerical slice — follow-on-1.0.0"},
+   {"text":"Objective is undiscounted weighted incremental net exit proceeds","source":3,"place":"GF-M37 partial numerical slice — follow-on-1.0.0"}
   ]
  },
  "example": {
   "state": "recorded",
-  "source": 0,
+  "source": 2,
   "inputPlace": "cases[full-common-base].input",
   "inputs": [
    {"field":0,"place":"reservesMinor","value":"300"},
@@ -64,42 +83,61 @@
    {"field":1,"place":"objectiveExactMinor","value":"200"},
    {"field":2,"place":"remainingReserveMinor","value":"100"},
    {"field":3,"place":"comparisons[0].options","rows":3},
-   {"label":"Cost of the full choice","kind":"number","place":"comparisons[0].options[2].spendMinor","value":"200"},
-   {"label":"Ownership after the full choice","kind":"number","place":"comparisons[0].options[2].ownership","value":"2/15"},
-   {"label":"Ownership after investing nothing","kind":"number","place":"comparisons[0].options[0].ownership","value":"1/15"}
+   {"label":"Cost of the full choice","kind":"minor_units","unit":{"text":"Money is a whole number of minor units of one currency, written as text. minorDigits is 2 for dollars and cents.","place":"units.money"},"place":"comparisons[0].options[2].spendMinor","value":"200"},
+   {"label":"Ownership after the full choice","kind":"ratio","unit":{"text":"ownership, concentration and incrementalMoic are exact fractions. An incrementalMoic of 2 means that the new money doubles.","place":"units.ratios"},"place":"comparisons[0].options[2].ownership","value":"2/15"},
+   {"label":"Ownership after investing nothing","kind":"ratio","unit":{"text":"ownership, concentration and incrementalMoic are exact fractions. An incrementalMoic of 2 means that the new money doubles.","place":"units.ratios"},"place":"comparisons[0].options[0].ownership","value":"1/15"}
   ],
-  "version": {"state":"recorded","text":"follow-on-1.0.0","source":0,"place":"cases[full-common-base].observed.modelVersion"},
-  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":0,"place":"scope","madeUp":true},
+  "version": {"state":"recorded","text":"follow-on-1.0.0","source":2,"place":"cases[full-common-base].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":2,"place":"scope","madeUp":true},
   "working": [
-   {"text":"price 2000/200=10; 1000 round -> 100 new units, post 300; half 100 -> 10 units, full 200 -> 20; ownership none 20/300, half 30/300, full 40/300; exit 6000: half gain 6000/30-100=100, full 6000*2/30-200=200 -> full, MOIC (200+200)/200=2","source":0,"place":"cases[full-common-base].reference"}
+   {"text":"price 2000/200=10; 1000 round -> 100 new units, post 300; half 100 -> 10 units, full 200 -> 20; ownership none 20/300, half 30/300, full 40/300; exit 6000: half gain 6000/30-100=100, full 6000*2/30-200=200 -> full, MOIC (200+200)/200=2","source":2,"place":"cases[full-common-base].reference"}
   ]
  },
- "period": {"state":"absent","sentence":"The period this model covers is not recorded."},
+ "period": {"state":"recorded","items":[{"text":"One decision date and one exit date per scenario. Nothing happens between them.","source":1,"place":"horizon"}]},
  "rounding": {
   "state": "recorded",
   "items": [
-   {"text":"for IRR only, incremental cash proceeds round half-even to minor units before reusing the dated-return helper.","source":1,"place":"GF-M37 partial numerical slice — follow-on-1.0.0"}
+   {"text":"Half of a right rounds half to even to one minor unit. Ownership and gains stay exact. Only the yearly return uses proceeds in whole minor units.","source":1,"place":"rounding"},
+   {"text":"for IRR only, incremental cash proceeds round half-even to minor units before reusing the dated-return helper.","source":3,"place":"GF-M37 partial numerical slice — follow-on-1.0.0"}
   ]
  },
  "missingValues": {
   "state": "recorded",
   "items": [
-   {"text":"Zero incremental spend gives unavailable incremental MOIC/IRR rather than invented return.","source":1,"place":"GF-M37 partial numerical slice — follow-on-1.0.0"}
+   {"text":"Every field is required. concentration is null when the fund has no value, and incrementalMoic is null when nothing is spent. A term that is not supported is refused, and never guessed.","source":1,"place":"missingValues"},
+   {"text":"Zero incremental spend gives unavailable incremental MOIC/IRR rather than invented return.","source":3,"place":"GF-M37 partial numerical slice — follow-on-1.0.0"}
   ]
  },
- "allowedUse": {"state":"absent","sentence":"No allowed use is recorded beyond reading this page."},
- "prohibitedUse": {"state":"absent","sentence":"This model has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "allowedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Compare putting nothing, half or all of a supplied right into each company, under supplied exit values, for review.","source":1,"place":"permittedUse[0]"}
+  ]
+ },
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Making an investment decision, or advising an investor, from this result.","source":1,"place":"prohibitedUses[0]"},
+   {"text":"Reading the weights as probabilities, or the exit values as forecasts.","source":1,"place":"prohibitedUses[1]"}
+  ]
+ },
  "limits": {
   "state": "recorded",
   "items": [
-   {"text":"User-supplied objective weights sum to one million and are not estimated success probabilities.","source":1,"place":"GF-M37 partial numerical slice — follow-on-1.0.0"},
-   {"text":"This is a transparent objective comparison, not an approved investment decision.","source":1,"place":"GF-M37 partial numerical slice — follow-on-1.0.0"},
-   {"text":"Numerical reference only; full GF-M experiment not_run","source":0,"place":"limitations[0]"},
-   {"text":"No regulatory, API availability or complete-workload proof acceptance","source":0,"place":"limitations[1]"}
+   {"text":"The exit values and weights are typed in. Nobody checked whether they are likely.","source":1,"place":"limitations[0]"},
+   {"text":"Common shares only. Preferred rights would change who gets the exit proceeds.","source":1,"place":"limitations[1]"},
+   {"text":"The round is filled in full, also when the fund takes no part. Later rounds, fees and tax are not modelled.","source":1,"place":"limitations[2]"},
+   {"text":"The three choices are nothing, half and all. Amounts in between are not compared.","source":1,"place":"limitations[3]"},
+   {"text":"Gains are not discounted, so a late exit counts as much as an early one. The yearly return shows the difference.","source":1,"place":"limitations[4]"},
+   {"text":"When two sets of choices are equal, the one that spends later in the list of companies is shown.","source":1,"place":"limitations[5]"},
+   {"text":"User-supplied objective weights sum to one million and are not estimated success probabilities.","source":3,"place":"GF-M37 partial numerical slice — follow-on-1.0.0"},
+   {"text":"This is a transparent objective comparison, not an approved investment decision.","source":3,"place":"GF-M37 partial numerical slice — follow-on-1.0.0"}
   ]
  },
  "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
  "sources": [
+  {"path":"platform/evaluation/gfm_protocols/GF-M37.json","sha256":"0da5dbaa610fe4ea8439cc8a21ea1bcdcd1c40b0c5f59709dfb0d94d6f33b93d"},
+  {"path":"platform/services/quant-engine/declarations/follow-on-1.0.0.json","sha256":"50bf18b07869be47fc25a41340ac72907dc455a290b19da9cd337563e7dd7c7b"},
   {"path":"platform/services/quant-engine/tests/reference_studies/follow-on-s04-2026-12-04-observed.json","sha256":"67444d9c2d32f11089c0420852111912b21bd6584770c546c89faab8e8edd73c"},
   {"path":"platform/services/quant-engine/FOLLOW-ON-HANDOFF.md","sha256":"e85c3171bc26c3062e4287eadd589cb5f9a1f8606cfc44c285f19d0b8f7e11dc"}
  ]

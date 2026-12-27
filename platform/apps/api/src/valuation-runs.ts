@@ -91,14 +91,19 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
 const depegOutput = z.object({ model: z.literal("GF-M86"), modelVersion: z.string(), stablecoin: z.string(), asOf: z.string(),
   computationStatus: z.enum(["computed_observed", "insufficient_coverage"]) });
 
-// GF-M35 and GF-M36 either treat every class or contract or refuse the input, so they state no computation status.
-const ids = (key: string) => z.array(z.looseObject({ [key]: z.string() })).min(1).transform(rows => rows.map(row => row[key] as string));
-const completeOutput = moneyContext.extend({ model: z.string(), modelVersion: z.string(), unresolvedClauseCount: z.literal(0) });
-const completeResults = {
-  "conversion-1_0_0": { model: "GF-M36", sent: (input: Record<string, unknown>) => ids("id").parse(input.instruments), output: completeOutput.extend({ instruments: ids("id") }).transform(({ instruments, ...rest }) => ({ ...rest, ids: instruments })) },
+// These versions either treat every row they were sent or refuse the input, so they state no computation status.
+// `sent` is the input list, `rows` the result list that has to name the same ids in the same order.
+type CompleteResult = { model: string; sent: string; rows: string; id: string; sorted?: true; clauses?: true };
+const completeResults: Record<string, CompleteResult> = {
+  "cap-table-1_0_0": { model: "GF-M34", sent: "events", rows: "trace", id: "id" },
   // The result lists the classes in the order of their ids.
-  "waterfall-1_0_0": { model: "GF-M35", sent: (input: Record<string, unknown>) => ids("id").parse(input.classes).sort(), output: completeOutput.extend({ classes: ids("classId") }).transform(({ classes, ...rest }) => ({ ...rest, ids: classes })) },
+  "waterfall-1_0_0": { model: "GF-M35", sent: "classes", rows: "classes", id: "classId", sorted: true, clauses: true },
+  "conversion-1_0_0": { model: "GF-M36", sent: "instruments", rows: "instruments", id: "id", clauses: true },
+  "follow-on-1_0_0": { model: "GF-M37", sent: "companies", rows: "comparisons", id: "companyId" },
+  "capital-budgeting-1_0_1": { model: "GF-M41", sent: "projects", rows: "projects", id: "id" },
 };
+const completeOutput = z.looseObject({ ...moneyContext.shape, model: z.string(), modelVersion: z.string() });
+const idsOf = (rows: unknown, key: string) => z.array(z.looseObject({ [key]: z.string() })).parse(rows).map(row => row[key] as string);
 
 // Where a version's input holds its currency and exponent, when that is not the top level.
 const moneyInputs: Record<string, string> = { "fund-cash-model-1_0_0": "plan", "carve-out-1_0_0": "separation",
@@ -157,10 +162,12 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
-  if (versionId === "conversion-1_0_0" || versionId === "waterfall-1_0_0") {
-    const { model, sent, output: shape } = completeResults[versionId], result = shape.parse(output);
-    if (result.model !== model || result.modelVersion !== tag || result.currency !== expected.currency || result.minorDigits !== expected.minorDigits
-        || canonical(result.ids) !== canonical(sent(input))) {
+  const complete = Object.hasOwn(completeResults, versionId) ? completeResults[versionId] : undefined;
+  if (complete) {
+    const result = completeOutput.parse(output), sent = idsOf(input[complete.sent], "id");
+    if (result.model !== complete.model || result.modelVersion !== tag || result.currency !== expected.currency || result.minorDigits !== expected.minorDigits
+        || (complete.clauses && result.unresolvedClauseCount !== 0)
+        || canonical(idsOf(result[complete.rows], complete.id)) !== canonical(complete.sorted ? sent.sort() : sent)) {
       throw new Error("valuation_output_identity_mismatch");
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;

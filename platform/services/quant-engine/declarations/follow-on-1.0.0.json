@@ -1,0 +1,700 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-follow-on-advisor",
+  "experimentId": "GF-M37",
+  "issue": 150,
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "producer": {
+    "version": "follow-on-1.0.0",
+    "modelVersionId": "follow-on-1_0_0",
+    "module": "gefi_quant.follow_on",
+    "entry": "gefi_quant.follow_on.follow_on",
+    "path": "services/quant-engine/gefi_quant/follow_on.py",
+    "sha256": "5b194c403e469336d5f4e8a7add7b683c4fa55e88a9dd0d4df0ae452687fefb2",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cap_table.py",
+        "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/dated_returns.py",
+        "sha256": "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/fund_performance.py",
+        "sha256": "2eee47c886329768bcdac977e013fc7247edfd988ff0cb28a0a2030c1634dd23"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/sparse_dated_returns.py",
+        "sha256": "776166804f53bac8a74d2ab81c6e87eb08f637432917f325b25d6b13eb956e31"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "version": "v1",
+      "profile": "follow-on-s04-2026-12-04",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M37.json",
+        "sha256": "0da5dbaa610fe4ea8439cc8a21ea1bcdcd1c40b0c5f59709dfb0d94d6f33b93d"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/follow-on-s04-2026-12-04-inputs.json",
+        "sha256": "ee3b5695361dd7e1a34d7edd564a3d655b22bad806a13f486fcd43068bc34f2c"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/follow-on-s04-2026-12-04-observed.json",
+        "sha256": "67444d9c2d32f11089c0420852111912b21bd6584770c546c89faab8e8edd73c"
+      },
+      "outcome": "passed",
+      "outcomeMeaning": "The registered experiment recomputed made-up follow-on rounds by another exact method and got the same ownership, gains and choices. It did not compare a result with a completed exit.",
+      "execution": "Retained registered result is separate from per-call experimentStatus:not_run; replays do not register new attempts."
+    }
+  },
+  "capability": "deterministic",
+  "dataRequirement": "none",
+  "units": {
+    "money": "Money is a whole number of minor units of one currency, written as text. minorDigits is 2 for dollars and cents.",
+    "exactMoney": "Fields with ExactMinor in the name are exact fractions in minor units.",
+    "ratios": "ownership, concentration and incrementalMoic are exact fractions. An incrementalMoic of 2 means that the new money doubles.",
+    "weights": "objectiveWeightPpm and maxPositionNavPpm are in millionths: 1000000 is the whole. The weights are chosen by the user and are not probabilities.",
+    "returns": "incrementalIrr.annualRate is a decimal rate per year on ACT/365F, with the interval that holds it.",
+    "shares": "heldUnits and preRoundUnits are whole numbers of shares.",
+    "counts": "feasibleAllocations is a whole number."
+  },
+  "horizon": "One decision date and one exit date per scenario. Nothing happens between them.",
+  "rounding": "Half of a right rounds half to even to one minor unit. Ownership and gains stay exact. Only the yearly return uses proceeds in whole minor units.",
+  "missingValues": "Every field is required. concentration is null when the fund has no value, and incrementalMoic is null when nothing is spent. A term that is not supported is refused, and never guessed.",
+  "permittedUse": [
+    "Compare putting nothing, half or all of a supplied right into each company, under supplied exit values, for review."
+  ],
+  "prohibitedUses": [
+    "Making an investment decision, or advising an investor, from this result.",
+    "Reading the weights as probabilities, or the exit values as forecasts."
+  ],
+  "limitations": [
+    "The exit values and weights are typed in. Nobody checked whether they are likely.",
+    "Common shares only. Preferred rights would change who gets the exit proceeds.",
+    "The round is filled in full, also when the fund takes no part. Later rounds, fees and tax are not modelled.",
+    "The three choices are nothing, half and all. Amounts in between are not compared.",
+    "Gains are not discounted, so a late exit counts as much as an early one. The yearly return shows the difference.",
+    "When two sets of choices are equal, the one that spends later in the list of companies is shown."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "sharedCodes": [
+      "AMOUNT_RANGE",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "NEGATIVE_DOMAIN"
+    ],
+    "modelCodes": [
+      "COMPANY_LIMIT",
+      "EXIT_SCENARIO_ALIGNMENT",
+      "FUND_NAV_CASH_MARK_RECONCILIATION",
+      "LEDGER_ID",
+      "OBJECTIVE_WEIGHTS_SUM",
+      "ROUND_UNITS_RIGHTS",
+      "SCENARIO_ID_DATE",
+      "SCENARIO_LIMIT",
+      "UNSUPPORTED_PREFERENCE_OR_OBJECTIVE"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "currency",
+      "minorDigits",
+      "decisionDate",
+      "reservesMinor",
+      "fundNavMinor",
+      "maxPositionNavPpm",
+      "roundPolicy",
+      "objective",
+      "scenarios",
+      "companies"
+    ],
+    "properties": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "decisionDate": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "reservesMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "fundNavMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "maxPositionNavPpm": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "roundPolicy": {
+        "const": "common_fixed_round_total_fractional_simulation"
+      },
+      "objective": {
+        "const": "weighted_incremental_net_proceeds_no_discount"
+      },
+      "scenarios": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 5,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "exitDate",
+            "objectiveWeightPpm"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "exitDate": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "objectiveWeightPpm": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          }
+        }
+      },
+      "companies": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "heldUnits",
+            "preRoundUnits",
+            "preMoneyMinor",
+            "roundTotalMinor",
+            "maxParticipationMinor",
+            "currentMarkMinor",
+            "exitEquityByScenarioMinor"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "heldUnits": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "preRoundUnits": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            },
+            "preMoneyMinor": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            },
+            "roundTotalMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "maxParticipationMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "currentMarkMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "exitEquityByScenarioMinor": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "modelVersion",
+      "experimentStatus",
+      "assurance",
+      "currency",
+      "minorDigits",
+      "comparisons",
+      "selectedChoices",
+      "committedReserveMinor",
+      "remainingReserveMinor",
+      "budgetResidualMinor",
+      "objectiveExactMinor",
+      "scenarioRegretExactMinor",
+      "feasibleAllocations",
+      "objectiveWeightsAreProbabilities",
+      "decisionStatus",
+      "concentrationBasis"
+    ],
+    "properties": {
+      "model": {
+        "const": "GF-M37"
+      },
+      "modelVersion": {
+        "const": "follow-on-1.0.0"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "assurance": {
+        "const": "unsupported_complete_workload"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "comparisons": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "companyId",
+            "options"
+          ],
+          "properties": {
+            "companyId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "options": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "choice",
+                  "spendMinor",
+                  "ownership",
+                  "concentration",
+                  "eligible",
+                  "scenarios"
+                ],
+                "properties": {
+                  "choice": {
+                    "enum": [
+                      "none",
+                      "half",
+                      "full"
+                    ]
+                  },
+                  "spendMinor": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,18})$"
+                  },
+                  "ownership": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      }
+                    }
+                  },
+                  "concentration": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "properties": {
+                          "numerator": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          },
+                          "denominator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "eligible": {
+                    "type": "boolean"
+                  },
+                  "scenarios": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "scenarioId",
+                        "totalProceedsExactMinor",
+                        "incrementalNetExactMinor",
+                        "incrementalMoic",
+                        "incrementalIrr"
+                      ],
+                      "properties": {
+                        "scenarioId": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                        },
+                        "totalProceedsExactMinor": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "incrementalNetExactMinor": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          }
+                        },
+                        "incrementalMoic": {
+                          "oneOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "numerator",
+                                "denominator"
+                              ],
+                              "properties": {
+                                "numerator": {
+                                  "type": "string",
+                                  "pattern": "^(0|[1-9][0-9]*)$"
+                                },
+                                "denominator": {
+                                  "type": "string",
+                                  "pattern": "^[1-9][0-9]*$"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "incrementalIrr": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "method",
+                                "status",
+                                "reason",
+                                "annualRate"
+                              ],
+                              "properties": {
+                                "method": {
+                                  "const": "single_sign_change_ACT_365F"
+                                },
+                                "status": {
+                                  "const": "undefined"
+                                },
+                                "reason": {
+                                  "enum": [
+                                    "identically_zero_cashflows",
+                                    "no_opposite_sign_cashflows"
+                                  ]
+                                },
+                                "annualRate": {
+                                  "const": null
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "method",
+                                "status",
+                                "reason",
+                                "annualRate"
+                              ],
+                              "properties": {
+                                "method": {
+                                  "const": "single_sign_change_ACT_365F"
+                                },
+                                "status": {
+                                  "const": "inconclusive"
+                                },
+                                "reason": {
+                                  "enum": [
+                                    "root_outside_declared_log_rate_bounds",
+                                    "iteration_or_residual_limit"
+                                  ]
+                                },
+                                "annualRate": {
+                                  "const": null
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "method",
+                                "status",
+                                "annualRate",
+                                "dayCount",
+                                "lowerAnnualRate",
+                                "upperAnnualRate",
+                                "npvResidualMinor",
+                                "iterations",
+                                "rateAbsoluteTolerance",
+                                "npvAbsoluteToleranceMinor",
+                                "logOnePlusRateBounds"
+                              ],
+                              "properties": {
+                                "method": {
+                                  "const": "single_sign_change_ACT_365F"
+                                },
+                                "status": {
+                                  "const": "unique"
+                                },
+                                "annualRate": {
+                                  "type": "number"
+                                },
+                                "dayCount": {
+                                  "const": "ACT/365F"
+                                },
+                                "lowerAnnualRate": {
+                                  "type": "string"
+                                },
+                                "upperAnnualRate": {
+                                  "type": "string"
+                                },
+                                "npvResidualMinor": {
+                                  "type": "string"
+                                },
+                                "iterations": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 256
+                                },
+                                "rateAbsoluteTolerance": {
+                                  "const": "1e-12"
+                                },
+                                "npvAbsoluteToleranceMinor": {
+                                  "const": "1e-8"
+                                },
+                                "logOnePlusRateBounds": {
+                                  "const": [
+                                    "-32",
+                                    "32"
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "selectedChoices": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "companyId",
+            "choice"
+          ],
+          "properties": {
+            "companyId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "choice": {
+              "enum": [
+                "none",
+                "half",
+                "full"
+              ]
+            }
+          }
+        }
+      },
+      "committedReserveMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "remainingReserveMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "budgetResidualMinor": {
+        "const": "0"
+      },
+      "objectiveExactMinor": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "scenarioRegretExactMinor": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 5,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scenarioId",
+            "numerator",
+            "denominator"
+          ],
+          "properties": {
+            "scenarioId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "numerator": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            },
+            "denominator": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            }
+          }
+        }
+      },
+      "feasibleAllocations": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 6561
+      },
+      "objectiveWeightsAreProbabilities": {
+        "const": false
+      },
+      "decisionStatus": {
+        "const": "scenario_comparison_not_approved_investment"
+      },
+      "concentrationBasis": {
+        "const": "carried_mark_plus_cost_over_unchanged_fund_nav"
+      }
+    }
+  }
+}

@@ -72,6 +72,9 @@ const MODELS: Model[] = [
   // It has no result that stops halfway: contracts that cannot be converted are refused.
   { experiment: "GF-M36", versionId: "conversion-1_0_0", tag: "conversion-1.0.0", study: "conversion-s04-2026-12-04" },
   { experiment: "GF-M35", versionId: "waterfall-1_0_0", tag: "waterfall-1.0.0", study: "waterfall-s04-2026-12-04" },
+  { experiment: "GF-M34", versionId: "cap-table-1_0_0", tag: "cap-table-1.0.0", study: "cap-table-s04-2026-12-04" },
+  { experiment: "GF-M37", versionId: "follow-on-1_0_0", tag: "follow-on-1.0.0", study: "follow-on-s04-2026-12-04" },
+  { experiment: "GF-M41", versionId: "capital-budgeting-1_0_1", tag: "capital-budgeting-1.0.1", study: "capital-budgeting-101-2026-12-15" },
 ];
 /** Every number to 11 decimals, so that two computers agree on it. */
 const rounded = (value: unknown): unknown => typeof value === "number" ? Math.round(value * 1e11) / 1e11 + 0 : Array.isArray(value) ? value.map(rounded)
@@ -242,6 +245,15 @@ if (!database) {
     }, 120_000);
     it("GF-M35 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[19]!)).toEqual({ passed: 6, blocked: 0, refused: 2 });
+    }, 120_000);
+    it("GF-M34 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[20]!)).toEqual({ passed: 5, blocked: 0, refused: 3 });
+    }, 120_000);
+    it("GF-M37 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[21]!)).toEqual({ passed: 5, blocked: 0, refused: 2 });
+    }, 120_000);
+    it("GF-M41 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[22]!)).toEqual({ passed: 5, blocked: 0, refused: 2 });
     }, 120_000);
   });
 }

@@ -134,6 +134,27 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "35b2c4304fd38d133432766e61f14fae5be5ab8c9c1a28a71eb6243a2cab37a0",
     dependencies: ["reference_common"],
   },
+  "cap-table-1_0_0": {
+    // GF-M34 replays supplied share events. It is no share register, and it issues nothing.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-cap-table-manager", module: "cap_table", tag: "cap-table-1.0.0",
+    declarationDigest: "85be67ab4775d598ca827abc9a957704588146f44b3b931ba8b5d835992efb77",
+    dependencies: ["debt", "discounting"],
+  },
+  "follow-on-1_0_0": {
+    // GF-M37 compares supplied exit values. Its weights are no probabilities, and it decides nothing.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-follow-on-advisor", module: "follow_on", tag: "follow-on-1.0.0",
+    declarationDigest: "50bf18b07869be47fc25a41340ac72907dc455a290b19da9cd337563e7dd7c7b",
+    dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "sparse_dated_returns"],
+  },
+  "capital-budgeting-1_0_1": {
+    // GF-M41 1.0.1 checks the capital that 1.0.0 only repeats. It approves no project.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-capital-budgeting-engine", module: "capital_budgeting_101", entry: "capital_budget", tag: "capital-budgeting-1.0.1",
+    declarationDigest: "44e8421c619e589d7d0f5234240063a6df36a74f95d94bce8164da626a31b91b",
+    dependencies: ["capital_budgeting", "debt", "discounting"],
+  },
   "waterfall-1_0_0": {
     // GF-M35 shares supplied proceeds between supplied classes. It reads no charter and pays nobody.
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
@@ -235,6 +256,9 @@ const moduleHashes: Record<string, string> = {
   debt: "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
   cap_table: "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985",
   discounting: "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f",
+  follow_on: "5b194c403e469336d5f4e8a7add7b683c4fa55e88a9dd0d4df0ae452687fefb2",
+  capital_budgeting: "0e296de5a76223256ba276ec8d5f517c5b8487af7beb503e81ef31a5fc0942c8",
+  capital_budgeting_101: "9133ae4e0975850d919a77e2c84a887fd41100d1eb5250f7bb52cf0e0658118a",
   waterfall: "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221",
   liquidation: "146513091a4fb0e83bf400e3998976ff7853d4fc228daec6ea3698b9d5dedeb1",
   recapitalization: "261a1cbe56f352781e25b85072efc2f3ce8f4179f74e247db5e5cee164620694",

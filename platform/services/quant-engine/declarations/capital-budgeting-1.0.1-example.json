@@ -1,0 +1,233 @@
+{
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2027-01-01",
+    "periodDays": 365,
+    "discountRatePpmPerPeriod": 100000,
+    "cashFlowBasis": "nominal_after_tax",
+    "paybackConvention": "first_nonnegative_observation_after_investment",
+    "capitalBudgetMinor": "100000000",
+    "projects": [
+      {
+        "id": "line-upgrade",
+        "capitalCommitmentMinor": "60000000",
+        "requires": [],
+        "exclusionGroup": "site",
+        "cashFlows": [
+          {
+            "date": "2027-01-01",
+            "amountMinor": "-60000000"
+          },
+          {
+            "date": "2028-01-01",
+            "amountMinor": "33000000"
+          },
+          {
+            "date": "2028-12-31",
+            "amountMinor": "48400000"
+          }
+        ]
+      },
+      {
+        "id": "software",
+        "capitalCommitmentMinor": "40000000",
+        "requires": [],
+        "exclusionGroup": null,
+        "cashFlows": [
+          {
+            "date": "2027-01-01",
+            "amountMinor": "-40000000"
+          },
+          {
+            "date": "2028-01-01",
+            "amountMinor": "22000000"
+          },
+          {
+            "date": "2028-12-31",
+            "amountMinor": "30250000"
+          }
+        ]
+      },
+      {
+        "id": "warehouse",
+        "capitalCommitmentMinor": "50000000",
+        "requires": [],
+        "exclusionGroup": "site",
+        "cashFlows": [
+          {
+            "date": "2027-01-01",
+            "amountMinor": "-50000000"
+          },
+          {
+            "date": "2028-01-01",
+            "amountMinor": "27500000"
+          },
+          {
+            "date": "2028-12-31",
+            "amountMinor": "48400000"
+          }
+        ]
+      }
+    ]
+  },
+  "output": {
+    "model": "GF-M41",
+    "modelVersion": "capital-budgeting-1.0.1",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "currency": "USD",
+    "minorDigits": 2,
+    "rateUnit": "ratio_per_explicit_period",
+    "projects": [
+      {
+        "id": "line-upgrade",
+        "capitalCommitmentMinor": "60000000",
+        "requires": [],
+        "exclusionGroup": "site",
+        "npvExactMinor": {
+          "numerator": "10000000",
+          "denominator": "1"
+        },
+        "npvMinor": "10000000",
+        "profitabilityIndex": {
+          "status": "finite",
+          "numerator": "7",
+          "denominator": "6"
+        },
+        "payback": {
+          "status": "observed",
+          "periodIndex": 2
+        },
+        "irr": {
+          "status": "unique",
+          "reason": null,
+          "roots": [
+            {
+              "ratePerPeriod": 0.2143038202128156,
+              "lowerRate": {
+                "numerator": "8537978456663",
+                "denominator": "39840533165481"
+              },
+              "upperRate": {
+                "numerator": "23479440755891",
+                "denominator": "109561466205005"
+              },
+              "npvResidualMinorAtMidpoint": {
+                "numerator": "825059627130740253125",
+                "denominator": "73140012086685065069723648"
+              }
+            }
+          ],
+          "domain": "all_finite_real_rates_greater_than_minus_one",
+          "rateUnit": "ratio_per_period",
+          "distinctRoots": true,
+          "rateBracketTolerance": "0.000000000001"
+        }
+      },
+      {
+        "id": "software",
+        "capitalCommitmentMinor": "40000000",
+        "requires": [],
+        "exclusionGroup": null,
+        "npvExactMinor": {
+          "numerator": "5000000",
+          "denominator": "1"
+        },
+        "npvMinor": "5000000",
+        "profitabilityIndex": {
+          "status": "finite",
+          "numerator": "9",
+          "denominator": "8"
+        },
+        "payback": {
+          "status": "observed",
+          "periodIndex": 2
+        },
+        "irr": {
+          "status": "unique",
+          "reason": null,
+          "roots": [
+            {
+              "ratePerPeriod": 0.18707181734799438,
+              "lowerRate": {
+                "numerator": "83864190466119",
+                "denominator": "448299437377465"
+              },
+              "upperRate": {
+                "numerator": "2620755952075",
+                "denominator": "14009357418037"
+              },
+              "npvResidualMinorAtMidpoint": {
+                "numerator": "-64961286165759109375",
+                "denominator": "4835703278458516698824704"
+              }
+            }
+          ],
+          "domain": "all_finite_real_rates_greater_than_minus_one",
+          "rateUnit": "ratio_per_period",
+          "distinctRoots": true,
+          "rateBracketTolerance": "0.000000000001"
+        }
+      },
+      {
+        "id": "warehouse",
+        "capitalCommitmentMinor": "50000000",
+        "requires": [],
+        "exclusionGroup": "site",
+        "npvExactMinor": {
+          "numerator": "15000000",
+          "denominator": "1"
+        },
+        "npvMinor": "15000000",
+        "profitabilityIndex": {
+          "status": "finite",
+          "numerator": "13",
+          "denominator": "10"
+        },
+        "payback": {
+          "status": "observed",
+          "periodIndex": 2
+        },
+        "irr": {
+          "status": "unique",
+          "reason": null,
+          "roots": [
+            {
+              "ratePerPeriod": 0.2965796591553455,
+              "lowerRate": {
+                "numerator": "30431779923067",
+                "denominator": "102609127037829"
+              },
+              "upperRate": {
+                "numerator": "60863559846257",
+                "denominator": "205218254075535"
+              },
+              "npvResidualMinorAtMidpoint": {
+                "numerator": "26179007172945153125",
+                "denominator": "18285003021671266267430912"
+              }
+            }
+          ],
+          "domain": "all_finite_real_rates_greater_than_minus_one",
+          "rateUnit": "ratio_per_period",
+          "distinctRoots": true,
+          "rateBracketTolerance": "0.000000000001"
+        }
+      }
+    ],
+    "selectedProjectIds": [
+      "software",
+      "warehouse"
+    ],
+    "selectedNpvExactMinor": {
+      "numerator": "20000000",
+      "denominator": "1"
+    },
+    "committedCapitalMinor": "90000000",
+    "unusedCapitalMinor": "10000000",
+    "capitalResidualMinor": "0",
+    "selectionMethod": "exhaustive_exact_npv_maximum_lexicographic_tie",
+    "feasibleSubsetsEvaluated": 6
+  }
+}
