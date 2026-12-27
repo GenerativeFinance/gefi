@@ -18,6 +18,7 @@
 //   WEB_TEST_URL=http://127.0.0.1:3328 CHROMIUM_EXECUTABLE_PATH=... WEB_TEST_EVIDENCE=... node scripts/zoom-focus-browser-check.mjs
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { workspaceRoutes } from "./workspace-routes.mjs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
@@ -26,15 +27,9 @@ const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3328";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-zoom-focus";
 mkdirSync(output, { recursive: true });
 const workspace = new URL("../src/app/(workspace)/", import.meta.url);
-// A folder is an address only where it holds a page: /community has none, so its pages (/community/groups) stand in.
-const pagesUnder = (path) => {
-  const entries = readdirSync(new URL(`${path}/`, workspace), { withFileTypes: true });
-  if (entries.some((e) => e.name === "page.tsx")) return [`/${path}`];
-  return entries.filter((e) => e.isDirectory() && !/^[([]/.test(e.name)).flatMap((e) => pagesUnder(`${path}/${e.name}`));
-};
 const topLevel = [
   // A route group directory such as "(evidence-missing)" is not an address.
-  ...readdirSync(workspace, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith("(")).flatMap((d) => pagesUnder(d.name)),
+  ...workspaceRoutes(),
   "/models/builder",
   "/reports/cash-receipt",
 ].sort();

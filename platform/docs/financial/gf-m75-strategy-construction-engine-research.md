@@ -407,7 +407,7 @@ This dossier is technical research, not a legal opinion. Applicability depends o
 ### Repository evidence
 
 - [Strategy Construction Engine public catalogue page](https://gefi.io/explore/models/strategy-construction-engine)
-- [Base model page](https://github.com/GenerativeFinance/gefi/blob/main/_models/strategy-construction-engine.md)
+- [Base model page](https://github.com/GenerativeFinance/gefi/blob/main/archive/2026-jekyll-claims/_models/strategy-construction-engine.md)
 - [GF-M75 nonlinear-cost version declaration](https://github.com/GenerativeFinance/gefi/blob/main/platform/services/quant-engine/declarations/strategy-nonlinear-costs-1.0.0.json)
 - [Base constructor tests](https://github.com/GenerativeFinance/gefi/blob/main/platform/services/quant-engine/tests/reference_studies/strategy-construction-2026-12-04-tests.txt)
 - [Base constructor observed synthetic reference](https://github.com/GenerativeFinance/gefi/blob/main/platform/services/quant-engine/tests/reference_studies/strategy-construction-2026-12-04-observed.json)
