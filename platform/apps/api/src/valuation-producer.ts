@@ -141,6 +141,13 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "0f18107021c0814b0cfb8ce5a370c2c184df0ecd3f0840efd81806b0387547fe",
     dependencies: ["reference_common"],
   },
+  "quote-iv-black76-1_0_0": {
+    // GF-M89's volatility of each supplied option price. The term curve that builds on it is a separate program.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-volatility-surface-service", module: "quote_iv", tag: "quote-iv-black76-1.0.0",
+    declarationDigest: "b341786f026afa908307805c3ba2347720cb91b85150a8186463a3dc2a301ca6",
+    dependencies: ["reference_common"],
+  },
   "purchase-allocation-1_0_0": {
     // GF-M28's admitted entry: arithmetic on supplied fair values, not a valuation or an accounting opinion.
     sourceRevision: "a17360c4b0017d91920bdf19b9e520b1fbfd33b1",
@@ -239,6 +246,7 @@ const moduleHashes: Record<string, string> = {
   merger_arbitrage: "a96cb754061c74bc4c28a9cd22bb14271a2b27e35de4ea4e84a4ef66d8891b34",
   market_making: "a22e489e1b8b76232d9cc239a8cb2c8510e523d9703b4e037e689dac7983e77d",
   depeg_monitor: "6f37a6cbf1c047f72a7695a35c088298e963440b99643c0e16040b64c66173c5",
+  quote_iv: "3a65656b655dafc16584633dcc8e3b5f64811e8643d40fb5eb25f7d2e022b877",
   deposit_behavior: "420918ba557ae8975e4991c8756c6e1a416a1aeffc8cdb4f497cd15ff26cb51a",
   lp_treasury: "e80850c095468cab42e84820db423e7e4a5dba0b4de8cec283a54a83ad25494e",
   lease_buy: "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",

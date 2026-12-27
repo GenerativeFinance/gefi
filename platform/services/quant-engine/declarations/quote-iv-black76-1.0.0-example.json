@@ -1,0 +1,259 @@
+{
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "underlyingId": "made-up-forward",
+    "valuationDate": "2025-01-01",
+    "pricingConvention": "european_black76_forward",
+    "volatilityUnit": "annualized_decimal",
+    "dayCount": "ACT/365F",
+    "solver": {
+      "maxVolatility": "5",
+      "priceTolerance": "0.0000000001",
+      "volatilityTolerance": "0.0000000001",
+      "minimumVega": "0.000001",
+      "maxIterations": 128,
+      "parityTolerance": "0.0000000001"
+    },
+    "quotes": [
+      {
+        "id": "call-50",
+        "sourceId": "made-up-quotes",
+        "contractType": "european_forward_option",
+        "expiryDate": "2027-01-01",
+        "yearFraction": "2",
+        "strike": "50",
+        "optionType": "call",
+        "forward": "50",
+        "discountFactor": "0.9",
+        "bid": "7.549818714231",
+        "ask": "7.569818714231"
+      },
+      {
+        "id": "put-50",
+        "sourceId": "made-up-quotes",
+        "contractType": "european_forward_option",
+        "expiryDate": "2027-01-01",
+        "yearFraction": "2",
+        "strike": "50",
+        "optionType": "put",
+        "forward": "50",
+        "discountFactor": "0.9",
+        "bid": "7.549818714231",
+        "ask": "7.569818714231"
+      },
+      {
+        "id": "crossed",
+        "sourceId": "made-up-quotes",
+        "contractType": "european_forward_option",
+        "expiryDate": "2027-01-01",
+        "yearFraction": "2",
+        "strike": "60",
+        "optionType": "call",
+        "forward": "50",
+        "discountFactor": "0.9",
+        "bid": "4",
+        "ask": "3.9"
+      }
+    ],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M89",
+    "modelVersion": "quote-iv-black76-1.0.0",
+    "configurationSha256": "6f0c0b10faa61b5cd9388cc2e126309edb5068becb1be68ff0fa27d635f18b11",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "artifactType": "validated_european_forward_quote_iv",
+    "artifactVersion": 1,
+    "currency": "USD",
+    "minorDigits": 2,
+    "underlyingId": "made-up-forward",
+    "valuationDate": "2025-01-01",
+    "pricingConvention": "european_black76_forward",
+    "dayCount": "ACT/365F",
+    "volatilityUnit": "annualized_decimal",
+    "priceUnit": "currency_per_one_underlying_unit_unrounded",
+    "minorDigitsPolicy": "display_context_only_not_posted_cash",
+    "numericBackend": "CPython_math_binary64",
+    "roundoffPolicy": "negative_OTM_time_value_floored_only_within_8_ulp_of_price_scale",
+    "computationStatus": "computed_with_exclusions",
+    "acceptedCount": 2,
+    "excludedCount": 1,
+    "quotes": [
+      {
+        "id": "call-50",
+        "sourceId": "made-up-quotes",
+        "expiryDate": "2027-01-01",
+        "optionType": "call",
+        "yearFraction": 2.0,
+        "yearFractionExact": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "forward": 50.0,
+        "strike": 50.0,
+        "discountFactor": 0.9,
+        "bid": 7.549818714231,
+        "ask": 7.569818714231,
+        "mid": 7.559818714231,
+        "lowerPriceBound": 0.0,
+        "upperPriceBound": 45.0,
+        "status": "converged",
+        "acceptedForCalibration": true,
+        "impliedVolatility": 0.2999999999974534,
+        "candidateImpliedVolatility": 0.2999999999974534,
+        "reconstructedPrice": 7.559818714168142,
+        "priceResidual": -6.285727494059756e-11,
+        "vegaPerAnnualizedVolatility": 24.823667849653024,
+        "illConditioned": false,
+        "linearizedHalfSpreadVolatility": 0.0004028413552971293,
+        "solver": {
+          "method": "bounded_bisection",
+          "iterations": 39,
+          "converged": true,
+          "volatilityBracket": [
+            0.29999999998835847,
+            0.30000000000654836
+          ],
+          "initialPriceBracket": [
+            0.0,
+            44.98168715921498
+          ],
+          "priceTolerance": 1e-10,
+          "volatilityTolerance": 1e-10,
+          "maxIterations": 128,
+          "minimumVega": 1e-06
+        }
+      },
+      {
+        "id": "put-50",
+        "sourceId": "made-up-quotes",
+        "expiryDate": "2027-01-01",
+        "optionType": "put",
+        "yearFraction": 2.0,
+        "yearFractionExact": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "forward": 50.0,
+        "strike": 50.0,
+        "discountFactor": 0.9,
+        "bid": 7.549818714231,
+        "ask": 7.569818714231,
+        "mid": 7.559818714231,
+        "lowerPriceBound": 0.0,
+        "upperPriceBound": 45.0,
+        "status": "converged",
+        "acceptedForCalibration": true,
+        "impliedVolatility": 0.2999999999974534,
+        "candidateImpliedVolatility": 0.2999999999974534,
+        "reconstructedPrice": 7.559818714168142,
+        "priceResidual": -6.285727494059756e-11,
+        "vegaPerAnnualizedVolatility": 24.823667849653024,
+        "illConditioned": false,
+        "linearizedHalfSpreadVolatility": 0.0004028413552971293,
+        "solver": {
+          "method": "bounded_bisection",
+          "iterations": 39,
+          "converged": true,
+          "volatilityBracket": [
+            0.29999999998835847,
+            0.30000000000654836
+          ],
+          "initialPriceBracket": [
+            0.0,
+            44.98168715921498
+          ],
+          "priceTolerance": 1e-10,
+          "volatilityTolerance": 1e-10,
+          "maxIterations": 128,
+          "minimumVega": 1e-06
+        }
+      },
+      {
+        "id": "crossed",
+        "status": "excluded_invalid_quote",
+        "code": "CROSSED_QUOTE",
+        "field": "bid/ask",
+        "acceptedForCalibration": false
+      }
+    ],
+    "parityChecks": [
+      {
+        "callId": "call-50",
+        "putId": "put-50",
+        "requiredForwardParity": 0.0,
+        "spreadDifferenceBounds": [
+          -0.02,
+          0.02
+        ],
+        "midpointResidual": 0.0,
+        "matched": true,
+        "tolerance": 1e-10
+      }
+    ],
+    "input": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "underlyingId": "made-up-forward",
+      "valuationDate": "2025-01-01",
+      "pricingConvention": "european_black76_forward",
+      "volatilityUnit": "annualized_decimal",
+      "dayCount": "ACT/365F",
+      "solver": {
+        "maxVolatility": "5",
+        "priceTolerance": "0.0000000001",
+        "volatilityTolerance": "0.0000000001",
+        "minimumVega": "0.000001",
+        "maxIterations": 128,
+        "parityTolerance": "0.0000000001"
+      },
+      "quotes": [
+        {
+          "id": "call-50",
+          "sourceId": "made-up-quotes",
+          "contractType": "european_forward_option",
+          "expiryDate": "2027-01-01",
+          "yearFraction": "2",
+          "strike": "50",
+          "optionType": "call",
+          "forward": "50",
+          "discountFactor": "0.9",
+          "bid": "7.549818714231",
+          "ask": "7.569818714231"
+        },
+        {
+          "id": "put-50",
+          "sourceId": "made-up-quotes",
+          "contractType": "european_forward_option",
+          "expiryDate": "2027-01-01",
+          "yearFraction": "2",
+          "strike": "50",
+          "optionType": "put",
+          "forward": "50",
+          "discountFactor": "0.9",
+          "bid": "7.549818714231",
+          "ask": "7.569818714231"
+        },
+        {
+          "id": "crossed",
+          "sourceId": "made-up-quotes",
+          "contractType": "european_forward_option",
+          "expiryDate": "2027-01-01",
+          "yearFraction": "2",
+          "strike": "60",
+          "optionType": "call",
+          "forward": "50",
+          "discountFactor": "0.9",
+          "bid": "4",
+          "ask": "3.9"
+        }
+      ],
+      "requestedAssurance": "none"
+    },
+    "linearizedUncertaintyStatus": "local_spread_over_vega_not_statistical_confidence",
+    "artifactSha256": "c8e57529c6e11d65f153c34a8659d7d96cee84c0e751b458c059c113aac8ae55"
+  }
+}

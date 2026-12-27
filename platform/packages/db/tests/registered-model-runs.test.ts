@@ -12,7 +12,7 @@ import { createApp } from "../../../apps/api/src/index.js";
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
 import { postgresRepository } from "../src/repository.js";
 
-// Models whose registered experiment passed, run in one project on their recorded synthetic study (#134 to #136, #141 to #143, #154, #155, #157 to #159, #161, #173, #177, #195, #198, #202). Each needs
+// Models whose registered experiment passed, run in one project on their recorded synthetic study (#134 to #136, #141 to #143, #154, #155, #157 to #159, #161, #173, #177, #195, #198, #201, #202). Each needs
 // its adopted evidence, its version and an activation, in that order. scripts/test-project-evidence.sh starts the database.
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (path: string) => readFileSync(join(root, path));
@@ -21,6 +21,8 @@ type Input = Record<string, unknown>;
 type Case = { id: string; input: Input; observed: Record<string, unknown> };
 type Model = { experiment: string; versionId: string; tag: string; declaration?: string; study: string; passes?: string;
   entry?: (recorded: Case) => Case;
+  /** The last digits differ between computers, and so does the digest of the whole result. */
+  rounded?: true;
   /** How a run ends that the model stopped, when it is not `blocked`. */
   stops?: "inconclusive";
   blocked?: { input: (cases: Case[]) => Input; reason: string } };
@@ -65,7 +67,12 @@ const MODELS: Model[] = [
   { experiment: "GF-M65", versionId: "avellaneda-stoikov-replay-1_0_0", tag: "avellaneda-stoikov-replay-1.0.0", study: "market-making-2026-12-04", passes: "computed_provisional" },
   { experiment: "GF-M86", versionId: "depeg-monitor-1_0_0", tag: "depeg-monitor-1.0.0", study: "depeg-monitor-2026-12-04", passes: "computed_observed", stops: "inconclusive",
     blocked: { input: cases => cases.find(entry => entry.id === "venue-outage")!.input, reason: "insufficient_coverage" } },
+  { experiment: "GF-M89", versionId: "quote-iv-black76-1_0_0", tag: "quote-iv-black76-1.0.0", study: "quote-iv-2026-12-03", passes: "computed_provisional", stops: "inconclusive", rounded: true,
+    blocked: { input: cases => cases.find(entry => entry.id === "bounded-nonconvergence")!.input, reason: "unavailable_no_identifiable_quotes" } },
 ];
+/** Every number to 11 decimals, so that two computers agree on it. */
+const rounded = (value: unknown): unknown => typeof value === "number" ? Math.round(value * 1e11) / 1e11 + 0 : Array.isArray(value) ? value.map(rounded)
+  : typeof value === "object" && value !== null ? Object.fromEntries(Object.entries(value).filter(([key]) => key !== "artifactSha256").map(([key, item]) => [key, rounded(item)])) : value;
 const casesOf = ({ study, entry }: Model): Case[] => {
   const { cases } = JSON.parse(read(`services/quant-engine/tests/reference_studies/${study}-observed.json`).toString()) as { cases: Case[] };
   return entry ? cases.map(entry) : cases;
@@ -156,7 +163,7 @@ if (!database) {
           continue;
         }
         const { wire, output } = await outputOf(response);
-        expect(output, id).toEqual(observed);
+        if (member.rounded) expect(rounded(output), id).toEqual(rounded(observed)); else expect(output, id).toEqual(observed);
         // GF-M61 states no computation status. It says whether its signal is suspended.
         const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.computationStatus ?? "computed";
         expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : member.stops ?? "blocked", reason: observed.code ?? state });
@@ -223,6 +230,9 @@ if (!database) {
     }, 120_000);
     it("GF-M86 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[16]!)).toEqual({ passed: 8, blocked: 5, refused: 1 });
+    }, 120_000);
+    it("GF-M89 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[17]!)).toEqual({ passed: 15, blocked: 17, refused: 0 });
     }, 120_000);
   });
 }

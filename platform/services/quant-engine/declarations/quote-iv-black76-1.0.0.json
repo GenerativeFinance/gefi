@@ -1,0 +1,1251 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-volatility-surface-service",
+  "experimentId": "GF-M89",
+  "issue": 201,
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "producer": {
+    "version": "quote-iv-black76-1.0.0",
+    "modelVersionId": "quote-iv-black76-1_0_0",
+    "module": "gefi_quant.quote_iv",
+    "entry": "gefi_quant.quote_iv.quote_iv",
+    "path": "services/quant-engine/gefi_quant/quote_iv.py",
+    "sha256": "3a65656b655dafc16584633dcc8e3b5f64811e8643d40fb5eb25f7d2e022b877",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "version": "v1",
+      "profile": "quote-iv-2026-12-03",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M89.json",
+        "sha256": "4b765a1682461173dfd1f8c997d62a099e0f9b33468110f6c7eb347a2467a09c"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/quote-iv-2026-12-03-inputs.json",
+        "sha256": "ad14f9bcd9fde6477e1907205c2e710dd70f3ab50ed6195663a199def160af7b"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/quote-iv-2026-12-03-observed.json",
+        "sha256": "15a583fdd9ce7ad6a779e55d844e7cb373756f912b03a923f44edd989d3a54e6"
+      },
+      "outcome": "passed",
+      "outcomeMeaning": "The registered experiment checked known volatilities and prices on synthetic quotes, for this program and for the separate term curve built on it.",
+      "execution": "Retained registered result is separate from per-call experimentStatus:not_run; replays do not register new attempts.",
+      "separateProducers": [
+        "black-term-variance-1.0.0 fits a term curve to these quotes. It is not part of this declaration."
+      ]
+    }
+  },
+  "capability": "deterministic",
+  "dataRequirement": "none",
+  "units": {
+    "prices": "Bid, ask, forward and strike are decimal strings in the currency for one unit of the underlying. Results are unrounded binary64 numbers in the same unit.",
+    "volatility": "Volatility is a decimal for one year: 0.2 means 20% a year.",
+    "vega": "Vega is the change of the price for a change of 1.00 in volatility.",
+    "time": "yearFraction is the days from valuationDate to expiryDate divided by 365, to 12 decimals."
+  },
+  "horizon": "One valuation date. Each quote is solved on its own expiry of at most 50 years. Nothing is forecast.",
+  "rounding": "No value is rounded. minorDigits is only for display. A volatility is accepted when the price and the bracket both reach their tolerance.",
+  "missingValues": "A quote that breaks a rule stays in the result with its status or code and without a volatility. With no accepted quote the result is unavailable_no_identifiable_quotes. Volatility is then null, never zero.",
+  "permittedUse": [
+    "Work out the volatility implied by supplied prices of European options on a forward, for research and review."
+  ],
+  "prohibitedUses": [
+    "Quoting, hedging or trading options without independent review, or placing any order.",
+    "Reading an implied volatility as a forecast of how much a price will move."
+  ],
+  "limitations": [
+    "Only European options on one supplied forward. Early exercise, dividends, margin rules and negative prices are not modelled.",
+    "It solves quotes one by one. It fits no smile and no surface, and fills no gap between strikes or dates.",
+    "Prices, forwards and discount factors are supplied, with source names that nobody checked. The model reads no market.",
+    "The half-spread volatility is the spread divided by vega. It is not a confidence interval.",
+    "The registered experiment used synthetic quotes, not prices from a market.",
+    "The last digits of a result can differ between computers, because their mathematics libraries round differently. An exact replay needs the same environment."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "sharedCodes": [
+      "ASSURANCE_POLICY",
+      "DECIMAL_RANGE",
+      "INPUT_FIELDS",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_DECIMAL",
+      "INVALID_ID",
+      "INVALID_INTEGER",
+      "INVALID_JSON_INPUT"
+    ],
+    "quoteIvCodes": [
+      "DUPLICATE_QUOTE_ID",
+      "QUOTE_LIMIT",
+      "SOLVER_DOMAIN",
+      "SOLVER_TOLERANCE",
+      "UNSUPPORTED_PRICING_CONVENTION"
+    ],
+    "excludedQuoteCodes": [
+      "ASK_BELOW_INTRINSIC_BOUND",
+      "BID_ABOVE_UPPER_BOUND",
+      "CROSSED_QUOTE",
+      "DAY_COUNT_MISMATCH",
+      "EXPIRY_BEFORE_VALUATION",
+      "MID_OUTSIDE_PRICE_BOUNDS",
+      "OPTION_TYPE",
+      "QUOTE_DOMAIN",
+      "UNSUPPORTED_CONTRACT"
+    ],
+    "arithmeticGuardCodes": [
+      "NEGATIVE_COMPUTED_TIME_VALUE",
+      "PRICING_DOMAIN"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "currency",
+      "minorDigits",
+      "underlyingId",
+      "valuationDate",
+      "pricingConvention",
+      "volatilityUnit",
+      "dayCount",
+      "solver",
+      "quotes",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "underlyingId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "valuationDate": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "pricingConvention": {
+        "const": "european_black76_forward"
+      },
+      "volatilityUnit": {
+        "const": "annualized_decimal"
+      },
+      "dayCount": {
+        "const": "ACT/365F"
+      },
+      "solver": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "maxVolatility",
+          "priceTolerance",
+          "volatilityTolerance",
+          "minimumVega",
+          "maxIterations",
+          "parityTolerance"
+        ],
+        "properties": {
+          "maxVolatility": {
+            "type": "string",
+            "pattern": "^(?!0(\\.0+)?$)(0|[1-9][0-9]{0,6})(\\.[0-9]{1,12})?$"
+          },
+          "priceTolerance": {
+            "type": "string",
+            "pattern": "^(?!0(\\.0+)?$)(0|[1-9][0-9]{0,6})(\\.[0-9]{1,12})?$"
+          },
+          "volatilityTolerance": {
+            "type": "string",
+            "pattern": "^(?!0(\\.0+)?$)(0|[1-9][0-9]{0,6})(\\.[0-9]{1,12})?$"
+          },
+          "minimumVega": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,12})?$"
+          },
+          "maxIterations": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 128
+          },
+          "parityTolerance": {
+            "type": "string",
+            "pattern": "^(?!0(\\.0+)?$)(0|[1-9][0-9]{0,6})(\\.[0-9]{1,12})?$"
+          }
+        }
+      },
+      "quotes": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 64,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "sourceId",
+            "contractType",
+            "expiryDate",
+            "yearFraction",
+            "strike",
+            "optionType",
+            "forward",
+            "discountFactor",
+            "bid",
+            "ask"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "sourceId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "contractType": {
+              "const": "european_forward_option"
+            },
+            "expiryDate": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "yearFraction": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,12})?$"
+            },
+            "strike": {
+              "type": "string",
+              "pattern": "^(?!0(\\.0+)?$)(0|[1-9][0-9]{0,6})(\\.[0-9]{1,12})?$"
+            },
+            "optionType": {
+              "enum": [
+                "call",
+                "put"
+              ]
+            },
+            "forward": {
+              "type": "string",
+              "pattern": "^(?!0(\\.0+)?$)(0|[1-9][0-9]{0,6})(\\.[0-9]{1,12})?$"
+            },
+            "discountFactor": {
+              "type": "string",
+              "pattern": "^(?!0(\\.0+)?$)(0|[1-9][0-9]{0,6})(\\.[0-9]{1,12})?$"
+            },
+            "bid": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,12})?$"
+            },
+            "ask": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,6})(\\.[0-9]{1,12})?$"
+            }
+          }
+        }
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M89"
+          },
+          "modelVersion": {
+            "const": "quote-iv-black76-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "artifactType",
+          "artifactVersion",
+          "currency",
+          "minorDigits",
+          "underlyingId",
+          "valuationDate",
+          "pricingConvention",
+          "volatilityUnit",
+          "dayCount",
+          "priceUnit",
+          "minorDigitsPolicy",
+          "numericBackend",
+          "roundoffPolicy",
+          "computationStatus",
+          "acceptedCount",
+          "excludedCount",
+          "quotes",
+          "parityChecks",
+          "input",
+          "linearizedUncertaintyStatus",
+          "artifactSha256"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M89"
+          },
+          "modelVersion": {
+            "const": "quote-iv-black76-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "artifactType": {
+            "const": "validated_european_forward_quote_iv"
+          },
+          "artifactVersion": {
+            "const": 1
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "underlyingId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "valuationDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "pricingConvention": {
+            "const": "european_black76_forward"
+          },
+          "volatilityUnit": {
+            "const": "annualized_decimal"
+          },
+          "dayCount": {
+            "const": "ACT/365F"
+          },
+          "priceUnit": {
+            "const": "currency_per_one_underlying_unit_unrounded"
+          },
+          "minorDigitsPolicy": {
+            "const": "display_context_only_not_posted_cash"
+          },
+          "numericBackend": {
+            "const": "CPython_math_binary64"
+          },
+          "roundoffPolicy": {
+            "const": "negative_OTM_time_value_floored_only_within_8_ulp_of_price_scale"
+          },
+          "computationStatus": {
+            "enum": [
+              "computed_provisional",
+              "computed_with_exclusions",
+              "unavailable_no_identifiable_quotes"
+            ]
+          },
+          "acceptedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "excludedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "quotes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "sourceId",
+                    "expiryDate",
+                    "optionType",
+                    "yearFraction",
+                    "yearFractionExact",
+                    "forward",
+                    "strike",
+                    "discountFactor",
+                    "bid",
+                    "ask",
+                    "mid",
+                    "lowerPriceBound",
+                    "upperPriceBound",
+                    "status",
+                    "acceptedForCalibration",
+                    "impliedVolatility",
+                    "candidateImpliedVolatility",
+                    "reconstructedPrice",
+                    "priceResidual",
+                    "vegaPerAnnualizedVolatility",
+                    "illConditioned",
+                    "linearizedHalfSpreadVolatility",
+                    "solver"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "sourceId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "expiryDate": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "optionType": {
+                      "enum": [
+                        "call",
+                        "put"
+                      ]
+                    },
+                    "yearFraction": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "yearFractionExact": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    },
+                    "forward": {
+                      "type": "number"
+                    },
+                    "strike": {
+                      "type": "number"
+                    },
+                    "discountFactor": {
+                      "type": "number"
+                    },
+                    "bid": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "ask": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "mid": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "lowerPriceBound": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "upperPriceBound": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "status": {
+                      "enum": [
+                        "converged",
+                        "zero_volatility_boundary"
+                      ]
+                    },
+                    "acceptedForCalibration": {
+                      "const": true
+                    },
+                    "impliedVolatility": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "candidateImpliedVolatility": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "reconstructedPrice": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "priceResidual": {
+                      "type": "number"
+                    },
+                    "vegaPerAnnualizedVolatility": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "illConditioned": {
+                      "type": "boolean"
+                    },
+                    "linearizedHalfSpreadVolatility": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "solver": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "method",
+                        "iterations",
+                        "converged",
+                        "volatilityBracket",
+                        "initialPriceBracket",
+                        "priceTolerance",
+                        "volatilityTolerance",
+                        "maxIterations",
+                        "minimumVega"
+                      ],
+                      "properties": {
+                        "method": {
+                          "const": "bounded_bisection"
+                        },
+                        "iterations": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 128
+                        },
+                        "converged": {
+                          "type": "boolean"
+                        },
+                        "volatilityBracket": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "initialPriceBracket": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "priceTolerance": {
+                          "type": "number"
+                        },
+                        "volatilityTolerance": {
+                          "type": "number"
+                        },
+                        "maxIterations": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 128
+                        },
+                        "minimumVega": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "sourceId",
+                    "expiryDate",
+                    "optionType",
+                    "yearFraction",
+                    "yearFractionExact",
+                    "forward",
+                    "strike",
+                    "discountFactor",
+                    "bid",
+                    "ask",
+                    "mid",
+                    "lowerPriceBound",
+                    "upperPriceBound",
+                    "status",
+                    "acceptedForCalibration",
+                    "impliedVolatility",
+                    "candidateImpliedVolatility",
+                    "reconstructedPrice",
+                    "priceResidual",
+                    "vegaPerAnnualizedVolatility",
+                    "illConditioned",
+                    "linearizedHalfSpreadVolatility",
+                    "solver"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "sourceId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "expiryDate": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "optionType": {
+                      "enum": [
+                        "call",
+                        "put"
+                      ]
+                    },
+                    "yearFraction": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "yearFractionExact": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    },
+                    "forward": {
+                      "type": "number"
+                    },
+                    "strike": {
+                      "type": "number"
+                    },
+                    "discountFactor": {
+                      "type": "number"
+                    },
+                    "bid": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "ask": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "mid": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "lowerPriceBound": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "upperPriceBound": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "status": {
+                      "enum": [
+                        "ill_conditioned",
+                        "iteration_limit",
+                        "zero_volatility_boundary"
+                      ]
+                    },
+                    "acceptedForCalibration": {
+                      "const": false
+                    },
+                    "impliedVolatility": {
+                      "type": "null"
+                    },
+                    "candidateImpliedVolatility": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "reconstructedPrice": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "priceResidual": {
+                      "type": "number"
+                    },
+                    "vegaPerAnnualizedVolatility": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "illConditioned": {
+                      "type": "boolean"
+                    },
+                    "linearizedHalfSpreadVolatility": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "solver": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "method",
+                        "iterations",
+                        "converged",
+                        "volatilityBracket",
+                        "initialPriceBracket",
+                        "priceTolerance",
+                        "volatilityTolerance",
+                        "maxIterations",
+                        "minimumVega"
+                      ],
+                      "properties": {
+                        "method": {
+                          "const": "bounded_bisection"
+                        },
+                        "iterations": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 128
+                        },
+                        "converged": {
+                          "type": "boolean"
+                        },
+                        "volatilityBracket": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "initialPriceBracket": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "priceTolerance": {
+                          "type": "number"
+                        },
+                        "volatilityTolerance": {
+                          "type": "number"
+                        },
+                        "maxIterations": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 128
+                        },
+                        "minimumVega": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "sourceId",
+                    "expiryDate",
+                    "optionType",
+                    "yearFraction",
+                    "yearFractionExact",
+                    "forward",
+                    "strike",
+                    "discountFactor",
+                    "bid",
+                    "ask",
+                    "mid",
+                    "lowerPriceBound",
+                    "upperPriceBound",
+                    "status",
+                    "acceptedForCalibration",
+                    "impliedVolatility",
+                    "candidateImpliedVolatility",
+                    "reconstructedPrice",
+                    "priceResidual",
+                    "vegaPerAnnualizedVolatility",
+                    "illConditioned",
+                    "linearizedHalfSpreadVolatility",
+                    "solver"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "sourceId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "expiryDate": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "optionType": {
+                      "enum": [
+                        "call",
+                        "put"
+                      ]
+                    },
+                    "yearFraction": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "yearFractionExact": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    },
+                    "forward": {
+                      "type": "number"
+                    },
+                    "strike": {
+                      "type": "number"
+                    },
+                    "discountFactor": {
+                      "type": "number"
+                    },
+                    "bid": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "ask": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "mid": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "lowerPriceBound": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "upperPriceBound": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "status": {
+                      "enum": [
+                        "expired_no_identifiable_volatility",
+                        "expired_price_mismatch",
+                        "no_finite_implied_volatility",
+                        "upper_boundary_unidentifiable",
+                        "outside_solver_volatility_bracket"
+                      ]
+                    },
+                    "acceptedForCalibration": {
+                      "const": false
+                    },
+                    "impliedVolatility": {
+                      "type": "null"
+                    },
+                    "candidateImpliedVolatility": {
+                      "type": "null"
+                    },
+                    "reconstructedPrice": {
+                      "type": "null"
+                    },
+                    "priceResidual": {
+                      "type": "null"
+                    },
+                    "vegaPerAnnualizedVolatility": {
+                      "type": "null"
+                    },
+                    "illConditioned": {
+                      "type": "boolean"
+                    },
+                    "linearizedHalfSpreadVolatility": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "solver": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "method",
+                        "iterations",
+                        "converged",
+                        "volatilityBracket",
+                        "initialPriceBracket",
+                        "priceTolerance",
+                        "volatilityTolerance",
+                        "maxIterations",
+                        "minimumVega"
+                      ],
+                      "properties": {
+                        "method": {
+                          "const": "bounded_bisection"
+                        },
+                        "iterations": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 128
+                        },
+                        "converged": {
+                          "type": "boolean"
+                        },
+                        "volatilityBracket": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "initialPriceBracket": {
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "priceTolerance": {
+                          "type": "number"
+                        },
+                        "volatilityTolerance": {
+                          "type": "number"
+                        },
+                        "maxIterations": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 128
+                        },
+                        "minimumVega": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "sourceId",
+                    "expiryDate",
+                    "optionType",
+                    "yearFraction",
+                    "yearFractionExact",
+                    "forward",
+                    "strike",
+                    "discountFactor",
+                    "bid",
+                    "ask",
+                    "mid",
+                    "lowerPriceBound",
+                    "upperPriceBound",
+                    "status",
+                    "acceptedForCalibration"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "sourceId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "expiryDate": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "optionType": {
+                      "enum": [
+                        "call",
+                        "put"
+                      ]
+                    },
+                    "yearFraction": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "yearFractionExact": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    },
+                    "forward": {
+                      "type": "number"
+                    },
+                    "strike": {
+                      "type": "number"
+                    },
+                    "discountFactor": {
+                      "type": "number"
+                    },
+                    "bid": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "ask": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "mid": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "lowerPriceBound": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "upperPriceBound": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "status": {
+                      "enum": [
+                        "inconsistent_tenor_market_context",
+                        "duplicate_contract_quote",
+                        "put_call_spread_parity_failed"
+                      ]
+                    },
+                    "acceptedForCalibration": {
+                      "const": false
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "status",
+                    "code",
+                    "field",
+                    "acceptedForCalibration"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "const": "excluded_invalid_quote"
+                    },
+                    "code": {
+                      "enum": [
+                        "ASK_BELOW_INTRINSIC_BOUND",
+                        "BID_ABOVE_UPPER_BOUND",
+                        "CROSSED_QUOTE",
+                        "DAY_COUNT_MISMATCH",
+                        "DECIMAL_RANGE",
+                        "EXPIRY_BEFORE_VALUATION",
+                        "INPUT_FIELDS",
+                        "INVALID_DATE",
+                        "INVALID_DECIMAL",
+                        "INVALID_ID",
+                        "MID_OUTSIDE_PRICE_BOUNDS",
+                        "OPTION_TYPE",
+                        "QUOTE_DOMAIN",
+                        "UNSUPPORTED_CONTRACT"
+                      ]
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "acceptedForCalibration": {
+                      "const": false
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "parityChecks": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "callId",
+                "putId",
+                "requiredForwardParity",
+                "spreadDifferenceBounds",
+                "midpointResidual",
+                "matched",
+                "tolerance"
+              ],
+              "properties": {
+                "callId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "putId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "requiredForwardParity": {
+                  "type": "number"
+                },
+                "spreadDifferenceBounds": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "midpointResidual": {
+                  "type": "number"
+                },
+                "matched": {
+                  "type": "boolean"
+                },
+                "tolerance": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "input": {
+            "type": "object"
+          },
+          "linearizedUncertaintyStatus": {
+            "const": "local_spread_over_vega_not_statistical_confidence"
+          },
+          "artifactSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    ]
+  }
+}

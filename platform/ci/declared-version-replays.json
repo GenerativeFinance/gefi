@@ -640,6 +640,13 @@
    "test": "services/quant-engine/tests/test_purchase_journals.py::PurchaseJournalTests.test_versioned_reference_study_replays"
   },
   {
+   "version": "quote-iv-black76-1.0.0",
+   "entry": "gefi_quant.quote_iv.quote_iv",
+   "evidence": "services/quant-engine/tests/reference_studies/quote-iv-2026-12-03-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_quote_iv_declaration.py::QuoteIvDeclaration.test_every_frozen_case_replays_and_conforms"
+  },
+  {
    "version": "re-development-1.0.0",
    "entry": "gefi_quant.re_development.re_development",
    "evidence": "services/quant-engine/tests/reference_studies/re-development-2026-12-04-observed.json",

@@ -3685,18 +3685,19 @@
    }
   },
   "GF-M89": {
+   "version": {"file":"quote-iv-black76-1.0.0.json","chosenBy":"admitted"},
    "outputs": [
-    {"path":"quotes[0].impliedVolatility","label":"Yearly volatility that fits the option price","kind":"number"},
-    {"path":"quotes[0].reconstructedPrice","label":"Price worked out again from the volatility","kind":"number"},
-    {"path":"quotes[0].priceResidual","label":"Difference to the market price","kind":"number"},
+    {"path":"quotes[0].impliedVolatility","label":"Yearly volatility that fits the option price","kind":"rate","unit":"units.volatility","words":"Volatility is a decimal for one year"},
+    {"path":"quotes[0].reconstructedPrice","label":"Price worked out again from the volatility","kind":"money","unit":"units.prices","words":"in the currency for one unit of the underlying"},
+    {"path":"quotes[0].priceResidual","label":"Difference to the market price","kind":"money","unit":"units.prices","words":"in the currency for one unit of the underlying"},
     {"path":"quotes[0].status","label":"State of the result","kind":"status"}
    ],
    "inputs": [
     {"path":"quotes","label":"Option prices with their terms","kind":"rows"},
-    {"path":"quotes[0].bid","label":"Price to sell","kind":"number"},
-    {"path":"quotes[0].ask","label":"Price to buy","kind":"number"},
-    {"path":"quotes[0].forward","label":"Forward price","kind":"number"},
-    {"path":"quotes[0].strike","label":"Strike price","kind":"number"},
+    {"path":"quotes[0].bid","label":"Price to sell","kind":"money","unit":"units.prices","words":"in the currency for one unit of the underlying"},
+    {"path":"quotes[0].ask","label":"Price to buy","kind":"money","unit":"units.prices","words":"in the currency for one unit of the underlying"},
+    {"path":"quotes[0].forward","label":"Forward price","kind":"money","unit":"units.prices","words":"in the currency for one unit of the underlying"},
+    {"path":"quotes[0].strike","label":"Strike price","kind":"money","unit":"units.prices","words":"in the currency for one unit of the underlying"},
     {"path":"quotes[0].yearFraction","label":"Years to the end of the option","kind":"number"},
     {"path":"quotes[0].discountFactor","label":"Discount factor","kind":"number"},
     {"path":"valuationDate","label":"Date of the prices","kind":"date"}
@@ -3716,7 +3717,7 @@
     "input": "cases[independent-atm-call].input",
     "output": "cases[independent-atm-call].observed",
     "working": ["cases[independent-atm-call].reference"],
-    "outputs": [{"path":"acceptedCount","label":"Prices that were accepted","kind":"number"},{"path":"quotes[0].solver.iterations","label":"Tries","kind":"number"}],
+    "outputs": [{"path":"acceptedCount","label":"Prices that were accepted","kind":"count"},{"path":"quotes[0].solver.iterations","label":"Tries","kind":"count"}],
     "origin": {"at":"scope"}
    },
    "limits": [

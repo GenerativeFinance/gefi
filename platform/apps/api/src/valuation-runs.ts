@@ -38,7 +38,9 @@ const outputIdentity = moneyContext.extend({ modelVersion: z.string(),
     // bargain amount, it stops for a person. A treasury plan that breaks its own limits is infeasible.
     "computed_provisional", "bargain_review_required", "blocked_unresolved_valuations", "infeasible_scenario_constraints",
     // A deal whose price allocation still needs a person, or whose funding does not cover it, and a buyout without entry funding.
-    "blocked_purchase_accounting_review", "blocked_insufficient_funding", "blocked_entry_funding"]) });
+    "blocked_purchase_accounting_review", "blocked_insufficient_funding", "blocked_entry_funding",
+    // Option prices of which some, or none, have a volatility that fits. The result says why for each.
+    "computed_with_exclusions", "unavailable_no_identifiable_quotes"]) });
 const runwayIdentity = z.object({
   model: z.literal("GF-M38"),
   modelVersion: z.string(),
@@ -76,7 +78,7 @@ const ipoOutput = z.object({ model: z.literal("GF-M30"),
 const workingCapitalOutput = z.object({ model: z.literal("GF-M49"), modelVersion: z.string(),
   periods: z.array(moneyContext.extend({ modelVersion: z.string(), startDate: z.string(), endExclusive: z.string() })).min(1) });
 const workingCapitalInput = z.object({ periods: z.array(z.object({ startDate: z.string(), endExclusive: z.string() })) });
-// GF-M83 and GF-M90 answer an input that asks for a proof with this result, which names no currency.
+// GF-M83, GF-M89 and GF-M90 answer an input that asks for a proof with this result, which names no currency.
 const proofRefusal = z.object({ modelVersion: z.string(), computationStatus: z.literal("blocked"), code: z.literal("UNSUPPORTED_CAPABILITY") });
 
 // GF-M61 and GF-M65 return the input they used, and no currency exponent or no currency at all.
@@ -174,7 +176,7 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
-  if (versionId === "deposit-behavior-1_0_0" || versionId === "lp-treasury-1_0_0") {
+  if (["deposit-behavior-1_0_0", "lp-treasury-1_0_0", "quote-iv-black76-1_0_0"].includes(versionId)) {
     const refusal = proofRefusal.safeParse(output);
     if (refusal.success) {
       if (refusal.data.modelVersion !== tag) throw new Error("valuation_output_identity_mismatch");
@@ -185,7 +187,8 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
   if (summary.modelVersion !== tag || summary.currency !== expected.currency || summary.minorDigits !== expected.minorDigits) {
     throw new Error("valuation_output_identity_mismatch");
   }
-  return ["computed", "funded_scenario", "computed_provisional"].includes(summary.computationStatus)
+  if (summary.computationStatus === "unavailable_no_identifiable_quotes") return { status: "inconclusive", reason: summary.computationStatus } as const;
+  return ["computed", "funded_scenario", "computed_provisional", "computed_with_exclusions"].includes(summary.computationStatus)
     ? { status: "passed", reason: "valuation_output_recorded" } as const
     : { status: "blocked", reason: summary.computationStatus } as const;
 }

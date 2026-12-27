@@ -25,6 +25,7 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M65 Market making | `avellaneda-stoikov-replay-1_0_0` | `avellaneda-stoikov-replay-1.0.0.json` |
 | GF-M83 Deposit behaviour | `deposit-behavior-1_0_0` | `deposit-behavior-1.0.0.json` |
 | GF-M86 Stablecoin peg monitor | `depeg-monitor-1_0_0` | `depeg-monitor-1.0.0.json` |
+| GF-M89 Implied volatility | `quote-iv-black76-1_0_0` | `quote-iv-black76-1.0.0.json` |
 | GF-M90 LP treasury | `lp-treasury-1_0_0` | `lp-treasury-1.0.0.json` |
 | GF-M48 Debt schedule | `debt-1_0_0` | `debt-1.0.0.json` |
 
@@ -78,6 +79,7 @@ fees cannot be paid at any price. Otherwise it is `passed`, and prices marked `b
 | GF-M65 | The input asks for a proof | A simulation on supplied events. No order is sent, and queue position, fees and funding are not modelled, so its profit is not a trading result |
 | GF-M83 | The input asks for a proof (`UNSUPPORTED_CAPABILITY`) | It measures past accounts. Read `forecastAccuracy`: no balance forecast is supported |
 | GF-M86 | The input asks for a proof. With too few usable quotes the run is `inconclusive` (`insufficient_coverage`), and never normal | Quotes and documents are supplied and not checked. How well it finds real depegs is not measured, and no alert is sent |
+| GF-M89 | The input asks for a proof. When no price has a volatility that fits, the run is `inconclusive` (`unavailable_no_identifiable_quotes`) | Some prices can be left out: read `excludedCount` and the status of each. It is no volatility surface and no forecast. The last digits can differ between computers |
 | GF-M90 | The cash plan breaks a floor or misses an obligation before any proposal is added (`infeasible_scenario_constraints`), or the input asks for a proof | The plan is not the best one, and no transfer is made. Rejected proposals are listed in the result |
 
 For GF-M32, `passed` reports a computed result with a feasible required ownership. The `reference-two-round-dilution` case returns pre-money `500`, investment `100`, and post-money `600` in USD minor units. Dilution retention is `3/5`, implied current ownership is `1/6`, and exit ownership is `1/10`.
