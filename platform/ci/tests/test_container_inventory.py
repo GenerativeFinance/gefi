@@ -1042,14 +1042,15 @@ def dockerfile_facts(text):
     body = "\n".join(lines)
     bases = [line.split()[1] for line in lines if line.upper().startswith("FROM ")]
     runtime = bases[-1]
-    contents = {"dpkg"} if re.search("bookworm|^debian:|/distroless/[a-z]+-debian", runtime) else set()
+    packaged = runtime == "scratch" and re.search(r"^COPY --from=runtime-files /runtime/ /$", body, re.M)  # runtime_files.py
+    contents = {"dpkg"} if packaged or re.search("bookworm|^debian:", runtime) else set()
     contents |= {"python"} if re.search(r"\bpip install\b", body) else set()
     contents |= {"node"} if re.search(r"\b(?:pnpm|npm) install\b", body) else set()
     contents |= {"first_party_source"} if inventory.dockerfile_copies(text) else set()
     contents |= {"rust_binary"} if re.search(r"\bcargo build\b", body) else set()
     contents |= {"python_runtime"} if runtime.startswith("python:") or bases[0].startswith("python:") and re.search(r"^COPY --from=\S+ /usr/local /usr/local$", body, re.M) else set()
     contents |= {"node_runtime"} if runtime.startswith("node:") or re.search(r"^COPY --from=\S+ /usr/local/bin/node ", body, re.M) else set()
-    return {"bases": bases, "digestPinnedBases": all("@sha256:" in base for base in bases), "contents": sorted(contents),
+    return {"bases": bases, "digestPinnedBases": all("@sha256:" in base for base in bases if base != "scratch"), "contents": sorted(contents),
             "copiesRustToolchain": "rust-toolchain.toml" in body}
 
 
@@ -1062,6 +1063,14 @@ def fixture_summary(directory):
             "regularFiles": binding["regularFiles"], "excluded": len(binding["excluded"]),
             "components": count(c["id"].split("-")[0] for c in declared["components"]),
             "findings": count(f["reason"] for f in evidence["findings"])}
+
+
+class Distribution(unittest.TestCase):
+    def test_the_image_states_its_distribution(self):
+        for text, expected in ((b'NAME="Ubuntu"\nID=ubuntu\nID_LIKE=debian\n', "ubuntu"), (b'ID="debian"\n', "debian"), (b"ID_LIKE=debian\n", None)):
+            with self.subTest(text=text):
+                self.assertEqual(inventory.stated_distribution({"usr/lib/os-release": text}), expected)
+        self.assertIsNone(inventory.stated_distribution({}))
 
 
 class EvidenceMatrix(unittest.TestCase):
