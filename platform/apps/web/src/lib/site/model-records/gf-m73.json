@@ -22,9 +22,9 @@
  "outputs": {
   "state": "declared",
   "main": [
-   {"path":"runs[].schedules.supplied.totalShortfallMinor","label":"Cost of your plan against the price at the start (below zero means better than that price)","kind":"minor_units","unit":{"text":"Exact reduced rational minor-unit strings in one currency; no FX or settlement rounding.","place":"units.money"}},
-   {"path":"runs[].schedules.supplied.filledShares","label":"Shares that were traded","kind":"shares","unit":{"text":"Integer shares, including signed positions.","place":"units.quantity"}},
-   {"path":"runs[].schedules.supplied.unfilledShares","label":"Shares that were not traded","kind":"shares","unit":{"text":"Integer shares, including signed positions.","place":"units.quantity"}}
+   {"path":"runs[].schedules.supplied.totalShortfallMinor","label":"Cost of your plan against the price at the start, with the shares that were not traded (below zero means better than that price)","kind":"minor_units","unit":{"text":"Exact reduced rational minor-unit strings in one currency; no FX or settlement rounding.","place":"units.money"}},
+   {"path":"runs[].schedules.twap.totalShortfallMinor","label":"Cost of an even split over time against the price at the start","kind":"minor_units","unit":{"text":"Exact reduced rational minor-unit strings in one currency; no FX or settlement rounding.","place":"units.money"}},
+   {"path":"runs[].schedules.vwap.totalShortfallMinor","label":"Cost of a split by expected volume against the price at the start","kind":"minor_units","unit":{"text":"Exact reduced rational minor-unit strings in one currency; no FX or settlement rounding.","place":"units.money"}}
   ],
   "all": {"currency":"string","minorDigits":"integer","side":"string","orderQuantity":"integer","horizonBuckets":"integer","bucketDurationMs":"integer","arrivalPriceMinor":"object","terminalReferenceMinor":"object","participationCap":"object","positionLimits":"object","feeBps":"object","completionPenaltyBps":"object","runs":"array"},
   "housekeeping": ["model","modelVersion","configurationSha256","experimentStatus","assurance","sourceIdentityStatus","computationStatus","routing","baselineInformation","code"],
@@ -82,8 +82,8 @@
   "outputPlace": "cases[buy_in_a_rising_market_at_two_delays].observed",
   "outputs": [
    {"field":0,"label":"Cost of the plan without delay, against the price at the start","place":"runs[0].schedules.supplied.totalShortfallMinor","value":"503/20"},
-   {"field":1,"place":"runs[0].schedules.supplied.filledShares","value":"10"},
-   {"field":2,"place":"runs[0].schedules.supplied.unfilledShares","value":"0"},
+   {"field":1,"place":"runs[0].schedules.twap.totalShortfallMinor","value":"3323/100"},
+   {"field":2,"place":"runs[0].schedules.vwap.totalShortfallMinor","value":"957/25"},
    {"label":"Cost of the same plan with a delay of one step","kind":"minor_units","place":"runs[1].schedules.supplied.totalShortfallMinor","value":"141/4"}
   ],
   "version": {"state":"recorded","text":"paper-book-execution-1.0.0","source":3,"place":"cases[buy_in_a_rising_market_at_two_delays].observed.modelVersion"},

@@ -6530,14 +6530,15 @@
     "GF-M58": {
       "files": {
         "result": {"path": "platform/evaluation/results/gfm58-frozen-pairs/attempt-1.json", "names": "studyId"},
-        "protocol": {"path": "platform/evaluation/protocols/gfm58-frozen-pairs-v1.json", "names": "modelId"}
+        "protocol": {"path": "platform/evaluation/protocols/gfm58-frozen-pairs-v1.json", "names": "modelId"},
+        "declaration": {"path": "platform/services/quant-engine/declarations/pairs-financing-ledger-1.1.0.json", "names": "experimentId"}
       },
       "units": {"US dollars": ["result:currency"], "days": []},
       "test": {
         "name": "Paper trading test on made-up pairs of shares",
         "outcome": "result:syntheticOutcome",
-        "note": "The test is inconclusive: the recorded range for the average result of the pairs runs from below zero to above zero.",
-        "because": ["result:bootstrap95PercentileInterval[0]", "result:bootstrap95PercentileInterval[1]", "protocol:thresholds.inference"]
+        "note": "The test is inconclusive: the recorded range for the average result of the pairs runs from below zero to above zero, and the test used an earlier version of the model than the newest one that is declared today.",
+        "because": ["result:bootstrap95PercentileInterval[0]", "result:bootstrap95PercentileInterval[1]", "protocol:thresholds.inference", "result:versions.financing", "declaration:producer.version"]
       },
       "data": {"label": "Made-up (synthetic) data", "stated": "result:classification"},
       "views": [

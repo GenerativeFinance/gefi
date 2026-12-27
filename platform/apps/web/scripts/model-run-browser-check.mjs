@@ -287,7 +287,8 @@ try {
       const kept = page.waitForEvent("download");
       await result.getByRole("button", { name: "Save the stored result (JSON)" }).click();
       const { output } = JSON.parse(await readFile(await (await kept).path()));
-      assert.deepEqual(rounded ? near(output) : output, rounded ? near(example.output) : example.output, id);
+      const expected = example.output ?? example.observedOutput; // the first declarations use the second name
+      assert.deepEqual(rounded ? near(output) : output, rounded ? near(expected) : expected, id);
       if (id === "liquidity-stress-1_0_0") {
         // Free and restricted cash are groups of values in each day's row. The table shows them, and the free balance is drawn first.
         const days = result.getByRole("region", { name: "Periods, exact values" });

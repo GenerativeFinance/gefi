@@ -9,7 +9,7 @@ import unittest
 from gefi_quant.pairs_financing_110 import pairs_financing, text
 from gefi_quant.reference_common import NumericalError
 from gfm_measures import gf_m58 as m
-from wrong_engine import WrongEngineCase, changed, refused_as_other
+from wrong_engine import WrongEngineCase, changed
 
 ROOT = Path(__file__).parents[2]
 STUDY = json.loads((ROOT / 'services/quant-engine/tests/reference_studies/pairs-financing-110-2026-12-27-inputs.json').read_text())
@@ -158,9 +158,8 @@ class GfM58Tests(WrongEngineCase):
         self.fails(each('trades', lambda row: row.update(grossPnl=text(-F(row['grossPnl']))), lambda row: closed(row) and row['direction'] == 'short_spread'), 'mirror-mismatch-count', 'amount-mismatch-count')
 
     def test_every_refusal_is_checked(self):
-        for code in sorted({row['expectedErrorCode'] for row in GRID['refusals']}):
-            with self.subTest(code=code):
-                self.fails(refused_as_other(code), 'controlled-refusal-mismatch-count')
+        other = self.fails(lambda _, out: {'errorCode': 'OTHER', 'field': 'x'} if 'errorCode' in out else out, 'controlled-refusal-mismatch-count')
+        self.assertEqual(other['controlled-refusal-mismatch-count'], len(GRID['refusals']))
 
 
 if __name__ == '__main__':
