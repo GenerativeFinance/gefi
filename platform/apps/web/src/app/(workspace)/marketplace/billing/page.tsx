@@ -10,7 +10,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   return (
     <Shell active="market" crumbs={["Northwind Analytics", "Marketplace", "Billing and payouts (held)"]} role="Analyst">
       <HeldDecisionPage screen={g07Screen("billing")} defs={g07Definitions("billing")} requested={state} here="/marketplace/billing"
-        nav="billing" reason="Held: needs an owner decision and a payment provider contract. No payout can be requested and nothing is charged or paid." />
+        nav="billing" reason="Held: the owner decided on 24 December 2026 that GeFi does not hold or move money and pays no creator rewards. No payout can be requested and nothing is charged or paid." />
     </Shell>
   );
 }
