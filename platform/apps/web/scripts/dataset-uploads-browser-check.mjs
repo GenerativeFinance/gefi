@@ -15,7 +15,7 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 async function as(person, width = 1280, enter = true) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 2, timezoneId: "America/Toronto" }), page = await context.newPage(); page.setDefaultTimeout(10_000);
   page.on("pageerror", error => errors.push(`${person}: ${error}`));
-  await page.route(`${base}/api/control/**`, route => route.continue({ headers: { ...route.request().headers(), authorization: `Bearer gho_${person}` } }));
+  for (const path of ["control", "workspace"]) await page.route(`${base}/api/${path}/**`, route => route.continue({ headers: { ...route.request().headers(), authorization: `Bearer gho_${person}` } }));
   if (enter) await open(page);
   return page;
 }
@@ -71,8 +71,12 @@ try {
   await said(uploader, "No unfinished file has run out of time.");
   assert.equal(await uploader.getByRole("list", { name: "Files" }).getByRole("button").count(), 1);
   await uploader.unroute("**/dataset-uploads/*/parts/*");
-  await open(uploader);
-  await uploader.getByRole("list", { name: "Files" }).getByRole("button").click();
+  // Days later the person finds it under their unfinished work, and the link opens exactly this file.
+  await uploader.goto(`${base}/workspace/access`);
+  const started = uploader.getByRole("list", { name: "Your unfinished work" });
+  await started.getByRole("link", { name: /^Finish sending a file/ }).focus(); await uploader.keyboard.press("Enter");
+  await state(uploader).getByText("Not completely sent").waitFor();
+  assert.match(new URL(uploader.url()).search, /^\?project=[^&]+&file=[0-9a-f-]{36}$/);
   await uploader.getByLabel("The same file").setInputFiles(full);
   await uploader.getByRole("button", { name: "Send the rest" }).click();
   await alert(uploader, "This is not the file you started with.");

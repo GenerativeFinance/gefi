@@ -23,7 +23,7 @@ wherever a permission such as `runs:read` is named.
 | `/workspace` | Accept the synthetic-data notice (staging only, on every workspace page) | `POST /v1/browser-sessions/current/acknowledgements` | any open browser session | browser session | `pilot-shell-browser-check.mjs` | connected |
 | `/workspace/access` | List the projects the person can open | `GET /v1/projects` | own grants | domain_project_grants | `workspace-access-browser-check.mjs` | connected |
 | `/workspace/access` | Show the name of each project, here and in every project picker | `GET /v1/projects/:projectId/name` | any grant on the project | domain_project_names | `workspace-access-browser-check.mjs` | connected |
-| `/workspace/access` | List the decisions that wait for the person, each with a link to its exact record | `GET /v1/open-work` | own decisions, by current role and grants | cash and evidence reviews, report and funding records | `institutional-reports-browser-check.mjs` | connected |
+| `/workspace/access` | List what waits for the person and what they started and did not finish, each with a link to its exact record | `GET /v1/open-work` | own decisions and own records, by current role and grants | cash and evidence reviews, report, funding and file records | `institutional-reports-browser-check.mjs` | connected |
 | `/workspace/access` | List the report questions that wait for the person | `GET /v1/report-questions` | own questions | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
 | `/workspace/access` | List the report copies and notices that wait for the person | `GET /v1/report-copies` | own copies | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
 | `/workspace/access/project` | List who can open a project | `GET /v1/projects/:projectId/grants` | owner or admin | domain_project_grants, memberships | `project-people-browser-check.mjs` | connected |
@@ -233,7 +233,7 @@ These are the words on the page, or the start of them.
 | Run a saved, approved model definition | none | Built in #1972 and #2051, both open. |
 | Backtest a project strategy | none | API in #2051, screen in #2057, joined there. /evaluation shows recorded studies only. |
 | Save scenarios and assumptions for any model | `POST /v1/models/:modelId/scenarios` | No page calls it. Only the cash model's inputs can be changed, on /reviews/cash. /scenarios is a recorded example. |
-| Resume work that the person left unfinished themselves | none | Decisions, questions and copies that wait for the person are on /workspace/access. An unsent draft, an open calculation or the last run is not listed (#1529). |
+| Resume work that the person left unfinished themselves | none | Decisions, questions and copies that wait for the person are on /workspace/access, with their own files not completely sent, reports sent back and applications not submitted. An open calculation or the last run is not listed (#1529). |
 | Submit a durable job | none | No page and no public route. /workspace/jobs reopens and stops jobs; dispatch waits for #1521. |
 | Federation rounds, privacy budget and proof checks | `POST /v1/federation/rounds` | No page calls it. /federations and /evidence show recorded examples. |
 | Billing | `POST /v1/billing/checkout` | No page, on purpose: billing and prices are not approved. |
@@ -277,7 +277,7 @@ exists. It does not check the rest of a row, so read the issue before you start.
 | #1292 | `/workspace/runs` | A browser check that opens a second model. | an open pull request: #2163 |
 | #1294 | `/venture-round-pack` | The browser check still uses the mouse in places. | can be built now: tests only |
 | #1295 | `/reviews/bundle` | The page exists. Two of its design documents are missing. | can be built now: documents only |
-| #1529 | `/home`, `/workspace/access` | What waits for the person is listed. Work they left unfinished themselves is not. | an owner decision: the #1250 review |
+| #1529 | `/home`, `/workspace/access` | What waits for the person, and the files, reports and applications they left unfinished, are listed. An open calculation is not, and the start page keeps its present form. | an owner decision: the #1250 review |
 | #1530 | `/models/builder`, `/scenarios` | Metrics, drafts and comparisons that belong to stored runs. | an owner decision: the #1250 review and a rounding rule |
 | #1531 | `/reviews/record` | Study sessions with people. | a person or reviewer: research owner and participants |
 | #1532 | `/learn`, `/learn/paths`, `/learn/cash-timing` | Saved progress, attempts, scores and the check after seven days. | an owner decision: the #1250 review, then a service route |

@@ -58,6 +58,17 @@ describe.skipIf(!url)("funding applications over HTTP on PostgreSQL", () => {
     expect(await rows("real-funder")).toBe(0);
   });
 
+  it("keeps an application in its preparer's unfinished work until it is submitted or dropped", async () => {
+    const id = "unfinished", mine = async (person = "preparer") => (await call(person, "GET", "/v1/open-work")).body.unfinished.filter((row: { id: string }) => row.id === id);
+    const item = (reason: string) => [{ kind: "application", id, projectId: PROJECT, reason }], packageDigest = await prepared(id, { approve: false });
+    expect(await mine()).toEqual(item("not_submitted"));
+    for (const person of ["finance", "reviewer", "viewer"]) expect(await mine(person), person).toEqual([]);
+    expect((await call("reviewer", "POST", `${app$(id)}/reviews`, { ...approval(packageDigest), decision: "reject" })).status).toBe(201);
+    expect(await mine()).toEqual(item("sent_back"));
+    expect((await call("preparer", "POST", `${app$(id)}/withdrawal`, { reason: "The call was cancelled" })).status).toBe(201);
+    expect(await mine()).toEqual([]);
+  });
+
   it("takes an approved calculation through review, a manual submission, an award and its obligations, without moving cash", async () => {
     const id = "journey", packageDigest = await prepared(id, { approve: false });
     expect((await call("viewer", "GET", app$(id))).body).toMatchObject({ stage: "draft", detail: "not_approved" });

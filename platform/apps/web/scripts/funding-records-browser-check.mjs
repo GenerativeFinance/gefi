@@ -93,7 +93,14 @@ try {
   const selected = page => page.getByRole("article", { name: "Selected application" }), makes = page => part(page, "Prepare").getByRole("button", { name: "Make the file for the funder" });
   // The address names the open application, so a new visit opens it again.
   assert.equal(new URL(finance.url()).searchParams.get("application"), "pilot");
-  const again = await as("finance"); await again.goto(finance.url()); await selected(again).waitFor(); await again.context().close();
+  const again = await as("finance", 320); await again.goto(finance.url()); await selected(again).waitFor();
+  // So does the preparer's own list of unfinished work.
+  await again.goto(`${base}/workspace/access`);
+  await again.getByRole("list", { name: "Your unfinished work" }).getByRole("link", { name: /^Finish a funding application, pilot/ }).waitFor();
+  assert.ok(await again.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the lists fit at 320 px");
+  await again.screenshot({ path: `${output}/unfinished-320.png`, fullPage: true });
+  await again.getByRole("link", { name: /^Finish a funding application, pilot/ }).click();
+  await selected(again).waitFor(); await again.context().close();
   const view = selected(finance).getByRole("group", { name: "What the funder would get" });
   assert.match(await view.innerText(), /Other project costs[\s\S]*400\.00/);
   assert.doesNotMatch(await view.innerText(), /Salary|Supplier/);

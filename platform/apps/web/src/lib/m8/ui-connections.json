@@ -264,10 +264,10 @@
   },
   {
    "route": "/workspace/access",
-   "action": "List the decisions that wait for the person, each with a link to its exact record",
+   "action": "List what waits for the person and what they started and did not finish, each with a link to its exact record",
    "call": "GET /v1/open-work",
-   "permission": "own decisions, by current role and grants",
-   "source": "cash and evidence reviews, report and funding records",
+   "permission": "own decisions and own records, by current role and grants",
+   "source": "cash and evidence reviews, report, funding and file records",
    "test": "institutional-reports-browser-check.mjs"
   },
   {
@@ -1615,7 +1615,7 @@
   {
    "need": "Resume work that the person left unfinished themselves",
    "api": null,
-   "state": "Decisions, questions and copies that wait for the person are on /workspace/access. An unsent draft, an open calculation or the last run is not listed (#1529)."
+   "state": "Decisions, questions and copies that wait for the person are on /workspace/access, with their own files not completely sent, reports sent back and applications not submitted. An open calculation or the last run is not listed (#1529)."
   },
   {
    "need": "Submit a durable job",
@@ -1926,7 +1926,7 @@
     "/home",
     "/workspace/access"
    ],
-   "missing": "What waits for the person is listed. Work they left unfinished themselves is not.",
+   "missing": "What waits for the person, and the files, reports and applications they left unfinished, are listed. An open calculation is not, and the start page keeps its present form.",
    "waitsFor": "an owner decision",
    "detail": "the #1250 review"
   },

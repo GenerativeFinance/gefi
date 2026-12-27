@@ -9,7 +9,7 @@ import { listProjects, type ProjectRow } from "@/lib/m8/projects";
 import { PurposeFields, Table, usePolicy } from "./dataset-parts";
 import { DatedViews } from "./dated-views";
 import { ServiceProblem } from "./service-problem";
-import { UnlistedProject, useProjectAddress } from "./use-project-address";
+import { addressedRecord, nameRecord, UnlistedProject, useProjectAddress } from "./use-project-address";
 import { usePost } from "./use-report-post";
 
 type Chosen = { name: string; bytes: Uint8Array<ArrayBuffer>; sha256: string };
@@ -35,6 +35,8 @@ function Uploads() {
   const post = usePost(), selection = useRef(0);
   const project = `/v1/projects/${encodeURIComponent(projectId)}`, base = `${project}/dataset-uploads`;
   const upload = uploads?.find(u => u.id === openId) ?? null;
+  /** The address names the open file, so that a link and a reload open it again. */
+  const show = (id: string) => { setOpenId(id); nameRecord("file", id); };
 
   const [tries, setTries] = useState(0);
   useEffect(() => { void listProjects().then(result => { setProjects(result.ok ? result.projects : []); if (!result.ok) setError(result.error); }); }, [tries]);
@@ -42,15 +44,16 @@ function Uploads() {
 
   async function choose(id: string) {
     const epoch = ++selection.current, path = `/v1/projects/${encodeURIComponent(id)}`;
-    remember(id); setProjectId(id); setUploads(null); setDatasets([]); setOpenId(""); setChosen({}); setError(""); setMessage("");
+    remember(id); const asked = addressedRecord("file"); setProjectId(id); setUploads(null); setDatasets([]); setOpenId(""); setChosen({}); setError(""); setMessage("");
     if (!id) return;
     const [listed, sets] = await Promise.all([cashCall(`${path}/dataset-uploads`, uploadsResponse), allDatasets(path)]);
     if (selection.current !== epoch) return;
     if (!listed.ok) return refuse(listed.error, listed.status);
     setUploads(listed.data.uploads); setDatasets(sets);
+    if (asked) { if (listed.data.uploads.some(u => u.id === asked)) setOpenId(asked); else setMessage("The file in the address is not here, or it is not one you may see."); }
   }
   const { remember, unlisted } = useProjectAddress(useMemo(() => projects && projects.map(p => p.id), [projects]), projectId, id => void choose(id));
-  const keep = (next: Upload) => { setUploads(all => all && (all.some(u => u.id === next.id) ? all.map(u => u.id === next.id ? next : u) : [...all, next])); setOpenId(next.id); };
+  const keep = (next: Upload) => { setUploads(all => all && (all.some(u => u.id === next.id) ? all.map(u => u.id === next.id ? next : u) : [...all, next])); show(next.id); };
   /** Run one change. Another project chosen meanwhile makes its answer irrelevant. */
   async function act(work: (epoch: number) => Promise<string | null>) {
     const epoch = selection.current;
@@ -113,7 +116,7 @@ function Uploads() {
         </select>
       </label>
       {uploads && (uploads.length ? <ul className="sm col" aria-label="Files">{uploads.map(u => <li key={u.id}>
-        <button type="button" className="btn s wrap" aria-pressed={openId === u.id} onClick={() => { setOpenId(u.id); setError(""); setMessage(""); }}>{datasets.find(d => d.id === u.datasetId)?.name ?? u.datasetId} · {u.sha256.slice(0, 8)}</button>{" "}{STATE[u.state]}</li>)}</ul>
+        <button type="button" className="btn s wrap" aria-pressed={openId === u.id} onClick={() => { show(u.id); setError(""); setMessage(""); }}>{datasets.find(d => d.id === u.datasetId)?.name ?? u.datasetId} · {u.sha256.slice(0, 8)}</button>{" "}{STATE[u.state]}</li>)}</ul>
         : <p className="sm mu">No files here that you may see.</p>)}
       {uploads?.some(u => u.state === "receiving") && <button type="button" className="btn s wrap" disabled={busy} onClick={() => void clear()}>Delete unfinished files that ran out of time</button>}
       {uploads && <details><summary className="sm b">Send a file</summary><SendForm key={projectId} project={project} datasets={datasets} busy={busy} corrects={null} onSend={start} /></details>}

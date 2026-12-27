@@ -93,6 +93,51 @@ function openWorkOf(state: MemoryStore, { organizationId, userId }: Principal, n
   });
 }
 
+/** Who may prepare a record in a project: the routes for files, reports and applications ask for the same roles and permissions. */
+const AUTHORS = ["owner", "admin", "analyst", "developer"];
+const PREPARE = { file: ["datasets:read", "datasets:write"], report: ["runs:read", "evidence:read", "models:read", "evidence:write"], application: ["runs:read", "evidence:read", "evidence:write"] };
+type Unfinished = { kind: "file" | "report" | "application"; id: string; projectId: string; reason: "not_sent" | "not_checked" | "sent_back" | "not_submitted" };
+
+/** What the caller started and nobody has to answer first: it stays until they finish it or take it back. By id only, and only while they may still work on it. */
+function unfinishedWorkOf(state: MemoryStore, { organizationId, userId }: Principal, now: Date): Unfinished[] {
+  const { role, projects } = accessOf(state, organizationId, userId, now), found: Unfinished[] = [];
+  if (!role || !AUTHORS.includes(role)) return found;
+  const may = (kind: Unfinished["kind"], projectId: string) => projects.some(row => row.projectId === projectId && PREPARE[kind].every(permission => (row.permissions as string[]).includes(permission)));
+  /** Each history in order. One whose content was deleted is finished. */
+  const each = <T extends { organizationId: string; projectId: string; sequence: number; record: unknown }>(kind: Unfinished["kind"], rows: readonly T[], idOf: (row: T) => string, reasonOf: (history: T[]) => Unfinished["reason"] | null) => {
+    const histories = new Map<string, T[]>();
+    for (const row of rows) if (row.organizationId === organizationId) histories.set(`${row.projectId} ${idOf(row)}`, [...histories.get(`${row.projectId} ${idOf(row)}`) ?? [], row]);
+    for (const history of histories.values()) {
+      const sorted = history.sort((a, b) => a.sequence - b.sequence), { projectId } = sorted[0]!;
+      const reason = may(kind, projectId) && sorted.every(row => row.record !== null) ? reasonOf(sorted) : null;
+      if (reason) found.push({ kind, id: idOf(sorted[0]!), projectId, reason });
+    }
+  };
+  each("file", state.datasetUploadRecords, row => row.uploadId, rows => {
+    const [grant] = rows;
+    if (grant!.kind !== "grant" || grant!.actorId !== userId || rows.some(row => !["grant", "part", "completed"].includes(row.kind))) return null;
+    if (rows.some(row => row.kind === "completed")) return "not_checked";
+    // Its time ran out: it can only be deleted, and the page of files offers that.
+    return Date.parse((grant!.record as { expiresAt: string }).expiresAt) > now.getTime() ? "not_sent" : null;
+  });
+  each("report", state.reportRecords, row => row.reportId, rows => {
+    const issue = rows.filter(row => row.kind === "issue").at(-1);
+    if (issue?.actorId !== userId || rows.some(row => row.kind === "withdrawal")) return null;
+    const latest = new Map<string, string | undefined>();
+    for (const row of rows) if (row.kind === "review" && row.subjectDigest === issue.subjectDigest) {
+      const event = (row.record as { event?: { kind: string; decision?: string } }).event;
+      if (event?.kind === "decide" || event?.kind === "retract") latest.set(row.actorId, event.decision);
+    }
+    return [...latest.values()].some(decision => decision === "request_changes" || decision === "reject") ? "sent_back" : null;
+  });
+  each("application", state.fundingRecords, row => row.applicationId, rows => {
+    const pack = rows.filter(row => row.kind === "package").at(-1);
+    if (pack?.actorId !== userId || rows.some(row => row.kind === "withdrawal" || row.kind === "submission")) return null;
+    return rows.some(row => row.kind === "review" && row.packageDigest === pack.packageDigest && row.sequence > pack.sequence && row.decision === "reject") ? "sent_back" : "not_submitted";
+  });
+  return found;
+}
+
 /** What `before` has and `after` does not. An entry that only shrank counts as changed. */
 function ended(before: Access, after: Access) {
   const order = (row: object) => `${"kind" in row ? row.kind : ""} ${canonical(row)}`;
@@ -171,7 +216,8 @@ export function registerAccessChangeRoutes(app: Hono<AppEnv>) {
     const principal = c.get("principal");
     if (!principal) return c.json({ error: "authenticated_mode_required" }, 409);
     c.header("Cache-Control", "private, no-store");
-    return c.json({ decisions: openWorkOf(c.get("store"), principal, new Date()) });
+    const now = new Date();
+    return c.json({ decisions: openWorkOf(c.get("store"), principal, now), unfinished: unfinishedWorkOf(c.get("store"), principal, now) });
   });
 
   app.get("/v1/access-changes", c => {

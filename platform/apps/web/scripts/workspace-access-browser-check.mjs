@@ -44,7 +44,7 @@ function json(response, status, body) {
 }
 
 /** What /workspace/access lists for a person who is signed in (#1529). Nothing waits for anybody here. */
-const openWork = { "/v1/open-work": { decisions: [] }, "/v1/report-questions": { unread: 0, items: [] }, "/v1/report-copies": { copies: [] } };
+const openWork = { "/v1/open-work": { decisions: [], unfinished: [] }, "/v1/report-questions": { unread: 0, items: [] }, "/v1/report-copies": { copies: [] } };
 
 const upstream = createServer(async (request, response) => {
   const token = request.headers.authorization;
