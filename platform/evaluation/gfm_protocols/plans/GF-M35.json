@@ -1,0 +1,776 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-27",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Exact distribution arithmetic over supplied class terms: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed share classes and proceeds; no signed agreement, company, customer or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. The recomputation is exact and takes another route than the engine: it finds one value per common share at which all classes together claim exactly the proceeds, and never enumerates conversion choices. Conversion shares, caps reached and falls of a displayed amount are descriptive. The agreement with signed terms and the legal reading of a clause have no permitted data and are registered unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M35",
+  "issue": 148,
+  "modelDefinitionId": "model-waterfall-distribution",
+  "engine": "gefi_quant.waterfall",
+  "population": {
+    "study": "waterfall-s04-2026-12-04",
+    "inputSha256": "22f4e703cc24c14afe09a6636ee987ce013b42d4e732790a7e193e20ddec96e4",
+    "caseIds": [
+      "nonparticipating-below-conversion",
+      "conversion-tie-keeps-preference",
+      "non-integer-threshold-converted",
+      "participating-cap-3x",
+      "equal-rank-insufficient",
+      "junior-and-common-short",
+      "invalid-nonparticipating-cap",
+      "invalid-no-common-residual"
+    ],
+    "perturbationGrid": {
+      "base": "nonparticipating-below-conversion",
+      "structures": [
+        {
+          "id": "senior-junior",
+          "note": "Claims 300 then 500. The senior class converts above 2300 and the junior class above 2900.",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "1000",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "senior",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "200",
+              "investedMinor": "300",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            },
+            {
+              "id": "junior",
+              "kind": "non_participating",
+              "seniority": 1,
+              "asConvertedShares": "250",
+              "investedMinor": "500",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            }
+          ],
+          "proceedsMinor": [
+            "0",
+            "1",
+            "299",
+            "300",
+            "301",
+            "500",
+            "799",
+            "800",
+            "801",
+            "2299",
+            "2300",
+            "2301",
+            "2899",
+            "2900",
+            "2901",
+            "5800",
+            "100003"
+          ]
+        },
+        {
+          "id": "equal-rank-capped",
+          "note": "Two classes of one rank with claims of 200 each. The capped class reaches its cap of 600 at 2800 and converts above 3800.",
+          "classes": [
+            {
+              "id": "founders",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "600",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "staff",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "400",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "capped",
+              "kind": "participating",
+              "seniority": 0,
+              "asConvertedShares": "200",
+              "investedMinor": "200",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": 3000000,
+              "conversionRight": "elect_common"
+            },
+            {
+              "id": "double",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "100",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 2000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "never"
+            }
+          ],
+          "proceedsMinor": [
+            "0",
+            "1",
+            "3",
+            "200",
+            "399",
+            "400",
+            "401",
+            "2799",
+            "2800",
+            "2801",
+            "3799",
+            "3800",
+            "3801",
+            "10001"
+          ]
+        },
+        {
+          "id": "rounded-claims",
+          "note": "A claim of 151.5 rounds to 152. One class has no claim and converts at once. One class has a cap equal to its claim. The last amount is the largest 64-bit integer.",
+          "classes": [
+            {
+              "id": "common",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "100",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "uncapped",
+              "kind": "participating",
+              "seniority": 0,
+              "asConvertedShares": "50",
+              "investedMinor": "101",
+              "preferenceMultiplePpm": 1500000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "never"
+            },
+            {
+              "id": "no-claim",
+              "kind": "non_participating",
+              "seniority": 1,
+              "asConvertedShares": "25",
+              "investedMinor": "40",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            },
+            {
+              "id": "cap-is-claim",
+              "kind": "participating",
+              "seniority": 2,
+              "asConvertedShares": "40",
+              "investedMinor": "10",
+              "preferenceMultiplePpm": 2000000,
+              "participationCapMultiplePpm": 2000000,
+              "conversionRight": "elect_common"
+            }
+          ],
+          "proceedsMinor": [
+            "0",
+            "1",
+            "151",
+            "152",
+            "153",
+            "171",
+            "172",
+            "173",
+            "259",
+            "260",
+            "1000",
+            "99999",
+            "9223372036854775807"
+          ]
+        },
+        {
+          "id": "one-three-three",
+          "note": "Common only, shares 1:3:3. The rounding example of WATERFALL-HANDOFF.md.",
+          "classes": [
+            {
+              "id": "a",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "1",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "b",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "3",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "c",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "3",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            }
+          ],
+          "proceedsMinor": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "70000003",
+            "70000004"
+          ]
+        },
+        {
+          "id": "ten-classes",
+          "note": "The largest number of classes, eight of them with a right to convert.",
+          "classes": [
+            {
+              "id": "common-1",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "4000",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "common-2",
+              "kind": "common",
+              "seniority": 100,
+              "asConvertedShares": "1500",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "series-a",
+              "kind": "non_participating",
+              "seniority": 3,
+              "asConvertedShares": "900",
+              "investedMinor": "100000",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            },
+            {
+              "id": "series-b",
+              "kind": "non_participating",
+              "seniority": 3,
+              "asConvertedShares": "800",
+              "investedMinor": "180000",
+              "preferenceMultiplePpm": 1250000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            },
+            {
+              "id": "series-c",
+              "kind": "participating",
+              "seniority": 2,
+              "asConvertedShares": "700",
+              "investedMinor": "260000",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": 2000000,
+              "conversionRight": "elect_common"
+            },
+            {
+              "id": "series-d",
+              "kind": "participating",
+              "seniority": 2,
+              "asConvertedShares": "650",
+              "investedMinor": "340000",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            },
+            {
+              "id": "series-e",
+              "kind": "participating",
+              "seniority": 1,
+              "asConvertedShares": "600",
+              "investedMinor": "420000",
+              "preferenceMultiplePpm": 1500000,
+              "participationCapMultiplePpm": 2500000,
+              "conversionRight": "elect_common"
+            },
+            {
+              "id": "series-f",
+              "kind": "non_participating",
+              "seniority": 1,
+              "asConvertedShares": "550",
+              "investedMinor": "500000",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            },
+            {
+              "id": "series-g",
+              "kind": "non_participating",
+              "seniority": 0,
+              "asConvertedShares": "500",
+              "investedMinor": "580000",
+              "preferenceMultiplePpm": 2000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "elect_common"
+            },
+            {
+              "id": "series-h",
+              "kind": "participating",
+              "seniority": 0,
+              "asConvertedShares": "450",
+              "investedMinor": "660000",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": 1000000,
+              "conversionRight": "elect_common"
+            }
+          ],
+          "proceedsMinor": [
+            "500000",
+            "1820000",
+            "3000000",
+            "3500000",
+            "5000000",
+            "7500000",
+            "12000000",
+            "40000001"
+          ]
+        }
+      ],
+      "moneyScales": [
+        "3",
+        "1000"
+      ],
+      "refusals": [
+        {
+          "id": "election-policy-other",
+          "change": {
+            "electionPolicy": "board_decides"
+          },
+          "expectedErrorCode": "WATERFALL_POLICY"
+        },
+        {
+          "id": "rounding-policy-other",
+          "change": {
+            "roundingPolicy": "round_down"
+          },
+          "expectedErrorCode": "WATERFALL_POLICY"
+        },
+        {
+          "id": "no-classes",
+          "change": {
+            "classes": []
+          },
+          "expectedErrorCode": "CLASS_LIMIT"
+        },
+        {
+          "id": "eleven-classes",
+          "change": {
+            "classes": [
+              {
+                "id": "c0",
+                "kind": "common",
+                "seniority": 100,
+                "asConvertedShares": "1",
+                "investedMinor": "0",
+                "preferenceMultiplePpm": 0,
+                "participationCapMultiplePpm": null,
+                "conversionRight": "already_common"
+              },
+              {
+                "id": "c1",
+                "kind": "common",
+                "seniority": 100,
+                "asConvertedShares": "1",
+                "investedMinor": "0",
+                "preferenceMultiplePpm": 0,
+                "participationCapMultiplePpm": null,
+                "conversionRight": "already_common"
+              },
+              {
+                "id": "c2",
+                "kind": "common",
+                "seniority": 100,
+                "asConvertedShares": "1",
+                "investedMinor": "0",
+                "preferenceMultiplePpm": 0,
+                "participationCapMultiplePpm": null,
+                "conversionRight": "already_common"
+              },
+              {
+                "id": "c3",
+                "kind": "common",
+                "seniority": 100,
+                "asConvertedShares": "1",
+                "investedMinor": "0",
+                "preferenceMultiplePpm": 0,
+                "participationCapMultiplePpm": null,
+                "conversionRight": "already_common"
+              },
+              {
+                "id": "c4",
+                "kind": "common",
+                "seniority": 100,
+                "asConvertedShares": "1",
+                "investedMinor": "0",
+                "preferenceMultiplePpm": 0,
+                "participationCapMultiplePpm": null,
+                "conversionRight": "already_common"
+              },
+              {
+                "id": "c5",
+                "kind": "common",
+                "seniority": 100,
+                "asConvertedShares": "1",
+                "investedMinor": "0",
+                "preferenceMultiplePpm": 0,
+                "participationCapMultiplePpm": null,
+                "conversionRight": "already_common"
+              },
+              {
+                "id": "c6",
+                "kind": "common",
+                "seniority": 100,
+                "asConvertedShares": "1",
+                "investedMinor": "0",
+                "preferenceMultiplePpm": 0,
+                "participationCapMultiplePpm": null,
+                "conversionRight": "already_common"
+              },
+              {
+                "id": "c7",
+                "kind": "common",
+                "seniority": 100,
+                "asConvertedShares": "1",
+                "investedMinor": "0",
+                "preferenceMultiplePpm": 0,
+                "participationCapMultiplePpm": null,
+                "conversionRight": "already_common"
+              },
+              {
+                "id": "c8",
+                "kind": "common",
+                "seniority": 100,
+                "asConvertedShares": "1",
+                "investedMinor": "0",
+                "preferenceMultiplePpm": 0,
+                "participationCapMultiplePpm": null,
+                "conversionRight": "already_common"
+              },
+              {
+                "id": "c9",
+                "kind": "common",
+                "seniority": 100,
+                "asConvertedShares": "1",
+                "investedMinor": "0",
+                "preferenceMultiplePpm": 0,
+                "participationCapMultiplePpm": null,
+                "conversionRight": "already_common"
+              },
+              {
+                "id": "c10",
+                "kind": "common",
+                "seniority": 100,
+                "asConvertedShares": "1",
+                "investedMinor": "0",
+                "preferenceMultiplePpm": 0,
+                "participationCapMultiplePpm": null,
+                "conversionRight": "already_common"
+              }
+            ]
+          },
+          "expectedErrorCode": "CLASS_LIMIT"
+        },
+        {
+          "id": "negative-proceeds",
+          "change": {
+            "proceedsMinor": "-1"
+          },
+          "expectedErrorCode": "NEGATIVE_DOMAIN"
+        },
+        {
+          "id": "proceeds-not-whole",
+          "change": {
+            "proceedsMinor": "1.5"
+          },
+          "expectedErrorCode": "INVALID_AMOUNT"
+        },
+        {
+          "id": "proceeds-too-large",
+          "change": {
+            "proceedsMinor": "9223372036854775808"
+          },
+          "expectedErrorCode": "AMOUNT_RANGE"
+        },
+        {
+          "id": "currency-not-a-code",
+          "change": {
+            "currency": "usd"
+          },
+          "expectedErrorCode": "INVALID_CURRENCY"
+        },
+        {
+          "id": "unknown-term",
+          "class": {
+            "id": "preferred",
+            "set": {
+              "redemptionRight": "after_five_years"
+            }
+          },
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "same-id-twice",
+          "class": {
+            "id": "preferred",
+            "set": {
+              "id": "common"
+            }
+          },
+          "expectedErrorCode": "DUPLICATE_CLASS"
+        },
+        {
+          "id": "no-shares",
+          "class": {
+            "id": "preferred",
+            "set": {
+              "asConvertedShares": "0"
+            }
+          },
+          "expectedErrorCode": "POSITIVE_CLASS_SHARES"
+        },
+        {
+          "id": "rank-too-large",
+          "class": {
+            "id": "preferred",
+            "set": {
+              "seniority": 101
+            }
+          },
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "cap-below-claim",
+          "class": {
+            "id": "preferred",
+            "set": {
+              "kind": "participating",
+              "participationCapMultiplePpm": 500000
+            }
+          },
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "conversion-needs-consent",
+          "class": {
+            "id": "preferred",
+            "set": {
+              "conversionRight": "with_consent"
+            }
+          },
+          "expectedErrorCode": "UNRESOLVED_PREFERENCE_CLAUSE"
+        },
+        {
+          "id": "kind-not-supported",
+          "class": {
+            "id": "preferred",
+            "set": {
+              "kind": "redeemable"
+            }
+          },
+          "expectedErrorCode": "UNSUPPORTED_PREFERENCE_KIND"
+        },
+        {
+          "id": "common-with-a-claim",
+          "class": {
+            "id": "common",
+            "set": {
+              "investedMinor": "10"
+            }
+          },
+          "expectedErrorCode": "COMMON_CLASS_TERMS"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m35.py from the declared conventions of waterfall-1.0.0: claim = invested x preference multiple and cap = invested x cap multiple, each rounded half to even once; while the proceeds do not exceed the sum of all claims, they pay the claims by seniority, pro rata to the claims within a rank, and nobody converts; above it, let v be the value of one common share: a common class takes v x shares; a preferred class that stays takes its claim (non-participating) or the smaller of its cap and claim + v x shares (participating); a class that may convert takes the larger of that and v x shares, and converts only when v x shares is strictly larger; v is the root of the sum of these minus the proceeds, a nondecreasing piecewise-linear function solved exactly between its breakpoints; whole minor units by largest remainder with ties by class id; the reference study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 23,
+      "description": "Every hand-derived check of the frozen waterfall-s04-2026-12-04 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "claim-mismatch-count",
+      "metricId": "claim-mismatch-count",
+      "unit": "classes",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per class of each computed execution: preferenceClaimMinor or participationCapMinor not equal to invested x multiple rounded half to even"
+    },
+    {
+      "id": "payout-mismatch-count",
+      "metricId": "payout-mismatch-count",
+      "unit": "classes",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per class of each computed execution: payoutExactMinor not equal to the exact recomputation"
+    },
+    {
+      "id": "election-mismatch-count",
+      "metricId": "election-mismatch-count",
+      "unit": "classes",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per class of each computed execution: election not equal to the choice in the recomputation, where a tie keeps the preference"
+    },
+    {
+      "id": "conservation-residual-max",
+      "metricId": "conservation-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions of |proceeds - sum of payoutExactMinor| and |proceeds - sum of payoutMinor|, and of the two reported residuals"
+    },
+    {
+      "id": "rounding-mismatch-count",
+      "metricId": "rounding-mismatch-count",
+      "unit": "classes",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per class of each computed execution: payoutMinor not equal to the largest-remainder allocation of the exact payouts, with ties by class id"
+    },
+    {
+      "id": "seniority-violation-count",
+      "metricId": "seniority-violation-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed executions in which a class with a claim that stays in preference is paid less than its claim while a class of a junior rank, or a common or converted class, is paid anything"
+    },
+    {
+      "id": "exact-monotonicity-violation-count",
+      "metricId": "exact-monotonicity-violation-count",
+      "unit": "steps",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per class and neighbouring amounts of a proceeds ladder: payoutExactMinor falls although the proceeds rise"
+    },
+    {
+      "id": "order-dependence-count",
+      "metricId": "order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions whose result, matched by class id, changes when the classes are listed in reverse order"
+    },
+    {
+      "id": "money-homogeneity-mismatch-count",
+      "metricId": "money-homogeneity-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions whose claims and caps are whole numbers before rounding, in which multiplying the proceeds and every invested amount by k does not multiply every exact payout by k or changes an election"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a distribution"
+    },
+    {
+      "metricId": "converted-share",
+      "unit": "ratio",
+      "method": "classes with a right to convert that convert, over all classes with that right, in computed executions"
+    },
+    {
+      "metricId": "capped-class-count",
+      "unit": "classes",
+      "method": "participating classes of computed executions that stay in preference and are paid exactly their cap"
+    },
+    {
+      "metricId": "displayed-fall-count",
+      "unit": "steps",
+      "method": "per class and neighbouring amounts of a proceeds ladder: payoutMinor falls although the proceeds rise (the declared rounding rule permits a fall of one unit)"
+    },
+    {
+      "metricId": "signed-terms-agreement",
+      "unit": "ratio",
+      "availability": "unavailable: no signed charter with a completed distribution is permitted here; every class is hand-built"
+    },
+    {
+      "metricId": "clause-reading-accuracy",
+      "unit": "ratio",
+      "availability": "unavailable: the engine takes declared parameters and reads no contract; a legal reading needs a named reviewer"
+    }
+  ]
+}
