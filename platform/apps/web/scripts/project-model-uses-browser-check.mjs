@@ -343,7 +343,7 @@ try {
   await accessLine.filter({ hasText: "You are offline" }).waitFor(); await empty("offline");
   await context.setOffline(false); await status.waitFor();
   await full();
-  fault = { match: /GET .*model-uses/, kind: "down", always: true };
+  fault = { match: /^GET .*model-uses/, kind: "down", always: true };
   await button("Read this use again").click(); await page.getByTestId("problem-unavailable").first().waitFor(); await empty("API unavailable");
   fault = null;
   await button("Read again").first().click(); await status.waitFor();
