@@ -106,7 +106,7 @@ class CountAssertionsTests(unittest.TestCase):
 
 
 RUNNER_PROBE = """
-import { classify, childEnv, exclusion, firstFailure, scanEvidence, JOURNEYS } from %s;
+import { batchRows, classify, childEnv, exclusion, firstFailure, scanEvidence, JOURNEYS } from %s;
 const cases = {
   passed: classify({ code: 0, assertions: 3, output: "" }),
   zero: classify({ code: 0, assertions: 0, output: "" }),
@@ -129,7 +129,10 @@ const exclusions = {
   both: exclusion("runway-workspace", { TEST_RUNWAY_EVIDENCE: "/r.json", TEST_RUNWAY_API_URL: "a" }, () => true),
   other: exclusion("comparison-outcome", {}),
 };
-console.log(JSON.stringify({ cases, leaks, env, exclusions, journeys: JOURNEYS, first: firstFailure("a\\nlocator.click: Timeout 5000ms exceeded"),
+const rows = [["a", "one"], ["b", "two"], ["c", "one"], ["d", null]].map(([script, batch]) => ({ script: `${script}-browser-check.mjs`, batch }));
+const refused = (names) => { try { batchRows(names, rows); return null; } catch (error) { return error.message; } };
+const batches = { one: [...batchRows(["one"], rows).keys()], both: [...batchRows(["two", "one"], rows).keys()], unknown: refused(["one", "three"]) };
+console.log(JSON.stringify({ cases, batches, leaks, env, exclusions, journeys: JOURNEYS, first: firstFailure("a\\nlocator.click: Timeout 5000ms exceeded"),
   event: firstFailure("a\\nbrowserContext.waitForEvent: Timeout 30000ms exceeded\\nNode.js v24.0.0") }));
 """
 
@@ -152,6 +155,7 @@ class JourneyRunnerTests(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stderr)
             result = json.loads(done.stdout)
         cases = result["cases"]
+        self.assertEqual(result["batches"], {"one": ["a", "c"], "both": ["b", "a", "c"], "unknown": "no browser check is in batch three"})
         self.assertEqual(cases["passed"], {"state": "passed", "detail": "3 assertions"})
         self.assertEqual(cases["zero"], {"state": "failed", "detail": "exited 0 having passed no assertion"})
         self.assertEqual(cases["caught"], {"state": "failed", "detail": "exited 0 but 1 assertion(s) failed and were caught"})
@@ -167,10 +171,10 @@ class JourneyRunnerTests(unittest.TestCase):
         self.assertEqual(kinds["b.json"], "private env value")
         self.assertEqual(kinds["huge.log"], "unscanned: larger than 50 MiB")
         self.assertEqual(kinds["trace.zip"], "unscanned: compressed archive")
-        self.assertEqual(result["env"]["runway"], {"PATH": "/bin", "HOME": "/h", "CHROMIUM_EXECUTABLE_PATH": "/c",
+        self.assertEqual(result["env"]["runway"], {"PATH": "/bin", "HOME": "/h", "CHROMIUM_EXECUTABLE_PATH": "/c", "CHROMIUM_BIN": "/c",
                                                    "TEST_RUNWAY_EVIDENCE": "/r.json", "TEST_RUNWAY_API_URL": "a",
                                                    "TEST_RUNWAY_BEARER": "b", "WEB_TEST_URL": "u"})
-        self.assertEqual(result["env"]["comparison"], {"PATH": "/bin", "HOME": "/h", "CHROMIUM_EXECUTABLE_PATH": "/c"})
+        self.assertEqual(result["env"]["comparison"], {"PATH": "/bin", "HOME": "/h", "CHROMIUM_EXECUTABLE_PATH": "/c", "CHROMIUM_BIN": "/c"})
         exclusions = result["exclusions"]
         self.assertIn("needs TEST_RUNWAY_EVIDENCE", exclusions["unset"])
         self.assertEqual(exclusions["receiptOnly"], "fixture file(s) missing: 1 of 2 named by TEST_RUNWAY_EVIDENCE, TEST_RUNWAY_API_URL")
@@ -238,16 +242,25 @@ class ShapeTests(unittest.TestCase):
             for secret in ("GITHUB_TOKEN", "GH_TOKEN", "CLOUDFLARE_API_TOKEN", "secrets."):
                 self.assertNotIn(secret, text, name)
 
-    def test_only_the_informational_workflow_runs_the_harness_and_it_holds_no_credential(self):
+    def test_only_the_informational_workflows_run_the_harness_and_they_hold_no_credential(self):
         # #1230 owner decisions 2 and 3 as wired: pull requests that reach the web app, and the runner's own Chromium.
         callers = [p.name for p in (ROOT / ".github" / "workflows").glob("*.y*ml")
                    if "ci/browser/" in "".join(line for line in p.read_text().splitlines(True) if " run:" in line or "node " in line)]
-        self.assertEqual(callers, ["browser-ci.yml"])
-        text = (ROOT / ".github" / "workflows" / "browser-ci.yml").read_text()
-        self.assertEqual(re.findall(r"^\s+(\S+: (?:read|write|none))$", text, re.M), ["contents: read"])
-        for word in ("secrets.", "GITHUB_TOKEN", "github.token", "pull_request_target", "playwright install", "continue-on-error"):
-            self.assertNotIn(word, text)
-        self.assertIn("persist-credentials: false", text)
+        self.assertEqual(sorted(callers), ["browser-ci.yml", "browser-nightly.yml"])
+        for name in callers:
+            text = (ROOT / ".github" / "workflows" / name).read_text()
+            with self.subTest(name):
+                self.assertEqual(re.findall(r"^\s+(\S+: (?:read|write|none))$", text, re.M), ["contents: read"])
+                for word in ("secrets.", "GITHUB_TOKEN", "github.token", "pull_request_target", "playwright install", "continue-on-error"):
+                    self.assertNotIn(word, text)
+                self.assertIn("persist-credentials: false", text)
+
+    def test_the_nightly_workflow_runs_every_batch_exactly_once(self):
+        text = (ROOT / ".github" / "workflows" / "browser-nightly.yml").read_text()
+        wired = [batch for group in re.findall(r'batches: "([^"]+)"', text) for batch in group.split(",")]
+        rows = json.loads((BROWSER / "inventory.json").read_text())["scripts"]
+        self.assertEqual(sorted(wired), sorted({row["batch"] for row in rows if row["batch"]} - {"pr-journeys"}))
+        self.assertNotIn("pull_request", text)
 
     def test_the_workflow_runs_for_exactly_the_paths_the_selection_names(self):
         text = (ROOT / ".github" / "workflows" / "browser-ci.yml").read_text()

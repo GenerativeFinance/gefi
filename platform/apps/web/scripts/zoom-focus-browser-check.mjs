@@ -96,10 +96,11 @@ const stop = (page) => page.evaluate(() => {
   let ringed = drawn(el);
   for (let n = el.parentElement, i = 0; !ringed && n && i < 3; n = n.parentElement, i++) ringed = n.matches(":focus-within") && drawn(n);
   const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-  // Sample the part of the element inside the viewport: a scroll region can be far taller than a zoomed screen.
+  // Sampled inside the part of the box that is on screen: a region taller than the window shows only a slice of itself.
   const left = Math.max(r.left, 0), top = Math.max(r.top, 0), width = Math.min(r.right, vw) - left, height = Math.min(r.bottom, vh) - top;
   const points = width <= 0 || height <= 0 ? [] : [[0.5, 0.5], [0.1, 0.5], [0.9, 0.5], [0.5, 0.1], [0.5, 0.9]]
-    .map(([fx, fy]) => [left + width * fx, top + height * fy]);
+    .map(([fx, fy]) => [left + width * fx, top + height * fy])
+    .filter(([x, y]) => x >= 0 && y >= 0 && x < vw && y < vh);
   const seen = points.some(([x, y]) => { const hit = document.elementFromPoint(x, y); return hit && (hit === el || el.contains(hit) || hit.contains(el)); });
   const label = `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""} "${(el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 40)}"`;
   return { key, repeat, backward, label, positive: el.tabIndex > 0, size: r.width > 0 && r.height > 0, indicator: ringed, seen, segmented: el.matches("input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=week]"),
@@ -123,7 +124,8 @@ for (const zoom of ZOOMS) {
 
   for (const route of routes) {
     const row = { zoom: `${zoom}%`, cssWidth: metrics.cssWidth, route };
-    await page.goto(base + route, { waitUntil: "networkidle" });
+    const response = await page.goto(base + route, { waitUntil: "networkidle" });
+    assert.equal(response.status(), 200, `${route} is not a page`);
 
     if (FOCUS_ZOOMS.has(zoom)) {
       // A page may move focus to its own h1 inside main on load (the workspace not-found page, #999, does this on

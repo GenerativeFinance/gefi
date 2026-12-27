@@ -97,6 +97,7 @@ try {
     await page.waitForURL(/run=RUN-2292&compare=RUN-2291/);
     // The address changes a moment before the page renders the restored pair; the next link is read from that render.
     await page.waitForFunction(() => [...document.querySelectorAll("select")].some((s) => s.labels?.[0]?.textContent.includes("Compare with") && s.value === "RUN-2291"));
+    assert.equal((await readDelta(page)).signed, swapped.signed);
     actions.push("changed comparison to DEMO-UPSIDE-08 and returned with Back");
 
     // 5. Journey navigation carries both IDs into review.
