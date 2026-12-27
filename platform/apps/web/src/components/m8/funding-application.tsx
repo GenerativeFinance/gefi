@@ -2,16 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { cashAmountText, cashCall, formatMinor } from "@/lib/m8/authorized-cash";
-import { contentResponse, DETAIL, explainFunding, exportResponse, fundingResponse, HISTORY, RECORD, STAGE, toUnits, nextRecords, verifyApplicationFile, type Content, type Funding } from "@/lib/m8/funding-records";
+import { contentResponse, DETAIL, explainFunding, exportResponse, fundingResponse, HISTORY, RECORD, STAGE, toUnits, nextRecords, verifyApplicationFile, type Content, type Funding, type Lasting } from "@/lib/m8/funding-records";
 import { Table } from "./dataset-parts";
 import { ApplicationForm } from "./funding-application-form";
 import { FundingDuties } from "./funding-duties";
 import { Choice, DocumentDigest, Entries, field, lines, submit, Text, useSend, utc } from "./funding-parts";
 
 type Props = { base: string; projectId: string; applicationId: string; onChanged: () => Promise<void>; onError: (code: string) => void; onMessage: (text: string) => void };
-type Shown = { funding: Funding; content: Content | null; work: boolean; review: boolean };
-/** Calculations here use the currency of the application, whose decimals the cited calculation states. */
-const digitsOf = (content: Content) => (content.fundingGap as { sources: { dated: { minorDigits: number } } }).sources.dated.minorDigits;
+type Shown = { funding: Funding; content: Content | null; lasting: Lasting | null; work: boolean; review: boolean };
 
 export function FundingApplication({ base, projectId, applicationId, onChanged, onError, onMessage }: Props) {
   const path = `${base}/applications/${encodeURIComponent(applicationId)}`, [shown, setShown] = useState<Shown | null>(null), [busy, setBusy] = useState(false), send = useSend();
@@ -19,7 +17,8 @@ export function FundingApplication({ base, projectId, applicationId, onChanged, 
     const [funding, work, review] = await Promise.all([cashCall(path, fundingResponse), cashCall(`${path}/working-copy`, contentResponse), cashCall(`${path}/review-copy`, contentResponse)]);
     // Someone who lost access sees nothing of the application, not even what was on the page.
     if (!funding.ok) { setShown(null); onError(funding.error); return; }
-    setShown({ funding: funding.data, content: work.ok ? work.data : review.ok ? review.data : null, work: work.ok, review: review.ok });
+    const read = work.ok ? work.data : review.ok ? review.data : null;
+    setShown({ funding: funding.data, content: read?.withheld === false ? read : null, lasting: read, work: work.ok, review: review.ok });
   }, [path, onError]);
   useEffect(() => { void read(); }, [read]);
   /** Record one thing, then read everything again, whether or not it was accepted. */
@@ -44,7 +43,7 @@ export function FundingApplication({ base, projectId, applicationId, onChanged, 
     await read(); await onChanged(); setBusy(false);
   }
   if (!shown) return null;
-  const { funding, content, work, review } = shown, me = funding.readerId, digits = content ? digitsOf(content) : 2, sequence = funding.history.at(-1)!.sequence, records = nextRecords(funding);
+  const { funding, content, lasting, work, review } = shown, me = funding.readerId, digits = lasting?.minorDigits ?? 2, sequence = funding.history.at(-1)!.sequence, records = nextRecords(funding);
   const mine = funding.history.some(row => row.kind === "package" && row.actorId === me), editable = funding.stage === "draft" || funding.stage === "approved";
   return <article className="col" style={{ gap: 16, minWidth: 0 }} aria-label="Selected application">
     <section className="card col"><h2 className="b">{applicationId}</h2>
@@ -53,7 +52,7 @@ export function FundingApplication({ base, projectId, applicationId, onChanged, 
       {funding.submission?.award && <><p className="sm">Award on record: {formatMinor(funding.submission.award.minor, digits, funding.submission.award.currency)}. This is not money in the bank, and cash in GeFi does not change.</p>
         {[...funding.submission.award.restrictions, ...funding.submission.award.outstandingConditions.map(text => `Still open: ${text}`)].length > 0 && <ul className="sm" aria-label="Award terms">{funding.submission.award.restrictions.map(text => <li key={text}>{text}</li>)}{funding.submission.award.outstandingConditions.map(text => <li key={text}>Still open: {text}</li>)}</ul>}</>}
       {funding.submission?.lateReceipt && <p className="sm">A receipt arrived after the outcome was known.</p>}
-      {content ? <FunderView content={content} digits={digits} /> : <p className="sm">You can see where this application stands, but not what is in it.</p>}
+      {content ? <FunderView content={content} digits={digits} /> : <p className="sm">{lasting ? "The permission to use the data behind these amounts has ended, so they are no longer shown and no file can be made. What was agreed with the funder stays below." : "You can see where this application stands, but not what is in it."}</p>}
       <details><summary className="sm">History</summary><ol className="sm">{funding.history.map(row => <li key={row.sequence} style={{ overflowWrap: "anywhere" }}>{HISTORY[row.kind] ?? row.kind} · {utc(row.at)} · {row.actorId === me ? "you" : <code className="xs">{row.actorId}</code>}</li>)}</ol></details>
     </section>
     {content && work && editable && <section className="card col" aria-labelledby="prepare"><h2 className="b" id="prepare">Prepare</h2>
@@ -64,9 +63,9 @@ export function FundingApplication({ base, projectId, applicationId, onChanged, 
       {!funding.submission && <details><summary className="sm b">Drop this application</summary><form className="col" onSubmit={submit(form => record("withdrawal", { reason: field(form, "reason") }, "Withdrawn."))}><label className="col sm">Reason<input className="btn" name="reason" required maxLength={4000} /></label><button className="btn wrap" disabled={busy}>Withdraw for good</button></form></details>}
     </section>}
     {content && review && editable && !mine && <section className="card col" aria-labelledby="review"><h2 className="b" id="review">Review what the funder would get</h2><ReviewForm key={content.packageDigest} busy={busy} onSave={body => record("reviews", { ...body, packageDigest: content.packageDigest }, "Your decision is recorded for exactly this version.")} /></section>}
-    {content && work && records.length > 0 && <section className="card col" aria-labelledby="outside"><h2 className="b" id="outside">Record what happened outside GeFi</h2>
-      <OutsideForm key={sequence} content={content} funding={funding} records={records} digits={digits} busy={busy} onSave={body => record("submissions", { id: `event-${sequence + 1}`, ...body }, "Recorded. GeFi contacted nobody.")} /></section>}
-    {content && funding.submission?.award && <FundingDuties funding={funding} content={content} work={work} busy={busy} onRecord={record} />}
+    {lasting && work && records.length > 0 && (content || funding.submission) && <section className="card col" aria-labelledby="outside"><h2 className="b" id="outside">Record what happened outside GeFi</h2>
+      <OutsideForm key={sequence} content={lasting} funding={funding} records={records} digits={digits} busy={busy} onSave={body => record("submissions", { id: `event-${sequence + 1}`, ...body }, "Recorded. GeFi contacted nobody.")} /></section>}
+    {lasting && funding.submission?.award && <FundingDuties funding={funding} content={lasting} work={work} busy={busy} onRecord={record} />}
   </article>;
 }
 
@@ -113,13 +112,13 @@ function ReviewForm({ busy, onSave }: { busy: boolean; onSave: (body: object) =>
     <button className="btn p wrap" disabled={busy}>Record decision</button></form>;
 }
 
-function OutsideForm({ content, funding, records, digits, busy, onSave }: { content: Content; funding: Funding; records: string[]; digits: number; busy: boolean; onSave: (body: object) => Promise<void> }) {
+function OutsideForm({ content, funding, records, digits, busy, onSave }: { content: Lasting; funding: Funding; records: string[]; digits: number; busy: boolean; onSave: (body: object) => Promise<void> }) {
   const [kind, setKind] = useState(records.length === 1 ? records[0]! : ""), [problem, setProblem] = useState(""), { stated } = content, first = kind === "submission_stated", check = kind === "acknowledgment_checked", award = kind === "award_recorded" || kind === "award_amended";
   const submissionId = first ? `submission-${funding.history.at(-1)!.sequence + 1}` : funding.submission!.submissionId;
   const save = submit(form => {
     const externalReference = field(form, "reference"), common = { kind, submissionId, externalReference, evidenceDigest: field(form, "evidence"), occurredAt: new Date(`${field(form, "at")}Z`).toISOString(), sourceTimeZone: field(form, "zone") };
     setProblem("");
-    if (first) return onSave({ ...common, packageDigest: content.packageDigest, noticeRevision: content.application.notice.revision, replaces: funding.submission?.submissionId ?? null });
+    if (first) return onSave({ ...common, packageDigest: content.packageDigest, noticeRevision: content.noticeRevision, replaces: funding.submission?.submissionId ?? null });
     if (check) {
       const same = field(form, "file") === "yes", matches = same && externalReference === stated!.externalReference, note = field(form, "discrepancy");
       if (!matches && !note) return setProblem("The receipt differs from the submission. Say what differs.");
@@ -128,7 +127,7 @@ function OutsideForm({ content, funding, records, digits, busy, onSave }: { cont
     if (!award) return onSave(common);
     const amount = toUnits(field(form, "amount"), digits);
     if (amount === null || amount === "0") return setProblem(`Enter the award with at most ${digits} decimals.`);
-    return onSave({ ...common, amount: { currency: content.application.requested.currency, minor: amount }, ...(kind === "award_recorded" && { restrictions: lines(field(form, "restrictions")) }), outstandingConditions: lines(field(form, "conditions")), acceptedTermsDigest: field(form, "terms") || null });
+    return onSave({ ...common, amount: { currency: content.currency, minor: amount }, ...(kind === "award_recorded" && { restrictions: lines(field(form, "restrictions")) }), outstandingConditions: lines(field(form, "conditions")), acceptedTermsDigest: field(form, "terms") || null });
   });
   const [sameFile, setSameFile] = useState("");
   return <form className="col" onSubmit={save}>
@@ -141,7 +140,7 @@ function OutsideForm({ content, funding, records, digits, busy, onSave }: { cont
       <DocumentDigest label={check ? "The receipt" : "Proof"} name="evidence" />
       {check && <><Choice label="Does the receipt name the file that was submitted?" name="file" options={{ yes: "Yes", no: "No, another file" }} empty="Choose" value={sameFile} onChange={setSameFile} />
         {sameFile === "no" && <DocumentDigest label="The file the receipt names" name="other" />}<label className="col sm">What differs, if anything<input className="btn" name="discrepancy" maxLength={4000} /></label></>}
-      {award && <><label className="col sm">Amount awarded in {content.application.requested.currency}<input className="btn" name="amount" inputMode="decimal" required /></label>
+      {award && <><label className="col sm">Amount awarded in {content.currency}<input className="btn" name="amount" inputMode="decimal" required /></label>
         {kind === "award_recorded" && <label className="col sm">What it may be spent on, one rule per line<textarea className="btn" name="restrictions" rows={2} /></label>}
         <label className="col sm">Conditions still open, one per line<textarea className="btn" name="conditions" rows={2} /></label><DocumentDigest label="The accepted terms, if both sides accepted them" name="terms" required={false} /></>}
       {problem && <p className="sm" role="alert">{problem}</p>}

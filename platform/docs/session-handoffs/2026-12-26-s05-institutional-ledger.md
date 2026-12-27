@@ -21,6 +21,17 @@ Each PR contains the ones above it. Use merge commits. They include main `586c28
 | #2186 | `68eee519c` | 0073 | Temporary project access that a second owner or admin approves (#1517) |
 | #2187 | `8a046d98d` | 0074 | A trial run and a receipt for each change of a person's access (#1517) |
 
+**27 December, second part.** #2201 joins these eight PRs with main in one branch. The screens stand on it, in this order. None of them has a migration.
+
+| PR | Screen | Issues |
+|---|---|---|
+| #2205 | `/data/uploads`: send, check, second-person admission, withdrawal, dated views | #1536, #1538 |
+| #2212 | `/admin/access`: temporary access, a trial and a receipt for each change | #1517 |
+| #2214 | `/funding/applications`: funding gap, application, review, file, award duties | #1568 to #1573 |
+| #2215 | `/governance/controls`: control register | #1555 |
+| #2218 | `/admin/activity/exports`: audit exports with a file check | #1557 |
+| the PR after #2218 | The rehearsal in the browser, and figures that leave with the data (below) | #1579, #1537 |
+
 Numbers held by other open PRs: #2051 and #1972 use 0056 and 0057, #2130 uses 0058, #2111 uses 0060 and 0061, #2154 uses 0063 and 0064. The journal must stay in time order. If a lower number merges after this stack, its journal time must be moved later.
 
 ## Local results
@@ -55,6 +66,8 @@ PostgreSQL 16 on an unprivileged user, Node 22. Hosted CI uses Node 24.
 
 **Open question.** A report names one cash review. It does not look at a rejection in another review of the same run, while a funding package does. The owner should say which rule holds.
 
+**Figures after a withdrawal.** When an institution withdrew its file, its report was stopped, but the report and the funding application still showed the amounts to people with access. The rehearsal in the browser found it. Both now withhold the amounts and say why. What was agreed with a funder stays, so award duties can still be recorded. If the first reviewer had left as well, the report named only the lost approval; it now names both reasons.
+
 **Exit export.** Main now stops an exit at any unclassified table. This stack adds eight tables, and Git merged that without a conflict. Each PR now classifies its own tables.
 
 ## Issues
@@ -70,7 +83,7 @@ The rows below were checked against main `8741668db` on 27 December: #61, #83, #
 | #1231 | Every sign-in state has a named test. Cases SR-01 to SR-04 cover stored cash, fund-cash and valuation runs. All on main | Check the dataset-rights part surface by surface, then an independent review |
 | #1275 | **Closed** 27 December, with hosted results | None |
 | #1276 | **Closed** 27 December, with hosted results | None |
-| #1517 | The access review is on main, but the head of #1903 has one more commit. #2186 adds temporary access with a second approver. #2187 adds the trial run and receipt | Screens. The identity connection and group mapping wait for the owner's choice of provider. The owner also decides whether making someone an owner or admin needs a second person |
+| #1517 | The access review is on main, but the head of #1903 has one more commit. #2186 adds temporary access with a second approver. #2187 adds the trial run and receipt | The screen is in #2212. The identity connection and group mapping wait for the owner's choice of provider. The owner also decides whether making someone an owner or admin needs a second person |
 | #1518 | Exit export on main. Freeze and restore check in #2154. The stack adds its tables and uploaded files | #2154 |
 
 ### Financial data
@@ -81,9 +94,9 @@ The rows below were checked against main `8741668db` on 27 December: #61, #83, #
 | #1252 | Register on main; #2123 open | Counsel reviews each source |
 | #1253 | Tested rule in #2164 | No scheduled retention job (#1521). Counsel reviews the retention table |
 | #1266 | Cash (#1435) and valuation (#1926) paths are on main with tests for every code criterion. #1926 still shows as open, but its head is in main | The owner's reading of #85, criterion 1. Then an independent review |
-| #1536 | #2170 and #2179, CSV only | Workbooks, an isolated job (#1521), a timer for expiry |
-| #1537 | Rule in #2164. Enforced for calculation, reports, uploads, dated views, funding gaps and funding exports | AI use and the remaining export paths |
-| #1538 | #2179 stores views over admitted files | No run reads a view yet; backtest inputs are in #2051 |
+| #1536 | #2170 and #2179, CSV only | The screen is in #2205. Workbooks, an isolated job (#1521), a timer for expiry |
+| #1537 | Rule in #2164. Enforced for calculation, reports, uploads, dated views, funding gaps, funding exports, and the figures shown in reports and funding applications | AI use and the remaining export paths |
+| #1538 | #2179 stores views over admitted files | The screen is in #2205. No run reads a view yet; backtest inputs are in #2051 |
 | #1539 | Offline reference in #2164 | A buyer has to choose the connector |
 | #1540 | Tested rule on main | Stored profiles, study and appeals |
 | #1515 | Rule in #2164 | Counsel and signed provider evidence |
@@ -94,9 +107,9 @@ The rows below were checked against main `8741668db` on 27 December: #61, #83, #
 |---|---|---|
 | #1551, #1552, #1553, #1556 | Stored, served and tested in #2164 | Independent review. Only cash results have a report path, not valuation or risk results |
 | #1554 | #2164, with a sweep of due months | Nothing calls the sweep on a timer (#1521) |
-| #1555 | #2164, synthetic obligations only | Real obligations wait for #1254 |
-| #1557 | #2173 | An approved monitoring destination, a project limit, a screen |
-| #1558 | Tested rule on main; report questions in #2164 | Stored handoffs and deadlines |
+| #1555 | #2164, synthetic obligations only | The screen is in #2215. Real obligations wait for #1254 |
+| #1557 | #2173 | The screen is in #2218. An approved monitoring destination and a project limit |
+| #1558 | Tested rule on main. Questions with a deadline, their blockers and an inbox are stored and shown for reports (#2164) | The same for other objects than reports |
 
 ### Funding and commercial
 
@@ -104,8 +117,8 @@ The rows below were checked against main `8741668db` on 27 December: #61, #83, #
 |---|---|---|
 | #1566 | Tested rule on main. The service accepts only fictional funders | The home jurisdiction and counsel (#1254) |
 | #1567 | Notice checks in #2164 | Import and change tracking of official notices |
-| #1568 | #2177 | Fees, repayment, debt limits and dilution; GF-M42 to GF-M44 |
-| #1569, #1571, #1572, #1573 | Stored, served and tested in #2164 | Independent review and a screen |
+| #1568 | #2177, with a screen in #2214 | Fees, repayment, debt limits and dilution; GF-M42 to GF-M44 |
+| #1569, #1571, #1572, #1573 | Stored, served and tested in #2164 | The screen is in #2214. Independent review |
 | #1570 | Tested rule in #2164 | Stored sponsorships and bounties |
 | #1576 | #2047: an offline reference on synthetic events. The API makes none of the entitlement checks | Start condition not met: no approved pilot or test billing. The owner confirms the billable unit (a job or an attempt) |
 | #1233 | No PR runs the fixture | The owner names the component under test |
@@ -120,7 +133,7 @@ The rows below were checked against main `8741668db` on 27 December: #61, #83, #
 | #1578 | Synthetic part on main (#1948) | Federation is deferred by the owner (1257-6) |
 | #1269 | On main. Session 06 checked every criterion on 25 December: all met except the agreed merge order, partly met | The owner accepts that row, then it can close |
 | #1270 | #2156 and #2044 mention it | A human engineer outside the programme for the final reproduction |
-| #1579 | #2184: own file, reports, funding, correction, audit export, exit and restore, a failed calculation, a request limit, a recalled model, shutdown and a second institution | A challenger run, measured thresholds, a spending cap on a job, and the freeze from #2154 |
+| #1579 | #2184: own file, reports, funding, correction, audit export, exit and restore, a failed calculation, a request limit, a recalled model, shutdown and a second institution. The rehearsal in the browser adds a challenger run, a corrected version and a reviewer who leaves | Measured thresholds, a spending cap on a job, and the freeze from #2154 |
 
 ### Owner decisions and trackers
 
@@ -150,6 +163,6 @@ The platform treats each missing item as a refusal: only fictional funders, only
 1. #2154 and other PRs that add tables must classify them for the exit export too.
 2. Read the hosted checks of the eight PRs and fix what they find.
 3. #1538: bind a stored view to a backtest once #2051 is on main.
-4. #1579, after #2184: a challenger run, a spending cap on a job, measured thresholds, and the freeze from #2154.
+4. #1579, after #2184: a spending cap on a job, measured thresholds, and the freeze from #2154.
 5. #1257 (owner and counsel): may results from an institution's own uploaded data be passed on? Until then no report copy or funding package can be made from them.
 6. #1537 on AI use, then #1558, #1567, #1570 and #1540.

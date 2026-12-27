@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { DUTY, DUTY_KIND, type AwardObligation, type Content, type Funding } from "@/lib/m8/funding-records";
+import { DUTY, DUTY_KIND, type AwardObligation, type Lasting, type Funding } from "@/lib/m8/funding-records";
 import { Choice, DocumentDigest, Entries, field, submit, Text } from "./funding-parts";
 
 type Row = { id: string; clause: string; kind: string; milestone: string; dueOn: string; ownerId: string; reviewerId: string; evidence: string };
 type Record_ = (part: string, body: unknown, done: string) => Promise<void>;
 
 /** #1573: what an award requires afterwards, who answers for it, and the evidence. It records no payment. */
-export function FundingDuties({ funding, content, work, busy, onRecord }: { funding: Funding; content: Content; work: boolean; busy: boolean; onRecord: Record_ }) {
+export function FundingDuties({ funding, content, work, busy, onRecord }: { funding: Funding; content: Lasting; work: boolean; busy: boolean; onRecord: Record_ }) {
   const { obligations, obligationEvents, acceptedTermsDigest } = content, me = funding.readerId, sequence = funding.history.at(-1)!.sequence, canSet = work && acceptedTermsDigest !== null && (!funding.obligationsCurrent || !obligationEvents.length);
   return <section className="card col" aria-labelledby="duties" style={{ minWidth: 0 }}><h2 className="b" id="duties">What the award requires</h2>
     <p className="xs mu" style={{ overflowWrap: "anywhere" }}>Your identifier, for others to name you: <code>{me}</code></p>
@@ -39,8 +39,8 @@ function DutyForm({ duty, busy, onSave }: { duty: AwardObligation; busy: boolean
 }
 
 /** One duty for each promised milestone to begin with. More can be added. The service compares them with the award and the application. */
-function SetForm({ content, funding, me, busy, onSave }: { content: Content; funding: Funding; me: string; busy: boolean; onSave: (rows: AwardObligation[]) => Promise<void> }) {
-  const blank = (): Row => ({ id: "", clause: "", kind: "report", milestone: "", dueOn: "", ownerId: me, reviewerId: "", evidence: "" }), promised = content.preview.milestones;
+function SetForm({ content, funding, me, busy, onSave }: { content: Lasting; funding: Funding; me: string; busy: boolean; onSave: (rows: AwardObligation[]) => Promise<void> }) {
+  const blank = (): Row => ({ id: "", clause: "", kind: "report", milestone: "", dueOn: "", ownerId: me, reviewerId: "", evidence: "" }), promised = content.milestones;
   const [rows, setRows] = useState<Row[]>(promised.map(row => ({ ...blank(), id: row.id, kind: "milestone", milestone: row.id, dueOn: row.dueOn }))), [zone, setZone] = useState(Intl.DateTimeFormat().resolvedOptions().timeZone), [problem, setProblem] = useState("");
   const person = { pattern: "[0-9a-f\\-]{36}", placeholder: "Identifier of a member", maxLength: 36 };
   return <form className="col" onSubmit={submit(() => {
