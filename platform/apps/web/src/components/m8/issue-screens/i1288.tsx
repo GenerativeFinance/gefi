@@ -32,7 +32,7 @@ function View({ v }: { v: Values }) {
           <Kpi label="Certifications held" value="0 of 3" note="certifications.ts, status" />
           <Kpi label="Engagements on record" value="0" note="certifications.ts, evidence; empty in every row" />
           <Kpi label="List last changed" value="14 Dec 2026" note="CERTIFICATIONS_AS_OF" />
-          <Kpi label="Wording decision" value="Open" note="#1254; default due 29 Dec 2026" />
+          <Kpi label="Wording decision" value="Decided" note="24 Dec 2026, #1254; counsel has not reviewed" />
         </div>
       ) : null}
       {v.is?.primary ? (
@@ -416,8 +416,7 @@ function View({ v }: { v: Values }) {
             <h3 style={st.h18}>The list may be out of date</h3>
           </div>
           <p style={st.lead}>
-            It was last changed on 14 Dec 2026. The wording decision (#1254) has a default due on 29 Dec 2026. Until the list changes, every
-            row stays “Not certified”.
+            It was last changed on 14 Dec 2026. The owner decided on 24 Dec 2026 that every row stays “Not certified” (#1254). Counsel has not reviewed that decision.
           </p>
           <div>
             <button type="button" onClick={v.go?.primary} style={st.buttonPrimaryBase}>
