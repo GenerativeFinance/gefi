@@ -7,10 +7,11 @@ import type { Repository } from "@gefi/db";
 import { z } from "zod";
 import type { AppEnv } from "./index.js";
 import { AccessError } from "./authorization.js";
+import { createFundingGaps } from "./funding-gaps.js";
 import { createFundingRecords } from "./funding-records.js";
 
 const funding = "/v1/projects/:projectId/funding", application = `${funding}/applications/:applicationId`;
-type Funding = ReturnType<typeof createFundingRecords>;
+type Funding = ReturnType<typeof createFundingRecords> & { gaps: ReturnType<typeof createFundingGaps> };
 const RULE = /^(funding_[a-z0-9_]+(?::[A-Za-z0-9_.-]+)?|project_mismatch|idempotency_conflict)$/;
 
 export function registerFundingRoutes(app: Hono<AppEnv>, repository: Repository, tenant: string | null) {
@@ -22,14 +23,15 @@ export function registerFundingRoutes(app: Hono<AppEnv>, repository: Repository,
     if (!tenant || repository.kind !== "postgres") return c.json({ error: "funding_unavailable" }, 503);
     if (principal.organizationId !== tenant) return c.json({ error: "not_found" }, 404);
     try {
-      return c.json(await work(createFundingRecords(repository, { organizationId: principal.organizationId, subject: principal.subject }), c.req.header("idempotency-key") ?? ""), status);
+      const verified = { organizationId: principal.organizationId, subject: principal.subject };
+      return c.json(await work({ ...createFundingRecords(repository, verified), gaps: createFundingGaps(repository, verified) }, c.req.header("idempotency-key") ?? ""), status);
     } catch (error) {
       if (error instanceof AccessError) return c.json({ error: error.message }, error.status);
       if (error instanceof z.ZodError || error instanceof SyntaxError) return c.json({ error: "invalid_funding_request" }, 400);
       const reason = error instanceof Error ? error.message : "";
       if (reason === "not_found") return c.json({ error: reason }, 404);
       if (reason === "idempotency_key_required") return c.json({ error: reason }, 400);
-      if (reason === "funding_history_changed") return c.json({ error: reason }, 503);
+      if (reason === "funding_history_changed" || reason === "funding_gap_source_changed") return c.json({ error: reason }, 503);
       if (reason === "funding_content_deleted") return c.json({ error: reason }, 410);
       if (RULE.test(reason)) return c.json({ error: reason }, 409);
       return c.json({ error: "funding_unavailable" }, 503);
@@ -39,6 +41,9 @@ export function registerFundingRoutes(app: Hono<AppEnv>, repository: Repository,
   const keyed = (key: string) => { if (!/^[A-Za-z0-9:_-]{1,128}$/.test(key)) throw new Error("idempotency_key_required"); return key; };
   const body = async (c: Context<AppEnv>) => { const value: unknown = await c.req.json(); if (!value || typeof value !== "object" || Array.isArray(value)) throw new SyntaxError("object_required"); return value as Record<string, unknown>; };
 
+  app.get(`${funding}/gaps`, c => run(c, service => service.gaps.list(p(c, "projectId"))));
+  app.get(`${funding}/gaps/:gapId`, c => run(c, service => service.gaps.inspect(p(c, "projectId"), p(c, "gapId"))));
+  app.post(`${funding}/gaps`, limit, c => run(c, async (service, key) => service.gaps.calculate(p(c, "projectId"), keyed(key), await body(c)), 201));
   app.get(`${funding}/shortlist`, c => run(c, service => service.shortlist(p(c, "projectId"))));
   app.get(application, c => run(c, service => service.inspect(p(c, "projectId"), p(c, "applicationId"))));
   app.get(`${application}/audit`, c => run(c, service => service.auditTrail(p(c, "projectId"), p(c, "applicationId"))));

@@ -31,5 +31,8 @@ export PGHOST="$fixture" PGPORT=5432 PGUSER=gefi
 export TEST_UPLOAD_DATABASE_URL=postgresql:///postgres
 export TEST_UPLOAD_HANDOFF="$fixture/handoff.json"
 run_suite postgres-dataset-uploads tests/dataset-uploads.test.ts
+"$pg_bin/createdb" gefi_dated
+TEST_DATED_DATABASE_URL=postgresql:///gefi_dated \
+  run_suite postgres-dated-views tests/dated-views.test.ts
 "$pg_bin/pg_ctl" -D "$fixture/data" -l "$fixture/postgres.log" -o "$server_options" -m fast -w restart
 run_suite postgres-dataset-uploads-restart tests/dataset-uploads-restart.test.ts

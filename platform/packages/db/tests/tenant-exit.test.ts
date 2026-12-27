@@ -211,7 +211,7 @@ describe.skipIf(!url)("exit package from PostgreSQL", () => {
 
   // Uses the rows of the test above, whose dataset terms cannot be read.
   it("holds back every record that can repeat a figure whose data may not leave", async () => {
-    const quoting = [["domain_report_records", "record"], ["domain_funding_records", "record"]] as const;
+    const quoting = [["domain_report_records", "record"], ["domain_funding_records", "record"], ["domain_funding_gaps", "result"]] as const;
     await sql.begin(async tx => {
       await tx`set local session_replication_role = replica`;
       await tx`update domain_run_manifests set project_id = 'held', manifest = '{"body":{"datasets":[{"datasetId":"private"}]}}'`;

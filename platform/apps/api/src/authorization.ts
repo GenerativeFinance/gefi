@@ -97,8 +97,8 @@ export function isReportRoute(method: string, path: string) {
 /** Stored funding applications (#1569-#1573). The service checks project grants; the route only keeps support staff out. */
 export function isFundingRoute(method: string, path: string) {
   const funding = /^\/v1\/projects\/[^/]+\/funding/.source, application = `${funding}/applications/[^/]+`;
-  return method === "GET" && new RegExp(`^(?:${funding}/shortlist|${application}(?:/audit|/review-copy)?)$`).test(path) ||
-    method === "POST" && new RegExp(`^(?:${funding}/applications|${application}/(?:notices|reviews|exports|withdrawal|submissions|obligations|obligation-events))$`).test(path);
+  return method === "GET" && new RegExp(`^(?:${funding}/shortlist|${funding}/gaps(?:/[^/]+)?|${application}(?:/audit|/review-copy)?)$`).test(path) ||
+    method === "POST" && new RegExp(`^(?:${funding}/applications|${funding}/gaps|${application}/(?:notices|reviews|exports|withdrawal|submissions|obligations|obligation-events))$`).test(path);
 }
 
 /** Audit exports (#1557). The service checks who may decide and who holds a grant; the route only keeps support staff out. */
@@ -107,11 +107,11 @@ export function isAuditExportRoute(method: string, path: string) {
     method === "POST" && /^\/v1\/audit-exports(?:\/grants(?:\/[^/]+\/revocation)?|\/protections|\/[^/]+\/pages)?$/.test(path);
 }
 
-/** Uploaded files in quarantine (#1536). The service checks project grants; the route only keeps support staff out. */
+/** Uploaded files in quarantine (#1536) and the dated views over them (#1538). The service checks project grants; the route only keeps support staff out. */
 export function isDatasetUploadRoute(method: string, path: string) {
-  const uploads = /^\/v1\/projects\/[^/]+\/dataset-uploads/.source;
-  return method === "GET" && new RegExp(`${uploads}(?:/[^/]+/rows)?$`).test(path) ||
-    method === "POST" && new RegExp(`${uploads}(?:/expirations|/[^/]+/(?:parts/[^/]+|completion|checks|reviews|withdrawal))?$`).test(path);
+  const uploads = /^\/v1\/projects\/[^/]+\/dataset-uploads/.source, views = /^\/v1\/projects\/[^/]+\/dated-views/.source;
+  return method === "GET" && new RegExp(`${uploads}(?:/[^/]+/rows)?$|${views}(?:/[^/]+(?:/input)?)?$`).test(path) ||
+    method === "POST" && new RegExp(`${uploads}(?:/expirations|/[^/]+/(?:parts/[^/]+|completion|checks|reviews|withdrawal))?$|${views}$`).test(path);
 }
 
 /** The stored control register of one project (#1555). The service checks project grants; the route only keeps support staff out. */

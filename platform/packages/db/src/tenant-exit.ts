@@ -62,6 +62,7 @@ export const EXIT_TABLES: Record<string, Rule> = {
   domain_dataset_artifact_handling: { section: "datasets" },
   domain_dataset_upload_records: { section: "datasets" },
   domain_dataset_upload_objects: { section: "datasets", key: ["upload_id", "name"], batch: 8 },
+  domain_dated_views: { section: "datasets" },
   domain_run_manifests: { section: "runs" },
   domain_run_attempts: { section: "runs" },
   domain_run_outputs: { section: "runs" },
@@ -90,6 +91,7 @@ export const EXIT_TABLES: Record<string, Rule> = {
   domain_report_records: { section: "reports" },
   domain_control_records: { section: "reports" },
   domain_funding_records: { section: "funding" },
+  domain_funding_gaps: { section: "funding" },
   audit_events: { section: "audit" },
   domain_audit_export_records: { section: "audit" },
   billing_products: { section: "subscriptions" },
@@ -202,6 +204,7 @@ type Sql = postgres.TransactionSql;
 const QUOTES_RUNS: [table: string, column: string, alternative: string][] = [
   ["domain_report_records", "record", "record_digest in the same row."],
   ["domain_funding_records", "record", "record_digest in the same row."],
+  ["domain_funding_gaps", "result", "calculation_sha256 in the same row."],
 ];
 
 async function checkCatalogue(sql: Sql) {

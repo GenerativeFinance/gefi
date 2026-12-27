@@ -1,7 +1,7 @@
 // #1513: one synthetic institution's case from authorized data to a funding decision and its reversal, on stored records. Real runs of the
 // pinned cash producer, the real funding-gap calculation, the HTTP routes for every step, and the application role without BYPASSRLS.
 // scripts/test-institutional-reports.sh runs the cases in order, then restores the database and runs institutional-journey-restore.test.ts.
-import { execFileSync, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { request as send } from "node:http";
@@ -22,20 +22,6 @@ const reports = `/v1/projects/${PROJECT}/reports`, sha = (text: string) => creat
 type Run = Awaited<ReturnType<typeof approvedRun>>;
 type Period = { startDate: string; openingMinor: string; inflowsMinor: string; outflowsMinor: string };
 
-/** The real Python calculation over the first 13 weeks from February. GeFi stores no dated 13-week run yet, so the dates inside each
- * month are the test's assumption: payments on the 5th, receipts on the 25th. The amounts are the approved run's own. */
-function fundingGap(run: Run, projectId: string, periods: Period[]) {
-  const source = { projectId, entityId: projectId, scenarioId: "base", cutoff: "2026-01-05", currency: "USD", minorDigits: 2, runId: run.runId, artifactSha256: run.sha256 };
-  const months = periods.slice(1, 4), next = (month: Period) => periods[periods.indexOf(month) + 1]!.startDate;
-  const event = (month: Period, kind: "payment" | "receipt", day: string) => ({ id: `${kind}-${month.startDate.slice(0, 7)}`, date: `${month.startDate.slice(0, 7)}-${day}`, order: 1, kind, state: kind === "payment" ? "due" : "scheduled",
-    restriction: "unrestricted", instrument: "operating", amountMinor: kind === "payment" ? month.outflowsMinor : month.inflowsMinor, sourceRef: "approved-run" });
-  const config = { datedSource: source, monthlySource: source, start: "2026-02-01", openingSpendableMinor: months[0]!.openingMinor, reserveMinor: "900000",
-    events: months.flatMap(m => [event(m, "payment", "05"), event(m, "receipt", "25")]).filter(e => e.amountMinor !== "0"),
-    monthlySlices: [...months.map(m => ({ start: m.startDate, endExclusive: next(m), receiptsMinor: m.inflowsMinor, paymentsMinor: m.outflowsMinor })), { start: "2026-05-01", endExclusive: "2026-05-03", receiptsMinor: "0", paymentsMinor: "0" }] };
-  return JSON.parse(execFileSync(process.env.TEST_REPORT_PYTHON!, ["-c", "import json,sys;from gefi_quant.project_funding_gap import project_funding_gap as f;print(json.dumps(f(json.load(sys.stdin))))"],
-    { cwd: fileURLToPath(new URL("../../../services/quant-engine", import.meta.url)), input: JSON.stringify(config), encoding: "utf8" }));
-}
-
 describe.skipIf(!url)("one institution's case on stored records", () => {
   let admin: postgres.Sql, repository: Repository, second: Repository, call: Call, elsewhere: Call, base: Run, corrected: Run;
   let reportId: string, copyId: string, firstPackage: string, secondPackage: string, need: string;
@@ -45,7 +31,11 @@ describe.skipIf(!url)("one institution's case on stored records", () => {
   const decide = (person: Person, subjectDigest: string) => call(person, "POST", `${reports}/${reportId}/decisions`, { kind: "decide", subjectDigest, decision: "approve", rationale: "Agrees with the run", conditions: [] });
   const periodsOf = async (run: Run, projectId = PROJECT): Promise<Period[]> => { const got = await call("finance", "GET", `/v1/financial/cash-runs/${run.runId}/artifact`); expect([projectId, got.status]).toEqual([projectId, 200]); return got.body.result.periods; };
   async function prepare(run: Run, applicationId: string, projectId = PROJECT) {
-    const gap = fundingGap(run, projectId, await periodsOf(run, projectId)), minor = gap.base.minimumTimelyContributionMinor as string;
+    // The first 13 weeks from February, calculated by the API from the approved run itself. The run is its own monthly plan here.
+    const made = await call("finance", "POST", `/v1/projects/${projectId}/funding/gaps`, { datedRunId: run.runId, planRunId: run.runId, entityId: projectId, cutoff: "2026-01-05", start: "2026-02-01", reserveMinor: "900000",
+      restrictedOpeningMinor: "0", restrictedOpeningSource: "fictional-bank-letter", datedReceipts: [], planReceipts: [], contributions: [] });
+    expect(made).toMatchObject({ status: 201, body: { planIsIndependent: false } });
+    const { gap } = made.body, minor = gap.base.minimumTimelyContributionMinor as string;
     const view = await funding("finance").prepare(projectId, `${applicationId}-${run.runId}`, { fundingGap: gap, application: { id: applicationId, projectId, applicantId: "applicant", preparedBy: id("finance"), audienceId: "fictional-funder",
       notice: { id: "call-1", revision: "r1" }, fundingGapRunDigest: gap.calculationSha256, requested: { currency: "USD", minor }, matchMinor: "0", budget: [{ id: "b1", label: "Pilot", minor, funding: "requested", confidential: false }], milestones: [{ id: "m1", dueOn: "2097-09-01" }],
       claims: [{ id: "c1", text: "The reserve falls short in February 2026", sourceDigest: gap.calculationSha256, ownerId: "finance", disclosure: "permitted", generated: false, reviewed: true }], attachments: [], requiredAttachmentIds: [] } });
@@ -85,7 +75,7 @@ describe.skipIf(!url)("one institution's case on stored records", () => {
   it("carries the same run into a funding application that a second person approves", async () => {
     const first = await prepare(base, "grant-1");
     ({ minor: need, packageDigest: firstPackage } = first);
-    // February opens at 9,700.00 and three months of 1,500.00 leave before each 1,200.00 arrives. The lowest point is 7,600.00 on 5 April.
+    // February opens at 9,700.00 and three months of 1,500.00 leave before each 1,200.00 arrives. The lowest point is 7,600.00 on 30 April.
     expect(need).toBe("140000");
     await checkNotice("notice-open");
     expect(await exporting("too-early")).toEqual(["not_approved"]);

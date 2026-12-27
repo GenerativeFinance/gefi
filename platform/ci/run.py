@@ -104,11 +104,13 @@ POSTGRES_FIXTURES = {
         "postgres-institutional-reports": "tests/institutional-reports.test.ts",
         "postgres-institutional-reports-restore": "tests/institutional-reports-restore.test.ts",
         "postgres-institutional-schedules": "tests/institutional-schedules.test.ts",
+        "postgres-funding-gaps": "tests/funding-gaps.test.ts",
         "postgres-institutional-journey": "tests/institutional-journey.test.ts",
         "postgres-institutional-journey-restore": "tests/institutional-journey-restore.test.ts",
     },
     # #1536: uploaded files in quarantine through the restricted application role, then a server restart.
     "test-dataset-uploads.sh": {
+        "postgres-dated-views": "tests/dated-views.test.ts",
         "postgres-dataset-uploads": "tests/dataset-uploads.test.ts",
         "postgres-dataset-uploads-restart": "tests/dataset-uploads-restart.test.ts",
     },
@@ -210,6 +212,21 @@ POSTGRES_LIVE_CASES = {
         "an adaptive follow-up stays exploratory until a separate reviewer approves a fresh cohort; retirement keeps its reason",
         "the database itself refuses a second reservation, a skipped exposure and any rewrite",
         "agrees with the SQLite reference on the same sequence of calls",
+    )),
+    "postgres-dated-views": tuple("dated input views on PostgreSQL " + case for case in (
+        "keeps the first release and the revision as two views with their own ranking",
+        "explains a late publication, a holiday, a clock change, a second delivery and a retraction, exactly as Python does",
+        "does not let a file say when it arrived, or publish something after it arrived",
+        "reads the original file before its correction was available, and the corrected one after",
+        "asks for the right at every read, and stops for good when a file is withdrawn",
+        "keeps others out, and refuses writes that skip the service",
+    )),
+    "postgres-funding-gaps": tuple("funding gaps from stored cash results on PostgreSQL " + case for case in (
+        "calculates from the approved results alone, and Python agrees to the digest",
+        "agrees with Python on generated schedules, and on which ones it refuses",
+        "refuses a result that is not approved, belongs elsewhere, or uses data from after the cutoff",
+        "lets a funding package cite only a gap that GeFi calculated",
+        "stops reading a gap when a review, the source bytes or the data right changes",
     )),
     "postgres-audit-exports": tuple("audit exports on PostgreSQL " + case for case in (
         "exports 251 events once each while new ones arrive, and a saved copy verifies on its own",
