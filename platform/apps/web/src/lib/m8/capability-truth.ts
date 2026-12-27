@@ -40,6 +40,7 @@ export const OWNER_API_READERS: readonly Readonly<{ route: string; page: string;
   { route: "/admin/access", page: "apps/web/src/app/(workspace)/admin/access/page.tsx", reader: "AccessControl", call: "/v1/access-changes/**, /v1/access-elevations/**, /v1/access-reviews" },
   { route: "/funding/applications", page: "apps/web/src/app/(workspace)/funding/applications/page.tsx", reader: "FundingRecords", call: "/v1/projects/:projectId/funding/**" },
   { route: "/governance/controls", page: "apps/web/src/app/(workspace)/governance/controls/page.tsx", reader: "ControlRegister", call: "/v1/projects/:projectId/control-register/**" },
+  { route: "/admin/activity/exports", page: "apps/web/src/app/(workspace)/admin/activity/exports/page.tsx", reader: "AuditExports", call: "/v1/audit-exports/**" },
   { route: "/admin/activity", page: "apps/web/src/app/(workspace)/admin/activity/page.tsx", reader: "AuditActivityReader", call: "GET /v1/audit" },
   { route: "/workspace/datasets", page: "apps/web/src/app/(services)/workspace/datasets/page.tsx", reader: "DatasetRunSelector", call: "/v1/projects/{id}/** (dataset snapshot and valuation routes)" },
   { route: "/workspace/personal", page: "apps/web/src/app/(services)/workspace/personal/page.tsx", reader: "PersonalWorkspace", call: "/v1/personal/** (proposed personal workspace routes; no deployment switches them on)" },

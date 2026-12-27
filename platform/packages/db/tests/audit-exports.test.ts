@@ -164,6 +164,7 @@ describe.skipIf(!url)("audit exports on PostgreSQL", () => {
     expect(same[1]!.body).toEqual(same[0]!.body);
     const own = (await call("second", "GET", base)).body;
     expect(own.grants.map((grant: { grantId: string }) => grant.grantId)).toEqual([same[0]!.body.id]);
+    expect(own.readerId).toBe(personId("second"));
     expect(own.exports).toEqual([]);
     expect(own).not.toHaveProperty("protectedSubjectIds");
     expect((await call("owner", "GET", base)).body.grants.length).toBeGreaterThan(5);

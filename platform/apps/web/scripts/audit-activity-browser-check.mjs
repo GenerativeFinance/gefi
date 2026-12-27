@@ -51,12 +51,15 @@ const limits = async (page) => {
   await section.getByRole("heading", { level: 2, name: "What this list can and cannot show", exact: true }).waitFor();
   const text = await section.innerText();
   for (const part of ["not shown to anyone here, including owners and administrators", "does not say how many events it left out", "does not show whether or when that was done",
-    "only when it is compared with an earlier saved report", "does not show that every action was recorded", "nothing in the product calls"]) assert.ok(text.includes(part), part);
+    "only when it is compared with an earlier saved report", "does not show that every action was recorded", "with time-limited access can export the audit history on a separate page"]) assert.ok(text.includes(part), part);
   assert.doesNotMatch(text, /[a-f0-9]{64}|\b\d+ (hidden |withheld )?events?\b|\bsequence\b|\bintact\b/i);
   const held = await section.getByTestId("audit-activity-unavailable").getByRole("listitem").allInnerTexts();
-  assert.deepEqual(held.map((item) => item.split(". ")[0]), ["Export this activity", "Give an auditor read-only access", "Connect monitoring"]);
+  assert.deepEqual(held.map((item) => item.split(". ")[0]), ["Connect monitoring"]);
   assert.ok(held.every((item) => item.split(". ")[1]), "each missing function has a visible reason");
   assert.equal(await section.locator("button, input, select, form").count(), 0, "a missing function is text, not a control");
+  const exports = section.getByRole("link", { name: "Open audit exports", exact: true });
+  assert.equal(await exports.getAttribute("href"), "/admin/activity/exports");
+  assert.ok((await exports.boundingBox()).height >= 44);
   for (const [name, file] of [["Read how the operator check works", "docs/security/audit-chain.md"], ["Read the export reference", "docs/financial/control-audit-handoff-reference.md"]]) {
     const link = section.getByRole("link", { name, exact: true });
     assert.ok((await link.getAttribute("href")).endsWith(`/platform/${file}`));
