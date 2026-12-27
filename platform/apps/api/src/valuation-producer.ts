@@ -153,7 +153,7 @@ const catalogue: Record<string, CatalogueSpec> = {
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
     definitionId: "model-liquidity-stress-engine", module: "liquidity_stress", tag: "liquidity-stress-1.0.0",
     declarationDigest: "bc79063873347c0a5d406cf90c921c6b88e624c1c36dbd9cf811c7c54a52982f",
-    dependencies: ["cash", "reference_common"],
+    dependencies: ["reference_common"],
   },
   "risk-parity-1_0_1": {
     // GF-M70 finds the weights that match supplied shares of the risk. It places no order and borrows nothing.
@@ -417,6 +417,8 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
     const names = (spec.contract === "fund"
       ? ["__init__", "cash", "debt", spec.module, ...spec.dependencies]
       : ["__init__", "cash", spec.module, ...spec.dependencies]);
+    // The list above already has `cash`. A repeated name would only show later, as a refused run.
+    if (new Set(names).size !== names.length) throw new Error("valuation_producer_module_repeated");
     const entries = await Promise.all(names.map(async name => {
       const bytes = await readFile(new URL(`gefi_quant/${name}.py`, quant));
       if (await bytesDigest(bytes) !== moduleHashes[name]) throw new Error("valuation_producer_source_unapproved");
