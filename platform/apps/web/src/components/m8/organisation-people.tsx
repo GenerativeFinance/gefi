@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { joinLink } from "@/lib/m8/join";
-import { changeRole, invite, mayManage, organisationProblem, readOrganisation, removeMember, roleLabel, ROLES, withdraw, type Invitation, type Member, type Organisation, type RoleId } from "@/lib/m8/organisation-people";
+import { changeRole, endedText, endSessions, invite, mayManage, organisationProblem, readOrganisation, removeMember, roleLabel, ROLES, withdraw, type Invitation, type Member, type Organisation, type RoleId } from "@/lib/m8/organisation-people";
 import { peopleHref, Press, useStep } from "./venture-round-pack/pack-setup";
 
 const tall = { minHeight: 44 }, control = { ...tall, alignSelf: "flex-start" as const }, line = { gap: 8, flexWrap: "wrap" as const };
@@ -24,7 +24,7 @@ type Tell = (text: string, unmanaged?: string[]) => void;
 
 function MemberCard({ member, me, mine, after, tell }: { member: Member; me: string; mine: string; after: () => void; tell: Tell }) {
   const step = useStep(after, organisationProblem), id = useId(), you = member.userId === me, name = member.displayName;
-  const [open, setOpen] = useState<"role" | "remove" | null>(null), [role, setRole] = useState<RoleId | null>(null), [unmanaged, setUnmanaged] = useState<string[]>([]);
+  const [open, setOpen] = useState<"role" | "remove" | "sessions" | null>(null), [role, setRole] = useState<RoleId | null>(null), [unmanaged, setUnmanaged] = useState<string[]>([]);
   const projects = (value: unknown) => (value as { projectsWithoutAdministrator: string[] }).projectsWithoutAdministrator;
   async function save() {
     if (!role) return step.say("Choose a role first. Nothing was sent.");
@@ -35,17 +35,24 @@ function MemberCard({ member, me, mine, after, tell }: { member: Member; me: str
     const answer = await step.run(() => removeMember(member), `${name} was removed.`);
     if (answer?.ok) tell(`${name} was removed from your organisation.`, projects(answer.value));
   }
+  async function signOut() {
+    const answer = await step.run(() => endSessions(member), (value) => endedText(name, value.revoked));
+    if (answer?.ok) setOpen(null);
+  }
   return <li className="card col" aria-labelledby={id} data-member={member.userId} data-role={member.role}>
     <h3 className="b any" id={id}>{name}{you && " (you)"}</h3>
     <p className="sm any"><span className="mu">{member.email}</span> · <span className="b">{roleLabel(member.role)}</span>{member.disabled && " · account disabled"}</p>
     {open === null && (mayManage(mine, member.role) ? <div className="row" style={line}>
       <button type="button" className="btn wrap" style={control} onClick={() => { setRole(ROLES.find((row) => row.id === member.role)?.id ?? null); setOpen("role"); }}>Change role<span className="sr-only"> of {name}</span></button>
+      {!you && <button type="button" className="btn wrap" style={control} onClick={() => setOpen("sessions")}>Sign out<span className="sr-only"> {name}</span></button>}
       <button type="button" className="btn wrap" style={control} onClick={() => setOpen("remove")}>Remove<span className="sr-only"> {name}</span></button></div>
       : <p className="xs mu">Only an owner can change an owner.</p>)}
     {open === "role" && <form className="col" noValidate onSubmit={(event) => { event.preventDefault(); void save(); }}>
       <RoleChoice mine={mine} value={role} set={setRole} legend={`Role of ${name}`} />
       {you && <p className="sm">This changes what you can do yourself, from your next page on.</p>}
       <div className="row" style={line}><Press step={step} act={() => void save()}>{step.busy ? "Saving…" : "Save role"}</Press><button type="button" className="btn wrap" style={control} onClick={() => setOpen(null)}>Cancel</button></div></form>}
+    {open === "sessions" && <div className="col"><p className="sm">{name} will be signed out on every device and lose any input that is not saved. Their role and project access stay, so they can sign in again. To stop that, remove them.</p>
+      <div className="row" style={line}><Press step={step} act={() => void signOut()}>{step.busy ? "Signing out…" : `Sign ${name} out everywhere`}</Press><button type="button" autoFocus className="btn wrap" style={control} onClick={() => setOpen(null)}>Leave them signed in</button></div></div>}
     {open === "remove" && <div className="col"><p className="sm">{you ? "You" : name} will be signed out everywhere and lose access to every project. Stored results and decisions stay. An invitation can bring {you ? "you" : "them"} back, without the old project access.</p>
       <div className="row" style={line}><Press step={step} act={() => void remove()}>{step.busy ? "Removing…" : `Remove ${you ? "myself" : name} from the organisation`}</Press><button type="button" autoFocus className="btn wrap" style={control} onClick={() => setOpen(null)}>Keep {you ? "my" : "their"} membership</button></div></div>}
     {step.note}

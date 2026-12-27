@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { changeRole, invite, mayManage, organisationProblem, readOrganisation, removeMember, ROLES, withdraw } from "./organisation-people.ts";
+import { changeRole, endedText, endSessions, invite, mayManage, organisationProblem, readOrganisation, removeMember, ROLES, withdraw } from "./organisation-people.ts";
 
 const API = "/api/control/v1", [ME, ANA] = [1, 2].map((n) => `00000000-0000-4000-8000-00000000000${n}`), INV = "00000000-0000-4000-8000-0000000000a1";
 const member = (userId, displayName, role) => ({ userId, displayName, role, email: `${displayName}@example.test`, disabled: false, createdAt: null });
@@ -51,6 +51,17 @@ test("a change is sent once: not over someone else's change, and not again after
   assert.deepEqual([(await changeRole(ana, "viewer")).code, sent], ["member_changed_since_read", []]);
   sent = serve(t, { ...all, [removal]: [409, { error: "last_owner_required" }] });
   assert.match(organisationProblem(await removeMember(ana)), /at least one owner/);
+});
+test("signing a person out says how many sessions ended, and a lost answer may be repeated", async (t) => {
+  const path = `POST ${API}/users/${ANA}/browser-sessions/revocations`;
+  const sent = serve(t, { [path]: [200, { revoked: 2 }] });
+  assert.deepEqual(await endSessions(ana), { ok: true, value: { revoked: 2 } });
+  assert.deepEqual(sent, [[path, undefined]]);
+  assert.deepEqual([0, 1, 2].map((count) => endedText("Ana", count)), ["Ana had no open session. Nothing was changed.", "Ana was signed out of 1 session. They can sign in again.", "Ana was signed out of 2 sessions. They can sign in again."]);
+  for (const [answer, code, unknown] of [["lost", "control_api_unavailable", true], [[403, { error: "permission_denied" }], "permission_denied", false], [[404, { error: "not_found" }], "not_found", false], [[200, {}], "unexpected_response_shape", true]]) {
+    serve(t, { [path]: answer });
+    assert.deepEqual(await endSessions(ana), { ok: false, code, unknown });
+  }
 });
 test("an invitation whose answer was lost says that its link is lost too, and never asks to press again", async (t) => {
   const path = `POST ${API}/invitations`, token = "t".repeat(43);

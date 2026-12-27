@@ -27,6 +27,7 @@ wherever a permission such as `runs:read` is named.
 | `/workspace/access/people` | List members | `GET /v1/members` | owner or admin | memberships, users | `organisation-people-browser-check.mjs` | connected |
 | `/workspace/access/people` | Change a member's role | `PUT /v1/members/:userId` | owner or admin | memberships | `organisation-people-browser-check.mjs` | connected |
 | `/workspace/access/people` | Remove a member | `POST /v1/members/:userId/removal` | owner or admin | memberships, browser_sessions | `organisation-people-browser-check.mjs` | connected |
+| `/workspace/access/people` | Sign a member out everywhere | `POST /v1/users/:userId/browser-sessions/revocations` | owner or admin | browser_sessions | `organisation-people-browser-check.mjs` | connected |
 | `/workspace/access/people` | List invitations | `GET /v1/invitations` | owner or admin | organization_invitations | `organisation-people-browser-check.mjs` | connected |
 | `/workspace/access/people` | Invite a person | `POST /v1/invitations` | owner or admin | organization_invitations | `organisation-people-browser-check.mjs` | connected |
 | `/workspace/access/people` | Withdraw an invitation | `POST /v1/invitations/:invitationId/revocations` | owner or admin | organization_invitations | `organisation-people-browser-check.mjs` | connected |
@@ -117,7 +118,6 @@ These are the words on the page, or the start of them.
 | --- | --- | --- |
 | Sign in from a workspace page and come back to it | `POST /v1/browser-sessions` | Broken. Signed-out workspace pages link to /workspace/access/sign-in, a form that only checks how an e-mail address is written. /sign-in works, and it returns a member to /workspace/access, not to the page they left. |
 | Accept an invitation | `POST /v1/invitations/acceptances` | No page on this branch. Built in #2143 (sign-in with an invitation link). |
-| End another member's sessions | `POST /v1/users/:userId/browser-sessions/revocations` | No page. Removing the member already ends them. |
 | Run a saved, approved model definition | none | Built in #1972 and #2051, both open. |
 | Backtest a project strategy | none | API in #2051, screen in #2057, joined there. /evaluation shows recorded studies only. |
 | Upload a dataset or a new version | none | No upload route exists. Quarantine and reconciliation are in the draft #1882; permitted use is read-only on /workspace/datasets. |
