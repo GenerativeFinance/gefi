@@ -1,8 +1,18 @@
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 import type { createApp } from "../../../apps/api/src/index.js";
 import type postgres from "postgres";
 
 type App = ReturnType<typeof createApp>;
+
+/** Runs `work` and returns everything the process wrote meanwhile. A server's output becomes a log or a diagnostic file, so it must hold no private value (#1231 part 3). */
+export async function outputOf(work: () => Promise<unknown>): Promise<string> {
+  const written: string[] = [];
+  const keep = (...parts: unknown[]) => { written.push(parts.map(part => part instanceof Error ? `${part.stack} ${JSON.stringify(part)}` : typeof part === "string" ? part : JSON.stringify(part) ?? String(part)).join(" ")); };
+  const spies = [...(["log", "info", "warn", "error", "debug", "trace"] as const).map(name => vi.spyOn(console, name).mockImplementation(keep)),
+    ...[process.stdout, process.stderr].map(stream => vi.spyOn(stream, "write").mockImplementation(part => { keep(typeof part === "string" ? part : new TextDecoder().decode(part)); return true; }))];
+  try { await work(); } finally { for (const spy of spies) spy.mockRestore(); }
+  return written.join("\n");
+}
 
 /**
  * #1231 part 2 for cash runs, the only stored runs that can be compared (replay) and exported (approved review). Every
@@ -46,6 +56,13 @@ export async function cashRunDenials(options: {
     expect((await read(app, lists.runs!)).text).toContain(runId);
   };
   const expectDenied = async (target = app, as = headers) => {
+    const output = await outputOf(() => expectRefusals(target, as));
+    for (const value of privateValues) expect({ value, logged: output.includes(value) }).toEqual({ value, logged: false });
+    // The other organisation's own audit trail must not name what its member asked for either.
+    const trail = JSON.stringify(await sql`select * from audit_events where organization_id=${foreignOrg}`);
+    for (const value of privateValues) expect({ value, audited: trail.includes(value) }).toEqual({ value, audited: false });
+  };
+  const expectRefusals = async (target: App, as: Record<string, string>) => {
     for (const [name, path] of Object.entries({ ...reads, ...lists })) {
       const { status, text } = await read(target, path, as);
       if (name in reads) {
@@ -124,9 +141,10 @@ export async function datasetRightsEnded(options: {
   const amounts = [...new Set([...options.artifact.matchAll(/"[A-Za-z]*Minor":"?(-?\d{4,})"?/g)].map(match => match[1]!))];
   expect(amounts.length).toBeGreaterThan(0);
   const read = async (path: string) => {
-    const response = await app.request(path, { headers });
-    const text = await response.text();
-    for (const amount of amounts) expect({ path, amount, leaked: new RegExp(`(?<!\\d)${amount}(?!\\d)`).test(text) }).toEqual({ path, amount, leaked: false });
+    let response!: Response, text = "";
+    const output = await outputOf(async () => { response = await app.request(path, { headers }); text = await response.text(); });
+    const holds = (written: string, amount: string) => new RegExp(`(?<!\\d)${amount}(?!\\d)`).test(written);
+    for (const amount of amounts) expect({ path, amount, leaked: holds(text, amount), logged: holds(output, amount) }).toEqual({ path, amount, leaked: false, logged: false });
     return { status: response.status, body: JSON.parse(text) };
   };
   const refused = {
