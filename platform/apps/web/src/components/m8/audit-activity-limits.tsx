@@ -1,13 +1,13 @@
 // #1557: what the activity list on /admin/activity cannot prove, and what does not exist yet. Fixed text only: it makes no
 // request, shows no figure about the caller's events, and lists missing functions with a reason instead of as controls.
+import Link from "next/link";
+
 const CHAIN_DOC = "https://github.com/GenerativeFinance/gefi/blob/main/platform/docs/security/audit-chain.md";
 const EXPORT_DOC = "https://github.com/GenerativeFinance/gefi/blob/main/platform/docs/financial/control-audit-handoff-reference.md";
 const list = { paddingLeft: 18, margin: 0, maxWidth: "72ch" } as const;
 const target = { minHeight: 44, display: "inline-flex", alignItems: "center" } as const;
 
 const UNAVAILABLE = [
-  { name: "Export this activity", reason: "There is no export service. An institution's audit request and reviewer access must come first." },
-  { name: "Give an auditor read-only access", reason: "There is no auditor role and no way to grant one here." },
   { name: "Connect monitoring", reason: "No destination is approved, and no connection exists." },
 ] as const;
 
@@ -35,12 +35,12 @@ export function AuditActivityLimits() {
         {UNAVAILABLE.map((item) => <li key={item.name}><b>{item.name}.</b> {item.reason}</li>)}
       </ul>
       <p className="sm" style={{ maxWidth: "72ch" }}>
-        The export rules exist only as a tested reference that nothing in the product calls. They need the actor&rsquo;s role and the result of each event, and current events have neither.
+        Someone with time-limited access can export the audit history on a separate page, where a saved export can also be checked.
       </p>
-      <p className="sm"><a href={EXPORT_DOC} style={target}>Read the export reference</a></p>
+      <p className="sm"><Link href="/admin/activity/exports" prefetch={false} style={target}>Open audit exports</Link> · <a href={EXPORT_DOC} style={target}>Read the export reference</a></p>
       <details className="sm mu">
         <summary style={{ minHeight: 44, paddingBlock: 12 }}>Technical details</summary>
-        <p>Recorded work: issues #1557 and #1517 for the export, issue #1517 for auditor access.</p>
+        <p>Recorded work: issue #1557 for exports and monitoring.</p>
       </details>
     </section>
   );
