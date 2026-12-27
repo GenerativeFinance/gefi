@@ -98,3 +98,15 @@ Files a reader has already saved cannot be recalled.
 comparison, second person, plan and challenger, reviews, report, corrected version, audit export, a reviewer who leaves, withdrawal, exit
 package and restore, with a second institution that must not change. It writes `rehearsal.json` with each step's time, each refusal, the steps
 that have no page and what was not measured. Its times are a script's, not a person's. It sets no threshold and makes no release decision.
+
+## Where a figure can be read, and when it is withheld
+
+`packages/db/tests/withheld-figures.test.ts` makes one approved result and sends every request that restates it, before, during and after each cause. It searches each complete answer for every amount of the calculation.
+
+| Cause | The result, its replays, review and export | Report page | Report files and copies | Funding need | Application |
+|---|---|---|---|---|---|
+| Data withdrawn, permission expired, or model recalled | refused | reason in place of each amount | refused | refused | amounts withheld, export refused |
+| The reader's access ends or expires | refused | not found | not found | not found | not found |
+| A reviewer leaves | result readable; review and reviewed export refused | "Not released", figures stay for the project | files stay for the project; a recipient's copy is refused | refused | export refused |
+
+After a recall is lifted, or access returns, the same requests answer as before. A withdrawal is final for the results made before it.

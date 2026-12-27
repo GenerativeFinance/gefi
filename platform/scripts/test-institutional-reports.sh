@@ -54,6 +54,10 @@ TEST_CASH_DATA_DATABASE_URL=postgresql:///gefi_cash_data \
 TEST_DATASET_SETUP_DATABASE_URL=postgresql:///gefi_dataset_setup \
   run_suite postgres-dataset-setup tests/dataset-setup.test.ts
 
+"$pg_bin/createdb" gefi_withheld
+TEST_WITHHELD_DATABASE_URL=postgresql:///gefi_withheld \
+  run_suite postgres-withheld-figures tests/withheld-figures.test.ts
+
 "$pg_bin/createdb" gefi_gaps
 TEST_GAP_DATABASE_URL=postgresql:///gefi_gaps \
   run_suite postgres-funding-gaps tests/funding-gaps.test.ts
