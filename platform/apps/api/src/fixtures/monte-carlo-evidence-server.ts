@@ -23,7 +23,7 @@ if (mode === "writer" && !options) throw new Error("Financial tier bundle verifi
 const repository = postgresRepository(url.href);
 const audience = "monte-carlo-evidence-fixture";
 const app = createApp(repository, org, {
-  mode: "authenticated", audience,
+  mode: "authenticated", identityEnvironment: "dev", audience,
   async verifyIdentity(request) {
     if (request.headers.get("authorization") !== "Bearer gho_montecarlofixture") return { active: false };
     const now = Math.floor(Date.now() / 1000);
