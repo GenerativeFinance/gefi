@@ -100,7 +100,7 @@ test("every declaration identity field must match; missing or malformed executio
 });
 
 test("actual service blocks remain distinct from unauthorized reads and preserve unknown reasons", async () => {
-  for (const reason of ["valuation_runtime_unavailable", "valuation_activation_unavailable", "valuation_version_binding_mismatch", "valuation_version_unsupported", "future_service_block"]) {
+  for (const reason of ["valuation_runtime_unavailable", "valuation_activation_unavailable", "valuation_version_binding_mismatch", "valuation_version_unsupported", "model_version_suspended", "model_use_not_current", "future_service_block"]) {
     const body = version("liquidation-1_0_0", { execution: { status: "blocked", reason } });
     const result = await readProjectModelVersion("alpha", body.version.id, signal(), reply(200, body));
     assert.equal(result.kind, "ok");

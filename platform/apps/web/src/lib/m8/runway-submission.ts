@@ -1,6 +1,7 @@
 // #82: one Idempotency-Key per runway request, kept in this tab so a reload or a tab switch cannot create a second run.
 // Only the key, a SHA-256 of the canonical request and the stored receipt ID are kept. The financial inputs never are.
 import { sha256Hex } from "./authorized-cash";
+import { EXECUTION_REASONS } from "./project-model-registry";
 import { RunwayRequestError } from "./runway-run";
 
 /** "sent": no answer was confirmed. "no_result": the service stored an attempt without a result. */
@@ -67,6 +68,7 @@ export function runwaySubmitProblem(status: number, code: string): RunwayProblem
     if (code === "idempotency_conflict") return { text: "The service already holds a different request under this request key. Start a new attempt to run this one.", retry: "new" };
     if (code === "valuation_model_revision_changed") return { text: "The workspace model has changed since this request was written. Use its current revision, check the inputs, then run again.", retry: null };
     if (code === "valuation_activation_unavailable") return { text: "This model version is not active for new runs. Stored runs can still be opened. Recheck execution and access after it is active again.", retry: null };
+    if (code === "model_version_suspended" || code === "model_use_not_current") return { text: EXECUTION_REASONS[code]!, retry: null };
     return { text: "The service refused this request. Recheck execution and access before you try again.", retry: null };
   }
   if (status === 413) return { text: "This request is too large to run.", retry: null };

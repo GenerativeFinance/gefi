@@ -156,6 +156,8 @@ const RUN_ERRORS: Record<string, string> = {
   not_found: "The version, the workspace model or the run is not available to this session.",
   idempotency_conflict: "This request was already used for other inputs. Start the run again.",
   valuation_activation_unavailable: "This version has no current activation in this project, so no run was started.",
+  model_version_suspended: "This version is suspended in this project, so no run was started. Stored runs can still be opened.",
+  model_use_not_current: "No approved use of this version is current in this project, so no run was started. Stored runs can still be opened.",
   valuation_version_unsupported: "The service cannot run this version.",
   valuation_version_binding_mismatch: "The service's model does not match this version, so no run was started.",
   valuation_model_revision_changed: "The workspace model changed. Check access again, then start the run again.",
