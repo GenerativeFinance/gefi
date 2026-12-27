@@ -48,9 +48,11 @@ const EXAMPLES = [
   { id: "avellaneda-stoikov-replay-1_0_0", experiment: "GF-M65", declaration: "avellaneda-stoikov-replay-1.0.0" },
   { id: "deposit-behavior-1_0_0", experiment: "GF-M83", study: "deposit-behavior-2026-12-04" },
   { id: "depeg-monitor-1_0_0", experiment: "GF-M86", declaration: "depeg-monitor-1.0.0" },
-  { id: "quote-iv-black76-1_0_0", experiment: "GF-M89", declaration: "quote-iv-black76-1.0.0" },
+  { id: "quote-iv-black76-1_0_0", experiment: "GF-M89", declaration: "quote-iv-black76-1.0.0", rounded: true },
   { id: "lp-treasury-1_0_0", experiment: "GF-M90", study: "treasury-2026-12-03" },
 ];
+/** Numbers to 11 decimals and no digest of them: the last digits of GF-M89 differ between computers. */
+const near = value => JSON.parse(JSON.stringify(value, (key, item) => key === "artifactSha256" ? undefined : typeof item === "number" ? Math.round(item * 1e11) / 1e11 : item));
 const report = [], writes = [];
 let next, browser, server;
 try {
@@ -214,7 +216,7 @@ try {
     await saved.getByRole("button").last().click();
     await result.waitFor();
     assert.ok(await result.getByRole("button", { name: "Put its inputs in the form" }).count() === 1);
-    for (const { id, declaration, study: name } of EXAMPLES) {
+    for (const { id, declaration, study: name, rounded } of EXAMPLES) {
       const example = declaration ? JSON.parse(await text(`services/quant-engine/declarations/${declaration}-example.json`))
         : JSON.parse(await text(`services/quant-engine/tests/reference_studies/${name}-observed.json`)).cases
           .map(({ input, observed }) => ({ input, output: observed })).find(({ output }) => /^computed/.test(output.computationStatus));
@@ -226,7 +228,10 @@ try {
       await page.getByTestId("model-run-status").getByText("Calculated.").waitFor();
       const kept = page.waitForEvent("download");
       await result.getByRole("button", { name: "Save the stored result (JSON)" }).click();
-      assert.deepEqual(JSON.parse(await readFile(await (await kept).path())).output, example.output, id);
+      const { output } = JSON.parse(await readFile(await (await kept).path()));
+      assert.deepEqual(rounded ? near(output) : output, rounded ? near(example.output) : example.output, id);
+      // The screen leaves the echoed inputs out, so it must not call their lists empty.
+      assert.equal(await result.getByText(/^Input \//).count(), 0, id);
       await noOverflow();
       await shot(`model-run-${id}`);
     }

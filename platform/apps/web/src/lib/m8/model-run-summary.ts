@@ -46,6 +46,7 @@ export function mainText({ name, kind, value }: Pick<MainResult, "name" | "kind"
   const text = readable(name, value, money), number = kind === "rate" ? plotOf(value) : null;
   if (number !== null) return `${text} (about ${Number((number * 100).toPrecision(6))}%)`;
   if (kind === "minor_units" && isFraction(value) && value.numerator !== null) return `${text} minor units`;
+  if (kind === "basis_points" && value !== null) return `${text} basis points`;
   return kind === "status" ? text.replace(/^./, letter => letter.toUpperCase()) : text;
 }
 
@@ -53,8 +54,9 @@ export function mainText({ name, kind, value }: Pick<MainResult, "name" | "kind"
 export const mainFields = (summary: RunSummary | null, { path }: Pick<ResultTable, "path">) =>
   (summary?.main ?? []).filter(item => item.path.startsWith(`${path}.`)).map(item => item.path.slice(path.length + 1)).filter(name => !name.includes("[]"));
 
-/** The tables with the main results first: their tables lead, and in each their columns follow the ones that name the row. */
-export function orderedTables(summary: RunSummary | null, tables: ResultTable[], output: Record<string, Json>): ResultTable[] {
+/** The tables without the echoed inputs, which the form holds, and with the main results first: their tables lead, and in each their columns follow the ones that name the row. */
+export function orderedTables(summary: RunSummary | null, declared: ResultTable[], output: Record<string, Json>): ResultTable[] {
+  const tables = declared.filter(table => !table.path.startsWith("input."));
   const holds = (table: ResultTable) => mainFields(summary, table).length > 0;
   return [...tables.filter(holds), ...tables.filter(table => !holds(table))].map(table => {
     const main = mainFields(summary, table).flatMap(name => {

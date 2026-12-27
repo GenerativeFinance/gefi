@@ -46,6 +46,8 @@ test("a main result reads in full: percent for a rate, every value of a list, an
   assert.equal(mainText({ name: "debtServiceCoverage", kind: "ratio", value: [half, { numerator: "3", denominator: "1" }, null] }, usd), "1/2 (about 0.5) · 3 · No value");
   assert.equal(mainText({ name: "amortizationByMonthMinor", kind: "minor_units", value: ["100", "-5"] }, usd), "1.00 USD · −0.05 USD");
   assert.equal(mainText({ name: "proForma", kind: "minor_units", value: half }, usd), "1/2 (about 0.5) minor units");
+  assert.equal(mainText({ name: "deviationBpsPosted", kind: "basis_points", value: "-40.00" }, usd), "-40.00 basis points");
+  assert.equal(mainText({ name: "deviationBpsPosted", kind: "basis_points", value: null }, usd), "No value");
   assert.equal(mainText({ name: "solvencyStatus", kind: "status", value: "covered" }, usd), "Covered");
 });
 
@@ -58,6 +60,8 @@ test("rows and groups are no single result, and the tables start with the main f
   assert.deepEqual(names(orderedTables(summary, tables, {})), [["rows[]", ["id", "cashMinor", "openingMinor"]], ["other[]", ["openingMinor", "id", "cashMinor"]]]);
   assert.deepEqual(names(orderedTables(null, tables, {})), names(tables));
   assert.deepEqual(mainFields(null, tables[1]), []);
+  // The echoed inputs are not in the shown output, so their tables would wrongly read as empty.
+  assert.deepEqual(names(orderedTables(null, [{ path: "input.events[]", axis: null, fields }, ...tables], {})), names(tables));
   // A main result inside a group of a row gets its own column, unless no row has it.
   const nested = { main: [{ path: "rows[].pnl.total", label: "Result", kind: "money" }], method: record.method };
   const half = { numerator: "1", denominator: "2" };
