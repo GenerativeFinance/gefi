@@ -107,6 +107,10 @@ TEST_ACCESS_REVIEW_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/
 docker exec "$container" createdb -U gefi gefi_agent_interface_test
 TEST_AGENT_INTERFACE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_agent_interface_test" \
   run_suite postgres-agent-interface tests/agent-interface.test.ts
+# #1517 temporary access to a project: a second owner or admin approves it, and it ends.
+docker exec "$container" createdb -U gefi gefi_access_elevation_test
+TEST_ACCESS_ELEVATION_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_access_elevation_test" \
+  run_suite postgres-access-elevations tests/access-elevations.test.ts
 docker exec "$container" createdb -U gefi gefi_member_admin_test
 TEST_MEMBER_ADMIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_member_admin_test" \
   run_suite postgres-member-administration tests/member-administration.test.ts
