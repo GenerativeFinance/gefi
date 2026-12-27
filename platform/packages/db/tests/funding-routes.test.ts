@@ -21,7 +21,7 @@ const deadline = (days: number) => new Date(Date.now() + days * 86_400_000).toIS
 
 describe.skipIf(!url)("funding applications over HTTP on PostgreSQL", () => {
   let admin: postgres.Sql, repository: Repository, app: ReturnType<typeof createApp>;
-  const security: ApiSecurity = { mode: "authenticated", audience: "funding-fixture", verifyIdentity: async request => {
+  const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev", audience: "funding-fixture", verifyIdentity: async request => {
     const token = request.headers.get("authorization")?.replace(/^Bearer gho_/, "") ?? "", [org, person] = token.startsWith("other-") ? [OTHER, token.slice(6)] : [ORG, token], iat = Math.floor(Date.now() / 1000);
     return (PEOPLE as readonly string[]).includes(person) ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: github(org, person as Person), aud: "funding-fixture", iat, exp: iat + 60 } } : { active: false };
   } };

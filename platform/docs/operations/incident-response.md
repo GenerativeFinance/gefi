@@ -2,7 +2,7 @@
 
 Work item OPS-02 ([#1282](https://github.com/GenerativeFinance/gefi/issues/1282)). This is a draft.
 
-> **Unconfirmed commitments.** The owner has not named a monitored incident contact or a reporter acknowledgement target on #1282. Every time target below marked *proposed* is a planning value, not a commitment, and must not be published until the owner confirms it on #1282.
+> **Unconfirmed commitments.** The owner chose a shared security mailbox for reports on 24 December 2026 (#1282), but has not yet confirmed its address, that someone reads it, or a reporter acknowledgement target. Every time target below marked *proposed* is a planning value, not a commitment, and must not be published until the owner confirms it on #1282.
 
 ## Roles
 
@@ -15,6 +15,16 @@ People are assigned when an incident opens. One person may hold several roles; t
 | **Communications** | Drafts every external message. Sends nothing without the owner's approval. |
 | **Owner and legal** | Decides customer, partner and regulator notice, and approves external messages. |
 
+## How reports arrive
+
+Reports go to one shared security mailbox at a role address, not to a person. Until the owner confirms the address on #1282, no address is published, and a report that reaches anyone another way is handled the same.
+
+- Two people can read the mailbox, so a holiday does not stop it. The owner names them; both sign in with their own account and MFA. No password is shared.
+- Whoever reads a report first replies that it arrived, then opens the incident record. A reply asks for no secret and promises no date.
+- The mailbox is not the incident record. Copy the facts, not credentials or customer data, into the private record.
+- When a reader leaves, remove their access the same day. The address stays the same.
+- Send a test message each month (*proposed*) and note who answered and when. If nobody answers in a day, treat it as SEV3.
+
 ## Severity
 
 | Level | Meaning | Examples |
@@ -25,7 +35,7 @@ People are assigned when an incident opens. One person may hold several roles; t
 
 ## First hour (all scenarios)
 
-1. Open an incident record: a private issue or the channel the owner names. Include UTC start time, reporter, severity and lead.
+1. Open an incident record: a private issue or the channel the owner names. Include UTC start time, reporter, severity and lead. Never use the shared mailbox as the record.
 2. [Preserve evidence](#evidence-preservation) before changing anything that would overwrite it.
 3. Contain, using the scenario steps below.
 4. Note every action in the timeline with a UTC time.
@@ -106,5 +116,5 @@ are the authority for this record.
 The identity, relay, readiness and runtime test files passed 36 tests on Node
 24.22.3 in this rehearsal. The fixture tested technical containment only. The
 incident lead, communications and legal roles did not convene, and the monitored
-contact and notification commitments still require the owner's decision under
+address and notification commitments still require the owner's decision under
 [#1282](https://github.com/GenerativeFinance/gefi/issues/1282).

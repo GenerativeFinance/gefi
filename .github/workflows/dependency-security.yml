@@ -50,7 +50,7 @@ concurrency:
 jobs:
   pnpm:
     name: Audit ${{ matrix.name }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -75,7 +75,7 @@ jobs:
           version: ${{ matrix.pnpm }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24"
+          node-version: "24.22.3"
           cache: pnpm
           cache-dependency-path: ${{ matrix.directory }}/pnpm-lock.yaml
       - name: Record toolchain
@@ -111,13 +111,13 @@ jobs:
 
   npm-root:
     name: Audit root tooling
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24"
+          node-version: "24.22.3"
       - name: Verify root lockfile
         run: npm ci --ignore-scripts --no-audit
       - name: Audit all dependency scopes and severities
@@ -132,7 +132,7 @@ jobs:
 
   archived-inventory:
     name: Report archived dependency advisories
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
       run:
@@ -141,7 +141,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24"
+          node-version: "24.22.3"
       # The archived app is reference code, never installed or deployed in CI.
       # Only the isolated URI compatibility fixture is installed in a temp
       # directory. Remaining archived advisories stay open in Dependabot and
@@ -191,7 +191,7 @@ jobs:
 
   ruby:
     name: Audit and build marketing site
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

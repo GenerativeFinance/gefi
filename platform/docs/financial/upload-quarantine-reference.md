@@ -42,7 +42,7 @@ Limits of the stored upload:
 - CSV only, at most 2 MB and 5,000 rows. The seven workbook cases stay in the Python reference.
 - The reader is bounded but runs in the API process. It is not an isolated job ([#1521](https://github.com/GenerativeFinance/gefi/issues/1521)).
 - Nothing calls the expiry request on a timer.
-- Backups keep deleted bytes until they expire. The tenant exit package does not contain uploaded bytes yet.
+- Backups keep deleted bytes until they expire. The [exit package](../operations/customer-exit.md) contains uploaded bytes when the current terms permit the raw records.
 - Synthetic data only until [#1287](https://github.com/GenerativeFinance/gefi/issues/1287) records the gate.
 
 ## Connector

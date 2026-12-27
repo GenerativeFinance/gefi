@@ -6,9 +6,8 @@ COPY services/zk-verifier ./services/zk-verifier
 WORKDIR /build/services/zk-verifier
 RUN rustc --version && cargo build --release --locked
 
-FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
-RUN apt-get update && apt-get install --yes --no-install-recommends curl ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+# The runtime: Debian's C and C++ libraries, without a shell or a package manager. The verifier checks its own health.
+FROM gcr.io/distroless/cc-debian13@sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a
 COPY --from=builder /build/services/zk-verifier/target/release/gefi-zk-verifier /usr/local/bin/gefi-zk-verifier
 USER 10001:10001
 EXPOSE 8092

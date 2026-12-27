@@ -67,7 +67,7 @@ async function seedRound() {
 }
 /** A non-simulation round: enrolled Ed25519 participants, a roster frozen at creation and three signed contributions. */
 async function seedSignedRound(subject: string) {
-    const security = { mode: 'authenticated' as const, audience: 'canonical:test', verifyIdentity: async () => ({ active: true, credential_type: 'user',
+    const security = { mode: 'authenticated' as const, identityEnvironment: 'dev', audience: 'canonical:test', verifyIdentity: async () => ({ active: true, credential_type: 'user',
         claims: { iss: 'https://github.com', sub: subject, aud: 'canonical:test', iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }) };
     const app = createApp(repo, org, security);
     const post = async (path: string, body: unknown, authorization = 'Bearer gho_operator') => app.request('/v1' + path, { method: 'POST',

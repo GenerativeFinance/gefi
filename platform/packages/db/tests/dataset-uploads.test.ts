@@ -16,7 +16,7 @@ const url = process.env.TEST_UPLOAD_DATABASE_URL, uploads = `/v1/projects/${PROJ
 
 describe.skipIf(!url)("uploaded files in quarantine on PostgreSQL", () => {
   let admin: postgres.Sql, direct: postgres.Sql, repository: Repository, second: Repository, app: ReturnType<typeof createApp>, version = 1;
-  const security: ApiSecurity = { mode: "authenticated", audience: "upload-fixture", verifyIdentity: async request => {
+  const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev", audience: "upload-fixture", verifyIdentity: async request => {
     const token = request.headers.get("authorization")?.replace(/^Bearer gho_/, "") as Person | undefined, iat = Math.floor(Date.now() / 1000);
     return token && PEOPLE.includes(token) ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject(token), aud: "upload-fixture", iat, exp: iat + 60 } } : { active: false };
   } };

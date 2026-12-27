@@ -21,6 +21,6 @@ export function currentWorkspaceSelection(
   return { organizationId: access.organizationId, userId: access.userId, projectId: hint.projectId };
 }
 
-export function workspaceProjectHref(path: "/workspace/access" | "/workspace/models" | "/reviews/cash", projectId: string): string {
+export function workspaceProjectHref(path: "/workspace/access" | "/workspace/models" | "/workspace/jobs" | "/reviews/cash", projectId: string): string {
   return `${path}?${new URLSearchParams({ project: Id.parse(projectId) })}`;
 }
