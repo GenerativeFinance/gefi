@@ -1,0 +1,91 @@
+:global(.app) .register {
+  min-width: 0;
+}
+
+/* The shared rule `.app .tbl.fit tbody th { white-space: nowrap }` is more specific than a single module class, so
+   the row header is named with enough weight to wrap: a source name must not push a card wider than a 320px screen. */
+.register th,
+.register td,
+:global(.app) :global(.tbl).register.register tbody th {
+  white-space: normal;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.wrap {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.line {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  min-height: 44px;
+  padding-block: 12px;
+  cursor: pointer;
+}
+
+.files {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.files li {
+  margin-bottom: 10px;
+}
+
+/* At narrow widths each source becomes one block with its column labels repeated; the labelled region stays the
+   scroll fallback at 200% zoom. */
+@media (max-width: 700px) {
+  .register thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .register,
+  .register caption,
+  .register tbody,
+  .register tr,
+  .register th,
+  .register td {
+    display: block;
+    width: auto;
+  }
+  .register tr {
+    border-bottom: 1px solid var(--ln);
+    padding: 8px 0;
+  }
+  .register tr:last-child {
+    border-bottom: 0;
+  }
+  .register th,
+  .register td {
+    border-bottom: 0;
+  }
+  .register td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    color: var(--mu);
+  }
+}
+
+.register tbody th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx);
+  background: transparent;
+}

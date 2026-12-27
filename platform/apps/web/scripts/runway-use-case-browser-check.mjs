@@ -41,6 +41,7 @@ try {
     assert.ok(await page.getByText("RUN-2291 · RUN-2292 · DEMO-UPSIDE-08", { exact: true }).isVisible());
 
     await page.locator("#table > summary").press("Enter");
+    assert.equal(await page.locator("#table tbody tr").count(), 24, "the table holds the 24 months its label promises");
     const closing = page.locator("#table").getByRole("row", { name: /^Dec 2028/ });
     const values = await closing.getByRole("cell").allInnerTexts();
     assert.deepEqual(values.slice(0, 2), ["1,196,313", "−1,446,713"]);
