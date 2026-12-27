@@ -195,7 +195,7 @@ if (!database) {
         const { wire, output } = await outputOf(await run(member.blocked.input(cases))), { reason } = member.blocked;
         expect(wire).toMatchObject({ status: member.stops ?? "blocked", reason });
         expect(output).toMatchObject(member.experiment === "GF-M30" ? { priceSensitivity: [{ computationStatus: reason }] }
-          : member.experiment === "GF-M33" ? { fundingStatus: reason } : member.experiment === "GF-M61" ? { signalStatus: "suspended", spread: null } : { computationStatus: reason });
+          : member.experiment === "GF-M33" ? { fundingStatus: reason } : member.experiment === "GF-M61" ? { signalStatus: "suspended", spread: null } : member.experiment === "GF-M75" ? { computationStatus: "infeasible", reason } : { computationStatus: reason });
       }
       expect(await (await run(cases[0]!.input, true)).json()).toMatchObject({ result: { wire: { status: "blocked", reason: "UNSUPPORTED_CAPABILITY" } }, receipt: null });
       return seen;
