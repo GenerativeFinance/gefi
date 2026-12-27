@@ -417,6 +417,8 @@ try {
     }
 
     token = "first";
+    await page.waitForLoadState("networkidle"); // The page that could open them has read what it needs.
+    const removed = calls.length; // From here on nothing of the first projects may be read.
     projects = [];
     await page.goto(entry);
     await shown(/no authorized projects.*Ask the project owner to grant you access/);
@@ -454,7 +456,10 @@ try {
     await shown(/Active project beta/);
     assert.equal(await select.inputValue(), "beta");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    assert.ok(calls.slice(start).every((call) => ["/v1/auth/me", "/v1/projects", ...projects.map((id) => `/v1/projects/${id}/name`)].includes(call.path)));
+    const only = (from, to, readable) => assert.deepEqual([...new Set(calls.slice(from, to).map((call) => call.path))]
+      .filter((path) => !["/v1/auth/me", "/v1/projects", ...readable.map((id) => `/v1/projects/${id}/name`)].includes(path)), []);
+    only(start, removed, firstProjects);
+    only(removed, undefined, projects);
     await target.press("Enter");
     await page.waitForURL("**/workspace/models?project=beta");
     await page.getByRole("heading", { name: "Model versions · beta" }).waitFor();
