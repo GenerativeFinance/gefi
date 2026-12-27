@@ -132,7 +132,7 @@ describe("stored personal report contract", () => {
   });
 
   it("gives every new refusal a 409 and reuses no code of the workspace contract", () => {
-    expect(REPORT_ERRORS).toEqual({ self_check_required: 409, run_erased: 409, run_not_reproduced: 409, audience_unavailable: 409, unchanged_report: 409, report_limit_reached: 409 });
+    expect(REPORT_ERRORS).toEqual({ self_check_required: 409, run_not_reproduced: 409, audience_unavailable: 409, unchanged_report: 409, report_limit_reached: 409 });
     expect(Object.keys(REPORT_ERRORS).filter(code => code in PERSONAL_ERRORS)).toEqual([]);
   });
 });

@@ -37,6 +37,11 @@ test("state mapping: what each answer means for the page", () => {
   for (const code of ["session_required", "session_revoked", "unauthorized", ""]) {
     for (const k of ["workspace", "read", "write"]) assert.equal(kind(k, 401, code), "signed_out", `${k} ${code}`);
   }
+  // An erased run gets no new version, and the page says so.
+  assert.match(personalOutcome("write", 409, "run_erased").reason, /were erased, so it gets no new version\. Nothing was saved/);
+  // The service's limit on changes (#1524): refused before anything was read, so it says that nothing was changed.
+  assert.equal(kind("write", 429, "too_many_requests"), "refused");
+  assert.match(personalOutcome("write", 429, "too_many_requests").reason, /Nothing was changed\. Wait a minute/);
   // 404: the contract's own answer means "no record"; a bare 404 means the routes are not there.
   assert.deepEqual(personalOutcome("workspace", 404, "not_found", "a".repeat(64)), { kind: "first_visit", visitor: "a".repeat(64) });
   // Without the service's mark of this person no page could make a workspace for them only, so none is offered.

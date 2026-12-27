@@ -41,6 +41,7 @@ export const OWNER_API_READERS: readonly Readonly<{ route: string; page: string;
   { route: "/workspace/datasets", page: "apps/web/src/app/(services)/workspace/datasets/page.tsx", reader: "DatasetRunSelector", call: "/v1/projects/{id}/** (dataset snapshot and valuation routes)" },
   { route: "/workspace/personal", page: "apps/web/src/app/(services)/workspace/personal/page.tsx", reader: "PersonalWorkspace", call: "/v1/personal/** (proposed personal workspace routes; no deployment switches them on)" },
   { route: "/workspace/access/settings", page: "apps/web/src/app/(services)/workspace/access/settings/page.tsx", reader: "ProjectSettings", call: "GET /v1/auth/me, /v1/projects; /v1/projects/{id}/name and /archive (project name and archive routes)" },
+  { route: "/workspace/jobs", page: "apps/web/src/app/(services)/workspace/jobs/page.tsx", reader: "ProjectJobs", call: "GET /v1/projects/{id}/jobs; POST /v1/projects/{id}/jobs/{jobId}/cancellation" },
 ];
 
 /**

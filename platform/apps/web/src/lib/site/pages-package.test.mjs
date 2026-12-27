@@ -25,6 +25,8 @@ async function pack(t, bytes) {
   if (bytes) await truncate(runtime("pages-entry.js"), bytes);
   await mkdir(join(dir, "public/brand"), { recursive: true });
   await writeFile(join(dir, "public/robots.txt"), "\n");
+  await mkdir(join(dir, ".next"));
+  await writeFile(join(dir, ".next/app-path-routes-manifest.json"), '{"/page":"/"}\n');
   const run = spawnSync(process.execPath, [script], { cwd: dir, encoding: "utf8" });
   return { run, worker: join(dir, ".pages/_worker.js"), output: join(dir, ".pages") };
 }

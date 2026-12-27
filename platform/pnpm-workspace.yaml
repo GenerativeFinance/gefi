@@ -23,3 +23,5 @@ patchedDependencies:
   # The Cloudflare build repeated every entry of Next's module lists for each page, about 5 MB of the 25 MiB limit.
   # It stores each entry once. Drop this patch when the adapter does so itself.
   "@opennextjs/cloudflare@1.20.19": patches/@opennextjs__cloudflare@1.20.19.patch
+  # A transaction whose connection was lost must not write again; see packages/db/tests/connection-loss.test.ts.
+  "postgres@3.4.10": "packages/db/patches/postgres@3.4.10.patch"
