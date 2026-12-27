@@ -112,6 +112,11 @@ POSTGRES_FIXTURES = {
         "postgres-dataset-uploads": "tests/dataset-uploads.test.ts",
         "postgres-dataset-uploads-restart": "tests/dataset-uploads-restart.test.ts",
     },
+    # #1557: audit exports through the restricted application role, then a server restart.
+    "test-audit-exports.sh": {
+        "postgres-audit-exports": "tests/audit-exports.test.ts",
+        "postgres-audit-exports-restart": "tests/audit-exports-restart.test.ts",
+    },
     # #1555: the stored control register through the restricted application role, then a server restart.
     "test-control-records.sh": {
         "postgres-control-records": "tests/control-records.test.ts",
@@ -206,6 +211,18 @@ POSTGRES_LIVE_CASES = {
         "the database itself refuses a second reservation, a skipped exposure and any rewrite",
         "agrees with the SQLite reference on the same sequence of calls",
     )),
+    "postgres-audit-exports": tuple("audit exports on PostgreSQL " + case for case in (
+        "exports 251 events once each while new ones arrive, and a saved copy verifies on its own",
+        "filters by date, role, action, object and result, and calls only a complete export full history",
+        "asks for the grant again at every page and records each refused attempt",
+        "keeps a protected record out, and closes an export that already contained it",
+        "shows a changed, missing or reordered source event instead of serving a different page",
+        "lets only an owner or admin decide, never for themselves, and shows an auditor only their own",
+        "keeps the other organization out, and the database refuses what the service would",
+    )),
+    "postgres-audit-exports-restart": (
+        "audit exports after a restart computes the same frozen export from the stored chain",
+    ),
     "postgres-dataset-uploads": tuple("uploaded files in quarantine on PostgreSQL " + case for case in (
         "resumes an interrupted upload, reconciles it, and lets only a second person make it selectable",
         "records refusals and exceptions, and resolves an exception only with a corrected file that names it",
