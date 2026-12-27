@@ -1420,20 +1420,22 @@
    ]
   },
   "GF-M35": {
+   "version": {"file":"waterfall-1.0.0.json","chosenBy":"admitted"},
    "question": [
-    {"kind":"readers"}
+    {"kind":"readers"},
+    {"kind":"study","file":"platform/evaluation/gfm_protocols/GF-M35.json","at":"researchQuestion.question"}
    ],
    "outputs": [
     {"path":"classes","label":"Each share class with its payout","kind":"rows"},
-    {"path":"classes[0].payoutMinor","label":"Payout of each class","kind":"number","example":"classes[1].payoutMinor","exampleLabel":"Payout of the preferred class"},
+    {"path":"classes[0].payoutMinor","label":"Payout of each class","kind":"minor_units","unit":"units.money","example":"classes[1].payoutMinor","exampleLabel":"Payout of the preferred class"},
     {"path":"classes[0].election","label":"Choice of each class","kind":"status","example":"classes[1].election","exampleLabel":"Choice of the preferred class"}
    ],
    "inputs": [
-    {"path":"proceedsMinor","label":"Money to share out","kind":"number"},
+    {"path":"proceedsMinor","label":"Money to share out","kind":"minor_units","unit":"units.money"},
     {"path":"classes","label":"Share classes with their rights","kind":"rows"},
-    {"path":"classes[0].investedMinor","label":"Amount each class invested","kind":"number","example":"classes[1].investedMinor","exampleLabel":"Amount the preferred class invested"},
-    {"path":"classes[0].preferenceMultiplePpm","label":"Preference of each class, in millionths of the amount invested","kind":"number","example":"classes[1].preferenceMultiplePpm","exampleLabel":"Preference of the preferred class, in millionths of the amount invested"},
-    {"path":"classes[0].seniority","label":"Order in which classes are paid","kind":"number","example":"classes[1].seniority","exampleLabel":"Order of the preferred class"}
+    {"path":"classes[0].investedMinor","label":"Amount each class invested","kind":"minor_units","unit":"units.money","example":"classes[1].investedMinor","exampleLabel":"Amount the preferred class invested"},
+    {"path":"classes[0].preferenceMultiplePpm","label":"Preference of each class, for the amount invested","kind":"parts_per_million","unit":"units.multiples","example":"classes[1].preferenceMultiplePpm","exampleLabel":"Preference of the preferred class, for the amount invested"},
+    {"path":"classes[0].seniority","label":"Order in which classes are paid","kind":"count","unit":"units.counts","example":"classes[1].seniority","exampleLabel":"Order of the preferred class"}
    ],
    "method": {
     "give": "You give the money to share out and the share classes with their amount invested, preference, order, cap and right to convert.",
@@ -1451,8 +1453,8 @@
     "output": "cases[nonparticipating-below-conversion].observed",
     "working": ["cases[nonparticipating-below-conversion].reference"],
     "outputs": [
-     {"path":"classes[0].payoutMinor","label":"Payout of the common class","kind":"number"},
-     {"path":"conservationResidualMinor","label":"Money that was not shared out","kind":"number"}
+     {"path":"classes[0].payoutMinor","label":"Payout of the common class","kind":"minor_units"},
+     {"path":"conservationResidualMinor","label":"Money that was not shared out","kind":"minor_units"}
     ],
     "origin": {"at":"scope"}
    },
@@ -1463,10 +1465,7 @@
    "rounding": [
     {"file":"platform/services/quant-engine/WATERFALL-HANDOFF.md","quote":"Final minor units use largest remainder with lexicographic class-ID ties; no proceeds vanish into rounding."}
    ],
-   "missingValues": [{"file":"platform/services/quant-engine/WATERFALL-HANDOFF.md","quote":"Unknown terms block."}],
-   "units": [
-    {"file":"platform/services/quant-engine/WATERFALL-HANDOFF.md","quote":"canonical int64 minor-unit strings with explicit currency and precision. Shares are positive whole-share strings. Preference and cap multiples use integer PPM"}
-   ]
+   "missingValues": [{"file":"platform/services/quant-engine/WATERFALL-HANDOFF.md","quote":"Unknown terms block."}]
   },
   "GF-M36": {
    "version": {"file":"conversion-1.0.0.json","chosenBy":"admitted"},

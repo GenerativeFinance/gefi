@@ -134,6 +134,13 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "35b2c4304fd38d133432766e61f14fae5be5ab8c9c1a28a71eb6243a2cab37a0",
     dependencies: ["reference_common"],
   },
+  "waterfall-1_0_0": {
+    // GF-M35 shares supplied proceeds between supplied classes. It reads no charter and pays nobody.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-waterfall-distribution", module: "waterfall", entry: "distribute_waterfall", tag: "waterfall-1.0.0",
+    declarationDigest: "47c9627768dcc639834779aec9b8c2963e6a448102a9766dc89c9412741ade2d",
+    dependencies: ["cap_table", "debt", "discounting"],
+  },
   "conversion-1_0_0": {
     // GF-M36 converts supplied SAFE and note terms in one round. It reads no contract and issues no share.
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",

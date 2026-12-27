@@ -1075,6 +1075,13 @@
    "test": "services/quant-engine/declaration-tests/test_vol_arb_width_declaration.py::VolArbWidthDeclaration.test_schemas_and_worked_example"
   },
   {
+   "version": "waterfall-1.0.0",
+   "entry": "gefi_quant.waterfall.distribute_waterfall",
+   "evidence": "services/quant-engine/tests/reference_studies/waterfall-s04-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_waterfall_declaration.py::WaterfallDeclaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "working-capital-accounting-1.0.0",
    "entry": "gefi_quant.working_capital.forecast_working_capital",
    "evidence": "services/quant-engine/tests/reference_studies/working-capital-forecast-2026-12-04-observed.json",

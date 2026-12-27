@@ -43,6 +43,7 @@ const EXAMPLES = [
   { id: "accretion-dilution-1_0_0", experiment: "GF-M22", declaration: "accretion-dilution-1.0.0" },
   { id: "lbo-1_0_0", experiment: "GF-M23", declaration: "lbo-1.0.0" },
   { id: "purchase-allocation-1_0_0", experiment: "GF-M28", declaration: "purchase-allocation-1.0.0" },
+  { id: "waterfall-1_0_0", experiment: "GF-M35", declaration: "waterfall-1.0.0" },
   { id: "conversion-1_0_0", experiment: "GF-M36", declaration: "conversion-1.0.0" },
   { id: "working-capital-1_0_0", experiment: "GF-M49", declaration: "working-capital-accounting-1.0.0" },
   { id: "merger-arbitrage-spread-1_0_0", experiment: "GF-M61", declaration: "merger-arbitrage-spread-1.0.0" },

@@ -1,0 +1,437 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-waterfall-distribution",
+  "experimentId": "GF-M35",
+  "issue": 148,
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "producer": {
+    "version": "waterfall-1.0.0",
+    "modelVersionId": "waterfall-1_0_0",
+    "module": "gefi_quant.waterfall",
+    "entry": "gefi_quant.waterfall.distribute_waterfall",
+    "path": "services/quant-engine/gefi_quant/waterfall.py",
+    "sha256": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cap_table.py",
+        "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "version": "v1",
+      "profile": "waterfall-s04-2026-12-04",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M35.json",
+        "sha256": "99018cbd1d187a98bdefc207cd9cb6fb02577463f2dddacaebabf0433d26794d"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/waterfall-s04-2026-12-04-inputs.json",
+        "sha256": "22f4e703cc24c14afe09a6636ee987ce013b42d4e732790a7e193e20ddec96e4"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/waterfall-s04-2026-12-04-observed.json",
+        "sha256": "389f812d73e6a2d028acddd7fbf51f43b07ebf0dd7c63573bd8aaf8c20bbdbca"
+      },
+      "outcome": "passed",
+      "outcomeMeaning": "The registered experiment shared the same made-up proceeds by another exact method and got the same payouts and choices. It did not compare a result with signed terms or a completed sale.",
+      "execution": "Retained registered result is separate from per-call experimentStatus:not_run; replays do not register new attempts."
+    }
+  },
+  "capability": "deterministic",
+  "dataRequirement": "none",
+  "units": {
+    "money": "Money is a whole number of minor units of one currency, written as text. minorDigits is 2 for dollars and cents.",
+    "exactPayout": "payoutExactMinor is an exact fraction in minor units. payoutMinor is the same payout in whole minor units.",
+    "shares": "Shares are whole numbers. A preferred class is counted as the common shares it can convert into.",
+    "multiples": "preferenceMultiplePpm and participationCapMultiplePpm are in millionths of the amount invested: 1000000 is one time.",
+    "counts": "seniority and electionProfilesEvaluated are whole numbers. A class with a lower seniority number is paid first."
+  },
+  "horizon": "One distribution on one date. Earlier or later payments, escrow and earn-outs are not modelled.",
+  "rounding": "Each preference and cap rounds half to even once. Payouts stay exact until the end. Then the largest remainders get the spare minor units, with ties in the order of the class ids.",
+  "missingValues": "participationCapMultiplePpm null means that the class has no cap. Every other term is required. A term that is unknown or not supported is refused, and never guessed.",
+  "permittedUse": [
+    "Work out how supplied sale proceeds are shared between share classes with supplied rights, for planning and review."
+  ],
+  "prohibitedUses": [
+    "Paying holders, or deciding a distribution, from this result.",
+    "Reading the result as legal advice, or as the meaning of a signed charter or agreement."
+  ],
+  "limitations": [
+    "The rights are typed in. The model reads no charter or agreement, and nobody checked that the rights match a signed one.",
+    "Debt, tax and the costs of the sale must already be taken off the proceeds.",
+    "Each class chooses as one holder, and only to raise its own payout. Votes, forced conversion and agreements between classes are not modelled.",
+    "Dividends, option prices, warrants, escrow and earn-outs are not modelled.",
+    "A payout in whole minor units can fall by one when the proceeds rise by one. Compare amounts with the exact payout."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "sharedCodes": [
+      "AMOUNT_RANGE",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "NEGATIVE_DOMAIN"
+    ],
+    "waterfallCodes": [
+      "ALLOCATION_CONSERVATION",
+      "CLASS_LIMIT",
+      "COMMON_CLASS_TERMS",
+      "COMMON_RESIDUAL_CLASS_REQUIRED",
+      "DUPLICATE_CLASS",
+      "LEDGER_ID",
+      "NO_UNIQUE_STABLE_ELECTION_PAYOUT",
+      "POSITIVE_CLASS_SHARES",
+      "UNALLOCATED_PROCEEDS_TERMS_REQUIRED",
+      "UNRESOLVED_PREFERENCE_CLAUSE",
+      "UNSUPPORTED_PREFERENCE_KIND",
+      "WATERFALL_POLICY"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "currency",
+      "minorDigits",
+      "proceedsMinor",
+      "electionPolicy",
+      "roundingPolicy",
+      "classes"
+    ],
+    "properties": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "proceedsMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "electionPolicy": {
+        "const": "class_best_response_preference_on_tie"
+      },
+      "roundingPolicy": {
+        "const": "largest_remainder_id_tie"
+      },
+      "classes": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 10,
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "seniority",
+                "asConvertedShares",
+                "investedMinor",
+                "preferenceMultiplePpm",
+                "participationCapMultiplePpm",
+                "conversionRight"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "kind": {
+                  "const": "common"
+                },
+                "seniority": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "asConvertedShares": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,18}$"
+                },
+                "investedMinor": {
+                  "const": "0"
+                },
+                "preferenceMultiplePpm": {
+                  "const": 0
+                },
+                "participationCapMultiplePpm": {
+                  "type": "null"
+                },
+                "conversionRight": {
+                  "const": "already_common"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "seniority",
+                "asConvertedShares",
+                "investedMinor",
+                "preferenceMultiplePpm",
+                "participationCapMultiplePpm",
+                "conversionRight"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "kind": {
+                  "const": "non_participating"
+                },
+                "seniority": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "asConvertedShares": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,18}$"
+                },
+                "investedMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "preferenceMultiplePpm": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "participationCapMultiplePpm": {
+                  "type": "null"
+                },
+                "conversionRight": {
+                  "enum": [
+                    "elect_common",
+                    "never"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "seniority",
+                "asConvertedShares",
+                "investedMinor",
+                "preferenceMultiplePpm",
+                "participationCapMultiplePpm",
+                "conversionRight"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "kind": {
+                  "const": "participating"
+                },
+                "seniority": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "asConvertedShares": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,18}$"
+                },
+                "investedMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "preferenceMultiplePpm": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "participationCapMultiplePpm": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100000000
+                    }
+                  ]
+                },
+                "conversionRight": {
+                  "enum": [
+                    "elect_common",
+                    "never"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "modelVersion",
+      "experimentStatus",
+      "assurance",
+      "currency",
+      "minorDigits",
+      "proceedsMinor",
+      "classes",
+      "conservationResidualMinor",
+      "exactConservationResidualMinor",
+      "electionProfilesEvaluated",
+      "unresolvedClauseCount"
+    ],
+    "properties": {
+      "model": {
+        "const": "GF-M35"
+      },
+      "modelVersion": {
+        "const": "waterfall-1.0.0"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "assurance": {
+        "const": "unsupported_complete_workload"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "proceedsMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "classes": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "classId",
+            "payoutExactMinor",
+            "payoutMinor",
+            "election",
+            "preferenceClaimMinor",
+            "participationCapMinor"
+          ],
+          "properties": {
+            "classId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "payoutExactMinor": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "numerator",
+                "denominator"
+              ],
+              "properties": {
+                "numerator": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                },
+                "denominator": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                }
+              }
+            },
+            "payoutMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "election": {
+              "enum": [
+                "common",
+                "converted_common",
+                "preference"
+              ]
+            },
+            "preferenceClaimMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "participationCapMinor": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "conservationResidualMinor": {
+        "const": "0"
+      },
+      "exactConservationResidualMinor": {
+        "const": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      },
+      "electionProfilesEvaluated": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 512
+      },
+      "unresolvedClauseCount": {
+        "const": 0
+      }
+    }
+  }
+}
