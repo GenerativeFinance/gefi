@@ -1,0 +1,79 @@
+name: PostgreSQL test image fallback
+
+# Proves on a hosted runner that the database suites' image still arrives when registry requests are refused (#1216). It runs when
+# the script or its digest changes. The suites themselves stay in platform-ci.yml and stay required.
+on:
+  pull_request:
+    paths:
+      - 'platform/ci/fetch-postgres-image.sh'
+      - '.github/workflows/postgres-image-fallback.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postgres-image-fallback-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker-hub-unreachable:
+    name: PostgreSQL image without ${{ matrix.unavailable }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        unavailable: [docker-hub, docker-hub-and-ecr]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the pinned image with selected sources unavailable
+        env:
+          SIMULATED_UNAVAILABLE: ${{ matrix.unavailable }}
+        run: |
+          set -euo pipefail
+          # Docker's daemon may use a resolver or proxy independent of /etc/hosts.
+          # Simulate refusal at the CLI boundary, then call the real Docker daemon
+          # for every non-refused pull, tag, digest inspection and database start.
+          export REAL_DOCKER
+          REAL_DOCKER="$(command -v docker)"
+          "$REAL_DOCKER" image rm --force postgres:17 >/dev/null 2>&1 || true
+          shim="$(mktemp -d)"
+          cat > "$shim/docker" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          if [[ "$1" == pull ]]; then
+            image="${@: -1}"
+            case "$image" in
+              docker.io/*)
+                echo "simulated refusal: docker.io" >&2
+                exit 1 ;;
+              public.ecr.aws/*)
+                if [[ "$SIMULATED_UNAVAILABLE" == docker-hub-and-ecr ]]; then
+                  echo "simulated refusal: public.ecr.aws" >&2
+                  exit 1
+                fi ;;
+            esac
+          fi
+          exec "$REAL_DOCKER" "$@"
+          SH
+          chmod +x "$shim/docker"
+          PATH="$shim:$PATH" platform/ci/fetch-postgres-image.sh 2>&1 | tee fetched.txt
+          grep -F 'simulated refusal: docker.io' fetched.txt
+          if [[ "$SIMULATED_UNAVAILABLE" == docker-hub-and-ecr ]]; then
+            grep -F 'simulated refusal: public.ecr.aws' fetched.txt
+            grep -F ' from mirror.gcr.io/library/postgres' fetched.txt
+          else
+            grep -E ' from (public\.ecr\.aws/docker/library/postgres|mirror\.gcr\.io/library/postgres)$' fetched.txt
+          fi
+      - name: The image is the pinned one and starts
+        run: |
+          set -euo pipefail
+          digest="$(sed -nE 's/^digest="(sha256:[0-9a-f]{64})".*/\1/p' platform/ci/fetch-postgres-image.sh)"
+          test "$(docker image inspect postgres:17 --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep -c "@$digest\$")" -ge 1
+          docker run -d --name fallback -e POSTGRES_PASSWORD=fixture-only postgres:17
+          for _ in $(seq 60); do docker exec fallback pg_isready -h 127.0.0.1 -U postgres -q && break; sleep 0.5; done
+          docker exec fallback psql -U postgres -tAc 'show server_version' | tee version.txt
+          grep -E '^17\.' version.txt

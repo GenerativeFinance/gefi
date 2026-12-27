@@ -79,7 +79,7 @@ if (database) it("records exact authorized project-route refusals without mintin
   const project = `renewable-fixture-${org}`;
   const scope = { tenantId: org, projectId: project };
   const headers = { Authorization: "Bearer gho_renewableSyntheticFixture", "Content-Type": "application/json" };
-  const security: ApiSecurity = { mode: "authenticated", audience: "renewable-fixture", verifyIdentity: async request => {
+  const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev", audience: "renewable-fixture", verifyIdentity: async request => {
     if (request.headers.get("authorization") !== headers.Authorization) return { active: false };
     return { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject,
       aud: "renewable-fixture", iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } };
