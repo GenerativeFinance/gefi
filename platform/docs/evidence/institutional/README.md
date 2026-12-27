@@ -29,8 +29,11 @@ What was tried for each workflow, what happened, and what an owner still has to 
 | `scripts/test-funding-records.sh` | 15 + 1 + 4 + 8 |
 | `scripts/test-control-records.sh` | 9 + 1 + 4 |
 | `scripts/test-audit-exports.sh` | 7 + 1 |
+| `scripts/test-row-level-security.sh` (every table, then every route as every kind of person) | 22 + 219 |
 
-Three more suites ran as a superuser, so they do not test row-level security here: `access-elevations.test.ts` 10, `member-administration.test.ts` 14, `project-administration.test.ts` 14. `route-authorization.test.ts` asks every route as every kind of person: 219 with and 219 without the application role, on the commit before.
+`scripts/test-persistence.sh` also passed. It holds the access, member and project administration suites, which run as a superuser and so do not test row-level security.
+
+These two scripts ran one commit later, after a fix to two tests: the number of protected tables was out of date, and the longest governance case had too little time on a busy runner. Hosted CI had failed on both (#2252, #2258). Two privacy suites (`test-privacy-ledger.sh`, `test-privacy-mechanism.sh`) did not run here.
 
 ## The whole case
 
