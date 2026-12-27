@@ -7,7 +7,7 @@ import { pinnedCashProducer } from "./cash-producer.js";
 import type { CashIdentity, CashRunOptions } from "./cash-runs.js";
 import type { Principal } from "./authorization.js";
 
-function activeProject(state: MemoryStore, actor: Principal, projectId: string) {
+function activeProject(state: MemoryStore, actor: Pick<Principal, "organizationId">, projectId: string) {
   return state.domainProjects.some(project => project.organizationId === actor.organizationId &&
     project.id === projectId && project.archivedAt === null);
 }
@@ -37,7 +37,8 @@ export const resolveProjectGrants: DomainGrants = (state, actor, projectId) => {
   };
 };
 
-const datasetAuthority: DatasetServices = {
+/** Current provider rights: an unrevoked, unexpired provider grant for this dataset. */
+export const datasetAuthority: DatasetServices = {
   resolveGrants: resolveProjectGrants,
   approveProvider(state, actor, dataset) {
     const now = new Date();
@@ -52,7 +53,7 @@ export function createProvisionedDatasetRepository(repository: Repository, princ
   return createDatasetRepository(repository, principal, { ...datasetAuthority, now, sources });
 }
 
-async function resolveCashPolicy(state: MemoryStore, actor: Principal, identity: CashIdentity) {
+async function resolveCashPolicy(state: MemoryStore, actor: Pick<Principal, "organizationId">, identity: CashIdentity) {
   const scope = { tenantId: actor.organizationId, projectId: identity.projectId };
   if (!activeProject(state, actor, scope.projectId)) return;
   const policy = state.cashPolicies.find(row => row.organizationId === scope.tenantId && row.projectId === scope.projectId &&
@@ -70,7 +71,7 @@ async function resolveCashPolicy(state: MemoryStore, actor: Principal, identity:
   return { currency, minorDigits, datasets, policyDigest: await digest("cash-project-policy", { id, identity, currency, minorDigits, datasets }) };
 }
 
-export async function currentCashManifestPolicy(state: MemoryStore, actor: Principal, manifest: RunManifest) {
+export async function currentCashManifestPolicy(state: MemoryStore, actor: Pick<Principal, "organizationId">, manifest: RunManifest) {
   const row = state.cashRuns.find(candidate => candidate.manifestId === manifest.manifestId &&
     candidate.organizationId === actor.organizationId && candidate.projectId === manifest.body.scope.projectId);
   if (!row) return true;
