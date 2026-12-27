@@ -73,6 +73,8 @@ export const EXIT_TABLES: Record<string, Rule> = {
   domain_cash_runs: { section: "runs" },
   domain_cash_replays: { section: "runs" },
   domain_valuation_replays: { section: "runs" },
+  domain_approved_runs: { section: "runs" },
+  domain_approved_run_outcomes: { section: "runs", key: ["run_id"] },
   domain_experiment_plans: { section: "runs" },
   domain_experiment_results: { section: "runs" },
   artifacts: { section: "runs" },
@@ -166,6 +168,7 @@ const OPEN: { item: string; table: string; where: string }[] = [
   { item: "model release not settled", table: "domain_model_use_releases", where: "not exists (select 1 from domain_model_use_release_outcomes o where o.release_id = t.id)" },
   { item: "holdout evaluation not closed", table: "domain_holdout_events", where: `t.event = 'reserved' and not exists (select 1 from domain_holdout_events o where o.event = 'outcome'
     and (o.organization_id, o.project_id, o.study_id, o.attempt_id) = (t.organization_id, t.project_id, t.study_id, t.attempt_id))` },
+  { item: "saved run without an outcome", table: "domain_approved_runs", where: "not exists (select 1 from domain_approved_run_outcomes o where (o.organization_id, o.run_id) = (t.organization_id, t.id))" },
   { item: "privacy budget still reserved", table: "budget_reservations", where: "t.status = 'reserved'" },
   { item: "privacy release still reserved or possible", table: "privacy_releases", where: "t.state in ('reserved','possible')" },
   { item: "member", table: "memberships", where: "t.removed_at is null" },
