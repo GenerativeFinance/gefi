@@ -39,6 +39,7 @@ export function createRuntime(
 ) {
   const config = readRuntimeConfig(env);
   requireSupportedRuntime(config);
+  if (security?.mode === "authenticated") security = { ...security, agents: security.agents ?? agentsEnabled(env) };
   const tenantId = env.GEFI_ORGANIZATION_ID?.toLowerCase() ?? null;
   if (tenantId !== null && !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(tenantId)) {
     throw new Error("GEFI_ORGANIZATION_ID must be a provisioned organization UUID");
@@ -81,7 +82,7 @@ export function createRuntime(
     governanceAdapter = { ...governanceAdapter, deploy: releaseExecutor };
   }
   const grounded = groundedOptionsFromEnvironment(env, repository);
-  const limited = security?.mode === "authenticated" ? { ...security, quota: security.quota ?? createRequestQuota(), agents: security.agents ?? agentsEnabled(env) } : security;
+  const limited = security?.mode === "authenticated" ? { ...security, quota: security.quota ?? createRequestQuota() } : security;
   const app = createApp(repository, tenantId, limited, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations, config.mode);
   if (jobs) {
     if (!tenantId) throw new Error("Job workers require authenticated PostgreSQL");
