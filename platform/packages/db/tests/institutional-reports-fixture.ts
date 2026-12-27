@@ -23,7 +23,7 @@ export type Person = keyof typeof PEOPLE;
 const names = Object.keys(PEOPLE) as Person[];
 export const id = (person: Person) => `15510000-0000-4000-8000-0000000000${(names.indexOf(person) + 16).toString(16)}`;
 const subject = (person: Person) => `github|${7000 + names.indexOf(person)}`;
-const security: ApiSecurity = { mode: "authenticated", audience: "report-fixture", verifyIdentity: async request => {
+const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev", audience: "report-fixture", verifyIdentity: async request => {
   const person = names.find(name => request.headers.get("authorization") === `Bearer gho_${name}`), iat = Math.floor(Date.now() / 1000);
   return person ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject(person), aud: "report-fixture", iat, exp: iat + 60 } } : { active: false };
 } };

@@ -75,10 +75,11 @@ const TENANT = [
   "GET /v1/projects/:projectId/evidence-reviews/:reviewId", "POST /v1/projects/:projectId/evidence-reviews/:reviewId/decisions",
   "GET /v1/projects/:projectId/evidence-exports/:kind/:subjectId",
   "GET /v1/projects/:projectId/jobs/:jobId/observations", "POST /v1/projects/:projectId/jobs/:jobId/observations",
+  "GET /v1/projects/:projectId/jobs", "GET /v1/projects/:projectId/jobs/:jobId", "POST /v1/projects/:projectId/jobs/:jobId/cancellation",
   "GET /v1/members", "PUT /v1/members/:userId", "POST /v1/members/:userId/removal",
   "GET /v1/invitations", "POST /v1/invitations", "POST /v1/invitations/:invitationId/revocations",
   "POST /v1/projects", "POST /v1/projects/:projectId/archive", "GET /v1/projects/:projectId/grants",
-  "PUT /v1/projects/:projectId/grants/:userId", "POST /v1/projects/:projectId/grants/:userId/revocations",
+  "PUT /v1/projects/:projectId/grants/:userId", "POST /v1/projects/:projectId/grants/:userId/revocations", "POST /v1/access-reviews",
   "POST /v1/ai/tools/:tool", "GET /v1/ai/changes/:changeId", "POST /v1/ai/changes/:changeId/:action", "GET /v1/artifacts/:artifactId",
   "POST /v1/federation/rounds", "GET /v1/federation/rounds/:roundId", "POST /v1/federation/rounds/:roundId/updates",
   "POST /v1/federation/rounds/:roundId/aggregate", "POST /v1/federation/rounds/:roundId/proofs/verify",
@@ -89,7 +90,7 @@ const modelA = randomUUID(), modelB = randomUUID(), roundA = randomUUID(), round
 const ids = { A: [orgA, modelA, roundA, "project-alpha"], B: [orgB, modelB, roundB, "project-beta"] };
 let admin: ReturnType<typeof postgres>, repo: ReturnType<typeof postgresRepository>;
 const security = {
-  mode: "authenticated" as const, audience: "canonical:test",
+  mode: "authenticated" as const, identityEnvironment: "dev", audience: "canonical:test",
   // The verifier's tenant and role claims are deliberately forged (tenant B, owner): only durable membership counts.
   verifyIdentity: async (req: Request) => ({
     active: true, credential_type: "user",

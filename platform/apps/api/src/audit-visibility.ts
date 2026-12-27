@@ -46,6 +46,7 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
   const artifacts = lazy(() => indexBy(state.artifacts, row => row.id));
   const activations = lazy(() => indexBy(state.modelActivations, row => row.id));
   const reports = lazy(() => indexBy(state.reportRecords, row => row.reportId));
+  const jobs = lazy(() => indexBy(state.durableJobs, row => row.id));
   const evidenceReviews = lazy(() => indexBy(state.evidenceReviews, row => row.id));
   const experimentResults = lazy(() => indexBy(state.experimentResults, row => row.id));
   const runProjects = lazy(() => {
@@ -83,7 +84,8 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
         // The same readers as GET /v1/members and /v1/invitations.
         return admin;
       case "organization":
-        return id === actor.organizationId;
+        // A rename quotes the project's names, which its own reader shows only with a grant. Stored renames keep this subject.
+        return id === actor.organizationId && (event.kind !== "project.renamed" || admin);
       case "model":
         return modelReadable(id);
       case "calculation":
@@ -108,6 +110,11 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
         // Run evidence readers require models, runs and evidence read on the run's project.
         const projects = runProjects().get(id);
         return !!projects && [...projects].every(projectId => projectGrants(projectId, "models:read", "runs:read", "evidence:read"));
+      }
+      case "job": {
+        // Same rule as GET /v1/projects/:projectId/jobs/:jobId.
+        const job = jobs().get(id);
+        return !!job && projectGrants(job.projectId, "jobs:read");
       }
       case "evidence_review": {
         // Same project permissions as GET /v1/projects/:projectId/evidence-reviews/:reviewId.

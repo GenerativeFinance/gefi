@@ -151,7 +151,7 @@ try {
     assert.ok(await carveRead.evaluate((element) => element === document.activeElement));
     await page.keyboard.press("Enter");
     await carveOut.getByRole("heading", { name: "Ledger reconciliation blocked" }).waitFor();
-    await carveOut.getByText(/Unmapped ledger lines: unknown/).waitFor();
+    await carveOut.getByText(/^Unmapped line unknown · /).waitFor();
     assert.equal(await carveOut.getByRole("heading", { name: "Reported segment history" }).count(), 0);
     await carveCase.selectOption("expired-transition");
     await carveRead.click();

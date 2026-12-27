@@ -9,11 +9,11 @@ file and the issue comments differ, the issue comment governs and this file is c
 
 ## What is decided and what is not
 
-Nothing in this table is decided. Each item is a proposed default; its status (open,
-answered, or "default applied, not decided") is kept only in the decision register,
+The repository owner has answered every row in this table (#1255 parts 1 and 3, 23 and 24 December
+2026). The answers, with any limits on them, are kept only in the decision register,
 `platform/docs/architecture/decisions.md`, under the row named here.
 
-| Item (proposed default, not decided) | Register row | Decider and default date |
+| Item | Register row | Decider and default date |
 |---|---|---|
 | First workflow and persona (venture round pack; analyst at a VC, private-market or family-office team, with a different person reviewing) | 1255-1a, 1255-1b | Founder, #1255 part 1, 24 Dec 2026 |
 | Role words "analyst", "reviewer", "owner" | 1255-3a | Repository owner, #1255 part 3, 29 Dec 2026 |
@@ -22,9 +22,9 @@ answered, or "default applied, not decided") is kept only in the decision regist
 | Fate of the August queue in `tasks/`, the Drive design PDFs and legacy model fields (archive; drop the fields from new boards) | 1255-3c | same |
 | Display labels for model status (#1289's closed list) | 1255-1d | Founder, #1255 part 1, 24 Dec 2026 |
 
-No board may be run with these words as if approved. Before a board is run, replace each
-proposed word with the recorded answer, or with the default once #1250 records it as
-"default applied, not decided" on or after its date.
+The words above for rows 1255-3a to 1255-3c are the recorded answers, so a board may use them. For
+the other rows, read the answer in the register before a board is run: it may say more than the
+summary here.
 
 ## Research tasks and their design owners
 
@@ -65,12 +65,10 @@ Also: #95 pilot shell and identity states (after #1272); #103 evaluation card (a
   (Atlas), MDL-0007 v1.3, RUN-2291, RUN-2292, DS-0102 v3, the Northwind Series A case.
 - A board never shows a field before it exists on `main` or in a merged schema.
 
-## Owner answers and external evidence still required
+## External evidence still required
 
 | Needed | From | For |
 |---|---|---|
-| #1255 part 1 answer or recorded default | Founder | #1261, #1294, the persona line above |
-| #1255 part 3 answer or recorded default | Repository owner | Words above; #1259; #1295's closing rule |
 | Exported boards for #1259 to #1261 and the #94 workbench map | Claude Design run by a person with browser access | #94 acceptance (widths, keyboard, states) |
 | Hand check of each prompt and export against the must-not-show list | Reviewer | Until #1290's lint merges |
 
