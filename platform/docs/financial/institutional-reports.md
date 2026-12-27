@@ -99,6 +99,10 @@ comparison, second person, plan and challenger, reviews, report, corrected versi
 package and restore, with a second institution that must not change. It writes `rehearsal.json` with each step's time, each refusal, the steps
 that have no page and what was not measured. Its times are a script's, not a person's. It sets no threshold and makes no release decision.
 
+## Checking saved files
+
+`/reports/institutional` shows the SHA-256 of a report's files, and offers the files after it has checked them. A reader who opens their copy sees the SHA-256 of that copy, and the project sees the same one. Anyone can later check saved files on the page, without access and without asking the service. The check recomputes every file and draws the page and the table again from the figures. It proves that the files are the ones recorded. It does not prove that the report is still in force.
+
 ## Where a figure can be read, and when it is withheld
 
 `packages/db/tests/withheld-figures.test.ts` makes one approved result and sends every request that restates it, before, during and after each cause. It searches each complete answer for every amount of the calculation.

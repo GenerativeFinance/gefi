@@ -4,7 +4,7 @@
 import { randomUUID } from "node:crypto";
 import { appendAuditEvent } from "@gefi/audit-events";
 import type { CashReviewDecisionRow, CashReviewRow, CashRunRow, MemoryStore, ReportRecordRow } from "@gefi/db";
-import { canonical, digest, Digest, Id, Timestamp, type Admission } from "@gefi/schemas/domain/common";
+import { bytesDigest, canonical, digest, Digest, Id, Timestamp, type Admission } from "@gefi/schemas/domain/common";
 import { approvalBlockers, emptyHandoffs, HandoffEvent, inbox, recordHandoff, type HandoffLog, type InboxItem, type Visibility } from "@gefi/schemas/domain/project-handoffs";
 import { downstreamUse, openReview, recordReview, ReviewEvent, type ReviewRecord } from "@gefi/schemas/domain/review-decisions";
 import { buildProjection, DisclosurePolicy, prepareCopy, renderPackage, type Figure, type Projection, type ReportDefinition, type ReportPackage } from "@gefi/schemas/domain/reviewed-reports";
@@ -504,7 +504,9 @@ export function institutionalReportMethods(core: ReportCore) {
       const rows = await verified(tx.state, projectId, reportId), { row, record } = copyOf(rows, copyId);
       const issue = rowsOf<IssueRecord>(rows, "issue").filter(entry => entry.row.sequence < row.sequence).at(-1)!;
       if (!await core.permitted(tx.state, projectId, issue.record.runId)) throw new Error("report_source_rights_lapsed");
-      return { copyId, copyDigest: row.subjectDigest!, policy: record.policy, projection: record.projection };
+      // The reader can compare this with the files they saved.
+      const manifestDigest = await bytesDigest(new TextEncoder().encode(record.files.find(file => file.path === "manifest.json")!.text));
+      return { copyId, copyDigest: row.subjectDigest!, manifestDigest, policy: record.policy, projection: record.projection };
     }),
     decideReportCopy(principal: Principal, projectId: string, reportId: string, copyId: string, key: string, raw: unknown) {
       const input = CopyDecision.parse(raw);

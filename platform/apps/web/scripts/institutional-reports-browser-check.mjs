@@ -3,7 +3,7 @@
 //   API_INTERNAL_URL=http://127.0.0.1:4404 next start …; then
 //   WEB_TEST_URL=http://127.0.0.1:3000 FIXTURE_URL=http://127.0.0.1:4404 node scripts/institutional-reports-browser-check.mjs
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { appendFileSync, copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3000", fixture = process.env.FIXTURE_URL || "http://127.0.0.1:4404";
@@ -39,6 +39,17 @@ async function decide(person, decision = "approve") {
   await page.getByRole("button", { name: "Record decision" }).click();
   await page.getByText("Decision recorded.").waitFor();
   return page;
+}
+
+/** Save the files through the page's own links, as a person does. */
+async function save(page, scope, folder) {
+  mkdirSync(`${output}/${folder}`, { recursive: true }); const paths = [];
+  for (const link of await scope.getByRole("link", { name: /^Save / }).all()) { const [download] = await Promise.all([page.waitForEvent("download"), link.click()]), path = `${output}/${folder}/${download.suggestedFilename()}`; await download.saveAs(path); paths.push(path); }
+  assert.equal(paths.length, 4); return paths;
+}
+async function check(page, paths, digest, answer) {
+  const part = page.getByRole("region", { name: "Check saved report files" }); await part.getByLabel("All files of the report").setInputFiles(paths); await part.getByLabel(/^The SHA-256 noted/).fill(digest); await part.getByRole("button", { name: "Check them" }).click();
+  await part.getByRole("status").getByText(answer).waitFor();
 }
 
 async function answerAs(finance) {
@@ -89,6 +100,15 @@ try {
   assert.equal(await status(first).innerText(), "Not released");
   const second = await decide("risk");
   assert.equal(await status(second).innerText(), "Released");
+  // Save the released files, and check them again as somebody without any access would.
+  const files = second.getByRole("region", { name: "Files", exact: true }), digest = await files.locator("code").innerText();
+  await files.getByRole("button", { name: "Get the files" }).click(); await files.getByText("4 files, unchanged since the report was prepared.").waitFor();
+  const saved = await save(second, files, "report"), outsider = await as("bank");
+  await check(outsider, saved, digest, "Unchanged and complete. Board report, 2026-01-01 to 2026-06-30. The calculation behind it was reviewed.");
+  await check(outsider, saved, "0".repeat(64), "manifest.json was changed, or the SHA-256 is of another report or version.");
+  await check(outsider, saved.filter(path => !path.endsWith("tables.csv")), digest, "This file is missing: tables.csv.");
+  mkdirSync(`${output}/changed`, { recursive: true }); const changed = saved.map(path => { const to = path.replace("/report/", "/changed/"); copyFileSync(path, to); return to; }); appendFileSync(changed.find(path => path.endsWith("tables.csv")), " ");
+  await check(outsider, changed, digest, "This file was changed: tables.csv.");
   await second.screenshot({ path: `${output}/released-report.png`, fullPage: true });
 
   await openReport(finance);
@@ -107,6 +127,7 @@ try {
   await board.getByText("Nothing has been sent to you.").waitFor();
   await openReport(second);
   await second.getByRole("button", { name: "See what they get" }).click();
+  const sent = await second.getByRole("list", { name: "Copies" }).getByText(/^SHA-256 of the files this reader gets/).locator("code").innerText();
   await second.getByRole("button", { name: "Approve this copy" }).click();
   await second.getByText("Copy approved.").waitFor();
   await board.reload({ waitUntil: "networkidle" });
@@ -115,6 +136,9 @@ try {
   await copy.getByText("Closing cash").first().waitFor();
   for (const withheld of ["Opening cash", "Total receipts", "Headroom over the threshold"]) assert.equal(await copy.getByText(withheld).count(), 0, `${withheld} is withheld`);
   assert.ok(await board.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "no sideways scrolling at 390 px");
+  // The reader and the project see the same SHA-256 for this copy.
+  const opened = board.getByTestId("opened-copy"); assert.equal(await opened.locator("p code").innerText(), sent); assert.notEqual(sent, digest);
+  const own = await save(board, opened, "copy"); await check(board, own, sent, "Board report, 2026-01-01 to 2026-06-30, a named reader's copy."); assert.ok(!own.some(path => readFileSync(path, "utf8").includes("Opening cash")), "a withheld figure is in no saved file");
   await board.screenshot({ path: `${output}/recipient-copy.png`, fullPage: true });
 
   await openReport(finance);
