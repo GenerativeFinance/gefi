@@ -11,21 +11,21 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 52,
-    "experimentPassed": 51,
+    "withExperiment": 54,
+    "experimentPassed": 53,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
-    "referenceStudiesOnly": 14,
-    "noAdmittedEvidence": 26,
-    "declaredVersions": 161,
+    "referenceStudiesOnly": 13,
+    "noAdmittedEvidence": 25,
+    "declaredVersions": 162,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 4,
     "studyOutcomeDisagreementPairs": 5,
-    "modelsWithRoutedApiVersion": 34,
+    "modelsWithRoutedApiVersion": 36,
     "ownersAssigned": 0
   },
   "models": [
@@ -2035,22 +2035,46 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "reference_studies_only",
-      "experiment": null,
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "fb92025e1d859034ace1b12542d184f053d491c02faefcdc84e4415af231fe71",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
       "referenceStudies": [
         {
           "studyId": "vc-portfolio-owner-reference",
           "status": "passed"
+        },
+        {
+          "studyId": "vc-portfolio-s04-2026-12-04",
+          "status": "passed"
         }
       ],
       "referencePlans": [
-        "vc-portfolio-owner-reference"
+        "vc-portfolio-owner-reference",
+        "vc-portfolio-s04-2026-12-04"
       ],
-      "declaredVersions": [],
+      "declaredVersions": [
+        {
+          "version": "vc-portfolio-1.0.0",
+          "file": "vc-portfolio-1.0.0.json",
+          "sha256": "bdc22677980e60326fae9dc87c3fd46032faabc989bc86ed6115cbf0877e9475",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
-      "issue": null,
+      "routedApiVersions": [
+        "vc-portfolio-1_0_0"
+      ],
+      "issue": 146,
       "owner": "unassigned"
     },
     {
@@ -2409,22 +2433,40 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "a6298cffd338b53012429ff26ecf7130db0b7baf7be468adb3f04480d21bfd9e",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "fund-performance-101-2026-12-27",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "fund-performance-101-2026-12-27"
+      ],
       "declaredVersions": [
         {
           "version": "fund-performance-1.0.1",
           "file": "fund-performance-1.0.1.json",
-          "sha256": "732fe6ee014e0e36ed1cad5088abd1b1be0c63c4b48c813be6236f7c3746fb5e",
-          "relation": "no_registered_experiment",
+          "sha256": "c1943f3bc93594975ad7b9369ce475b0082dcfdd492a8fd8fb80772c5c523227",
+          "relation": "admitted_version",
           "importClosure": "complete"
         }
       ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "fund-performance-1_0_1"
+      ],
       "issue": 152,
       "owner": "unassigned"
     },
