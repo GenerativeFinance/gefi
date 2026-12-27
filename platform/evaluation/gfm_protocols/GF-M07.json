@@ -1,0 +1,293 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M07",
+  "version": "v1",
+  "title": "Dated cash balances under stress against a recomputation from running totals",
+  "registeredAt": "2026-12-27T16:17:56Z",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Does the liquidity stress engine keep free and restricted cash exactly, and does it name the first obligation that cannot be paid, with the exact missing amount?",
+    "rationale": "A lost payment, cash counted twice or a gap that is too small would let a reader believe that a payment can be made."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, state-mismatch-count, balance-mismatch-count, collateral-mismatch-count, event-accounting-mismatch-count, list-order-dependence-count, gap-sufficiency-mismatch-count, horizon-prefix-mismatch-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one balance, date, gap, collateral state, open event or refusal differs from the recomputation."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against an independent recomputation on public synthetic cash ladders.",
+    "prohibited": [
+      "A regulatory liquidity ratio",
+      "Deciding whether a real payment can be made"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "liquidity-2026-12-03",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed cash flows, collateral and stress assumptions; no market or customer data",
+        "snapshotSha256": "b2daa9f46f41f34eb7f7e4a2d3dab6b31a85b7ff7dcea76535454d7c3f10805e"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "Written before any measuring code existed and before any grid case was run. The 17 checks of the reference study were known to pass, and the source of the engine had been read."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Exact comparison of supplied records: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen liquidity-2026-12-03 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "state-mismatch-count",
+      "unit": "executions",
+      "description": "Computed executions whose state, first unmet obligation (event, date, account, required, available and missing amount) or number of days covered differs from the recomputation, or a case of the grid outside the refusal list that returns an error",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "balance-mismatch-count",
+      "unit": "fields",
+      "description": "Opening, received, paid or closing amounts of either account on any day, closing totals, scheduled outflows, settled events or coverage ratios that differ from the running totals",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "collateral-mismatch-count",
+      "unit": "assets",
+      "description": "Collateral rows whose proceeds, cash date or state differs from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "event-accounting-mismatch-count",
+      "unit": "executions",
+      "description": "Computed executions in which an event with a cash date is not exactly once in the settled events or the open events, or an open event has another date, amount, account or source than supplied",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "list-order-dependence-count",
+      "unit": "executions",
+      "description": "Grid executions in which listing the flows and the collateral in reverse order changes anything but the order of the collateral rows",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "gap-sufficiency-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions with an unmet obligation in which opening cash of the same account that is higher by the reported gap does not pay that obligation, or opening cash that is higher by the gap less one minor unit does not leave the same obligation unmet by exactly one minor unit",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "horizon-prefix-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which a longer horizon changes a day of the shorter one",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return a result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "unmet-count",
+      "unit": "executions",
+      "description": "computed executions that stop at an unmet obligation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "restricted-unmet-count",
+      "unit": "executions",
+      "description": "computed executions that stop at an obligation of the restricted account",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "monetized-count",
+      "unit": "assets",
+      "description": "collateral rows that supplied cash",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "observed-run-off-error",
+      "unit": "ratio",
+      "description": "unavailable: no permitted record of an observed liquidity stress is part of this study",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "regulatory-ratio-agreement",
+      "unit": "ratio",
+      "description": "unavailable: no reviewed jurisdiction rule pack is supplied",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "running totals in gfm_measures/gf_m07.py from the declared conventions of liquidity-stress-1.0.0: every movement is put in one list by date, by the declared order of kinds and then by id; the balance of an account after any movement is its opening balance plus the sum of the movements up to there; the first movement that would make a sum negative is the first unmet obligation, and nothing after it is settled; stressed contract amounts are rounded half to even and collateral proceeds are rounded down; the study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 17,
+      "description": "Every hand-derived check of the frozen liquidity-2026-12-03 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "state-mismatch-count",
+      "metricId": "state-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed executions whose state, first unmet obligation (event, date, account, required, available and missing amount) or number of days covered differs from the recomputation, or a case of the grid outside the refusal list that returns an error",
+      "basis": "exact_invariant",
+      "rationale": "The first sum that would fall below zero is found exactly."
+    },
+    {
+      "id": "balance-mismatch-count",
+      "metricId": "balance-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Opening, received, paid or closing amounts of either account on any day, closing totals, scheduled outflows, settled events or coverage ratios that differ from the running totals",
+      "basis": "exact_invariant",
+      "rationale": "Amounts are whole minor units and the ratio is an exact fraction."
+    },
+    {
+      "id": "collateral-mismatch-count",
+      "metricId": "collateral-mismatch-count",
+      "unit": "assets",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Collateral rows whose proceeds, cash date or state differs from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "The haircut, the delay and the rounding down are declared."
+    },
+    {
+      "id": "event-accounting-mismatch-count",
+      "metricId": "event-accounting-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed executions in which an event with a cash date is not exactly once in the settled events or the open events, or an open event has another date, amount, account or source than supplied",
+      "basis": "exact_invariant",
+      "rationale": "Every event is settled once or still open."
+    },
+    {
+      "id": "list-order-dependence-count",
+      "metricId": "list-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which listing the flows and the collateral in reverse order changes anything but the order of the collateral rows",
+      "basis": "exact_invariant",
+      "rationale": "The order of a list of cash flows has no meaning."
+    },
+    {
+      "id": "gap-sufficiency-mismatch-count",
+      "metricId": "gap-sufficiency-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions with an unmet obligation in which opening cash of the same account that is higher by the reported gap does not pay that obligation, or opening cash that is higher by the gap less one minor unit does not leave the same obligation unmet by exactly one minor unit",
+      "basis": "exact_invariant",
+      "rationale": "The gap is by definition the smallest amount that pays the obligation."
+    },
+    {
+      "id": "horizon-prefix-mismatch-count",
+      "metricId": "horizon-prefix-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which a longer horizon changes a day of the shorter one",
+      "basis": "exact_invariant",
+      "rationale": "Later days cannot change earlier balances."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "basis": "exact_invariant",
+      "rationale": "Records that are missing or not supported must stop the calculation with their own code."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M07@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic records only: a passed criterion says nothing about whether an assumed stress is plausible",
+    "One currency, one entity and one set of stress factors for all flows; no borrowing and no regulatory ratio",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M07.json",
+    "sha256": "f0373caadf5b4b9fc7a882ace432764c6d855ecb51355774c0780f2bb12a221d"
+  }
+}
