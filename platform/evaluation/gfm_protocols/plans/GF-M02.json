@@ -1,0 +1,1047 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-27",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Exact comparison of supplied records: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed returns, covariances and limits; no market or customer data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. Weights and amounts are exact fractions and are compared exactly. Only the volatility is a rounded number, and may differ by a relative 1e-15. The number of results by state is descriptive. Values for utility stay unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M02",
+  "issue": 115,
+  "modelDefinitionId": "model-portfolio-optimiser",
+  "engine": "gefi_quant.portfolio_optimiser",
+  "population": {
+    "study": "portfolio-2026-12-03",
+    "inputSha256": "8b1cb4b96d90d23da52422d462c4a215e140dfe65a5e95dcf747d524aac5a2ab",
+    "caseIds": [
+      "two_asset",
+      "mean_variance",
+      "upper",
+      "group",
+      "turnover",
+      "zero_turnover",
+      "singular",
+      "zero_risk",
+      "infeasible_budget",
+      "proof_blocked"
+    ],
+    "perturbationGrid": {
+      "base": "two_asset",
+      "structures": [
+        {
+          "id": "four-assets-free",
+          "note": "Four assets with positive and negative covariance and only the bounds from zero to one.",
+          "expectedReturns": [
+            "0.07",
+            "0.04",
+            "0.12",
+            "-0.01"
+          ],
+          "covariance": [
+            [
+              "0.0400",
+              "0.0060",
+              "-0.0040",
+              "0.0010"
+            ],
+            [
+              "0.0060",
+              "0.0225",
+              "0.0030",
+              "0.0000"
+            ],
+            [
+              "-0.0040",
+              "0.0030",
+              "0.0900",
+              "0.0120"
+            ],
+            [
+              "0.0010",
+              "0.0000",
+              "0.0120",
+              "0.0100"
+            ]
+          ],
+          "ridge": "0",
+          "limits": {
+            "lower": [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "upper": [
+              "1",
+              "1",
+              "1",
+              "1"
+            ],
+            "groups": [],
+            "currentWeights": null,
+            "maxTurnover": null
+          }
+        },
+        {
+          "id": "four-assets-every-limit",
+          "note": "The same assets with bounds, two overlapping group caps and a turnover limit.",
+          "expectedReturns": [
+            "0.07",
+            "0.04",
+            "0.12",
+            "-0.01"
+          ],
+          "covariance": [
+            [
+              "0.0400",
+              "0.0060",
+              "-0.0040",
+              "0.0010"
+            ],
+            [
+              "0.0060",
+              "0.0225",
+              "0.0030",
+              "0.0000"
+            ],
+            [
+              "-0.0040",
+              "0.0030",
+              "0.0900",
+              "0.0120"
+            ],
+            [
+              "0.0010",
+              "0.0000",
+              "0.0120",
+              "0.0100"
+            ]
+          ],
+          "ridge": "0",
+          "limits": {
+            "lower": [
+              "0.05",
+              "0",
+              "0.1",
+              "0"
+            ],
+            "upper": [
+              "0.5",
+              "0.4",
+              "0.35",
+              "0.6"
+            ],
+            "groups": [
+              {
+                "id": "g1",
+                "assetIds": [
+                  "a",
+                  "c"
+                ],
+                "maxWeight": "0.45"
+              },
+              {
+                "id": "g2",
+                "assetIds": [
+                  "c",
+                  "d"
+                ],
+                "maxWeight": "0.55"
+              }
+            ],
+            "currentWeights": [
+              "0.25",
+              "0.25",
+              "0.25",
+              "0.25"
+            ],
+            "maxTurnover": "0.15"
+          }
+        },
+        {
+          "id": "three-assets-tight-bounds",
+          "note": "Lower and upper bounds that both bind.",
+          "expectedReturns": [
+            "0.02",
+            "0.05",
+            "0.09"
+          ],
+          "covariance": [
+            [
+              "0.01",
+              "0.002",
+              "0"
+            ],
+            [
+              "0.002",
+              "0.04",
+              "0.018"
+            ],
+            [
+              "0",
+              "0.018",
+              "0.09"
+            ]
+          ],
+          "ridge": "0",
+          "limits": {
+            "lower": [
+              "0.1",
+              "0.2",
+              "0.15"
+            ],
+            "upper": [
+              "0.45",
+              "0.5",
+              "0.5"
+            ],
+            "groups": [],
+            "currentWeights": null,
+            "maxTurnover": null
+          }
+        },
+        {
+          "id": "twins",
+          "note": "Two assets that always move together and have the same return, so every split between them is equally good.",
+          "expectedReturns": [
+            "0.05",
+            "0.05",
+            "0.08"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0.04",
+              "0"
+            ],
+            [
+              "0.04",
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0.09"
+            ]
+          ],
+          "ridge": "0",
+          "limits": {
+            "lower": [
+              "0",
+              "0",
+              "0"
+            ],
+            "upper": [
+              "1",
+              "1",
+              "1"
+            ],
+            "groups": [],
+            "currentWeights": null,
+            "maxTurnover": null
+          }
+        },
+        {
+          "id": "twins-with-ridge",
+          "note": "The same twins with a ridge, which leaves one best split.",
+          "expectedReturns": [
+            "0.05",
+            "0.05",
+            "0.08"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0.04",
+              "0"
+            ],
+            [
+              "0.04",
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0.09"
+            ]
+          ],
+          "ridge": "0.001",
+          "limits": {
+            "lower": [
+              "0",
+              "0",
+              "0"
+            ],
+            "upper": [
+              "1",
+              "1",
+              "1"
+            ],
+            "groups": [],
+            "currentWeights": null,
+            "maxTurnover": null
+          }
+        },
+        {
+          "id": "no-risk-at-all",
+          "note": "All covariances are zero: every allowed portfolio has the same risk, and two assets share the highest return.",
+          "expectedReturns": [
+            "0.03",
+            "0.06",
+            "0.06"
+          ],
+          "covariance": [
+            [
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0"
+            ]
+          ],
+          "ridge": "0",
+          "limits": {
+            "lower": [
+              "0",
+              "0.1",
+              "0"
+            ],
+            "upper": [
+              "0.7",
+              "0.6",
+              "0.8"
+            ],
+            "groups": [],
+            "currentWeights": null,
+            "maxTurnover": null
+          }
+        },
+        {
+          "id": "one-riskless-asset",
+          "note": "One asset without risk beside two risky ones that hedge each other in part.",
+          "expectedReturns": [
+            "0.01",
+            "0.06",
+            "0.05"
+          ],
+          "covariance": [
+            [
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0.04",
+              "-0.012"
+            ],
+            [
+              "0",
+              "-0.012",
+              "0.0225"
+            ]
+          ],
+          "ridge": "0",
+          "limits": {
+            "lower": [
+              "0",
+              "0",
+              "0"
+            ],
+            "upper": [
+              "1",
+              "1",
+              "1"
+            ],
+            "groups": [],
+            "currentWeights": null,
+            "maxTurnover": null
+          }
+        },
+        {
+          "id": "single-asset",
+          "note": "One asset, which must take everything.",
+          "expectedReturns": [
+            "0.05"
+          ],
+          "covariance": [
+            [
+              "0.04"
+            ]
+          ],
+          "ridge": "0",
+          "limits": {
+            "lower": [
+              "0"
+            ],
+            "upper": [
+              "1"
+            ],
+            "groups": [],
+            "currentWeights": null,
+            "maxTurnover": null
+          }
+        },
+        {
+          "id": "turnover-corner",
+          "note": "A turnover limit whose corners meet the bounds, so several limits bind at one corner.",
+          "expectedReturns": [
+            "0.1",
+            "0.02",
+            "0.02"
+          ],
+          "covariance": [
+            [
+              "0.01",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0.04"
+            ]
+          ],
+          "ridge": "0",
+          "limits": {
+            "lower": [
+              "0",
+              "0",
+              "0"
+            ],
+            "upper": [
+              "0.6",
+              "1",
+              "1"
+            ],
+            "groups": [],
+            "currentWeights": [
+              "0.5",
+              "0.5",
+              "0"
+            ],
+            "maxTurnover": "0.1"
+          }
+        },
+        {
+          "id": "nothing-may-move",
+          "note": "A turnover limit of zero leaves only the current weights.",
+          "expectedReturns": [
+            "0.1",
+            "0.02",
+            "0.03"
+          ],
+          "covariance": [
+            [
+              "0.01",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0.04"
+            ]
+          ],
+          "ridge": "0",
+          "limits": {
+            "lower": [
+              "0",
+              "0",
+              "0"
+            ],
+            "upper": [
+              "1",
+              "1",
+              "1"
+            ],
+            "groups": [],
+            "currentWeights": [
+              "0.2",
+              "0.3",
+              "0.5"
+            ],
+            "maxTurnover": "0"
+          }
+        },
+        {
+          "id": "floors-above-one",
+          "note": "Lower bounds that add up to more than one.",
+          "expectedReturns": [
+            "0.05",
+            "0.06",
+            "0.07"
+          ],
+          "covariance": [
+            [
+              "0.01",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0.04"
+            ]
+          ],
+          "ridge": "0",
+          "limits": {
+            "lower": [
+              "0.4",
+              "0.4",
+              "0.3"
+            ],
+            "upper": [
+              "1",
+              "1",
+              "1"
+            ],
+            "groups": [],
+            "currentWeights": null,
+            "maxTurnover": null
+          }
+        },
+        {
+          "id": "groups-below-one",
+          "note": "Two group caps that together leave no room for the full amount.",
+          "expectedReturns": [
+            "0.05",
+            "0.06",
+            "0.07"
+          ],
+          "covariance": [
+            [
+              "0.01",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0.04"
+            ]
+          ],
+          "ridge": "0",
+          "limits": {
+            "lower": [
+              "0",
+              "0",
+              "0"
+            ],
+            "upper": [
+              "1",
+              "1",
+              "1"
+            ],
+            "groups": [
+              {
+                "id": "g1",
+                "assetIds": [
+                  "a",
+                  "b"
+                ],
+                "maxWeight": "0.5"
+              },
+              {
+                "id": "g2",
+                "assetIds": [
+                  "c"
+                ],
+                "maxWeight": "0.4"
+              }
+            ],
+            "currentWeights": null,
+            "maxTurnover": null
+          }
+        },
+        {
+          "id": "turnover-too-small",
+          "note": "The current weights break a bound, and the turnover limit is too small to repair it.",
+          "expectedReturns": [
+            "0.05",
+            "0.06"
+          ],
+          "covariance": [
+            [
+              "0.01",
+              "0"
+            ],
+            [
+              "0",
+              "0.04"
+            ]
+          ],
+          "ridge": "0",
+          "limits": {
+            "lower": [
+              "0",
+              "0"
+            ],
+            "upper": [
+              "0.5",
+              "1"
+            ],
+            "groups": [],
+            "currentWeights": [
+              "0.9",
+              "0.1"
+            ],
+            "maxTurnover": "0.1"
+          }
+        }
+      ],
+      "objectives": [
+        {
+          "objective": "minimum_variance",
+          "riskAversion": "1"
+        },
+        {
+          "objective": "mean_variance",
+          "riskAversion": "0.5"
+        },
+        {
+          "objective": "mean_variance",
+          "riskAversion": "3"
+        }
+      ],
+      "capitalMinor": "123456789",
+      "capitalScale": "1000",
+      "covarianceScale": {
+        "covariance": "4",
+        "riskAversion": "0.25"
+      },
+      "refusals": [
+        {
+          "id": "covariance-impossible",
+          "market": {
+            "covariance": [
+              [
+                "0.04",
+                "0.07"
+              ],
+              [
+                "0.07",
+                "0.09"
+              ]
+            ]
+          },
+          "expectedErrorCode": "COVARIANCE_NOT_PSD"
+        },
+        {
+          "id": "covariance-not-symmetric",
+          "market": {
+            "covariance": [
+              [
+                "0.04",
+                "0.01"
+              ],
+              [
+                "0.02",
+                "0.09"
+              ]
+            ]
+          },
+          "expectedErrorCode": "COVARIANCE_ASYMMETRIC"
+        },
+        {
+          "id": "covariance-of-three",
+          "market": {
+            "covariance": [
+              [
+                "0.04",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0.09",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "0.01"
+              ]
+            ]
+          },
+          "expectedErrorCode": "COVARIANCE_DIMENSION"
+        },
+        {
+          "id": "covariance-of-tomorrow",
+          "market": {
+            "covarianceAsOfDate": "2026-01-02"
+          },
+          "expectedErrorCode": "FUTURE_COVARIANCE"
+        },
+        {
+          "id": "covariance-of-another-period",
+          "market": {
+            "covariancePeriod": {
+              "start": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "returnType": "simple"
+            }
+          },
+          "expectedErrorCode": "PERIOD_CONTEXT"
+        },
+        {
+          "id": "returns-in-percent",
+          "market": {
+            "returnUnit": "percent"
+          },
+          "expectedErrorCode": "RETURN_UNITS"
+        },
+        {
+          "id": "no-asset",
+          "market": {
+            "assetIds": []
+          },
+          "expectedErrorCode": "ASSET_LIMIT"
+        },
+        {
+          "id": "covariance-in-another-order",
+          "market": {
+            "covarianceAssetIds": [
+              "b",
+              "a"
+            ]
+          },
+          "expectedErrorCode": "ASSET_ALIGNMENT"
+        },
+        {
+          "id": "asset-in-another-currency",
+          "market": {
+            "assetCurrencies": [
+              "USD",
+              "EUR"
+            ]
+          },
+          "expectedErrorCode": "CURRENCY_MISMATCH"
+        },
+        {
+          "id": "return-missing",
+          "market": {
+            "expectedReturns": [
+              "0.1"
+            ]
+          },
+          "expectedErrorCode": "RETURN_DIMENSION"
+        },
+        {
+          "id": "return-below-total-loss",
+          "market": {
+            "expectedReturns": [
+              "0.1",
+              "-1.01"
+            ]
+          },
+          "expectedErrorCode": "SIMPLE_RETURN_RANGE"
+        },
+        {
+          "id": "return-as-exponent",
+          "market": {
+            "expectedReturns": [
+              "0.1",
+              "1e-2"
+            ]
+          },
+          "expectedErrorCode": "INVALID_DECIMAL"
+        },
+        {
+          "id": "negative-ridge",
+          "market": {
+            "ridge": "-0.01"
+          },
+          "expectedErrorCode": "NEGATIVE_DOMAIN"
+        },
+        {
+          "id": "bound-missing",
+          "limits": {
+            "upper": [
+              "1"
+            ]
+          },
+          "expectedErrorCode": "BOUND_DIMENSION"
+        },
+        {
+          "id": "bound-above-one",
+          "limits": {
+            "upper": [
+              "1",
+              "1.1"
+            ]
+          },
+          "expectedErrorCode": "WEIGHT_RANGE"
+        },
+        {
+          "id": "three-groups",
+          "limits": {
+            "groups": [
+              {
+                "id": "g1",
+                "assetIds": [
+                  "a"
+                ],
+                "maxWeight": "1"
+              },
+              {
+                "id": "g2",
+                "assetIds": [
+                  "a"
+                ],
+                "maxWeight": "1"
+              },
+              {
+                "id": "g3",
+                "assetIds": [
+                  "a"
+                ],
+                "maxWeight": "1"
+              }
+            ]
+          },
+          "expectedErrorCode": "GROUP_LIMIT"
+        },
+        {
+          "id": "group-listed-twice",
+          "limits": {
+            "groups": [
+              {
+                "id": "g1",
+                "assetIds": [
+                  "a"
+                ],
+                "maxWeight": "1"
+              },
+              {
+                "id": "g1",
+                "assetIds": [
+                  "b"
+                ],
+                "maxWeight": "1"
+              }
+            ]
+          },
+          "expectedErrorCode": "GROUP_ID"
+        },
+        {
+          "id": "group-with-unknown-asset",
+          "limits": {
+            "groups": [
+              {
+                "id": "g1",
+                "assetIds": [
+                  "z"
+                ],
+                "maxWeight": "1"
+              }
+            ]
+          },
+          "expectedErrorCode": "GROUP_ASSETS"
+        },
+        {
+          "id": "current-weights-not-one",
+          "limits": {
+            "currentWeights": [
+              "0.5",
+              "0.4"
+            ]
+          },
+          "expectedErrorCode": "CURRENT_BUDGET"
+        },
+        {
+          "id": "turnover-without-current",
+          "limits": {
+            "maxTurnover": "0.1"
+          },
+          "expectedErrorCode": "TURNOVER_CONTEXT"
+        },
+        {
+          "id": "unknown-objective",
+          "change": {
+            "objective": "maximum_return"
+          },
+          "expectedErrorCode": "OBJECTIVE_POLICY"
+        },
+        {
+          "id": "no-risk-aversion",
+          "change": {
+            "riskAversion": "0"
+          },
+          "expectedErrorCode": "OBJECTIVE_POLICY"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "certificate in gfm_measures/gf_m02.py from the declared conventions of portfolio-optimiser-1.0.0: the allowed set is the set of weights that sum to one and meet every bound, group cap and turnover limit, and it is the hull of its corners; a set of weights is optimal exactly when it is allowed and the slope of the convex objective at it does not fall towards any corner; the allowed set is empty exactly when it has no corner; among equal optima the lexicographically smallest is due, found among the corners of the set of all optima; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 15,
+      "description": "Every hand-derived check of the frozen portfolio-2026-12-03 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "state-mismatch-count",
+      "metricId": "state-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed executions called optimal while no allowed weights exist, or infeasible while they exist, or that carry weights without being optimal, or a case of the grid outside the refusal list that returns an error"
+    },
+    {
+      "id": "limit-violation-count",
+      "metricId": "limit-violation-count",
+      "unit": "limits",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Bounds, group caps, turnover limits or the sum of one that the reported weights break"
+    },
+    {
+      "id": "optimality-gap-max",
+      "metricId": "optimality-gap-max",
+      "unit": "objective",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over optimal executions and corners of the allowed set of the fall of the objective's slope from the reported weights towards that corner"
+    },
+    {
+      "id": "tie-rule-mismatch-count",
+      "metricId": "tie-rule-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Optimal executions whose weights are not the lexicographically smallest among all optima: the smallest first weight, then the smallest second weight, and so on"
+    },
+    {
+      "id": "amount-mismatch-count",
+      "metricId": "amount-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per optimal execution: objective, exposures, expected return, variance, effective variance, budget residual, turnover or a row of the limit report differing from the exact recomputation, or a volatility further than a relative 1e-15 from the root of the variance"
+    },
+    {
+      "id": "asset-order-dependence-count",
+      "metricId": "asset-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which listing the assets in reverse order changes the state or the objective, or changes the weights when only one optimum exists"
+    },
+    {
+      "id": "capital-homogeneity-mismatch-count",
+      "metricId": "capital-homogeneity-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which multiplying the capital by k changes a weight or does not multiply every exposure by k"
+    },
+    {
+      "id": "covariance-homogeneity-mismatch-count",
+      "metricId": "covariance-homogeneity-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which multiplying covariance and ridge by k and dividing the risk aversion by k changes a weight"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a result"
+    },
+    {
+      "metricId": "optimal-count",
+      "unit": "executions",
+      "method": "computed executions with weights"
+    },
+    {
+      "metricId": "infeasible-count",
+      "unit": "executions",
+      "method": "computed executions whose limits cannot all hold"
+    },
+    {
+      "metricId": "several-optima-count",
+      "unit": "executions",
+      "method": "optimal executions with more than one optimum"
+    },
+    {
+      "metricId": "held-out-performance",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted market history is part of this study"
+    },
+    {
+      "metricId": "approved-benchmark-comparison",
+      "unit": "ratio",
+      "availability": "unavailable: no approved benchmark portfolio is supplied"
+    }
+  ]
+}
