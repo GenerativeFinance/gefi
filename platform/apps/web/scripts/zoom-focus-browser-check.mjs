@@ -40,7 +40,7 @@ const topLevel = [
 ].sort();
 // ZOOM_FOCUS_ROUTES=nested: every deeper workspace page instead, with dynamic segments filled by a model and
 // version that render (renewable-project-modeler offers every model view; v1 is a well-formed version id).
-const PARAMS = { "[slug]": "renewable-project-modeler", "[versionId]": "v1" };
+const PARAMS = { "[slug]": "renewable-project-modeler", "[versionId]": "v1", "[issue]": "82", "[deliveryId]": "DLV-0104" };
 const nested = readdirSync(workspace, { recursive: true }).map(String).filter((file) => file.endsWith("page.tsx"))
   // Route groups are not part of the address; a catch-all ([...x]) exists only to answer "not found".
   .map((file) => `/${file.split(/[\\/]/).slice(0, -1).filter((part) => !part.startsWith("(")).map((part) => PARAMS[part] ?? part).join("/")}`)

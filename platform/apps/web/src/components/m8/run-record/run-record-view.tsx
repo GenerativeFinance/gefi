@@ -12,6 +12,7 @@ import { attemptTree, inputOrigin, NOT_RECORDED, parseRecordLink, readArtifact, 
   savedRuns, statusText, type RecordLink, type RunRecordState, type SavedRun } from "@/lib/m8/run-record";
 import { compareBundles, printedItems, runStages, strongestReview } from "@/lib/m8/run-bundle";
 import { ExportPanel } from "../export/export-panel";
+import { useFocusAfterAction } from "../focus-on-mount";
 import { EvidenceItems } from "./evidence-items";
 
 type RecordState = Extract<RunRecordState, { kind: "record" }>;
@@ -38,10 +39,10 @@ export const reviewHref = (projectId: string, kind: string, id: string) => `/rev
 const tall = { minHeight: 44 };
 const pathNow = () => window.location.pathname + window.location.search;
 
-/** A state without record content. It takes focus, so a keyboard or screen-reader user lands on the message. */
+/** A state without record content. After "Try again" or a link it takes the focus, so a keyboard user lands on the message. */
 export function Message({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), [id]);
+  useFocusAfterAction(heading, id);
   return (
     <section className="st" data-state={id} role="alert">
       <h2 ref={heading} tabIndex={-1} className="h3s">{title}</h2>
@@ -92,7 +93,7 @@ export function RunRecordView({ projectId, runId, compareId }: { projectId: stri
 function RecordBody({ record, evidence, readAt, compareId, reload }: { record: RecordState; evidence: Evidence; readAt: string; compareId: string | null; reload: () => void }) {
   const { run, link, attempts } = record;
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
+  useFocusAfterAction(heading);
   const first = attempts.find((read) => read.attempt.parentAttemptId === null) ?? attempts[0]!;
   const outcome = statusText(first.evidence?.status);
   const view = evidence.ok ? evidence.view : null;
