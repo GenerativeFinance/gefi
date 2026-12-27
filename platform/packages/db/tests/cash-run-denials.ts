@@ -103,3 +103,44 @@ export async function cashRunDenials(options: {
     },
   };
 }
+
+/**
+ * SR-09: the rights to a dataset the run used have ended. A new policy version ends them for good, so nothing is put back;
+ * the reads after an ended membership or grant are SR-05 and SR-06. The person still belongs to the project here, so the
+ * run's provenance record (who ran what, on which data, with which digests) stays readable and must hold no figure.
+ */
+export async function datasetRightsEnded(options: {
+  app: App; headers: Record<string, string>; project: string; runId: string; replayId: string; reviewId: string;
+  /** Stored ids, which carry the project as a prefix. */
+  attemptId: string; receiptId: string; evidenceId: string;
+  /** The stored result, read from the database: the API must not serve it any more. */
+  artifact: string;
+}) {
+  const { app, headers, project, runId, replayId, reviewId } = options;
+  const own = (id: string) => id.startsWith(`${project}:`) ? id.slice(project.length + 1) : id;
+  const run = `/v1/financial/cash-runs/${runId}`, domain = `/v1/projects/${project}`;
+  const receipt = `${domain}/receipts/${own(options.receiptId)}`, evidence = `${domain}/evidence/${own(options.evidenceId)}`;
+  // Every amount in the result that is long enough not to turn up in an id by chance.
+  const amounts = [...new Set([...options.artifact.matchAll(/"[A-Za-z]*Minor":"?(-?\d{4,})"?/g)].map(match => match[1]!))];
+  expect(amounts.length).toBeGreaterThan(0);
+  const read = async (path: string) => {
+    const response = await app.request(path, { headers });
+    const text = await response.text();
+    for (const amount of amounts) expect({ path, amount, leaked: new RegExp(`(?<!\\d)${amount}(?!\\d)`).test(text) }).toEqual({ path, amount, leaked: false });
+    return { status: response.status, body: JSON.parse(text) };
+  };
+  const refused = {
+    reopen: run, artifact: `${run}/artifact`, history: `${run}/historical`, explanation: `${run}/explanations/first-shortfall`,
+    compare: `${run}/replays/${replayId}`, reviews: `${run}/reviews`, review: `${run}/reviews/${reviewId}`, export: `${run}/reviews/${reviewId}/export`,
+    stored: `${receipt}/artifact`, warnings: `${receipt}/warnings`, publication: `${evidence}/publication`,
+  };
+  for (const [name, path] of Object.entries(refused)) {
+    const { status, body } = await read(path);
+    expect({ name, status, error: typeof body.error }).toEqual({ name, status: 403, error: "string" });
+    expect(Object.keys(body).filter(key => !["error", "artifactHandling"].includes(key))).toEqual([]);
+  }
+  for (const [name, path] of Object.entries({ run: `${domain}/runs/${runId}`, attempt: `${domain}/attempts/${own(options.attemptId)}`, receipt, evidence })) {
+    expect({ name, status: (await read(path)).status }).toEqual({ name, status: 200 });
+  }
+  expect(JSON.stringify((await read(`/v1/financial/cash-runs?projectId=${project}`)).body)).not.toContain(runId);
+}
