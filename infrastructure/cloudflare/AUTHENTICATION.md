@@ -2,7 +2,10 @@
 
 ## User identity
 
-The selected implemented provider is a GeFi **GitHub OAuth app**, following the
+**GitHub is accepted in `dev` only** (owner decision on #1256, 23 December 2026).
+Staging and production accept Google ID tokens alone.
+
+The development provider is a GeFi **GitHub OAuth app**, following the
 repository's move away from Auth0. Users present the app's `gho_` access token.
 The private `gefi-auth` Worker calls GitHub's `POST /applications/{client_id}/token`
 using that app's credentials. It verifies the returned app ID, human user ID and
@@ -65,8 +68,8 @@ from round reads, including owner reads.
 
 ## Setup and deployment
 
-1. Create separate GitHub OAuth apps for staging and production. Configure
-   `GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET` on `gefi-auth` only
+1. Create separate Google OAuth clients for staging and production. Configure
+   `GOOGLE_OAUTH_CLIENT_ID` on `gefi-auth`, equal to the web app's client id
    (see [SECRETS.md](./SECRETS.md)). Provision the existing API D1/R2 resources.
 2. Deploy `gefi-auth` first, then compliance, regional API siblings and public
    API. The manual deployment workflow now uses this order. The auth Worker has
