@@ -1,0 +1,42 @@
+# Infrastructure and security: state and owner decisions, 27 December 2026
+
+Nothing was deployed, provisioned, bought or approved in this work. No repository setting changed.
+
+## Needs the owner
+
+| Decision | Why it matters | Where |
+|---|---|---|
+| Who reviews independently | The security gate and #1271 cannot close without a named reviewer | [#1287](https://github.com/GenerativeFinance/gefi/issues/1287), [#1271](https://github.com/GenerativeFinance/gefi/issues/1271) |
+| Permission to create the staging project in Google Cloud Frankfurt | The code can be reviewed now. Planning against a real account and creating anything cannot start | [#1283](https://github.com/GenerativeFinance/gefi/issues/1283) |
+| A Cloudflare staging account | Storage and API parity is proven on local emulation only | [#1519](https://github.com/GenerativeFinance/gefi/issues/1519) |
+| The security mailbox: its address, that it is monitored, and the reply time to promise | `security.txt` names no address until then | [#1282](https://github.com/GenerativeFinance/gefi/issues/1282) |
+| Service journeys, deadlines, targets and who responds | Reports exist, but no target or alert channel does | [#1527](https://github.com/GenerativeFinance/gefi/issues/1527) |
+| Which country is "home" | The answer of 24 December does not name it. Data location rules need it | [#1254](https://github.com/GenerativeFinance/gefi/issues/1254), [#1520](https://github.com/GenerativeFinance/gefi/issues/1520) |
+| What a customer pays when a job is cancelled | A settlement records a cost, not a bill | [#1233](https://github.com/GenerativeFinance/gefi/issues/1233) |
+| May one admin both request a quote and approve its cap? | Allowed in #2192 today | [#2192](https://github.com/GenerativeFinance/gefi/pull/2192) |
+| Whether to offer the agent interface, and with which rights | It is off. An agent holds the rights of the person it acts for | [#2196](https://github.com/GenerativeFinance/gefi/pull/2196) |
+
+## Needs counsel
+
+Counsel has not reviewed the owner's answers on [#1254](https://github.com/GenerativeFinance/gefi/issues/1254),
+[#1255](https://github.com/GenerativeFinance/gefi/issues/1255) and [#1257](https://github.com/GenerativeFinance/gefi/issues/1257). The view on
+regulated activity is needed before the first paid user.
+
+## Already decided on 24 December
+
+- Request limits: 60 changes a minute per person and 300 per institution (#1524).
+- Research and technology provider only: no advice, execution, custody or money movement (#1254).
+- Fixed-fee pilots invoiced outside the platform, private prices, and Stripe in test mode only (#1255). No price is set.
+
+## Work in this session
+
+| Pull request | What it does |
+|---|---|
+| [#2191](https://github.com/GenerativeFinance/gefi/pull/2191) | Fetches the smoke test's database image from another registry when Docker Hub refuses |
+| [#2192](https://github.com/GenerativeFinance/gefi/pull/2192) | Stores spending budgets and serves quotes, caps and costs |
+| [#2196](https://github.com/GenerativeFinance/gefi/pull/2196) | Serves financial agents over the Model Context Protocol, off by default |
+
+Work owned by other sessions: jobs, recovery and exit ([#2154](https://github.com/GenerativeFinance/gefi/pull/2154)), temporary and changed access
+([#2186](https://github.com/GenerativeFinance/gefi/pull/2186), [#2187](https://github.com/GenerativeFinance/gefi/pull/2187)), and joining by
+invitation ([#2143](https://github.com/GenerativeFinance/gefi/pull/2143)). The decisions on ingestion and private knowledge are in the
+INT-01 to INT-05 record ([#2133](https://github.com/GenerativeFinance/gefi/pull/2133)).
