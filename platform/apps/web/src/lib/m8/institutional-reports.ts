@@ -16,7 +16,7 @@ export const reportResponse = z.object({
   questions: z.array(z.object({ threadId: z.string(), askedOfRevision: z.number().int(), figureId: z.string().nullable(), question: z.string(), material: z.boolean(), askedBy: z.string(), assigneeId: z.string(), role: z.string(), dueAt: z.string(),
     revision: z.number().int(), state: z.enum(["open", "resolved"]), blocks: z.string().nullable(), comments: z.array(z.object({ at: z.string(), actorId: z.string(), artifactRevision: z.number().int(), body: z.string() })) })),
   projection,
-  revisions: z.array(z.object({ revision: z.number().int(), reason: z.string().nullable(), at: z.string(),
+  revisions: z.array(z.object({ revision: z.number().int(), reason: z.string().nullable(), at: z.string(), changesWithheld: z.boolean(),
     changes: z.array(z.object({ figureId: z.string(), label: z.string(), currency: z.string(), originalMinor: minor.nullable(), revisedMinor: minor.nullable() })) })),
   copies: z.array(z.object({ copyId: z.string(), copyDigest: z.string(), recipientId: z.string(), purpose: z.string(), expiresAt: z.string(), state: z.string(), withheld: z.number().int(), openings: z.number().int(), refusedOpenings: z.number().int(),
     notice: z.object({ state: z.enum(["waiting", "acknowledged"]) }).nullable() })),
@@ -79,7 +79,7 @@ const REASONS: Record<string, string> = {
   report_no_notice_waiting: "There is no notice waiting for this copy.", idempotency_conflict: "This request was already sent with different content. Reload and try again.", invalid_report_request: "Some of the entries are not valid. Check the identifiers and dates.",
   revoked: "This copy was revoked.", superseded: "A corrected version replaced this copy.", expired: "This copy has expired.", report_unavailable: "The report behind this copy cannot be released now.", purpose_mismatch: "This copy was approved for another purpose.",
   recipient_not_a_member: "The recipient is no longer a member.", awaiting_copy_approval: "Waiting for a reviewer to approve this copy.", copy_rejected: "A reviewer rejected this copy.", available: "Ready to open.",
-  permission_denied: "Your role does not allow this.", unauthorized: "Sign in again.", control_api_unavailable: "The service could not be reached. Nothing was changed.", report_service_unavailable: "Stored reports are not configured on this server.",
+  permission_denied: "Your role does not allow this.", membership_required: "You are no longer a member of this organization.", unauthorized: "Sign in again.", control_api_unavailable: "The service could not be reached. Nothing was changed.", report_service_unavailable: "Stored reports are not configured on this server.",
 };
 export const explain = (code: string) => REASONS[code] ?? `The service answered “${code}”.`;
 /** Refusals of one action. The person may still read what is on the page. */

@@ -3,7 +3,7 @@
 // Route names are written as "GET /v1/members": /admin itself calls none of them, and links to the page that does.
 
 export type ServiceAbility = { action: string; routes: readonly string[]; limit: string; page: { href: string; label: string } };
-const PEOPLE = { href: "/workspace/access/people", label: "People in your organisation" }, PROJECTS = { href: "/workspace/access", label: "Your projects" };
+const PEOPLE = { href: "/workspace/access/people", label: "People in your organisation" }, PROJECTS = { href: "/workspace/access", label: "Your projects" }, ACCESS = { href: "/admin/access", label: "Access changes and reviews" };
 
 /** Routes on main in apps/api/src/member-routes.ts, project-grant-routes.ts and browser-sessions.ts; owner or admin only. */
 export const ADMIN_SERVICE_ABILITIES: readonly ServiceAbility[] = [
@@ -18,6 +18,11 @@ export const ADMIN_SERVICE_ABILITIES: readonly ServiceAbility[] = [
     limit: "Members of your own organisation only.", page: PEOPLE },
   { action: "List, give, change and revoke project grants", routes: ["GET /v1/projects/{projectId}/grants", "PUT /v1/projects/{projectId}/grants/{userId}", "POST /v1/projects/{projectId}/grants/{userId}/revocations"],
     limit: "Only on a project you administer, never more than your own grant, and refused when it would leave the project without an administrator.", page: PROJECTS },
+  { action: "Show what a change of someone's access ends, then make it and keep a receipt", routes: ["POST /v1/access-changes/trials", "POST /v1/access-changes", "GET /v1/access-changes"],
+    limit: "Covers a role change, a removal and ending one project's access. If the access changed after the look, the change is refused.", page: ACCESS },
+  { action: "Ask for temporary access to a project, and decide as the second person", routes: ["GET /v1/access-elevations", "POST /v1/access-elevations", "POST /v1/access-elevations/{elevationId}/decisions", "POST /v1/access-elevations/{elevationId}/end"],
+    limit: "At most 24 hours. Nobody can approve their own request.", page: ACCESS },
+  { action: "Review who has access, and record it", routes: ["POST /v1/access-reviews"], limit: "Reads and records only. It changes no access.", page: ACCESS },
 ];
 
 export const ADMIN_SERVICE_ABILITIES_NOTE =
@@ -25,7 +30,7 @@ export const ADMIN_SERVICE_ABILITIES_NOTE =
 
 export type NoService = { action: string; reason: string };
 export const ADMIN_NO_SERVICE: readonly NoService[] = [
-  { action: "Approval of an access change by a second person", reason: "No service route asks a second person. A change by one owner or admin takes effect at once." },
+  { action: "Approval of a role change, removal or ordinary grant by a second person", reason: "Only temporary project access asks a second person. Any other change by one owner or admin takes effect at once." },
   { action: "Connecting an organisation directory, or mapping its groups to roles", reason: "Nothing for it exists in the service." },
   { action: "Deleting an account or an organisation's records", reason: "No service route deletes them. Removing a member ends access and keeps the records." },
   { action: "Placing or releasing a legal hold", reason: "No service route places or releases a hold." },

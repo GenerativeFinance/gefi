@@ -15,6 +15,19 @@
       "last_true_pass": null
     },
     {
+      "script": "access-control-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "access-states-browser-check.mjs",
       "package_script": [
         "test:access-states-browser"
@@ -108,6 +121,19 @@
     },
     {
       "script": "audit-activity-scope-change-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "audit-exports-browser-check.mjs",
       "package_script": [],
       "needs": [
         "FIXTURE_URL"
@@ -371,6 +397,19 @@
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-02",
       "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "control-register-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
       "next_review": null,
       "last_true_pass": null
     },
@@ -791,6 +830,19 @@
       "last_true_pass": null
     },
     {
+      "script": "funding-records-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "g06-regulator-browser-check.mjs",
       "package_script": [
         "test:g06-regulator-browser"
@@ -917,6 +969,19 @@
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-04",
       "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "institutional-rehearsal-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "FIXTURE_URL"
+      ],
+      "runner": "external",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": null,
+      "skip_reason": "needs FIXTURE_URL: no synthetic fixture in CI yet",
       "next_review": null,
       "last_true_pass": null
     },
