@@ -14,6 +14,7 @@ import { registerMemberRoutes } from "./member-routes.js";
 import { isPersonalRoute, registerPersonalRoutes } from "./personal/routes.js";
 import { registerJobObservationRoutes } from "./job-observation-routes.js";
 import { registerJobRoutes } from "./job-routes.js";
+import { AGENT_PATH, registerAgentRoutes } from "./agent-routes.js";
 import { checkBrowserSession, registerBrowserSessionRoutes } from "./browser-sessions.js";
 import type { RuntimeMode } from "./runtime-config.js";
 import { registerPilotNoticeRoutes, requirePilotNotice } from "./pilot-notice.js";
@@ -120,8 +121,9 @@ export function createApp(
   const verificationPolicy = { allowSimulation: demo && (security?.mode === "demo" || process.env.GEFI_MODE === "demo") };
   const app = new Hono<AppEnv>();
 
+  const allowedOrigins = ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"];
   app.use("*", cors({
-    origin: ["http://localhost:3000", "https://gefi.io", "https://app.gefi.io"],
+    origin: allowedOrigins,
     exposeHeaders: ["ETag", "X-Content-SHA256"],
   }));
   app.use("/v1/federation/*",bodyLimit({maxSize:16*1024,onError:c=>c.json({error:"federation_payload_too_large"},413)}));
@@ -184,6 +186,7 @@ export function createApp(
         c.set("principal", principal);
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         if (staging) requirePilotNotice(store, c.req);
+        if (c.req.path === AGENT_PATH) { delegated = true; return; } // It opens no transaction of its own: each tool call does.
         c.set("store", store);
         c.set("tenantId", tenantId);
         if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isModelUseRoute(c.req.method,c.req.path)||isModelVersionRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||spendRouteRoles(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||isValuationReplayRoute(c.req.method,c.req.path)||isEvidenceReviewRoute(c.req.method,c.req.path)||isReportRoute(c.req.method,c.req.path)||isControlRoute(c.req.method,c.req.path)||isFundingRoute(c.req.method,c.req.path)||isDatasetUploadRoute(c.req.method,c.req.path)||isAuditExportRoute(c.req.method,c.req.path)||isJobRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
@@ -245,6 +248,7 @@ export function createApp(
 
   registerBrowserSessionRoutes(app);
   registerPilotNoticeRoutes(app, staging);
+  registerAgentRoutes(app, { enabled: security?.mode === "authenticated" && security.agents === true, allowedOrigins });
 
   // --- Organizations / models ---
   app.post("/v1/organizations", async (c) => {

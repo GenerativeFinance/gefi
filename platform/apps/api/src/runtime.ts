@@ -19,6 +19,12 @@ import { readRuntimeConfig, requireSupportedRuntime } from "./runtime-config.js"
 import type { SpendingOptions } from "./spend-routes.js";
 import { groundedOptionsFromEnvironment } from "./generative/runtime.js";
 
+/** The agent interface stays off until an operator sets GEFI_AGENT_INTERFACE to exactly `enabled`. */
+function agentsEnabled(env: NodeJS.ProcessEnv) {
+  if (![undefined, "", "disabled", "enabled"].includes(env.GEFI_AGENT_INTERFACE)) throw new Error("GEFI_AGENT_INTERFACE must be enabled or disabled");
+  return env.GEFI_AGENT_INTERFACE === "enabled";
+}
+
 export function createRuntime(
   env: NodeJS.ProcessEnv = process.env,
   security?: ApiSecurity,
@@ -35,6 +41,7 @@ export function createRuntime(
 ) {
   const config = readRuntimeConfig(env);
   requireSupportedRuntime(config);
+  if (security?.mode === "authenticated") security = { ...security, agents: security.agents ?? agentsEnabled(env) };
   const tenantId = env.GEFI_ORGANIZATION_ID?.toLowerCase() ?? null;
   if (tenantId !== null && !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(tenantId)) {
     throw new Error("GEFI_ORGANIZATION_ID must be a provisioned organization UUID");
