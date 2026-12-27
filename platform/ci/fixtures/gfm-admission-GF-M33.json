@@ -1,0 +1,738 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M33",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-vc-portfolio-tracker",
+    "modelVersionId": "vc-portfolio-1_0_0",
+    "module": "gefi_quant.vc_portfolio",
+    "path": "services/quant-engine/gefi_quant/vc_portfolio.py",
+    "version": "vc-portfolio-1.0.0",
+    "entry": "gefi_quant.vc_portfolio.vc_portfolio",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-vc_portfolio",
+      "sha256": "0807d67ce6a7a6db3c3935e51c8c152bbed3fddd7b77999a3c179a15a00f5393",
+      "mediaType": "text/x-python",
+      "bytes": 11705
+    }
+  },
+  "source": {
+    "revision": "e02201c1b560bb1ea6aeb008900e4762f40f841e",
+    "digest": "accc1e1d1489bc63035718c58272e696ea8f24559e096ec8cb534920350b1dc7"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "1e2ef53104d5a09a7b64d27cb5b14fed00e49ea38a237944b65fd313a0169e61",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-vc-portfolio-tracker",
+      "modelVersionId": "vc-portfolio-1_0_0",
+      "sourceRevision": "e02201c1b560bb1ea6aeb008900e4762f40f841e",
+      "sourceDigest": "accc1e1d1489bc63035718c58272e696ea8f24559e096ec8cb534920350b1dc7",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-vc_portfolio",
+        "sha256": "0807d67ce6a7a6db3c3935e51c8c152bbed3fddd7b77999a3c179a15a00f5393",
+        "mediaType": "text/x-python",
+        "bytes": 11705
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M33",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M33",
+        "experimentVersion": "v1",
+        "protocolSha256": "fb92025e1d859034ace1b12542d184f053d491c02faefcdc84e4415af231fe71",
+        "populationInputSha256": "f08a45194cc3774200ca156820797c318c77e65cbde4d436ef79b00c00548659",
+        "population": [
+          "single-position-mark-up",
+          "capital-call-partial-exit-lp-distribution",
+          "explicit-fx-half-even",
+          "two-sector-stale-warning",
+          "stale-mark-blocked",
+          "oversell-rejected",
+          "invalid-decimal-cash"
+        ],
+        "referencePlanId": "vc-portfolio-s04-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.vc_portfolio",
+          "path": "services/quant-engine/gefi_quant/vc_portfolio.py",
+          "version": "vc-portfolio-1.0.0",
+          "entry": "gefi_quant.vc_portfolio.vc_portfolio",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m33.py",
+          "sha256": "ebff2c0a55a904e9533004d0dd7c6f07765b0869ec60eeafcb2f1dffcd2a5964",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_measures/dated_rates.py",
+              "sha256": "10e28f63c283cb0df7a6047c035ae7c8ab2de1f63e0426522de156d49ba3d3ec"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M33",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "1e2ef53104d5a09a7b64d27cb5b14fed00e49ea38a237944b65fd313a0169e61",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 41,
+        "description": "Every hand-derived check of the frozen vc-portfolio-s04-2026-12-04 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "position-mismatch-count",
+        "metricId": "position-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per position of each computed execution: units, ownership, markAgeDays, stale, navMinor, paidInMinor, distributedMinor or trace differing from the recomputation, or a case of the grid outside the refusal list that returns an error"
+      },
+      {
+        "id": "fund-mismatch-count",
+        "metricId": "fund-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per computed execution: holdingNavMinor, fundCashMinor, fundNavMinor, cashPoints, fundingStatus, sectorNavMinor, vintageNavMinor, staleHoldingNavShare or fxQuoteIdsUsed differing from the recomputation"
+      },
+      {
+        "id": "multiple-mismatch-count",
+        "metricId": "multiple-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per position and fund: dpi, rvpi or tvpi differing from the exact fraction, or present when nothing is paid in"
+      },
+      {
+        "id": "return-state-mismatch-count",
+        "metricId": "return-state-mismatch-count",
+        "unit": "records",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per position and fund: a state of the yearly return, or a number of returns, other than the one that the dated amounts give"
+      },
+      {
+        "id": "return-mismatch-count",
+        "metricId": "return-mismatch-count",
+        "unit": "returns",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per reported return: for one change of sign, an interval wider than 1e-12 or whose ends do not lie on both sides of zero net present value (an end within 1e-30 minor units counts as zero); for more changes, an exact interval of the grid that does not hold exactly one return, or yearly ends that differ from the exact ends by more than 1e-30 of the growth; for both, a displayed rate outside the interval by more than 1e-12 of the growth"
+      },
+      {
+        "id": "identity-residual-max",
+        "metricId": "identity-residual-max",
+        "unit": "mixed: USD minor units and ratio",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions of |cashResidualMinor|, |navResidualMinor| and every |tvpiResidual|"
+      },
+      {
+        "id": "position-order-dependence-count",
+        "metricId": "position-order-dependence-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions whose output, apart from the order of the positions, changes when positions, funding events, distributions and rates are listed in reverse order"
+      },
+      {
+        "id": "unit-homogeneity-mismatch-count",
+        "metricId": "unit-homogeneity-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which multiplying every unit count by k changes anything but the unit counts"
+      },
+      {
+        "id": "money-homogeneity-mismatch-count",
+        "metricId": "money-homogeneity-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions with one currency in which multiplying every money amount by k changes a multiple, an ownership or a state of a return, or does not multiply cash and values by k"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "763ee8ed0168f24c93b5280dbf2757873ec188a7131b24e2cc24c6dff60d24b3",
+  "attempt": {
+    "id": "GF-M33-attempt-1",
+    "runId": "GF-M33",
+    "manifestId": "1e2ef53104d5a09a7b64d27cb5b14fed00e49ea38a237944b65fd313a0169e61",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-27T15:20:59.574Z"
+  },
+  "receipt": {
+    "id": "GF-M33-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M33",
+    "attemptId": "GF-M33-attempt-1",
+    "manifestId": "1e2ef53104d5a09a7b64d27cb5b14fed00e49ea38a237944b65fd313a0169e61",
+    "modelVersionId": "vc-portfolio-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M33",
+      "sha256": "64f060e2d70f2ad396549ac24b655cf7c86fc75ba95dd75c2f6267a79b4c1b62",
+      "mediaType": "application/json",
+      "bytes": 11653
+    },
+    "createdAt": "2026-12-27T15:21:36.959Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M33-result-1",
+    "experimentId": "GF-M33",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M33",
+      "status": "passed",
+      "sourceRevision": "e02201c1b560bb1ea6aeb008900e4762f40f841e"
+    },
+    "attemptId": "GF-M33-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "1e2ef53104d5a09a7b64d27cb5b14fed00e49ea38a237944b65fd313a0169e61",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "8b5e6192a07d7684a7890a8f20a3583a91fc3270263e0413752155a834b72298",
+    "criteriaDigest": "763ee8ed0168f24c93b5280dbf2757873ec188a7131b24e2cc24c6dff60d24b3",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 41,
+        "unit": "checks",
+        "denominator": 41,
+        "interval": null
+      },
+      {
+        "id": "position-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 2724,
+        "interval": null
+      },
+      {
+        "id": "fund-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 1116,
+        "interval": null
+      },
+      {
+        "id": "multiple-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 1053,
+        "interval": null
+      },
+      {
+        "id": "return-state-mismatch-count",
+        "value": 0,
+        "unit": "records",
+        "denominator": 351,
+        "interval": null
+      },
+      {
+        "id": "return-mismatch-count",
+        "value": 0,
+        "unit": "returns",
+        "denominator": 309,
+        "interval": null
+      },
+      {
+        "id": "identity-residual-max",
+        "value": 0,
+        "unit": "mixed: USD minor units and ratio",
+        "denominator": 124,
+        "interval": null
+      },
+      {
+        "id": "position-order-dependence-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "unit-homogeneity-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 42,
+        "interval": null
+      },
+      {
+        "id": "money-homogeneity-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 36,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 22,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 124,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "unfunded-count",
+        "value": 18,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "several-returns-count",
+        "value": 54,
+        "unit": "records",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "unavailable-return-count",
+        "value": 18,
+        "unit": "records",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "audited-report-agreement",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "mark-quality",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 149,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M33-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-27T15:20:59.574Z",
+    "completedAt": "2026-12-27T15:21:36.959Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric audited-report-agreement has no value (protocol): unavailable: no audited portfolio report is permitted here; every record is hand-built",
+      "metric mark-quality has no value (protocol): unavailable: the value of a holding is supplied; judging it needs approved data and a named reviewer"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M33",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M33-attempt-1",
+    "status": "passed",
+    "sourceRevision": "e02201c1b560bb1ea6aeb008900e4762f40f841e",
+    "manifestId": "1e2ef53104d5a09a7b64d27cb5b14fed00e49ea38a237944b65fd313a0169e61",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "8b5e6192a07d7684a7890a8f20a3583a91fc3270263e0413752155a834b72298",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 41,
+        "description": "Every hand-derived check of the frozen vc-portfolio-s04-2026-12-04 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "position-mismatch-count",
+        "metricId": "position-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per position of each computed execution: units, ownership, markAgeDays, stale, navMinor, paidInMinor, distributedMinor or trace differing from the recomputation, or a case of the grid outside the refusal list that returns an error"
+      },
+      {
+        "id": "fund-mismatch-count",
+        "metricId": "fund-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per computed execution: holdingNavMinor, fundCashMinor, fundNavMinor, cashPoints, fundingStatus, sectorNavMinor, vintageNavMinor, staleHoldingNavShare or fxQuoteIdsUsed differing from the recomputation"
+      },
+      {
+        "id": "multiple-mismatch-count",
+        "metricId": "multiple-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per position and fund: dpi, rvpi or tvpi differing from the exact fraction, or present when nothing is paid in"
+      },
+      {
+        "id": "return-state-mismatch-count",
+        "metricId": "return-state-mismatch-count",
+        "unit": "records",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per position and fund: a state of the yearly return, or a number of returns, other than the one that the dated amounts give"
+      },
+      {
+        "id": "return-mismatch-count",
+        "metricId": "return-mismatch-count",
+        "unit": "returns",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per reported return: for one change of sign, an interval wider than 1e-12 or whose ends do not lie on both sides of zero net present value (an end within 1e-30 minor units counts as zero); for more changes, an exact interval of the grid that does not hold exactly one return, or yearly ends that differ from the exact ends by more than 1e-30 of the growth; for both, a displayed rate outside the interval by more than 1e-12 of the growth"
+      },
+      {
+        "id": "identity-residual-max",
+        "metricId": "identity-residual-max",
+        "unit": "mixed: USD minor units and ratio",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions of |cashResidualMinor|, |navResidualMinor| and every |tvpiResidual|"
+      },
+      {
+        "id": "position-order-dependence-count",
+        "metricId": "position-order-dependence-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions whose output, apart from the order of the positions, changes when positions, funding events, distributions and rates are listed in reverse order"
+      },
+      {
+        "id": "unit-homogeneity-mismatch-count",
+        "metricId": "unit-homogeneity-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which multiplying every unit count by k changes anything but the unit counts"
+      },
+      {
+        "id": "money-homogeneity-mismatch-count",
+        "metricId": "money-homogeneity-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions with one currency in which multiplying every money amount by k changes a multiple, an ownership or a state of a return, or does not multiply cash and values by k"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 41,
+        "unit": "checks",
+        "denominator": 41,
+        "interval": null
+      },
+      {
+        "id": "position-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 2724,
+        "interval": null
+      },
+      {
+        "id": "fund-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 1116,
+        "interval": null
+      },
+      {
+        "id": "multiple-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 1053,
+        "interval": null
+      },
+      {
+        "id": "return-state-mismatch-count",
+        "value": 0,
+        "unit": "records",
+        "denominator": 351,
+        "interval": null
+      },
+      {
+        "id": "return-mismatch-count",
+        "value": 0,
+        "unit": "returns",
+        "denominator": 309,
+        "interval": null
+      },
+      {
+        "id": "identity-residual-max",
+        "value": 0,
+        "unit": "mixed: USD minor units and ratio",
+        "denominator": 124,
+        "interval": null
+      },
+      {
+        "id": "position-order-dependence-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "unit-homogeneity-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 42,
+        "interval": null
+      },
+      {
+        "id": "money-homogeneity-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 36,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 22,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 124,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "unfunded-count",
+        "value": 18,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "several-returns-count",
+        "value": 54,
+        "unit": "records",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "unavailable-return-count",
+        "value": 18,
+        "unit": "records",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "audited-report-agreement",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "mark-quality",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 149,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric audited-report-agreement has no value (protocol): unavailable: no audited portfolio report is permitted here; every record is hand-built",
+      "metric mark-quality has no value (protocol): unavailable: the value of a holding is supplied; judging it needs approved data and a named reviewer"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "64f060e2d70f2ad396549ac24b655cf7c86fc75ba95dd75c2f6267a79b4c1b62"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M33.json",
+    "sha256": "64f060e2d70f2ad396549ac24b655cf7c86fc75ba95dd75c2f6267a79b4c1b62",
+    "bytes": 11653,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M33\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 146,\n  \"modelDefinitionId\": \"model-vc-portfolio-tracker\",\n  \"protocolSha256\": \"fb92025e1d859034ace1b12542d184f053d491c02faefcdc84e4415af231fe71\",\n  \"population\": {\n    \"study\": \"vc-portfolio-s04-2026-12-04\",\n    \"inputSha256\": \"f08a45194cc3774200ca156820797c318c77e65cbde4d436ef79b00c00548659\",\n    \"referenceCases\": 7,\n    \"modelExecutions\": 149\n  },\n  \"baseline\": {\n    \"kind\": \"independent exact-rational recomputation from the inputs\",\n    \"source\": \"recomputation in gfm_measures/gf_m33.py from the declared conventions of vc-portfolio-1.0.0: an amount in another currency is multiplied by the rate of its own date and rounds half to even; units, paid in and received are sums over the events of a position; cash on a date = opening cash + all money in - all money out up to that date; fund value = marks + cash; multiples divide by all paid in, which for the fund is opening cash and funding; a mark is stale when units are held and it is older than the limit; the yearly return r makes the sum of amount / (1 + r)^(days / 365) zero; with one change of sign there is one return, given unless it lies outside growth of e^-32 to e^32 a year; with more changes all returns are given when the dates fit a grid of at most twelve equal steps; the study's own hand-derived checks\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 41,\n      \"description\": \"Every hand-derived check of the frozen vc-portfolio-s04-2026-12-04 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"position-mismatch-count\",\n      \"metricId\": \"position-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per position of each computed execution: units, ownership, markAgeDays, stale, navMinor, paidInMinor, distributedMinor or trace differing from the recomputation, or a case of the grid outside the refusal list that returns an error\"\n    },\n    {\n      \"id\": \"fund-mismatch-count\",\n      \"metricId\": \"fund-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per computed execution: holdingNavMinor, fundCashMinor, fundNavMinor, cashPoints, fundingStatus, sectorNavMinor, vintageNavMinor, staleHoldingNavShare or fxQuoteIdsUsed differing from the recomputation\"\n    },\n    {\n      \"id\": \"multiple-mismatch-count\",\n      \"metricId\": \"multiple-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per position and fund: dpi, rvpi or tvpi differing from the exact fraction, or present when nothing is paid in\"\n    },\n    {\n      \"id\": \"return-state-mismatch-count\",\n      \"metricId\": \"return-state-mismatch-count\",\n      \"unit\": \"records\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per position and fund: a state of the yearly return, or a number of returns, other than the one that the dated amounts give\"\n    },\n    {\n      \"id\": \"return-mismatch-count\",\n      \"metricId\": \"return-mismatch-count\",\n      \"unit\": \"returns\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per reported return: for one change of sign, an interval wider than 1e-12 or whose ends do not lie on both sides of zero net present value (an end within 1e-30 minor units counts as zero); for more changes, an exact interval of the grid that does not hold exactly one return, or yearly ends that differ from the exact ends by more than 1e-30 of the growth; for both, a displayed rate outside the interval by more than 1e-12 of the growth\"\n    },\n    {\n      \"id\": \"identity-residual-max\",\n      \"metricId\": \"identity-residual-max\",\n      \"unit\": \"mixed: USD minor units and ratio\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over computed executions of |cashResidualMinor|, |navResidualMinor| and every |tvpiResidual|\"\n    },\n    {\n      \"id\": \"position-order-dependence-count\",\n      \"metricId\": \"position-order-dependence-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions whose output, apart from the order of the positions, changes when positions, funding events, distributions and rates are listed in reverse order\"\n    },\n    {\n      \"id\": \"unit-homogeneity-mismatch-count\",\n      \"metricId\": \"unit-homogeneity-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which multiplying every unit count by k changes anything but the unit counts\"\n    },\n    {\n      \"id\": \"money-homogeneity-mismatch-count\",\n      \"metricId\": \"money-homogeneity-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions with one currency in which multiplying every money amount by k changes a multiple, an ownership or a state of a return, or does not multiply cash and values by k\"\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"metricId\": \"controlled-refusal-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Refusal changes to the base case that do not return their registered error code\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose canonical output differs on re-execution, or whose input was mutated\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"position-mismatch-count\": \"passed\",\n    \"fund-mismatch-count\": \"passed\",\n    \"multiple-mismatch-count\": \"passed\",\n    \"return-state-mismatch-count\": \"passed\",\n    \"return-mismatch-count\": \"passed\",\n    \"identity-residual-max\": \"passed\",\n    \"position-order-dependence-count\": \"passed\",\n    \"unit-homogeneity-mismatch-count\": \"passed\",\n    \"money-homogeneity-mismatch-count\": \"passed\",\n    \"controlled-refusal-mismatch-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m33.py\",\n    \"sha256\": \"ebff2c0a55a904e9533004d0dd7c6f07765b0869ec60eeafcb2f1dffcd2a5964\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_measures/dated_rates.py\",\n        \"sha256\": \"10e28f63c283cb0df7a6047c035ae7c8ab2de1f63e0426522de156d49ba3d3ec\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 41.0,\n      \"unit\": \"checks\",\n      \"denominator\": 41,\n      \"interval\": null\n    },\n    {\n      \"id\": \"position-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 2724,\n      \"interval\": null\n    },\n    {\n      \"id\": \"fund-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 1116,\n      \"interval\": null\n    },\n    {\n      \"id\": \"multiple-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 1053,\n      \"interval\": null\n    },\n    {\n      \"id\": \"return-state-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"records\",\n      \"denominator\": 351,\n      \"interval\": null\n    },\n    {\n      \"id\": \"return-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"returns\",\n      \"denominator\": 309,\n      \"interval\": null\n    },\n    {\n      \"id\": \"identity-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"mixed: USD minor units and ratio\",\n      \"denominator\": 124,\n      \"interval\": null\n    },\n    {\n      \"id\": \"position-order-dependence-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 21,\n      \"interval\": null\n    },\n    {\n      \"id\": \"unit-homogeneity-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 42,\n      \"interval\": null\n    },\n    {\n      \"id\": \"money-homogeneity-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 36,\n      \"interval\": null\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 22,\n      \"interval\": null\n    },\n    {\n      \"id\": \"computed-executions\",\n      \"value\": 124.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"unfunded-count\",\n      \"value\": 18.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"several-returns-count\",\n      \"value\": 54.0,\n      \"unit\": \"records\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"unavailable-return-count\",\n      \"value\": 18.0,\n      \"unit\": \"records\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"audited-report-agreement\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"mark-quality\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 149,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"audited-report-agreement\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no audited portfolio report is permitted here; every record is hand-built\"\n    },\n    \"mark-quality\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: the value of a holding is supplied; judging it needs approved data and a named reviewer\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}
