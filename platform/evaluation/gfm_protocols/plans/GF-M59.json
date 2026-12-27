@@ -1,0 +1,1086 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-27",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison of supplied records: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed bonds, share prices, rates, spreads and costs; no market or customer data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. Binary numbers are compared within the tolerances listed in the grid, which were chosen from the size of rounding errors, and for the option formula from the known error of a tree, before any comparison. Counts of exercises are descriptive. Values for utility stay unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M59",
+  "issue": 171,
+  "modelDefinitionId": "model-convertible-arbitrage-modeler",
+  "engine": "gefi_quant.convertible_arb_101",
+  "population": {
+    "study": "convertible-arb-101-2026-12-27",
+    "inputSha256": "a5202247985e3bad1494fc768c2f6586893130c497f24ff5f0c17f3918775132",
+    "caseIds": [
+      "zero_conversion_straight_bond",
+      "zero_coupon_zero_spread_black_scholes_limit",
+      "conversion_worth_the_redemption_amount",
+      "conversion_worth_the_call_price",
+      "put_above_every_other_value",
+      "share_far_above_the_bond",
+      "low_share_price_and_many_shares",
+      "scenario_at_maturity_rejected",
+      "two_scenarios_of_one_name_rejected",
+      "tree_above_the_size_limit_rejected",
+      "proof_required_blocked"
+    ],
+    "perturbationGrid": {
+      "base": "zero_conversion_straight_bond",
+      "tolerances": {
+        "amountShareOfLargest": "0.0000000001",
+        "deltaShareOfLargest": "0.00000001",
+        "gammaShareOfLargest": "0.000001",
+        "formulaPer100": "0.1"
+      },
+      "steps": [
+        3,
+        17,
+        40
+      ],
+      "bonds": [
+        {
+          "id": "half-yearly",
+          "note": "Eight half-yearly coupons and a free choice to convert.",
+          "parSharePrice": "80",
+          "bond": {
+            "face": "100",
+            "conversionRatio": "1.25",
+            "maturityYears": "4",
+            "coupons": [
+              {
+                "timeYears": "0.5",
+                "amount": "2.25"
+              },
+              {
+                "timeYears": "1",
+                "amount": "2.25"
+              },
+              {
+                "timeYears": "1.5",
+                "amount": "2.25"
+              },
+              {
+                "timeYears": "2",
+                "amount": "2.25"
+              },
+              {
+                "timeYears": "2.5",
+                "amount": "2.25"
+              },
+              {
+                "timeYears": "3",
+                "amount": "2.25"
+              },
+              {
+                "timeYears": "3.5",
+                "amount": "2.25"
+              },
+              {
+                "timeYears": "4",
+                "amount": "2.25"
+              }
+            ],
+            "call": null,
+            "put": null
+          }
+        },
+        {
+          "id": "call-and-put",
+          "note": "A call after three years and a put after two, both on coupon days.",
+          "parSharePrice": "62.5",
+          "bond": {
+            "face": "100",
+            "conversionRatio": "1.6",
+            "maturityYears": "6",
+            "coupons": [
+              {
+                "timeYears": "1",
+                "amount": "3"
+              },
+              {
+                "timeYears": "2",
+                "amount": "3"
+              },
+              {
+                "timeYears": "3",
+                "amount": "3"
+              },
+              {
+                "timeYears": "4",
+                "amount": "3"
+              },
+              {
+                "timeYears": "5",
+                "amount": "3"
+              },
+              {
+                "timeYears": "6",
+                "amount": "3"
+              }
+            ],
+            "call": {
+              "price": "104",
+              "fromYears": "3"
+            },
+            "put": {
+              "price": "97",
+              "fromYears": "2"
+            }
+          }
+        },
+        {
+          "id": "no-coupon",
+          "note": "No coupon, and a conversion value that can be exactly par.",
+          "parSharePrice": "100",
+          "bond": {
+            "face": "100",
+            "conversionRatio": "1",
+            "maturityYears": "3.5",
+            "coupons": [],
+            "call": null,
+            "put": null
+          }
+        },
+        {
+          "id": "many-shares",
+          "note": "Many cheap shares, callable at par from the first day.",
+          "parSharePrice": "4",
+          "bond": {
+            "face": "1000",
+            "conversionRatio": "250",
+            "maturityYears": "3",
+            "coupons": [
+              {
+                "timeYears": "0.7",
+                "amount": "11"
+              },
+              {
+                "timeYears": "1.9",
+                "amount": "13"
+              }
+            ],
+            "call": {
+              "price": "1000",
+              "fromYears": "0"
+            },
+            "put": null
+          }
+        },
+        {
+          "id": "odd-payments",
+          "note": "A coupon after four days, two on one day, one of nothing and one at maturity; a put above par at once.",
+          "parSharePrice": "125",
+          "bond": {
+            "face": "100",
+            "conversionRatio": "0.8",
+            "maturityYears": "3.25",
+            "coupons": [
+              {
+                "timeYears": "0.011",
+                "amount": "1.5"
+              },
+              {
+                "timeYears": "1",
+                "amount": "2"
+              },
+              {
+                "timeYears": "1",
+                "amount": "0.75"
+              },
+              {
+                "timeYears": "2.2",
+                "amount": "0"
+              },
+              {
+                "timeYears": "3.25",
+                "amount": "4"
+              }
+            ],
+            "call": null,
+            "put": {
+              "price": "103",
+              "fromYears": "0"
+            }
+          }
+        },
+        {
+          "id": "never-converts",
+          "note": "No shares at all, with a call and a put.",
+          "parSharePrice": "100",
+          "bond": {
+            "face": "100",
+            "conversionRatio": "0",
+            "maturityYears": "5",
+            "coupons": [
+              {
+                "timeYears": "1",
+                "amount": "6"
+              },
+              {
+                "timeYears": "2",
+                "amount": "6"
+              },
+              {
+                "timeYears": "3",
+                "amount": "6"
+              },
+              {
+                "timeYears": "4",
+                "amount": "6"
+              },
+              {
+                "timeYears": "5",
+                "amount": "6"
+              }
+            ],
+            "call": {
+              "price": "102",
+              "fromYears": "1"
+            },
+            "put": {
+              "price": "99",
+              "fromYears": "1.5"
+            }
+          }
+        }
+      ],
+      "markets": [
+        {
+          "id": "at-par",
+          "sharePriceOverPar": "1",
+          "volatility": "0.3",
+          "riskFreeRate": "0.03",
+          "creditSpread": "0.02",
+          "dividendYield": "0",
+          "marketPrice": null,
+          "finiteDifferenceBump": "0.05",
+          "hedge": {
+            "stockCostBps": "5",
+            "convertibleCostBps": "10"
+          },
+          "tolerances": {
+            "deltaRelative": "0.03",
+            "gammaRelative": "0.05",
+            "continuitySlack": "0.02"
+          }
+        },
+        {
+          "id": "far-above",
+          "sharePriceOverPar": "2.4",
+          "volatility": "0.45",
+          "riskFreeRate": "0.01",
+          "creditSpread": "0.06",
+          "dividendYield": "0.03",
+          "marketPrice": "251.5",
+          "finiteDifferenceBump": "0.02",
+          "hedge": {
+            "stockCostBps": "0",
+            "convertibleCostBps": "0"
+          },
+          "tolerances": {
+            "deltaRelative": "0.001",
+            "gammaRelative": "0.001",
+            "continuitySlack": "0"
+          }
+        },
+        {
+          "id": "far-below",
+          "sharePriceOverPar": "0.35",
+          "volatility": "0.6",
+          "riskFreeRate": "0.05",
+          "creditSpread": "0.15",
+          "dividendYield": "0",
+          "marketPrice": "71",
+          "finiteDifferenceBump": "0.2",
+          "hedge": {
+            "stockCostBps": "25",
+            "convertibleCostBps": "40"
+          },
+          "tolerances": {
+            "deltaRelative": "0.2",
+            "gammaRelative": "0.3",
+            "continuitySlack": "0.1"
+          }
+        },
+        {
+          "id": "rate-below-zero",
+          "sharePriceOverPar": "0.95",
+          "volatility": "0.2",
+          "riskFreeRate": "-0.02",
+          "creditSpread": "0",
+          "dividendYield": "0.01",
+          "marketPrice": "99.999",
+          "finiteDifferenceBump": "0.001",
+          "hedge": {
+            "stockCostBps": "500",
+            "convertibleCostBps": "500"
+          },
+          "tolerances": {
+            "deltaRelative": "0.05",
+            "gammaRelative": "1",
+            "continuitySlack": "0.05"
+          }
+        },
+        {
+          "id": "calm-share",
+          "sharePriceOverPar": "1.02",
+          "volatility": "0.08",
+          "riskFreeRate": "0.04",
+          "creditSpread": "0.01",
+          "dividendYield": "0.035",
+          "marketPrice": "104.25",
+          "finiteDifferenceBump": "0.1",
+          "hedge": {
+            "stockCostBps": "1",
+            "convertibleCostBps": "0"
+          },
+          "tolerances": {
+            "deltaRelative": "0.5",
+            "gammaRelative": "0.5",
+            "continuitySlack": "0.5"
+          }
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "fall",
+          "stockMove": "-0.35",
+          "spreadShiftBps": "0",
+          "elapsedYears": "0"
+        },
+        {
+          "id": "rise",
+          "stockMove": "0.4",
+          "spreadShiftBps": "0",
+          "elapsedYears": "0"
+        },
+        {
+          "id": "wider-spread",
+          "stockMove": "0",
+          "spreadShiftBps": "300",
+          "elapsedYears": "0"
+        },
+        {
+          "id": "first-year",
+          "stockMove": "0",
+          "spreadShiftBps": "0",
+          "elapsedYears": "1"
+        },
+        {
+          "id": "fall-and-wider-late",
+          "stockMove": "-0.25",
+          "spreadShiftBps": "450",
+          "elapsedYears": "2.75"
+        },
+        {
+          "id": "rise-early",
+          "stockMove": "1.2",
+          "spreadShiftBps": "50",
+          "elapsedYears": "0.25"
+        }
+      ],
+      "optionFormula": {
+        "steps": 300,
+        "cases": [
+          {
+            "spot": "60",
+            "volatility": "0.25",
+            "riskFreeRate": "0.03",
+            "maturityYears": "5"
+          },
+          {
+            "spot": "90",
+            "volatility": "0.4",
+            "riskFreeRate": "0.01",
+            "maturityYears": "2"
+          },
+          {
+            "spot": "100",
+            "volatility": "0.3",
+            "riskFreeRate": "0.05",
+            "maturityYears": "4"
+          },
+          {
+            "spot": "100",
+            "volatility": "0.2",
+            "riskFreeRate": "0",
+            "maturityYears": "1"
+          },
+          {
+            "spot": "140",
+            "volatility": "0.35",
+            "riskFreeRate": "0.04",
+            "maturityYears": "3"
+          }
+        ]
+      },
+      "refusals": [
+        {
+          "id": "no-face",
+          "set": [
+            [
+              [
+                "bond",
+                "face"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "ratio-below-zero",
+          "set": [
+            [
+              [
+                "bond",
+                "conversionRatio"
+              ],
+              "-1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "no-life",
+          "set": [
+            [
+              [
+                "bond",
+                "maturityYears"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "coupon-after-maturity",
+          "set": [
+            [
+              [
+                "bond",
+                "coupons",
+                0,
+                "timeYears"
+              ],
+              "5.5"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "coupon-today",
+          "set": [
+            [
+              [
+                "bond",
+                "coupons",
+                0,
+                "timeYears"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "coupon-below-zero",
+          "set": [
+            [
+              [
+                "bond",
+                "coupons",
+                0,
+                "amount"
+              ],
+              "-1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "coupons-not-a-list",
+          "set": [
+            [
+              [
+                "bond",
+                "coupons"
+              ],
+              {}
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "COUPON_COUNT"
+        },
+        {
+          "id": "call-for-nothing",
+          "set": [
+            [
+              [
+                "bond",
+                "call"
+              ],
+              {
+                "price": "0",
+                "fromYears": "0"
+              }
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "call-after-maturity",
+          "set": [
+            [
+              [
+                "bond",
+                "call"
+              ],
+              {
+                "price": "100",
+                "fromYears": "6"
+              }
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "soft-call",
+          "set": [
+            [
+              [
+                "bond",
+                "call"
+              ],
+              {
+                "price": "100",
+                "fromYears": "1",
+                "triggerPrice": "130"
+              }
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "put-without-a-date",
+          "set": [
+            [
+              [
+                "bond",
+                "put"
+              ],
+              {
+                "price": "100"
+              }
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "ratio-reset",
+          "set": [
+            [
+              [
+                "bond",
+                "resetFloor"
+              ],
+              "1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "no-share-price",
+          "set": [
+            [
+              [
+                "market",
+                "spot"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "no-volatility",
+          "set": [
+            [
+              [
+                "market",
+                "volatility"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "rate-above-limit",
+          "set": [
+            [
+              [
+                "market",
+                "riskFreeRate"
+              ],
+              "0.51"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "spread-below-zero",
+          "set": [
+            [
+              [
+                "market",
+                "creditSpread"
+              ],
+              "-0.01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "share-price-as-a-number",
+          "set": [
+            [
+              [
+                "market",
+                "spot"
+              ],
+              80
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DECIMAL"
+        },
+        {
+          "id": "volatility-as-a-percentage",
+          "set": [
+            [
+              [
+                "market",
+                "volatility"
+              ],
+              "30%"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DECIMAL"
+        },
+        {
+          "id": "two-steps",
+          "set": [
+            [
+              [
+                "model",
+                "steps"
+              ],
+              2
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "too-many-steps",
+          "set": [
+            [
+              [
+                "model",
+                "steps"
+              ],
+              301
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "no-price-move",
+          "set": [
+            [
+              [
+                "model",
+                "finiteDifferenceBump"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "drift-beyond-the-tree",
+          "set": [
+            [
+              [
+                "market",
+                "volatility"
+              ],
+              "0.01"
+            ],
+            [
+              [
+                "market",
+                "riskFreeRate"
+              ],
+              "0.5"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "TREE_PROBABILITY"
+        },
+        {
+          "id": "cost-above-limit",
+          "set": [
+            [
+              [
+                "hedge",
+                "stockCostBps"
+              ],
+              "501"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "no-limit-for-delta",
+          "set": [
+            [
+              [
+                "tolerances",
+                "deltaRelative"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "no-scenario",
+          "set": [
+            [
+              [
+                "scenarios"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "SCENARIO_COUNT"
+        },
+        {
+          "id": "share-worth-nothing",
+          "set": [
+            [
+              [
+                "scenarios",
+                0,
+                "stockMove"
+              ],
+              "-1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "scenario-spread-below-zero",
+          "set": [
+            [
+              [
+                "scenarios",
+                0,
+                "spreadShiftBps"
+              ],
+              "-201"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "scenario-at-maturity",
+          "set": [
+            [
+              [
+                "scenarios",
+                0,
+                "elapsedYears"
+              ],
+              "5"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ELAPSED_BEYOND_MATURITY"
+        },
+        {
+          "id": "scenario-after-maturity",
+          "set": [
+            [
+              [
+                "scenarios",
+                0,
+                "elapsedYears"
+              ],
+              "5.1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "VALUE_RANGE"
+        },
+        {
+          "id": "scenario-without-a-name",
+          "set": [
+            [
+              [
+                "scenarios",
+                0,
+                "id"
+              ],
+              ""
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_ID"
+        },
+        {
+          "id": "one-name-twice",
+          "set": [
+            [
+              [
+                "scenarios",
+                0,
+                "id"
+              ],
+              "jump_up"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_SCENARIO_ID"
+        },
+        {
+          "id": "unknown-assurance",
+          "set": [
+            [
+              [
+                "requestedAssurance"
+              ],
+              "partial"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSURANCE_POLICY"
+        },
+        {
+          "id": "market-field-missing",
+          "set": [],
+          "remove": [
+            [
+              "market",
+              "dividendYield"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "hedge-missing",
+          "set": [],
+          "remove": [
+            [
+              "hedge"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "gfm_measures/gf_m59.py from the declared conventions of convertible-arb-1.0.1, in 50-digit decimals: the decision at each node is found backwards, then the bond is valued forwards as the sum over nodes of the probability that it ends there, times the amount paid, at the risk-free rate for shares and at the risk-free rate plus the spread for cash, plus each coupon times the probability that the bond is still alive; a closed sum for a bond that cannot convert; the Black-Scholes formula for a bond without coupons, spread and dividends; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 37,
+      "description": "Every hand-derived check of the frozen convertible-arb-101-2026-12-27 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "value-mismatch-count",
+      "metricId": "value-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Values, equity parts, debt parts or differences from the market price outside the amount tolerance, or a grid case that returns an error"
+    },
+    {
+      "id": "floor-mismatch-count",
+      "metricId": "floor-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Straight-bond values, conversion values or the flag that compares the value with conversion that differ"
+    },
+    {
+      "id": "sensitivity-mismatch-count",
+      "metricId": "sensitivity-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Deltas, gammas, hedge shares or extreme slopes, from the tree or from moved share prices, outside their tolerance"
+    },
+    {
+      "id": "check-flag-mismatch-count",
+      "metricId": "check-flag-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Delta, gamma or slope flags that differ from the rule applied to the own numbers"
+    },
+    {
+      "id": "scenario-value-mismatch-count",
+      "metricId": "scenario-value-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Scenario share prices, spreads, times or bond values that differ"
+    },
+    {
+      "id": "scenario-result-mismatch-count",
+      "metricId": "scenario-result-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Hedge results, parts or totals of a scenario outside the amount tolerance"
+    },
+    {
+      "id": "straight-bond-mismatch-count",
+      "metricId": "straight-bond-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the same bond without conversion, call and put is not worth its discounted payments"
+    },
+    {
+      "id": "option-formula-mismatch-count",
+      "metricId": "option-formula-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Listed limit cases whose value differs from the discounted repayment plus a Black-Scholes call by more than the formula tolerance"
+    },
+    {
+      "id": "scale-mismatch-count",
+      "metricId": "scale-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which twice every payment and twice the shares do not give twice every amount"
+    },
+    {
+      "id": "share-split-mismatch-count",
+      "metricId": "share-split-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which shares at twice the price and half as many of them change an amount"
+    },
+    {
+      "id": "scenario-order-dependence-count",
+      "metricId": "scenario-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which listing the scenarios in reverse order changes anything but their order"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a result"
+    },
+    {
+      "metricId": "ended-by-conversion-share",
+      "unit": "ratio",
+      "method": "mean probability, over the smaller trees of the grid cases, that the bond ends in shares"
+    },
+    {
+      "metricId": "ended-by-call-share",
+      "unit": "ratio",
+      "method": "mean probability, over the same trees, that the issuer calls the bond for cash"
+    },
+    {
+      "metricId": "ended-by-put-share",
+      "unit": "ratio",
+      "method": "mean probability, over the same trees, that the holder sells the bond back"
+    },
+    {
+      "metricId": "market-price-error",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted record of convertible bond prices is part of this study"
+    },
+    {
+      "metricId": "realised-hedge-result",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted record of share prices, borrowing or fills is part of this study"
+    }
+  ]
+}

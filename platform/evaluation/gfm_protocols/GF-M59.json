@@ -1,0 +1,359 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M59",
+  "version": "v1",
+  "title": "A convertible bond tree against stopping probabilities, closed sums and an option formula",
+  "registeredAt": "2026-12-27T19:42:31Z",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Does the convertible bond engine value the bond, its equity and debt parts, its hedge and its scenarios as a separate calculation of who ends the bond, where and with what probability does?",
+    "rationale": "A payment discounted at the wrong rate, a coupon given to the wrong side of an exercise or a hedge in the wrong unit would look like a price difference that can be traded."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, value-mismatch-count, floor-mismatch-count, sensitivity-mismatch-count, check-flag-mismatch-count, scenario-value-mismatch-count, scenario-result-mismatch-count, straight-bond-mismatch-count, option-formula-mismatch-count, scale-mismatch-count, share-split-mismatch-count, scenario-order-dependence-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one value, part, sensitivity, check, scenario result, limit or refusal differs from the separate calculation by more than the stated tolerance."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against an independent recomputation on public synthetic bonds, shares and scenarios.",
+    "prohibited": [
+      "Judging whether a convertible bond is cheap",
+      "Placing or sizing a real position or hedge"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "convertible-arb-101-2026-12-27",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed bonds, share prices, rates, spreads and costs; no market or customer data",
+        "snapshotSha256": "a5202247985e3bad1494fc768c2f6586893130c497f24ff5f0c17f3918775132"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "Written before any measuring code existed and before any grid case was run. The 37 checks of the reference study were known to pass and the source of the engine had been read. The refusal codes below had been probed. Version 1.0.0 had been probed at conversion values equal to par and at low share prices, which led to version 1.0.1. The earlier studies #389, #832 and #1023 of version 1.0.0 were known."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison of supplied records: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen convertible-arb-101-2026-12-27 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "value-mismatch-count",
+      "unit": "fields",
+      "description": "Values, equity parts, debt parts or differences from the market price outside the amount tolerance, or a grid case that returns an error",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "floor-mismatch-count",
+      "unit": "fields",
+      "description": "Straight-bond values, conversion values or the flag that compares the value with conversion that differ",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "sensitivity-mismatch-count",
+      "unit": "fields",
+      "description": "Deltas, gammas, hedge shares or extreme slopes, from the tree or from moved share prices, outside their tolerance",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "check-flag-mismatch-count",
+      "unit": "fields",
+      "description": "Delta, gamma or slope flags that differ from the rule applied to the own numbers",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "scenario-value-mismatch-count",
+      "unit": "fields",
+      "description": "Scenario share prices, spreads, times or bond values that differ",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "scenario-result-mismatch-count",
+      "unit": "fields",
+      "description": "Hedge results, parts or totals of a scenario outside the amount tolerance",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "straight-bond-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which the same bond without conversion, call and put is not worth its discounted payments",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "option-formula-mismatch-count",
+      "unit": "executions",
+      "description": "Listed limit cases whose value differs from the discounted repayment plus a Black-Scholes call by more than the formula tolerance",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "scale-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which twice every payment and twice the shares do not give twice every amount",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "share-split-mismatch-count",
+      "unit": "executions",
+      "description": "Grid executions in which shares at twice the price and half as many of them change an amount",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "scenario-order-dependence-count",
+      "unit": "executions",
+      "description": "Grid executions in which listing the scenarios in reverse order changes anything but their order",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return a result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "ended-by-conversion-share",
+      "unit": "ratio",
+      "description": "mean probability, over the smaller trees of the grid cases, that the bond ends in shares",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "ended-by-call-share",
+      "unit": "ratio",
+      "description": "mean probability, over the same trees, that the issuer calls the bond for cash",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "ended-by-put-share",
+      "unit": "ratio",
+      "description": "mean probability, over the same trees, that the holder sells the bond back",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "market-price-error",
+      "unit": "ratio",
+      "description": "unavailable: no permitted record of convertible bond prices is part of this study",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "realised-hedge-result",
+      "unit": "ratio",
+      "description": "unavailable: no permitted record of share prices, borrowing or fills is part of this study",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "gfm_measures/gf_m59.py from the declared conventions of convertible-arb-1.0.1, in 50-digit decimals: the decision at each node is found backwards, then the bond is valued forwards as the sum over nodes of the probability that it ends there, times the amount paid, at the risk-free rate for shares and at the risk-free rate plus the spread for cash, plus each coupon times the probability that the bond is still alive; a closed sum for a bond that cannot convert; the Black-Scholes formula for a bond without coupons, spread and dividends; the study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 37,
+      "description": "Every hand-derived check of the frozen convertible-arb-101-2026-12-27 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "value-mismatch-count",
+      "metricId": "value-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Values, equity parts, debt parts or differences from the market price outside the amount tolerance, or a grid case that returns an error",
+      "basis": "exact_invariant",
+      "rationale": "The method is declared and has one answer."
+    },
+    {
+      "id": "floor-mismatch-count",
+      "metricId": "floor-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Straight-bond values, conversion values or the flag that compares the value with conversion that differ",
+      "basis": "exact_invariant",
+      "rationale": "Both are closed sums."
+    },
+    {
+      "id": "sensitivity-mismatch-count",
+      "metricId": "sensitivity-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Deltas, gammas, hedge shares or extreme slopes, from the tree or from moved share prices, outside their tolerance",
+      "basis": "exact_invariant",
+      "rationale": "Each is a difference of values that are known."
+    },
+    {
+      "id": "check-flag-mismatch-count",
+      "metricId": "check-flag-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Delta, gamma or slope flags that differ from the rule applied to the own numbers",
+      "basis": "exact_invariant",
+      "rationale": "The rule and its limits are part of the input and the declaration."
+    },
+    {
+      "id": "scenario-value-mismatch-count",
+      "metricId": "scenario-value-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Scenario share prices, spreads, times or bond values that differ",
+      "basis": "exact_invariant",
+      "rationale": "A scenario is a valuation at other inputs."
+    },
+    {
+      "id": "scenario-result-mismatch-count",
+      "metricId": "scenario-result-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Hedge results, parts or totals of a scenario outside the amount tolerance",
+      "basis": "exact_invariant",
+      "rationale": "The total is the change in everything held and paid, and the parts add up to it."
+    },
+    {
+      "id": "straight-bond-mismatch-count",
+      "metricId": "straight-bond-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the same bond without conversion, call and put is not worth its discounted payments",
+      "basis": "exact_invariant",
+      "rationale": "Without a choice only the payments are left."
+    },
+    {
+      "id": "option-formula-mismatch-count",
+      "metricId": "option-formula-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Listed limit cases whose value differs from the discounted repayment plus a Black-Scholes call by more than the formula tolerance",
+      "basis": "exact_invariant",
+      "rationale": "Without coupons, spread and dividends a holder never converts early."
+    },
+    {
+      "id": "scale-mismatch-count",
+      "metricId": "scale-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which twice every payment and twice the shares do not give twice every amount",
+      "basis": "exact_invariant",
+      "rationale": "Two bonds are worth twice one bond."
+    },
+    {
+      "id": "share-split-mismatch-count",
+      "metricId": "share-split-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which shares at twice the price and half as many of them change an amount",
+      "basis": "exact_invariant",
+      "rationale": "A share split changes no value."
+    },
+    {
+      "id": "scenario-order-dependence-count",
+      "metricId": "scenario-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which listing the scenarios in reverse order changes anything but their order",
+      "basis": "exact_invariant",
+      "rationale": "Scenarios are separate assumptions."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "basis": "exact_invariant",
+      "rationale": "Records that are missing or not supported must stop the calculation with their own code."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M59@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic records only: a passed criterion says nothing about whether a real bond is mispriced",
+    "One tree method with constant volatility, rate and spread; no default with recovery, soft call, call notice, accrued interest or reset",
+    "A call, a put and a conversion take place before the coupon of the same tree step, which is a convention of the model and not a term of a real bond",
+    "Close to a conversion value equal to par or to the call price, a finite tree moves in steps; this study checks the rule at equality and not the size of those steps",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M59.json",
+    "sha256": "1c2634780806a4402b561dbb336233db43f7e4ca95db31e88f6cff896e80ac6c"
+  }
+}
