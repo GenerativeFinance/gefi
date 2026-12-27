@@ -4610,7 +4610,7 @@
           "reference:cases[id=delayed-start-netting-known-npv].observed.minorDigits"
         ]
       },
-      "test": {"name": "Small cases with known answers", "outcome": "reference:status", "note": "These cases were calculated with another version than the one that is declared today.", "because": ["reference:cases[id=delayed-start-netting-known-npv].observed.modelVersion", "declared:producer.version"]},
+      "test": {"name": "Small cases with known answers", "outcome": "reference:status", "note": "These cases were calculated with an earlier version of the model than the one that is declared today.", "because": ["reference:cases[id=delayed-start-netting-known-npv].observed.slice1ModelVersion", "declared:producer.version"]},
       "data": {"label": "Made-up (synthetic) data", "stated": "reference:scope"},
       "views": [
         {
