@@ -27,7 +27,7 @@ jobs:
         # Every batch of the inventory exactly once (test_browser_harness.py compares them).
         include:
           - {shard: one, batches: "nightly-url-01,nightly-url-02,nightly-url-03,nightly-url-04"}
-          - {shard: two, batches: "nightly-url-05,nightly-url-06,nightly-url-07,nightly-url-08"}
+          - {shard: two, batches: "nightly-url-05,nightly-url-06,nightly-url-07,nightly-url-08,nightly-url-13,nightly-url-14"}
           - {shard: three, batches: "nightly-url-09,nightly-url-10,nightly-url-11,nightly-url-12,nightly-self-hosted"}
     env:
       NEXT_TELEMETRY_DISABLED: "1"

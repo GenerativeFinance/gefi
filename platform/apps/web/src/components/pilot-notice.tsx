@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ModeContext } from "@/components/web-mode";
-import { NOTICE_TEXT, PILOT_NOTICE, noticeState, showsNotice, type NoticeState, type WebMode } from "@/lib/pilot-notice";
+import { NOTICE_TEXT, PILOT_NOTICE, acceptsPerSave, noticeState, showsNotice, type NoticeState, type WebMode } from "@/lib/pilot-notice";
 
 export function PilotFrame({ mode: served, children }: { mode: WebMode; children: ReactNode }) {
   const [mode, setMode] = useState(served);
@@ -17,20 +17,22 @@ export function PilotFrame({ mode: served, children }: { mode: WebMode; children
 const SESSION = "/api/control/v1/browser-sessions/current";
 
 function Notice() {
-  const [state, setState] = useState<NoticeState>("checking");
+  const [found, setState] = useState<NoticeState>("checking");
   const [saving, setSaving] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const status = useRef<HTMLParagraphElement>(null);
-  const pathname = usePathname();
+  const pathname = usePathname(), perSave = acceptsPerSave(pathname);
+  const state = perSave ? "per-save" : found;
 
   // Read again on each page, so signing in elsewhere shows here. The API decides; nothing is remembered in the browser.
   useEffect(() => {
+    if (perSave) return;
     const request = new AbortController();
     fetch(SESSION, { cache: "no-store", signal: request.signal })
       .then(async (response) => noticeState(response.status, await response.json().catch(() => null)), () => "unavailable" as const)
       .then((next) => { if (!request.signal.aborted) setState(next); });
     return () => request.abort();
-  }, [pathname, attempt]);
+  }, [pathname, perSave, attempt]);
 
   async function accept() {
     setSaving(true);

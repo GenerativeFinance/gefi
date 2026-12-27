@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LEARNING_DOCS, LEARNING_EVENTS, searchLearningDocs, learningEventState, learningEventTime } from "./learning-content.ts";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { LEARNING_DOCS, LEARNING_EVENTS, PUBLISHED_METHODS, searchLearningDocs, searchPublishedMethods, searchTerms, learningEventState, learningEventTime } from "./learning-content.ts";
 
 test("documentation search matches all terms across real reading content and recovers from empty results", () => {
   const before = structuredClone(LEARNING_DOCS);
@@ -9,6 +10,31 @@ test("documentation search matches all terms across real reading content and rec
   assert.deepEqual(searchLearningDocs("nonesuch guide 9182"), []);
   assert.deepEqual(searchLearningDocs(""), LEARNING_DOCS);
   assert.deepEqual(LEARNING_DOCS, before);
+});
+test("questions about cash turning negative find the runway method and the runway reference first", () => {
+  for (const query of ["cash turns negative", "When did cash first turn negative", "when does cash run out", "shortfall", "first shortfall", "negative cash", "When did cash first turn negative?", "“shortfall”"]) {
+    assert.deepEqual(searchPublishedMethods(query).map(m => m.href), ["/resources/methods/runway-calculation"], query);
+    assert.equal(searchLearningDocs(query)[0]?.id, "runway", query);
+  }
+});
+test("search words drop only the punctuation around them", () => {
+  assert.deepEqual(searchTerms(" Is 12-month MDL-0007 v1.3, (runway)? "), ["is", "12-month", "mdl-0007", "v1.3", "runway"]);
+  assert.deepEqual(searchTerms(" "), []);
+  assert.deepEqual(searchPublishedMethods("???"), [], "punctuation alone does not list everything");
+});
+test("every published method page is searchable under its own title", () => {
+  const root = new URL("../../app/(public)/resources/methods/", import.meta.url);
+  const pages = readdirSync(root).filter(name => existsSync(new URL(`${name}/page.tsx`, root)));
+  assert.deepEqual(PUBLISHED_METHODS.map(m => m.href).sort(), pages.map(name => `/resources/methods/${name}`).sort());
+  for (const method of PUBLISHED_METHODS) {
+    const source = readFileSync(new URL(`${method.href.split("/").at(-1)}/page.tsx`, root), "utf8");
+    const h1 = source.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replaceAll("&amp;", "&").replace(/\s+/g, " ").trim();
+    assert.equal(method.title, h1);
+    assert.ok(searchPublishedMethods(method.title).includes(method));
+  }
+  assert.deepEqual(searchPublishedMethods(" "), PUBLISHED_METHODS);
+  assert.deepEqual(searchPublishedMethods("GF-M06").map(m => m.href), ["/resources/methods/credit-oracle"]);
+  assert.deepEqual(searchPublishedMethods("nonesuch guide 9182"), []);
 });
 test("event state respects UTC boundaries, historical schedules and explicit cancellation/recording limits", () => {
   const event = LEARNING_EVENTS[0];

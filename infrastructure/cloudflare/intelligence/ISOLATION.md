@@ -83,12 +83,10 @@ The validator enforces these rules. Each rule has a finding code, and the test f
   - It is recorded at provisioning time, which needs separate authorization.
 - **Bindings are all-or-nothing.**
   - A Cloudflare D1 or R2 binding grants full read and write on that store. Cloudflare has no read-only binding.
-  - So `reader` can technically write. Read-only behaviour must be enforced in its code and tested there.
+  - So `reader` can technically write. `workers/reader.ts` only selects, and a test refuses any other use of a binding.
 - **Egress is declared, not enforced by the platform.**
   - A standard Worker can `fetch` any host.
-  - The allowlist must be enforced by a fetch wrapper in the Worker code, which the collector work (#1595, #1614)
-    owns.
-  - This spec is the source that wrapper must read.
+  - `workers/egress.ts` enforces the allowlist and reads it from this spec. A test refuses `fetch` anywhere else.
 - **Zones are derived simply.** A host's zone is its last two labels (`api.gefi.io` gives `gefi.io`), which is
   wrong for multi-label public suffixes such as `co.uk`. All production hosts at the baseline sit under `gefi.io`.
 - **The inventory sees the repository only.** A production resource created by hand in a dashboard, with no

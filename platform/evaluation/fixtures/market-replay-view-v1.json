@@ -1,0 +1,92 @@
+{
+  "schema": "gefi.market-replay-view-plan.v1",
+  "scope": "public_synthetic_reference_only",
+  "note": "Inputs are copied from evaluation/tests/test_market_replay_funding.py and test_fx_depth_admission_reference.py. Clocks are synthetic millisecond counters, not dates. minorDigits is for display only: the code works in whole minor units.",
+  "minorDigits": 2,
+  "producers": [
+    {
+      "path": "evaluation/market_replay_funding.py",
+      "sourceRevision": "c6277890eeb3fef9665f8769d13a49c91fcd0809",
+      "sha256": "e2bc88a72ef77607fb878c49ef7b1907549c65cee545c24630adeb10bf43d2ec"
+    },
+    {
+      "path": "evaluation/fx_depth_admission_reference.py",
+      "sourceRevision": "e663590b44d84c78471b84cf1804a2ccb49bbdfe",
+      "sha256": "4cbae209ed66513f77e10c1104cd4c37ec6b342059d0995d78ec882476e14cba"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/fx_depth_ladder.py",
+      "sourceRevision": "7b953469cea1d77e9b1ed0ea04c7924b55ca49e1",
+      "sha256": "a33dbda0d141f64dcba1a05fdb406ebc2d8cd970c4416a8680e43b5ac7a56c68"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/fx_triangular.py",
+      "sourceRevision": "f10f0b44a600303a52ba065844be9771d3fef732",
+      "sha256": "26385de604564d02c7e6cec439b8e0f303212dee39d46ebaa1a35599a2883abf"
+    }
+  ],
+  "windows": {
+    "plan": {
+      "studyId": "paper-fixed-clock",
+      "calibration": [
+        { "windowId": "train", "startMs": 0, "endMs": 10, "openingMode": "cash_only" }
+      ],
+      "replay": [
+        { "windowId": "up", "startMs": 10, "endMs": 20, "openingMode": "cash_only" },
+        { "windowId": "down", "startMs": 20, "endMs": 30, "openingMode": "carry_confirmed_positions" }
+      ]
+    },
+    "rows": {
+      "up": { "windowId": "up", "recordingReceiptId": "r1", "openingPositionReceiptId": null, "openingEquityMinor": "10000", "closingEquityMinor": "11000" },
+      "down": { "windowId": "down", "recordingReceiptId": "r2", "openingPositionReceiptId": "confirmed", "openingEquityMinor": "11000", "closingEquityMinor": "9900" }
+    },
+    "cases": [
+      { "id": "windows-repeat", "label": "A window is sent twice", "observations": [["up", {}], ["down", {}], ["up", {}]], "planChangesAfterLock": [] },
+      { "id": "windows-missing", "label": "The first window is missing", "observations": [["down", {}]], "planChangesAfterLock": [] },
+      { "id": "windows-exhausted", "label": "The first window ends with no money left", "observations": [["up", { "closingEquityMinor": "0" }], ["down", {}]], "planChangesAfterLock": [] },
+      { "id": "windows-carried-gap", "label": "The carried amount does not match the last close", "observations": [["up", {}], ["down", { "openingEquityMinor": "5500", "closingEquityMinor": "6050" }]], "planChangesAfterLock": [] },
+      { "id": "windows-conflict", "label": "A repeat arrives with a different close", "observations": [["up", {}], ["down", {}], ["up", { "closingEquityMinor": "11001" }]], "planChangesAfterLock": [] },
+      { "id": "windows-plan-changed", "label": "The plan changed after it was locked", "observations": [["up", {}], ["down", {}]], "planChangesAfterLock": [["calibration", 0, "endMs", 11]] }
+    ]
+  },
+  "funding": {
+    "input": { "availableCashMinor": "10000000", "askMinor": "10000", "feeBps": "10", "lotShares": 1, "requestedShares": 1000, "displayedAskShares": 2000 },
+    "cases": [
+      { "id": "funding-fee", "label": "Cash covers 999 of 1,000 shares after the fee", "changes": {} },
+      { "id": "funding-lots", "label": "Lots of 50 with 973 shares on offer", "changes": { "lotShares": 50, "displayedAskShares": 973 } },
+      { "id": "funding-no-depth", "label": "No shares on offer", "changes": { "lotShares": 50, "displayedAskShares": 0 } }
+    ]
+  },
+  "quotes": {
+    "path": ["USD", "EUR", "GBP", "USD"],
+    "input": {
+      "depthInput": {
+        "startCurrency": "USD",
+        "notionals": ["1000"],
+        "asOfTimestampMs": 1100,
+        "latencyMs": 400,
+        "maxQuoteAgeMs": 500,
+        "requestedAssurance": "none",
+        "books": [
+          { "id": "eu-us", "base": "EUR", "quote": "USD", "sourceId": "syn-eu-us", "timestampMs": 1000, "feeBps": "0",
+            "bids": [{ "price": "1.19", "size": "1000" }], "asks": [{ "price": "1.2", "size": "500" }, { "price": "1.25", "size": "1000" }] },
+          { "id": "eu-gb", "base": "EUR", "quote": "GBP", "sourceId": "syn-eu-gb", "timestampMs": 1000, "feeBps": "0",
+            "bids": [{ "price": "0.8", "size": "300" }, { "price": "0.76", "size": "1000" }], "asks": [{ "price": "0.81", "size": "1000" }] },
+          { "id": "gb-us", "base": "GBP", "quote": "USD", "sourceId": "syn-gb-us", "timestampMs": 1000, "feeBps": "0",
+            "bids": [{ "price": "1.6", "size": "10000" }], "asks": [{ "price": "1.61", "size": "10000" }] }
+        ]
+      },
+      "fundedStartAmount": "2000",
+      "minimumNetBps": "0",
+      "maxBookSkewMs": 75,
+      "partialFillFractions": ["1", "1", "1"]
+    },
+    "cases": [
+      { "id": "quote-fresh", "label": "Quotes exactly 500 ms old", "changes": [] },
+      { "id": "quote-stale", "label": "One quote is 501 ms old", "changes": [[["depthInput", "books", 2, "timestampMs"], 999]] },
+      { "id": "quote-clock-gap", "label": "Quote clocks are 80 ms apart", "changes": [[["depthInput", "books", 2, "timestampMs"], 1080]] },
+      { "id": "quote-too-large", "label": "The request is larger than the size on offer", "changes": [[["depthInput", "notionals"], ["2000"]]] },
+      { "id": "quote-no-exit", "label": "The last exchange is not filled", "changes": [[["partialFillFractions"], ["1", "1", "0"]]] }
+    ]
+  }
+}
