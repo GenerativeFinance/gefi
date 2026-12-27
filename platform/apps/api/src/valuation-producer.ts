@@ -102,6 +102,25 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "a3a45407448b5b6938d6bee27200213a5b60827944284944633d8e81f556d57b",
     dependencies: ["debt", "discounting"],
   },
+  "merger-1_0_0": {
+    // GF-M21 to GF-M23: deal arithmetic on supplied terms. None of them forecasts a synergy or an exit value.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-merger-model", module: "merger", tag: "merger-1.0.0",
+    declarationDigest: "9979b05fcad8e85fec5757a17af4155f7a37947250c76a47e56c221313c43efa",
+    dependencies: ["cap_table", "debt", "discounting", "purchase_allocation"],
+  },
+  "accretion-dilution-1_0_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-accretion-dilution", module: "accretion_dilution", tag: "accretion-dilution-1.0.0",
+    declarationDigest: "3edeac27d65a3551b9e1f8daac41e985bb6c24d916ebaaa7b7d6275b8808fd37",
+    dependencies: ["cap_table", "debt", "discounting", "merger", "purchase_allocation"],
+  },
+  "lbo-1_0_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-lbo-model", module: "lbo", tag: "lbo-1.0.0",
+    declarationDigest: "c75fdd4afb2606592fbc2e5b3e1e2aa9cfb23c62a2776b095537ced72b30c4f0",
+    dependencies: ["cap_table", "dated_returns", "debt", "discounting", "fund_performance", "sparse_dated_returns"],
+  },
   "purchase-allocation-1_0_0": {
     // GF-M28's admitted entry: arithmetic on supplied fair values, not a valuation or an accounting opinion.
     sourceRevision: "a17360c4b0017d91920bdf19b9e520b1fbfd33b1",
@@ -194,6 +213,9 @@ const moduleHashes: Record<string, string> = {
   re_development: "05ee9d3273131966fbb86e937719e6c76c111121e85cbe9baf06329803c54ae1",
   real_estate: "4995dd4635da06900af4b61dc2e6c86c180b475a8a6d93e9a0e0be5a574223cc",
   purchase_allocation: "0bcbb992862ad878b629ab28a93ffa6768e7384d94f0177724028fea3f75263b",
+  merger: "3dc3abac120f0c3438d919f1721586d2af5765a9466daf1886cdea79eaa1a7c4",
+  accretion_dilution: "225488b0ff69298bc472c569849ce058cf42d8f23805405adf7c74f1ec48b408",
+  lbo: "0957d99edc0a90d1d4517414d3b85d8cc3df1e1c9614c75e242bafd4f5edfaba",
   deposit_behavior: "420918ba557ae8975e4991c8756c6e1a416a1aeffc8cdb4f497cd15ff26cb51a",
   lp_treasury: "e80850c095468cab42e84820db423e7e4a5dba0b4de8cec283a54a83ad25494e",
   lease_buy: "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",

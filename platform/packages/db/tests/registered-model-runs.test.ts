@@ -12,7 +12,7 @@ import { createApp } from "../../../apps/api/src/index.js";
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
 import { postgresRepository } from "../src/repository.js";
 
-// Models whose registered experiment passed, run in one project on their recorded synthetic study (#141 to #143, #154, #155, #157 to #159, #161, #195, #202). Each needs
+// Models whose registered experiment passed, run in one project on their recorded synthetic study (#134 to #136, #141 to #143, #154, #155, #157 to #159, #161, #195, #202). Each needs
 // its adopted evidence, its version and an activation, in that order. scripts/test-project-evidence.sh starts the database.
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (path: string) => readFileSync(join(root, path));
@@ -52,6 +52,12 @@ const MODELS: Model[] = [
   { experiment: "GF-M83", versionId: "deposit-behavior-1_0_0", tag: "deposit-behavior-1.0.0", study: "deposit-behavior-2026-12-04" },
   { experiment: "GF-M90", versionId: "lp-treasury-1_0_0", tag: "lp-treasury-1.0.0", study: "treasury-2026-12-03", passes: "computed_provisional",
     blocked: { input: cases => cases.find(entry => entry.id === "delayed-distribution")!.input, reason: "infeasible_scenario_constraints" } },
+  { experiment: "GF-M21", versionId: "merger-1_0_0", tag: "merger-1.0.0", study: "merger-2026-12-04", passes: "computed_provisional",
+    blocked: { input: cases => cases.find(entry => entry.id === "funding-gap")!.input, reason: "blocked_insufficient_funding" } },
+  { experiment: "GF-M22", versionId: "accretion-dilution-1_0_0", tag: "accretion-dilution-1.0.0", study: "accretion-dilution-2026-12-04", passes: "computed_provisional",
+    blocked: { input: cases => cases.find(entry => entry.id === "blocked-funding")!.input, reason: "blocked_insufficient_funding" } },
+  { experiment: "GF-M23", versionId: "lbo-1_0_0", tag: "lbo-1.0.0", study: "lbo-2026-12-04",
+    blocked: { input: cases => cases.find(entry => entry.id === "unfunded-entry")!.input, reason: "blocked_entry_funding" } },
 ];
 const casesOf = ({ study, entry }: Model): Case[] => {
   const { cases } = JSON.parse(read(`services/quant-engine/tests/reference_studies/${study}-observed.json`).toString()) as { cases: Case[] };
@@ -189,6 +195,15 @@ if (!database) {
     }, 120_000);
     it("GF-M90 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[10]!)).toEqual({ passed: 10, blocked: 6, refused: 3 });
+    }, 120_000);
+    it("GF-M21 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[11]!)).toEqual({ passed: 4, blocked: 2, refused: 3 });
+    }, 120_000);
+    it("GF-M22 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[12]!)).toEqual({ passed: 6, blocked: 1, refused: 1 });
+    }, 120_000);
+    it("GF-M23 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[13]!)).toEqual({ passed: 4, blocked: 1, refused: 2 });
     }, 120_000);
   });
 }

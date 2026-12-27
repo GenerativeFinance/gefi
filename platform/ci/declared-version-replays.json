@@ -3,6 +3,13 @@
  "about": "#1240 step 4. One row per model-version declaration: the evidence retained for it and one test that re-executes its declared entry point against that evidence. Each row was accepted only after the named test passed unchanged, opened the evidence file, and failed when the numbers returned by that entry point were altered. kind: retained-output is a recorded study or attempt; worked-example is the published input and output; hand-fixture holds expected values worked by hand, and its row says why nothing stronger exists. ci/model-example-inventory.json lists every worked example (#1232); this file answers which test would notice a version computing something else.",
  "rows": [
   {
+   "version": "accretion-dilution-1.0.0",
+   "entry": "gefi_quant.accretion_dilution.accretion_dilution",
+   "evidence": "services/quant-engine/tests/reference_studies/accretion-dilution-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_deal_model_declarations.py::DealModelDeclarations.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "avellaneda-stoikov-replay-1.0.0",
    "entry": "gefi_quant.market_making.market_making",
    "evidence": "services/quant-engine/tests/reference_studies/market-making-2026-12-04-observed.json",
@@ -402,6 +409,13 @@
    "test": "evaluation/tests/test_hft_exact_clock_declaration.py::HftExactClockDeclarationTests.test_retained_independent_references_replay_without_using_observed_as_oracle"
   },
   {
+   "version": "lbo-1.0.0",
+   "entry": "gefi_quant.lbo.lbo",
+   "evidence": "services/quant-engine/tests/reference_studies/lbo-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_deal_model_declarations.py::DealModelDeclarations.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "lease-buy-1.0.0",
    "entry": "gefi_quant.lease_buy.lease_vs_buy",
    "evidence": "services/quant-engine/tests/reference_studies/lease-buy-2026-12-04-observed.json",
@@ -470,6 +484,13 @@
    "evidence": "services/quant-engine/tests/reference_studies/mbo-2026-12-04-observed.json",
    "kind": "retained-output",
    "test": "evaluation/tests/test_mbo_dated_declaration.py::DatedMboDeclarationTests.test_equivalent_award_schedules_preserve_archived_economics"
+  },
+  {
+   "version": "merger-1.0.0",
+   "entry": "gefi_quant.merger.merger",
+   "evidence": "services/quant-engine/tests/reference_studies/merger-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_deal_model_declarations.py::DealModelDeclarations.test_every_frozen_case_conforms_or_is_a_declared_refusal"
   },
   {
    "version": "merger-arbitrage-spread-1.0.0",

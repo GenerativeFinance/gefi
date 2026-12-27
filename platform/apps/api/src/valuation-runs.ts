@@ -36,7 +36,9 @@ const outputIdentity = moneyContext.extend({ modelVersion: z.string(),
     "blocked_terminal_debt", "funded_scenario", "unfunded_scenario",
     // A purchase price allocation is provisional until its supplied values are reviewed. Without all of them, or with a
     // bargain amount, it stops for a person. A treasury plan that breaks its own limits is infeasible.
-    "computed_provisional", "bargain_review_required", "blocked_unresolved_valuations", "infeasible_scenario_constraints"]) });
+    "computed_provisional", "bargain_review_required", "blocked_unresolved_valuations", "infeasible_scenario_constraints",
+    // A deal whose price allocation still needs a person, or whose funding does not cover it, and a buyout without entry funding.
+    "blocked_purchase_accounting_review", "blocked_insufficient_funding", "blocked_entry_funding"]) });
 const runwayIdentity = z.object({
   model: z.literal("GF-M38"),
   modelVersion: z.string(),
@@ -79,7 +81,7 @@ const proofRefusal = z.object({ modelVersion: z.string(), computationStatus: z.l
 
 // Where a version's input holds its currency and exponent, when that is not the top level.
 const moneyInputs: Record<string, string> = { "fund-cash-model-1_0_0": "plan", "carve-out-1_0_0": "separation",
-  "infrastructure-1_0_0": "project", "re-development-1_0_0": "debt" };
+  "infrastructure-1_0_0": "project", "re-development-1_0_0": "debt", "accretion-dilution-1_0_0": "transaction", "lbo-1_0_0": "debt" };
 
 function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
   if (versionId === "runway-1_0_0") {

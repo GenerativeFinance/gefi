@@ -16,6 +16,9 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M45 Property development | `re-development-1_0_0` | `re-development-1.0.0.json` |
 | GF-M46 Property acquisition | `re-underwriting-1_0_0` | `re-underwriting-1.0.0.json` |
 | GF-M47 Lease or buy | `lease-buy-1_0_0` | `lease-buy-1.0.0.json` |
+| GF-M21 Merger | `merger-1_0_0` | `merger-1.0.0.json` |
+| GF-M22 Accretion / dilution | `accretion-dilution-1_0_0` | `accretion-dilution-1.0.0.json` |
+| GF-M23 LBO | `lbo-1_0_0` | `lbo-1.0.0.json` |
 | GF-M28 Purchase price allocation | `purchase-allocation-1_0_0` | `purchase-allocation-1.0.0.json` |
 | GF-M49 Working capital | `working-capital-1_0_0` | `working-capital-accounting-1.0.0.json` |
 | GF-M83 Deposit behaviour | `deposit-behavior-1_0_0` | `deposit-behavior-1.0.0.json` |
@@ -64,6 +67,8 @@ fees cannot be paid at any price. Otherwise it is `passed`, and prices marked `b
 | GF-M45 | The debt or the cash reserve is not covered (`blocked_funding`) | Homes may be unsold or money uncollected: read `realizationStatus`. Profit is then null |
 | GF-M46 | The sources do not cover the acquisition or exit (`unfunded_scenario`), or a payment is missed without default terms (`blocked_default_terms_required`) | No comparable sales were checked |
 | GF-M47 | Never | It compares present costs under the supplied terms only |
+| GF-M21, GF-M22 | Sources do not cover the price and fees (`blocked_insufficient_funding`), or the price allocation needs a person (`blocked_purchase_accounting_review`) | Synergies, financing rates and fair values are supplied. Higher earnings per share are not value creation |
+| GF-M23 | Sources and uses differ at entry (`blocked_entry_funding`), or the debt cannot be paid before the exit (`blocked_debt_funding`) | The exit value is supplied, and lenders may still lose money: read `solvencyStatus` before the return |
 | GF-M28 | A supplied value is unresolved (`blocked_unresolved_valuations`), or the price is below the net assets (`bargain_review_required`) | The allocation is provisional. Nobody has checked the fair values, useful lives or deferred tax |
 | GF-M49 | Never | Every flow is supplied, so it is not a forecast. The separate GF-M49 forecast study failed |
 | GF-M83 | The input asks for a proof (`UNSUPPORTED_CAPABILITY`) | It measures past accounts. Read `forecastAccuracy`: no balance forecast is supported |
