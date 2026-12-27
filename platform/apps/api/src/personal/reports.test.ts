@@ -12,7 +12,7 @@ import { createMemoryStore, type MemoryAudit, type PersonalReportCheckRow, type 
   type PersonalWorkspaceRow, type Repository } from "@gefi/db";
 import { REPORT_ERRORS, REPORT_EXPORT_LABELS, REPORT_OMISSIONS, REPORT_VERSION_LIMIT, ReportExport, ReportList, ReportVersionView, RunErasure, SELF_CHECK_IDS,
 } from "@gefi/schemas/domain/personal-report";
-import { NOTICE_VERSION } from "@gefi/schemas/domain/personal-workspace";
+import { NOTICE_VERSION, PERSONAL_ERRORS } from "@gefi/schemas/domain/personal-workspace";
 import { createApp } from "../index.js";
 import { createReport, eraseRun, exportReport, listReports, readReport, reportView, saveReportVersion, selfCheckReport } from "./reports.js";
 import { createWorkspace, keyedDigest, saveRun } from "./workspace.js";
@@ -681,7 +681,7 @@ describe("the audit trail", () => {
     expect(createReport(state, { idempotencyKey: key(), body: draft("RUN-0001", 1) }).status).toBe(201);
     expect(exportReport(state, "RPT-0001", "1")).toEqual({ status: REPORT_ERRORS.self_check_required, body: { error: "self_check_required" } });
     expect(eraseRun(state, "RUN-0001", { body: ERASE }).status).toBe(200);
-    expect(exportReport(state, "RPT-0001", "1")).toEqual({ status: REPORT_ERRORS.run_erased, body: { error: "run_erased" } });
+    expect(exportReport(state, "RPT-0001", "1")).toEqual({ status: PERSONAL_ERRORS.run_erased, body: { error: "run_erased" } });
     // A state without the report tables.
     const { reports: _reports, reportChecks: _checks, ...bare } = state;
     for (const answer of [listReports(bare), readReport(bare, "RPT-0001"), createReport(bare, { idempotencyKey: key(), body: draft("RUN-0001", 1) }),

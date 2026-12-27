@@ -144,7 +144,7 @@ export const PERSONAL_ERRORS = {
   unchanged_inputs: 409,
   notice_required: 409,
   run_limit_reached: 409,
-  /** The run's figures were erased. An erased run gets no new version. */
+  /** The run's figures were erased; its ids and digests remain. It gets no new version, and no report of it can be rebuilt. */
   run_erased: 409,
   /** The request names another workspace, or another person's mark, than the signed-in person's: someone else signed in with this browser. Nothing was read or changed. */
   workspace_changed: 409,
