@@ -1476,6 +1476,7 @@ try {
     assert.equal(drafts.writes().length, 1);
     assert.equal(await file.count(), 0);
     await page.getByTestId("personal-report-preview-button").click();
+    await page.getByTestId("personal-report-checks").waitFor();
     for (const box of await page.getByTestId("personal-report-checks").getByRole("checkbox").all()) await box.check();
     await keep.focus();
     await page.keyboard.press("Enter");

@@ -23,7 +23,7 @@ export type DraftTarget = { reportId: string; basedOn: number };
 type DraftKind = "read" | "write";
 
 /** Said where drafts can be kept. A draft holds choices and no figure; the preview and the file stay in the browser. */
-export const STORED_DRAFT_TEXT = "A draft kept in My workspace holds your choices only: the saved run version it cites, that version\u2019s result digest and the parts of the report. It holds no figure and no text of yours. The preview is rebuilt in this browser from the saved run each time, and the checks you tick and the file you download stay in this browser.";
+export const STORED_DRAFT_TEXT = "A draft kept in My workspace holds your choices only: the saved run version it cites, that version\u2019s result digest and the parts of the report. It holds no figure and no text of yours. The preview is rebuilt in this browser from the saved run each time, and the checks you tick stay in this browser unless you keep them with a saved version.";
 /** Said when the list of drafts could not be read. A draft may be stored, so the page's "not stored" words are not enough. */
 export const DRAFTS_UNREAD_TEXT = "The drafts in My workspace could not be read just now, so this page cannot say whether a draft of this report is stored there. Load the page again to read them.";
 /** The state shown while what is chosen is not what a stored draft holds. */
