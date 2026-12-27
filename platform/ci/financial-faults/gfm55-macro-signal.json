@@ -1,0 +1,487 @@
+{
+ "model": "GF-M55",
+ "module": "gefi_quant/macro_signal.py",
+ "producerVersion": "macro-signal-1.0.0",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails test_macro_signal_calendar_and_cross_market.ReleaseCalendarTests.test_pinned_producer_is_unchanged, which pins the file. It is left out of every expected list and does not count as a detection. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes.",
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "unknown-series",
+   "sign-type",
+   "duplicate-series",
+   "duplicate-consensus",
+   "consensus-first",
+   "asset-duplicate",
+   "baseline-assets",
+   "simple-known",
+   "events-order",
+   "trade-lag",
+   "no-consensus",
+   "surprise-first",
+   "theme-mean",
+   "theme-sign",
+   "simple-series-sign",
+   "ic-minimum",
+   "ic-mean"
+  ],
+  "caughtOnlyByEvaluationTests": [
+   "surprise-first",
+   "theme-mean"
+  ]
+ },
+ "measured": {
+  "date": "2026-12-25",
+  "baseCommit": "5c343e111",
+  "testFiles": [
+   "test_macro_rules_and_limits",
+   "test_macro_signal",
+   "test_macro_signal_110",
+   "test_macro_signal_calendar_and_cross_market"
+  ]
+ },
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "macro_signal.py",
+   "old": "        if sid not in known:",
+   "new": "        if sid not in known:",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "unknown-series",
+   "rule": "a release belongs to a declared series",
+   "file": "macro_signal.py",
+   "old": "        if sid not in known:",
+   "new": "        if False:",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_refusals"
+   ]
+  },
+  {
+   "id": "duplicate-vintage",
+   "rule": "a vintage appears once",
+   "file": "macro_signal.py",
+   "old": "        if key in seen:",
+   "new": "        if False:",
+   "expectedFailingTests": [
+    "test_macro_signal.MacroSignalTests.test_invalid_inputs_proof_and_immutability"
+   ]
+  },
+  {
+   "id": "visible",
+   "rule": "a later vintage is invisible",
+   "file": "macro_signal.py",
+   "old": "r['publishedOn'] <= when]",
+   "new": "r['publishedOn'] <= max(q['publishedOn'] for q in releases)]",
+   "expectedFailingTests": [
+    "test_macro_signal.MacroSignalTests.test_consensus_after_release_lag_mismatch_and_staleness",
+    "test_macro_signal.MacroSignalTests.test_gross_cap_scaling_keeps_attribution_identity",
+    "test_macro_signal.MacroSignalTests.test_hand_reference_surprises_positions_attribution_and_ic",
+    "test_macro_signal.MacroSignalTests.test_independent_versioned_reference_outputs",
+    "test_macro_signal.MacroSignalTests.test_invalid_inputs_proof_and_immutability",
+    "test_macro_signal.MacroSignalTests.test_revisions_published_after_signal_are_invisible",
+    "test_macro_signal_110.MacroSignal110Tests.test_a_consensus_period_in_another_format_is_refused",
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties",
+    "test_macro_signal_110.MacroSignal110Tests.test_equal_positions_share_a_rank",
+    "test_macro_signal_110.MacroSignal110Tests.test_release_before_its_period_is_refused",
+    "test_macro_signal_calendar_and_cross_market.CrossMarketConsistencyTests.test_a_binding_cap_scales_every_market_by_one_common_factor",
+    "test_macro_signal_calendar_and_cross_market.CrossMarketConsistencyTests.test_asset_order_does_not_change_any_market",
+    "test_macro_signal_calendar_and_cross_market.CrossMarketConsistencyTests.test_positions_are_local_while_the_cap_is_slack_and_mirrors_are_opposite",
+    "test_macro_signal_calendar_and_cross_market.CrossMarketConsistencyTests.test_units_of_a_series_do_not_change_any_market",
+    "test_macro_signal_calendar_and_cross_market.ReleaseCalendarTests.test_out_of_order_calendar_uses_the_most_recent_first_print",
+    "test_macro_signal_calendar_and_cross_market.ReleaseCalendarTests.test_publication_day_is_visible_and_the_next_day_is_not",
+    "test_macro_signal_calendar_and_cross_market.ReleaseCalendarTests.test_staleness_limit_is_inclusive",
+    "test_macro_signal_calendar_and_cross_market.ReleaseCalendarTests.test_values_unavailable_at_signal_time_cannot_move_that_event"
+   ]
+  },
+  {
+   "id": "visible-day",
+   "rule": "a release on the signal date is visible",
+   "file": "macro_signal.py",
+   "old": "r['publishedOn'] <= when]",
+   "new": "r['publishedOn'] < when]",
+   "expectedFailingTests": [
+    "test_macro_signal_calendar_and_cross_market.ReleaseCalendarTests.test_publication_day_is_visible_and_the_next_day_is_not"
+   ]
+  },
+  {
+   "id": "first-vintage",
+   "rule": "the first vintage is the release",
+   "file": "macro_signal.py",
+   "old": "for r in sorted(visible, key=lambda r: r['publishedOn']):",
+   "new": "for r in sorted(visible, key=lambda r: r['publishedOn'], reverse=True):",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_a_series_without_a_consensus_or_a_release_is_left_out",
+    "test_macro_rules_and_limits.MacroRules.test_equal_positions_tie_where_binary64_differs",
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand",
+    "test_macro_signal.MacroSignalTests.test_revisions_published_after_signal_are_invisible"
+   ]
+  },
+  {
+   "id": "latest-period",
+   "rule": "the last released period is used",
+   "file": "macro_signal.py",
+   "old": "period = max(first",
+   "new": "period = min(first",
+   "expectedFailingTests": [
+    "test_macro_signal.MacroSignalTests.test_hand_reference_surprises_positions_attribution_and_ic",
+    "test_macro_signal.MacroSignalTests.test_independent_versioned_reference_outputs",
+    "test_macro_signal.MacroSignalTests.test_revisions_published_after_signal_are_invisible",
+    "test_macro_signal_calendar_and_cross_market.ReleaseCalendarTests.test_out_of_order_calendar_uses_the_most_recent_first_print"
+   ]
+  },
+  {
+   "id": "stale-days",
+   "rule": "a release at the age limit is used",
+   "file": "macro_signal.py",
+   "old": ".days > max_staleness_days",
+   "new": ".days >= max_staleness_days",
+   "expectedFailingTests": [
+    "test_macro_signal_calendar_and_cross_market.ReleaseCalendarTests.test_staleness_limit_is_inclusive"
+   ]
+  },
+  {
+   "id": "stale-none",
+   "rule": "an old release is left out",
+   "file": "macro_signal.py",
+   "old": ".days > max_staleness_days",
+   "new": ".days > 10_000",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_rank_correlation_counts",
+    "test_macro_signal.MacroSignalTests.test_consensus_after_release_lag_mismatch_and_staleness",
+    "test_macro_signal_calendar_and_cross_market.ReleaseCalendarTests.test_staleness_limit_is_inclusive"
+   ]
+  },
+  {
+   "id": "latest-vintage",
+   "rule": "the latest vintage is reported",
+   "file": "macro_signal.py",
+   "old": "latest = max((r",
+   "new": "latest = min((r",
+   "expectedFailingTests": [
+    "test_macro_signal.MacroSignalTests.test_revisions_published_after_signal_are_invisible"
+   ]
+  },
+  {
+   "id": "sign",
+   "rule": "a sign is one or minus one",
+   "file": "macro_signal.py",
+   "old": "if s['sign'] not in (1, -1) or type(s['sign']) is not int:",
+   "new": "if type(s['sign']) is not int:",
+   "expectedFailingTests": [
+    "test_macro_signal.MacroSignalTests.test_invalid_inputs_proof_and_immutability"
+   ]
+  },
+  {
+   "id": "sign-type",
+   "rule": "true is not a sign",
+   "file": "macro_signal.py",
+   "old": " or type(s['sign']) is not int",
+   "new": "",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_refusals"
+   ]
+  },
+  {
+   "id": "duplicate-series",
+   "rule": "a series id appears once",
+   "file": "macro_signal.py",
+   "old": "        if sid in series:",
+   "new": "        if False:",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_refusals"
+   ]
+  },
+  {
+   "id": "duplicate-consensus",
+   "rule": "one consensus per series and period",
+   "file": "macro_signal.py",
+   "old": "        if key in consensus:",
+   "new": "        if False:",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_refusals"
+   ]
+  },
+  {
+   "id": "consensus-date",
+   "rule": "the consensus is taken before the release",
+   "file": "macro_signal.py",
+   "old": "k['snapshotOn'] >= min(firsts)",
+   "new": "k['snapshotOn'] > min(firsts)",
+   "expectedFailingTests": [
+    "test_macro_signal.MacroSignalTests.test_consensus_after_release_lag_mismatch_and_staleness",
+    "test_macro_signal.MacroSignalTests.test_independent_versioned_reference_outputs"
+   ]
+  },
+  {
+   "id": "consensus-first",
+   "rule": "the consensus is compared with the first vintage",
+   "file": "macro_signal.py",
+   "old": "k['snapshotOn'] >= min(firsts)",
+   "new": "k['snapshotOn'] >= max(firsts)",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_refusals"
+   ]
+  },
+  {
+   "id": "asset-theme",
+   "rule": "an exposure names a known theme",
+   "file": "macro_signal.py",
+   "old": " or not set(a['exposures']) <= set(themes)",
+   "new": "",
+   "expectedFailingTests": [
+    "test_macro_signal.MacroSignalTests.test_invalid_inputs_proof_and_immutability"
+   ]
+  },
+  {
+   "id": "asset-duplicate",
+   "rule": "an asset id appears once",
+   "file": "macro_signal.py",
+   "old": "if aid in exposures or not",
+   "new": "if not",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_refusals"
+   ]
+  },
+  {
+   "id": "baseline-assets",
+   "rule": "the baseline covers every asset",
+   "file": "macro_signal.py",
+   "old": " or set(c['baselines']['unchangedExposure']) != set(assets)",
+   "new": "",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_refusals"
+   ]
+  },
+  {
+   "id": "simple-known",
+   "rule": "the simple series is declared",
+   "file": "macro_signal.py",
+   "old": "    if simple not in series:",
+   "new": "    if False:",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_refusals"
+   ]
+  },
+  {
+   "id": "events-order",
+   "rule": "events are in order",
+   "file": "macro_signal.py",
+   "old": "signal_on <= last_signal",
+   "new": "signal_on < last_signal",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_refusals"
+   ]
+  },
+  {
+   "id": "trade-lag",
+   "rule": "the trade date follows the declared lag",
+   "file": "macro_signal.py",
+   "old": "if (trade_on - signal_on).days != lag:",
+   "new": "if (trade_on - signal_on).days < lag:",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_refusals"
+   ]
+  },
+  {
+   "id": "return-assets",
+   "rule": "returns cover every asset",
+   "file": "macro_signal.py",
+   "old": " or set(e['forwardReturns']) != set(assets)",
+   "new": "",
+   "expectedFailingTests": [
+    "test_macro_signal.MacroSignalTests.test_invalid_inputs_proof_and_immutability"
+   ]
+  },
+  {
+   "id": "no-consensus",
+   "rule": "a series without a consensus is left out",
+   "file": "macro_signal.py",
+   "old": "if seen is None or (sid, seen['period']) not in consensus:\n                continue",
+   "new": "if seen is None:\n                continue\n            if (sid, seen['period']) not in consensus:\n                consensus[(sid, seen['period'])] = {'value': 0.0}",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_a_series_without_a_consensus_or_a_release_is_left_out"
+   ]
+  },
+  {
+   "id": "surprise-scale",
+   "rule": "a surprise is divided by its scale",
+   "file": "macro_signal.py",
+   "old": "/ s['scale']\n",
+   "new": "* s['scale']\n",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_a_series_without_a_consensus_or_a_release_is_left_out",
+    "test_macro_rules_and_limits.MacroRules.test_equal_positions_tie_where_binary64_differs",
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand",
+    "test_macro_rules_and_limits.MacroRules.test_rank_correlation_counts",
+    "test_macro_signal.MacroSignalTests.test_gross_cap_scaling_keeps_attribution_identity",
+    "test_macro_signal.MacroSignalTests.test_hand_reference_surprises_positions_attribution_and_ic",
+    "test_macro_signal.MacroSignalTests.test_independent_versioned_reference_outputs",
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties",
+    "test_macro_signal_calendar_and_cross_market.CrossMarketConsistencyTests.test_units_of_a_series_do_not_change_any_market"
+   ]
+  },
+  {
+   "id": "surprise-first",
+   "rule": "a surprise uses the first vintage",
+   "file": "macro_signal.py",
+   "old": "z = (first['value'] -",
+   "new": "z = (seen['latestVintage']['value'] -",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_a_series_without_a_consensus_or_a_release_is_left_out",
+    "test_macro_rules_and_limits.MacroRules.test_equal_positions_tie_where_binary64_differs",
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand"
+   ]
+  },
+  {
+   "id": "theme-mean",
+   "rule": "a theme score is the mean of its series",
+   "file": "macro_signal.py",
+   "old": "sum(members) / len(members) if members",
+   "new": "sum(members) if members",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_a_series_without_a_consensus_or_a_release_is_left_out",
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand"
+   ]
+  },
+  {
+   "id": "theme-sign",
+   "rule": "a series counts with its declared sign",
+   "file": "macro_signal.py",
+   "old": "members = [series[sid]['sign'] * z",
+   "new": "members = [z",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_a_series_without_a_consensus_or_a_release_is_left_out",
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand",
+    "test_macro_rules_and_limits.MacroRules.test_rank_correlation_counts"
+   ]
+  },
+  {
+   "id": "gross-cap",
+   "rule": "gross exposure is capped",
+   "file": "macro_signal.py",
+   "old": "factor = gross_cap / gross if gross > gross_cap else 1.0",
+   "new": "factor = 1.0",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand",
+    "test_macro_signal.MacroSignalTests.test_gross_cap_scaling_keeps_attribution_identity",
+    "test_macro_signal_calendar_and_cross_market.CrossMarketConsistencyTests.test_a_binding_cap_scales_every_market_by_one_common_factor"
+   ]
+  },
+  {
+   "id": "gross-cap-always",
+   "rule": "a small position is not scaled up",
+   "file": "macro_signal.py",
+   "old": "factor = gross_cap / gross if gross > gross_cap else 1.0",
+   "new": "factor = gross_cap / gross if gross else 1.0",
+   "expectedFailingTests": [
+    "test_macro_signal.MacroSignalTests.test_hand_reference_surprises_positions_attribution_and_ic",
+    "test_macro_signal.MacroSignalTests.test_independent_versioned_reference_outputs",
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties",
+    "test_macro_signal_calendar_and_cross_market.CrossMarketConsistencyTests.test_a_binding_cap_scales_every_market_by_one_common_factor",
+    "test_macro_signal_calendar_and_cross_market.CrossMarketConsistencyTests.test_positions_are_local_while_the_cap_is_slack_and_mirrors_are_opposite"
+   ]
+  },
+  {
+   "id": "turnover-abs",
+   "rule": "turnover is absolute",
+   "file": "macro_signal.py",
+   "old": "turnover = sum(abs(position[a] - previous[a])",
+   "new": "turnover = sum(max(position[a] - previous[a], 0)",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand",
+    "test_macro_signal.MacroSignalTests.test_hand_reference_surprises_positions_attribution_and_ic",
+    "test_macro_signal.MacroSignalTests.test_independent_versioned_reference_outputs",
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  },
+  {
+   "id": "simple-sign",
+   "rule": "the simple baseline uses the direction only",
+   "file": "macro_signal.py",
+   "old": "(1 if sz > 0 else -1 if sz < 0 else 0)",
+   "new": "sz",
+   "expectedFailingTests": [
+    "test_macro_signal.MacroSignalTests.test_hand_reference_surprises_positions_attribution_and_ic",
+    "test_macro_signal.MacroSignalTests.test_independent_versioned_reference_outputs",
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  },
+  {
+   "id": "simple-series-sign",
+   "rule": "the simple baseline uses the declared sign",
+   "file": "macro_signal.py",
+   "old": "else 0) * series[simple]['sign'] *",
+   "new": "else 0) *",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand"
+   ]
+  },
+  {
+   "id": "coverage",
+   "rule": "coverage is a share of all series",
+   "file": "macro_signal.py",
+   "old": "len(used) / len(series)",
+   "new": "len(used) / max(len(used), 1)",
+   "expectedFailingTests": [
+    "test_macro_signal.MacroSignalTests.test_consensus_after_release_lag_mismatch_and_staleness"
+   ]
+  },
+  {
+   "id": "ic-minimum",
+   "rule": "a rank correlation needs three assets",
+   "file": "macro_signal.py",
+   "old": "if len(assets) >= 3 else None",
+   "new": "if len(assets) >= 2 else None",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_rank_correlation_counts"
+   ]
+  },
+  {
+   "id": "net-cost",
+   "rule": "the cost reduces the return",
+   "file": "macro_signal.py",
+   "old": "'netReturn': gross_pnl - cost * turnover",
+   "new": "'netReturn': gross_pnl",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_one_event_by_hand",
+    "test_macro_signal.MacroSignalTests.test_hand_reference_surprises_positions_attribution_and_ic",
+    "test_macro_signal.MacroSignalTests.test_independent_versioned_reference_outputs",
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  },
+  {
+   "id": "held-turnover",
+   "rule": "the unchanged baseline pays only to open",
+   "file": "macro_signal.py",
+   "old": "previous, prev_simple, prev_held = position, simple_pos, held",
+   "new": "previous, prev_simple = position, simple_pos",
+   "expectedFailingTests": [
+    "test_macro_signal.MacroSignalTests.test_independent_versioned_reference_outputs",
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  },
+  {
+   "id": "simple-turnover",
+   "rule": "the simple baseline pays for each change",
+   "file": "macro_signal.py",
+   "old": "previous, prev_simple, prev_held = position, simple_pos, held",
+   "new": "previous, prev_held = position, held",
+   "expectedFailingTests": [
+    "test_macro_signal.MacroSignalTests.test_independent_versioned_reference_outputs",
+    "test_macro_signal_110.MacroSignal110Tests.test_agrees_with_1_0_0_where_nothing_ties"
+   ]
+  },
+  {
+   "id": "ic-mean",
+   "rule": "the mean leaves out missing correlations",
+   "file": "macro_signal.py",
+   "old": "sum(ics) / len(ics) if ics",
+   "new": "sum(ics) / len(rows) if ics",
+   "expectedFailingTests": [
+    "test_macro_rules_and_limits.MacroRules.test_rank_correlation_counts"
+   ]
+  }
+ ]
+}
