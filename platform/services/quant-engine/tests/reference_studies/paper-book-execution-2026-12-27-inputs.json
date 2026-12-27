@@ -1,0 +1,1642 @@
+{
+ "profile": "paper-book-execution-2026-12-27",
+ "module": "paper_book_execution",
+ "entry": "replay_paper_execution",
+ "cases": [
+  {
+   "id": "buy_in_a_rising_market_at_two_delays",
+   "input": {
+    "order": {
+     "side": "buy",
+     "quantity": 10,
+     "arrivalPriceMinor": "100",
+     "currency": "USD",
+     "minorDigits": 2
+    },
+    "book": [
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "99",
+       "askMinor": "101",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "100",
+       "askMinor": "102",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "101",
+       "askMinor": "103",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "102",
+       "askMinor": "104",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     }
+    ],
+    "schedule": [
+     5,
+     5,
+     0,
+     0
+    ],
+    "forecastVolumes": [
+     1,
+     1,
+     1,
+     2
+    ],
+    "latencyBuckets": [
+     1,
+     0
+    ],
+    "bucketDurationMs": 250,
+    "participationCap": "0.25",
+    "position": {
+     "openingShares": 0,
+     "minimumShares": -20,
+     "maximumShares": 20
+    },
+    "feeBps": "100",
+    "completionPenaltyBps": "500",
+    "terminalReferenceMinor": "104",
+    "requestedAssurance": "none"
+   },
+   "reference": "Without delay 5 shares at 101 and 5 at 102 cost 1015, and 1% of it is 10.15. Against 1000 at arrival: middle price 0 + 5, half the spread 10 * 1, fee 10.15. With one bucket of delay: 5 at 102 and 5 at 103, 1025, fee 10.25. The even schedule is 3, 3, 2, 2; with delay its last 2 shares arrive too late, 3 at 102, 3 at 103 and 2 at 104 cost 823, and the 2 missing shares have risen by 4 each.",
+   "checks": [
+    {
+     "path": "runs.0.latencyMs",
+     "expected": 0
+    },
+    {
+     "path": "runs.1.latencyMs",
+     "expected": 250
+    },
+    {
+     "path": "runs.0.schedules.supplied.filledShares",
+     "expected": 10
+    },
+    {
+     "path": "runs.0.schedules.supplied.grossNotionalMinor",
+     "expected": {
+      "numerator": "1015",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.feesMinor",
+     "expected": {
+      "numerator": "203",
+      "denominator": "20"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.netCashMinor",
+     "expected": {
+      "numerator": "-20503",
+      "denominator": "20"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.marketMovementMinor",
+     "expected": {
+      "numerator": "5",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.quotedSpreadCostMinor",
+     "expected": {
+      "numerator": "10",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.executionShortfallMinor",
+     "expected": {
+      "numerator": "503",
+      "denominator": "20"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.opportunityCostMinor",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.totalShortfallMinor",
+     "expected": {
+      "numerator": "503",
+      "denominator": "20"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.totalShortfallBps",
+     "expected": {
+      "numerator": "503",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.averageFillPriceMinor",
+     "expected": {
+      "numerator": "203",
+      "denominator": "2"
+     }
+    },
+    {
+     "path": "runs.1.schedules.supplied.totalShortfallMinor",
+     "expected": {
+      "numerator": "141",
+      "denominator": "4"
+     }
+    },
+    {
+     "path": "runs.1.schedules.supplied.expiredInTransitShares",
+     "expected": 0
+    },
+    {
+     "path": "runs.0.schedules.twap.schedule",
+     "expected": [
+      3,
+      3,
+      2,
+      2
+     ]
+    },
+    {
+     "path": "runs.0.schedules.twap.totalShortfallMinor",
+     "expected": {
+      "numerator": "3323",
+      "denominator": "100"
+     }
+    },
+    {
+     "path": "runs.1.schedules.twap.filledShares",
+     "expected": 8
+    },
+    {
+     "path": "runs.1.schedules.twap.expiredInTransitShares",
+     "expected": 2
+    },
+    {
+     "path": "runs.1.schedules.twap.opportunityCostMinor",
+     "expected": {
+      "numerator": "8",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.1.schedules.twap.totalShortfallMinor",
+     "expected": {
+      "numerator": "3923",
+      "denominator": "100"
+     }
+    },
+    {
+     "path": "runs.1.schedules.twap.completionPenaltyMinor",
+     "expected": {
+      "numerator": "10",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.1.schedules.twap.penalizedCostBps",
+     "expected": {
+      "numerator": "4923",
+      "denominator": "10"
+     }
+    },
+    {
+     "path": "runs.1.schedules.twap.rewardBps",
+     "expected": {
+      "numerator": "-4923",
+      "denominator": "10"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sell_in_a_rising_market",
+   "input": {
+    "order": {
+     "side": "sell",
+     "quantity": 10,
+     "arrivalPriceMinor": "100",
+     "currency": "USD",
+     "minorDigits": 2
+    },
+    "book": [
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "99",
+       "askMinor": "101",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "100",
+       "askMinor": "102",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "101",
+       "askMinor": "103",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "102",
+       "askMinor": "104",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     }
+    ],
+    "schedule": [
+     5,
+     5,
+     0,
+     0
+    ],
+    "forecastVolumes": [
+     1,
+     1,
+     1,
+     2
+    ],
+    "latencyBuckets": [
+     0
+    ],
+    "bucketDurationMs": 250,
+    "participationCap": "0.25",
+    "position": {
+     "openingShares": 0,
+     "minimumShares": -20,
+     "maximumShares": 20
+    },
+    "feeBps": "100",
+    "completionPenaltyBps": "500",
+    "terminalReferenceMinor": "104",
+    "requestedAssurance": "none"
+   },
+   "reference": "5 shares at 99 and 5 at 100 bring 995, less 9.95 of fee. The middle price moved 5 in favour, half the spread costs 10.",
+   "checks": [
+    {
+     "path": "runs.0.schedules.supplied.filledShares",
+     "expected": 10
+    },
+    {
+     "path": "runs.0.schedules.supplied.netCashMinor",
+     "expected": {
+      "numerator": "19701",
+      "denominator": "20"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.marketMovementMinor",
+     "expected": {
+      "numerator": "-5",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.quotedSpreadCostMinor",
+     "expected": {
+      "numerator": "10",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.totalShortfallMinor",
+     "expected": {
+      "numerator": "299",
+      "denominator": "20"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.closingPositionShares",
+     "expected": -10
+    }
+   ]
+  },
+  {
+   "id": "little_on_offer",
+   "input": {
+    "order": {
+     "side": "buy",
+     "quantity": 10,
+     "arrivalPriceMinor": "100",
+     "currency": "USD",
+     "minorDigits": 2
+    },
+    "book": [
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "99",
+       "askMinor": "101",
+       "bidShares": 3,
+       "askShares": 3
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "100",
+       "askMinor": "102",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "101",
+       "askMinor": "103",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "102",
+       "askMinor": "104",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     }
+    ],
+    "schedule": [
+     5,
+     5,
+     0,
+     0
+    ],
+    "forecastVolumes": [
+     1,
+     1,
+     1,
+     2
+    ],
+    "latencyBuckets": [
+     0
+    ],
+    "bucketDurationMs": 250,
+    "participationCap": "0.25",
+    "position": {
+     "openingShares": 0,
+     "minimumShares": -20,
+     "maximumShares": 20
+    },
+    "feeBps": "100",
+    "completionPenaltyBps": "500",
+    "terminalReferenceMinor": "104",
+    "requestedAssurance": "none"
+   },
+   "reference": "Only 3 shares are offered, so 2 of the 5 are cancelled and do not come back.",
+   "checks": [
+    {
+     "path": "runs.0.schedules.supplied.buckets.0.filledShares",
+     "expected": 3
+    },
+    {
+     "path": "runs.0.schedules.supplied.buckets.0.cancelledIocShares",
+     "expected": 2
+    },
+    {
+     "path": "runs.0.schedules.supplied.buckets.0.bindingLimits",
+     "expected": [
+      "displayed_depth"
+     ]
+    },
+    {
+     "path": "runs.0.schedules.supplied.filledShares",
+     "expected": 8
+    },
+    {
+     "path": "runs.0.schedules.supplied.unfilledShares",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "share_of_volume_is_rounded_down",
+   "input": {
+    "order": {
+     "side": "buy",
+     "quantity": 10,
+     "arrivalPriceMinor": "100",
+     "currency": "USD",
+     "minorDigits": 2
+    },
+    "book": [
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "99",
+       "askMinor": "101",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "100",
+       "askMinor": "102",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "101",
+       "askMinor": "103",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "102",
+       "askMinor": "104",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     }
+    ],
+    "schedule": [
+     10,
+     0,
+     0,
+     0
+    ],
+    "forecastVolumes": [
+     1,
+     1,
+     1,
+     2
+    ],
+    "latencyBuckets": [
+     0
+    ],
+    "bucketDurationMs": 250,
+    "participationCap": "0.33",
+    "position": {
+     "openingShares": 0,
+     "minimumShares": -20,
+     "maximumShares": 20
+    },
+    "feeBps": "0",
+    "completionPenaltyBps": "500",
+    "terminalReferenceMinor": "104",
+    "requestedAssurance": "none"
+   },
+   "reference": "33% of 20 shares is 6.6, so 6 are filled. 4 are missing: 4 * 4 = 16. Half the spread: 6.",
+   "checks": [
+    {
+     "path": "runs.0.schedules.supplied.filledShares",
+     "expected": 6
+    },
+    {
+     "path": "runs.0.schedules.supplied.buckets.0.participation",
+     "expected": {
+      "numerator": "3",
+      "denominator": "10"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.buckets.0.bindingLimits",
+     "expected": [
+      "participation"
+     ]
+    },
+    {
+     "path": "runs.0.schedules.supplied.completion",
+     "expected": {
+      "numerator": "3",
+      "denominator": "5"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.opportunityCostMinor",
+     "expected": {
+      "numerator": "16",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.totalShortfallMinor",
+     "expected": {
+      "numerator": "22",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.completionPenaltyMinor",
+     "expected": {
+      "numerator": "20",
+      "denominator": "1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "no_quote_and_no_volume",
+   "input": {
+    "order": {
+     "side": "buy",
+     "quantity": 10,
+     "arrivalPriceMinor": "100",
+     "currency": "USD",
+     "minorDigits": 2
+    },
+    "book": [
+     {
+      "marketVolume": 20,
+      "quote": null
+     },
+     {
+      "marketVolume": null,
+      "quote": {
+       "bidMinor": "100",
+       "askMinor": "102",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "101",
+       "askMinor": "103",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "102",
+       "askMinor": "104",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     }
+    ],
+    "schedule": [
+     5,
+     5,
+     0,
+     0
+    ],
+    "forecastVolumes": [
+     1,
+     1,
+     1,
+     2
+    ],
+    "latencyBuckets": [
+     0
+    ],
+    "bucketDurationMs": 250,
+    "participationCap": "0.25",
+    "position": {
+     "openingShares": 0,
+     "minimumShares": -20,
+     "maximumShares": 20
+    },
+    "feeBps": "100",
+    "completionPenaltyBps": "500",
+    "terminalReferenceMinor": "104",
+    "requestedAssurance": "none"
+   },
+   "reference": "The first bucket has no quote and the second no volume. Nothing is filled and each reason is named.",
+   "checks": [
+    {
+     "path": "runs.0.schedules.supplied.buckets.0.bindingLimits",
+     "expected": [
+      "missing_quote"
+     ]
+    },
+    {
+     "path": "runs.0.schedules.supplied.buckets.1.bindingLimits",
+     "expected": [
+      "missing_market_volume"
+     ]
+    },
+    {
+     "path": "runs.0.schedules.supplied.filledShares",
+     "expected": 0
+    },
+    {
+     "path": "runs.0.schedules.supplied.averageFillPriceMinor",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "nothing_on_offer_is_a_known_zero",
+   "input": {
+    "order": {
+     "side": "buy",
+     "quantity": 10,
+     "arrivalPriceMinor": "100",
+     "currency": "USD",
+     "minorDigits": 2
+    },
+    "book": [
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "99",
+       "askMinor": "101",
+       "bidShares": 0,
+       "askShares": 0
+      }
+     },
+     {
+      "marketVolume": 0,
+      "quote": {
+       "bidMinor": "100",
+       "askMinor": "102",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "101",
+       "askMinor": "103",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "102",
+       "askMinor": "104",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     }
+    ],
+    "schedule": [
+     5,
+     5,
+     0,
+     0
+    ],
+    "forecastVolumes": [
+     1,
+     1,
+     1,
+     2
+    ],
+    "latencyBuckets": [
+     0
+    ],
+    "bucketDurationMs": 250,
+    "participationCap": "0.25",
+    "position": {
+     "openingShares": 0,
+     "minimumShares": -20,
+     "maximumShares": 20
+    },
+    "feeBps": "100",
+    "completionPenaltyBps": "500",
+    "terminalReferenceMinor": "104",
+    "requestedAssurance": "none"
+   },
+   "reference": "Zero shares on offer and a volume of zero are known numbers.",
+   "checks": [
+    {
+     "path": "runs.0.schedules.supplied.buckets.0.bindingLimits",
+     "expected": [
+      "displayed_depth"
+     ]
+    },
+    {
+     "path": "runs.0.schedules.supplied.buckets.1.bindingLimits",
+     "expected": [
+      "participation"
+     ]
+    },
+    {
+     "path": "runs.0.schedules.supplied.buckets.0.displayedShares",
+     "expected": 0
+    },
+    {
+     "path": "runs.0.schedules.supplied.filledShares",
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "position_limit",
+   "input": {
+    "order": {
+     "side": "buy",
+     "quantity": 10,
+     "arrivalPriceMinor": "100",
+     "currency": "USD",
+     "minorDigits": 2
+    },
+    "book": [
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "99",
+       "askMinor": "101",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "100",
+       "askMinor": "102",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "101",
+       "askMinor": "103",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "102",
+       "askMinor": "104",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     }
+    ],
+    "schedule": [
+     5,
+     5,
+     0,
+     0
+    ],
+    "forecastVolumes": [
+     1,
+     1,
+     1,
+     2
+    ],
+    "latencyBuckets": [
+     0
+    ],
+    "bucketDurationMs": 250,
+    "participationCap": "0.25",
+    "position": {
+     "openingShares": 4,
+     "minimumShares": -20,
+     "maximumShares": 11
+    },
+    "feeBps": "100",
+    "completionPenaltyBps": "500",
+    "terminalReferenceMinor": "104",
+    "requestedAssurance": "none"
+   },
+   "reference": "From 4 to 11 there is room for 7 shares: 5 and then 2.",
+   "checks": [
+    {
+     "path": "runs.0.schedules.supplied.filledShares",
+     "expected": 7
+    },
+    {
+     "path": "runs.0.schedules.supplied.closingPositionShares",
+     "expected": 11
+    },
+    {
+     "path": "runs.0.schedules.supplied.buckets.1.filledShares",
+     "expected": 2
+    },
+    {
+     "path": "runs.0.schedules.supplied.buckets.1.bindingLimits",
+     "expected": [
+      "position"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "everything_arrives_too_late",
+   "input": {
+    "order": {
+     "side": "buy",
+     "quantity": 10,
+     "arrivalPriceMinor": "100",
+     "currency": "USD",
+     "minorDigits": 2
+    },
+    "book": [
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "99",
+       "askMinor": "101",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "100",
+       "askMinor": "102",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "101",
+       "askMinor": "103",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "102",
+       "askMinor": "104",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     }
+    ],
+    "schedule": [
+     5,
+     5,
+     0,
+     0
+    ],
+    "forecastVolumes": [
+     1,
+     1,
+     1,
+     2
+    ],
+    "latencyBuckets": [
+     4
+    ],
+    "bucketDurationMs": 250,
+    "participationCap": "0.25",
+    "position": {
+     "openingShares": 0,
+     "minimumShares": -20,
+     "maximumShares": 20
+    },
+    "feeBps": "100",
+    "completionPenaltyBps": "500",
+    "terminalReferenceMinor": "104",
+    "requestedAssurance": "none"
+   },
+   "reference": "A delay of 4 buckets is the whole period. 10 shares are missing, each up by 4, and 5% of 1000 is added for them.",
+   "checks": [
+    {
+     "path": "runs.0.schedules.supplied.filledShares",
+     "expected": 0
+    },
+    {
+     "path": "runs.0.schedules.supplied.expiredInTransitShares",
+     "expected": 10
+    },
+    {
+     "path": "runs.0.schedules.supplied.netCashMinor",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.opportunityCostMinor",
+     "expected": {
+      "numerator": "40",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.completionPenaltyMinor",
+     "expected": {
+      "numerator": "50",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.rewardBps",
+     "expected": {
+      "numerator": "-900",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.completion",
+     "expected": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "a_plan_for_part_of_the_order",
+   "input": {
+    "order": {
+     "side": "buy",
+     "quantity": 10,
+     "arrivalPriceMinor": "100",
+     "currency": "USD",
+     "minorDigits": 2
+    },
+    "book": [
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "99",
+       "askMinor": "101",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "100",
+       "askMinor": "102",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "101",
+       "askMinor": "103",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "102",
+       "askMinor": "104",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     }
+    ],
+    "schedule": [
+     2,
+     0,
+     2,
+     0
+    ],
+    "forecastVolumes": [
+     1,
+     1,
+     1,
+     2
+    ],
+    "latencyBuckets": [
+     0
+    ],
+    "bucketDurationMs": 250,
+    "participationCap": "0.25",
+    "position": {
+     "openingShares": 0,
+     "minimumShares": -20,
+     "maximumShares": 20
+    },
+    "feeBps": "0",
+    "completionPenaltyBps": "500",
+    "terminalReferenceMinor": "104",
+    "requestedAssurance": "none"
+   },
+   "reference": "4 of 10 shares are asked for: 2 at 101 and 2 at 103. The 6 others are missing at 104.",
+   "checks": [
+    {
+     "path": "runs.0.schedules.supplied.filledShares",
+     "expected": 4
+    },
+    {
+     "path": "runs.0.schedules.supplied.unfilledShares",
+     "expected": 6
+    },
+    {
+     "path": "runs.0.schedules.supplied.expiredInTransitShares",
+     "expected": 0
+    },
+    {
+     "path": "runs.0.schedules.supplied.grossNotionalMinor",
+     "expected": {
+      "numerator": "408",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.executionShortfallMinor",
+     "expected": {
+      "numerator": "8",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.opportunityCostMinor",
+     "expected": {
+      "numerator": "24",
+      "denominator": "1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "falling_price_favours_the_buyer",
+   "input": {
+    "order": {
+     "side": "buy",
+     "quantity": 10,
+     "arrivalPriceMinor": "100",
+     "currency": "USD",
+     "minorDigits": 2
+    },
+    "book": [
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "95",
+       "askMinor": "97",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "93",
+       "askMinor": "95",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "91",
+       "askMinor": "93",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "89",
+       "askMinor": "91",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     }
+    ],
+    "schedule": [
+     5,
+     5,
+     0,
+     0
+    ],
+    "forecastVolumes": [
+     1,
+     1,
+     1,
+     2
+    ],
+    "latencyBuckets": [
+     0
+    ],
+    "bucketDurationMs": 250,
+    "participationCap": "0.25",
+    "position": {
+     "openingShares": 0,
+     "minimumShares": -20,
+     "maximumShares": 20
+    },
+    "feeBps": "0",
+    "completionPenaltyBps": "500",
+    "terminalReferenceMinor": "90",
+    "requestedAssurance": "none"
+   },
+   "reference": "5 shares at 97 and 5 at 95 cost 960, which is 40 less than at arrival.",
+   "checks": [
+    {
+     "path": "runs.0.schedules.supplied.totalShortfallMinor",
+     "expected": {
+      "numerator": "-40",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.totalShortfallBps",
+     "expected": {
+      "numerator": "-400",
+      "denominator": "1"
+     }
+    },
+    {
+     "path": "runs.0.schedules.supplied.rewardBps",
+     "expected": {
+      "numerator": "400",
+      "denominator": "1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "whole_shares_by_forecast",
+   "input": {
+    "order": {
+     "side": "buy",
+     "quantity": 10,
+     "arrivalPriceMinor": "100",
+     "currency": "USD",
+     "minorDigits": 2
+    },
+    "book": [
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "99",
+       "askMinor": "101",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "100",
+       "askMinor": "102",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "101",
+       "askMinor": "103",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "102",
+       "askMinor": "104",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     }
+    ],
+    "schedule": [
+     5,
+     5,
+     0,
+     0
+    ],
+    "forecastVolumes": [
+     3,
+     3,
+     0,
+     1
+    ],
+    "latencyBuckets": [
+     0
+    ],
+    "bucketDurationMs": 250,
+    "participationCap": "1",
+    "position": {
+     "openingShares": 0,
+     "minimumShares": -20,
+     "maximumShares": 20
+    },
+    "feeBps": "100",
+    "completionPenaltyBps": "500",
+    "terminalReferenceMinor": "104",
+    "requestedAssurance": "none"
+   },
+   "reference": "10 shares by 3, 3, 0 and 1 parts of 7 are 4.29, 4.29, 0 and 1.43. The shares rounded down are 9, and the last one goes to the largest remainder, 0.43.",
+   "checks": [
+    {
+     "path": "runs.0.schedules.vwap.schedule",
+     "expected": [
+      4,
+      4,
+      0,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equal_remainders_take_the_earliest",
+   "input": {
+    "order": {
+     "side": "buy",
+     "quantity": 3,
+     "arrivalPriceMinor": "100",
+     "currency": "USD",
+     "minorDigits": 2
+    },
+    "book": [
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "99",
+       "askMinor": "101",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "100",
+       "askMinor": "102",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "101",
+       "askMinor": "103",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "102",
+       "askMinor": "104",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     }
+    ],
+    "schedule": [
+     3,
+     0,
+     0,
+     0
+    ],
+    "forecastVolumes": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "latencyBuckets": [
+     0
+    ],
+    "bucketDurationMs": 250,
+    "participationCap": "0.25",
+    "position": {
+     "openingShares": 0,
+     "minimumShares": -20,
+     "maximumShares": 20
+    },
+    "feeBps": "100",
+    "completionPenaltyBps": "500",
+    "terminalReferenceMinor": "104",
+    "requestedAssurance": "none"
+   },
+   "reference": "3 shares in 4 equal parts: each remainder is 0.75, so the first three buckets get one.",
+   "checks": [
+    {
+     "path": "runs.0.schedules.vwap.schedule",
+     "expected": [
+      1,
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "path": "runs.0.schedules.twap.schedule",
+     "expected": [
+      1,
+      1,
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crossed_quote_rejected",
+   "input": {
+    "order": {
+     "side": "buy",
+     "quantity": 10,
+     "arrivalPriceMinor": "100",
+     "currency": "USD",
+     "minorDigits": 2
+    },
+    "book": [
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "101",
+       "askMinor": "99",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "100",
+       "askMinor": "102",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "101",
+       "askMinor": "103",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "102",
+       "askMinor": "104",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     }
+    ],
+    "schedule": [
+     5,
+     5,
+     0,
+     0
+    ],
+    "forecastVolumes": [
+     1,
+     1,
+     1,
+     2
+    ],
+    "latencyBuckets": [
+     0
+    ],
+    "bucketDurationMs": 250,
+    "participationCap": "0.25",
+    "position": {
+     "openingShares": 0,
+     "minimumShares": -20,
+     "maximumShares": 20
+    },
+    "feeBps": "100",
+    "completionPenaltyBps": "500",
+    "terminalReferenceMinor": "104",
+    "requestedAssurance": "none"
+   },
+   "reference": "The bid is above the ask.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "CROSSED_BOOK"
+    }
+   ]
+  },
+  {
+   "id": "plan_larger_than_the_order_rejected",
+   "input": {
+    "order": {
+     "side": "buy",
+     "quantity": 10,
+     "arrivalPriceMinor": "100",
+     "currency": "USD",
+     "minorDigits": 2
+    },
+    "book": [
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "99",
+       "askMinor": "101",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "100",
+       "askMinor": "102",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "101",
+       "askMinor": "103",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "102",
+       "askMinor": "104",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     }
+    ],
+    "schedule": [
+     5,
+     5,
+     1,
+     0
+    ],
+    "forecastVolumes": [
+     1,
+     1,
+     1,
+     2
+    ],
+    "latencyBuckets": [
+     0
+    ],
+    "bucketDurationMs": 250,
+    "participationCap": "0.25",
+    "position": {
+     "openingShares": 0,
+     "minimumShares": -20,
+     "maximumShares": 20
+    },
+    "feeBps": "100",
+    "completionPenaltyBps": "500",
+    "terminalReferenceMinor": "104",
+    "requestedAssurance": "none"
+   },
+   "reference": "Eleven shares are planned for an order of ten.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "SCHEDULE_EXCEEDS_ORDER"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "order": {
+     "side": "buy",
+     "quantity": 10,
+     "arrivalPriceMinor": "100",
+     "currency": "USD",
+     "minorDigits": 2
+    },
+    "book": [
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "99",
+       "askMinor": "101",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "100",
+       "askMinor": "102",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "101",
+       "askMinor": "103",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     },
+     {
+      "marketVolume": 20,
+      "quote": {
+       "bidMinor": "102",
+       "askMinor": "104",
+       "bidShares": 8,
+       "askShares": 8
+      }
+     }
+    ],
+    "schedule": [
+     5,
+     5,
+     0,
+     0
+    ],
+    "forecastVolumes": [
+     1,
+     1,
+     1,
+     2
+    ],
+    "latencyBuckets": [
+     1,
+     0
+    ],
+    "bucketDurationMs": 250,
+    "participationCap": "0.25",
+    "position": {
+     "openingShares": 0,
+     "minimumShares": -20,
+     "maximumShares": 20
+    },
+    "feeBps": "100",
+    "completionPenaltyBps": "500",
+    "terminalReferenceMinor": "104",
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "No proof exists for this calculation.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}
