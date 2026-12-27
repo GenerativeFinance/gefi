@@ -1,0 +1,137 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M67",
+ "slug": "multifactor-ranking-engine",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm67-ranking-walk-forward/development-attempt-1.json","sha256":"c99bfb1a6b9a235656e8a5b6570f465f96d1298a7a700bd7620db79d9b6d4c21"},
+  {"path":"platform/evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json","sha256":"68b17292d67744e253ac95bdf869a3ee26c4c27625c062a9c42dfa018a55a0a5"},
+  {"path":"platform/evaluation/protocols/gfm67-ranking-walk-forward-v1.json","sha256":"fca2fefb8b40be9322c6d504d9e81e8bcf8b71c6fd4a96b2a0684898e210920a"}
+ ],
+ "measures": [
+  {
+   "kind": "portfolio",
+   "id": "best-minus-worst",
+   "title": "Return of the best-ranked shares minus the worst-ranked shares, after costs",
+   "meaning": "What was gained or lost after all charged costs, compared with the starting amount. Below zero is a loss.",
+   "better": {"side":"higher","because":"A higher number means that more was left after costs."},
+   "test": {
+    "id": "gfm67-ranking-walk-forward",
+    "name": "Month-by-month test on made-up shares",
+    "protocol": null,
+    "outcome": {"text":"passed","source":1,"place":"status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"inconclusive","source":0,"place":"status"}],
+    "note": null
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public synthetic","source":2,"place":"dataRights.scope"}},
+   "units": [{"label":"share of the amount, for one period","stated":[{"text":"return_ratio","source":1,"place":"contract.metrics[2].unit"}]}],
+   "rows": [
+    {
+     "label": "Average of all periods",
+     "figures": [
+      {"role":"model","label":"Ranking of the model","value":"0.025771527777777775","unit":"share of the amount, for one period","range":null,"source":1,"place":"methods.globalWinsor.summary.meanTopMinusBottomNet","missing":null},
+      {"role":"baseline","label":"Ranking by earlier price gains only","value":"0.014078472222222221","unit":"share of the amount, for one period","range":null,"source":1,"place":"methods.momentumOnly.summary.meanTopMinusBottomNet","missing":null},
+      {
+       "role": "difference",
+       "label": "Model minus comparison (above zero: the model did better)",
+       "value": "0.011693055555555555",
+       "unit": "share of the amount, for one period",
+       "range": {"low":"0.001997222222222222","high":"0.023419444444444444","place":"contract.metrics[2].interval"},
+       "source": 1,
+       "place": "contract.metrics[2].value",
+       "missing": null
+      },
+      {"role":"other","label":"Model without the limit on extreme values","value":"0.01819583333333333","unit":"share of the amount, for one period","range":null,"source":1,"place":"methods.globalRaw.summary.meanTopMinusBottomNet","missing":null},
+      {"role":"other","label":"Model with limits inside each industry","value":"0.022480555555555556","unit":"share of the amount, for one period","range":null,"source":1,"place":"methods.sectorWinsor.summary.meanTopMinusBottomNet","missing":null}
+     ],
+     "about": [{"label":"Periods","text":"12","source":1,"place":"methods.globalWinsor.summary.periods"}],
+     "outcome": {"text":"passed","source":1,"place":"contract.criterionOutcomes[\"net-spread-advantage\"]"},
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Ranking the same shares by their earlier price gains only.",
+    "facts": [
+     {"label":"In the test plan","text":"Momentum-only uses identical observations, membership, minimum coverage and global 10/90 winsorisation. Momentum is available to every ranked security. No weight fitting or tuning.","source":2,"place":"comparison.rule"}
+    ]
+   },
+   "sample": {"state":"recorded","text":null,"facts":[{"label":"Periods","text":"12","source":1,"place":"contract.metrics[2].denominator"},{"label":"Made-up shares","text":"40","source":2,"place":"universeSize"}]},
+   "range": {
+    "state": "recorded",
+    "text": "The range comes from drawing the periods again many times.",
+    "facts": [{"label":"Level of the range","text":"0.95","source":2,"place":"bootstrap.level"},{"label":"Times drawn","text":"2000","source":2,"place":"bootstrap.replications"}]
+   },
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07","source":2,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [
+    {"text":"Synthetic data only. The invented return mechanism rewards its own latent factors.","source":2,"place":"limits[0]"},
+    {"text":"No empirical trading performance or actionable trade recommendation.","source":2,"place":"limits[1]"},
+    {"text":"No overlapping outcome windows. The percentile interval is exploratory on a small declared sample.","source":2,"place":"limits[3]"}
+   ],
+   "notMeasured": [],
+   "costs": {"state":"recorded","text":null,"facts":[{"label":"Cost for each position that is replaced, as a fraction of its amount","text":"0.0020","source":2,"place":"metrics.costPerReplacedLeg"}]},
+   "period": {
+    "state": "recorded",
+    "text": "The dates are made up.",
+    "facts": [
+     {"label":"Start of the first period","text":"2028-01-04","source":1,"place":"methods.globalWinsor.periods[0].asOfDate"},
+     {"label":"End of the last period","text":"2028-12-25","source":1,"place":"methods.globalWinsor.periods[11].outcomeEndDate"}
+    ]
+   },
+   "notice": "Made-up prices. Not real market history and not a forecast."
+  },
+  {
+   "kind": "accuracy",
+   "id": "order-match",
+   "title": "Match between the ranking and the later returns",
+   "meaning": "How well the order in which the method ranked the assets matched the order of their later returns. 1 is the same order, 0 is no link and -1 is the reverse order.",
+   "better": {"side":"higher","because":"1 would mean that the order was exactly right."},
+   "test": {
+    "id": "gfm67-ranking-walk-forward",
+    "name": "Month-by-month test on made-up shares",
+    "protocol": null,
+    "outcome": {"text":"passed","source":1,"place":"status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"inconclusive","source":0,"place":"status"}],
+    "note": null
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"public synthetic","source":2,"place":"dataRights.scope"}},
+   "units": [{"label":"from -1 to 1","stated":[]}],
+   "rows": [
+    {
+     "label": "Average of all periods",
+     "figures": [
+      {"role":"model","label":"Ranking of the model","value":"0.3198129003337074","unit":"from -1 to 1","range":null,"source":1,"place":"methods.globalWinsor.summary.meanIc","missing":null},
+      {"role":"baseline","label":"Ranking by earlier price gains only","value":"0.24828412056905771","unit":"from -1 to 1","range":null,"source":1,"place":"methods.momentumOnly.summary.meanIc","missing":null},
+      {"role":"other","label":"Model without the limit on extreme values","value":"0.2828148250314222","unit":"from -1 to 1","range":null,"source":1,"place":"methods.globalRaw.summary.meanIc","missing":null},
+      {"role":"other","label":"Model with limits inside each industry","value":"0.2751399426300805","unit":"from -1 to 1","range":null,"source":1,"place":"methods.sectorWinsor.summary.meanIc","missing":null}
+     ],
+     "about": [{"label":"Periods","text":"12","source":1,"place":"methods.globalWinsor.summary.periodsWithIc"}],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Ranking the same shares by their earlier price gains only.",
+    "facts": [
+     {"label":"In the test plan","text":"Momentum-only uses identical observations, membership, minimum coverage and global 10/90 winsorisation. Momentum is available to every ranked security. No weight fitting or tuning.","source":2,"place":"comparison.rule"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [{"label":"Periods","text":"12","source":1,"place":"methods.globalWinsor.summary.periodsWithIc"},{"label":"Made-up shares","text":"40","source":2,"place":"universeSize"}]
+   },
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-07","source":2,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [{"text":"Synthetic data only. The invented return mechanism rewards its own latent factors.","source":2,"place":"limits[0]"}],
+   "notMeasured": []
+  }
+ ],
+ "unread": [],
+ "attempts": [{"study":"gfm67-ranking-walk-forward","trial":true,"text":"inconclusive","source":0,"place":"status"}],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}
