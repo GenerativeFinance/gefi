@@ -44,6 +44,8 @@ export function sweepSummary(sweep: readonly { period: string; outcome: string; 
 }
 export const schedulesResponse = z.object({ schedules: z.array(scheduleResponse) });
 export type Schedule = z.infer<typeof scheduleResponse>;
+/** The exact files that the reviewers decide on. */
+export const filesResponse = z.object({ reportId: z.string(), manifestDigest: z.string(), files: z.array(z.object({ path: z.string(), text: z.string() })) });
 export const openedResponse = z.object({ copyId: z.string(), outcome: z.literal("served"), files: z.array(z.object({ path: z.string(), text: z.string() })) });
 export const copyResponse = z.object({ copyId: z.string(), copyDigest: z.string(), projection });
 export const acknowledgedResponse = z.object({ copyId: z.string(), noticeWaiting: z.boolean() });

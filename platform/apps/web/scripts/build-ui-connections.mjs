@@ -72,6 +72,7 @@ export function problems(data = DATA, all = pages(), routes = apiRoutes()) {
     if (action.test && ![join(web, "scripts", action.test), join(src, "lib", action.test)].some(existsSync)) found.push(`${action.route}: no test ${action.test}`);
   }
   for (const gap of data.gaps) if (gap.api && !routes.has(gap.api)) found.push(`gap "${gap.need}": the service has no route ${gap.api}`);
+  for (const design of data.designs) for (const route of design.pages) if (!byRoute.has(route)) found.push(`#${design.issue}: no such page ${route}`);
   for (const page of all) if (page.sends && !listed.has(page.route) && !data.noCall[page.route]) found.push(`${page.route}: sends requests and has no row in ui-connections.json`);
   for (const route of Object.keys(data.noCall)) if (!byRoute.get(route)?.sends || listed.has(route)) found.push(`${route}: the exception in noCall is no longer needed`);
   return found;
@@ -115,6 +116,13 @@ ${table(["Page", "Sign-in", "Loading", "Empty", "Error"], data.pages.map((p) => 
 ## Not connected yet
 
 ${table(["Need", "Service route today", "State"], data.gaps.map((g) => [g.need, g.api ? `\`${g.api}\`` : "none", g.state]))}
+
+## Designs that are not complete
+
+One row for each design issue that was open on 27 December 2026. "Waits for" says what has to happen first. The script checks that each page
+exists. It does not check the rest of a row, so read the issue before you start.
+
+${table(["Issue", "Pages", "Still missing", "Waits for"], data.designs.map((d) => [`#${d.issue}`, d.pages.map((page) => `\`${page}\``).join(", ") || "none", d.missing, d.detail ? `${d.waitsFor}: ${d.detail}` : d.waitsFor]))}
 
 ## Pages that call no service for their records
 

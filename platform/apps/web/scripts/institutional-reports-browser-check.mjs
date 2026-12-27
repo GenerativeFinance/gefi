@@ -189,6 +189,20 @@ try {
   await chair.getByRole("button", { name: "Record decision" }).click();
   await chair.getByText("Decision recorded.").waitFor();
   assert.match(await chair.getByRole("list", { name: "Conditions" }).innerText(), /Deposit received · due 2098-01-01 · open/);
+  // Before an error is recorded, the page shows what uses the run; reading it changes nothing.
+  await chair.getByRole("button", { name: "See what uses this run" }).click();
+  await chair.getByText("1 report uses this run, and 0 funding applications.").waitFor();
+  assert.equal(await chair.getByRole("list", { name: "What uses this run" }).getByRole("link").count(), 1);
+  // The files of a version that is not released say so in their name.
+  await chair.getByRole("button", { name: "Read the files" }).click();
+  await chair.getByText(/^\d+ files read\.$/).waitFor();
+  const saved = chair.waitForEvent("download");
+  await chair.getByRole("link", { name: /^Save / }).first().click();
+  assert.match((await saved).suggestedFilename(), /^not-released-/);
+  await chair.route("**/files", route => route.fulfill({ status: 404, json: { error: "report_not_found" } }));
+  await chair.getByRole("button", { name: "Read the files" }).click();
+  await chair.getByRole("link", { name: /^Save / }).first().waitFor({ state: "detached" });
+  await chair.unroute("**/files");
   await chair.getByText("Record an error in the run", { exact: true }).click();
   await chair.getByLabel("What is wrong", { exact: true }).fill("Receipts were entered in thousands");
   await chair.getByRole("button", { name: "Record error" }).click();

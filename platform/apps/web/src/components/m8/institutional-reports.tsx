@@ -5,6 +5,7 @@ import type { z } from "zod";
 import { cashCall, formatMinor, projectsResponse } from "@/lib/m8/authorized-cash";
 import { endsReading, acknowledgedResponse, AUDIENCE, copyResponse, explain, idList, impactResponse, inboxResponse, openedResponse, questionsResponse, reportResponse, reportsResponse, type InboxCopy, type Projection, type Report } from "@/lib/m8/institutional-reports";
 import { ReportSchedules } from "./report-schedules";
+import { ReportFiles, RunUses } from "./institutional-report-reads";
 import { ServiceProblem } from "./service-problem";
 import { StatePanel } from "./state-panel";
 import { addressedRecord, nameRecord, UnlistedProject, useProjectAddress } from "./use-project-address";
@@ -123,6 +124,7 @@ function Reports() {
         <Figures projection={report.projection} />
         <ul className="xs mu">{report.limitations.map(text => <li key={text}>{text}</li>)}</ul>
       </section>
+      <ReportFiles key={`${report.reportId} ${report.revision} ${report.status}`} base={base} reportId={report.reportId} revision={report.revision} released={report.status === "released"} />
       <section className="card col" aria-labelledby="report-review">
         <h2 className="b" id="report-review">Review</h2>
         <p className="sm">{report.review.approvals.length} of {report.review.approvalsRequired} required approvals. {report.review.dissentRule === "blocks" ? "One disagreement stops the report." : "A disagreement is recorded and shown with the report."}</p>
@@ -200,6 +202,7 @@ function Reports() {
             <SourceFields /><label className="col sm">What was wrong<input className="btn" name="reason" required maxLength={2000} /></label>
             <button className="btn wrap" disabled={busy}>Prepare corrected version</button>
           </form></details>
+        <RunUses key={`${report.source.runId} ${report.status}`} projectId={report.projectId} runId={report.source.runId} />
         {report.blocked.includes("source_held") ? <details><summary className="sm b">Clear the recorded error</summary>
           <form className="col" onSubmit={submit(form => mark("releases", { reason: field(form, "reason") }))}>
             <label className="col sm">Why the run is right<input className="btn" name="reason" required maxLength={2000} /></label>

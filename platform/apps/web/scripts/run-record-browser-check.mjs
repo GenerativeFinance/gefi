@@ -24,6 +24,17 @@ try {
     assert.match(await focusedText(page), new RegExp(passed.runId));
     assert.equal(await page.locator('[data-testid="evidence-items"] dt').count(), 12);
     assert.match(await page.locator("#item-8").innerText(), /Not recorded for this run\. No run kind records redacted logs yet\./);
+    // The model's own warnings are shown before anyone relies on the figures; an unread list is never worded as "none".
+    await page.getByRole("heading", { name: "Warnings kept with this run", level: 2 }).waitFor();
+    await page.getByTestId("receipt-warnings").getByText(/^(The model reported no warnings\.|This model does not report warnings in its output\.)/).waitFor();
+    if (width === WIDTHS[0]) {
+      await page.route("**/warnings", (route) => route.fulfill({ status: 503, json: { error: "unavailable" } }));
+      await page.reload();
+      await page.getByText(/The stored warnings could not be read, so this run may have some\./).waitFor();
+      await page.unroute("**/warnings");
+      await pressKey(page, page.getByRole("button", { name: "Read warnings again" }));
+      await page.getByTestId("receipt-warnings").getByText(/^(The model reported no warnings\.|This model does not report warnings in its output\.)/).waitFor();
+    }
     await pressKey(page, page.getByRole("button", { name: "Read stored evidence", exact: true }));
     await state(page, "G11-S14.match").waitFor();
     assert.ok((await page.getByTestId("read-result").innerText()).includes(passed.receipt.artifact.sha256));
