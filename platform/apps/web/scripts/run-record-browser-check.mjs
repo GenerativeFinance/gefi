@@ -55,6 +55,22 @@ try {
     await page.context().close();
   }
 
+  // The other model of the round pack, GF-M38, shows the same twelve items: each has a value, or says why it has none.
+  const runway = await api.run("runway-1_0_0", northwind.results.runway.base.input);
+  for (const [model, version, run] of [["GF-M32", "vc-valuation-1_0_0", passed], ["GF-M38", "runway-1_0_0", runway]]) {
+    const { page } = await person("analyst");
+    await page.goto(href(run.runId));
+    await state(page, "G11-S10.partial").waitFor();
+    const items = await page.locator('[data-testid="evidence-items"] dd').allInnerTexts();
+    assert.equal(items.length, 12, model);
+    for (const [index, item] of items.entries()) assert.match(item, /^(?!Not recorded for this run)\S|^Not recorded for this run\. \S/, `${model} item ${index + 1}`);
+    assert.ok(items[0].includes(version), items[0]);
+    await page.getByRole("button", { name: "Read stored evidence", exact: true }).click();
+    await state(page, "G11-S14.match").waitFor();
+    assert.ok((await page.getByTestId("read-result").innerText()).includes(run.receipt.artifact.sha256), model);
+    await page.context().close();
+  }
+
   // A run that failed keeps its reason and says that no output exists.
   const analyst = await person("analyst"), { page } = analyst;
   await page.goto(href(failed.runId));
