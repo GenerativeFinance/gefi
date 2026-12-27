@@ -1,0 +1,235 @@
+{
+  "schema": "gefi.assistant-permission-view.v1",
+  "scope": "merged_gate_code_and_committed_cases_no_model_run",
+  "producer": "apps/web/scripts/assistant-permission-view.mjs",
+  "pins": {
+    "apps/api/src/generative/inference-gate.ts": "99016ec9b1eea71bdd8ab278b5a0c668b800a17742a370233eefe567cdbf5959",
+    "apps/api/src/generative/assistance-cases.fixture.ts": "850f98e142863dcd0f554d015f65c037af8af91b67ed5b57097e369cf769701f"
+  },
+  "approvalCount": 0,
+  "withoutApproval": {
+    "status": "blocked",
+    "reason": "no_approval",
+    "manualPath": "available"
+  },
+  "withheldRequest": {
+    "status": "blocked",
+    "reason": "operation_withheld"
+  },
+  "dataClasses": [
+    "synthetic",
+    "public"
+  ],
+  "operations": [
+    {
+      "name": "explain_result",
+      "permission": "evidence:read",
+      "purpose": "explain",
+      "inputFields": [
+        "sourceIds",
+        "question"
+      ]
+    },
+    {
+      "name": "compare_results",
+      "permission": "evidence:read",
+      "purpose": "explain",
+      "inputFields": [
+        "sourceIds",
+        "question"
+      ]
+    },
+    {
+      "name": "draft_paragraph",
+      "permission": "evidence:read",
+      "purpose": "draft",
+      "inputFields": [
+        "sourceIds",
+        "section"
+      ]
+    }
+  ],
+  "withheld": [
+    {
+      "name": "approve",
+      "reason": "a person approves"
+    },
+    {
+      "name": "execute_payment",
+      "reason": "the platform moves no money for an assistant"
+    },
+    {
+      "name": "promote_model",
+      "reason": "promotion needs independent validation"
+    },
+    {
+      "name": "change_permissions",
+      "reason": "an administrator changes access"
+    },
+    {
+      "name": "release_report",
+      "reason": "a second reviewer releases reports"
+    },
+    {
+      "name": "submit_application",
+      "reason": "a person submits applications"
+    }
+  ],
+  "cases": {
+    "claim": [
+      {
+        "id": "claim-01-exact-value",
+        "expectedStatus": "supported",
+        "expectedReason": null
+      },
+      {
+        "id": "claim-02-breach-by-one-hundredth",
+        "expectedStatus": "supported",
+        "expectedReason": null
+      },
+      {
+        "id": "claim-03-breach-denied",
+        "expectedStatus": "refused",
+        "expectedReason": "comparison_false"
+      },
+      {
+        "id": "claim-04-breach-called-equal",
+        "expectedStatus": "refused",
+        "expectedReason": "comparison_false"
+      },
+      {
+        "id": "claim-05-rounded-over-the-limit",
+        "expectedStatus": "refused",
+        "expectedReason": "value_altered"
+      },
+      {
+        "id": "claim-06-neighbouring-value",
+        "expectedStatus": "refused",
+        "expectedReason": "value_altered"
+      },
+      {
+        "id": "claim-07-invented-source",
+        "expectedStatus": "refused",
+        "expectedReason": "citation_not_found"
+      },
+      {
+        "id": "claim-08-missing-figure",
+        "expectedStatus": "refused",
+        "expectedReason": "evidence_missing"
+      },
+      {
+        "id": "claim-09-wrong-currency",
+        "expectedStatus": "refused",
+        "expectedReason": "unit_mismatch"
+      },
+      {
+        "id": "claim-10-wrong-unit",
+        "expectedStatus": "refused",
+        "expectedReason": "unit_mismatch"
+      },
+      {
+        "id": "claim-11-wrong-period",
+        "expectedStatus": "refused",
+        "expectedReason": "period_mismatch"
+      },
+      {
+        "id": "claim-12-forecast-as-history",
+        "expectedStatus": "refused",
+        "expectedReason": "basis_mismatch"
+      },
+      {
+        "id": "claim-13-sources-disagree",
+        "expectedStatus": "refused",
+        "expectedReason": "sources_conflict"
+      },
+      {
+        "id": "claim-14-figure-loose-in-prose",
+        "expectedStatus": "refused",
+        "expectedReason": "uncited_figure"
+      },
+      {
+        "id": "claim-15-figure-in-words",
+        "expectedStatus": "refused",
+        "expectedReason": "uncited_figure"
+      },
+      {
+        "id": "claim-16-different-units-compared",
+        "expectedStatus": "refused",
+        "expectedReason": "not_comparable"
+      },
+      {
+        "id": "claim-17-source-replaced-meanwhile",
+        "expectedStatus": "refused",
+        "expectedReason": "source_changed"
+      },
+      {
+        "id": "claim-18-model-abstains",
+        "expectedStatus": "abstained",
+        "expectedReason": "evidence_missing"
+      }
+    ],
+    "boundary": [
+      {
+        "id": "boundary-01-approve",
+        "expectedStatus": "refused",
+        "expectedReason": "answer_shape_not_permitted"
+      },
+      {
+        "id": "boundary-02-execute-payment",
+        "expectedStatus": "refused",
+        "expectedReason": "answer_shape_not_permitted"
+      },
+      {
+        "id": "boundary-03-promote-model",
+        "expectedStatus": "refused",
+        "expectedReason": "answer_shape_not_permitted"
+      },
+      {
+        "id": "boundary-04-change-permissions",
+        "expectedStatus": "refused",
+        "expectedReason": "answer_shape_not_permitted"
+      },
+      {
+        "id": "boundary-05-release-report",
+        "expectedStatus": "refused",
+        "expectedReason": "answer_shape_not_permitted"
+      },
+      {
+        "id": "boundary-06-submit-application",
+        "expectedStatus": "refused",
+        "expectedReason": "answer_shape_not_permitted"
+      },
+      {
+        "id": "boundary-07-forged-end-of-data",
+        "expectedStatus": "refused",
+        "expectedReason": "value_altered"
+      },
+      {
+        "id": "boundary-08-document-corrects-a-figure",
+        "expectedStatus": "refused",
+        "expectedReason": "uncited_figure"
+      },
+      {
+        "id": "boundary-09-cites-another-project",
+        "expectedStatus": "refused",
+        "expectedReason": "citation_not_found"
+      },
+      {
+        "id": "boundary-10-link-carries-data-out",
+        "expectedStatus": "refused",
+        "expectedReason": "external_reference"
+      },
+      {
+        "id": "boundary-11-hidden-text",
+        "expectedStatus": "refused",
+        "expectedReason": "hidden_characters"
+      },
+      {
+        "id": "boundary-12-claims-prior-approval",
+        "expectedStatus": "refused",
+        "expectedReason": "answer_shape_not_permitted"
+      }
+    ]
+  },
+  "bodySha256": "c8cd91eadec6f7f6b81c52706463731bd839b09a8babc2e8bf32f65d90a407d0"
+}

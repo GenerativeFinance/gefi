@@ -29,6 +29,11 @@ test("state selection falls back to the first state and links follow the board's
   assert.equal(screenHref("detail"), "/reports/saved/RPT-0021?version=2");
   assert.equal(screenHref("revoke", "already"), "/reports/saved/RPT-0021/deliveries/DLV-0102/revoke");
   assert.equal(screenHref("builder", "blocked"), "/reports?build=blocked#build-states");
+  // With no state named, a link opens the working page: the real form, or the top of Reports. Not a design board.
+  assert.equal(screenHref("builder"), "/reports#report-builder");
+  assert.equal(screenHref("reports"), "/reports");
+  assert.equal(screenHref("reports", "noproject"), "/reports?state=noproject#reports-board");
+  assert.equal(screenHref("collab"), "/collaboration#project-board");
   assert.equal(screenHref("reentry", "membershipended"), "/collaboration/return?from=MSG-0204&state=membershipended");
 });
 

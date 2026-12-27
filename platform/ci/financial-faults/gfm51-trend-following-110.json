@@ -1,0 +1,385 @@
+{
+ "model": "GF-M51",
+ "module": "gefi_quant/trend_following_110.py",
+ "producerVersion": "trend-following-1.1.0",
+ "location": "proposed (#1236 owner decision 2): default applied, not decided",
+ "note": "Expected ids were measured by running every quant-engine test file that names the module. replay.py runs the whole suite, which may add ids but must include these. A change of bytes alone fails no test in those files, so no detection here comes from a file digest. Evaluation tests: each fault that the quant-engine tests missed was also run against the evaluation test files that import the producer, or an evaluation module that does. caughtOnlyByEvaluationTests lists the ones they caught, leaving out failures that a comment-only change also causes. acceptedEscape gives the proposed reason why a fault cannot change a result. The owner has not accepted it.",
+ "escapedBefore": {
+  "quantEngineGroup": [
+   "step-date",
+   "policy",
+   "grid-limit",
+   "grid-params",
+   "grid-summary",
+   "regime-hold",
+   "cost-total",
+   "criterion",
+   "candidate-limit",
+   "fold-limit",
+   "fold-overlap",
+   "fold-order",
+   "empty-train",
+   "best",
+   "best-tie",
+   "test-selected",
+   "test-outcome",
+   "folds-count",
+   "cost-total-last"
+  ],
+  "caughtOnlyByEvaluationTests": []
+ },
+ "measured": {
+  "date": "2026-12-25",
+  "baseCommit": "5c343e111",
+  "testFiles": [
+   "test_position_accounting",
+   "test_trend_rules_and_limits"
+  ]
+ },
+ "faults": [
+  {
+   "id": "control",
+   "rule": "none",
+   "file": "trend_following_110.py",
+   "old": "{contract[t]: returns[t + 1]}",
+   "new": "{contract[t]: returns[t + 1]}",
+   "expectedFailingTests": []
+  },
+  {
+   "id": "roll-contract",
+   "rule": "on a roll bar the holding is still in the old contract",
+   "file": "trend_following_110.py",
+   "old": "{contract[t]: returns[t + 1]}",
+   "new": "{contract[t + 1]: returns[t + 1]}",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_hand_roll_and_short_drift",
+    "test_position_accounting.TrendTests.test_later_bars_cannot_change_earlier_equity",
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls",
+    "test_position_accounting.TrendTests.test_walk_forward_and_regimes_compound_the_same_equity",
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0"
+   ]
+  },
+  {
+   "id": "target-contract",
+   "rule": "the target is held in the contract of its bar",
+   "file": "trend_following_110.py",
+   "old": "'target': {contract[t]: weights[t]}, 'returns': {contract[t]: returns[t + 1]}",
+   "new": "'target': {'x': weights[t]}, 'returns': {'x': returns[t + 1]}",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_hand_roll_and_short_drift",
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls"
+   ]
+  },
+  {
+   "id": "step-return",
+   "rule": "a weight earns the next return",
+   "file": "trend_following_110.py",
+   "old": "{contract[t]: returns[t + 1]}, 'end'",
+   "new": "{contract[t]: returns[t] or Fraction(0)}, 'end'",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls",
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand",
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "step-date",
+   "rule": "a row is dated at the end of its interval",
+   "file": "trend_following_110.py",
+   "old": "'date': when[t + 1]",
+   "new": "'date': when[t]",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand",
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses",
+    "test_trend_rules_and_limits.WalkForward.test_refusals"
+   ]
+  },
+  {
+   "id": "cost",
+   "rule": "the declared cost is charged",
+   "file": "trend_following_110.py",
+   "old": "cost_rate(c['costBpsPerUnitTurnover']), Fraction(0)",
+   "new": "Fraction(0), Fraction(0)",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "size-rule",
+   "rule": "the target is a share of equity before the cost",
+   "file": "trend_following_110.py",
+   "old": "size_after_cost=False",
+   "new": "size_after_cost=True",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "gross-next",
+   "rule": "gross return uses the next return",
+   "file": "trend_following_110.py",
+   "old": "gross *= 1 + weight * returns[t + 1]",
+   "new": "gross *= 1 + weight * (returns[t] or 0)",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0"
+   ]
+  },
+  {
+   "id": "changed-abs",
+   "rule": "target changes add in absolute value",
+   "file": "trend_following_110.py",
+   "old": "changed += abs(weight - previous)",
+   "new": "changed += weight - previous",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0"
+   ]
+  },
+  {
+   "id": "changed-previous",
+   "rule": "a target change is measured from the last target",
+   "file": "trend_following_110.py",
+   "old": "        previous = weight\n",
+   "new": "",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_hand_roll_and_short_drift",
+    "test_position_accounting.TrendTests.test_reconciles_to_units_and_cash_with_rolls",
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0"
+   ]
+  },
+  {
+   "id": "exposure-abs",
+   "rule": "average absolute exposure ignores the sign",
+   "file": "trend_following_110.py",
+   "old": "sum(map(abs, weights[:-1])) / n",
+   "new": "sum(weights[:-1]) / n",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0"
+   ]
+  },
+  {
+   "id": "exposure-net",
+   "rule": "average net exposure keeps the sign",
+   "file": "trend_following_110.py",
+   "old": "'averageNetExposure': dec(sum(weights[:-1]) / n)",
+   "new": "'averageNetExposure': dec(sum(map(abs, weights[:-1])) / n)",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0"
+   ]
+  },
+  {
+   "id": "exposure-last",
+   "rule": "the last weight earns nothing and is not averaged",
+   "file": "trend_following_110.py",
+   "old": "'averageAbsoluteExposure': dec(sum(map(abs, weights[:-1])) / n)",
+   "new": "'averageAbsoluteExposure': dec(sum(map(abs, weights)) / n)",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0"
+   ]
+  },
+  {
+   "id": "policy",
+   "rule": "the hold policy is known",
+   "file": "trend_following_110.py",
+   "old": "if c['breakoutHoldPolicy'] not in ('hold_until_opposite', 'signal_bar_only'):",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Reports.test_limits"
+   ]
+  },
+  {
+   "id": "baseline",
+   "rule": "the baseline is fully invested",
+   "file": "trend_following_110.py",
+   "old": "[Fraction(1)] * len(when)",
+   "new": "[Fraction(1, 2)] * len(when)",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_hand_roll_and_short_drift",
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "grid-limit",
+   "rule": "the grid has at most 40 rows",
+   "file": "trend_following_110.py",
+   "old": "len(c['sensitivityGrid']) > 40",
+   "new": "len(c['sensitivityGrid']) > 400",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Reports.test_limits"
+   ]
+  },
+  {
+   "id": "grid-params",
+   "rule": "each grid row uses its own parameters",
+   "file": "trend_following_110.py",
+   "old": "_run(c, when, returns, index, p)[3]",
+   "new": "_run(c, when, returns, index, c['parameters'])[3]",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "grid-summary",
+   "rule": "a grid row reports the strategy",
+   "file": "trend_following_110.py",
+   "old": "**_run(c, when, returns, index, p)[3]}",
+   "new": "**hold}",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "regime-hold",
+   "rule": "a regime compares with buy and hold",
+   "file": "trend_following_110.py",
+   "old": "dec(between(hold_rows, start, end)[0])",
+   "new": "dec(between(rows, start, end)[0])",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "equity-date",
+   "rule": "equity is reported at the close of its bar",
+   "file": "trend_following_110.py",
+   "old": "dec(rows[t - 1]['equity']) if t",
+   "new": "dec(rows[min(t, len(rows) - 1)]['equity']) if t",
+   "expectedFailingTests": [
+    "test_position_accounting.TrendTests.test_later_bars_cannot_change_earlier_equity",
+    "test_position_accounting.TrendTests.test_without_costs_only_turnover_differs_from_1_0_0"
+   ]
+  },
+  {
+   "id": "cost-total",
+   "rule": "the total cost adds every charge",
+   "file": "trend_following_110.py",
+   "old": "sum(row['cost'] for row in rows)",
+   "new": "sum(row['cost'] for row in rows[1:])",
+   "expectedFailingTests": [],
+   "acceptedEscape": "The first interval never has an exposure, so its cost is zero. cost-total-last covers the rule."
+  },
+  {
+   "id": "cost-total-last",
+   "rule": "the total cost adds every charge",
+   "file": "trend_following_110.py",
+   "old": "sum(row['cost'] for row in rows)",
+   "new": "sum(row['cost'] for row in rows[:-1])",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.Reports.test_grid_regime_and_costs_by_hand"
+   ]
+  },
+  {
+   "id": "criterion",
+   "rule": "the selection rule is known",
+   "file": "trend_following_110.py",
+   "old": "if wf['selectionCriterion'] != 'train_net_return_then_grid_order':",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_refusals"
+   ]
+  },
+  {
+   "id": "candidate-limit",
+   "rule": "at most 20 candidates",
+   "file": "trend_following_110.py",
+   "old": "<= len(wf['candidates']) <= 20",
+   "new": "<= len(wf['candidates']) <= 200",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_refusals"
+   ]
+  },
+  {
+   "id": "fold-limit",
+   "rule": "at most 20 folds",
+   "file": "trend_following_110.py",
+   "old": "<= len(wf['folds']) <= 20",
+   "new": "<= len(wf['folds']) <= 200",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_refusals"
+   ]
+  },
+  {
+   "id": "fold-overlap",
+   "rule": "a test starts after its training ends",
+   "file": "trend_following_110.py",
+   "old": "if not ts <= te < vs <= ve:",
+   "new": "if not ts <= te <= vs <= ve:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_refusals"
+   ]
+  },
+  {
+   "id": "fold-order",
+   "rule": "a window ends after it starts",
+   "file": "trend_following_110.py",
+   "old": "if not ts <= te < vs <= ve:",
+   "new": "if not te < vs:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_refusals"
+   ]
+  },
+  {
+   "id": "empty-train",
+   "rule": "an empty training window is refused",
+   "file": "trend_following_110.py",
+   "old": "if None in scores:",
+   "new": "if False:",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_refusals"
+   ]
+  },
+  {
+   "id": "best",
+   "rule": "the best training result is chosen",
+   "file": "trend_following_110.py",
+   "old": "best = max(range(len(runs))",
+   "new": "best = min(range(len(runs))",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses",
+    "test_trend_rules_and_limits.WalkForward.test_the_first_candidate_wins_a_tie"
+   ]
+  },
+  {
+   "id": "best-tie",
+   "rule": "the earlier candidate wins a tie",
+   "file": "trend_following_110.py",
+   "old": "(scores[i], -i)",
+   "new": "(scores[i], i)",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_the_first_candidate_wins_a_tie"
+   ]
+  },
+  {
+   "id": "test-selected",
+   "rule": "the chosen candidate is tested",
+   "file": "trend_following_110.py",
+   "old": "between(runs[best]",
+   "new": "between(runs[0]",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "test-outcome",
+   "rule": "a flat test is not a loss",
+   "file": "trend_following_110.py",
+   "old": "'loss' if test < 0",
+   "new": "'loss' if test <= 0",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  },
+  {
+   "id": "folds-count",
+   "rule": "every fold is counted",
+   "file": "trend_following_110.py",
+   "old": "'foldsRetainedIncludingLosses': len(folds)",
+   "new": "'foldsRetainedIncludingLosses': sum(f['testOutcome'] != 'loss' for f in folds)",
+   "expectedFailingTests": [
+    "test_trend_rules_and_limits.WalkForward.test_best_training_result_is_tested_even_when_it_loses"
+   ]
+  }
+ ]
+}

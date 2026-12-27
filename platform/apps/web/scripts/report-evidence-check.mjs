@@ -199,6 +199,8 @@ try {
       name: "Selected numerical evidence",
     });
     const rows = evidence.locator("tbody tr");
+    // The page can show its content a moment after it has loaded.
+    await rows.first().waitFor();
     assert.equal(
       await rows.count(),
       example.observedTypeScript.projection.periods.length,

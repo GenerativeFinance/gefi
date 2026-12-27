@@ -2,6 +2,7 @@ export * from "./schema";
 export * from "./repository";
 export * from "./tenant-client";
 export * from "./migration-state";
+export * from "./personal-store";
 
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -137,6 +138,15 @@ export type MemoryStore = {
   cashRuns: CashRunRow[];
   cashReviews: CashReviewRow[];
   cashReviewDecisions: CashReviewDecisionRow[];
+  fundingRecords: FundingRecordRow[];
+  reportRecords: ReportRecordRow[];
+  controlRecords: ControlRecordRow[];
+  datasetUploadRecords: DatasetUploadRecordRow[];
+  auditExportRecords: AuditExportRecordRow[];
+  fundingGaps: FundingGapRow[];
+  datedViews: DatedViewRow[];
+  accessElevations: AccessElevationRow[];
+  accessChangeReceipts: AccessChangeReceiptRow[];
   modelActivations: ModelActivationRow[];
   modelActivationRevocations: ModelActivationRevocationRow[];
   modelUseThresholds: ModelUseThresholdRow[];
@@ -146,6 +156,9 @@ export type MemoryStore = {
   modelUseReleases: ModelUseReleaseRow[];
   modelUseReleaseOutcomes: ModelUseReleaseOutcomeRow[];
   cashReplays: CashReplayRow[];
+  valuationReplays: ValuationReplayRow[];
+  evidenceReviews: EvidenceReviewRow[];
+  evidenceReviewDecisions: EvidenceReviewDecisionRow[];
   domainProjects: DomainProjectRow[];
   projectNames: ProjectNameRow[];
   projectGrants: ProjectGrantRow[];
@@ -222,6 +235,15 @@ export function createMemoryStore(): MemoryStore {
   cashRuns: [],
   cashReviews: [],
   cashReviewDecisions: [],
+  fundingRecords: [],
+  reportRecords: [],
+  controlRecords: [],
+  datasetUploadRecords: [],
+  auditExportRecords: [],
+  fundingGaps: [],
+  datedViews: [],
+  accessElevations: [],
+  accessChangeReceipts: [],
   modelActivations: [],
   modelActivationRevocations: [],
   modelUseThresholds: [],
@@ -231,6 +253,9 @@ export function createMemoryStore(): MemoryStore {
   modelUseReleases: [],
   modelUseReleaseOutcomes: [],
   cashReplays: [],
+  valuationReplays: [],
+  evidenceReviews: [],
+  evidenceReviewDecisions: [],
   domainProjects: [],
   projectNames: [],
   projectGrants: [],
@@ -391,6 +416,23 @@ export type CashReplayRow = {
   createdBy: string; createdAt: Date; completedAt: Date | null;
 };
 
+/** #1265: one replay of a stored valuation run. The runner columns are set together, once something was executed. */
+export type EvidenceReviewRow = {
+  id: string; organizationId: string; projectId: string; subjectKind: string; subjectId: string; resultId: string; scope: string;
+  subjectDigest: string; runCreatedBy: string; requestedBy: string; reviewerIds: string[]; reason: string; protocol: string | null;
+  idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+export type EvidenceReviewDecisionRow = {
+  id: string; organizationId: string; projectId: string; reviewId: string; actorId: string; actorRole: string; actorPermissions: string[];
+  decision: string; reason: string; createdAt: Date;
+};
+export type ValuationReplayRow = {
+  id: string; organizationId: string; projectId: string; originalRunId: string; originalAttemptId: string; manifestId: string;
+  attemptId: string; outputReceiptId: string | null; idempotencyKey: string; requestDigest: string; binding: unknown; result: unknown;
+  runnerSourceRevision: string | null; runnerSourceDigest: string | null; runnerEngineSha256: string | null; runnerEnvironmentDigest: string | null;
+  createdBy: string; createdAt: Date; completedAt: Date | null;
+};
+
 export type CashRunRow = {
   id: string;
   organizationId: string;
@@ -408,6 +450,63 @@ export type CashRunRow = {
   createdAt: Date;
 };
 
+/** What one change of a person's access ended (#1517). */
+export type AccessChangeReceiptRow = {
+  id: string; organizationId: string; userId: string; kind: "role" | "removal" | "grant_revocation"; actorId: string; plan: unknown; planSha256: string;
+  sessionsEnded: number; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+
+/** One event of a request for temporary access (#1517). */
+export type AccessElevationRow = {
+  id: string; organizationId: string; elevationId: string; kind: "requested" | "approved" | "declined" | "ended";
+  projectId: string; actorId: string; record: Record<string, unknown>; createdAt: Date;
+};
+
+/** What was known here at one cutoff (#1538). The record is null only after retention deleted it. */
+export type DatedViewRow = {
+  id: string; organizationId: string; projectId: string; datasetId: string; purpose: string; cutoff: Date; viewSha256: string; recordSha256: string;
+  record: unknown; actorId: string; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+/** One funding gap that the API calculated from two stored cash results (#1568). The content is null only after retention deleted it. */
+export type FundingGapRow = {
+  id: string; organizationId: string; projectId: string; calculationSha256: string; datedRunId: string; planRunId: string;
+  request: unknown; result: unknown; actorId: string; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+/** One application's funding history (#1569-#1573). `record` is null only after retention deleted the content. */
+export type FundingRecordRow = {
+  id: string; organizationId: string; projectId: string; applicationId: string; sequence: number;
+  kind: "package" | "notice" | "review" | "export" | "withdrawal" | "submission" | "obligations" | "obligation";
+  actorId: string; record: unknown; recordDigest: string; previousDigest: string | null; packageDigest: string | null;
+  decision: "approve" | "reject" | null; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+/** One report's history (#1551-#1553), or the error holds on one run (#1556). `record` is null only after retention deleted the content. */
+export type ReportRecordRow = {
+  id: string; organizationId: string; projectId: string; reportId: string; sequence: number;
+  kind: "issue" | "review" | "withdrawal" | "copy" | "copy_review" | "revocation" | "opening" | "acknowledgment" | "question" | "hold" | "release" | "schedule" | "occurrence";
+  actorId: string; record: unknown; recordDigest: string; previousDigest: string | null;
+  /** What the record is about: the revision, the copy, or for a hold the run's output. */
+  subjectDigest: string | null; copyId: string | null; outcome: string | null; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+/** One project's obligations and controls history (#1555). `record` is null only after retention deleted the content. */
+export type ControlRecordRow = {
+  id: string; organizationId: string; projectId: string; sequence: number;
+  kind: "obligation" | "control" | "evidence" | "evidence_withdrawal" | "test" | "exception" | "case_step" | "grant";
+  /** The obligation, control or reader. For a control, `outcome` is its owner. */
+  subjectId: string; outcome: string | null; actorId: string; record: unknown; recordDigest: string; previousDigest: string | null;
+  idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+/** One organization's audit export decisions and frozen exports (#1557). Exported rows are never stored. */
+export type AuditExportRecordRow = {
+  id: string; organizationId: string; sequence: number; kind: "granted" | "revoked" | "protected" | "released" | "exported"; subjectId: string;
+  actorId: string; record: unknown; recordDigest: string; previousDigest: string | null; idempotencyKey: string; inputHash: string; createdAt: Date;
+};
+/** One upload's history (#1536), from its grant to its review, withdrawal or expiry. The file bytes are not here: see `UploadObjects`. */
+export type DatasetUploadRecordRow = {
+  id: string; organizationId: string; projectId: string; uploadId: string; sequence: number;
+  kind: "grant" | "part" | "completed" | "checked" | "reviewed" | "withdrawn" | "expired";
+  outcome: string | null; actorId: string; record: unknown; recordDigest: string; previousDigest: string | null;
+  idempotencyKey: string; inputHash: string; createdAt: Date;
+};
 /** One immutable request to review the exact output bytes of one cash run. */
 export type CashReviewRow = {
   id: string;

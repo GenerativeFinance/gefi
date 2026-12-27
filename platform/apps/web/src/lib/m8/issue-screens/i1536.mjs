@@ -365,7 +365,9 @@ const R = (() => {
     const p = problems(x.f),
       n = normalize(x.f);
     if (p.length || n.refused) return out.concat(p.length ? p : [{ code: n.refused, where: n.where }]);
-    for (const e of reconcile(n.rows, x.control || CONTROL).exceptions) out.push({ code: "exception", text: e });
+    // owner decision: any difference above zero blocks until it is explained for exactly this file, or corrected
+    const told = !!x.own && x.own.file === fileFp(x.f);
+    for (const e of reconcile(n.rows, x.control || CONTROL).exceptions) if (!told) out.push({ code: "exception", text: e });
     for (const w of warnings(x.f)) {
       const a = (x.answers || []).filter((q) => q.key === w.key).at(-1);
       if (!a) out.push({ code: "QUESTION_OPEN", key: w.key });
@@ -854,7 +856,7 @@ const FL = R.FILES,
 const F0 = () => ({ ow: "", av: "", ar: "", sp: "new", dc: false, err: {}, mg: {} });
 const Z0 = () => ({ fn: 2, own: null, ans: [], seen: null, adm: null, del: null, wd: false, ev: [] });
 // ---- one reading of the state; headline, figures, lists, buttons and refusals all use these
-const X = (Z) => ({ f: FL[Z.fn], answers: Z.ans, removed: !!Z.del, permitted: !Z.wd }),
+const X = (Z) => ({ f: FL[Z.fn], own: Z.own, answers: Z.ans, removed: !!Z.del, permitted: !Z.wd }),
   BL = (Z) => R.blocks(X(Z)),
   EXC = (b) => b.filter((x) => x.code === "exception");
 const ANW = (v) => (v === "separate" ? "two separate invoices" : "the same invoice twice"),
@@ -865,7 +867,7 @@ const ANW = (v) => (v === "separate" ? "two separate invoices" : "the same invoi
 const LAST = (Z) => Z.ans[Z.ans.length - 1] || null,
   QK = (Z) => {
     const a = LAST(Z);
-    return a ? a.answer + "|" + a.reason : "";
+    return JSON.stringify([Z.own ? Z.own.reason : "", a ? a.answer + "|" + a.reason : ""]);
   };
 const ST = (Z) => (Z.del ? "gone" : Z.adm ? (Z.wd ? "paused" : "in") : BL(Z).length ? "blocked" : "ready");
 const MIS = (Z) => (!Z.seen || Z.del || Z.adm ? "" : Z.seen.fp !== FP[Z.fn] ? "file" : Z.seen.q !== QK(Z) ? "answer" : "");
@@ -895,10 +897,7 @@ const NEXT = (Z) => {
           ? "file 3 still has both INV-3107 and INV-3108 and stays blocked."
           : "a corrected file without LN-08 would still have both INV-3107 and INV-3108, so it would be blocked too."),
     };
-  if (EXC(b).length)
-    return Z.own
-      ? { k: "send", t: "Next: R. Lindqvist sends a corrected file." }
-      : { k: "own", t: "Next: A. Okafor takes responsibility for the difference. Then R. Lindqvist sends a corrected file." };
+  if (EXC(b).length) return { k: "own", t: "Next: A. Okafor explains the difference, or R. Lindqvist sends a corrected file." };
   if (b.length) return { k: "ans", t: "Next: A. Okafor answers the question about INV-3107 and INV-3108." };
   return { k: "adm", t: "Next: M. Haddad opens file " + Z.fn + ", checks it and admits it." };
 };
@@ -966,7 +965,7 @@ const RW = {
 };
 const BW = (b, Z) =>
   b.code === "exception"
-    ? { w: "Difference.", t: EX(b.text, R.normalize(FL[Z.fn]).rows), c: REDC }
+    ? { w: "Not explained.", t: EX(b.text, R.normalize(FL[Z.fn]).rows), c: REDC }
     : b.code === "QUESTION_OPEN"
       ? { w: "Question.", t: "Are INV-3107 and INV-3108 two separate invoices? A. Okafor answers.", c: AMB }
       : b.code === "CONFIRMED_DUPLICATE"
@@ -994,9 +993,9 @@ const OWN = (Z, w, why) => {
     : ev(
         Z,
         "11:05",
-        "A. Okafor took responsibility for the difference in file 2. Reason: " + dot(r.reason),
-        { own: { by: w, reason: r.reason, at: AFT(Z, "11:05") } },
-        "A. Okafor took responsibility for the difference in file 2. The reason was removed with the file.",
+        "A. Okafor explained the difference in file 2: " + dot(r.reason),
+        { own: { by: w, reason: r.reason, file: r.file, at: AFT(Z, "11:05") } },
+        "A. Okafor explained the difference in file 2. The explanation was removed with the file.",
       );
 };
 const SEND = (Z, w, which) => {
@@ -1004,7 +1003,6 @@ const SEND = (Z, w, which) => {
   if (closed(Z)) return no(closed(Z));
   if (Z.wd) return no("PERMISSION_WITHDRAWN");
   if (Z.fn !== 2) return no("sent");
-  if (!Z.own) return no("needs_owner");
   if (which === "same") return no("same");
   return ev(
     Z,
@@ -1072,15 +1070,14 @@ const WHY = (c, Z, r) =>
     NOT_REMOVER: "Only R. Lindqvist or A. Okafor can delete this upload.",
     gone: "This upload was deleted.",
     admitted: "This file is already admitted.",
-    owned: "Responsibility is already taken for this file.",
+    owned: "The difference in this file is already explained.",
     NO_DIFFERENCE: "This file has no difference.",
     sent: "The corrected file is already here.",
-    needs_owner: "A. Okafor must take responsibility first.",
     same: "Refused. This is exactly file 2 again, so it corrects nothing.",
     PERMISSION_WITHDRAWN: "Refused. Permission for the source is withdrawn.",
     unchanged: "This answer and reason are already kept.",
     not_opened: "Open the file first.",
-    CONTENT_MISMATCH: "The file or an answer has changed since you opened it. Open it again.",
+    CONTENT_MISMATCH: "The file, an explanation or an answer has changed since you opened it. Open it again.",
     BLOCKED:
       "Not admitted. " +
       PL(((r && r.blocks) || []).length, "point") +
@@ -1095,11 +1092,10 @@ const DO = (...f) =>
       return r.Z || z;
     }, Z0()),
   EXA = DO(
-    (z) => OWN(z, "ao", "LN-08 repeats LN-04. Send a list without LN-08"),
     (z) => SEND(z, "rl", "new"),
     (z) => ANSW(z, "ao", "separate", "Two deliveries on one day, both on our own list"),
   );
-const EXS = Object.assign({}, EXA, { seen: { fp: FP[2], no: 2, q: "" } });
+const EXS = Object.assign({}, EXA, { seen: { fp: FP[2], no: 2, q: QK(Z0()) } });
 // ---- totals of a changed list, and tests
 const chg = (f, e, j, v) =>
     R.file(
@@ -1157,7 +1153,10 @@ const TEST = (k) => {
   const w = [];
   if (k === "pay2") w.push("The row count now matches by accident, because LN-08 is one too many. A matching count alone proves nothing.");
   if (k === "ln10") w.push("Northwind\u2019s own list holds both invoices, so that list would have to change too.");
-  return { t: "Blocked by " + PL(r.exceptions.length, "difference") + ".", l: [...r.exceptions.map((e) => EX(e, n.rows)), ...w] };
+  return {
+    t: "Blocked by " + PL(r.exceptions.length, "difference") + " until explained or corrected.",
+    l: [...r.exceptions.map((e) => EX(e, n.rows)), ...w],
+  };
 };
 const CN = [
   "Plain list with a split payment",
@@ -1331,6 +1330,7 @@ export class Screen extends ScreenLogic {
       nx = NEXT(Z),
       bl = live && !Z.adm ? BL(Z) : [],
       ec = EXC(bl).length,
+      xp = !!Z.own && Z.fn === 2, // the difference is explained, and still in the totals
       oq = bl.filter((q) => q.code === "QUESTION_OPEN").length,
       od = bl.filter((q) => q.code === "CONFIRMED_DUPLICATE").length,
       cur = FL[Z.fn],
@@ -1385,7 +1385,7 @@ export class Screen extends ScreenLogic {
           };
     // ---- decision
     const more = (n) => U(Math.abs(n)) + (n > 0 ? " more" : " less") + " owed by customers than Northwind\u2019s own customer list",
-      agr = "File " + Z.fn + " agrees with Northwind\u2019s own totals";
+      agr = xp ? "The difference in file 2 is explained" : "File " + Z.fn + " agrees with Northwind\u2019s own totals";
     const hT =
       st === "gone"
         ? "No. UPL-0118 was deleted before it was admitted."
@@ -1420,8 +1420,8 @@ export class Screen extends ScreenLogic {
         !Z.del,
       ],
       [
-        "2. Totals agree",
-        st === "gone" ? "Not reached" : ec ? "No, " + U(dR) + " too much" : "Yes, to the cent",
+        "2. Totals agree or are explained",
+        st === "gone" ? "Not reached" : ec ? "No, " + U(dR) + " too much" : xp ? "Explained, " + U(dR) + " too much" : "Yes, to the cent",
         live && !Z.adm ? !ec : !!Z.adm,
       ],
       [
@@ -1453,7 +1453,9 @@ export class Screen extends ScreenLogic {
           n === 1
             ? "Refused, " + PL(R.problems(f).length, "problem") + ". No totals"
             : n === 2
-              ? PL(R.parse(f).exceptions.length, "difference") + (f3 ? ", replaced by file 3" : "")
+              ? PL(R.parse(f).exceptions.length, "difference") +
+                (Z.own ? ", explained" : "") +
+                (f3 ? ", replaced by file 3" : Z.adm ? ", admitted" : "")
               : Z.adm
                 ? "Agrees, admitted"
                 : "Agrees (simulated)",
@@ -1603,13 +1605,18 @@ export class Screen extends ScreenLogic {
         d: r.invoice + ", " + WD(r.date) + (i && f3 ? ". Gone in file 3" : ""),
         c: i ? REDC : GRY,
       }));
-    const owA = !Z.own && !closed(Z),
-      owT = Z.own ? "A. Okafor, 15 Dec 2026, " + Z.own.at.replace("After", "after") + " UTC (simulated). Reason: " + dot(Z.own.reason) : "";
-    const sdA = !!Z.own && !f3 && !closed(Z) && !Z.wd,
+    const owA = !Z.own && !f3 && !closed(Z),
+      owT =
+        f3 && !Z.own
+          ? "Not needed. The corrected file has no difference."
+          : Z.own
+            ? "A. Okafor, 15 Dec 2026, " + Z.own.at.replace("After", "after") + " UTC (simulated). Explanation: " + dot(Z.own.reason)
+            : "";
+    const sdA = !f3 && !closed(Z) && !Z.wd,
       sdT = f3
         ? "File 3 arrived at " + HM(FL[3].done) + " UTC (simulated). It has " + b3.rows + " rows and agrees."
-        : !Z.own
-          ? "Possible after A. Okafor takes responsibility."
+        : closed(Z)
+          ? "Not possible any more. This upload is " + (Z.del ? "deleted." : "admitted.")
           : Z.wd
             ? "Not possible while permission for the source is withdrawn."
             : "A new permission to send would run from " +
@@ -1620,15 +1627,15 @@ export class Screen extends ScreenLogic {
               (DUP(Z) ? " As answered below, it would be blocked too." : "");
     const owGo = () => {
       if (s.who === "ao" && owA && !s.ow.trim()) {
-        bad("ow", "Give a reason. It is kept with the correction.");
+        bad("ow", "Write an explanation. It is kept with the file.");
         return;
       }
       rec(
         "D",
         "md",
         OWN(Z, s.who, s.ow),
-        "took responsibility for the difference (simulated).",
-        (z) => "A. Okafor now stands for this correction. The difference still blocks file 2. " + NEXT(z).t,
+        "explained the difference (simulated).",
+        (z) => "The difference is explained. It stays in the totals and no longer blocks file 2. " + NEXT(z).t,
         { ow: "" },
       );
     };
@@ -1654,7 +1661,7 @@ export class Screen extends ScreenLogic {
           "A change to either line would end it. "
         : "") +
       "Same customer, date and amount, but different numbers. " +
-      (ec ? "This is not part of the " + U(dR) + " difference." : "All totals agree with both lines in.");
+      (dR ? "This is not part of the " + U(dR) + " difference." : "All totals agree with both lines in.");
     const two2 = [wq.a, wq.b].map((r) => ({
         w: "Cell " + r.cell + ", " + r.entry_id,
         n: r.invoice,
@@ -1708,7 +1715,7 @@ export class Screen extends ScreenLogic {
             Z.fn +
             " before you decide."
           : mi === "answer"
-            ? "A. Okafor answered the question after you opened the file. Nothing was admitted. Open it again before you decide."
+            ? "A. Okafor added an explanation or an answer after you opened the file. Nothing was admitted. Open it again before you decide."
             : "";
     const adT = Z.adm
       ? "M. Haddad admitted file " + Z.adm.no + " at 11:30 UTC (simulated)."
@@ -1717,13 +1724,17 @@ export class Screen extends ScreenLogic {
         : "Nobody can admit file " + Z.fn + " yet. " + PL(bl.length, "point") + (bl.length === 1 ? " blocks it." : " block it.");
     const adP = Z.adm
       ? "The admission covers exactly this content. Any other file needs a new check."
-      : "R. Lindqvist sent the file, so they cannot admit it. A. Okafor stands for the totals and the answer, so they cannot either. M. Haddad admits exactly the content they opened.";
+      : "R. Lindqvist sent the file, so they cannot admit it. A. Okafor stands for the totals, the explanation and the answer, so they cannot either. M. Haddad admits exactly the content they opened.";
     const opY = !!Z.seen && !mi,
       opD = kv([
         ["File", String(Z.fn) + ", " + PL(cur.rows.length, "row")],
         ["Fingerprint", FP[Z.fn]],
         ["Closing cash", U(bC.cash.closing) + (dC ? ", does not agree" : ", agrees")],
-        ["Customers owe", U(bC.receivable.closing) + (dR ? ", " + U(dR) + " too high" : ", agrees")],
+        [
+          "Customers owe",
+          U(bC.receivable.closing) + (dR ? ", " + U(dR) + " too high" + (xp ? ", explained" : ", not explained") : ", agrees"),
+        ],
+        ...(xp ? [["Explanation", dot(Z.own.reason)]] : []),
         ["Question", la ? ANC(la.answer) + ". " + dot(la.reason) : "Open"],
       ]);
     const opGo = () =>
@@ -1769,7 +1780,7 @@ export class Screen extends ScreenLogic {
     const tk = TEST(s.tk),
       pass = CR.filter((r) => r.pass).length,
       cL = CR.filter((r) => s.cf === "all" || r.k === s.cf),
-      CFW = { all: "All", accepted: "Accepted", exceptions: "Blocked by a difference", refused: "Refused" };
+      CFW = { all: "All", accepted: "Accepted", exceptions: "Blocked, not explained", refused: "Refused" };
     const so = R.safeText(s.st),
       bt = s.st ? R.badText(s.st) : null,
       ty = TRY(s.ta);
@@ -1839,7 +1850,7 @@ export class Screen extends ScreenLogic {
           k2s: !live
             ? "The totals went with the file"
             : dR
-              ? "Customer balance, file " + Z.fn + " shows " + (dR > 0 ? "more" : "less")
+              ? "Customer balance, file " + Z.fn + " shows " + (dR > 0 ? "more" : "less") + (xp ? ", explained" : ", not explained")
               : "File " + Z.fn + " agrees to the cent",
           k3: live ? (dC ? U(bC.cash.closing) : "Agrees") : "Removed",
           k3s: live ? U(bC.cash.closing) + " in file " + Z.fn + " and at the bank" : "The totals went with the file",
@@ -1867,7 +1878,15 @@ export class Screen extends ScreenLogic {
             st === "gone"
               ? [["UPL-0118", "Deleted by " + PP[Z.del.by] + " (simulated)"]]
               : Z.adm
-                ? [["UPL-0118", "File " + Z.adm.no + " was admitted. Files 1 and 2 stay blocked"]]
+                ? [
+                    [
+                      "UPL-0118",
+                      "File " +
+                        Z.adm.no +
+                        " was admitted. " +
+                        (Z.adm.no === 2 ? "File 1 stays refused" : "File 1 stays refused, and file 3 replaced file 2"),
+                    ],
+                  ]
                 : [
                     ["Sent by", "R. Lindqvist, complete at " + HM(cur.done) + " UTC"],
                     ["Holds", PL(cur.rows.length, "row") + ", " + cur.bytes.toLocaleString("en-US") + " bytes, 1 to 30 Nov 2026"],
@@ -1887,7 +1906,10 @@ export class Screen extends ScreenLogic {
                 : "No run can use the waiting file. " +
                   (st === "gone"
                     ? "It was deleted, so DS-081 was not made."
-                    : "Once " + (f3 ? "file 3" : "a corrected file") + " is admitted, it becomes DS-081 version 1."),
+                    : "Once file " +
+                      Z.fn +
+                      (f3 || xp ? "" : " is explained or a corrected file is sent, and one of them") +
+                      " is admitted, it becomes DS-081 version 1."),
           acI: !!Z.adm,
           acD: Z.adm
             ? kv([
@@ -1895,6 +1917,7 @@ export class Screen extends ScreenLogic {
                 ["From", "UPL-0118, file " + Z.adm.no],
                 ["Admitted by", "M. Haddad, 11:30 UTC (simulated)"],
                 ["Fingerprint", Z.adm.fp],
+                ...(xp ? [["Difference kept", U(dR) + " too much, explained by A. Okafor"]] : []),
               ])
             : [],
           blY: bl.length > 0,
@@ -1938,21 +1961,25 @@ export class Screen extends ScreenLogic {
           tr,
           toT,
           toR,
-          diH: f3
-            ? "How was the " + U(b2.receivable.difference) + " settled?"
-            : "Why does " + U(b2.receivable.difference) + " block, and who can settle it?",
+          diH:
+            f3 || Z.own
+              ? "How was the " + U(b2.receivable.difference) + " settled?"
+              : "Why does " + U(b2.receivable.difference) + " block, and what ends that?",
           diT: f3
             ? "By a corrected file. File 3 no longer has " + du[1].entry_id + ", and no difference is left."
-            : "One invoice is listed twice. Only a corrected file settles that.",
+            : Z.own
+              ? "By an explanation. The difference stays in file 2, and it no longer blocks."
+              : "One invoice is listed twice, and nobody has explained it yet. An explanation or a corrected file ends the block.",
+          dfB: !f3 && !Z.own,
           dup,
           duT:
             "This explains all " +
             PL(R.parse(FL[2]).exceptions.length, "difference") +
             ": one repeated line. Cash is right, because the invoice is not paid yet.",
-          owD: !!Z.own,
+          owD: !!Z.own || f3,
           owT,
           owA,
-          aO: ask("ao", "A. Okafor, the controller, stands for a correction. This does not accept the difference.", "ow"),
+          aO: ask("ao", "A. Okafor, the controller, explains a difference.", "ow"),
           ow: s.ow,
           setOw: ed("ow"),
           owGo: once(owGo),
@@ -1966,8 +1993,6 @@ export class Screen extends ScreenLogic {
             ["same", "File 2 again, unchanged"],
           ].map(([q, t]) => chO(s.sp === q, t, () => set({ sp: q, mg: {}, err: {} }))),
           sdGo: once(sdGo),
-          sdM: nx.k === "send",
-          sdL: nx.k !== "send",
           mD: say_("D"),
           quT,
           quP,
@@ -2012,6 +2037,7 @@ export class Screen extends ScreenLogic {
                     : "DS-081 version 1, snapshot " + Z.adm.snapshot + ", in PRJ-026",
                 ],
                 ["Fingerprint", Z.adm.fp],
+                ...(xp ? [["Explanation covered", dot(Z.own.reason)]] : []),
                 ["Answer covered", ANC(la.answer) + ". " + dot(la.reason)],
               ])
             : [],
@@ -2070,7 +2096,7 @@ export class Screen extends ScreenLogic {
             CC_("accepted") +
             " are accepted, " +
             CC_("exceptions") +
-            " are blocked by a difference and " +
+            " are blocked by a difference that nobody has explained and " +
             CC_("refused") +
             " are refused.",
           cfs: Object.keys(CFW).map((q) => chO(s.cf === q, CFW[q] + " (" + CC_(q) + ")", () => set({ cf: q }))),

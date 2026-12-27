@@ -21,7 +21,7 @@ The code is `funding-workflow.ts` and `funding-lifecycle.ts` in `platform/packag
 
 ## Source evidence
 
-- An application names the digest of one funding-gap calculation (#1568). Export recomputes that digest from the output it is given. That shows the file has not changed since its digest was made. It does not show that GeFi made the calculation, so the reviewer has to check the amounts against the source runs.
+- An application names the digest of one funding-gap calculation (#1568). Export recomputes that digest from the output it is given. That only shows that the file agrees with its own digest. The stored service below also requires a gap that GeFi calculated itself.
 - The calculation must be for the same project and currency, and both of its source runs must still be approved. A corrected run, or one whose approval was withdrawn, stops the export.
 - `gapCoverage` compares the request with the gap. Money expected on or after the breach day leaves the whole gap open. It says nothing about whether an award is likely.
 - The tests read the output of the Python calculation, and a Python test reproduces that file.
@@ -55,7 +55,7 @@ The code is `funding-workflow.ts` and `funding-lifecycle.ts` in `platform/packag
 
 ## Not done
 
-- No storage, route or UI. `funding-brief.ts` still keeps drafts in the browser tab.
+- No UI. `funding-brief.ts` still keeps drafts in the browser tab.
 - Permitted funding activities depend on #1254, which is unanswered.
 - Caller-supplied times, grants and notices are trusted here. A service must supply them.
 
@@ -66,3 +66,37 @@ From `platform/packages/schemas`:
 ```sh
 pnpm exec vitest run src/domain/funding-workflow.test.ts src/domain/funding-lifecycle.test.ts
 ```
+
+## Stored applications
+
+`apps/api/src/funding-records.ts` keeps each application as one append-only history in `domain_funding_records` (migration `0065_funding_records`). It stores the package and its funding-gap calculation, the notice check, the review, the export, the manual submission records and the award obligations. `funding-routes.ts` serves it.
+
+- **Rules:** the service applies the reference functions above. The database repeats the ones a direct writer could skip: the order of the history, an independent reviewer, an approved package and the reviewed notice before an export, an export before a stated submission, and nothing after a withdrawal or a deletion. It cannot check who a direct writer claims to be.
+- **People:** the server sets the actor and the time. Reading needs `runs:read` and `evidence:read`; writing adds `evidence:write`; reviewing needs `results:review` instead. No new permission was added.
+- **Review:** a reviewer can read the whole package, the notice and the calculation first. The approval covers the notice facts on record at that moment, so a changed deadline, ceiling or state needs a new review. One reviewer's refusal stands until that person approves or a new package is prepared.
+- **Source evidence:** an export needs both cash results behind the gap calculation to have an approved review at that moment, by the rules of the cash service. A later rejection, or a reviewer who loses access, stops the next export. The gap must also be one that GeFi calculated and stored, or the export stops with `gap_not_calculated_here`.
+- **Obligations:** newly accepted terms need a new set of obligations, with its own evidence and review. Until then the old set is marked as not current.
+- **Shortlist:** lists the project's applications and their stages, for people who can read that project. It does not rank them. One damaged history is named as unavailable and does not hide the others. An application id belongs to its project.
+- **Deletion:** the only permitted change to a row is `gefi_operator` clearing `record`. The digests, people, times and audit events stay. After that the application cannot be read, exported or continued. The job that clears content must take the organization's write lock, so that no write is in progress. Nothing here decides when deletion is due.
+
+`scripts/test-funding-records.sh` runs the tests as the restricted application role, restarts PostgreSQL and reads the records back. The cash approvals in that test are inserted rows, not the result of real cash runs.
+
+## Stored funding gaps (#1568)
+
+`apps/api/src/funding-gaps.ts` calculates a 13-week gap from two stored cash results and keeps it in `domain_funding_gaps` (migration `0071_funding_gaps`). The routes are `POST` and `GET /v1/projects/:projectId/funding/gaps` and `GET …/gaps/:gapId`.
+
+- **What the caller gives:** the two run ids, the entity, the cutoff, the first day, the reserve, the restricted part of the opening balance with its source, the class of every one-off receipt, and up to 12 hypothetical contributions. The amounts and dates come only from the stored results.
+- **What is refused:** a result that is not approved now, data from after the cutoff, data whose use is no longer permitted, an unclassified one-off receipt, runs of different scenarios, and a plan whose monthly totals differ.
+- **Same day:** a result records days, not hours. Payments count before receipts of the same day.
+- **Not counted:** restricted cash, and any grant, credit or equity that is not settled. They stay listed with a zero cash effect. Hypothetical contributions are separate cases and never change the base.
+- **Reading** one gap calculates it again. A changed approval, source or data right stops it. The list shows digests, not amounts.
+- `project-funding-gap.ts` returns the same output and digest as `gefi_quant.project_funding_gap`. The test compares both on the committed fixture, a real run and 300 generated schedules.
+
+Limits:
+
+- The restricted amount and the receipt classes are the caller's statements. A reviewer has to check them.
+- With one run as both schedules, the monthly comparison only shows that the run agrees with itself. The answer says so in `planIsIndependent`.
+- A contribution is one receipt. Fees, repayment, debt limits and dilution are not calculated.
+- Project, infrastructure and renewable cases (GF-M42 to GF-M44) are not supported.
+
+`scripts/test-institutional-reports.sh` runs the tests with real cash runs.

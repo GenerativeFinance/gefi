@@ -1076,7 +1076,9 @@ function View({ v }: { v: Values }) {
               </button>
               {v.src?.open ? (
                 <div style={st.disclosureBody}>
-                  <p style={st.smallMuted}>The field names come from proposed change #1905, which is not in the product.</p>
+                  <p style={st.smallMuted}>
+                    The field names come from #1905, which is on main as an offline reference. Nothing in the product calls it.
+                  </p>
                   {v.wide ? (
                     <table className={css.table} style={st.tableClip}>
                       <caption style={st.caption}>Values and sources</caption>

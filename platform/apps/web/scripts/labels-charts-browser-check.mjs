@@ -53,6 +53,7 @@ const measure = () => page.evaluate(() => {
     const s = getComputedStyle(el);
     if (s.display === "none" || s.visibility === "hidden") continue;
     if (el.closest(".sr-only,.skip-link")) continue;
+    if (s.position === "absolute" && s.clip === "rect(0px, 0px, 0px, 0px)") continue; // visually hidden under a CSS module name: an empty clip draws nothing
     if ((s.overflowX === "hidden" || s.overflowX === "clip") && s.textOverflow !== "ellipsis" && el.scrollWidth > el.clientWidth + 1) clipped.push(name(el));
   }
   return { overflow: document.documentElement.scrollWidth - vw, outside: top, clipped: clipped.slice(0, 8) };
