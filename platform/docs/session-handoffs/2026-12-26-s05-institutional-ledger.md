@@ -12,19 +12,20 @@ Each PR contains the ones above it. Use merge commits. They include main `586c28
 
 | PR | Head | Migration | What it adds |
 |---|---|---|---|
-| #2164 | `7455fa282` | 0065 to 0068 | Joins #2126, #2131, #2135 and #2137 (funding, reports, schedules, control register) to main |
-| #2170 | `2ecfa7b84` | 0069 | Stored upload quarantine (#1536) |
-| #2173 | `59b6f178a` | 0070 | Bounded audit exports (#1557) |
-| #2177 | `8d0a1d237` | 0071 | Funding gaps calculated from approved cash results (#1568) |
-| #2179 | `72a1523f6` | 0072 | Dated CSV uploads and stored dated views (#1538) |
-| #2184 | `9be8a5bc0` | none | Journey from an uploaded file to an audit export and the exit (#1579), with two fixes to the exit export |
-| #2186 | `f777cc374` | 0073 | Temporary project access that a second owner or admin approves (#1517) |
+| #2164 | `edbd04b0e` | 0065 to 0068 | Joins #2126, #2131, #2135 and #2137 (funding, reports, schedules, control register) to main |
+| #2170 | `247df8317` | 0069 | Stored upload quarantine (#1536) |
+| #2173 | `6f9da1af9` | 0070 | Bounded audit exports (#1557) |
+| #2177 | `8c43d849a` | 0071 | Funding gaps calculated from approved cash results (#1568) |
+| #2179 | `6b7f81fa0` | 0072 | Dated CSV uploads and stored dated views (#1538) |
+| #2184 | `a555f5df2` | none | Journey from an uploaded file to an audit export and the exit (#1579), with two fixes to the exit export |
+| #2186 | `68eee519c` | 0073 | Temporary project access that a second owner or admin approves (#1517) |
+| #2187 | `8a046d98d` | 0074 | A trial run and a receipt for each change of a person's access (#1517) |
 
 Numbers held by other open PRs: #2051 and #1972 use 0056 and 0057, #2130 uses 0058, #2111 uses 0060 and 0061, #2154 uses 0063 and 0064. The journal must stay in time order. If a lower number merges after this stack, its journal time must be moved later.
 
 ## Local results
 
-The rows are the heads each suite last ran on. The current heads add only a merge of main, after which the CI unit tests (2,370) and the type checks pass on #2186.
+The rows are the heads each suite last ran on. The last row is the current top of the stack, #2187, and includes every PR below it.
 
 PostgreSQL 16 on an unprivileged user, Node 22. Hosted CI uses Node 24.
 
@@ -40,6 +41,7 @@ PostgreSQL 16 on an unprivileged user, Node 22. Hosted CI uses Node 24.
 | `3cad1f3f1` | funding records and routes; reports, schedules, journey, restore; API | 20, 42 and 847 pass |
 | `74f7d55c0` | funding records, routes; reports, schedules, funding gaps, journey, restore; CI unit tests | 20, 55 and 2,362 pass |
 | `f47bfc8b6` | temporary access; project, member and review suites; row-level security, routes, exit; API; reports and journey | 9, 31, 201, 847 and 55 pass |
+| `8a046d98d` | access changes; temporary access; project and member suites; security, routes, exit; reports to restore; funding; API; CI unit tests | 7, 9, 27, 204, 55, 20, 847 and 2,370 pass |
 
 ## Defects found
 
@@ -48,6 +50,10 @@ PostgreSQL 16 on an unprivileged user, Node 22. Hosted CI uses Node 24.
 **Cleared uploads.** In #2170, once retention cleared one upload's records, listing and completing uploads failed for the whole project. #2179 fixes it.
 
 **Recalled model.** After a model's cash policy was revoked, its report stopped, but a funding package on the same run could still be exported. #2164 and #2177 now use the cash service's rule. The #1579 rehearsal found it.
+
+**Lost rejection.** A funding export ignored a cash rejection once its author had lost access. If another review of the same run was approved, removing the person who objected let the export through. #2164 now counts every rejection.
+
+**Open question.** A report names one cash review. It does not look at a rejection in another review of the same run, while a funding package does. The owner should say which rule holds.
 
 **Exit export.** Main now stops an exit at any unclassified table. This stack adds eight tables, and Git merged that without a conflict. Each PR now classifies its own tables.
 
@@ -64,7 +70,7 @@ The rows below were checked against main `8741668db` on 27 December: #61, #83, #
 | #1231 | Every sign-in state has a named test. Cases SR-01 to SR-04 cover stored cash, fund-cash and valuation runs. All on main | Check the dataset-rights part surface by surface, then an independent review |
 | #1275 | **Closed** 27 December, with hosted results | None |
 | #1276 | **Closed** 27 December, with hosted results | None |
-| #1517 | The access review is on main, but the head of #1903 has one more commit. #2186 adds temporary access with a second approver | Trial run with a receipt is next. The identity connection waits for the owner's choice of provider. The owner also decides whether making someone an owner or admin needs a second person |
+| #1517 | The access review is on main, but the head of #1903 has one more commit. #2186 adds temporary access with a second approver. #2187 adds the trial run and receipt | Screens. The identity connection and group mapping wait for the owner's choice of provider. The owner also decides whether making someone an owner or admin needs a second person |
 | #1518 | Exit export on main. Freeze and restore check in #2154. The stack adds its tables and uploaded files | #2154 |
 
 ### Financial data
@@ -142,9 +148,8 @@ The platform treats each missing item as a refusal: only fictional funders, only
 ## Next, in order
 
 1. #2154 and other PRs that add tables must classify them for the exit export too.
-2. Read the hosted checks of the seven PRs and fix what they find.
+2. Read the hosted checks of the eight PRs and fix what they find.
 3. #1538: bind a stored view to a backtest once #2051 is on main.
 4. #1579, after #2184: a challenger run, a spending cap on a job, measured thresholds, and the freeze from #2154.
 5. #1257 (owner and counsel): may results from an institution's own uploaded data be passed on? Until then no report copy or funding package can be made from them.
 6. #1537 on AI use, then #1558, #1567, #1570 and #1540.
-7. #1517: a trial run and a receipt for each access change.
