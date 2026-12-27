@@ -75,7 +75,7 @@ if (database) it("reopens two retained CECL cases through durable project eviden
   const principal = { organizationId: org, subject };
   const headers = { Authorization: "Bearer gho_eclfixture" };
   const security: ApiSecurity = {
-    mode: "authenticated", audience: scope.projectId,
+    mode: "authenticated", identityEnvironment: "dev", audience: scope.projectId,
     async verifyIdentity(request) {
       if (request.headers.get("authorization") !== headers.Authorization) return { active: false };
       const now = Math.floor(Date.now() / 1000);
