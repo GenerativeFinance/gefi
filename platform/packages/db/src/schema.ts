@@ -1228,6 +1228,27 @@ export const domainControlRecords = pgTable("domain_control_records", {
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
 ]);
 
+/** What was known here at a cutoff (#1538). Its rules are triggers in the migration. */
+export const domainDatedViews = pgTable("domain_dated_views", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  datasetId: text("dataset_id").notNull(),
+  purpose: text("purpose").notNull(),
+  cutoff: timestamp("cutoff", { withTimezone: true }).notNull(),
+  viewSha256: text("view_sha256").notNull(),
+  recordSha256: text("record_sha256").notNull(),
+  record: jsonb("record"),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  idempotencyKey: text("idempotency_key").notNull(),
+  inputHash: text("input_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_dated_view_idempotency").on(table.organizationId, table.actorId, table.idempotencyKey),
+  foreignKey({ name: "domain_dated_view_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
 /** Funding gaps calculated from stored cash results (#1568). Its rules are triggers in the migration. */
 export const domainFundingGaps = pgTable("domain_funding_gaps", {
   id: uuid("id").primaryKey(),

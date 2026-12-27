@@ -62,6 +62,7 @@ export const EXIT_TABLES: Record<string, Rule> = {
   domain_dataset_artifact_handling: { section: "datasets" },
   domain_dataset_upload_records: { section: "datasets" },
   domain_dataset_upload_objects: { section: "datasets", key: ["upload_id", "name"], batch: 8 },
+  domain_dated_views: { section: "datasets" },
   domain_run_manifests: { section: "runs" },
   domain_run_attempts: { section: "runs" },
   domain_run_outputs: { section: "runs" },

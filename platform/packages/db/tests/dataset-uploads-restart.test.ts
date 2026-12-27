@@ -18,7 +18,7 @@ describe.skipIf(!url || !handoff)("uploaded files after a restart", () => {
     const { id, waiting, sha256 } = JSON.parse(readFileSync(handoff!, "utf8")) as { id: string; waiting: string; sha256: string };
     const read = await as("analyst").rows(PROJECT, id);
     expect(read.sha256).toBe(sha256);
-    expect(read.rows.map(row => row.minor)).toEqual(["125000", "50000", "30010"]);
+    expect(read.rows.map(row => "minor" in row ? row.minor : null)).toEqual(["125000", "50000", "30010"]);
     expect((await as("controller").review(PROJECT, waiting, "after-restart", { decision: "admit", sha256: sha(ledger("tamper-b")), reason: "Reviewed after the restart" })).state).toBe("admitted");
   });
 });
