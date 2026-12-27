@@ -737,7 +737,7 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
                 expect(replay.status).toBe(200);
                 expect((await replay.json()).executionState).toBe('identity_mismatch');
             }
-        });
+        }, 60_000); // Eight whole release journeys: over the default five seconds on a busy runner.
         it('executes paper promotion, rollback and retirement with their own action and target', async () => {
             const research = await authorized('exec-lineage-research');
             const paper = await authorized('exec-lineage-paper', 'paper', research.authorization.id, 'promote', research.reviewId);
