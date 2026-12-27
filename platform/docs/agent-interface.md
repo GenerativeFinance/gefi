@@ -37,6 +37,9 @@ the call sees it in `GET /v1/audit`; an owner does not. The receipt names the to
 and two SHA-256 digests: one of the tool input as JSON and one of the result text. **It keeps no input or result.** The agent receives the
 same receipt, with its audit id, in the result's `_meta["gefi/receipt"]`.
 
+`GET /v1/agent/receipts` returns the caller's own receipts, newest first, at most 100, with `truncated` when older ones exist. Any member
+may call it, and it returns no one else's. **Administration → Activity** lists them under "Your agent activity".
+
 If the receipt cannot be stored, the agent gets `agent_receipt_unavailable` and no result. A change has by then already run on its own
 route and left that route's audit event. Sending the same idempotency key again returns it with a receipt and changes nothing more.
 
@@ -45,4 +48,4 @@ route and left that route's audit event. Sending the same idempotency key again 
 - Credentials for an agent alone, with fewer rights than the person. Today it holds all the rights that the tools above can use.
 - Sign-in discovery. The client must be given the person's token and, for a Google sign-in, the session id in `X-GeFi-Session`.
 - A budget for agents apart from the person's request limit. Every message and every run already counts against that limit.
-- A user-visible history page. The receipts are in `GET /v1/audit` for their caller, but no screen lists them yet.
+- Paging past the newest 100 receipts.
