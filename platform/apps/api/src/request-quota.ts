@@ -8,7 +8,7 @@ export const DEFAULT_QUOTA = { principal: { burst: 60, perMinute: 60 }, institut
 const MAX_RETRY_SECONDS = 60;
 
 /** Only changes count, because they start work. Session routes never count: a user can always sign in, sign out and revoke. */
-export const isQuotaRoute = (method: string, path: string) => !["GET", "HEAD", "OPTIONS"].includes(method) && !/^\/v1\/(?:browser-sessions(?:\/|$)|users\/[^/]+\/browser-sessions\/)/.test(path);
+export const isQuotaRoute = (method: string, path: string) => !["GET", "HEAD", "OPTIONS"].includes(method) && !/^\/v1\/(?:(?:browser-sessions|personal\/sessions)(?:\/|$)|users\/[^/]+\/browser-sessions\/)/.test(path);
 
 /** A limit for each verified person and each institution, held in this process. Several processes each hold their own, so this
  * bounds a burst and is not an exact allowance. The edge needs its own limit for callers that have not signed in. */

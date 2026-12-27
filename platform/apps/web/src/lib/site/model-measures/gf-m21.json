@@ -1,0 +1,243 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M21",
+ "slug": "merger-model",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/merger-accrual-observed.json","sha256":"70b726e561cfe29635358e1b572fcd4cf455c3bcee9502b57d5f98d524639123"},
+  {"path":"platform/services/quant-engine/tests/merger-forecast-observed.json","sha256":"126470386b92ab219a460967193b607e73fa16c0d5c8de2e5d7b53a23cb3a872"},
+  {"path":"platform/services/quant-engine/tests/merger-observed.json","sha256":"732662a9d183a893cb955db547686fcc3aa469cac0a0aed0802b98651ac92607"},
+  {"path":"platform/services/quant-engine/tests/record_model_evidence.py","sha256":"b808da9edbef14be66e9b6aac5fc0d81fb06b990c813a6344e44c38ea6d2d35d"}
+ ],
+ "measures": [
+  {
+   "kind": "speed",
+   "id": "examples-merger-accrual",
+   "title": "Time of one calculation: balance sheets after a deal",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"merger-accrual","name":"Worked examples: balance sheets after a deal","protocol":null,"outcome":{"text":"passed","source":0,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"synthetic-accounting-reference-1","source":0,"place":"cases[0].input.openingLedger.assets[0].sourceId"}},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.0006990830006543547","unit":"seconds","range":null,"source":0,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"three-statement-explicit-receivables-and-fair-charges","source":0,"place":"cases[0].id"},
+      {"label":"Version","text":"merger-accrual-1.0.0","source":0,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":0,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"0.00030704200617037714","unit":"seconds","range":null,"source":0,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"missing-opening-ledger","source":0,"place":"cases[1].id"},
+      {"label":"Version","text":"merger-accrual-1.0.0","source":0,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"unavailable_accrual_balance_sheets","source":0,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 3",
+     "figures": [{"role":"model","label":"Time","value":"0.0003652500017778948","unit":"seconds","range":null,"source":0,"place":"cases[2].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"wrong-accrual-cannot-be-a-plug","source":0,"place":"cases[2].id"},
+      {"label":"Version","text":"merger-accrual-1.0.0","source":0,"place":"cases[2].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"unavailable_accrual_balance_sheets","source":0,"place":"cases[2].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 4",
+     "figures": [{"role":"model","label":"Time","value":"3.875000402331352e-06","unit":"seconds","range":null,"source":0,"place":"cases[3].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"new-borrowing-contract-required","source":0,"place":"cases[3].id"},
+      {"label":"Version","text":"merger-accrual-1.0.0","source":0,"place":"cases[3].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"unavailable_accrual_balance_sheets","source":0,"place":"cases[3].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 5",
+     "figures": [{"role":"model","label":"Time","value":"0.0003792500065173954","unit":"seconds","range":null,"source":0,"place":"cases[4].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"half-even-postclose-income","source":0,"place":"cases[4].id"},
+      {"label":"Version","text":"merger-accrual-1.0.0","source":0,"place":"cases[4].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":0,"place":"cases[4].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 6",
+     "figures": [{"role":"model","label":"Time","value":"0.00036595801066141576","unit":"seconds","range":null,"source":0,"place":"cases[5].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"explicit-deferred-tax-benefit-not-cash","source":0,"place":"cases[5].id"},
+      {"label":"Version","text":"merger-accrual-1.0.0","source":0,"place":"cases[5].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":0,"place":"cases[5].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 7",
+     "figures": [{"role":"model","label":"Time","value":"0.000392542002373375","unit":"seconds","range":null,"source":0,"place":"cases[6].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"midperiod-postclose-retained-earnings-and-receivable-release","source":0,"place":"cases[6].id"},
+      {"label":"Version","text":"merger-accrual-1.0.0","source":0,"place":"cases[6].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":0,"place":"cases[6].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":0,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation.","In the recorded digits, e-06 means that the decimal point moves 6 places to the left."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":3,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":3,"place":"line 42"}]}
+  },
+  {
+   "kind": "speed",
+   "id": "examples-merger-forecast",
+   "title": "Time of one calculation: forecast for the months after a deal",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"merger-forecast","name":"Worked examples: forecast for the months after a deal","protocol":null,"outcome":{"text":"passed","source":1,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.0005077499954495579","unit":"seconds","range":null,"source":1,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"mixed-three-month-cash-and-income","source":1,"place":"cases[0].id"},
+      {"label":"Version","text":"merger-forecast-1.0.0","source":1,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":1,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"0.00028087500686524436","unit":"seconds","range":null,"source":1,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"cash-only-three-month","source":1,"place":"cases[1].id"},
+      {"label":"Version","text":"merger-forecast-1.0.0","source":1,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":1,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 3",
+     "figures": [{"role":"model","label":"Time","value":"0.0002864170019165613","unit":"seconds","range":null,"source":1,"place":"cases[2].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"stock-only-no-incremental-debt","source":1,"place":"cases[2].id"},
+      {"label":"Version","text":"merger-forecast-1.0.0","source":1,"place":"cases[2].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":1,"place":"cases[2].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":1,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":3,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":3,"place":"line 42"}]}
+  },
+  {
+   "kind": "speed",
+   "id": "examples-merger",
+   "title": "Time of one calculation: cash, stock and mixed deals",
+   "meaning": "The time from the start of one calculation until its result was ready.",
+   "better": {"side":"lower","because":"Less time is faster. Times from different computers or for different sizes cannot be compared."},
+   "test": {"id":"merger","name":"Worked examples: cash, stock and mixed deals","protocol":null,"outcome":{"text":"passed","source":2,"place":"status"},"otherAttempts":[],"note":null},
+   "data": {"label":"The record does not state the origin of its data","stated":null},
+   "units": [{"label":"seconds","stated":[]}],
+   "rows": [
+    {
+     "label": "Example 1",
+     "figures": [{"role":"model","label":"Time","value":"0.0002314590019523166","unit":"seconds","range":null,"source":2,"place":"cases[0].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"cash-deal","source":2,"place":"cases[0].id"},
+      {"label":"Version","text":"merger-1.0.0","source":2,"place":"cases[0].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":2,"place":"cases[0].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 2",
+     "figures": [{"role":"model","label":"Time","value":"7.870799890952185e-05","unit":"seconds","range":null,"source":2,"place":"cases[1].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"stock-deal","source":2,"place":"cases[1].id"},
+      {"label":"Version","text":"merger-1.0.0","source":2,"place":"cases[1].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":2,"place":"cases[1].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    },
+    {
+     "label": "Example 3",
+     "figures": [{"role":"model","label":"Time","value":"6.858299457235262e-05","unit":"seconds","range":null,"source":2,"place":"cases[2].executionWallSeconds","missing":null}],
+     "about": [
+      {"label":"Name of the example in the file","text":"mixed-deal","source":2,"place":"cases[2].id"},
+      {"label":"Version","text":"merger-1.0.0","source":2,"place":"cases[2].observed.modelVersion"},
+      {"label":"State of the result, as recorded","text":"computed_provisional","source":2,"place":"cases[2].observed.computationStatus"}
+     ],
+     "outcome": null,
+     "note": null
+    }
+   ],
+   "baseline": {"state":"absent","sentence":"No other method was timed."},
+   "sample": {"state":"recorded","text":"Small worked examples that check the arithmetic of the model.","facts":[{"label":"Kind of record","text":"partial_numerical_fixture_evidence","source":2,"place":"scope"}]},
+   "range": {"state":"absent","sentence":"No range is recorded for these figures."},
+   "tested": {"state":"absent","sentence":"The file records no date."},
+   "notes": ["The record states no size for these examples. The file holds the full input of each one.","The record says nothing about the time of a larger calculation.","In the recorded digits, e-05 means that the decimal point moves 5 places to the left."],
+   "limits": [],
+   "notMeasured": [],
+   "basis": "example",
+   "covers": {
+    "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":3,"place":"line 43"}
+   },
+   "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":3,"place":"line 42"}]}
+  }
+ ],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"merger-accrual","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"merger-forecast","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null},
+  {"id":"merger","name":null,"text":"passed","source":2,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}

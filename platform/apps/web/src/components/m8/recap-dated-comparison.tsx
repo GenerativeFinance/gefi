@@ -1,3 +1,4 @@
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Form from 'next/form';
 import Link from 'next/link';
 import { readRecapDated, formatMinor, formatRatio } from '@/lib/m8/recap-dated';
@@ -9,9 +10,10 @@ export function RecapDatedComparison({scenario}:{scenario:string|string[]|undefi
  const current=choices.findIndex(x=>x[0]===v?.id);
  return <section className="col" aria-label="Dated recapitalization comparison">
   <StatePanel title="Public synthetic reference · authorized project run unavailable" tone="warning">These recorded outputs use supplied fixture terms. Opening this page does not execute or approve a financing. Approved lender definitions, scoped data and durable project receipts remain required.</StatePanel>
-  <Form key={v?.id??'unavailable'} className="card row" action={route+'#comparison'}>
+  <Form className="card row" action={route+'#comparison'}>
    <label className="col">Retained financing scenario<select className="btn" name="scenario" defaultValue={v?.id??''} required>{!v&&<option value="" disabled>Select a retained scenario</option>}{choices.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
    <button className="btn p">Read dated comparison</button>
+   <FieldsFollowPage values={{ scenario: v?.id ?? '' }} />
   </Form>
   {v ? <>
    <div className="row" aria-label="Adjacent scenarios">{current>0&&<Link className="btn" href={route+'?scenario='+choices[current-1][0]+'#comparison'}>Previous scenario</Link>}{current<choices.length-1&&<Link className="btn" href={route+'?scenario='+choices[current+1][0]+'#comparison'}>Next scenario</Link>}</div>

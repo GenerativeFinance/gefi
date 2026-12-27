@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { draftFile, draftIssues, exportState, riskGroups, selectionMoved, SOURCE_CHANGE, sourceCatalog, startDraft, totalRefusal } from "./report-builder.ts";
+import {
+  draftFile, draftIssues, exportState, reportingPeriod, riskGroups, selectionMoved, SOURCE_CHANGE, sourceCatalog, startDraft, stillNeeded, TEMPLATES, totalRefusal,
+} from "./report-builder.ts";
 import { initialRuns } from "./model-workspace.ts";
 
 const ready = (d) => ({ ...d, purpose: "Brief the credit committee" });
@@ -104,6 +106,30 @@ test("a scenario comparison cites the selected base and comparison runs at pinne
   assert.match(file.comparison.headline, /^Base RUN-2291 closes .* than comparison RUN-2292\.$/);
   assert.deepEqual(file.comparison.changedInputs.map((c) => c.id), ["A-03"]);
   assert.equal(typeof file.comparison.closingDifferenceUsd, "number");
+});
+
+test("the scenario file carries each run's own result and the dates it covers", () => {
+  const scenario = pair();
+  const d = ready(startDraft("scenario_comparison", scenario));
+  const file = draftFile(preview(d), [], scenario);
+  assert.equal(file.period, "Jan 2027–Dec 2028 (24 periods) · Monthly horizon of the two cited runs");
+  assert.deepEqual(
+    file.comparison.runs.map((r) => [r.role, r.runId, Math.round(r.closingUsd), r.runwayMonths, r.firstMonthBelowZero]),
+    [["Base", "RUN-2291", 1_196_313, "24+", null], ["Comparison", "RUN-2292", -1_446_713, "19", "Aug 2028"]],
+  );
+  assert.equal(file.comparison.runs[0].closingUsd - file.comparison.runs[1].closingUsd, file.comparison.closingDifferenceUsd);
+  // Runs that cannot be compared get no dates and no figures.
+  const same = pair("RUN-2291", "RUN-2291");
+  assert.equal(reportingPeriod(startDraft("scenario_comparison", same), same), "Monthly horizon of the two cited runs");
+});
+
+test("the comparison of the selected runs is offered first, and a new draft says what it still needs", () => {
+  assert.deepEqual(Object.keys(TEMPLATES), ["scenario_comparison", "model_evidence", "portfolio_scenario"]);
+  const d = startDraft("scenario_comparison", pair());
+  assert.equal(stillNeeded(draftIssues(d, pair())), "a purpose");
+  assert.equal(stillNeeded(draftIssues({ ...d, title: " ", visibility: "named" }, pair())), "a title, a purpose, a named recipient");
+  assert.equal(stillNeeded(draftIssues(startDraft("portfolio_scenario"))), "a purpose, sources it can cite");
+  assert.equal(stillNeeded(draftIssues(ready(d), pair())), "");
 });
 
 test("a cited run that is no longer in the tab blocks generation and names the reload limit", () => {

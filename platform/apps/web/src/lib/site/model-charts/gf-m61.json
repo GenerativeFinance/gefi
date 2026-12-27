@@ -1,0 +1,305 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M61",
+  "slug": "merger-arbitrage-tracker",
+  "views": [
+    {
+      "id": "close-or-fail",
+      "title": "Result for one share if the takeover closes and if it fails, by made-up deal",
+      "shows": "What a trader who buys the share of the target company gains after costs if the deal closes, and loses if the deal fails.",
+      "doesNotShow": "It does not show how likely each end is.",
+      "form": "bars",
+      "unit": "US dollars for one share",
+      "units": [
+        {
+          "label": "US dollars for one share",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "result",
+              "place": "deals.completed.signal.currency"
+            },
+            {
+              "text": "currency_per_target_share_unrounded",
+              "source": "result",
+              "place": "deals.completed.signal.priceUnit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Deal",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm61-merger-availability-v1.json",
+          "sha256": "14fea334358a814d331eca0d3532bf04b85003d0ab9633ce5549dfd2202e23fc"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "deals",
+          "recorded": 7,
+          "kept": 7,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "closes",
+          "label": "Result if the deal closes",
+          "role": "result",
+          "unit": "US dollars for one share",
+          "list": 0,
+          "field": "economics.closeNetPerShare.value",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "fails",
+          "label": "Result if the deal fails",
+          "role": "result",
+          "unit": "US dollars for one share",
+          "list": 0,
+          "field": "economics.failureNetPerShare.value",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "end",
+          "label": "What happened to the deal",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "terminalLabel.status",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "The deal that was not yet announced has no result, because the model may not use it before the announcement.",
+      "test": {
+        "name": "Test on made-up company takeovers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_hand_constructed",
+          "source": "result",
+          "place": "dataClass"
+        }
+      },
+      "rows": [
+        {"order":"completed","name":"Deal that closed","at":["completed"],"values":["1.3","-10.58"],"cells":["completed"]},
+        {"order":"withdrawn","name":"Deal that was called off","at":["withdrawn"],"values":["3.884","-12.55"],"cells":["withdrawn"]},
+        {"order":"delayed-completed","name":"Deal that closed late","at":["delayed-completed"],"values":["2.32","-9.56"],"cells":["completed"]},
+        {"order":"repriced-completed","name":"Deal that closed at a new price","at":["repriced-completed"],"values":["1.34","-10.54"],"cells":["completed"]},
+        {"order":"repriced-withdrawn","name":"Deal with a new price that was called off","at":["repriced-withdrawn"],"values":["3.3","-13.53"],"cells":["withdrawn"]},
+        {"order":"delayed-unresolved","name":"Deal that closed after the end of the test","at":["delayed-unresolved"],"values":["3.33","-10.53"],"cells":["completed"]},
+        {"order":"pre-public-announcement","name":"Deal not yet announced","at":["pre-public-announcement"],"values":[null,null],"cells":["completed"]}
+      ]
+    },
+    {
+      "id": "chance-and-end",
+      "title": "Chance of closing before each deal ended, and what happened, by made-up deal",
+      "shows": "The chance of closing that the model was given, the chance worked out from earlier deals only, and what really happened to the deal.",
+      "doesNotShow": "It does not show how good the chances are, because the made-up deals are too few for that.",
+      "form": "bars",
+      "unit": "chance, from 0 to 1",
+      "units": [
+        {
+          "label": "chance, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Deal",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "dealId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm61-merger-availability-v1.json",
+          "sha256": "14fea334358a814d331eca0d3532bf04b85003d0ab9633ce5549dfd2202e23fc"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "brier.cases",
+          "recorded": 5,
+          "kept": 5,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "given",
+          "label": "Input: chance given to the model",
+          "role": "input",
+          "unit": "chance, from 0 to 1",
+          "list": 0,
+          "field": "forecast.value",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "past",
+          "label": "Chance from earlier deals only",
+          "role": "result",
+          "unit": "chance, from 0 to 1",
+          "list": 0,
+          "field": "walkForwardProbability.value",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "end",
+          "label": "What happened, 1 for closed and 0 for not closed",
+          "role": "actual",
+          "unit": "chance, from 0 to 1",
+          "list": 0,
+          "field": "target",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "date",
+          "label": "Date of the chance",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "forecastDate",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Test on made-up company takeovers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_hand_constructed",
+          "source": "result",
+          "place": "dataClass"
+        }
+      },
+      "rows": [
+        {"order":"completed","name":"Deal that closed","at":[0],"values":["0.8","0.5","1"],"cells":["2027-02-01"]},
+        {"order":"withdrawn","name":"Deal that was called off","at":[1],"values":["0.7","0.5","0"],"cells":["2027-03-01"]},
+        {"order":"delayed-completed","name":"Deal that closed late","at":[2],"values":["0.6","0.6666666666666666","1"],"cells":["2027-03-20"]},
+        {"order":"repriced-completed","name":"Deal that closed at a new price","at":[3],"values":["0.55","0.5","1"],"cells":["2027-05-10"]},
+        {"order":"repriced-withdrawn","name":"Deal with a new price that was called off","at":[4],"values":["0.45","0.5","0"],"cells":["2027-06-05"]}
+      ]
+    },
+    {
+      "id": "score-by-method",
+      "title": "Error score of the chances, by method",
+      "shows": "The average squared error of each way to name the chance of closing, where a lower score is better.",
+      "doesNotShow": "It does not show which method is better in general, because the made-up deals are too few for that.",
+      "form": "bars",
+      "unit": "squared error of the chance",
+      "units": [
+        {
+          "label": "squared error of the chance",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Method",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm61-merger-availability-v1.json",
+          "sha256": "14fea334358a814d331eca0d3532bf04b85003d0ab9633ce5549dfd2202e23fc"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "brier",
+          "recorded": 7,
+          "kept": 3,
+          "subset": "only the average scores, not the single deals."
+        }
+      ],
+      "series": [
+        {
+          "id": "score",
+          "label": "Average squared error",
+          "role": "result",
+          "unit": "squared error of the chance",
+          "list": 0,
+          "field": "value",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Test on made-up company takeovers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "result",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_hand_constructed",
+          "source": "result",
+          "place": "dataClass"
+        }
+      },
+      "rows": [
+        {"order":"suppliedForecastBrier","name":"Chance given to the model","at":["suppliedForecastBrier"],"values":["0.219"],"cells":[]},
+        {"order":"walkForwardBrier","name":"Chance from earlier deals only","at":["walkForwardBrier"],"values":["0.2222222222222222"],"cells":[]},
+        {"order":"fixedBaselineBrier","name":"The same chance for every deal","at":["fixedBaselineBrier"],"values":["0.25"],"cells":[]}
+      ]
+    }
+  ]
+}

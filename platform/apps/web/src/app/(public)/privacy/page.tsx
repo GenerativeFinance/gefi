@@ -3,8 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteIcon } from "@/components/site/icon";
+import { CopyWording } from "@/components/site/copy-wording";
 import { PendingFact } from "@/components/site/pending-fact";
-import { CERTIFICATION_DECISION, CERTIFICATION_OWNER, CERTIFICATIONS, CERTIFICATIONS_AS_OF } from "@/lib/site/certifications";
+import { CAPABILITY_TRUTH } from "@/lib/m8/capability-truth";
+import { CERTIFICATION_DECISION, CERTIFICATION_OWNER, certificationWording, CERTIFICATIONS, CERTIFICATIONS_AS_OF } from "@/lib/site/certifications";
+
+// The same row /programme shows, printed unchanged; there is no second list here (#1288).
+const SIGN_IN = CAPABILITY_TRUTH.find((row) => row.capability === "Sign-in and sessions");
 
 type QuestionKey = "data" | "where" | "who" | "training" | "kept" | "export";
 const QUESTIONS: { key: QuestionKey; label: string }[] = [
@@ -20,8 +25,21 @@ const ACTIVITIES: { id: string; name: string; heading: ReactNode; status: ReactN
   {
     id: "runway", name: "Runway example", heading: "Runway example",
     status: <span className="st run"><SiteIcon name="check" size={12} />Available</span>,
-    answers: { data: "The six numbers you type, or the sample values", where: "In your browser tab", who: "Only you", training: "No. It never reaches us", kept: "Nothing after reload. Close the tab to delete", export: "The download holds your inputs, 24 monthly rows and the explanation. You choose who gets it" },
+    answers: { data: "The six numbers you type, or the sample values", where: "In your browser tab. Saving a run to My workspace is a separate activity", who: "Only you", training: "No. It never reaches us unless you save it", kept: "Nothing after reload, unless you choose Keep in this browser. Close the tab to delete the rest", export: "The download holds your inputs, 24 monthly rows and the explanation. You choose who gets it" },
     action: <Link className="btn" href="/explore/models/cash-flow-runway#try">Try the runway example</Link>,
+  },
+  {
+    id: "personal", name: "My workspace", heading: "My workspace",
+    status: <span className="st spec">Only where this site offers it</span>,
+    answers: {
+      data: "The six numbers of a run you choose to save, and the result calculated from them. A saved report draft holds your choices and no figure. Synthetic figures only for now",
+      where: <>The workspace service of this site stores them. Providers and regions: <PendingFact id="personal-processor" /></>,
+      who: "Only you can open them, after signing in. My workspace has no members, and an organization’s administrators cannot open it. This describes who can open it, not a separate system",
+      training: <PendingFact id="personal-training" />,
+      kept: <>Saved runs and drafts stay after you reload or sign out. Retention and deletion terms: <PendingFact id="personal-retention" /></>,
+      export: "Nothing is shared or sent. You print a private report from your browser, and you choose who gets it",
+    },
+    action: <Link className="btn" href="/workspace/personal">Open My workspace</Link>,
   },
   {
     id: "contact", name: "Contact or access request", heading: "Contact or access request",
@@ -59,7 +77,7 @@ const ACTIVITIES: { id: string; name: string; heading: ReactNode; status: ReactN
     id: "accounts", name: "Public registration and connections", heading: "Public registration and connections",
     status: <span className="st spec"><SiteIcon name="clock" size={12} />Not available yet</span>,
     answers: { data: "No self-service registration or external data connection is offered here", where: "—", who: "—", training: <>Published terms: <PendingFact id="privacy-policy" /></>, kept: "—", export: "—" },
-    action: <p className="xs mu">Local file analysis and provisioned owner-service readers are separate activities. This public page does not create an account or connect a dataset.</p>,
+    action: <p className="xs mu">Local file analysis, My workspace and provisioned owner-service readers are separate activities. This public page does not create an account or connect a dataset.</p>,
   },
 ];
 
@@ -74,12 +92,12 @@ export default function PrivacyPage() {
 <div className="a read">
 <p className="eyebrow">Privacy overview</p>
 <h1 className="h1" style={{fontSize: "52px", marginTop: "10px"}}>What happens to your data</h1>
-<p className="lead" style={{marginTop: "16px"}}>It depends on the activity. Local examples, contact requests and owner-authorized records have different data and storage rules. The full privacy policy isn’t published yet; <Link href="/legal#open-items">see what’s still open</Link> and who confirms it.</p>
+<p className="lead" style={{marginTop: "16px"}}>It depends on the activity. Local examples, runs saved to My workspace, contact requests and owner-authorized records have different data and storage rules. The full privacy policy isn’t published yet; <Link href="/legal#open-items">see what’s still open</Link> and who confirms it.</p>
 </div>
 <aside className="b card" aria-labelledby="short">
 <h2 id="short" className="b" style={{fontSize: "17px"}}>The short version</h2>
 <ul className="sm" style={{listStyle: "none", padding: "0", marginTop: "12px", display: "flex", flexDirection: "column", gap: "10px"}}>
-<li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="lock" size={16} /><span>The runway example runs in your browser. We never receive those numbers.</span></li>
+<li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="lock" size={16} /><span>The runway example runs in your browser. We never receive those numbers unless you save a run to My workspace, where this site offers it.</span></li>
 <li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="msg" size={16} /><span>A contact request goes to GeFi’s web server, which forwards it only when delivery is configured. The form reports failure or unavailability and keeps your text.</span></li>
 <li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="upload" size={16} /><span>Owner-authorized cash review uses a separate service with retained records and current-access checks. It does not share the local example’s storage rules.</span></li>
 </ul>
@@ -118,7 +136,7 @@ export default function PrivacyPage() {
 <div>
 <h2 id="ret" className="h3">Logs and history aren’t the same thing</h2>
 <p style={{marginTop: "10px"}}>Your <b>history</b> is what you can see and reopen, such as past runs or reports. A <b>log</b> is our internal record that something happened, kept for security and audit.</p>
-<p style={{marginTop: "10px"}}>The public runway example has no saved service-side run history. Owner-authorized cash review retains records separately. Whether deletion removes visible history, audit records or service copies depends on terms that are not reported here (<PendingFact id="log-retention" />).</p>
+<p style={{marginTop: "10px"}}>The public runway example has no saved service-side run history unless you save a run to My workspace. Owner-authorized cash review retains records separately. Whether deletion removes visible history, audit records or service copies depends on terms that are not reported here (<PendingFact id="log-retention" />).</p>
 </div>
 <div className="card" style={{background: "#FAFBFF"}}>
 <p className="b sm">Example, once accounts exist <span className="st spec" style={{marginLeft: "6px"}}>Proposed</span></p>
@@ -130,11 +148,52 @@ export default function PrivacyPage() {
 <section className="sec alt" id="security-status" aria-labelledby="sec">
 <div className="wrap">
 <h2 id="sec" className="h3">Security and certification status</h2>
-<p className="mu" style={{marginTop: "8px", maxWidth: "720px"}}>GeFi holds no security certification. No audit engagement, auditor or report is recorded for any of them. These cards are read from the certification list in <span className="mono">lib/site/certifications.ts</span>, as of {CERTIFICATIONS_AS_OF}; its owner is the {CERTIFICATION_OWNER.toLowerCase()}. Certification wording is an open decision (<a href={CERTIFICATION_DECISION.url}>issue #{CERTIFICATION_DECISION.issue}</a>).</p>
-<div className="g3" style={{marginTop: "20px"}}>
-{CERTIFICATIONS.map((row) => (
-<div className="card" key={row.id}><p className="b">{row.name}</p><span className="st spec" style={{marginTop: "8px"}}>{row.status}</span><p className="xs mu" style={{marginTop: "8px"}}>{row.evidence ? <a href={row.evidence}>{row.note}</a> : row.note}</p></div>
-))}
+<p className="mu" style={{marginTop: "8px", maxWidth: "720px"}}>GeFi holds no security certification. No audit engagement, auditor or report is recorded for any of them. These rows are read from the certification list in <span className="mono">lib/site/certifications.ts</span>, as of {CERTIFICATIONS_AS_OF}; its owner is the {CERTIFICATION_OWNER.toLowerCase()}. The company owner decided that every row reads “Not certified” until a dated engagement record is linked (<a href={CERTIFICATION_DECISION.answerUrl}>answer of {CERTIFICATION_DECISION.answeredOn}</a>).{CERTIFICATION_DECISION.counselReviewed ? null : " Legal counsel has not reviewed that decision."}</p>
+<h3 className="b" style={{fontSize: "17px", marginTop: "24px"}}>Check a claim</h3>
+<p className="sm mu" style={{marginTop: "4px"}}>Open a claim to see its record, what is missing, and wording you can copy.</p>
+<div className="card" style={{marginTop: "12px", paddingTop: "8px", paddingBottom: "8px"}}>
+{CERTIFICATIONS.map((row, index) => {
+const wording = certificationWording(row);
+return (
+<details className="dis" key={row.id} data-claim={row.id} style={index ? {borderTop: "1px solid #E2E5F0"} : undefined}>
+<summary><span style={{minWidth: 0}}>{row.name}</span> <span className="st spec" style={{marginLeft: "auto"}}>{row.status}</span> <SiteIcon name="chev" size={14} /></summary>
+<dl className="privacy-answers sm">
+<div><dt>Record</dt><dd>{row.evidence ? <a href={row.evidence}>{row.note}</a> : row.note}</dd></div>
+<div><dt>Would need</dt><dd>{row.needs}</dd></div>
+<div><dt>Who decides the wording</dt><dd>{row.ownerRole}. The owner <a href={CERTIFICATION_DECISION.answerUrl}>{CERTIFICATION_DECISION.state} issue #{row.decision}</a> on {CERTIFICATION_DECISION.answeredOn}.{CERTIFICATION_DECISION.counselReviewed ? null : " Counsel has not reviewed it."}</dd></div>
+<div><dt>As of</dt><dd>{row.asOf}</dd></div>
+</dl>
+{wording ? (
+<div style={{paddingBottom: "16px"}}>
+<p className="b sm">Wording you can use in your assessment</p>
+<p className="sm" data-wording style={{marginTop: "4px", overflowWrap: "anywhere"}}>{wording}</p>
+<CopyWording text={wording} about={row.name} />
+</div>
+) : null}
+</details>
+);
+})}
+</div>
+<div className="g2" style={{marginTop: "20px"}}>
+<div className="card"><h3 className="b" style={{fontSize: "17px"}}>Engineering control</h3><p className="sm mu" style={{marginTop: "6px"}}>Something GeFi built, such as sign-in. It is not an outside check.</p></div>
+<div className="card"><h3 className="b" style={{fontSize: "17px"}}>Independent assessment</h3><p className="sm mu" style={{marginTop: "6px"}}>Work by an outside auditor with a scope, dates and a report. GeFi has none on record.</p></div>
+</div>
+<div style={{marginTop: "20px"}}>
+<button type="button" className="btn" aria-disabled="true" aria-describedby="assurance-reason">Request an assurance report</button>
+<p id="assurance-reason" className="sm mu" style={{marginTop: "6px"}}>Unavailable. No assurance report exists, so there is nothing to request.</p>
+</div>
+<div id="in-the-code" style={{marginTop: "32px"}}>
+<h3 className="b" style={{fontSize: "17px"}}>What the code contains</h3>
+{SIGN_IN ? (
+<div className="card" data-capability style={{marginTop: "12px"}}>
+<div className="row" style={{justifyContent: "space-between", gap: "8px"}}><h4 className="b">{SIGN_IN.capability}</h4><span className="st spec">{SIGN_IN.status}</span></div>
+<p className="xs mu" style={{marginTop: "6px"}}>Engineering control, not independently assessed</p>
+<p className="sm" style={{marginTop: "10px", overflowWrap: "anywhere"}}>{SIGN_IN.detail}</p>
+</div>
+) : null}
+<p className="sm" style={{marginTop: "12px"}}>No independent security test is recorded.</p>
+<p className="sm mu" style={{marginTop: "4px"}}>The full capability table is in the demo workspace, next to fictional sample records.</p>
+<div className="row" style={{marginTop: "12px"}}><Link className="btn" href="/programme#h-truth">Open the capability table in the demo workspace</Link></div>
 </div>
 <div className="row" style={{marginTop: "24px"}}><Link className="btn" href="/legal#open-items">See what’s not confirmed yet</Link><Link className="btn q" href="/contact">Ask a privacy question</Link></div>
 </div>
