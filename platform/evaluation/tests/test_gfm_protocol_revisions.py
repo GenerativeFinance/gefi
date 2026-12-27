@@ -24,7 +24,7 @@ def comparable(report):
 class ProtocolRevisionTests(unittest.TestCase):
     def test_the_newest_version_is_what_runs_and_measures_exactly_what_v1_does(self):
         self.assertEqual([e for e in gfm.experiments() if versions.load_protocol(e)[0]['version'] != 'v1'], list(REVISED))
-        self.assertEqual(len(gfm.experiments()), 47)
+        self.assertEqual(len(gfm.experiments()), 48)
         for experiment in REVISED:
             first, second = versions.run_experiment(experiment, 'v1'), versions.run_experiment(experiment)
             self.assertEqual((first['experimentVersion'], second['experimentVersion']), ('v1', NEWEST[experiment]), experiment)
