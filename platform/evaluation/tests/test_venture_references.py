@@ -9,7 +9,10 @@ import venture_references as ref
 PLANS = {p['id']: p for p in json.loads((Path(__file__).resolve().parents[2] / 'ci/financial-owner-reference-plans.json').read_bytes())}
 # Per study: its model, its cases and its hand-derived checks.
 EXPECTED = {'conversion-s04-2026-12-04': ('model-safe-note-conversion', 7, 21),
-            'waterfall-s04-2026-12-04': ('model-waterfall-distribution', 8, 23)}
+            'waterfall-s04-2026-12-04': ('model-waterfall-distribution', 8, 23),
+            'cap-table-s04-2026-12-04': ('model-cap-table-manager', 8, 35),
+            'follow-on-s04-2026-12-04': ('model-follow-on-advisor', 7, 27),
+            'capital-budgeting-101-2026-12-15': ('model-capital-budgeting-engine', 7, 31)}
 
 
 class VentureReferenceTests(unittest.TestCase):

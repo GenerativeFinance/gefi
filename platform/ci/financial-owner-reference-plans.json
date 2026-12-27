@@ -8472,5 +8472,335 @@
         }
       }
     }
+  },
+  {
+    "id": "cap-table-s04-2026-12-04",
+    "modelDefinitionId": "model-cap-table-manager",
+    "producer": "gefi_quant.cap_table.cap_table",
+    "fixtureSha256": "a730fbc7d82e13e5763541f74b36390b52fdf502d2eaaed812eb2640111b1cd7",
+    "protocolDigest": "7b3e41baf63b1b677997707c59b8b059d4b18e699c5ca1f89516504c5d9d0749",
+    "population": [
+      "grant_vest_exercise",
+      "invalid_security_policy",
+      "overdrawn_transfer",
+      "round_post_money_topup",
+      "round_pre_money_fractional_blocked",
+      "split_three_for_two",
+      "transfer_quarter",
+      "unresolved_instrument"
+    ],
+    "metrics": {
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 3
+      },
+      "fullyDilutedStatus": {
+        "unit": "tagged completeness status",
+        "denominator": 1
+      },
+      "ownership.0.holder": {
+        "unit": "holder id",
+        "denominator": 1
+      },
+      "unresolvedInstrumentCount": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "awards.0.exercisePriceMinorPerShare": {
+        "unit": "USD minor units per share",
+        "denominator": 1
+      },
+      "trace.0.priceExactMinorPerShare": {
+        "unit": "USD minor units per share exact rational",
+        "denominator": 1
+      },
+      "cashRaisedAndExerciseMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "trace.0.postMoneyMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "ownership.0.knownFullyDilutedOwnership": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "ownership.0.outstandingOwnership": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "unallocatedPoolOwnership": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "awards.0.shares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "awards.0.vestedShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "knownFullyDilutedShares": {
+        "unit": "shares",
+        "denominator": 4
+      },
+      "outstandingShares": {
+        "unit": "shares",
+        "denominator": 2
+      },
+      "ownershipResidualShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "positions.alice": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "positions.emp": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "positions.founder": {
+        "unit": "shares",
+        "denominator": 2
+      },
+      "positions.inv": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "trace.0.fullyDilutedResidualShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "unallocatedPoolShares": {
+        "unit": "shares",
+        "denominator": 3
+      }
+    },
+    "archivedObservationsSha256": "9aec0d796b34718375ce9f1c2e792bb3c332774be1204f2740daa8e349731c43",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M34",
+      "algorithmVersion": "cap-table-1.0.0",
+      "unitlessOutcomes": {
+        "round_pre_money_fractional_blocked": {
+          "errorCode": "FRACTIONAL_SHARE_OR_STRIKE_UNSUPPORTED",
+          "field": "event"
+        },
+        "overdrawn_transfer": {
+          "errorCode": "INSUFFICIENT_SHARES",
+          "field": "founder"
+        },
+        "invalid_security_policy": {
+          "errorCode": "UNSUPPORTED_SECURITY_RIGHTS",
+          "field": "securityPolicy"
+        }
+      }
+    }
+  },
+  {
+    "id": "follow-on-s04-2026-12-04",
+    "modelDefinitionId": "model-follow-on-advisor",
+    "producer": "gefi_quant.follow_on.follow_on",
+    "fixtureSha256": "ee3b5695361dd7e1a34d7edd564a3d655b22bad806a13f486fcd43068bc34f2c",
+    "protocolDigest": "1405e23bdbe2375e9ec03e863317a55375c46dff3725177433e2966ad622dcbc",
+    "population": [
+      "concentration-binds-half",
+      "downside-pass",
+      "full-common-base",
+      "invalid-preferred-policy",
+      "invalid-weights-sum",
+      "reserve-excludes-full",
+      "weighted-two-scenario-regret"
+    ],
+    "metrics": {
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "selectedChoices.0.choice": {
+        "unit": "tagged choice",
+        "denominator": 5
+      },
+      "feasibleAllocations": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "objectiveWeightsAreProbabilities": {
+        "unit": "boolean",
+        "denominator": 1
+      },
+      "committedReserveMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "remainingReserveMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "objectiveExactMinor": {
+        "unit": "USD minor units exact rational",
+        "denominator": 5
+      },
+      "comparisons.0.options.2.scenarios.0.totalProceedsExactMinor": {
+        "unit": "USD minor units exact rational",
+        "denominator": 1
+      },
+      "comparisons.0.options.2.scenarios.0.incrementalMoic": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "comparisons.0.options.1.concentration": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "comparisons.0.options.1.eligible": {
+        "unit": "boolean",
+        "denominator": 1
+      },
+      "comparisons.0.options.2.eligible": {
+        "unit": "boolean",
+        "denominator": 1
+      },
+      "comparisons.0.options.1.ownership": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "comparisons.0.options.2.ownership": {
+        "unit": "exact rational ratio",
+        "denominator": 1
+      },
+      "scenarioRegretExactMinor.0.numerator": {
+        "unit": "USD minor units exact rational numerator",
+        "denominator": 1
+      },
+      "scenarioRegretExactMinor.1.numerator": {
+        "unit": "USD minor units exact rational numerator",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "67444d9c2d32f11089c0420852111912b21bd6584770c546c89faab8e8edd73c",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M37",
+      "algorithmVersion": "follow-on-1.0.0",
+      "unitlessOutcomes": {
+        "invalid-preferred-policy": {
+          "errorCode": "UNSUPPORTED_PREFERENCE_OR_OBJECTIVE",
+          "field": "policy"
+        },
+        "invalid-weights-sum": {
+          "errorCode": "OBJECTIVE_WEIGHTS_SUM",
+          "field": "scenarios"
+        }
+      }
+    }
+  },
+  {
+    "id": "capital-budgeting-101-2026-12-15",
+    "modelDefinitionId": "model-capital-budgeting-engine",
+    "producer": "gefi_quant.capital_budgeting_101.capital_budget",
+    "fixtureSha256": "d3d6462d7bb6aeda594907e7abb8950f98f0fe6467c63c81290763dc4c40a6ef",
+    "protocolDigest": "74bf4bd1b6c9d36e7ac16b1c23e56afcad9e088febe982783c3d6a4bd2ac5ea1",
+    "population": [
+      "budget-infeasible-empty-set",
+      "dependency-blocks-better-project",
+      "exclusive-pair-past-crossover",
+      "off-grid-date",
+      "rate-outside-domain",
+      "two-period-exact-npv",
+      "zero-npv-multiple-irr"
+    ],
+    "metrics": {
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 2
+      },
+      "projects.0.irr.status": {
+        "unit": "tagged return status",
+        "denominator": 1
+      },
+      "selectedProjectIds": {
+        "unit": "project ids",
+        "denominator": 5
+      },
+      "feasibleSubsetsEvaluated": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "projects.0.payback.periodIndex": {
+        "unit": "period index",
+        "denominator": 1
+      },
+      "projects.0.irr.roots.0.ratePerPeriod": {
+        "unit": "ratio per period",
+        "denominator": 1
+      },
+      "projects.0.irr.roots.1.ratePerPeriod": {
+        "unit": "ratio per period",
+        "denominator": 1
+      },
+      "projects.0.profitabilityIndex.numerator": {
+        "unit": "exact rational ratio numerator",
+        "denominator": 1
+      },
+      "projects.0.profitabilityIndex.denominator": {
+        "unit": "exact rational ratio denominator",
+        "denominator": 1
+      },
+      "projects.0.npvExactMinor": {
+        "unit": "USD minor units exact rational",
+        "denominator": 4
+      },
+      "projects.1.npvExactMinor": {
+        "unit": "USD minor units exact rational",
+        "denominator": 2
+      },
+      "selectedNpvExactMinor": {
+        "unit": "USD minor units exact rational",
+        "denominator": 2
+      },
+      "projects.0.npvMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "committedCapitalMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "unusedCapitalMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 4
+      }
+    },
+    "archivedObservationsSha256": "5e0c4438c69e85b77ac2de96b7f515f8b2158284aee0a4c82778a3e251823165",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M41",
+      "algorithmVersion": "capital-budgeting-1.0.1",
+      "unitlessOutcomes": {
+        "rate-outside-domain": {
+          "errorCode": "INVALID_INTEGER",
+          "field": "discountRatePpmPerPeriod"
+        },
+        "off-grid-date": {
+          "errorCode": "REGULAR_DATE_GRID_REQUIRED",
+          "field": "A"
+        }
+      }
+    }
   }
 ]
