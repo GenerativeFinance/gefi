@@ -397,7 +397,7 @@ describe.skipIf(!url)("model-use register on PostgreSQL", () => {
 
   it("carries one use over HTTP from its thresholds to a shown result and a withdrawn one, with the same rules and no leaked detail", async () => {
     const wall = testClock(); // the routes run on the server's own clock
-    const app = createApp(repository, LENDER, { mode: "authenticated", audience: "canonical:test", verifyIdentity: async request => ({ active: true, credential_type: "user",
+    const app = createApp(repository, LENDER, { mode: "authenticated", identityEnvironment: "dev", audience: "canonical:test", verifyIdentity: async request => ({ active: true, credential_type: "user",
       claims: { iss: "https://github.com", sub: principal(LENDER, (request.headers.get("authorization") ?? "").slice("Bearer gho_".length) as Person).subject,
         aud: "canonical:test", iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }) });
     const call = async (person: Person, method: string, path: string, body?: unknown, key: string | null = randomUUID()) => {

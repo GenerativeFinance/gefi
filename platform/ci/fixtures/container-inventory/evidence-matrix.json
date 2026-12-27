@@ -101,7 +101,8 @@
     {
       "dockerfile": "platform/infra/docker/Dockerfile.api",
       "bases": [
-        "node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530"
+        "node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530",
+        "gcr.io/distroless/cc-debian13@sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a"
       ],
       "digestPinnedBases": true,
       "contents": [
@@ -120,15 +121,17 @@
         "node_runtime"
       ],
       "handoff": [
+        "The image copies only the node executable from the official Node image and ships neither npm nor pnpm (#1281). The fixture keeps a synthetic global pnpm package so that globally installed Node packages stay covered.",
         "The api fixture has this image's shape: Debian packages and a pnpm workspace store side by side, with the workspace packages copied from packages/ and apps/api as first-party files in the image component (their licence is the owner's #656 decision, not inferred here).",
         "A file claimed by two components (two Debian packages, or a Debian package and a Node package) refuses the inventory (component_attribution_overlap).",
-        "A real inventory needs an OCI layout of this image at an exact revision (docker buildx build --output type=oci) and a scanner limit above 32 MiB."
+        "A real inventory needs an OCI layout of this image at an exact revision (docker buildx build --output type=oci) and a scanner limit above 32 MiB.",
+        "The runtime is a distroless Debian base: each package has its own record in var/lib/dpkg/status.d, and there is no shell, dpkg or installer (#1286)."
       ]
     },
     {
       "dockerfile": "platform/infra/docker/Dockerfile.calculation",
       "bases": [
-        "python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64"
+        "python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2"
       ],
       "digestPinnedBases": true,
       "contents": [
@@ -152,7 +155,8 @@
     {
       "dockerfile": "platform/infra/docker/Dockerfile.quant",
       "bases": [
-        "python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64"
+        "python:3.12-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+        "gcr.io/distroless/cc-debian13@sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a"
       ],
       "digestPinnedBases": true,
       "contents": [
@@ -171,14 +175,15 @@
         "python_runtime"
       ],
       "handoff": [
-        "CPython built into /usr/local by the base image is listed by no package database and stays in the image component."
+        "CPython built into /usr/local by the base image is listed by no package database and stays in the image component.",
+        "The runtime is a distroless Debian base: each package has its own record in var/lib/dpkg/status.d, and there is no shell, dpkg or installer (#1286). libffi8, which NumPy needs beyond it, is copied with its record."
       ]
     },
     {
       "dockerfile": "platform/infra/docker/Dockerfile.verifier",
       "bases": [
         "rust:1.91.1-bookworm@sha256:c1e5f19e773b7878c3f7a805dd00a495e747acbdc76fb2337a4ebf0418896b33",
-        "debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e"
+        "gcr.io/distroless/cc-debian13@sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a"
       ],
       "digestPinnedBases": true,
       "contents": [
@@ -194,16 +199,18 @@
       ],
       "copiesRustToolchain": false,
       "handoff": [
-        "The verifier fixture (verifier/) has the runtime stage's shape: Debian packages from debian:bookworm-slim and apt-get install curl ca-certificates (one without its copyright file, a required_notice_unavailable finding), the apt lists whited out, and a COPY of usr/local/bin/gefi-zk-verifier as the last layer.",
+        "The verifier fixture (verifier/) has the runtime stage's shape: Debian packages as from debian:bookworm-slim and an apt-get install, which this image no longer runs (one without its copyright file, a required_notice_unavailable finding), the apt lists whited out, and a COPY of usr/local/bin/gefi-zk-verifier as the last layer.",
         "The release binary carries no package metadata, so the collector attributes it to the image component only, identified by its own file sha256, distinct from the manifest, config, rootfs and every package digest; a package that also lists it is refused (component_attribution_overlap), and a later layer that replaces a file a package lists is a finding (package_file_replaced_by_later_layer) naming that layer's diff_id.",
         "The binary's crate components are the native distribution inventory (#1068, with #656's first-party licence), but that inventory describes the pinned candidate tar, not this binary: the builder stage does not copy platform/rust-toolchain.toml (1.91.1), so cargo uses the image's toolchain (rust:1.91.1-bookworm, pinned by digest for #1286), and the image ships none of the candidate's notices/ texts.",
-        "Joining the two needs the container binary's sha256 to equal the native candidate's binary entry, which requires building the image from the same pinned toolchain and source; that Dockerfile change, the join and any notice files the image must ship are owner/release-path decisions outside this fixture."
+        "Joining the two needs the container binary's sha256 to equal the native candidate's binary entry, which requires building the image from the same pinned toolchain and source; that Dockerfile change, the join and any notice files the image must ship are owner/release-path decisions outside this fixture.",
+        "The runtime is a distroless Debian base: each package has its own record in var/lib/dpkg/status.d, and there is no shell, dpkg or installer (#1286)."
       ]
     },
     {
       "dockerfile": "platform/infra/docker/Dockerfile.web",
       "bases": [
-        "node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530"
+        "node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530",
+        "gcr.io/distroless/cc-debian13@sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a"
       ],
       "digestPinnedBases": true,
       "contents": [
@@ -222,7 +229,9 @@
         "node_runtime"
       ],
       "handoff": [
-        "The Next.js build output (.next) is first-party and owned by the image component."
+        "The image copies only the node executable from the official Node image and ships neither npm nor pnpm (#1281). The fixture keeps a synthetic global pnpm package so that globally installed Node packages stay covered.",
+        "The Next.js build output (.next) is first-party and owned by the image component.",
+        "The runtime is a distroless Debian base: each package has its own record in var/lib/dpkg/status.d, and there is no shell, dpkg or installer (#1286)."
       ]
     }
   ]
