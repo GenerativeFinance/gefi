@@ -25,7 +25,7 @@ import {
 import {
   INPUT_IDS, PERSONAL_DATA_CLASS, PERSONAL_ENGINE, PERSONAL_ERRORS, RunId, WORKSPACE_NAME, displayRunId, type PersonalErrorCode, type RunVersionView,
 } from "@gefi/schemas/domain/personal-workspace";
-import { runView, type RequestErrorCode } from "./workspace.js";
+import { keyedDigest, runView, type RequestErrorCode } from "./workspace.js";
 
 export type ReportRefusal = { status: 400 | 401 | 403 | 404 | 409 | 503; body: { error: PersonalErrorCode | ReportErrorCode | RequestErrorCode } };
 export type ReportAnswer<T> = { status: 200 | 201; body: T } | ReportRefusal;
@@ -55,7 +55,7 @@ function reproduce(run: PersonalRunRow | undefined): { view: RunVersionView; res
   if (!view || !view.reproduced) return null;
   try {
     const result = exampleRunway(view.inputs);
-    return result.resultDigest === view.resultDigest ? { view, result } : null;
+    return keyedDigest(run!, result.resultDigest) === view.resultDigest ? { view, result } : null;
   } catch { return null; }
 }
 
@@ -283,7 +283,7 @@ export function eraseRun(state: PersonalState, runId: string, request: { body: u
   const now = options.now ?? new Date();
   for (const row of versions) {
     if (row.erasedAt) continue;
-    row.inputs = null; row.summary = null; row.erasedAt = now;
+    row.inputs = null; row.summary = null; row.digestKey = null; row.erasedAt = now;
     // Ids, numbers and digests only. The figures are gone from the record and were never in an event.
     appendAuditEvent(state, { organizationId: state.organizationId, actorId: workspace.id, kind: "personal_run.erased", subjectType: "personal_run",
       subjectId: row.id, payload: { workspaceId: workspace.id, runNumber: row.runNumber, version: row.version, inputDigest: row.inputDigest,

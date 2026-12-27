@@ -13,6 +13,7 @@ import type { Context, Hono, MiddlewareHandler } from "hono";
 import { PERSONAL_STORE_ERRORS, type PersonalState, type Repository } from "@gefi/db";
 import { AccessError, verifiedIdentity, type ApiSecurity } from "../authorization.js";
 import type { AppEnv } from "../index.js";
+import { isQuotaRoute } from "../request-quota.js";
 import { checkPersonalSession, createWorkspace, listRuns, personalWorkspacesOffered, readRun, readRunVersion, readWorkspace, saveRun, visitorMark, type Answer } from "./workspace.js";
 import { PERSONAL_SESSIONS_PATH, PERSONAL_SESSION_REVOCATION_PATH, isPersonalSessionCreateRoute, openPersonalSession, revokePersonalSession } from "./sessions.js";
 import { createReport, eraseRun, exportReport, listReports, readReport, saveReportVersion, selfCheckReport, type ReportAnswer } from "./reports.js";
@@ -94,6 +95,9 @@ export function registerPersonalRoutes(app: Hono<AppEnv>, { repository, tenantId
       if (!security || security.mode !== "authenticated") throw new AccessError(503, "identity_verifier_required");
       const identity = await verifiedIdentity(c.req.raw, security);
       if (!identity.emailVerified) throw new Refused(403, "verified_email_required");
+      // A person's own allowance (#1524), as for someone who tries an invitation: it uses none of the organisation's.
+      const wait = isQuotaRoute(c.req.method, c.req.path) ? security.quota?.take({ userId: identity.subject, organizationId: `personal ${identity.subject}` }) : null;
+      if (wait) throw new AccessError(429, "too_many_requests", wait);
       // The body is read here, before the unit of work opens: the unit of work holds the partition's write lock, which
       // every organisation write waits for, so it must never wait for a caller to finish sending.
       if (c.req.method !== "GET" && c.req.method !== "HEAD") {
@@ -117,7 +121,10 @@ export function registerPersonalRoutes(app: Hono<AppEnv>, { repository, tenantId
         // No route under the prefix matched: the same body as an unknown record.
         if (c.res.status === 404 && !(c.res.headers.get("content-type") ?? "").includes("json")) refuse(404, "not_found");
       } else if (error instanceof Refused) refuse(error.status, error.code);
-      else if (error instanceof AccessError) refuse(error.status, error.message);
+      else if (error instanceof AccessError) {
+        refuse(error.status, error.message);
+        if (error.retryAfterSeconds) c.header("Retry-After", String(error.retryAfterSeconds));
+      }
       // The sign-in already opened a session (personal or organisation); the database refused the second. Nothing was stored.
       else if ((error as Error)?.message === "personal_sign_in_already_used") refuse(409, "sign_in_already_used");
       // The store refused or failed, for example the audit event could not be written. Nothing was saved, and the

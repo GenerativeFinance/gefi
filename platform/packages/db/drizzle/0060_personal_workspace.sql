@@ -46,6 +46,8 @@ CREATE TABLE "personal_runs" (
 	"engine" text NOT NULL CHECK ("engine" = 'example-runway-1'),
 	"inputs" jsonb,
 	"summary" jsonb,
+	-- The random key of this version's digests. An erasure removes it with the figures, so a guess at them cannot be checked.
+	"digest_key" text CHECK ("digest_key" ~ '^[a-f0-9]{64}$'),
 	"input_digest" text NOT NULL CHECK ("input_digest" ~ '^[a-f0-9]{64}$'),
 	"result_digest" text NOT NULL CHECK ("result_digest" ~ '^[a-f0-9]{64}$'),
 	"data_class" text NOT NULL CHECK ("data_class" = 'synthetic'),
@@ -65,8 +67,8 @@ CREATE TABLE "personal_runs" (
 	CONSTRAINT "personal_runs_previous" FOREIGN KEY ("previous_id","workspace_id","run_number")
 		REFERENCES "public"."personal_runs"("id","workspace_id","run_number"),
 	CONSTRAINT "personal_runs_first_version" CHECK (("version" = 1) = ("previous_id" IS NULL)),
-	CONSTRAINT "personal_runs_erasure" CHECK (("erased_at" IS NULL) = ("inputs" IS NOT NULL AND "summary" IS NOT NULL)
-		AND ("erased_at" IS NULL OR ("inputs" IS NULL AND "summary" IS NULL))),
+	CONSTRAINT "personal_runs_erasure" CHECK (("erased_at" IS NULL) = ("inputs" IS NOT NULL AND "summary" IS NOT NULL AND "digest_key" IS NOT NULL)
+		AND ("erased_at" IS NULL OR ("inputs" IS NULL AND "summary" IS NULL AND "digest_key" IS NULL))),
 	-- Six numbers and nothing else: a label, a note or a seventh key is refused by the database as well as by the API.
 	CONSTRAINT "personal_runs_six_inputs" CHECK ("inputs" IS NULL OR (jsonb_typeof("inputs") = 'object'
 		AND "inputs" ?& ARRAY['A-01', 'A-02', 'A-03', 'A-04', 'A-05', 'A-06']
@@ -125,8 +127,9 @@ $$;
 CREATE TRIGGER personal_sessions_guard BEFORE INSERT OR UPDATE OR DELETE ON "personal_sessions"
 FOR EACH ROW EXECUTE FUNCTION gefi_personal_session_guard();
 --> statement-breakpoint
--- A saved version is never rewritten or deleted. The one change allowed is erasing its figures once: inputs and summary
--- become NULL and erased_at is set, while ids, numbers and digests stay. A new version must follow the version before it.
+-- A saved version is never rewritten or deleted. The one change allowed is erasing its figures once: inputs, summary
+-- and the key of the digests become NULL and erased_at is set, while ids, numbers and digests stay. A new version must
+-- follow the version before it, and an erased run gets none.
 CREATE FUNCTION gefi_personal_run_guard() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public, pg_temp AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
@@ -137,12 +140,12 @@ BEGIN
       RAISE EXCEPTION 'a personal run is saved with its figures' USING ERRCODE = '23514';
     END IF;
     IF NEW.previous_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.personal_runs p
-        WHERE p.id = NEW.previous_id AND p.workspace_id = NEW.workspace_id AND p.run_number = NEW.run_number AND p.version = NEW.version - 1) THEN
-      RAISE EXCEPTION 'a new version follows the version before it' USING ERRCODE = '23514';
+        WHERE p.id = NEW.previous_id AND p.workspace_id = NEW.workspace_id AND p.run_number = NEW.run_number AND p.version = NEW.version - 1 AND p.erased_at IS NULL) THEN
+      RAISE EXCEPTION 'a new version follows the version before it, which still holds its figures' USING ERRCODE = '23514';
     END IF;
     RETURN NEW;
   END IF;
-  IF OLD.erased_at IS NOT NULL OR NEW.erased_at IS NULL OR NEW.inputs IS NOT NULL OR NEW.summary IS NOT NULL
+  IF OLD.erased_at IS NOT NULL OR NEW.erased_at IS NULL OR NEW.inputs IS NOT NULL OR NEW.summary IS NOT NULL OR NEW.digest_key IS NOT NULL
       OR (NEW.id, NEW.organization_id, NEW.workspace_id, NEW.identity_subject, NEW.run_number, NEW.version, NEW.previous_id, NEW.engine,
           NEW.input_digest, NEW.result_digest, NEW.data_class, NEW.notice_version, NEW.consented_at, NEW.request_key_digest,
           NEW.request_digest, NEW.created_at)

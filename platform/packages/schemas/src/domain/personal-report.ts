@@ -109,8 +109,6 @@ export type RunErasure = z.infer<typeof RunErasure>;
 export const REPORT_ERRORS = {
   /** No self-check is recorded for this exact report version. */
   self_check_required: 409,
-  /** The figures of the cited run were erased. Its ids and digests remain; no document can be rebuilt. */
-  run_erased: 409,
   /** Calculating the stored inputs of the cited run again did not give the stored result. */
   run_not_reproduced: 409,
   /** A report is stored and exported for "Only you" and for no other audience. */
