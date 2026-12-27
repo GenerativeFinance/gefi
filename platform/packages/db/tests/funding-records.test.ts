@@ -107,9 +107,13 @@ describe.skipIf(!url)("funding records on PostgreSQL", () => {
     }
     // A second review of the same result that ends in a rejection counts, although the first approval stands.
     const second = async (sql: postgres.TransactionSql) => { await sql`set local session_replication_role = replica`; const dated = gap.sources.dated.artifactSha256, [row] = await sql`insert into domain_cash_reviews select (jsonb_populate_record(r, jsonb_build_object('id', gen_random_uuid(), 'idempotency_key', 'second', 'reviewer_ids', array[${personId(ORG, "reviewer")}]::text[]))).* from domain_cash_reviews r where artifact_sha256 = ${dated} returning id`;
-      await sql`insert into domain_cash_review_decisions(id, organization_id, project_id, review_id, actor_id, decision, reason, created_at) values (gen_random_uuid(), ${ORG}, ${PROJECT}, ${row!.id}, ${personId(ORG, "cash")}, 'reject', 'Synthetic', now())`; };
+      await sql`insert into domain_cash_review_decisions(id, organization_id, project_id, review_id, actor_id, decision, reason, created_at) values (gen_random_uuid(), ${ORG}, ${PROJECT}, ${row!.id}, ${personId(ORG, "reviewer")}, 'reject', 'Synthetic', now())`; };
     await admin.begin(second);
     expect(await reasons("lapsed")).toEqual([`gap_source_not_current:${gap.sources.dated.runId}`]);
+    // Taking away the access of the person who objected does not take the objection away.
+    await admin`update domain_project_grants set revoked_at = now() where user_id = ${personId(ORG, "reviewer")}`;
+    expect(await reasons("lapsed")).toContain(`gap_source_not_current:${gap.sources.dated.runId}`);
+    await admin`update domain_project_grants set revoked_at = null where user_id = ${personId(ORG, "reviewer")}`;
     await admin.begin(async sql => { await sql`set local session_replication_role = replica`; await sql`delete from domain_cash_review_decisions where review_id in (select id from domain_cash_reviews where idempotency_key = 'second')`; await sql`delete from domain_cash_reviews where idempotency_key = 'second'`; });
     await admin`update domain_project_grants set revoked_at = now() where user_id = ${personId(ORG, "reviewer")}`;
     expect(await reasons("lapsed")).toEqual(["reviewer_grant_inactive"]);

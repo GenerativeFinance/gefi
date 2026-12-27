@@ -46,14 +46,15 @@ function mayReview(state: MemoryStore, organizationId: string, projectId: string
   return REVIEW_ROLES.includes(principal.role) && projectIds.includes(projectId) && needed.every(permission => permissions.includes(permission));
 }
 
-/** Digests of this project's cash results that are approved now, by the rules of the cash service. One counted rejection, in
- * any review of the result, a lost reviewer grant or an error recorded against the run (#1556) removes it. So does a cash policy that
+/** Digests of this project's cash results that are approved now, by the rules of the cash service. One rejection, in
+ * any review of the result and by anyone, a lost reviewer grant or an error recorded against the run (#1556) removes it. So does a cash policy that
  * was revoked, as in a model recall, or that is no longer the one the run was made under. */
 export async function approvedCashDigests(state: MemoryStore, organizationId: string, projectId: string): Promise<string[]> {
   const held = heldRunDigests(state, organizationId, projectId);
   const reviews = state.cashReviews.filter(review => review.organizationId === organizationId && review.projectId === projectId).map(review => ({ review,
     counted: state.cashReviewDecisions.filter(decision => decision.reviewId === review.id && mayReview(state, organizationId, projectId, decision.actorId, CASH_REVIEW)) }));
-  const rejected = new Set(reviews.filter(({ counted }) => counted.some(decision => decision.decision === "reject")).map(({ review }) => review.artifactSha256));
+  // A rejection counts whoever made it and whatever access they have left. Otherwise removing the person who objected would undo it.
+  const rejected = new Set(reviews.filter(({ review }) => state.cashReviewDecisions.some(decision => decision.reviewId === review.id && decision.decision === "reject")).map(({ review }) => review.artifactSha256));
   const approved = reviews.filter(({ review, counted }) => !held.has(review.artifactSha256) && !rejected.has(review.artifactSha256) && review.reviewerIds.every(id => counted.some(decision => decision.actorId === id && decision.decision === "approve")))
     .map(({ review }) => review), current: string[] = [];
   for (const review of approved) {
