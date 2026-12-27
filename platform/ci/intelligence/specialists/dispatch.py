@@ -124,23 +124,26 @@ class Library:
     """Read a single exact admitted record from an operator-supplied snapshot."""
 
     def __init__(self, records):
-        self._records = tuple(records)
+        # A duplicate stays ambiguous, even if a third record arrives. The index
+        # belongs to this snapshot only. Never cache decoded content or grants.
+        index = {}
+        for row in records:
+            if row.admitted is not True or row.synthetic is not True:
+                continue
+            key = (row.role, row.subrole, row.tool, row.scope, row.model, row.source_revision)
+            index[key] = None if key in index else row
+        self._index = MappingProxyType(index)
 
     def resolve(self, tool_name, definition, model, mode, revision):
         if mode == "none" or (mode == "domain" and definition.scope == "model"):
             raise Refusal("required_knowledge_unavailable")
         target = model if definition.scope == "model" else None
-        records = [
-            row for row in self._records
-            if row.role == definition.role and row.subrole == definition.subrole and row.tool == tool_name
-            and row.scope == definition.scope and row.model == target and row.source_revision == revision
-            and row.admitted is True and row.synthetic is True
-        ]
-        if not records:
+        key = (definition.role, definition.subrole, tool_name, definition.scope, target, revision)
+        if key not in self._index:
             raise Refusal("admitted_reference_missing")
-        if len(records) != 1:
+        row = self._index[key]
+        if row is None:
             raise Refusal("admitted_reference_ambiguous")
-        row = records[0]
         require_str(row.reference_id, "reference_id", IDENT)
         require_str(row.sha256, "reference_digest", HEX64)
         if len(row.content) > _MAX_REFERENCE_BYTES or hashlib.sha256(row.content).hexdigest() != row.sha256:
