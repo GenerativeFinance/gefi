@@ -1,7 +1,7 @@
 # Transaction Monitoring Explainer — research and product implementation brief
 
 **Research date:** 8 December 2026  
-**Repository model page:** [`_models/transaction-monitoring-explainer.md`](https://github.com/GenerativeFinance/gefi/blob/main/_models/transaction-monitoring-explainer.md)  
+**Repository model page:** [`_models/transaction-monitoring-explainer.md`](https://github.com/GenerativeFinance/gefi/blob/main/archive/2026-jekyll-claims/_models/transaction-monitoring-explainer.md)  
 **Existing implementation:** [`tm_explainer.py`](https://github.com/GenerativeFinance/gefi/blob/main/platform/services/quant-engine/gefi_quant/tm_explainer.py), `tm-explainer-1.2.0`  
 **Scope:** research and implementation guidance. This document does not claim regulatory approval, predictive performance, production readiness, or jurisdiction-specific legal advice.
 
@@ -362,7 +362,7 @@ The interactive demo should:
 7. **Joint Money Laundering Steering Group**, *Guidance Part II* (June 2023, updated December 2025). Discusses ongoing monitoring of business relationships and risk-based intensity/frequency. [JMLSG guidance PDF](https://www.jmlsg.org.uk/wp-content/uploads/2026/04/JMLSG-Guidance-Part-II_June-2023_updated-Dec-2025.pdf)
 
 ### Repository sources
-8. GeFi model page: [`_models/transaction-monitoring-explainer.md`](https://github.com/GenerativeFinance/gefi/blob/main/_models/transaction-monitoring-explainer.md)
+8. GeFi model page: [`_models/transaction-monitoring-explainer.md`](https://github.com/GenerativeFinance/gefi/blob/main/archive/2026-jekyll-claims/_models/transaction-monitoring-explainer.md)
 9. GeFi deterministic engine: [`gefi_quant/tm_explainer.py`](https://github.com/GenerativeFinance/gefi/blob/main/platform/services/quant-engine/gefi_quant/tm_explainer.py)
 10. GeFi tests: [`tests/test_tm_explainer.py`](https://github.com/GenerativeFinance/gefi/blob/main/platform/services/quant-engine/tests/test_tm_explainer.py)
 11. GeFi implementation handoff: [`TM-EXPLAINER-HANDOFF.md`](https://github.com/GenerativeFinance/gefi/blob/main/platform/services/quant-engine/TM-EXPLAINER-HANDOFF.md)
