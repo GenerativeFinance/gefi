@@ -9,7 +9,7 @@ Status: in the code, not deployed. The content policy only reports. Firewall and
 | Every website response | no framing, no type guessing, HTTPS remembered for one day on this host, no camera, microphone, location, payment or USB | `apps/web/pages-headers.mjs` |
 | Every website response | content policy, **reported and not enforced** | the same file |
 | Control proxy | a change made with a browser session needs this site's `Origin` and, if it has a body, `application/json`. `OPTIONS` is not forwarded | `apps/web/src/lib/control-proxy.ts` |
-| API | a request body is at most 1 MiB, and routes set lower limits. It is received in full **before** the institution's database lock is taken, so a slow sender delays nobody else | `apps/api/src/request-body.ts` |
+| API | a request body is at most 1 MiB, and routes set lower limits. It is received in full **before** the institution's database lock is taken, so a slow sender delays nobody else. A handler that waits for another service must not hold that lock either | `apps/api/src/request-body.ts`, `apps/api/src/index.ts` |
 | API | changes are limited for each verified person and each institution. A refusal is `429 too_many_requests` with `Retry-After` from 1 to 60 seconds | `apps/api/src/request-quota.ts` |
 
 ## The content policy

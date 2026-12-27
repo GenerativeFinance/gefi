@@ -4,6 +4,9 @@
 // classification fails the inventory check, so it cannot ship without an authorization decision.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -231,6 +234,35 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
     expect((await slow).status).toBe(404);
     await read;
     expect(answer).toBe(200);
+  }, 15_000);
+
+  it("keeps serving the institution while the proof verifier is slow, and still checks who may ask", async () => {
+    let asked!: () => void, answer!: () => void;
+    const reached = new Promise<void>(resolve => { asked = resolve; }), held = new Promise<void>(resolve => { answer = resolve; });
+    const verifier = createServer((_request, response) => { asked(); void held.then(() => response.end("{}")); }).listen(0, "127.0.0.1");
+    await once(verifier, "listening");
+    const configured = process.env.ZK_VERIFIER_URL, headers = { authorization: "Bearer gho_A", "content-type": "application/json" };
+    const verify = (roundId: string, authorization = headers.authorization) => app.request(`/v1/federation/rounds/${roundId}/proofs/verify`, { method: "POST", headers: { ...headers, authorization },
+      body: JSON.stringify({ kind: "client_update", publicInputsHash: "a".repeat(64), proofUri: "r2://gefi-proofs/synthetic/proof" }) });
+    process.env.ZK_VERIFIER_URL = `http://127.0.0.1:${(verifier.address() as AddressInfo).port}`;
+    try {
+      const refused = [await verify(roundA), await verify(roundA, "Bearer gho_B"), await verify(roundA, "")].map(response => response.status);
+      await admin`update memberships set role='owner' where user_id=${userA}`;
+      expect([...refused, (await verify(roundB)).status]).toEqual([403, 403, 401, 404]);
+      const waiting = Promise.resolve(verify(roundA));
+      await reached;
+      const read = Promise.resolve(app.request("/v1/auth/me", { headers })).then(response => response.status);
+      const served = await Promise.race([read, new Promise(resolve => setTimeout(resolve, 3_000, "waited for the verifier"))]);
+      answer();
+      expect((await waiting).status).toBe(503);
+      await read;
+      expect(served).toBe(200);
+    } finally {
+      answer();
+      if (configured === undefined) delete process.env.ZK_VERIFIER_URL; else process.env.ZK_VERIFIER_URL = configured;
+      await admin`update memberships set role='analyst' where user_id=${userA}`;
+      await new Promise(resolve => { verifier.close(resolve); verifier.closeAllConnections(); });
+    }
   }, 15_000);
 
   it("refuses a body over one megabyte on every kind of route, before it reaches the database", async () => {
