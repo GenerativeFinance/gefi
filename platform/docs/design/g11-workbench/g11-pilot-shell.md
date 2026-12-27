@@ -32,7 +32,7 @@ Generated. Exactly these entries, in this order, in the sidebar and in page sear
 Hidden from both:
 
 <!-- generated:hidden -->
-Home, Datasets, Connections, Registry, Model Builder, Scenario Studio, Evaluation, Marketplace, Reviews, Cases, Evidence & privacy, Portfolio (paper), Reports, Collaboration, Funding & bounties, Learning & docs, Administration, Federations, Deployments, Monitoring.
+Home, Authorized models, Models in use, Files for a dataset, Run with a dataset, Authorized cash review, Project jobs, Board and risk reports, Funding applications, Control register, Organisation people, Access changes and reviews, Activity, Audit exports, Datasets, Connections, Registry, Model Builder, Scenario Studio, Evaluation, Marketplace, Reviews, Cases, Evidence & privacy, Portfolio (paper), Reports, Collaboration, Funding & bounties, Learning & docs, Administration, Federations, Deployments, Monitoring.
 <!-- /generated:hidden -->
 
 - A hidden page opened by its address prints "Prototype" beside its title at the same text size, with one link: "Back to Projects".
