@@ -156,7 +156,7 @@ if (database) it("runs debt-1.0.0 in a project on adopted evidence and an activa
   const org = randomUUID(), user = randomUUID(), model = randomUUID(), versionId = "debt-1_0_0";
   const subject = `github|${BigInt("0x" + user.replaceAll("-", ""))}`;
   const headers = { Authorization: "Bearer gho_debtRunFixture", "Content-Type": "application/json" };
-  const security: ApiSecurity = { mode: "authenticated", audience: "debt-run", verifyIdentity: async request =>
+  const security: ApiSecurity = { mode: "authenticated", identityEnvironment: "dev", audience: "debt-run", verifyIdentity: async request =>
     request.headers.get("authorization") !== headers.Authorization ? { active: false }
       : { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "debt-run",
         iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } } };
