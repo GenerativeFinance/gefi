@@ -38,7 +38,10 @@ describe.skipIf(!url)("temporary access with a second approver against PostgreSQ
     if (!new URL(url!).pathname.endsWith("_test")) throw new Error("dedicated *_test database required");
     db = postgres(url!, { onnotice: () => {} }); repo = postgresRepository(url!);
     await db.unsafe("DROP SCHEMA public CASCADE; CREATE SCHEMA public; DROP SCHEMA IF EXISTS drizzle CASCADE");
-    await migrate(drizzle(db), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
+    // The migration helper changes how its connection writes dates and JSON, so it gets its own.
+    const setup = postgres(url!, { onnotice: () => {} });
+    await migrate(drizzle(setup), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
+    await setup.end();
     await db`insert into organizations(id,name,slug) values(${org},'Fixture','fixture'),(${other},'Other','other')`;
     for (const [index, name] of names.entries()) {
       await db`insert into users(id,email,display_name,identity_subject) values(${ids[name]},${name + "@example.test"},${name},${`github|${900 + index}`})`;

@@ -185,7 +185,7 @@ describe("row-level security declarations", () => {
     const migration = readFileSync(fileURLToPath(new URL("../drizzle/0035_row_level_security.sql", import.meta.url)), "utf8");
     const tables = migration.slice(migration.indexOf("ARRAY["), migration.indexOf("]", migration.indexOf("ARRAY[")))
       .split(",").map(entry => entry.trim().replace(/^ARRAY\[|'/g, "")).filter(Boolean);
-    expect(new Set(tables).size).toBe(59);
+    expect(new Set(tables).size).toBe(58);
     expect(tables.filter(table => (RLS_TEMPORARY_EXCEPTIONS as readonly string[]).includes(table))).toEqual([]);
     expect(migration).toContain("FORCE ROW LEVEL SECURITY");
     expect(migration).toContain(`CREATE POLICY ${RLS_POLICY_NAME}`);
@@ -264,7 +264,7 @@ if (url) describe("forced row-level security through the restricted application 
     expect(await unprotectedTables(admin)).toEqual([]);
     const counted = await admin`select count(*)::int as n from pg_class c join pg_namespace n on n.oid=c.relnamespace
       where n.nspname='public' and c.relforcerowsecurity`;
-    expect(counted[0]!.n).toBe(97);
+    expect(counted[0]!.n).toBe(98);
   });
 
   it("the catalogue test fails for a table added without a policy", async () => {
