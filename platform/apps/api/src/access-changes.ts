@@ -96,7 +96,7 @@ function openWorkOf(state: MemoryStore, { organizationId, userId }: Principal, n
 /** Who may prepare a record in a project: the routes for files, reports and applications ask for the same roles and permissions. */
 const AUTHORS = ["owner", "admin", "analyst", "developer"];
 const PREPARE = { file: ["datasets:read", "datasets:write"], report: ["runs:read", "evidence:read", "models:read", "evidence:write"], application: ["runs:read", "evidence:read", "evidence:write"] };
-type Unfinished = { kind: "file" | "report" | "application"; id: string; projectId: string; reason: "not_sent" | "not_checked" | "sent_back" | "not_submitted" };
+type Unfinished = { kind: "file" | "report" | "application"; id: string; projectId: string; reason: "not_sent" | "not_checked" | "to_correct" | "sent_back" | "not_submitted" };
 
 /** What the caller started and nobody has to answer first: it stays until they finish it or take it back. By id only, and only while they may still work on it. */
 function unfinishedWorkOf(state: MemoryStore, { organizationId, userId }: Principal, now: Date): Unfinished[] {
@@ -113,9 +113,14 @@ function unfinishedWorkOf(state: MemoryStore, { organizationId, userId }: Princi
       if (reason) found.push({ kind, id: idOf(sorted[0]!), projectId, reason });
     }
   };
+  /** A correction that was not taken back or left to run out answers the file it names. */
+  const files = state.datasetUploadRecords.filter(row => row.organizationId === organizationId), gone = new Set(files.filter(row => ["withdrawn", "expired"].includes(row.kind)).map(row => row.uploadId));
+  const corrected = new Set(files.filter(row => row.kind === "grant" && !gone.has(row.uploadId)).map(row => (row.record as { corrects?: { uploadId: string } | null } | null)?.corrects?.uploadId));
   each("file", state.datasetUploadRecords, row => row.uploadId, rows => {
     const [grant] = rows;
-    if (grant!.kind !== "grant" || grant!.actorId !== userId || rows.some(row => !["grant", "part", "completed"].includes(row.kind))) return null;
+    if (grant!.kind !== "grant" || grant!.actorId !== userId || gone.has(grant!.uploadId)) return null;
+    const last = rows.at(-1)!;
+    if (last.kind === "checked" || last.kind === "reviewed") return corrected.has(last.uploadId) ? null : last.outcome === "refused" ? "to_correct" : last.outcome === "rejected" ? "sent_back" : null;
     if (rows.some(row => row.kind === "completed")) return "not_checked";
     // Its time ran out: it can only be deleted, and the page of files offers that.
     return Date.parse((grant!.record as { expiresAt: string }).expiresAt) > now.getTime() ? "not_sent" : null;

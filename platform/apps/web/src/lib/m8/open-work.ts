@@ -6,7 +6,7 @@ import { AUDIENCE, inboxResponse, questionsResponse } from "./institutional-repo
 
 const decision = z.object({ kind: z.enum(["cash_run", "evidence", "report", "report_copy", "funding_package"]), id: z.string(), projectId: Id,
   subject: z.object({ kind: z.string(), id: z.string(), scope: z.string() }).optional(), reportId: z.string().optional() });
-const unfinished = z.object({ kind: z.enum(["file", "report", "application"]), id: z.string(), projectId: Id, reason: z.enum(["not_sent", "not_checked", "sent_back", "not_submitted"]) });
+const unfinished = z.object({ kind: z.enum(["file", "report", "application"]), id: z.string(), projectId: Id, reason: z.enum(["not_sent", "not_checked", "to_correct", "sent_back", "not_submitted"]) });
 export const openWorkResponse = z.object({ decisions: z.array(decision), unfinished: z.array(unfinished) });
 export type OpenDecision = z.infer<typeof decision>;
 export type UnfinishedWork = z.infer<typeof unfinished>;
@@ -29,7 +29,7 @@ export function decisionHref({ kind, id, projectId, subject, reportId }: OpenDec
 }
 
 const UNFINISHED: Record<UnfinishedWork["kind"], Partial<Record<UnfinishedWork["reason"], string>>> = {
-  file: { not_sent: "Finish sending a file", not_checked: "Compare a file with your own totals" },
+  file: { not_sent: "Finish sending a file", not_checked: "Compare a file with your own totals", to_correct: "Correct a file that could not be read", sent_back: "Correct a file that the second person rejected" },
   report: { sent_back: "Revise a report that a reviewer sent back" },
   application: { not_submitted: "Finish a funding application", sent_back: "Correct a funding application that a reviewer sent back" },
 };
