@@ -537,6 +537,10 @@ class RepositoryTests(unittest.TestCase):
         expected = (MEASURED["python"] | set(POSTGRES_SUITES) | {f"{name}-tests" for name in FINANCIAL_HELPER_SUITES}
                     | MEASURED["rust"] | {name for name in MEASURED["typescript"] if name.startswith(("typescript-", "research-"))} | {"web-tests"})
         self.assertEqual(sorted(expected - {name for name, files in groups["groups"].items() if any(files.values())}), [])
+        # A Python group that run.py starts must be one that Required looks for, or its absence would go unseen.
+        started = {name for name, *_ in suite_inventory.runner_groups((suite_inventory.ROOT / "ci/run.py").read_text(),
+                                                                      lambda path: (suite_inventory.ROOT / path).read_text())["python"]}
+        self.assertEqual(started, MEASURED["python"])
         self.assertIn("ci/tests/test_suite_inventory.py", groups["groups"]["python-ci-tests"])
         self.assertIn("DifferenceTests.test_a_renamed_file_is_not_reported_as_deleted",
                       groups["groups"]["python-ci-tests"]["ci/tests/test_suite_inventory.py"])
