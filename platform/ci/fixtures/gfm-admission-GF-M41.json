@@ -1,0 +1,704 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M41",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-capital-budgeting-engine",
+    "modelVersionId": "capital-budgeting-1_0_1",
+    "module": "gefi_quant.capital_budgeting_101",
+    "path": "services/quant-engine/gefi_quant/capital_budgeting_101.py",
+    "version": "capital-budgeting-1.0.1",
+    "entry": "gefi_quant.capital_budgeting_101.capital_budget",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-capital_budgeting_101",
+      "sha256": "9133ae4e0975850d919a77e2c84a887fd41100d1eb5250f7bb52cf0e0658118a",
+      "mediaType": "text/x-python",
+      "bytes": 1081
+    }
+  },
+  "source": {
+    "revision": "82dbf422e9b97d979b214e944a7f1a143a24aebe",
+    "digest": "4e000b5c8e66c5197719a6dc05cd92473579fdb0978c28bbc6aff59ce9ee0572"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "918e46564dddefc4664e6f14ad13d8bbe412423d0fa08653933fc8254f06339d",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-capital-budgeting-engine",
+      "modelVersionId": "capital-budgeting-1_0_1",
+      "sourceRevision": "82dbf422e9b97d979b214e944a7f1a143a24aebe",
+      "sourceDigest": "4e000b5c8e66c5197719a6dc05cd92473579fdb0978c28bbc6aff59ce9ee0572",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-capital_budgeting_101",
+        "sha256": "9133ae4e0975850d919a77e2c84a887fd41100d1eb5250f7bb52cf0e0658118a",
+        "mediaType": "text/x-python",
+        "bytes": 1081
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M41",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M41",
+        "experimentVersion": "v1",
+        "protocolSha256": "1b3c7945cdd78f78ba54e95457a820e5c38ece82a8aae54594c7714bbbbd6345",
+        "populationInputSha256": "d3d6462d7bb6aeda594907e7abb8950f98f0fe6467c63c81290763dc4c40a6ef",
+        "population": [
+          "two-period-exact-npv",
+          "exclusive-pair-past-crossover",
+          "budget-infeasible-empty-set",
+          "dependency-blocks-better-project",
+          "zero-npv-multiple-irr",
+          "rate-outside-domain",
+          "off-grid-date"
+        ],
+        "referencePlanId": "capital-budgeting-101-2026-12-15",
+        "producer": {
+          "module": "gefi_quant.capital_budgeting_101",
+          "path": "services/quant-engine/gefi_quant/capital_budgeting_101.py",
+          "version": "capital-budgeting-1.0.1",
+          "entry": "gefi_quant.capital_budgeting_101.capital_budget",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m41.py",
+          "sha256": "611d6f29484914df35fdff5102d5af91e1053266e348a95ccab28cdac6c404dc",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M41",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "918e46564dddefc4664e6f14ad13d8bbe412423d0fa08653933fc8254f06339d",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 31,
+        "description": "Every hand-derived check of the frozen capital-budgeting-101-2026-12-15 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "present-value-mismatch-count",
+        "metricId": "present-value-mismatch-count",
+        "unit": "projects",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per project of each computed execution: npvExactMinor or npvMinor differing from nested discounting, or a case of the grid outside the refusal list that returns an error"
+      },
+      {
+        "id": "index-mismatch-count",
+        "metricId": "index-mismatch-count",
+        "unit": "projects",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per project of each computed execution: profitabilityIndex or payback differing from the recomputation"
+      },
+      {
+        "id": "return-mismatch-count",
+        "metricId": "return-mismatch-count",
+        "unit": "cash flow rows",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per return case: another number of returns than was chosen, another status, a chosen return outside its reported interval, or an interval wider than 1e-12"
+      },
+      {
+        "id": "selection-mismatch-count",
+        "metricId": "selection-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per computed execution: selectedProjectIds, selectedNpvExactMinor, committedCapitalMinor, unusedCapitalMinor or feasibleSubsetsEvaluated differing from the recursion"
+      },
+      {
+        "id": "capital-residual-max",
+        "metricId": "capital-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions of |budget - committed - unused|, |committed - the commitments of the selected projects| and the reported capitalResidualMinor"
+      },
+      {
+        "id": "constraint-violation-count",
+        "metricId": "constraint-violation-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Computed executions whose selected set passes the budget, holds two projects of one exclusion group, or lacks a required project"
+      },
+      {
+        "id": "order-dependence-count",
+        "metricId": "order-dependence-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Selection cases whose selected set or value changes when the projects are listed in reverse order"
+      },
+      {
+        "id": "money-homogeneity-mismatch-count",
+        "metricId": "money-homogeneity-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Selection cases in which multiplying every money amount by k changes the selected set, an index or a payback, or does not multiply every present value by k"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "12832912f53e9a4303d634ce338c73d0aecfb05fa8121a21c896fa3db8d056b8",
+  "attempt": {
+    "id": "GF-M41-attempt-1",
+    "runId": "GF-M41",
+    "manifestId": "918e46564dddefc4664e6f14ad13d8bbe412423d0fa08653933fc8254f06339d",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-27T14:29:00.094Z"
+  },
+  "receipt": {
+    "id": "GF-M41-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M41",
+    "attemptId": "GF-M41-attempt-1",
+    "manifestId": "918e46564dddefc4664e6f14ad13d8bbe412423d0fa08653933fc8254f06339d",
+    "modelVersionId": "capital-budgeting-1_0_1",
+    "artifact": {
+      "id": "gfm-experiment-GF-M41",
+      "sha256": "549931ef36d92d5dc5de0ee9c6b951d62c5cce614995c86b8f60eea1dd083017",
+      "mediaType": "application/json",
+      "bytes": 10665
+    },
+    "createdAt": "2026-12-27T14:29:27.870Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M41-result-1",
+    "experimentId": "GF-M41",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M41",
+      "status": "passed",
+      "sourceRevision": "82dbf422e9b97d979b214e944a7f1a143a24aebe"
+    },
+    "attemptId": "GF-M41-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "918e46564dddefc4664e6f14ad13d8bbe412423d0fa08653933fc8254f06339d",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "44d3ac32f18c7016766ed6c7c9ae9ae4978244dc8185f7ba4bff23781f2bc479",
+    "criteriaDigest": "12832912f53e9a4303d634ce338c73d0aecfb05fa8121a21c896fa3db8d056b8",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 31,
+        "unit": "checks",
+        "denominator": 31,
+        "interval": null
+      },
+      {
+        "id": "present-value-mismatch-count",
+        "value": 0,
+        "unit": "projects",
+        "denominator": 523,
+        "interval": null
+      },
+      {
+        "id": "index-mismatch-count",
+        "value": 0,
+        "unit": "projects",
+        "denominator": 523,
+        "interval": null
+      },
+      {
+        "id": "return-mismatch-count",
+        "value": 0,
+        "unit": "cash flow rows",
+        "denominator": 12,
+        "interval": null
+      },
+      {
+        "id": "selection-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 625,
+        "interval": null
+      },
+      {
+        "id": "capital-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 125,
+        "interval": null
+      },
+      {
+        "id": "constraint-violation-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 125,
+        "interval": null
+      },
+      {
+        "id": "order-dependence-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 18,
+        "interval": null
+      },
+      {
+        "id": "money-homogeneity-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 36,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 16,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 125,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "several-returns-count",
+        "value": 4,
+        "unit": "cash flow rows",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "no-return-count",
+        "value": 3,
+        "unit": "cash flow rows",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "selected-share",
+        "value": 0.38461538461538464,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "realised-project-agreement",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "discount-rate-support",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 143,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M41-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-27T14:29:00.094Z",
+    "completedAt": "2026-12-27T14:29:27.870Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric discount-rate-support has no value (protocol): unavailable: the rate is supplied; its choice needs approved data and a named reviewer",
+      "metric realised-project-agreement has no value (protocol): unavailable: no completed real project is permitted here; every project is hand-built"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M41",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M41-attempt-1",
+    "status": "passed",
+    "sourceRevision": "82dbf422e9b97d979b214e944a7f1a143a24aebe",
+    "manifestId": "918e46564dddefc4664e6f14ad13d8bbe412423d0fa08653933fc8254f06339d",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "44d3ac32f18c7016766ed6c7c9ae9ae4978244dc8185f7ba4bff23781f2bc479",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 31,
+        "description": "Every hand-derived check of the frozen capital-budgeting-101-2026-12-15 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "present-value-mismatch-count",
+        "metricId": "present-value-mismatch-count",
+        "unit": "projects",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per project of each computed execution: npvExactMinor or npvMinor differing from nested discounting, or a case of the grid outside the refusal list that returns an error"
+      },
+      {
+        "id": "index-mismatch-count",
+        "metricId": "index-mismatch-count",
+        "unit": "projects",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per project of each computed execution: profitabilityIndex or payback differing from the recomputation"
+      },
+      {
+        "id": "return-mismatch-count",
+        "metricId": "return-mismatch-count",
+        "unit": "cash flow rows",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per return case: another number of returns than was chosen, another status, a chosen return outside its reported interval, or an interval wider than 1e-12"
+      },
+      {
+        "id": "selection-mismatch-count",
+        "metricId": "selection-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per computed execution: selectedProjectIds, selectedNpvExactMinor, committedCapitalMinor, unusedCapitalMinor or feasibleSubsetsEvaluated differing from the recursion"
+      },
+      {
+        "id": "capital-residual-max",
+        "metricId": "capital-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions of |budget - committed - unused|, |committed - the commitments of the selected projects| and the reported capitalResidualMinor"
+      },
+      {
+        "id": "constraint-violation-count",
+        "metricId": "constraint-violation-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Computed executions whose selected set passes the budget, holds two projects of one exclusion group, or lacks a required project"
+      },
+      {
+        "id": "order-dependence-count",
+        "metricId": "order-dependence-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Selection cases whose selected set or value changes when the projects are listed in reverse order"
+      },
+      {
+        "id": "money-homogeneity-mismatch-count",
+        "metricId": "money-homogeneity-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Selection cases in which multiplying every money amount by k changes the selected set, an index or a payback, or does not multiply every present value by k"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 31,
+        "unit": "checks",
+        "denominator": 31,
+        "interval": null
+      },
+      {
+        "id": "present-value-mismatch-count",
+        "value": 0,
+        "unit": "projects",
+        "denominator": 523,
+        "interval": null
+      },
+      {
+        "id": "index-mismatch-count",
+        "value": 0,
+        "unit": "projects",
+        "denominator": 523,
+        "interval": null
+      },
+      {
+        "id": "return-mismatch-count",
+        "value": 0,
+        "unit": "cash flow rows",
+        "denominator": 12,
+        "interval": null
+      },
+      {
+        "id": "selection-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 625,
+        "interval": null
+      },
+      {
+        "id": "capital-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 125,
+        "interval": null
+      },
+      {
+        "id": "constraint-violation-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 125,
+        "interval": null
+      },
+      {
+        "id": "order-dependence-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 18,
+        "interval": null
+      },
+      {
+        "id": "money-homogeneity-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 36,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 16,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 125,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "several-returns-count",
+        "value": 4,
+        "unit": "cash flow rows",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "no-return-count",
+        "value": 3,
+        "unit": "cash flow rows",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "selected-share",
+        "value": 0.38461538461538464,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "realised-project-agreement",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "discount-rate-support",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 143,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric discount-rate-support has no value (protocol): unavailable: the rate is supplied; its choice needs approved data and a named reviewer",
+      "metric realised-project-agreement has no value (protocol): unavailable: no completed real project is permitted here; every project is hand-built"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "549931ef36d92d5dc5de0ee9c6b951d62c5cce614995c86b8f60eea1dd083017"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M41.json",
+    "sha256": "549931ef36d92d5dc5de0ee9c6b951d62c5cce614995c86b8f60eea1dd083017",
+    "bytes": 10665,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M41\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 153,\n  \"modelDefinitionId\": \"model-capital-budgeting-engine\",\n  \"protocolSha256\": \"1b3c7945cdd78f78ba54e95457a820e5c38ece82a8aae54594c7714bbbbd6345\",\n  \"population\": {\n    \"study\": \"capital-budgeting-101-2026-12-15\",\n    \"inputSha256\": \"d3d6462d7bb6aeda594907e7abb8950f98f0fe6467c63c81290763dc4c40a6ef\",\n    \"referenceCases\": 7,\n    \"modelExecutions\": 143\n  },\n  \"baseline\": {\n    \"kind\": \"independent exact-rational recomputation from the inputs\",\n    \"source\": \"recomputation in gfm_measures/gf_m41.py from the declared conventions of capital-budgeting-1.0.1: present value by nesting, value = flow + later value / (1 + rate), from the last period to the first, rounded half to even for display; profitability index = present value of the inflows over that of the outflows; payback = the first period at which the running total is not negative after it has been negative; the flows of the return cases are the product of one factor (1 + r) x - 1 for each chosen return r, so their returns are known before the run; the best set maximises the exact total present value within the budget, takes at most one project of an exclusion group and only sets that hold every required project, and of equal sets takes the first list of names in alphabetical order; it is found by a recursion that decides one group at a time; the reference study's own hand-derived checks\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 31,\n      \"description\": \"Every hand-derived check of the frozen capital-budgeting-101-2026-12-15 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"present-value-mismatch-count\",\n      \"metricId\": \"present-value-mismatch-count\",\n      \"unit\": \"projects\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per project of each computed execution: npvExactMinor or npvMinor differing from nested discounting, or a case of the grid outside the refusal list that returns an error\"\n    },\n    {\n      \"id\": \"index-mismatch-count\",\n      \"metricId\": \"index-mismatch-count\",\n      \"unit\": \"projects\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per project of each computed execution: profitabilityIndex or payback differing from the recomputation\"\n    },\n    {\n      \"id\": \"return-mismatch-count\",\n      \"metricId\": \"return-mismatch-count\",\n      \"unit\": \"cash flow rows\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per return case: another number of returns than was chosen, another status, a chosen return outside its reported interval, or an interval wider than 1e-12\"\n    },\n    {\n      \"id\": \"selection-mismatch-count\",\n      \"metricId\": \"selection-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per computed execution: selectedProjectIds, selectedNpvExactMinor, committedCapitalMinor, unusedCapitalMinor or feasibleSubsetsEvaluated differing from the recursion\"\n    },\n    {\n      \"id\": \"capital-residual-max\",\n      \"metricId\": \"capital-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over computed executions of |budget - committed - unused|, |committed - the commitments of the selected projects| and the reported capitalResidualMinor\"\n    },\n    {\n      \"id\": \"constraint-violation-count\",\n      \"metricId\": \"constraint-violation-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Computed executions whose selected set passes the budget, holds two projects of one exclusion group, or lacks a required project\"\n    },\n    {\n      \"id\": \"order-dependence-count\",\n      \"metricId\": \"order-dependence-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Selection cases whose selected set or value changes when the projects are listed in reverse order\"\n    },\n    {\n      \"id\": \"money-homogeneity-mismatch-count\",\n      \"metricId\": \"money-homogeneity-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Selection cases in which multiplying every money amount by k changes the selected set, an index or a payback, or does not multiply every present value by k\"\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"metricId\": \"controlled-refusal-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Refusal changes to the base case that do not return their registered error code\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose canonical output differs on re-execution, or whose input was mutated\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"present-value-mismatch-count\": \"passed\",\n    \"index-mismatch-count\": \"passed\",\n    \"return-mismatch-count\": \"passed\",\n    \"selection-mismatch-count\": \"passed\",\n    \"capital-residual-max\": \"passed\",\n    \"constraint-violation-count\": \"passed\",\n    \"order-dependence-count\": \"passed\",\n    \"money-homogeneity-mismatch-count\": \"passed\",\n    \"controlled-refusal-mismatch-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m41.py\",\n    \"sha256\": \"611d6f29484914df35fdff5102d5af91e1053266e348a95ccab28cdac6c404dc\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 31.0,\n      \"unit\": \"checks\",\n      \"denominator\": 31,\n      \"interval\": null\n    },\n    {\n      \"id\": \"present-value-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"projects\",\n      \"denominator\": 523,\n      \"interval\": null\n    },\n    {\n      \"id\": \"index-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"projects\",\n      \"denominator\": 523,\n      \"interval\": null\n    },\n    {\n      \"id\": \"return-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"cash flow rows\",\n      \"denominator\": 12,\n      \"interval\": null\n    },\n    {\n      \"id\": \"selection-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 625,\n      \"interval\": null\n    },\n    {\n      \"id\": \"capital-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 125,\n      \"interval\": null\n    },\n    {\n      \"id\": \"constraint-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 125,\n      \"interval\": null\n    },\n    {\n      \"id\": \"order-dependence-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 18,\n      \"interval\": null\n    },\n    {\n      \"id\": \"money-homogeneity-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 36,\n      \"interval\": null\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 16,\n      \"interval\": null\n    },\n    {\n      \"id\": \"computed-executions\",\n      \"value\": 125.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"several-returns-count\",\n      \"value\": 4.0,\n      \"unit\": \"cash flow rows\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"no-return-count\",\n      \"value\": 3.0,\n      \"unit\": \"cash flow rows\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"selected-share\",\n      \"value\": 0.38461538461538464,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"realised-project-agreement\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"discount-rate-support\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 143,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"discount-rate-support\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: the rate is supplied; its choice needs approved data and a named reviewer\"\n    },\n    \"realised-project-agreement\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no completed real project is permitted here; every project is hand-built\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

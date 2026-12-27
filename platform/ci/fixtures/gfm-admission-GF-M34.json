@@ -1,0 +1,735 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M34",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-cap-table-manager",
+    "modelVersionId": "cap-table-1_0_0",
+    "module": "gefi_quant.cap_table",
+    "path": "services/quant-engine/gefi_quant/cap_table.py",
+    "version": "cap-table-1.0.0",
+    "entry": "gefi_quant.cap_table.cap_table",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-cap_table",
+      "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985",
+      "mediaType": "text/x-python",
+      "bytes": 12618
+    }
+  },
+  "source": {
+    "revision": "82dbf422e9b97d979b214e944a7f1a143a24aebe",
+    "digest": "4e000b5c8e66c5197719a6dc05cd92473579fdb0978c28bbc6aff59ce9ee0572"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "8851433dc6c956815a0132e777a98877b19ed4e84eb7d6a8c299dae0c24c8d54",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-cap-table-manager",
+      "modelVersionId": "cap-table-1_0_0",
+      "sourceRevision": "82dbf422e9b97d979b214e944a7f1a143a24aebe",
+      "sourceDigest": "4e000b5c8e66c5197719a6dc05cd92473579fdb0978c28bbc6aff59ce9ee0572",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-cap_table",
+        "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985",
+        "mediaType": "text/x-python",
+        "bytes": 12618
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M34",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M34",
+        "experimentVersion": "v1",
+        "protocolSha256": "064cc1697f06a0c28408b98ccd524c4ac6e1d7274314b86270f03c3186742d91",
+        "populationInputSha256": "a730fbc7d82e13e5763541f74b36390b52fdf502d2eaaed812eb2640111b1cd7",
+        "population": [
+          "transfer_quarter",
+          "grant_vest_exercise",
+          "split_three_for_two",
+          "round_post_money_topup",
+          "round_pre_money_fractional_blocked",
+          "overdrawn_transfer",
+          "unresolved_instrument",
+          "invalid_security_policy"
+        ],
+        "referencePlanId": "cap-table-s04-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.cap_table",
+          "path": "services/quant-engine/gefi_quant/cap_table.py",
+          "version": "cap-table-1.0.0",
+          "entry": "gefi_quant.cap_table.cap_table",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m34.py",
+          "sha256": "e1ce7dee0fb861869ebb5928b9fb5f8ca338a7617ddd5d1c9805e1a86645b00c",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M34",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "8851433dc6c956815a0132e777a98877b19ed4e84eb7d6a8c299dae0c24c8d54",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 35,
+        "description": "Every hand-derived check of the frozen cap-table-s04-2026-12-04 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "position-mismatch-count",
+        "metricId": "position-mismatch-count",
+        "unit": "balances",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per computed execution: a holding, option count, vested count, strike or pool that differs from the journal, or a holder or award that is missing or extra, or a case of the grid outside the refusal list that returns an error"
+      },
+      {
+        "id": "total-mismatch-count",
+        "metricId": "total-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per computed execution: outstandingShares, issuedShares, knownFullyDilutedShares, the two opening totals, cash, fullyDilutedStatus or unresolvedInstrumentCount differing from the journal"
+      },
+      {
+        "id": "ownership-mismatch-count",
+        "metricId": "ownership-mismatch-count",
+        "unit": "holders",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per holder of each computed execution: outstandingOwnership or knownFullyDilutedOwnership not equal to the shares of the holder over the total, and the pool likewise"
+      },
+      {
+        "id": "ownership-residual-max",
+        "metricId": "ownership-residual-max",
+        "unit": "ratio",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions with shares of |1 - all outstanding ownership| and |1 - all fully diluted ownership - pool ownership|"
+      },
+      {
+        "id": "trace-mismatch-count",
+        "metricId": "trace-mismatch-count",
+        "unit": "events",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per event: status, totals before and after, round price, new shares, post-money value or exercise cash differing from the journal, or a reported residual that is not zero"
+      },
+      {
+        "id": "split-ownership-change-count",
+        "metricId": "split-ownership-change-count",
+        "unit": "splits",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Splits after which any ownership differs from the ownership just before the split"
+      },
+      {
+        "id": "duplicate-event-mismatch-count",
+        "metricId": "duplicate-event-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Ledgers whose final balances or totals change when every event is sent twice in a row"
+      },
+      {
+        "id": "order-dependence-count",
+        "metricId": "order-dependence-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Ledgers whose balances, totals or ownership change when the opening holdings and options are listed in reverse order"
+      },
+      {
+        "id": "money-homogeneity-mismatch-count",
+        "metricId": "money-homogeneity-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Ledgers in which multiplying every money amount by k changes a share count or an ownership, or does not multiply cash by k"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "51c2bbf656dc99ba14be205b49defe10616a6c56046b1fb5b6ac8e4895825a3d",
+  "attempt": {
+    "id": "GF-M34-attempt-1",
+    "runId": "GF-M34",
+    "manifestId": "8851433dc6c956815a0132e777a98877b19ed4e84eb7d6a8c299dae0c24c8d54",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-27T14:28:59.918Z"
+  },
+  "receipt": {
+    "id": "GF-M34-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M34",
+    "attemptId": "GF-M34-attempt-1",
+    "manifestId": "8851433dc6c956815a0132e777a98877b19ed4e84eb7d6a8c299dae0c24c8d54",
+    "modelVersionId": "cap-table-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M34",
+      "sha256": "4aa9971209add352550e397c48c7b1ef1b9f38f4d9b26fc9f5ed6f04114c3dab",
+      "mediaType": "application/json",
+      "bytes": 11037
+    },
+    "createdAt": "2026-12-27T14:29:27.870Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M34-result-1",
+    "experimentId": "GF-M34",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M34",
+      "status": "passed",
+      "sourceRevision": "82dbf422e9b97d979b214e944a7f1a143a24aebe"
+    },
+    "attemptId": "GF-M34-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "8851433dc6c956815a0132e777a98877b19ed4e84eb7d6a8c299dae0c24c8d54",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "d7ad0b467976843b250e5107fbad761f8f8bce65eef6f58acccf7b228d8d4d46",
+    "criteriaDigest": "51c2bbf656dc99ba14be205b49defe10616a6c56046b1fb5b6ac8e4895825a3d",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 35,
+        "unit": "checks",
+        "denominator": 35,
+        "interval": null
+      },
+      {
+        "id": "position-mismatch-count",
+        "value": 0,
+        "unit": "balances",
+        "denominator": 293,
+        "interval": null
+      },
+      {
+        "id": "total-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 376,
+        "interval": null
+      },
+      {
+        "id": "ownership-mismatch-count",
+        "value": 0,
+        "unit": "holders",
+        "denominator": 172,
+        "interval": null
+      },
+      {
+        "id": "ownership-residual-max",
+        "value": 0,
+        "unit": "ratio",
+        "denominator": 47,
+        "interval": null
+      },
+      {
+        "id": "trace-mismatch-count",
+        "value": 0,
+        "unit": "events",
+        "denominator": 164,
+        "interval": null
+      },
+      {
+        "id": "split-ownership-change-count",
+        "value": 0,
+        "unit": "splits",
+        "denominator": 3,
+        "interval": null
+      },
+      {
+        "id": "duplicate-event-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 5,
+        "interval": null
+      },
+      {
+        "id": "order-dependence-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 5,
+        "interval": null
+      },
+      {
+        "id": "money-homogeneity-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 10,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 23,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 47,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "applied-event-count",
+        "value": 142,
+        "unit": "events",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "fractional-price-count",
+        "value": 7,
+        "unit": "rounds",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "lowest-opening-holder-ownership",
+        "value": 0.37861915367483295,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "share-register-agreement",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "event-validity",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 73,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M34-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-27T14:28:59.918Z",
+    "completedAt": "2026-12-27T14:29:27.870Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric event-validity has no value (protocol): unavailable: the engine takes declared events and checks no board or shareholder approval; that needs a named reviewer",
+      "metric share-register-agreement has no value (protocol): unavailable: no real share register is permitted here; every ledger is hand-built"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M34",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M34-attempt-1",
+    "status": "passed",
+    "sourceRevision": "82dbf422e9b97d979b214e944a7f1a143a24aebe",
+    "manifestId": "8851433dc6c956815a0132e777a98877b19ed4e84eb7d6a8c299dae0c24c8d54",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "d7ad0b467976843b250e5107fbad761f8f8bce65eef6f58acccf7b228d8d4d46",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 35,
+        "description": "Every hand-derived check of the frozen cap-table-s04-2026-12-04 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "position-mismatch-count",
+        "metricId": "position-mismatch-count",
+        "unit": "balances",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per computed execution: a holding, option count, vested count, strike or pool that differs from the journal, or a holder or award that is missing or extra, or a case of the grid outside the refusal list that returns an error"
+      },
+      {
+        "id": "total-mismatch-count",
+        "metricId": "total-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per computed execution: outstandingShares, issuedShares, knownFullyDilutedShares, the two opening totals, cash, fullyDilutedStatus or unresolvedInstrumentCount differing from the journal"
+      },
+      {
+        "id": "ownership-mismatch-count",
+        "metricId": "ownership-mismatch-count",
+        "unit": "holders",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per holder of each computed execution: outstandingOwnership or knownFullyDilutedOwnership not equal to the shares of the holder over the total, and the pool likewise"
+      },
+      {
+        "id": "ownership-residual-max",
+        "metricId": "ownership-residual-max",
+        "unit": "ratio",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions with shares of |1 - all outstanding ownership| and |1 - all fully diluted ownership - pool ownership|"
+      },
+      {
+        "id": "trace-mismatch-count",
+        "metricId": "trace-mismatch-count",
+        "unit": "events",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per event: status, totals before and after, round price, new shares, post-money value or exercise cash differing from the journal, or a reported residual that is not zero"
+      },
+      {
+        "id": "split-ownership-change-count",
+        "metricId": "split-ownership-change-count",
+        "unit": "splits",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Splits after which any ownership differs from the ownership just before the split"
+      },
+      {
+        "id": "duplicate-event-mismatch-count",
+        "metricId": "duplicate-event-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Ledgers whose final balances or totals change when every event is sent twice in a row"
+      },
+      {
+        "id": "order-dependence-count",
+        "metricId": "order-dependence-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Ledgers whose balances, totals or ownership change when the opening holdings and options are listed in reverse order"
+      },
+      {
+        "id": "money-homogeneity-mismatch-count",
+        "metricId": "money-homogeneity-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Ledgers in which multiplying every money amount by k changes a share count or an ownership, or does not multiply cash by k"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 35,
+        "unit": "checks",
+        "denominator": 35,
+        "interval": null
+      },
+      {
+        "id": "position-mismatch-count",
+        "value": 0,
+        "unit": "balances",
+        "denominator": 293,
+        "interval": null
+      },
+      {
+        "id": "total-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 376,
+        "interval": null
+      },
+      {
+        "id": "ownership-mismatch-count",
+        "value": 0,
+        "unit": "holders",
+        "denominator": 172,
+        "interval": null
+      },
+      {
+        "id": "ownership-residual-max",
+        "value": 0,
+        "unit": "ratio",
+        "denominator": 47,
+        "interval": null
+      },
+      {
+        "id": "trace-mismatch-count",
+        "value": 0,
+        "unit": "events",
+        "denominator": 164,
+        "interval": null
+      },
+      {
+        "id": "split-ownership-change-count",
+        "value": 0,
+        "unit": "splits",
+        "denominator": 3,
+        "interval": null
+      },
+      {
+        "id": "duplicate-event-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 5,
+        "interval": null
+      },
+      {
+        "id": "order-dependence-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 5,
+        "interval": null
+      },
+      {
+        "id": "money-homogeneity-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 10,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 23,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 47,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "applied-event-count",
+        "value": 142,
+        "unit": "events",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "fractional-price-count",
+        "value": 7,
+        "unit": "rounds",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "lowest-opening-holder-ownership",
+        "value": 0.37861915367483295,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "share-register-agreement",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "event-validity",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 73,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric event-validity has no value (protocol): unavailable: the engine takes declared events and checks no board or shareholder approval; that needs a named reviewer",
+      "metric share-register-agreement has no value (protocol): unavailable: no real share register is permitted here; every ledger is hand-built"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "4aa9971209add352550e397c48c7b1ef1b9f38f4d9b26fc9f5ed6f04114c3dab"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M34.json",
+    "sha256": "4aa9971209add352550e397c48c7b1ef1b9f38f4d9b26fc9f5ed6f04114c3dab",
+    "bytes": 11037,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M34\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 147,\n  \"modelDefinitionId\": \"model-cap-table-manager\",\n  \"protocolSha256\": \"064cc1697f06a0c28408b98ccd524c4ac6e1d7274314b86270f03c3186742d91\",\n  \"population\": {\n    \"study\": \"cap-table-s04-2026-12-04\",\n    \"inputSha256\": \"a730fbc7d82e13e5763541f74b36390b52fdf502d2eaaed812eb2640111b1cd7\",\n    \"referenceCases\": 8,\n    \"modelExecutions\": 73\n  },\n  \"baseline\": {\n    \"kind\": \"independent exact-rational recomputation from the inputs\",\n    \"source\": \"recomputation in gfm_measures/gf_m34.py from the declared conventions of cap-table-1.0.0: every event is a set of signed movements between holdings, options, vested options and the pool; a balance is the sum of its movements, each multiplied by every later split factor; a strike is divided by every later split factor; known fully diluted shares are holdings, options and pool; the price of a round is the pre-money value over the fully diluted shares before the round, with the new pool shares added first when the timing is pre_money; new shares are the investment over the price; cash is every investment plus exercised options times their strike on that day; an event with an id that was already applied is ignored when it is identical; the reference study's own hand-derived checks\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 35,\n      \"description\": \"Every hand-derived check of the frozen cap-table-s04-2026-12-04 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"position-mismatch-count\",\n      \"metricId\": \"position-mismatch-count\",\n      \"unit\": \"balances\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per computed execution: a holding, option count, vested count, strike or pool that differs from the journal, or a holder or award that is missing or extra, or a case of the grid outside the refusal list that returns an error\"\n    },\n    {\n      \"id\": \"total-mismatch-count\",\n      \"metricId\": \"total-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per computed execution: outstandingShares, issuedShares, knownFullyDilutedShares, the two opening totals, cash, fullyDilutedStatus or unresolvedInstrumentCount differing from the journal\"\n    },\n    {\n      \"id\": \"ownership-mismatch-count\",\n      \"metricId\": \"ownership-mismatch-count\",\n      \"unit\": \"holders\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per holder of each computed execution: outstandingOwnership or knownFullyDilutedOwnership not equal to the shares of the holder over the total, and the pool likewise\"\n    },\n    {\n      \"id\": \"ownership-residual-max\",\n      \"metricId\": \"ownership-residual-max\",\n      \"unit\": \"ratio\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over computed executions with shares of |1 - all outstanding ownership| and |1 - all fully diluted ownership - pool ownership|\"\n    },\n    {\n      \"id\": \"trace-mismatch-count\",\n      \"metricId\": \"trace-mismatch-count\",\n      \"unit\": \"events\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per event: status, totals before and after, round price, new shares, post-money value or exercise cash differing from the journal, or a reported residual that is not zero\"\n    },\n    {\n      \"id\": \"split-ownership-change-count\",\n      \"metricId\": \"split-ownership-change-count\",\n      \"unit\": \"splits\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Splits after which any ownership differs from the ownership just before the split\"\n    },\n    {\n      \"id\": \"duplicate-event-mismatch-count\",\n      \"metricId\": \"duplicate-event-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Ledgers whose final balances or totals change when every event is sent twice in a row\"\n    },\n    {\n      \"id\": \"order-dependence-count\",\n      \"metricId\": \"order-dependence-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Ledgers whose balances, totals or ownership change when the opening holdings and options are listed in reverse order\"\n    },\n    {\n      \"id\": \"money-homogeneity-mismatch-count\",\n      \"metricId\": \"money-homogeneity-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Ledgers in which multiplying every money amount by k changes a share count or an ownership, or does not multiply cash by k\"\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"metricId\": \"controlled-refusal-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Refusal changes that do not return their registered error code\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose canonical output differs on re-execution, or whose input was mutated\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"position-mismatch-count\": \"passed\",\n    \"total-mismatch-count\": \"passed\",\n    \"ownership-mismatch-count\": \"passed\",\n    \"ownership-residual-max\": \"passed\",\n    \"trace-mismatch-count\": \"passed\",\n    \"split-ownership-change-count\": \"passed\",\n    \"duplicate-event-mismatch-count\": \"passed\",\n    \"order-dependence-count\": \"passed\",\n    \"money-homogeneity-mismatch-count\": \"passed\",\n    \"controlled-refusal-mismatch-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m34.py\",\n    \"sha256\": \"e1ce7dee0fb861869ebb5928b9fb5f8ca338a7617ddd5d1c9805e1a86645b00c\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 35.0,\n      \"unit\": \"checks\",\n      \"denominator\": 35,\n      \"interval\": null\n    },\n    {\n      \"id\": \"position-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"balances\",\n      \"denominator\": 293,\n      \"interval\": null\n    },\n    {\n      \"id\": \"total-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 376,\n      \"interval\": null\n    },\n    {\n      \"id\": \"ownership-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"holders\",\n      \"denominator\": 172,\n      \"interval\": null\n    },\n    {\n      \"id\": \"ownership-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"ratio\",\n      \"denominator\": 47,\n      \"interval\": null\n    },\n    {\n      \"id\": \"trace-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"events\",\n      \"denominator\": 164,\n      \"interval\": null\n    },\n    {\n      \"id\": \"split-ownership-change-count\",\n      \"value\": 0.0,\n      \"unit\": \"splits\",\n      \"denominator\": 3,\n      \"interval\": null\n    },\n    {\n      \"id\": \"duplicate-event-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 5,\n      \"interval\": null\n    },\n    {\n      \"id\": \"order-dependence-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 5,\n      \"interval\": null\n    },\n    {\n      \"id\": \"money-homogeneity-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 10,\n      \"interval\": null\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 23,\n      \"interval\": null\n    },\n    {\n      \"id\": \"computed-executions\",\n      \"value\": 47.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"applied-event-count\",\n      \"value\": 142.0,\n      \"unit\": \"events\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"fractional-price-count\",\n      \"value\": 7.0,\n      \"unit\": \"rounds\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"lowest-opening-holder-ownership\",\n      \"value\": 0.37861915367483295,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"share-register-agreement\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"event-validity\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 73,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"event-validity\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: the engine takes declared events and checks no board or shareholder approval; that needs a named reviewer\"\n    },\n    \"share-register-agreement\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no real share register is permitted here; every ledger is hand-built\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}
