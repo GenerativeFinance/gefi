@@ -24,7 +24,7 @@ def from_references(text):
         if not args:
             refs.append("")
             continue
-        if args[0] not in stages:
+        if args[0] not in stages and args[0] != "scratch":  # `scratch` is Docker's empty image: there is nothing to pin
             refs.append(args[0])
         if len(args) >= 3 and args[1].upper() == "AS":
             stages.add(args[2])
@@ -64,7 +64,7 @@ class ImagePinTests(unittest.TestCase):
         self.assertEqual(from_references(f"FROM --platform=linux/amd64 rust:1@sha256:{digest} AS builder\nFROM builder\n"),
                          [f"rust:1@sha256:{digest}"])
         for text in ("FROM node:24-bookworm-slim\n", "FROM node\n", "FROM node:latest AS a\n", f"FROM node@sha256:{digest[:-1]}\n",
-                     f"FROM node@sha512:{digest}{digest}\n", "FROM ${BASE}\n", "FROM\n", f"FROM node:24@sha256:{digest.upper()}\n"):
+                     f"FROM node@sha512:{digest}{digest}\n", "FROM ${BASE}\n", "FROM\n", "FROM scratch:latest\n", f"FROM node:24@sha256:{digest.upper()}\n"):
             with self.subTest(text=text):
                 self.assertNotEqual(unpinned(from_references(text)), [])
         self.assertEqual(unpinned(compose_references(f"services:\n  db:\n    image: postgres:16@sha256:{digest}\n")), [])
