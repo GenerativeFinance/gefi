@@ -40,6 +40,7 @@ Each PR contains the ones above it. Use merge commits. They include main `586c28
 | #2275 | `/funding/awards`: award terms, receipts, costs split between awards, reviewed reports and their files. It has migration 0082 | #1573 |
 | #2277 | `/governance/controls`: requests for evidence with a person and a day, all evidence in order, and the register as a file. It has migration 0083 | #1555 |
 | #2278 | The rehearsal with funding and governance, and [the evidence for each workflow](../evidence/institutional/README.md) | #1579 |
+| #PRNO | `/funding/sponsored`: offers from a brief, claims, work for a stored version, independent decisions, disputes and documents about money. It has migration 0084 | #1570 |
 
 **Files for a cash model.** Before, only an operator could allow a file, in the database, and a model's first run had no page. Now a person with `models:write` asks, and a person with `results:review` who neither asked nor sent a file decides within 7 days. Either kind of person can end it at once. When a later file replaces an earlier one, results made with the earlier file stay readable while that file is still permitted. Ending the permission, withdrawing a file or recalling the model still withholds them, and a new approval does not bring back what an end withheld. The rehearsal now does every step on a page, except the exit package and the restore, which are operator commands.
 
@@ -133,7 +134,7 @@ The rows below were checked against main `8741668db` on 27 December: #61, #83, #
 | #1568 | #2177, with a screen in #2214 | Fees, repayment, debt limits and dilution; GF-M42 to GF-M44 |
 | #1569, #1571, #1572 | Stored, served and tested in #2164 | The screen is in #2214. Independent review |
 | #1573 | Award terms, receipts, costs, reports and files are stored, served and on a screen | Independent review. The unspent amount is entered in the cash schedule by hand |
-| #1570 | Tested rule in #2164 | Stored sponsorships and bounties |
+| #1570 | Offers, claims, work, decisions, disputes and amounts are stored, served and on a screen | Independent review |
 | #1576 | #2047: an offline reference on synthetic events. The API makes none of the entitlement checks | Start condition not met: no approved pilot or test billing. The owner confirms the billable unit (a job or an attempt) |
 | #1233 | No PR runs the fixture | The owner names the component under test |
 
@@ -179,4 +180,4 @@ The platform treats each missing item as a refusal: only fictional funders, only
 3. #1538: bind a stored view to a backtest once #2051 is on main.
 4. #1579, after #2184: a spending cap on a job, measured thresholds, and the freeze from #2154.
 5. #1257 (owner and counsel): may results from an institution's own uploaded data be passed on? Until then no report copy or funding package can be made from them.
-6. #1537 on AI use, then #1558, #1567, #1570 and #1540.
+6. #1537 on AI use, then #1558, #1567 and #1540.

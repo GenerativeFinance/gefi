@@ -65,9 +65,22 @@ The code is `funding-workflow.ts` and `funding-lifecycle.ts` in `platform/packag
 - **Cash.** The page never adds an award to available cash. Money that arrived and is not spent has to be entered by hand as restricted cash in a funding gap.
 - One document is one cost, so an invoice with several kinds of cost needs one document for each.
 
+## Stored sponsorships and bounties (#1570)
+
+`/funding/sponsored` and `/v1/projects/:projectId/funding/sponsored/**`. Offers, steps and amounts are versions in `domain_sponsored_records` (migration 0084); nothing is overwritten.
+
+- **Import.** A brief from the browser tab fills in the form. It names no real person or project, so the sponsor chooses those. The page shows exactly what would be saved and in which project. Saving needs the digest of that preview.
+- **Who sees it.** Only the people an offer names. In a competition, a contributor sees how many others take part, and another person's work only once it is accepted. Project audit events do not name the offer.
+- **Terms.** They can change while nobody has taken on the work and nothing was handed in. If two people save at once, the second keeps their text and sees what changed.
+- **Claims.** The database lets one person hold an exclusive task. The sponsor can free it only when that person lost access, and access that comes back does not bring the claim back.
+- **Work.** It names a model or dataset version stored in this project. The service takes that version's digest. Work cannot be accepted once the version is gone or different.
+- **Decisions.** The reviewer decides once. A dispute needs another reviewer. A sponsor can replace a reviewer only after a conflict of interest, a dispute or lost access. If part of accepted work may belong to somebody else, it stops counting as accepted.
+- **Amounts.** Asked for, promised in a document, and received with bank evidence are separate, for each currency. Accepted work changes none of them, approves no model and starts no service.
+- **Limits.** A digest shows that a file did not change, not that its content is right. GeFi keeps no copy of the file. Nobody is told by email when a step is due.
+
 ## Not done
 
-- No UI. `funding-brief.ts` still keeps drafts in the browser tab.
+- The brief page still keeps its drafts in the browser tab.
 - Permitted funding activities depend on #1254, which is unanswered.
 - Caller-supplied times, grants and notices are trusted here. A service must supply them.
 

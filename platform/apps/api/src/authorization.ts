@@ -97,8 +97,8 @@ export function isReportRoute(method: string, path: string) {
 /** Stored funding applications (#1569-#1573). The service checks project grants; the route only keeps support staff out. */
 export function isFundingRoute(method: string, path: string) {
   const funding = /^\/v1\/projects\/[^/]+\/funding/.source, application = `${funding}/applications/[^/]+`;
-  return method === "GET" && new RegExp(`^(?:${funding}/shortlist|${funding}/awards|${funding}/grants(?:/comparisons/[^/]+)?|${funding}/gaps(?:/[^/]+)?|${application}(?:/audit|/review-copy|/working-copy)?)$`).test(path) ||
-    method === "POST" && new RegExp(`^(?:${funding}/applications|${funding}/awards/(?:terms|receipts|expenses|charges|reports|reviews|copies)|${funding}/gaps|${funding}/grants/(?:facts|calls|decisions|searches)|${application}/(?:notices|reviews|exports|withdrawal|submissions|obligations|obligation-events))$`).test(path);
+  return method === "GET" && new RegExp(`^(?:${funding}/shortlist|${funding}/awards|${funding}/sponsored|${funding}/grants(?:/comparisons/[^/]+)?|${funding}/gaps(?:/[^/]+)?|${application}(?:/audit|/review-copy|/working-copy)?)$`).test(path) ||
+    method === "POST" && new RegExp(`^(?:${funding}/applications|${funding}/awards/(?:terms|receipts|expenses|charges|reports|reviews|copies)|${funding}/sponsored/(?:offers|work|amounts)|${funding}/gaps|${funding}/grants/(?:facts|calls|decisions|searches)|${application}/(?:notices|reviews|exports|withdrawal|submissions|obligations|obligation-events))$`).test(path);
 }
 
 /** Audit exports (#1557). The service checks who may decide and who holds a grant; the route only keeps support staff out. */

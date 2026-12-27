@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { exportApplication, fundingTotals, previewApplication, previewImport, recordSubmission, recordWork, saveOffer, startWork, submissionState, submissionView, verifyApplicationFile,
+import { BoundVersion, exportApplication, fundingTotals, previewApplication, previewImport, recordSubmission, recordWork, saveOffer, startWork, submissionState, submissionView, verifyApplicationFile,
   type Application, type FundingOffer, type SubmissionEvent, type WorkLog } from "./funding-workflow";
 
 const hash = (c: string) => c.repeat(64);
 const bounty = (change = {}): FundingOffer => ({ id: "offer-1", type: "task_bounty", claimRule: "exclusive", projectId: "project-1", revision: 1, origin: "entered", sponsorId: "sponsor", purpose: "Fictional calibration check", deliverables: ["A tested reader"], rights: "Sponsor may use; author keeps copyright",
-  amount: { currency: "USD", minor: "500000" }, evaluationRules: "Matches the held-out key", milestones: [{ id: "m1", dueOn: "2027-04-01" }], reviewerId: "reviewer", maintenanceOwnerId: "maintainer", withdrawalTerms: "Before a claim", disputeTerms: "Second reviewer", invitedContributorIds: ["dev-1", "dev-2"], ...change }) as FundingOffer;
+  amount: { currency: "USD", minor: "500000" }, minorDigits: 2, evaluationRules: "Matches the held-out key", milestones: [{ id: "m1", dueOn: "2027-04-01" }], reviewerId: "reviewer", maintenanceOwnerId: "maintainer", withdrawalTerms: "Before a claim", disputeTerms: "Second reviewer", invitedContributorIds: ["dev-1", "dev-2"], ...change }) as FundingOffer;
 
 describe("offers", () => {
   const request = { projectId: "project-1", expectedRevision: 0, editableProjectIds: ["project-1", "project-1-copy"] };
@@ -33,7 +33,7 @@ describe("offers", () => {
 describe("work", () => {
   let log: WorkLog;
   const send = (kind: string, actorId: string, change: object = {}) => { const next = recordWork(log, { id: `${kind}-${actorId}-${log.events.length}`, kind, actorId, ...change }); log = next.log; return next.result; };
-  const submit = (actorId: string, id: string) => send("submit", actorId, { id, artifactDigest: hash("a"), testEvidenceDigest: hash("b"), ownershipTerms: "Author keeps copyright" });
+  const submit = (actorId: string, id: string) => send("submit", actorId, { id, artifactDigest: hash("a"), testEvidenceDigest: hash("b"), ownershipTerms: "Author keeps copyright", bound: { kind: "model_version", id: "m", version: "1", digest: hash("c") } });
   const decide = (submissionId: string, decision = "accept", change = {}) => send("decide", "reviewer", { submissionId, decision, rationale: "Checked", conflict: null, ...change });
 
   it("gives an exclusive task to one of two concurrent claims", () => {
@@ -53,13 +53,34 @@ describe("work", () => {
     expect(send("dispute", "dev-2", { submissionId: "s1", ground: "decision", rationale: "x" })).toBe("not_permitted");
     expect(send("dispute", "dev-1", { submissionId: "s1", ground: "decision", rationale: "Wrong key used" })).toBe("recorded");
     expect(submissionState(log, "s1")).toBe("disputed");
-    expect(decide("s1")).toBe("recorded");
+    expect(decide("s1")).toBe("other_reviewer_required");
+    expect(send("name_reviewer", "sponsor", { reviewerId: "second", reason: "The dispute" })).toBe("recorded");
+    expect(decide("s1")).toBe("not_permitted");
+    expect(send("decide", "second", { submissionId: "s1", decision: "accept", rationale: "The key was right", conflict: null })).toBe("recorded");
     expect(send("dispute", "dev-2", { submissionId: "s1", ground: "rights", rationale: "Contains my code" })).toBe("recorded");
     expect(submissionState(log, "s1")).toBe("disputed");
     expect(log.events.find(e => e.kind === "submit")).toMatchObject({ artifactDigest: hash("a") });
     expect(send("hand_over", "sponsor", { successorId: "next", reason: "Leaving" })).toBe("not_permitted");
     expect(send("hand_over", "maintainer", { successorId: "next", reason: "Leaving" })).toBe("recorded");
     expect(log.maintenanceOwnerId).toBe("next");
+    const forLost = (lost: string[]) => recordWork(log, { id: "left", kind: "hand_over", actorId: "sponsor", successorId: "third", reason: "Left" }, new Set(lost)).result;
+    expect([forLost(["maintainer"]), forLost(["next"])]).toEqual(["not_permitted", "recorded"]);
+  });
+
+  it("replaces a reviewer only for a reason, and frees a claim only of somebody who left", () => {
+    log = startWork(bounty()); send("claim", "dev-1"); submit("dev-1", "s1");
+    const name = (reviewerId: string, lost: string[] = []) => { const next = recordWork(log, { id: `n-${log.events.length}`, kind: "name_reviewer", actorId: "sponsor", reviewerId, reason: "x" }, new Set(lost)); log = next.log; return next.result; };
+    expect([name("second"), name("dev-2"), name("sponsor"), name("reviewer")]).toEqual(["reviewer_stays", "reviewer_not_independent", "reviewer_not_independent", "reviewer_not_independent"]);
+    expect([send("declare_conflict", "dev-1", { reason: "x" }), send("declare_conflict", "reviewer", { reason: "Worked with the author" }), decide("s1")]).toEqual(["not_permitted", "recorded", "reviewer_conflicted"]);
+    expect([name("second"), name("reviewer", ["second"]), name("third", ["second"])]).toEqual(["recorded", "reviewer_conflicted", "recorded"]);
+    const free = (lost: string[]) => recordWork(log, { id: "free", kind: "free_claim", actorId: "sponsor", holderId: "dev-1", reason: "Left" }, new Set(lost));
+    expect([free([]).result, free(["dev-1"]).result]).toEqual(["holder_still_works", "recorded"]);
+    log = free(["dev-1"]).log; expect(send("claim", "dev-2")).toBe("recorded");
+  });
+
+  it("lets a sponsor withdraw an offer only while nobody works on it", () => {
+    log = startWork(bounty()); send("claim", "dev-1");
+    expect([send("withdraw", "dev-1", { reason: "x" }), send("withdraw", "sponsor", { reason: "x" }), send("release", "dev-1"), send("withdraw", "sponsor", { reason: "No budget" }), send("claim", "dev-2")]).toEqual(["not_permitted", "work_in_progress", "recorded", "recorded", "offer_withdrawn"]);
   });
 
   it("keeps requested, documented and received amounts apart", () => {
@@ -212,5 +233,13 @@ describe("submissions", () => {
     expect(recordSubmission(events, first, exports, portals).result).toBe("duplicate");
     expect(recordSubmission(events, { ...first, actorId: "other" }, exports, portals).result).toBe("event_id_conflict");
     expect(send("declined", { submissionId: "absent" })).toBe("submission_unknown");
+  });
+});
+
+describe("the version a deliverable belongs to", () => {
+  it("can be a dataset, whose names contain colons, and never text with a space or a line break", () => {
+    const bound = { kind: "dataset_version", id: "treasury:ledger", version: "treasury:snapshot-1", digest: "a".repeat(64) };
+    expect(BoundVersion.parse(bound)).toEqual(bound);
+    for (const id of ["", "a b", "a\nb", "a".repeat(257)]) expect(BoundVersion.safeParse({ ...bound, id }).success, id).toBe(false);
   });
 });

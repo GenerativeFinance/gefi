@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { DETAIL, explainFunding, gapResponse, nextRecords, RECORD, STAGE, toUnits } from "./funding-records.ts";
 
 const source = (file) => readFileSync(new URL(`../../../../../${file}`, import.meta.url), "utf8");
-const api = source("apps/api/src/funding-records.ts") + source("apps/api/src/funding-gaps.ts") + source("apps/api/src/funding-routes.ts") + source("apps/api/src/grant-shortlist.ts") + source("apps/api/src/award-accounts.ts");
+const api = source("apps/api/src/funding-records.ts") + source("apps/api/src/funding-gaps.ts") + source("apps/api/src/funding-routes.ts") + source("apps/api/src/grant-shortlist.ts") + source("apps/api/src/award-accounts.ts") + source("apps/api/src/sponsored-work.ts");
 const workflow = source("packages/schemas/src/domain/funding-workflow.ts"), lifecycle = source("packages/schemas/src/domain/funding-lifecycle.ts"), gaps = source("packages/schemas/src/domain/project-funding-gap.ts");
 const codes = (text, ...patterns) => patterns.flatMap((pattern) => [...text.matchAll(pattern)].map((m) => m[1]));
 

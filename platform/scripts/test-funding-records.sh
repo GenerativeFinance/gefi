@@ -39,3 +39,6 @@ TEST_FUNDING_DATABASE_URL=postgresql:///gefi_funding_routes run_suite postgres-f
 # The money side of an award, compared with the Python reference.
 "$pg_bin/createdb" gefi_award_accounts
 TEST_AWARD_DATABASE_URL=postgresql:///gefi_award_accounts run_suite postgres-award-accounts tests/award-accounts.test.ts
+# Research sponsorships and task bounties.
+"$pg_bin/createdb" gefi_sponsored_work
+TEST_SPONSORED_DATABASE_URL=postgresql:///gefi_sponsored_work run_suite postgres-sponsored-work tests/sponsored-work.test.ts
