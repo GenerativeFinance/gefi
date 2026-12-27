@@ -83,10 +83,9 @@ export function readCsv(bytes: Uint8Array, delimiter: string): string[][] {
   return rows;
 }
 
-const escaped = (mark: string) => mark.replace(/[.]/g, "\\.");
 function amount(text: string, currency: string, profile: LedgerProfile, where: string): bigint {
-  const { groupMark: group, decimalMark: mark } = profile, grouped = group ? `|[0-9]{1,3}(?:${escaped(group)}[0-9]{3})+` : "";
-  const match = new RegExp(`^([0-9]{1,15}${grouped})(?:${escaped(mark)}([0-9]+))?$`).exec(text);
+  const { groupMark: group, decimalMark: mark } = profile, grouped = group ? `|[0-9]{1,3}(?:[${group}][0-9]{3})+` : "";
+  const match = new RegExp(`^([0-9]{1,15}${grouped})(?:[${mark}]([0-9]+))?$`).exec(text);
   if (!match) return refuse("AMOUNT_INVALID", where);
   const part = match[2] ?? "", digits = MINOR_DIGITS[currency]!;
   // 1.250 in a two-decimal currency may mean 1.25 or 1250, so extra digits are refused even when they are zeros.
