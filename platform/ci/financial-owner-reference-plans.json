@@ -8400,5 +8400,77 @@
         }
       }
     }
+  },
+  {
+    "id": "waterfall-s04-2026-12-04",
+    "modelDefinitionId": "model-waterfall-distribution",
+    "producer": "gefi_quant.waterfall.distribute_waterfall",
+    "fixtureSha256": "22f4e703cc24c14afe09a6636ee987ce013b42d4e732790a7e193e20ddec96e4",
+    "protocolDigest": "99bd56727dc93fb6a43cb650da449c856b36ed507c13c9d2cec350f1aaca78e4",
+    "population": [
+      "conversion-tie-keeps-preference",
+      "equal-rank-insufficient",
+      "invalid-no-common-residual",
+      "invalid-nonparticipating-cap",
+      "junior-and-common-short",
+      "non-integer-threshold-converted",
+      "nonparticipating-below-conversion",
+      "participating-cap-3x"
+    ],
+    "metrics": {
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 1
+      },
+      "classes.1.election": {
+        "unit": "tagged conversion choice",
+        "denominator": 3
+      },
+      "classes.1.participationCapMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "classes.0.payoutMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 4
+      },
+      "classes.1.payoutMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 4
+      },
+      "classes.2.payoutMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 2
+      },
+      "classes.0.payoutExactMinor": {
+        "unit": "USD minor units exact rational",
+        "denominator": 3
+      },
+      "classes.1.payoutExactMinor": {
+        "unit": "USD minor units exact rational",
+        "denominator": 3
+      }
+    },
+    "archivedObservationsSha256": "389f812d73e6a2d028acddd7fbf51f43b07ebf0dd7c63573bd8aaf8c20bbdbca",
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M35",
+      "algorithmVersion": "waterfall-1.0.0",
+      "unitlessOutcomes": {
+        "invalid-nonparticipating-cap": {
+          "errorCode": "UNRESOLVED_PREFERENCE_CLAUSE",
+          "field": "preferred"
+        },
+        "invalid-no-common-residual": {
+          "errorCode": "COMMON_RESIDUAL_CLASS_REQUIRED",
+          "field": "classes"
+        }
+      }
+    }
   }
 ]
