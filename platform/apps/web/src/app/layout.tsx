@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { NavigationWake } from "@/components/navigation-wake";
 import { WorkspaceProvider } from "@/components/m8/workspace-provider";
 
 export const metadata: Metadata = {
@@ -16,7 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased bg-slate-950 text-slate-100"><WorkspaceProvider>{children}</WorkspaceProvider><NavigationWake /></body>
+      <body className="antialiased bg-slate-950 text-slate-100"><WorkspaceProvider>{children}</WorkspaceProvider></body>
     </html>
   );
 }

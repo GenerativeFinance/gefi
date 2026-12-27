@@ -101,6 +101,19 @@ describe("environment scoping and fail-closed behaviour", () => {
     expect(await body(response)).toMatchObject({ status: 401, error: "auth_invalid" });
     expect(fetcher).not.toHaveBeenCalled();
   });
+  it("bundled configuration accepts GitHub in dev only (#1256)", async () => {
+    const github = Object.entries(bundledIssuers.environments).filter(([, { issuers }]) => issuers.some(entry => entry.kind === "github-oauth")).map(([name]) => name);
+    expect(github).toEqual(["dev"]);
+    for (const { issuers } of Object.values(bundledIssuers.environments)) expect(issuers.some(entry => entry.kind === "oidc")).toBe(true);
+    const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
+    for (const environment of ["staging", "prod"]) {
+      const bindings = { ...env, AUTH_ENVIRONMENT: environment, GITHUB_OAUTH_CLIENT_ID: "app", GITHUB_OAUTH_CLIENT_SECRET: "fixture" };
+      expect(await body(await verify("gho_synthetic", bundledIssuers, bindings))).toMatchObject({ status: 401, error: "auth_invalid" });
+      // GitHub credentials alone no longer configure these environments.
+      expect(await body(await verify("gho_synthetic", bundledIssuers, { ...bindings, GOOGLE_OAUTH_CLIENT_ID: "" }))).toMatchObject({ status: 503, error: "auth_unavailable" });
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
   it("answers 503 for an unset or unknown AUTH_ENVIRONMENT instead of falling back", async () => {
     keySet();
     for (const environment of [undefined, "", "production-typo"]) {
@@ -118,7 +131,7 @@ describe("environment scoping and fail-closed behaviour", () => {
     const response = await verify(await token(), config([oidc(null, "https://issuer.test.invalid/jwks-invalid")]));
     expect(response.status).toBe(503);
   });
-  it("bundled configuration: every environment lists only known kinds, and no entry requires MFA until #1256 decides", () => {
+  it("bundled configuration: every environment lists only known kinds, and no entry requires MFA until the #1256 sign-in test", () => {
     expect(Object.keys(bundledIssuers.environments).sort()).toEqual(["dev", "prod", "staging"]);
     for (const { issuers } of Object.values(bundledIssuers.environments)) {
       for (const entry of issuers) {

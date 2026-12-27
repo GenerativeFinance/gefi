@@ -133,7 +133,7 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
 
   it("serves scoped provider metadata and current use decisions without revealing record identities", async () => {
     const security: ApiSecurity = {
-      mode: "authenticated", audience: "dataset-fixture",
+      mode: "authenticated", identityEnvironment: "dev", audience: "dataset-fixture",
       verifyIdentity: async () => ({ active: true, credential_type: "user", claims: { iss: "https://github.com", sub: principal.subject,
         aud: "dataset-fixture", iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }),
     };

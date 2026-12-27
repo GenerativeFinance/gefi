@@ -1,3 +1,4 @@
+import { FieldsFollowPage } from "@/components/fields-follow-page";
 import Form from "next/form";
 import Link from "next/link";
 import { EvidenceSchema } from "@gefi/schemas";
@@ -54,7 +55,6 @@ export default async function ProofProfilePage({
         </div>
       </div>
       <Form
-        key={String(workload)}
         action="/evidence/proof-profile"
         className="card row"
       >
@@ -74,6 +74,7 @@ export default async function ProofProfilePage({
           </select>
         </label>
         <button className="btn p">Inspect workload scope</button>
+        <FieldsFollowPage values={{ workload: selected ?? "" }} />
       </Form>
       {selected ? (
         <StatePanel

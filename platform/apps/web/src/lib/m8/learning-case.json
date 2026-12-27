@@ -1,0 +1,104 @@
+{
+  "$comment": "#1532 cash-timing lesson. Invented amounts. expected values are checked by the cash model in platform/ci/tests/test_learning_case.py. Change version when any content or answer changes.",
+  "id": "cash-timing",
+  "version": "1",
+  "currency": "USD",
+  "minorDigits": 2,
+  "reviewer": null,
+  "cases": [
+    {
+      "id": "worked",
+      "openingDate": "2027-01-01",
+      "openingMinor": "200000",
+      "events": [
+        {
+          "id": "payroll",
+          "date": "2027-01-29",
+          "kind": "payment",
+          "amountMinor": "150000",
+          "label": "Payroll"
+        },
+        {
+          "id": "supplier",
+          "date": "2027-02-12",
+          "kind": "payment",
+          "amountMinor": "90000",
+          "label": "Supplier payment"
+        },
+        {
+          "id": "customer",
+          "date": "2027-03-05",
+          "kind": "receipt",
+          "amountMinor": "160000",
+          "label": "Customer payment"
+        }
+      ],
+      "distractors": [],
+      "expected": {
+        "lowestMinor": "-40000",
+        "lowestDate": "2027-02-12",
+        "closingMinor": "120000",
+        "neededMinor": "40000"
+      }
+    },
+    {
+      "id": "unseen",
+      "openingDate": "2027-04-01",
+      "openingMinor": "200000",
+      "events": [
+        {
+          "id": "payroll",
+          "date": "2027-04-30",
+          "kind": "payment",
+          "amountMinor": "150000",
+          "label": "Payroll"
+        },
+        {
+          "id": "supplier",
+          "date": "2027-05-14",
+          "kind": "payment",
+          "amountMinor": "50001",
+          "label": "Supplier payment"
+        },
+        {
+          "id": "customer",
+          "date": "2027-06-04",
+          "kind": "receipt",
+          "amountMinor": "160000",
+          "label": "Customer payment"
+        }
+      ],
+      "distractors": [
+        {
+          "id": "overdraft",
+          "label": "Overdraft of $1,000.00, offered but not signed"
+        },
+        {
+          "id": "invoice",
+          "label": "Invoice for $900.00, no payment date agreed"
+        }
+      ],
+      "expected": {
+        "lowestMinor": "-1",
+        "lowestDate": "2027-05-14",
+        "closingMinor": "159999",
+        "neededMinor": "1"
+      }
+    }
+  ],
+  "limits": [
+    {
+      "id": "late",
+      "text": "It covers only these dated amounts. If the customer pays late, the gap lasts longer.",
+      "right": true
+    },
+    {
+      "id": "forecast",
+      "text": "It shows that the customer will pay on the date given."
+    },
+    {
+      "id": "insolvent",
+      "text": "It shows that the company is insolvent."
+    }
+  ]
+}

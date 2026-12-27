@@ -138,6 +138,21 @@ try {
     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("aria-label")), "Evidence pages");
     await noOverflow(page, `evidence ${width}`);
 
+    // 7. #1577: the three kinds of evidence are text only. No upload, check, grade or other control.
+    const levels = page.getByTestId("assurance-levels");
+    assert.deepEqual(await levels.locator("tbody th[scope=row]").allTextContents(), ["Hosted execution", "Imported evidence", "Self-attestation"]);
+    assert.equal(await levels.locator("button, form, input, select, textarea, a").count(), 0, "no control in the assurance section");
+    assert.match(await levels.getByTestId("assurance-levels-scope").innerText(), /Nothing is checked on this page\./);
+    assert.match(await levels.getByTestId("assurance-levels-status").innerText(), /draft; nothing here is enabled\. /);
+    assert.match(await levels.getByTestId("assurance-source").textContent(), /computation-receipt\.ts.*draft; nothing here is enabled \(Refs #1577\)\./);
+    assert.match(await levels.getByTestId("assurance-route-status").innerText(), /No route is supported\./);
+    const refusals = levels.getByTestId("assurance-refusals");
+    await refusals.locator("summary").click();
+    assert.equal(await refusals.locator("li").count(), 16, "sixteen refusal codes");
+    if (width <= 390) assert.ok((await refusals.locator("summary").boundingBox()).height >= 44, "the refusal list opens from a 44px target");
+    await noOverflow(page, `assurance ${width}`);
+    row.assurance = "3 kinds, 16 refusal codes, no control, no route supported";
+
     assert.deepEqual(pageErrors, [], `no page errors at ${width}`);
     results.push(row);
     await context.close();

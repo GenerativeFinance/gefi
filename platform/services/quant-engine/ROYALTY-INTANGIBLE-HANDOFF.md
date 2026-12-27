@@ -37,3 +37,7 @@ registered GF-M28 attempt stays bound to its original producer and inputs.
 
 Run `PYTHONPATH=. python -m unittest discover -s tests -p 'test_royalty_intangible.py' -v`
 from `platform/services/quant-engine`.
+
+## Declaration (#141)
+
+`declarations/royalty-intangible-1.0.0.json` pins the unchanged producer and its import closure, with closed input and output schemas, a replayed example and stated prohibited uses. It records `not_run`: the registered GF-M28 study used the purchase-allocation producer, not this one.

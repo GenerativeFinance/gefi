@@ -15,6 +15,7 @@ import unittest
 from pathlib import Path
 
 SMOKE = Path(__file__).resolve().parents[2] / "infra" / "pages" / "smoke.mjs"
+APP = Path(__file__).resolve().parents[2] / "apps" / "web" / "src" / "app"
 SHELL = Path(__file__).resolve().parents[2] / "apps" / "web" / "src" / "components" / "m8" / "shell.tsx"
 NO_SLEEP = """
 import { register } from "node:module";
@@ -43,7 +44,12 @@ def workspace(main=MARKED, scripts=(HOME,)):
     return page("Dashboard | GeFi", "".join(f'<script src="{src}" async=""></script>' for src in scripts) + main)
 
 
+EVIDENCE = ("/evidence", "/evidence/execution", "/evidence/experiment", "/evidence/operation", "/evidence/proof-profile")
+EVIDENCE_FILE = "/evidence/renewable/operation-on-time.json"
+
 GOOD = {
+    **{path: (200, *page("Evidence | GeFi")) for path in EVIDENCE},
+    EVIDENCE_FILE: (200, "application/json", "{}"),
     "/": (200, *page("GeFi")),
     "/home": (200, *workspace()),
     "/dashboard": (200, *workspace()),
@@ -111,7 +117,7 @@ class PreviewSmokeTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn(f"passed at {server.url} (control API readiness HTTP 200)", done.stdout)
         self.assertEqual(server.hits.count("/"), 1)
-        self.assertIn("alias, 2 scripts and readiness", done.stdout)
+        self.assertIn("alias, 5 evidence pages, 2 scripts and readiness", done.stdout)
         # The dashboard's own chunk is fetched, and a script both screens share is fetched once.
         self.assertEqual((server.hits.count(MAIN), server.hits.count(HOME)), (1, 1))
 
@@ -120,7 +126,7 @@ class PreviewSmokeTests(unittest.TestCase):
         served = {"/home": (200, *workspace(scripts=chunks)), **{c: (200, "text/javascript", "3") for c in chunks}}
         done, server = self.smoke(served)
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("alias, 32 scripts and readiness", done.stdout)
+        self.assertIn("alias, 5 evidence pages, 32 scripts and readiness", done.stdout)
         self.assertEqual([server.hits.count(c) for c in chunks], [1] * 30)
         # The last one a page names counts as much as the first.
         done, _ = self.smoke({**served, chunks[-1]: (404, "text/plain", "missing")})
@@ -143,6 +149,15 @@ class PreviewSmokeTests(unittest.TestCase):
         marker = 'id="workspace-main"'
         self.assertIn(f"<main className=\"main\" {marker}", SHELL.read_text())
         self.assertIn(f"const WORKSPACE = /\\s{marker}/;", SMOKE.read_text())
+
+    def test_every_evidence_page_of_the_app_is_opened(self):
+        """A new page below /evidence must join the list, or a broken one would pass unseen. `[...missing]` has no one address."""
+        pages = {"/" + "/".join(part for part in found.parent.relative_to(APP).parts if not part.startswith("("))
+                 for found in APP.rglob("page.tsx")}
+        self.assertEqual(sorted(path for path in pages if f"{path}/".startswith("/evidence/") and "[" not in path), sorted(EVIDENCE))
+        done, server = self.smoke()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual([server.hits.count(path) for path in (*EVIDENCE, EVIDENCE_FILE)], [1] * 6)
 
     def test_failures_retry_six_times_then_fail(self):
         cases = {
@@ -167,6 +182,10 @@ class PreviewSmokeTests(unittest.TestCase):
             # The route and title of a dashboard without the workspace itself.
             "/home did not render the workspace": {"/home": (200, *workspace(main="<main>Something went wrong</main>"))},
             "/dashboard did not render the workspace": {"/dashboard": (200, *workspace(main=""))},
+            # What Pages answered while one static rule covered /evidence/*, and the reverse: a file the app answers.
+            **{f"HTTP status for {path}": {path: (404, "text/plain", "")} for path in EVIDENCE},
+            f"HTTP status for {EVIDENCE_FILE}": {EVIDENCE_FILE: (404, *page("Not found"))},
+            f"{EVIDENCE_FILE} was not served as a file": {EVIDENCE_FILE: (200, *page("Evidence | GeFi"))},
             # Budgets for content a pull request controls.
             "is larger than 8388608 bytes": {HOME: (200, "application/javascript", "/" * (8 * 1024 ** 2 + 1))},
             "more than 100 scripts to check": {"/home": (200, *workspace(scripts=[

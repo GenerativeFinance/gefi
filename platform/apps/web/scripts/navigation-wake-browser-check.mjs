@@ -1,6 +1,7 @@
 // #2152: a press on a link that changes only the query must always open the page, also when its data arrives in many
-// small pieces. A local relay delivers the data in pieces, which made about half of the presses on "Revision 2" do
-// nothing before components/navigation-wake.tsx. Nothing after the press touches the page.
+// small pieces. A local relay delivers the data in pieces, so a lost press does not depend on luck or on the build:
+// before patches/next@15.5.29.patch about half of the presses on "Revision 2" did nothing. Nothing after the press
+// touches the page. Run it when Next or that patch changes.
 //   WEB_TEST_URL=http://127.0.0.1:3220 CHROMIUM_EXECUTABLE_PATH=... node scripts/navigation-wake-browser-check.mjs
 import assert from "node:assert/strict";
 import { once } from "node:events";

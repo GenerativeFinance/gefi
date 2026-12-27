@@ -95,6 +95,7 @@ try {
     await page.waitForURL(/run=RUN-2292&compare=DEMO-UPSIDE-08/);
     await page.goBack();
     await page.waitForURL(/run=RUN-2292&compare=RUN-2291/);
+    assert.equal((await readDelta(page)).signed, swapped.signed);
     actions.push("changed comparison to DEMO-UPSIDE-08 and returned with Back");
 
     // 5. Journey navigation carries both IDs into review.

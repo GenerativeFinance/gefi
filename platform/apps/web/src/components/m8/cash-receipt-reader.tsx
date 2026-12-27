@@ -3,7 +3,9 @@
 import { useRef, useState, type FormEvent } from "react";
 import { checkCashReceipt } from "@/lib/m8/cash-receipt";
 import { formatMinor } from "@/lib/m8/authorized-cash";
+import { cashReferenceHref, cashReferenceLabel } from "@/lib/m8/cash-reference";
 import { CashReportBuilder } from "./cash-report-builder";
+import { CashReportReopen } from "./cash-report-reopen";
 
 type Check = Awaited<ReturnType<typeof checkCashReceipt>>;
 
@@ -209,6 +211,21 @@ export function CashReceiptReader() {
               {result.artifact.result.numericsVersion} /{" "}
               <code>{result.artifact.sourceRevision}</code>
             </dd>
+            {cashReferenceHref(result.artifact.result.numericsVersion) && (
+              <>
+                <dt>Reference</dt>
+                <dd>
+                  <a
+                    href={cashReferenceHref(result.artifact.result.numericsVersion)!}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}
+                  >
+                    {cashReferenceLabel(result.artifact.result.numericsVersion)}
+                  </a>
+                </dd>
+              </>
+            )}
             {result.artifact.result.staticRunway && (
               <>
                 <dt>Static runway · flat net burn</dt>
@@ -224,7 +241,7 @@ export function CashReceiptReader() {
               {result.artifact.result.thresholdCrossing.date ??
                 "Not reached in horizon"}
             </dd>
-            <dt>Zero-cash crossing</dt>
+            <dt>First zero cash or below</dt>
             <dd>
               {result.artifact.result.zeroCashCrossing.date ??
                 "Not reached in horizon"}
@@ -292,6 +309,7 @@ export function CashReceiptReader() {
             </p>
           )}
           {run && <CashReportBuilder record={run} receipt={result} />}
+          {run && <CashReportReopen record={run} receipt={result} />}
         </>
       )}
     </section>

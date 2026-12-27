@@ -9,6 +9,9 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { addedColumns, auditContinuity, backfilledColumns, postgresRecoveryDriver, reconcileDatabase, tableColumns, targetUrl } from "../src/recovery-driver.js";
+import { appendAuditEvent } from "@gefi/audit-events";
+import { chainHeads, verifyAuditChains } from "../src/audit-chain.js";
+import { postgresRepository } from "../src/repository.js";
 import { DATABASE_ROLES } from "../src/row-level-security.js";
 
 const url = process.env.TEST_RECOVERY_DATABASE_URL;
@@ -90,7 +93,7 @@ describe.skipIf(!url)("recovery reconciliation across additive migrations", () =
 // (default: PATH); they must be at least as new as the server. Two invented organisations, no real data.
 describe.skipIf(!url)("recovery driver as the operator role", () => {
   const target = "release-validation-operator-role", password = "fixture-only";
-  const A = "12740000-0000-4000-8000-00000000000a", B = "12740000-0000-4000-8000-00000000000b";
+  const A = "12740000-0000-4000-8000-00000000000a", B = "12740000-0000-4000-8000-00000000000b", EVENTS = { [A]: 3, [B]: 2 };
   const as = (role: string) => { const next = new URL(url!); next.username = role; next.password = password; return next.toString(); };
   const quiet = { max: 1, onnotice: () => undefined };
   let admin: ReturnType<typeof postgres>, dir: string;
@@ -117,6 +120,13 @@ describe.skipIf(!url)("recovery driver as the operator role", () => {
           await tx`insert into models(organization_id, name) values(${id}, ${slug})`;
         });
       }
+      const repository = postgresRepository(targetUrl(url!, target));
+      try {
+        for (const [organizationId, events] of Object.entries(EVENTS)) for (let n = 1; n <= events; n++) {
+          await repository.transaction(organizationId, async state => { appendAuditEvent(state, { organizationId, actorId: "synthetic-actor",
+            kind: "fixture.event", subjectType: "fixture", subjectId: String(n), payload: { n } }); });
+        }
+      } finally { await repository.close(); }
     });
   }, 120_000);
   afterAll(async () => {
@@ -131,6 +141,11 @@ describe.skipIf(!url)("recovery driver as the operator role", () => {
     const operator = driver(DATABASE_ROLES.operator);
     const saved = await operator.backup(target);
     expect(saved.reconciliation.rowCounts).toMatchObject({ organizations: 2, models: 2 });
+    // #1275: the restore must bring back both audit chains, even after one event was changed with the triggers off.
+    const chains = await verifyAuditChains(targetUrl(url!, target));
+    expect([chains.ok, Object.fromEntries(chains.organizations.map(row => [row.organizationId, row.intactThrough]))]).toEqual([true, EVENTS]);
+    await onTarget(url!, sql => sql.unsafe(`set session_replication_role = replica; update audit_events set payload = '{"n":9}' where organization_id = '${A}' and sequence = 2`));
+    expect((await verifyAuditChains(targetUrl(url!, target))).ok).toBe(false);
     await onTarget(url!, sql => sql.begin(async tx => {
       await tx`select set_config('gefi.organization_id', ${B}, true)`;
       await tx`update models set name = 'changed after the backup' where organization_id = ${B}`;
@@ -138,6 +153,7 @@ describe.skipIf(!url)("recovery driver as the operator role", () => {
     expect((await operator.reconcile(target)).stateDigest).not.toBe(saved.stateDigest);
     await operator.restore(saved.snapshotId, target);
     expect(await operator.reconcile(target)).toEqual(saved.reconciliation);
+    expect(await verifyAuditChains(targetUrl(url!, target), chainHeads(chains))).toEqual(chains);
     const owners = await onTarget(url!, sql => sql`select distinct tableowner as owner from pg_tables where schemaname in ('public', 'drizzle')`);
     expect(owners.map(row => row.owner)).toEqual([DATABASE_ROLES.migration]);
     const seen = (tenant: string) => onTarget(as(DATABASE_ROLES.application), sql => sql.begin(async tx => {

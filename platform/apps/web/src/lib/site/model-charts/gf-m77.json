@@ -1,0 +1,359 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M77",
+  "slug": "ic-credit-memo-generator",
+  "views": [
+    {
+      "id": "limits-by-case",
+      "title": "Debt and earnings of a company, compared with the limits agreed with its lender",
+      "shows": "For each made-up case, the debt and the earnings of a company compared with the limits that it agreed with its lender, and whether the documents agree with each other.",
+      "doesNotShow": "It does not say whether to lend, because the model gives no opinion and no advice.",
+      "form": "table",
+      "unit": null,
+      "units": [
+        {
+          "label": "times the yearly earnings",
+          "stated": []
+        },
+        {
+          "label": "times the yearly interest",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/credit-memo-facts-2026-12-04-observed.json",
+          "sha256": "8d68b3db72357e3321ca5718ea367aa14f30f84e0329e2f85765b78126b062ba"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/credit-memo-facts-1.1.0.json",
+          "sha256": "9d4bfe4f96e48262f6f2ed09d74753497542663ef7a8c8a1738e174d0a2ff610"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "debt",
+          "label": "Debt minus cash",
+          "role": "result",
+          "unit": "times the yearly earnings",
+          "list": 0,
+          "field": "observed.covenants[0].ratio",
+          "value": "fraction"
+        },
+        {
+          "id": "debt-limit",
+          "label": "Highest debt allowed",
+          "role": "limit",
+          "unit": "times the yearly earnings",
+          "list": 0,
+          "field": "observed.covenants[0].threshold",
+          "value": "decimal"
+        },
+        {
+          "id": "debt-kept",
+          "label": "Outcome for the debt",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.covenants[0].status",
+          "value": "text"
+        },
+        {
+          "id": "cover",
+          "label": "Earnings",
+          "role": "result",
+          "unit": "times the yearly interest",
+          "list": 0,
+          "field": "observed.covenants[1].ratio",
+          "value": "fraction"
+        },
+        {
+          "id": "cover-limit",
+          "label": "Lowest earnings allowed",
+          "role": "limit",
+          "unit": "times the yearly interest",
+          "list": 0,
+          "field": "observed.covenants[1].threshold",
+          "value": "decimal"
+        },
+        {
+          "id": "cover-kept",
+          "label": "Outcome for the earnings",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.covenants[1].status",
+          "value": "text"
+        },
+        {
+          "id": "documents",
+          "label": "Check of the sums",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "observed.reconciliationStatus",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "Where two documents disagree no limit can be tested, and a refused input or request has no result.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with an earlier version of the model than the one that is declared today.",
+        "because": [
+          {
+            "text": "credit-memo-facts-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "credit-memo-facts-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-reconciled-covenants","name":"Everything agrees and both limits are kept","at":[0],"values":[],"cells":["3/1","3.5","passed","5/1","4","passed","engine_reconciled"]},
+        {"order":"identity-failure","name":"The sums in the accounts do not agree","at":[1],"values":[],"cells":["3/1","3.5","passed","5/1","4","passed","failed"]},
+        {"order":"nonterminating-cover-ratio","name":"Higher interest","at":[2],"values":[],"cells":["3/1","3.5","passed","40/9","4","passed","engine_reconciled"]},
+        {"order":"leverage-breach","name":"Too much debt, one limit is broken","at":[3],"values":[],"cells":["4/1","3.5","breached","5/1","4","passed","engine_reconciled"]},
+        {"order":"contradictory-ebitda","name":"Two documents state different earnings","at":[4],"values":[],"cells":[null,null,"undetermined",null,null,"undetermined","unavailable"]},
+        {"order":"restated-basis-rejected","name":"Input refused: unknown kind of document","at":[5],"values":[],"cells":[null,null,null,null,null,null,null]},
+        {"order":"nondecimal-threshold-rejected","name":"Input refused: limit is not a plain number","at":[6],"values":[],"cells":[null,null,null,null,null,null,null]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[7],"values":[],"cells":[null,null,null,null,null,null,null]}
+      ]
+    },
+    {
+      "id": "amounts-from-the-accounts",
+      "title": "Amounts taken from the accounts, and a check that finds a mistake",
+      "shows": "For one made-up company, the yearly amounts from its accounts, and the difference that the model finds between the stated earnings and sales minus costs.",
+      "doesNotShow": "It does not correct the mistake, because the model only marks the difference as critical.",
+      "form": "table",
+      "unit": null,
+      "units": [
+        {
+          "label": "US dollars",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[1].observed.groundingPayload.facts[0].currency"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Amount",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/credit-memo-facts-2026-12-04-observed.json",
+          "sha256": "8d68b3db72357e3321ca5718ea367aa14f30f84e0329e2f85765b78126b062ba"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/credit-memo-facts-1.1.0.json",
+          "sha256": "9d4bfe4f96e48262f6f2ed09d74753497542663ef7a8c8a1738e174d0a2ff610"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[1].observed.groundingPayload.facts",
+          "recorded": 11,
+          "kept": 7,
+          "subset": "only the amounts of money."
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "amount",
+          "label": "Amount",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "value",
+          "value": "decimal"
+        },
+        {
+          "id": "importance",
+          "label": "Importance",
+          "role": "result",
+          "unit": null,
+          "list": 0,
+          "field": "severity",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": "These cases were calculated with an earlier version of the model than the one that is declared today.",
+        "because": [
+          {
+            "text": "credit-memo-facts-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "credit-memo-facts-1.1.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"audited-fs-revenue","name":"Sales","at":[0],"values":[],"cells":["1000000","normal"]},
+        {"order":"audited-fs-opex","name":"Running costs","at":[1],"values":[],"cells":["610000","normal"]},
+        {"order":"audited-fs-ebitda","name":"Earnings before interest, taxes and write-downs, as stated","at":[2],"values":[],"cells":["400000","normal"]},
+        {"order":"audited-fs-net_debt","name":"Debt minus cash","at":[3],"values":[],"cells":["1200000","normal"]},
+        {"order":"audited-fs-interest","name":"Interest","at":[4],"values":[],"cells":["80000","normal"]},
+        {"order":"identity-ebitda-bridge","name":"Check: stated earnings against sales minus costs","at":[5],"values":[],"cells":["10000","critical"]},
+        {"order":"reconciliation-residual","name":"Check: all differences together","at":[6],"values":[],"cells":["10000","critical"]}
+      ]
+    },
+    {
+      "id": "review-of-the-memo",
+      "title": "What a further test of the memo steps checked",
+      "shows": "For four kinds of mistakes, how many checks were made on four made-up memos and how many of them found a mistake.",
+      "doesNotShow": "It does not judge the writing, because no text was written by a language model and no person took part.",
+      "form": "table",
+      "unit": null,
+      "units": [
+        {
+          "label": "checks",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Kind of mistake",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "review",
+          "path": "platform/evaluation/results/gfm77-memo-review/deterministic-review-v1.json",
+          "sha256": "318367abe8ff760ec8515d669df20746978d9e68b4b44ebbc0e6352bdd99d504"
+        }
+      ],
+      "lists": [
+        {
+          "source": "review",
+          "place": "metrics",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [],
+      "columns": [
+        {
+          "id": "checked",
+          "label": "Checks made",
+          "role": "result",
+          "unit": "checks",
+          "list": 0,
+          "field": "checked",
+          "value": "decimal"
+        },
+        {
+          "id": "wrong",
+          "label": "Mistakes found",
+          "role": "result",
+          "unit": "checks",
+          "list": 0,
+          "field": "mismatches",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Memo steps on four made-up cases",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "review",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_deterministic_review",
+          "source": "review",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"numericalMismatches","name":"Wrong number","at":["numericalMismatches"],"values":[],"cells":["30","0"]},
+        {"order":"unresolvedCitations","name":"Figure without its source","at":["unresolvedCitations"],"values":[],"cells":["26","0"]},
+        {"order":"omittedCriticalRisks","name":"Important risk left out","at":["omittedCriticalRisks"],"values":[],"cells":["10","0"]},
+        {"order":"lineageMismatches","name":"Wrong origin or order of the steps","at":["lineageMismatches"],"values":[],"cells":["28","0"]}
+      ]
+    }
+  ]
+}

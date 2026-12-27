@@ -46,7 +46,7 @@ if (!database) {
     const repos = [postgresRepository(database), postgresRepository(database)];
     try {
       const security: ApiSecurity = {
-        mode: "authenticated", audience: "idempotency-test",
+        mode: "authenticated", identityEnvironment: "dev", audience: "idempotency-test",
         verifyIdentity: async req => {
           const subject = subjects[req.headers.get("authorization") ?? ""];
           return subject ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "idempotency-test",

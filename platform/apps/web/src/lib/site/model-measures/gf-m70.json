@@ -1,0 +1,20 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M70",
+ "slug": "risk-parity-allocator",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/risk-parity-2026-12-03-observed.json","sha256":"4d00fe082c87209d0fa0c7f523246d1f0b50e74d47f3a713c624d4905c828488"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/risk-parity-costs-2026-12-04-observed.json","sha256":"42c9d05b26bdc224effe0cb0ab2ad70939ac05b9671361b51763661e7995da40"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/risk-parity-realised-2026-12-04-observed.json","sha256":"9115fe683c2736c2f4e1a6536f1c9861c80c1b59b6fc509eb578d7fe091a3489"}
+ ],
+ "measures": [],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"risk-parity-2026-12-03","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"risk-parity-costs-2026-12-04","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null},
+  {"id":"risk-parity-realised-2026-12-04","name":null,"text":"passed","source":2,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}
