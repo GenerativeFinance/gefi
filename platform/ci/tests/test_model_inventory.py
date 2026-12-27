@@ -1,8 +1,11 @@
 """ci/model_inventory.py reports what the repository holds, and says so when something is missing (#113)."""
 import json
+import sys
 import unittest
+from pathlib import Path
 
-from ci import model_inventory as inventory
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import model_inventory as inventory
 
 
 class ModelInventory(unittest.TestCase):
