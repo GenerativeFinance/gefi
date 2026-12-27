@@ -594,7 +594,7 @@ class EvidenceLinkMigration(unittest.TestCase):
         run(store)
         before = {t: conn.execute(f"SELECT * FROM {t} ORDER BY 1, 2").fetchall()
                   for t in ("register_resources", "register_evidence", "register_crosswalk", "register_versions")}
-        self.assertEqual(mg.migrate(conn, now=NOW), [4, 5, 6])
+        self.assertEqual(mg.migrate(conn, now=NOW), [4, 5, 6, 7])
         for table, rows in before.items():
             self.assertEqual(conn.execute(f"SELECT * FROM {table} ORDER BY 1, 2").fetchall(), rows, table)
         self.assertEqual(mg.schema_digest(conn), mg.schema_digest(fresh()[0]))

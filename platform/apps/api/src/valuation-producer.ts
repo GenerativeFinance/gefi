@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { bytesDigest, canonical, digest } from "@gefi/schemas/domain/common";
 import type { ModelVersion } from "@gefi/schemas/domain/models";
+import { modelContract, type ModelContract } from "@gefi/schemas/domain/model-contract";
 import { z } from "zod";
 import type { ManifestBodyV2 } from "@gefi/schemas/domain/manifests";
 import { runProducerCommand } from "./cash-producer.js";
@@ -145,6 +146,8 @@ export type ValuationProducer = {
   dependencies: ManifestBodyV2["dependencies"];
   /** #1278: whether this version needs a bound dataset. Undefined while its declaration has no accountability record. */
   dataRequirement: DataRequirement | undefined;
+  /** What a screen needs to know about this version, read from the pinned declaration above. */
+  contract: ModelContract;
   produce(input: Record<string, unknown>, signal?: AbortSignal): Promise<{ output: unknown; exitCode: 0 } | { reason: string; exitCode: number | null }>;
 };
 export type ValuationProducers = ReadonlyMap<string, ValuationProducer>;
@@ -197,6 +200,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
       if (await bytesDigest(bytes) !== moduleHashes[name]) throw new Error("valuation_producer_source_unapproved");
       return [name, bytes] as const;
     }));
+    const requirement = await dataRequirement(spec.tag, declaration, spec.declarationDigest);
     const primary = entries.find(([name]) => name === spec.module)![1];
     const producer: ValuationProducer = {
       definitionId: spec.definitionId, tag: spec.tag, sourceRevision: spec.sourceRevision, environmentDigest,
@@ -204,7 +208,8 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
       // `-I -S` with the pinned module copies below: no site-packages, so the modules are the whole dependency set.
       dependencies: { kind: "stdlib_only", modules: names.map(name => ({ name: name === "__init__" ? "gefi_quant" : `gefi_quant.${name}`, sha256: moduleHashes[name]! }))
         .sort((a, b) => a.name.localeCompare(b.name)) },
-      dataRequirement: await dataRequirement(spec.tag, declaration, spec.declarationDigest),
+      dataRequirement: requirement,
+      contract: modelContract(JSON.parse(declaration.toString("utf8")), requirement),
       sourceDigest: await digest("valuation-module-set-v1", Object.fromEntries(names.map(name => [name, moduleHashes[name]]))),
       engine: { id: `gefi_quant-${spec.module}`, sha256: moduleHashes[spec.module], bytes: primary.length, mediaType: "text/x-python" },
       configuration: { id: `${id}-declaration`, sha256: spec.declarationDigest, bytes: declaration.length, mediaType: "application/json" },

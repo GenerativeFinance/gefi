@@ -146,6 +146,20 @@
    "loading": "Sending…",
    "empty": null,
    "error": "Try again"
+  },
+  {
+   "route": "/data/uploads",
+   "signIn": "organization session",
+   "loading": "Loading…",
+   "empty": "No files here that you may see.",
+   "error": "unavailable"
+  },
+  {
+   "route": "/reports/institutional",
+   "signIn": "organization session",
+   "loading": "Loading…",
+   "empty": "No reports yet.",
+   "error": "Not opened"
   }
  ],
  "actions": [
@@ -700,6 +714,310 @@
    "permission": "own identity only",
    "source": "personal_reports, personal_report_checks",
    "test": "personal-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "List the projects the person can open",
+   "call": "GET /v1/projects",
+   "permission": "own grants",
+   "source": "domain_project_grants",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "List the project's datasets",
+   "call": "GET /v1/projects/:projectId/datasets/:datasetId?",
+   "permission": "datasets:read",
+   "source": "domain_datasets, domain_dataset_policies",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "List files; without write or review permission, only accepted ones",
+   "call": "GET /v1/projects/:projectId/dataset-uploads",
+   "permission": "datasets:read",
+   "source": "domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Start a file or a corrected file",
+   "call": "POST /v1/projects/:projectId/dataset-uploads",
+   "permission": "datasets:write",
+   "source": "domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Send the parts of a file, and the rest after a break",
+   "call": "POST /v1/projects/:projectId/dataset-uploads/:uploadId/parts/:number",
+   "permission": "datasets:write; only the person who sent the file",
+   "source": "domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Finish sending a file",
+   "call": "POST /v1/projects/:projectId/dataset-uploads/:uploadId/completion",
+   "permission": "datasets:write; only the person who sent the file",
+   "source": "domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Compare a file with totals from the books",
+   "call": "POST /v1/projects/:projectId/dataset-uploads/:uploadId/checks",
+   "permission": "datasets:write",
+   "source": "domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Show the rows as they were read",
+   "call": "GET /v1/projects/:projectId/dataset-uploads/:uploadId/rows",
+   "permission": "datasets:read",
+   "source": "domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Accept or reject a file",
+   "call": "POST /v1/projects/:projectId/dataset-uploads/:uploadId/reviews",
+   "permission": "datasets:read + results:review; not the person who sent the file",
+   "source": "domain_dataset_upload_records, domain_dataset_snapshots",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Withdraw a file and delete its content",
+   "call": "POST /v1/projects/:projectId/dataset-uploads/:uploadId/withdrawal",
+   "permission": "datasets:write",
+   "source": "domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Delete unfinished files that ran out of time",
+   "call": "POST /v1/projects/:projectId/dataset-uploads/expirations",
+   "permission": "datasets:write",
+   "source": "domain_dataset_upload_records",
+   "test": null
+  },
+  {
+   "route": "/data/uploads",
+   "action": "List stored views of a past moment",
+   "call": "GET /v1/projects/:projectId/dated-views",
+   "permission": "datasets:read",
+   "source": "domain_dated_views",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Open a stored view",
+   "call": "GET /v1/projects/:projectId/dated-views/:viewId",
+   "permission": "datasets:read",
+   "source": "domain_dated_views, domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/data/uploads",
+   "action": "Store what was known at a past moment",
+   "call": "POST /v1/projects/:projectId/dated-views",
+   "permission": "datasets:write",
+   "source": "domain_dated_views, domain_dataset_upload_records",
+   "test": "dataset-uploads-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "List cash projects",
+   "call": "GET /v1/financial/cash-projects",
+   "permission": "models:read + runs:read",
+   "source": "domain_cash_runs, domain_project_grants",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "List reports",
+   "call": "GET /v1/projects/:projectId/reports",
+   "permission": "runs:read + evidence:read + models:read",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Prepare a report from an approved run",
+   "call": "POST /v1/projects/:projectId/reports",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records, domain_cash_runs",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Open a report",
+   "call": "GET /v1/projects/:projectId/reports/:reportId",
+   "permission": "runs:read + evidence:read + models:read",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Record a review decision",
+   "call": "POST /v1/projects/:projectId/reports/:reportId/decisions",
+   "permission": "runs:read + evidence:read + models:read + results:review; a named reviewer who did not prepare it",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Ask, answer or reassign a question",
+   "call": "POST /v1/projects/:projectId/reports/:reportId/questions",
+   "permission": "runs:read + evidence:read + models:read; the service limits who may answer",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "List the questions waiting for the person",
+   "call": "GET /v1/report-questions",
+   "permission": "own questions",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Prepare a corrected version",
+   "call": "POST /v1/projects/:projectId/reports/:reportId/revisions",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Withdraw a report",
+   "call": "POST /v1/projects/:projectId/reports/:reportId/withdrawal",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": null
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Prepare a copy for a named reader",
+   "call": "POST /v1/projects/:projectId/reports/:reportId/copies",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "See what a reader gets",
+   "call": "GET /v1/projects/:projectId/reports/:reportId/copies/:copyId",
+   "permission": "runs:read + evidence:read + models:read",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Approve a copy",
+   "call": "POST /v1/projects/:projectId/reports/:reportId/copies/:copyId/decisions",
+   "permission": "runs:read + evidence:read + models:read + results:review; a named reviewer, not its preparer or reader",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Revoke a copy",
+   "call": "POST /v1/projects/:projectId/reports/:reportId/copies/:copyId/revocation",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": null
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "List the copies sent to the person",
+   "call": "GET /v1/report-copies",
+   "permission": "own copies; no project access needed",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Open a copy, which is recorded",
+   "call": "POST /v1/report-copies/:copyId/openings",
+   "permission": "the named reader",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Confirm a notice about an opened copy",
+   "call": "POST /v1/report-copies/:copyId/acknowledgment",
+   "permission": "the named reader",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Record an error in the run behind a report",
+   "call": "POST /v1/projects/:projectId/run-impacts/:runId/holds",
+   "permission": "runs:read + evidence:read + models:read + results:review",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Clear a recorded error",
+   "call": "POST /v1/projects/:projectId/run-impacts/:runId/releases",
+   "permission": "runs:read + evidence:read + models:read + results:review; not the person who recorded it",
+   "source": "domain_report_records",
+   "test": null
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "List month-end schedules",
+   "call": "GET /v1/projects/:projectId/report-schedules",
+   "permission": "runs:read + evidence:read + models:read",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Save a schedule",
+   "call": "POST /v1/projects/:projectId/report-schedules",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Pause or change a schedule",
+   "call": "POST /v1/projects/:projectId/report-schedules/:scheduleId/versions",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Prepare one month's report",
+   "call": "POST /v1/projects/:projectId/report-schedules/:scheduleId/periods",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": "institutional-reports-browser-check.mjs"
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Prepare the due months that one approved run covers",
+   "call": "POST /v1/projects/:projectId/report-schedules/:scheduleId/due-periods",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": null
+  },
+  {
+   "route": "/reports/institutional",
+   "action": "Prepare the copies of a scheduled report",
+   "call": "POST /v1/projects/:projectId/report-schedules/:scheduleId/periods/:period/copies",
+   "permission": "runs:read + evidence:read + models:read + evidence:write",
+   "source": "domain_report_records",
+   "test": null
   }
  ],
  "gaps": [
@@ -719,11 +1037,6 @@
    "state": "API in #2051, screen in #2057, joined there. /evaluation shows recorded studies only."
   },
   {
-   "need": "Upload a dataset or a new version",
-   "api": null,
-   "state": "No upload route exists. Quarantine and reconciliation are in the draft #1882; permitted use is read-only on /workspace/datasets."
-  },
-  {
    "need": "Save scenarios and assumptions for any model",
    "api": "POST /v1/models/:modelId/scenarios",
    "state": "No page calls it. Only the cash model's inputs can be changed, on /reviews/cash. /scenarios is a recorded example."
@@ -732,11 +1045,6 @@
    "need": "Resume the exact pending task",
    "api": null,
    "state": "No service lists a person's open work. /home links to places, not to tasks (#1529)."
-  },
-  {
-   "need": "Store an institutional report",
-   "api": null,
-   "state": "Built in the draft #2048. /reports/saved is a recorded example."
   },
   {
    "need": "Submit a durable job",

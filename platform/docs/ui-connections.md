@@ -1,7 +1,7 @@
 <!-- Written by apps/web/scripts/build-ui-connections.mjs. Change src/lib/m8/ui-connections.json and run it again. -->
 # Which page calls which service
 
-21 of 204 pages read or change records through a service. Every other page shows recorded results, invented examples or text, or
+23 of 206 pages read or change records through a service. Every other page shows recorded results, invented examples or text, or
 calculates in the browser tab. A button on such a page saves nothing in a service. The public pages also ask whether someone is
 signed in, so that the header can say so.
 
@@ -84,6 +84,44 @@ wherever a permission such as `runs:read` is named.
 | `/workspace/personal` | Reopen saved runs | `GET /v1/personal/runs` | own identity only | personal_runs | `personal-workspace-browser-check.mjs` | connected, off by default |
 | `/workspace/personal` | Erase a run's figures | `POST /v1/personal/runs/:runId/erasure` | own identity only | personal_runs | `personal-workspace-browser-check.mjs` | connected, off by default |
 | `/workspace/personal` | Make, check and export a private report | `POST /v1/personal/reports` | own identity only | personal_reports, personal_report_checks | `personal-workspace-browser-check.mjs` | connected, off by default |
+| `/data/uploads` | List the projects the person can open | `GET /v1/projects` | own grants | domain_project_grants | `dataset-uploads-browser-check.mjs` | connected |
+| `/data/uploads` | List the project's datasets | `GET /v1/projects/:projectId/datasets/:datasetId?` | datasets:read | domain_datasets, domain_dataset_policies | `dataset-uploads-browser-check.mjs` | connected |
+| `/data/uploads` | List files; without write or review permission, only accepted ones | `GET /v1/projects/:projectId/dataset-uploads` | datasets:read | domain_dataset_upload_records | `dataset-uploads-browser-check.mjs` | connected |
+| `/data/uploads` | Start a file or a corrected file | `POST /v1/projects/:projectId/dataset-uploads` | datasets:write | domain_dataset_upload_records | `dataset-uploads-browser-check.mjs` | connected |
+| `/data/uploads` | Send the parts of a file, and the rest after a break | `POST /v1/projects/:projectId/dataset-uploads/:uploadId/parts/:number` | datasets:write; only the person who sent the file | domain_dataset_upload_records | `dataset-uploads-browser-check.mjs` | connected |
+| `/data/uploads` | Finish sending a file | `POST /v1/projects/:projectId/dataset-uploads/:uploadId/completion` | datasets:write; only the person who sent the file | domain_dataset_upload_records | `dataset-uploads-browser-check.mjs` | connected |
+| `/data/uploads` | Compare a file with totals from the books | `POST /v1/projects/:projectId/dataset-uploads/:uploadId/checks` | datasets:write | domain_dataset_upload_records | `dataset-uploads-browser-check.mjs` | connected |
+| `/data/uploads` | Show the rows as they were read | `GET /v1/projects/:projectId/dataset-uploads/:uploadId/rows` | datasets:read | domain_dataset_upload_records | `dataset-uploads-browser-check.mjs` | connected |
+| `/data/uploads` | Accept or reject a file | `POST /v1/projects/:projectId/dataset-uploads/:uploadId/reviews` | datasets:read + results:review; not the person who sent the file | domain_dataset_upload_records, domain_dataset_snapshots | `dataset-uploads-browser-check.mjs` | connected |
+| `/data/uploads` | Withdraw a file and delete its content | `POST /v1/projects/:projectId/dataset-uploads/:uploadId/withdrawal` | datasets:write | domain_dataset_upload_records | `dataset-uploads-browser-check.mjs` | connected |
+| `/data/uploads` | Delete unfinished files that ran out of time | `POST /v1/projects/:projectId/dataset-uploads/expirations` | datasets:write | domain_dataset_upload_records | none | connected, no test |
+| `/data/uploads` | List stored views of a past moment | `GET /v1/projects/:projectId/dated-views` | datasets:read | domain_dated_views | `dataset-uploads-browser-check.mjs` | connected |
+| `/data/uploads` | Open a stored view | `GET /v1/projects/:projectId/dated-views/:viewId` | datasets:read | domain_dated_views, domain_dataset_upload_records | `dataset-uploads-browser-check.mjs` | connected |
+| `/data/uploads` | Store what was known at a past moment | `POST /v1/projects/:projectId/dated-views` | datasets:write | domain_dated_views, domain_dataset_upload_records | `dataset-uploads-browser-check.mjs` | connected |
+| `/reports/institutional` | List cash projects | `GET /v1/financial/cash-projects` | models:read + runs:read | domain_cash_runs, domain_project_grants | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | List reports | `GET /v1/projects/:projectId/reports` | runs:read + evidence:read + models:read | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | Prepare a report from an approved run | `POST /v1/projects/:projectId/reports` | runs:read + evidence:read + models:read + evidence:write | domain_report_records, domain_cash_runs | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | Open a report | `GET /v1/projects/:projectId/reports/:reportId` | runs:read + evidence:read + models:read | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | Record a review decision | `POST /v1/projects/:projectId/reports/:reportId/decisions` | runs:read + evidence:read + models:read + results:review; a named reviewer who did not prepare it | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | Ask, answer or reassign a question | `POST /v1/projects/:projectId/reports/:reportId/questions` | runs:read + evidence:read + models:read; the service limits who may answer | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | List the questions waiting for the person | `GET /v1/report-questions` | own questions | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | Prepare a corrected version | `POST /v1/projects/:projectId/reports/:reportId/revisions` | runs:read + evidence:read + models:read + evidence:write | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | Withdraw a report | `POST /v1/projects/:projectId/reports/:reportId/withdrawal` | runs:read + evidence:read + models:read + evidence:write | domain_report_records | none | connected, no test |
+| `/reports/institutional` | Prepare a copy for a named reader | `POST /v1/projects/:projectId/reports/:reportId/copies` | runs:read + evidence:read + models:read + evidence:write | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | See what a reader gets | `GET /v1/projects/:projectId/reports/:reportId/copies/:copyId` | runs:read + evidence:read + models:read | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | Approve a copy | `POST /v1/projects/:projectId/reports/:reportId/copies/:copyId/decisions` | runs:read + evidence:read + models:read + results:review; a named reviewer, not its preparer or reader | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | Revoke a copy | `POST /v1/projects/:projectId/reports/:reportId/copies/:copyId/revocation` | runs:read + evidence:read + models:read + evidence:write | domain_report_records | none | connected, no test |
+| `/reports/institutional` | List the copies sent to the person | `GET /v1/report-copies` | own copies; no project access needed | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | Open a copy, which is recorded | `POST /v1/report-copies/:copyId/openings` | the named reader | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | Confirm a notice about an opened copy | `POST /v1/report-copies/:copyId/acknowledgment` | the named reader | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | Record an error in the run behind a report | `POST /v1/projects/:projectId/run-impacts/:runId/holds` | runs:read + evidence:read + models:read + results:review | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | Clear a recorded error | `POST /v1/projects/:projectId/run-impacts/:runId/releases` | runs:read + evidence:read + models:read + results:review; not the person who recorded it | domain_report_records | none | connected, no test |
+| `/reports/institutional` | List month-end schedules | `GET /v1/projects/:projectId/report-schedules` | runs:read + evidence:read + models:read | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | Save a schedule | `POST /v1/projects/:projectId/report-schedules` | runs:read + evidence:read + models:read + evidence:write | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | Pause or change a schedule | `POST /v1/projects/:projectId/report-schedules/:scheduleId/versions` | runs:read + evidence:read + models:read + evidence:write | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | Prepare one month's report | `POST /v1/projects/:projectId/report-schedules/:scheduleId/periods` | runs:read + evidence:read + models:read + evidence:write | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/reports/institutional` | Prepare the due months that one approved run covers | `POST /v1/projects/:projectId/report-schedules/:scheduleId/due-periods` | runs:read + evidence:read + models:read + evidence:write | domain_report_records | none | connected, no test |
+| `/reports/institutional` | Prepare the copies of a scheduled report | `POST /v1/projects/:projectId/report-schedules/:scheduleId/periods/:period/copies` | runs:read + evidence:read + models:read + evidence:write | domain_report_records | none | connected, no test |
 
 ## What each connected page says while it waits, when it is empty and when it fails
 
@@ -112,6 +150,8 @@ These are the words on the page, or the start of them.
 | `/sign-in` | none | not shown | not shown | unavailable |
 | `/home` | none; shows more when signed in | Checking project access… | not shown | Project access could not be checked. |
 | `/contact` | none | Sending… | not shown | Try again |
+| `/data/uploads` | organization session | Loading… | No files here that you may see. | unavailable |
+| `/reports/institutional` | organization session | Loading… | No reports yet. | Not opened |
 
 ## Not connected yet
 
@@ -120,10 +160,8 @@ These are the words on the page, or the start of them.
 | Accept an invitation | `POST /v1/invitations/acceptances` | No page on this branch. Built in #2143 (sign-in with an invitation link). |
 | Run a saved, approved model definition | none | Built in #1972 and #2051, both open. |
 | Backtest a project strategy | none | API in #2051, screen in #2057, joined there. /evaluation shows recorded studies only. |
-| Upload a dataset or a new version | none | No upload route exists. Quarantine and reconciliation are in the draft #1882; permitted use is read-only on /workspace/datasets. |
 | Save scenarios and assumptions for any model | `POST /v1/models/:modelId/scenarios` | No page calls it. Only the cash model's inputs can be changed, on /reviews/cash. /scenarios is a recorded example. |
 | Resume the exact pending task | none | No service lists a person's open work. /home links to places, not to tasks (#1529). |
-| Store an institutional report | none | Built in the draft #2048. /reports/saved is a recorded example. |
 | Submit a durable job | none | No page and no public route. /workspace/jobs reopens and stops jobs; dispatch waits for #1521. |
 | Federation rounds, privacy budget and proof checks | `POST /v1/federation/rounds` | No page calls it. /federations and /evidence show recorded examples. |
 | Billing | `POST /v1/billing/checkout` | No page, on purpose: billing and prices are not approved. |
