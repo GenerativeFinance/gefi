@@ -326,3 +326,41 @@ describe("output rule of stat-arb-causal-1.0.0 (#169)", () => {
     expect(() => check(usual, { executionStatus: "executed" })).toThrow();
   });
 });
+
+describe("output rule of securitization-1.2.0 (#162)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/securitization-120-2026-12-27-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}) => checkedOutput("securitization-1_2_0", "securitization-1.2.0", recorded(id).input, { ...recorded(id).observed, ...change });
+  const usual = "a_loss_fails_the_test", { periods, tranches, poolSummary } = recorded(usual).observed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["a_pool_from_constant_rates", "passed", "valuation_output_recorded"],
+    ["a_price_at_par_earns_the_coupon", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["an earlier version", { modelVersion: "securitization-1.1.0" }],
+    ["another currency", { currency: "EUR" }],
+    ["another unit of money", { minorDigits: 0 }],
+    ["another order of payment", { waterfallVersion: "pro_rata_until_trigger_v1" }],
+    ["another kind of pool", { poolModel: "constant_rate_projection" }],
+    ["another pool", { poolSummary: { ...poolSummary, openingBalanceMinor: "100001" } }],
+    ["a missing date", { periods: periods.slice(1) }],
+    ["another date", { periods: [{ ...periods[0], date: "2026-01-02" }, periods[1]] }],
+    ["notes in another order", { tranches: [...tranches].reverse() }],
+    ["another balance of a note", { tranches: [{ ...tranches[0], openingBalanceMinor: "70001" }, tranches[1]] }],
+    ["a date without one of the notes", { periods: [{ ...periods[0], tranches: periods[0].tranches.slice(1) }, periods[1]] }],
+    ["a date without the test", { periods: [{ ...periods[0], triggerTests: [] }, periods[1]] }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses another model, and cash that does not add up", () => {
+    expect(() => check(usual, { model: "GF-M57" })).toThrow();
+    expect(() => check(usual, { periods: [{ ...periods[0], conservationResidualMinor: "1" }, periods[1]] })).toThrow();
+  });
+});

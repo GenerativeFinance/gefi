@@ -9990,5 +9990,295 @@
         }
       }
     }
+  },
+  {
+    "id": "securitization-120-2026-12-27",
+    "modelDefinitionId": "model-securitization-modeler",
+    "producer": "gefi_quant.securitization_120.model_securitization",
+    "fixtureSha256": "753513d3a224e59a35f1c61447148033b159968645a56e0f5882ed25da272a1a",
+    "protocolDigest": "531aab53227b00a3b91ada4a503a60df2d5082142ec7213041bf867284c8fa2a",
+    "population": [
+      "a_failed_senior_test_cuts_the_junior_interest",
+      "a_loss_fails_the_test",
+      "a_loss_recovered_twice_rejected",
+      "a_pool_from_constant_rates",
+      "a_prepayment_is_not_a_loss",
+      "a_price_at_par_earns_the_coupon",
+      "a_recovery_counts_as_cash",
+      "cover_exactly_at_the_limit",
+      "cover_one_millionth_below_the_limit",
+      "losses_at_and_above_their_limit",
+      "notes_above_the_pool_rejected",
+      "proof_required_blocked",
+      "shares_until_a_test_fails",
+      "the_reserve_pays_fees_and_interest"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "feeArrearsMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.diversion.divertedToPrincipalMinor": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.0.feesPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.pool.prepaymentMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.reserve.closingMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.reserve.drawMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.residualMinor": {
+        "unit": "minor currency units",
+        "denominator": 4
+      },
+      "periods.0.tranches.0.closingBalanceMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.tranches.0.principalPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 4
+      },
+      "periods.0.tranches.1.interestArrearsMinor": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.0.tranches.1.interestPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 4
+      },
+      "periods.0.tranches.1.principalPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.0.tranches.1.writedownMinor": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.0.triggerTests.0.numeratorMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.diversion.divertedToPrincipalMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.pool.defaultMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.pool.endingBalanceMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.pool.prepaymentMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.pool.recoveryMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.reserve.depositMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.reserve.releaseMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.residualMinor": {
+        "unit": "minor currency units",
+        "denominator": 4
+      },
+      "periods.1.tranches.0.interestPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.tranches.0.principalPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "periods.1.tranches.1.arrearsPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.tranches.1.interestPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.tranches.1.principalPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.tranches.1.writedownMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.1.tranches.1.writedownReimbursedMinor": {
+        "unit": "minor currency units",
+        "denominator": 3
+      },
+      "periods.2.residualMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.2.tranches.1.arrearsPaidMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "periods.2.tranches.1.writedownReimbursedMinor": {
+        "unit": "minor currency units",
+        "denominator": 2
+      },
+      "poolSummary.recoveredDefaultsMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "poolSummary.recoveriesBeyondHorizonMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "poolSummary.unrecoveredDefaultsMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "residualTotalMinor": {
+        "unit": "minor currency units",
+        "denominator": 3
+      },
+      "tranches.0.closingBalanceMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "tranches.1.closingBalanceMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "tranches.1.interestShortfallMinor": {
+        "unit": "minor currency units",
+        "denominator": 1
+      },
+      "tranches.1.principalShortfallMinor": {
+        "unit": "minor currency units",
+        "denominator": 4
+      },
+      "firstDiversion": {
+        "unit": "diversion of interest, or none",
+        "denominator": 1
+      },
+      "periods.0.diversion": {
+        "unit": "diversion of interest, or none",
+        "denominator": 1
+      },
+      "firstDiversion.cause": {
+        "unit": "name",
+        "denominator": 1
+      },
+      "periods.0.diversion.trancheId": {
+        "unit": "name",
+        "denominator": 1
+      },
+      "firstDiversion.date": {
+        "unit": "payment date",
+        "denominator": 1
+      },
+      "periods.0.principalMode": {
+        "unit": "state",
+        "denominator": 1
+      },
+      "periods.0.triggerTests.0.state": {
+        "unit": "state",
+        "denominator": 5
+      },
+      "periods.1.principalMode": {
+        "unit": "state",
+        "denominator": 1
+      },
+      "periods.1.triggerTests.0.state": {
+        "unit": "state",
+        "denominator": 3
+      },
+      "periods.2.principalMode": {
+        "unit": "state",
+        "denominator": 1
+      },
+      "tranches.0.realisedYield.status": {
+        "unit": "state",
+        "denominator": 1
+      },
+      "periods.0.triggerTests.0.ratio": {
+        "unit": "exact fraction",
+        "denominator": 5
+      },
+      "periods.1.triggerTests.0.ratio": {
+        "unit": "exact fraction",
+        "denominator": 7
+      },
+      "tranches.0.cashMultiple": {
+        "unit": "exact fraction",
+        "denominator": 1
+      },
+      "tranches.1.cashMultiple": {
+        "unit": "exact fraction",
+        "denominator": 2
+      },
+      "tranches.0.realisedYield.annualRate": {
+        "unit": "fraction a year",
+        "denominator": 1
+      },
+      "tranches.0.weightedAverageLifeYears": {
+        "unit": "years",
+        "denominator": 1
+      },
+      "tranches.1.weightedAverageLifeYears": {
+        "unit": "years",
+        "denominator": 1
+      },
+      "tranches.1.realisedYield.reason": {
+        "unit": "reason for a missing yield",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "d3ca26fcbdfcdecc7046e63b18166b9b34866e0632aa82721b09f14b43fc401b",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M50",
+      "algorithmVersion": "securitization-1.2.0",
+      "unitlessOutcomes": {
+        "notes_above_the_pool_rejected": {
+          "errorCode": "NOTES_EXCEED_COLLATERAL",
+          "field": "tranches"
+        },
+        "a_loss_recovered_twice_rejected": {
+          "errorCode": "DOUBLE_RECOVERY",
+          "field": "pool.periods[0]"
+        }
+      }
+    }
   }
 ]

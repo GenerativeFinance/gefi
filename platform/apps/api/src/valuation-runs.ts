@@ -100,6 +100,14 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M50 lists one row for each payment date, with every note by rank and every test in the supplied order.
+const noteWaterfallInput = z.looseObject({ currency: z.string(), minorDigits: z.number(), closingDate: z.string(), waterfallVersion: z.string(),
+  tranches: z.array(z.looseObject({ id: z.string(), priority: z.number(), openingBalanceMinor: z.string() })), triggers: z.array(z.looseObject({ id: z.string() })),
+  pool: z.discriminatedUnion("kind", [z.looseObject({ kind: z.literal("explicit_schedule"), openingBalanceMinor: z.string(), periods: z.array(z.looseObject({ date: z.string() })) }),
+    z.looseObject({ kind: z.literal("constant_rate_projection"), openingBalanceMinor: z.string(), periodCount: z.number(), periodDays: z.number() })]) });
+const noteWaterfallOutput = z.looseObject({ model: z.literal("GF-M50"), modelVersion: z.string(), computationStatus: z.literal("computed"), currency: z.string(), minorDigits: z.number(), waterfallVersion: z.string(),
+  poolModel: z.string(), poolSummary: z.looseObject({ openingBalanceMinor: z.string() }), tranches: z.array(z.looseObject({ trancheId: z.string(), openingBalanceMinor: z.string() })),
+  periods: z.array(z.looseObject({ date: z.string(), conservationResidualMinor: z.literal("0"), triggerTests: z.array(z.looseObject({ id: z.string() })), tranches: z.array(z.looseObject({ trancheId: z.string() })) })) });
 // GF-M57 lists one row for each bar of every test range, and the limit that the training bars chose for it.
 const barRange = z.looseObject({ start: z.number(), end: z.number() });
 const basketReplayInput = z.looseObject({ currency: z.string(), folds: z.array(z.looseObject({ train: barRange, test: barRange })), fillDelayBars: z.number(), annualizationPeriods: z.number(), thresholdCandidates: z.array(z.string()) });
@@ -226,6 +234,23 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "securitization-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = noteWaterfallOutput.parse(output), { closingDate, tranches, triggers, pool, ...terms } = noteWaterfallInput.parse(input);
+    const start = Date.parse(closingDate) / 86_400_000, day = (date: string) => Date.parse(date) / 86_400_000;
+    const dates = pool.kind === "explicit_schedule" ? pool.periods.map(({ date }) => day(date)) : Array.from({ length: pool.periodCount }, (_, index) => start + (index + 1) * pool.periodDays);
+    const notes = [...tranches].sort((a, b) => a.priority - b.priority), names = canonical(notes.map(({ id }) => id)), tests = canonical(triggers.map(({ id }) => id));
+    if (result.modelVersion !== tag || result.currency !== terms.currency || result.minorDigits !== terms.minorDigits || result.waterfallVersion !== terms.waterfallVersion || result.poolModel !== pool.kind
+        || BigInt(result.poolSummary.openingBalanceMinor) !== BigInt(pool.openingBalanceMinor)
+        || canonical(result.periods.map(({ date }) => day(date))) !== canonical(dates)
+        || canonical(result.tranches.map(({ trancheId, openingBalanceMinor }) => [trancheId, openingBalanceMinor])) !== canonical(notes.map(({ id, openingBalanceMinor }) => [id, openingBalanceMinor]))
+        || result.periods.some(period => canonical(period.tranches.map(({ trancheId }) => trancheId)) !== names || canonical(period.triggerTests.map(({ id }) => id)) !== tests)) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    // A loss, a failed test or a note without a yield is a result: its row gives the amount or the reason.
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "stat-arb-causal-1_0_0") {
     const refusal = proofRefusal.safeParse(output);

@@ -204,6 +204,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
+  "securitization-1_2_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-securitization-modeler", module: "securitization_120", entry: "model_securitization", tag: "securitization-1.2.0",
+    declarationDigest: "1ba187e930c3b26679fd754b575a0ddd3eac64fb5451c8feb10499f7344a9c2f",
+    dependencies: ["cap_table", "dated_returns", "debt", "discounting", "reference_common", "securitization", "waterfall"],
+  },
   "stat-arb-causal-1_0_0": {
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
     definitionId: "model-statistical-arbitrage-engine", module: "stat_arb_causal", entry: "stat_arb_causal", tag: "stat-arb-causal-1.0.0",
@@ -366,6 +372,9 @@ const moduleHashes: Record<string, string> = {
   strategy_joint_lots: "0b62741056429ad7bc7e6e0e110754bc5b96a585eba3197670b98c9316b10329",
   strategy_nonlinear_costs: "8377de2812ff2bec9769719930d3caf97d0b347a8088598b38770632a1a2003c",
   strategy_outcomes: "71d8ab995cde84839c4f6611baf0c524e045005e560516daaeeee0db233e6b4a",
+  dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
+  securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
+  securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",
   stat_arb: "0eaaf02e42082d89998cf80d22c10d345487b8e36455912c96b137013ab2f8cf",
   stat_arb_causal: "9418e10416921aaa12977bf314b627c9cc2ee2735f3f1a556fb9ece5b057e397",
   strategy_common: "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4",

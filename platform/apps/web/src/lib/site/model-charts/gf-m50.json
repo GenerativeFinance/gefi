@@ -90,6 +90,11 @@
           "id": "practiceFour",
           "path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-4.json",
           "sha256": "135c0384e8daa44267aebe1dd9db49e0013cc2e1fc98ae4e01bc90bab951bb97"
+        },
+        {
+          "id": "declaration",
+          "path": "platform/services/quant-engine/declarations/securitization-1.2.0.json",
+          "sha256": "1ba187e930c3b26679fd754b575a0ddd3eac64fb5451c8feb10499f7344a9c2f"
         }
       ],
       "lists": [
@@ -161,7 +166,7 @@
         "outcome": "passed",
         "source": "stress",
         "place": "decision.status",
-        "note": "Some practice runs before this test gave no answers, and others failed, because the money did not add up on some payment dates or because another rule of the test was not met.",
+        "note": "Some practice runs before this test gave no answers, and others failed, because the money did not add up on some payment dates or because another rule of the test was not met, and the test used an earlier version of the model than the newest one that is declared today.",
         "because": [
           {
             "text": "incomplete",
@@ -197,6 +202,16 @@
             "text": "failed",
             "source": "practiceFour",
             "place": "decision.criteria[\"stress-exercised\"]"
+          },
+          {
+            "text": "securitization-1.1.0",
+            "source": "stressPlan",
+            "place": "producer.version"
+          },
+          {
+            "text": "securitization-1.2.0",
+            "source": "declaration",
+            "place": "producer.version"
           }
         ]
       },
@@ -393,6 +408,11 @@
           "sha256": "6910c26d84f28818923c69815ce4ecffaa463b0b6f37dec4bb604ab1378915f4"
         },
         {
+          "id": "stressPlan",
+          "path": "platform/evaluation/protocols/gfm50-stress-conservation-v1.json",
+          "sha256": "869c0f97b490a35c752a0930db425328c672216a1be3ca8fc10fe6bff51a6230"
+        },
+        {
           "id": "statement",
           "path": "platform/services/quant-engine/declarations/securitization-stress-1.1.0.json",
           "sha256": "acbc11f3008bcbb3092def32723691c905db3dba82aa53f075f4bf379a6a1e62"
@@ -416,6 +436,11 @@
           "id": "practiceFour",
           "path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-4.json",
           "sha256": "135c0384e8daa44267aebe1dd9db49e0013cc2e1fc98ae4e01bc90bab951bb97"
+        },
+        {
+          "id": "declaration",
+          "path": "platform/services/quant-engine/declarations/securitization-1.2.0.json",
+          "sha256": "1ba187e930c3b26679fd754b575a0ddd3eac64fb5451c8feb10499f7344a9c2f"
         }
       ],
       "lists": [
@@ -459,7 +484,7 @@
         "outcome": "passed",
         "source": "stress",
         "place": "decision.status",
-        "note": "Some practice runs before this test gave no answers, and others failed, because the money did not add up on some payment dates or because another rule of the test was not met.",
+        "note": "Some practice runs before this test gave no answers, and others failed, because the money did not add up on some payment dates or because another rule of the test was not met, and the test used an earlier version of the model than the newest one that is declared today.",
         "because": [
           {
             "text": "incomplete",
@@ -495,6 +520,16 @@
             "text": "failed",
             "source": "practiceFour",
             "place": "decision.criteria[\"stress-exercised\"]"
+          },
+          {
+            "text": "securitization-1.1.0",
+            "source": "stressPlan",
+            "place": "producer.version"
+          },
+          {
+            "text": "securitization-1.2.0",
+            "source": "declaration",
+            "place": "producer.version"
           }
         ]
       },

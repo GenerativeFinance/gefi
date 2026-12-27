@@ -5469,7 +5469,8 @@
         "practiceOne": {"path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-1.json"},
         "practiceTwo": {"path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-2.json"},
         "practiceThree": {"path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-3.json"},
-        "practiceFour": {"path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-4.json"}
+        "practiceFour": {"path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-4.json"},
+        "declaration": {"path": "platform/services/quant-engine/declarations/securitization-1.2.0.json", "names": "experimentId"}
       },
       "units": {
         "US cents": [
@@ -5484,7 +5485,7 @@
       "test": {
         "name": "Made-up deals under hard times",
         "outcome": "stress:decision.status",
-        "note": "Some practice runs before this test gave no answers, and others failed, because the money did not add up on some payment dates or because another rule of the test was not met.",
+        "note": "Some practice runs before this test gave no answers, and others failed, because the money did not add up on some payment dates or because another rule of the test was not met, and the test used an earlier version of the model than the newest one that is declared today.",
         "because": [
           "practiceOne:decision.status",
           "practiceTwo:decision.status",
@@ -5492,7 +5493,9 @@
           "practiceThree:decision.criteria.conservation",
           "practiceThree:metrics[\"conservation-violation-count\"].value",
           "practiceFour:decision.status",
-          "practiceFour:decision.criteria[\"stress-exercised\"]"
+          "practiceFour:decision.criteria[\"stress-exercised\"]",
+          "stressPlan:producer.version",
+          "declaration:producer.version"
         ]
       },
       "data": {"label": "Made-up (synthetic) data", "stated": "statement:limitations[0]"},

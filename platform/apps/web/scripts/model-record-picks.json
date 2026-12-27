@@ -2017,58 +2017,45 @@
    }
   },
   "GF-M50": {
-   "version": {
-    "file": "securitization-waterfall-1.1.0.json",
-    "chosenBy": "hand",
-    "reason": "Two versions were declared for the same code when this record was built. This one takes a dated plan of payments from the loans and pays each note class, which is what the question on this page asks. Two recorded studies measured its calculation. The other version only repeats the calculation under stress.",
-    "measuredIn": ["platform/evaluation/protocols/gfm50-waterfall-v1.json","platform/evaluation/protocols/gfm50-stress-conservation-v1.json"],
-    "others": ["securitization-stress-1.1.0.json"]
-   },
-   "question": [
-    {"kind":"readers"},
-    {"kind":"research","file":"_research/securitization-modeler-product-specification.md","quote":"The Securitization Modeler is a transaction-level analytical workbench for structuring, sizing, reviewing, and stress-testing securitizations."},
-    {"kind":"study","file":"platform/evaluation/protocols/gfm50-stress-conservation-v1.json"}
-   ],
+   "version": {"file":"securitization-1.2.0.json","chosenBy":"admitted","others":["securitization-waterfall-1.1.0.json","securitization-stress-1.1.0.json"]},
+   "question": [{"kind":"readers"},{"kind":"study","file":"platform/evaluation/gfm_protocols/GF-M50.json","at":"researchQuestion.question"}],
    "outputs": [
-    {"path":"tranches[1].principalPaidMinor","label":"Principal paid to each note class","kind":"minor_units","unit":"units.money","words":"Canonical nonnegative integer strings in the single declared currency's minor units.","exampleLabel":"Principal paid to the second note class"},
-    {"path":"tranches[1].writedownMinor","label":"Loss taken by each note class","kind":"minor_units","unit":"units.money","words":"Canonical nonnegative integer strings in the single declared currency's minor units.","exampleLabel":"Loss taken by the second note class"},
+    {"path":"tranches","label":"Interest, principal, loss and average life of each note class","kind":"rows"},
     {"path":"firstDiversion.date","label":"First day a failed test moves cash to senior notes","kind":"date"},
-    {"path":"residualTotalMinor","label":"Left for the owner of the deal","kind":"minor_units","unit":"units.money","words":"Canonical nonnegative integer strings in the single declared currency's minor units."}
+    {"path":"residualTotalMinor","label":"Left for the owner of the deal","kind":"minor_units","unit":"units.money"}
    ],
    "inputs": [
-    {"path":"pool.periods","label":"Dated payments, defaults and recoveries of the loans","kind":"rows"},
+    {"path":"pool.openingBalanceMinor","label":"Loans at the start","kind":"minor_units","unit":"units.money"},
     {"path":"tranches","label":"Note classes with order, size and interest","kind":"rows"},
     {"path":"triggers","label":"Tests that can move cash to senior notes","kind":"rows"},
-    {"path":"fees.servicingFeePpmAnnual","label":"Yearly servicing fee","kind":"parts_per_million","unit":"units.rates","words":"Annual coupons and trigger or fee parameters use parts per million."},
-    {"path":"reserve.targetMinor","label":"Size of the reserve","kind":"minor_units","unit":"units.money","words":"Canonical nonnegative integer strings in the single declared currency's minor units."}
+    {"path":"fees.servicingFeePpmAnnual","label":"Yearly servicing fee","kind":"parts_per_million","unit":"units.rates"},
+    {"path":"reserve.targetMinor","label":"Size of the reserve","kind":"minor_units","unit":"units.money"}
    ],
    "method": {
-    "give": "You give the dated payments, defaults and recoveries of the loans, the note classes with their order and interest, the fees, the reserve and the tests of the deal.",
-    "does": "On each date the calculation pays the fees, then the interest of the notes in their order, then the principal. If a test fails, cash meant for junior notes repays the senior notes instead. Losses reduce the junior notes first.",
-    "get": "You get the interest, principal and loss of each note class, the date and the test that first moved the cash, and what is left for the owner of the deal.",
+    "give": "You give the loans, with a dated payment plan or constant rates for repayments and losses. You also give the note classes with their order and interest, the fees, the reserve, the tests of the deal and, if you want a yield, the price of a note.",
+    "does": "On each date the calculation pays the fees, then the interest of the notes in their order, then the principal. If a test fails, the interest meant for junior notes repays the senior notes instead. Losses reduce the junior notes first.",
+    "get": "You get every payment of every note class, the date and the test that first moved the cash, the loss, average life and yield of each class, and what is left for the owner of the deal.",
     "rules": [
-     {"file":"platform/services/quant-engine/SECURITIZATION-HANDOFF.md","quote":"OC = pool ending balance / opening balance of the tested tranche and all seniors; IC = interest after fees / interest due on the same set. A ratio equal to the threshold passes; a zero denominator is not_applicable."},
-     {"file":"platform/services/quant-engine/SECURITIZATION-HANDOFF.md","quote":"If any test fails, the most senior failed test's tranche is the cut: junior interest is not paid (it accrues as arrears, no interest-on-interest) and all remaining interest funds turbo-pay principal"},
-     {"file":"platform/services/quant-engine/SECURITIZATION-HANDOFF.md","quote":"Notes exceeding the pool ending balance are written down junior-first."}
+     {"file":"platform/services/quant-engine/declarations/securitization-1.2.0.json","quote":"The collateral test counts the pool after the period and the principal cash that is collected in it.","at":"limitations[1]"},
+     {"file":"platform/services/quant-engine/declarations/securitization-1.2.0.json","quote":"Excess interest that no failed test holds back leaves the deal before a loss of the same date is written down.","at":"limitations[2]"},
+     {"file":"platform/services/quant-engine/declarations/securitization-1.2.0.json","quote":"A value equal to its limit passes.","at":"units.thresholds"}
     ]
    },
    "example": {
-    "file": "platform/evaluation/results/gfm50-waterfall/final-attempt-1.json",
-    "input": "observations[oc_breach_turbo_writedown_delayed_recovery].input",
-    "output": "observations[oc_breach_turbo_writedown_delayed_recovery].observed",
-    "working": ["observations[oc_breach_turbo_writedown_delayed_recovery].reference"],
+    "file": "platform/services/quant-engine/tests/reference_studies/securitization-120-2026-12-27-observed.json",
+    "input": "cases[a_loss_fails_the_test].input",
+    "output": "cases[a_loss_fails_the_test].observed",
+    "working": ["cases[a_loss_fails_the_test].reference"],
     "inputs": [
-     {"path":"pool.openingBalanceMinor","label":"Loans at the start","kind":"minor_units"},
+     {"path":"pool.periods[0].defaultMinor","label":"Loans lost in the first year","kind":"minor_units"},
      {"path":"tranches[0].openingBalanceMinor","label":"Size of the first note class","kind":"minor_units"},
-     {"path":"tranches[1].openingBalanceMinor","label":"Size of the second note class","kind":"minor_units"},
-     {"path":"triggers[0].thresholdPpm","label":"Cover that the test asks for","kind":"parts_per_million"}
+     {"path":"tranches[1].openingBalanceMinor","label":"Size of the second note class","kind":"minor_units"}
     ],
     "outputs": [
-     {"path":"firstDiversion.cause","label":"Test that moved the cash","kind":"text"},
      {"path":"tranches[0].principalPaidMinor","label":"Principal paid to the first note class","kind":"minor_units"},
-     {"path":"tranches[1].writedownReimbursedMinor","label":"Loss paid back to the second note class later","kind":"minor_units"}
+     {"path":"tranches[1].principalShortfallMinor","label":"Principal that the second note class never gets back","kind":"minor_units"}
     ],
-    "origin": {"file":"platform/docs/financial/securitization-waterfall-evaluation.md","quote":"GF-M50-WF evaluates the existing gefi_quant.securitization.model_securitization entry under securitization-1.1.0 on eight public synthetic schedules"}
+    "origin": {"at":"scope"}
    }
   },
   "GF-M51": {
