@@ -8,6 +8,7 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../../../apps/api/src/index.js";
+import { Presented, Use, Uses } from "../../../apps/web/src/lib/m8/model-uses.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
 import { DATABASE_ROLES } from "../src/row-level-security.js";
 import {
@@ -113,6 +114,11 @@ describe.skipIf(!url)("model-use register on PostgreSQL", () => {
     // The viewer sees that something was flagged. The restriction, the people and the approved scope stay hidden.
     const seen = await as("viewer").inspect(lender, use.useId);
     expect(seen).toMatchObject({ status: "active", outOfScopeFlags: 1, detail: null });
+    // The screen reads exactly what the register sends.
+    const sent = (value: unknown) => JSON.parse(JSON.stringify(value));
+    Uses.parse(sent({ uses: await as("viewer").list(lender) }));
+    for (const value of [seen, await as("risk").inspect(lender, use.useId)]) Use.parse(sent(value));
+    Presented.parse(sent(flagged));
     const disclosed = JSON.stringify([flagged, seen, await as("viewer").list(lender)]);
     for (const secret of ["RESTRICTED", LENDING, "Two synthetic years", personId(LENDER, "owner"), personId(LENDER, "validator")]) expect(disclosed).not.toContain(secret);
     expect((await detail(use.useId)).history).toContainEqual(expect.objectContaining({ eventId: (flagged as { flagId: string }).flagId, kind: "out_of_scope",
