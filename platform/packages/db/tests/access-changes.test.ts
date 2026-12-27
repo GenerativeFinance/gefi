@@ -68,6 +68,26 @@ describe.skipIf(!url)("changing one person's access on PostgreSQL", () => {
     expect((await call("chair", "GET", `${reports}/${waiting}`)).status).toBe(200);
   });
 
+  it("shows each person their own open decisions, by what they may decide now", async () => {
+    const before = await stored(), open = async (person: Person) => (await call(person, "GET", "/v1/open-work"));
+    const mine = { status: 200, body: { decisions: [{ kind: "report", id: waiting, projectId: PROJECT, reportId: waiting }] } };
+    expect(await open("chair")).toEqual(mine);
+    expect(await open("risk")).toEqual(mine);
+    // Somebody who decides nothing gets an empty list, also when they ask for another person.
+    for (const person of ["finance", "board", "reader"] as const) expect(await open(person), person).toEqual({ status: 200, body: { decisions: [] } });
+    expect((await call("board", "GET", `/v1/open-work?userId=${id("chair")}`)).body).toEqual({ decisions: [] });
+    expect((await elsewhere("chair", "GET", "/v1/open-work")).status).toBe(403);
+    // Without the grant the decision is no longer theirs, and it is back when the grant is.
+    const grant = admin`select permissions from domain_project_grants where project_id = ${PROJECT} and user_id = ${id("chair")}`, [{ permissions }] = await grant as unknown as [{ permissions: string[] }];
+    await admin`update domain_project_grants set permissions = ${["models:read"]} where project_id = ${PROJECT} and user_id = ${id("chair")}`;
+    expect((await open("chair")).body).toEqual({ decisions: [] });
+    await admin`update domain_project_grants set permissions = ${permissions}, expires_at = now() - interval '1 minute' where project_id = ${PROJECT} and user_id = ${id("chair")}`;
+    expect((await open("chair")).body).toEqual({ decisions: [] });
+    await admin`update domain_project_grants set expires_at = null where project_id = ${PROJECT} and user_id = ${id("chair")}`;
+    expect(await open("chair")).toEqual(mine);
+    expect(await stored()).toEqual(before);
+  });
+
   it("makes the confirmed change once, keeps the receipt, and closes everything it named", async () => {
     const opening = () => call("board", "POST", `/v1/report-copies/${copyId}/openings`, { purpose: "board-meeting" });
     expect((await opening()).body.outcome).toBe("served");

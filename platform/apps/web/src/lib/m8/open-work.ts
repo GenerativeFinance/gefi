@@ -1,0 +1,53 @@
+/** What waits for the signed-in person (#1529): their open decisions, questions and report copies, each with the address of exactly that record. */
+import { Id } from "@gefi/schemas/domain/common";
+import { z } from "zod";
+import { cashCall } from "./authorized-cash.ts";
+import { AUDIENCE, inboxResponse, questionsResponse } from "./institutional-reports.ts";
+
+const decision = z.object({ kind: z.enum(["cash_run", "evidence", "report", "report_copy", "funding_package"]), id: z.string(), projectId: Id,
+  subject: z.object({ kind: z.string(), id: z.string(), scope: z.string() }).optional(), reportId: z.string().optional() });
+export const openWorkResponse = z.object({ decisions: z.array(decision) });
+export type OpenDecision = z.infer<typeof decision>;
+type Question = z.infer<typeof questionsResponse>["items"][number];
+type Copy = z.infer<typeof inboxResponse>["copies"][number];
+
+export type WorkItem = { key: string; text: string; href: string; projectId: string | null; id: string | null; due: string | null; overdue: boolean };
+
+const TEXT: Record<OpenDecision["kind"], string> = { cash_run: "Decide on a cash result", evidence: "Decide on the evidence of a result", report: "Decide on a report",
+  report_copy: "Decide on a copy of a report", funding_package: "Decide on a funding package" };
+/** The address opens this one record. The page reads it again under the person's access and never falls back to another one. */
+export function decisionHref({ kind, id, projectId, subject, reportId }: OpenDecision): string {
+  const to = (path: string, rest: Record<string, string>) => `${path}?${new URLSearchParams({ project: projectId, ...rest })}`;
+  switch (kind) {
+    case "cash_run": return to("/reviews/cash", { run: id });
+    case "evidence": return subject ? to("/reviews/bundle", { kind: subject.kind, id: subject.id }) : to("/workspace/runs", {});
+    case "report": case "report_copy": return to("/reports/institutional", reportId ? { report: reportId } : {});
+    case "funding_package": return to("/funding/applications", { application: id });
+  }
+}
+
+/** One list: overdue questions first, then questions by due date, then notices, decisions and unopened copies. */
+export function workItems(decisions: readonly OpenDecision[], questions: readonly Question[], copies: readonly Copy[]): WorkItem[] {
+  const plain = { projectId: null, id: null, due: null, overdue: false };
+  const period = (copy: Copy) => `${AUDIENCE[copy.audience] ?? copy.audience}, ${copy.periodFrom} to ${copy.periodTo}`;
+  return [
+    ...[...questions].sort((a, b) => Number(b.overdue) - Number(a.overdue) || Date.parse(a.dueAt) - Date.parse(b.dueAt)).map((item) => ({ key: `question ${item.reportId} ${item.threadId}`, text: "Answer a question about a report",
+      href: decisionHref({ kind: "report", id: item.reportId, projectId: item.projectId, reportId: item.reportId }), projectId: item.projectId, id: item.reportId, due: item.dueAt, overdue: item.overdue })),
+    ...copies.filter((copy) => copy.noticeWaiting).map((copy) => ({ ...plain, key: `notice ${copy.copyId}`, text: `Read a notice: do not rely on the copy you opened (${period(copy)})`, href: "/reports/institutional" })),
+    ...decisions.map((row) => ({ ...plain, key: `${row.kind} ${row.id}`, text: TEXT[row.kind], href: decisionHref(row), projectId: row.projectId, id: row.subject?.id ?? row.id })),
+    ...copies.filter((copy) => copy.state === "available" && !copy.opened && !copy.noticeWaiting).map((copy) => ({ ...plain, key: `copy ${copy.copyId}`, text: `Open a report sent to you (${period(copy)})`, href: "/reports/institutional" })),
+  ];
+}
+
+export type OpenWork = { kind: "ready"; items: WorkItem[]; unread: string[] } | { kind: "none" } | { kind: "failed" };
+/** "none": nobody is signed in, or the service has no sign-in. A list that failed is named in `unread`, so that the others are never taken for everything. */
+export async function readOpenWork(signal?: AbortSignal): Promise<OpenWork> {
+  const [decisions, questions, copies] = await Promise.all([cashCall("/v1/open-work", openWorkResponse, { signal }), cashCall("/v1/report-questions", questionsResponse, { signal }), cashCall("/v1/report-copies", inboxResponse, { signal })]);
+  const lists = [[decisions, "decisions"], [questions, "questions"], [copies, "reports sent to you"]] as const;
+  // Another answer than "signed out" for the rest does not matter: whoever is here now has no session.
+  if (lists.some(([list]) => !list.ok && list.status === 401) || !decisions.ok && (decisions.status === 403 || decisions.error === "authenticated_mode_required")) return { kind: "none" };
+  // A role that reads no reports is refused their two lists, and has nothing in them.
+  const unread = lists.flatMap(([list, name]) => (list.ok || list.status === 403 ? [] : [name]));
+  if (unread.length === lists.length) return { kind: "failed" };
+  return { kind: "ready", items: workItems(decisions.ok ? decisions.data.decisions : [], questions.ok ? questions.data.items : [], copies.ok ? copies.data.copies : []), unread };
+}

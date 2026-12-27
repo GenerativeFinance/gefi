@@ -15,6 +15,7 @@ import { firstSentence } from "@/lib/m8/access-states";
 import { MY_WORKSPACE_ENTRY, PERSONAL_HREF } from "@/lib/site/public-entry";
 
 import { currentWorkspaceSelection, workspaceProjectHint, workspaceProjectHref, type WorkspaceSelection as Selection } from "@/lib/m8/workspace-project-link";
+import { OpenWorkPanel } from "./open-work";
 import { useWorkspace } from "./workspace-provider";
 import { usePublishServiceSession } from "./service-frame";
 import { useProjectLabels } from "./use-project-names";
@@ -40,17 +41,19 @@ const projectPages = (roles: readonly string[]) => [
   ...(canAdminister(roles) ? [["/workspace/access/project", "Choose who can open it"], ["/workspace/access/settings", "Rename or archive it"]] as const : []),
 ] as const;
 
-export function WorkspaceAccessPanel({ confirmAssumptionDiscard = false, entryActions = false }: {
+export function WorkspaceAccessPanel({ confirmAssumptionDiscard = false, entryActions = false, openWork = false }: {
   confirmAssumptionDiscard?: boolean;
   /** G01-S04: sign-in, request-access and demo entry links for states without a usable project. */
   entryActions?: boolean;
+  /** #1529: also list what waits for this person. A reviewer may have work here and no project to open. */
+  openWork?: boolean;
 }) {
   return <Suspense fallback={<p role="status">Checking workspace access…</p>}>
-    <WorkspaceAccessReader confirmAssumptionDiscard={confirmAssumptionDiscard} entryActions={entryActions} />
+    <WorkspaceAccessReader confirmAssumptionDiscard={confirmAssumptionDiscard} entryActions={entryActions} openWork={openWork} />
   </Suspense>;
 }
 
-function WorkspaceAccessReader({ confirmAssumptionDiscard, entryActions }: { confirmAssumptionDiscard: boolean; entryActions: boolean }) {
+function WorkspaceAccessReader({ confirmAssumptionDiscard, entryActions, openWork }: { confirmAssumptionDiscard: boolean; entryActions: boolean; openWork: boolean }) {
   const { hasEditedAssumptions, setDraft } = useWorkspace();
   const router = useRouter();
   const pathname = usePathname();
@@ -251,6 +254,7 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard, entryActions }: { con
   const linkClass = "inline-flex min-h-11 items-center rounded-md border border-slate-500 px-3 py-2 text-sm text-cyan-300";
 
   return (
+    <>
     <div className="min-w-0 flex flex-col gap-4 rounded-lg border border-slate-700 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">Project access</h2>
@@ -441,5 +445,7 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard, entryActions }: { con
         </dialog>
       )}
     </div>
+    {openWork && (ready || state.kind === "denied") && <OpenWorkPanel key={ready?.access.userId ?? "denied"} />}
+    </>
   );
 }

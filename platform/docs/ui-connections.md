@@ -23,6 +23,9 @@ wherever a permission such as `runs:read` is named.
 | `/workspace` | Accept the synthetic-data notice (staging only, on every workspace page) | `POST /v1/browser-sessions/current/acknowledgements` | any open browser session | browser session | `pilot-shell-browser-check.mjs` | connected |
 | `/workspace/access` | List the projects the person can open | `GET /v1/projects` | own grants | domain_project_grants | `workspace-access-browser-check.mjs` | connected |
 | `/workspace/access` | Show the name of each project, here and in every project picker | `GET /v1/projects/:projectId/name` | any grant on the project | domain_project_names | `workspace-access-browser-check.mjs` | connected |
+| `/workspace/access` | List the decisions that wait for the person, each with a link to its exact record | `GET /v1/open-work` | own decisions, by current role and grants | cash and evidence reviews, report and funding records | `institutional-reports-browser-check.mjs` | connected |
+| `/workspace/access` | List the report questions that wait for the person | `GET /v1/report-questions` | own questions | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
+| `/workspace/access` | List the report copies and notices that wait for the person | `GET /v1/report-copies` | own copies | domain_report_records | `institutional-reports-browser-check.mjs` | connected |
 | `/workspace/access/project` | List who can open a project | `GET /v1/projects/:projectId/grants` | owner or admin | domain_project_grants, memberships | `project-people-browser-check.mjs` | connected |
 | `/workspace/access/project` | Give or change a person's access | `PUT /v1/projects/:projectId/grants/:userId` | owner or admin; no more than their own grant | domain_project_grants | `project-people-browser-check.mjs` | connected |
 | `/workspace/access/project` | Remove a person's access | `POST /v1/projects/:projectId/grants/:userId/revocations` | owner or admin | domain_project_grants | `project-people-browser-check.mjs` | connected |
@@ -225,7 +228,7 @@ These are the words on the page, or the start of them.
 | Run a saved, approved model definition | none | Built in #1972 and #2051, both open. |
 | Backtest a project strategy | none | API in #2051, screen in #2057, joined there. /evaluation shows recorded studies only. |
 | Save scenarios and assumptions for any model | `POST /v1/models/:modelId/scenarios` | No page calls it. Only the cash model's inputs can be changed, on /reviews/cash. /scenarios is a recorded example. |
-| Resume the exact pending task | none | No service lists a person's open work. /home links to places, not to tasks (#1529). |
+| Resume work that the person left unfinished themselves | none | Decisions, questions and copies that wait for the person are on /workspace/access. An unsent draft, an open calculation or the last run is not listed (#1529). |
 | Submit a durable job | none | No page and no public route. /workspace/jobs reopens and stops jobs; dispatch waits for #1521. |
 | Federation rounds, privacy budget and proof checks | `POST /v1/federation/rounds` | No page calls it. /federations and /evidence show recorded examples. |
 | Billing | `POST /v1/billing/checkout` | No page, on purpose: billing and prices are not approved. |

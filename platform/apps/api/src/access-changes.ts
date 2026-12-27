@@ -83,6 +83,16 @@ function accessOf(state: MemoryStore, organizationId: string, userId: string, no
 }
 type Access = ReturnType<typeof accessOf>;
 
+/** What one of the caller's open decisions is about, by id, so that a page can open exactly that record. */
+function openWorkOf(state: MemoryStore, { organizationId, userId }: Principal, now: Date) {
+  const { waiting } = accessOf(state, organizationId, userId, now);
+  return waiting.map(row => {
+    const evidence = row.kind === "evidence" ? state.evidenceReviews.find(item => item.organizationId === organizationId && item.id === row.id) : undefined;
+    const report = row.kind === "report" ? row.id : row.kind === "report_copy" ? state.reportRecords.find(item => item.organizationId === organizationId && item.copyId === row.id)?.reportId : undefined;
+    return { ...row, ...(evidence && { subject: { kind: evidence.subjectKind, id: evidence.subjectId, scope: evidence.scope } }), ...(report && { reportId: report }) };
+  });
+}
+
 /** What `before` has and `after` does not. An entry that only shrank counts as changed. */
 function ended(before: Access, after: Access) {
   const order = (row: object) => `${"kind" in row ? row.kind : ""} ${canonical(row)}`;
@@ -154,6 +164,14 @@ export function registerAccessChangeRoutes(app: Hono<AppEnv>) {
     appendAuditEvent(state, { organizationId, actorId: userId, kind: "access_change.recorded", subjectType: "member", subjectId: receipt.userId,
       payload: { receiptId: receipt.id, change: receipt.kind, planSha256: receipt.planSha256 }, createdAt: now });
     return c.json(view(receipt), 201);
+  });
+
+  // #1529: the decisions that wait for the caller, by the rules the trial above uses. It takes no user ID, so nobody can ask about somebody else.
+  app.get("/v1/open-work", c => {
+    const principal = c.get("principal");
+    if (!principal) return c.json({ error: "authenticated_mode_required" }, 409);
+    c.header("Cache-Control", "private, no-store");
+    return c.json({ decisions: openWorkOf(c.get("store"), principal, new Date()) });
   });
 
   app.get("/v1/access-changes", c => {

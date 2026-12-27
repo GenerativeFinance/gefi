@@ -69,7 +69,43 @@ try {
   await finance.getByText("8,200.00 USD").first().waitFor(); // 10,000 + 6 x (1,200 - 1,500)
 
   // An important question stops the approval until the person asked has answered it.
-  const chair = await as("chair");
+  // #1529: the reviewer finds the decision under "Waiting for you"; its link opens this report, also after a reload and at 320 px.
+  const made = new URL(finance.url()).searchParams.get("report");
+  const chair = await as("chair"), waits = chair.getByTestId("open-work"), decisionLink = waits.getByRole("link", { name: /^Decide on a report/ });
+  await chair.goto(`${base}/workspace/access`);
+  await decisionLink.waitFor();
+  assert.equal(await waits.getByRole("link").count(), 1);
+  await chair.setViewportSize({ width: 320, height: 800 });
+  assert.ok(await chair.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "the open work fits 320 px");
+  await waits.screenshot({ path: `${output}/open-work-320.png` });
+  await chair.setViewportSize({ width: 1280, height: 900 });
+  await decisionLink.focus(); await chair.keyboard.press("Enter");
+  await status(chair).waitFor();
+  const address = new URL(chair.url());
+  assert.equal(address.pathname, "/reports/institutional");
+  assert.equal(address.searchParams.get("project"), facts.project);
+  assert.ok(made, "the address names the report that was prepared");
+  assert.equal(address.searchParams.get("report"), made);
+  await chair.reload(); await status(chair).waitFor();
+  // A report that the address names and the person cannot read is refused, and no other report opens in its place.
+  address.searchParams.set("report", "00000000-0000-4000-8000-000000000000");
+  await chair.goto(address.href);
+  await chair.getByRole("list", { name: "Reports" }).getByRole("button").first().waitFor();
+  await chair.getByRole("alert").getByText("Not done").waitFor();
+  assert.equal(await status(chair).count(), 0);
+  // Who decides nothing is told so, and a list that cannot be read is never shown as empty.
+  const reader = await as("board"), none = reader.getByTestId("open-work");
+  await reader.goto(`${base}/workspace/access`);
+  await none.getByText("No decision, question or report waits for you.").waitFor();
+  await reader.route("**/api/control/v1/open-work", route => route.fulfill({ status: 503, json: { error: "unavailable" } }));
+  await reader.reload();
+  await none.getByRole("alert").getByText("your decisions are missing here").waitFor();
+  assert.equal(await none.getByText("No decision, question or report waits for you.").count(), 0);
+  await reader.unroute("**/api/control/v1/open-work");
+  await none.getByRole("button", { name: "Read again" }).click();
+  await none.getByText("No decision, question or report waits for you.").waitFor();
+  assert.equal(await reader.evaluate(() => document.activeElement?.id), "open-work", "focus stays in the list after its button is gone");
+  await reader.context().close();
   await openReport(chair);
   await chair.getByText("Ask a question", { exact: true }).click();
   await chair.getByLabel("Question", { exact: true }).fill("Is the June receipt signed?");

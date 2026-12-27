@@ -7,7 +7,7 @@ import { endsReading, acknowledgedResponse, AUDIENCE, copyResponse, explain, idL
 import { ReportSchedules } from "./report-schedules";
 import { ServiceProblem } from "./service-problem";
 import { StatePanel } from "./state-panel";
-import { UnlistedProject, useProjectAddress } from "./use-project-address";
+import { addressedRecord, nameRecord, UnlistedProject, useProjectAddress } from "./use-project-address";
 import { usePost } from "./use-report-post";
 
 const day = (iso: string) => iso.slice(0, 10);
@@ -32,18 +32,23 @@ function Reports() {
   /** A refused read clears what was shown: the reader may no longer be allowed to see it. A refused action does not. */
   const refuse = (code: string, status: number, reading = true) => { setError(code); setMessage(""); if (endsReading(status, code, reading)) { setReport(null); setPreview(null); } };
 
-  async function choose(id: string) {
+  /** Whether the project is open now: it was read, and no other choice was made meanwhile. */
+  async function choose(id: string): Promise<boolean> {
     const epoch = ++selection.current;
     remember(id); setProjectId(id); setListed(false); setReports([]); setReport(null); setPreview(null); setError(""); setMessage("");
-    if (!id) return;
+    if (!id) return false;
     const result = await cashCall(`/v1/projects/${encodeURIComponent(id)}/reports`, reportsResponse);
-    if (selection.current !== epoch) return;
+    if (selection.current !== epoch) return false;
     if (result.ok) { setReports(result.data.reports); setListed(true); } else refuse(result.error, result.status);
+    return result.ok;
   }
-  const [listed, setListed] = useState(false), { remember, unlisted } = useProjectAddress(projects, projectId, id => void choose(id));
+  const [listed, setListed] = useState(false), { remember, unlisted } = useProjectAddress(projects, projectId, id => {
+    const asked = addressedRecord("report");
+    void choose(id).then(chosen => { if (chosen && asked) void open(asked, id); });
+  });
   async function open(reportId: string, project = projectId) {
     const epoch = ++selection.current;
-    setError(""); setMessage(""); setPreview(null); setReport(null);
+    setError(""); setMessage(""); setPreview(null); setReport(null); nameRecord("report", reportId);
     const result = await cashCall(`/v1/projects/${encodeURIComponent(project)}/reports/${reportId}`, reportResponse);
     if (selection.current !== epoch) return;
     if (result.ok) setReport(result.data); else refuse(result.error, result.status);
@@ -55,7 +60,7 @@ function Reports() {
     setBusy(false);
     if (selection.current !== epoch) return;
     if (!result.ok) return refuse(result.error, result.status, false);
-    setReport(result.data); setPreview(null); setMessage(done);
+    setReport(result.data); setPreview(null); setMessage(done); nameRecord("report", result.data.reportId);
     const list = await cashCall(base, reportsResponse);
     if (selection.current === epoch && list.ok) setReports(list.data.reports);
   }
