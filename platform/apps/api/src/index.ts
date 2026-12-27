@@ -30,6 +30,7 @@ import {registerGovernanceRoutes,type GovernanceAdapter} from "./governance.js";
 import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
+import { receiveBody } from "./request-body.js";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
 import { AccessError, verifiedIdentity, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isModelVersionRoute, isEvidenceAdoptionRoute, isEvidenceReviewRoute, isInvitationAcceptanceRoute, isJobObservationRoute, isMemberAdministrationRoute, isProjectAdministrationRoute, isProjectEvidenceRoute, isValuationReplayRoute, isValuationRunRoute, isAuditExportRoute, isControlRoute, isDatasetUploadRoute, isFundingRoute, isReportRoute, type ApiSecurity, type Principal, type VerifiedIdentity, isJobRoute } from "./authorization.js";
 import { isQuotaRoute } from "./request-quota.js";
@@ -145,7 +146,8 @@ export function createApp(
       if(c.req.method==='POST'&&c.req.path==='/v1/billing/webhook'){await next();return;}
       if (isPersonalRoute(c.req.path)) { await next(); return; }
       let delegated=false;
-      const managedAcceptance=c.req.method==='POST'&&/^\/v1\/federation\/rounds\/[^/]+\/aggregate$/.test(c.req.path);
+      // These own their transactions. Checking a proof waits for the verifier, up to ten seconds, and must not hold the institution's lock.
+      const managedAcceptance=c.req.method==='POST'&&/^\/v1\/federation\/rounds\/[^/]+\/(?:aggregate|proofs\/verify)$/.test(c.req.path);
       let subject: string | null = null, identity: VerifiedIdentity | null = null;
       const participantRequest = !demo && c.req.method === "POST" && /^\/v1\/federation\/rounds\/[^/]+\/updates$/.test(c.req.path) && (c.req.header("authorization") ?? "").startsWith("Participant ");
       if (!demo && !participantRequest) {
@@ -153,6 +155,7 @@ export function createApp(
         identity = await verifiedIdentity(c.req.raw, security);
         subject = identity.subject;
       }
+      if (!await receiveBody(c.req)) { c.res = c.json({ error: "request_too_large" }, 413); return; }
       const administers = isProjectAdministrationRoute(c.req.method, c.req.path);
       if (administers && !repository.administer) throw new AccessError(503, "project_access_unavailable");
       const joins = isInvitationAcceptanceRoute(c.req.method, c.req.path), membership = joins || isMemberAdministrationRoute(c.req.method, c.req.path);
