@@ -1,669 +1,160 @@
 {
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M36",
   "version": "v1",
-  "registeredAt": "2026-12-27",
+  "title": "SAFE and note conversion against another exact method",
+  "registeredAt": "2026-12-27T12:56:08Z",
   "registeredBy": "Session 03 (Claude)",
   "declaredBeforeExecution": true,
-  "dataSplit": {
-    "train": [],
-    "validation": [],
-    "test": "every case of the frozen reference study plus the declared perturbation grid",
-    "rationale": "Exact conversion arithmetic over supplied instrument terms: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse."
+  "researchQuestion": {
+    "question": "Do the prices, shares and ownership of the conversion engine equal an exact recomputation that reaches the shared total of shares in another way?",
+    "rationale": "A wrong cap basis, interest amount or shared total would give every holder the wrong ownership after a round."
   },
-  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
-  "dataRights": "public synthetic hand-constructed financing terms and instruments; no signed agreement, company, customer or personal data",
-  "proofStatus": "unsupported_complete_workload",
-  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. The recomputation is exact and takes another route than the engine: total conversion shares are the root of a piecewise-linear equation found between its breakpoints, not an enumeration of binding caps. Conversion prices, dilution and the share of binding caps are descriptive. The agreement with signed instruments and the legal reading of a clause have no permitted data and are registered unavailable.",
-  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
-  "computeBounds": {
-    "wallSeconds": 120,
-    "cpuSeconds": 120,
-    "memoryBytes": 1073741824,
-    "gpuCount": 0,
-    "network": "none"
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, accrual-mismatch-count, conversion-mismatch-count, amount-reconciliation-residual-max, ownership-residual-max, solvability-mismatch-count, order-dependence-count, money-homogeneity-mismatch-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one price, share count, rule, refusal or ownership differs from the recomputation."
   },
-  "experimentId": "GF-M36",
-  "issue": 149,
-  "modelDefinitionId": "model-safe-note-conversion",
-  "engine": "gefi_quant.conversion",
-  "population": {
-    "study": "conversion-s04-2026-12-04",
-    "inputSha256": "33f0a6c000b07b049cf789917a1754c946ded775d83cc9fd85271ff1ebc314ae",
-    "caseIds": [
-      "cap_binds",
-      "discount_binds",
-      "post_money_shared_denominator",
-      "note_act365f_interest",
-      "qualified_financing_not_met",
-      "circular_post_money",
-      "invalid_discount_ppm"
+  "use": {
+    "intended": "Checking the numerical engine against an independent recomputation on public synthetic contracts.",
+    "prohibited": [
+      "Issuing shares or changing a cap table",
+      "Evidence that the engine reads a signed contract correctly"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "conversion-s04-2026-12-04",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed financing terms and instruments; no signed agreement, company, customer or personal data",
+        "snapshotSha256": "33f0a6c000b07b049cf789917a1754c946ded775d83cc9fd85271ff1ebc314ae"
+      }
     ],
-    "perturbationGrid": {
-      "base": "cap_binds",
-      "switch": {
-        "kinds": [
-          "pre_money_safe",
-          "post_money_safe",
-          "note_pre_money"
-        ],
-        "roundPrices": [
-          {
-            "numerator": "1",
-            "denominator": "1"
-          },
-          {
-            "numerator": "3",
-            "denominator": "2"
-          },
-          {
-            "numerator": "15",
-            "denominator": "8"
-          },
-          {
-            "numerator": "2",
-            "denominator": "1"
-          },
-          {
-            "numerator": "5",
-            "denominator": "1"
-          }
-        ],
-        "discountPpm": [
-          0,
-          200000,
-          500000
-        ],
-        "capMinor": [
-          null,
-          "500",
-          "1500",
-          "1600",
-          "1701",
-          "3000"
-        ],
-        "principalMinor": "101",
-        "note": "One instrument with zero interest. 1600 makes the pre-money cap price equal the 20% discounted price of 2, and 1701 the post-money one."
-      },
-      "simultaneous": {
-        "roundPrices": [
-          {
-            "numerator": "1",
-            "denominator": "1"
-          },
-          {
-            "numerator": "2",
-            "denominator": "1"
-          },
-          {
-            "numerator": "4",
-            "denominator": "1"
-          }
-        ],
-        "sets": [
-          {
-            "id": "two-post-money",
-            "instruments": [
-              {
-                "id": "p1",
-                "kind": "post_money_safe",
-                "principalMinor": "100",
-                "capMinor": "1000",
-                "discountPpm": 0,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "not_applicable",
-                "maturityDate": null,
-                "interestTreatment": "none",
-                "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              },
-              {
-                "id": "p2",
-                "kind": "post_money_safe",
-                "principalMinor": "250",
-                "capMinor": "2500",
-                "discountPpm": 200000,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "not_applicable",
-                "maturityDate": null,
-                "interestTreatment": "none",
-                "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              }
-            ]
-          },
-          {
-            "id": "three-post-money-one-uncapped",
-            "instruments": [
-              {
-                "id": "p1",
-                "kind": "post_money_safe",
-                "principalMinor": "100",
-                "capMinor": "1200",
-                "discountPpm": 0,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "not_applicable",
-                "maturityDate": null,
-                "interestTreatment": "none",
-                "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              },
-              {
-                "id": "p2",
-                "kind": "post_money_safe",
-                "principalMinor": "300",
-                "capMinor": "4000",
-                "discountPpm": 100000,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "not_applicable",
-                "maturityDate": null,
-                "interestTreatment": "none",
-                "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              },
-              {
-                "id": "p3",
-                "kind": "post_money_safe",
-                "principalMinor": "70",
-                "capMinor": null,
-                "discountPpm": 250000,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "not_applicable",
-                "maturityDate": null,
-                "interestTreatment": "none",
-                "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              }
-            ]
-          },
-          {
-            "id": "pre-and-post",
-            "instruments": [
-              {
-                "id": "s1",
-                "kind": "pre_money_safe",
-                "principalMinor": "101",
-                "capMinor": "1500",
-                "discountPpm": 200000,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "not_applicable",
-                "maturityDate": null,
-                "interestTreatment": "none",
-                "capitalizationPolicy": "base_excludes_all_conversions",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              },
-              {
-                "id": "p1",
-                "kind": "post_money_safe",
-                "principalMinor": "137",
-                "capMinor": "1100",
-                "discountPpm": 0,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "not_applicable",
-                "maturityDate": null,
-                "interestTreatment": "none",
-                "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              }
-            ]
-          },
-          {
-            "id": "note-pre-post",
-            "instruments": [
-              {
-                "id": "n1",
-                "kind": "note_pre_money",
-                "principalMinor": "1000",
-                "capMinor": "3000",
-                "discountPpm": 200000,
-                "issuedOn": "2025-01-31",
-                "annualInterestPpm": 80000,
-                "dayCount": "ACT/365F",
-                "maturityDate": "2030-12-31",
-                "interestTreatment": "simple_same_conversion_price",
-                "capitalizationPolicy": "base_excludes_all_conversions",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              },
-              {
-                "id": "s1",
-                "kind": "pre_money_safe",
-                "principalMinor": "333",
-                "capMinor": "2000",
-                "discountPpm": 150000,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "not_applicable",
-                "maturityDate": null,
-                "interestTreatment": "none",
-                "capitalizationPolicy": "base_excludes_all_conversions",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              },
-              {
-                "id": "p1",
-                "kind": "post_money_safe",
-                "principalMinor": "500",
-                "capMinor": "2600",
-                "discountPpm": 100000,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "not_applicable",
-                "maturityDate": null,
-                "interestTreatment": "none",
-                "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              }
-            ]
-          },
-          {
-            "id": "ten-instruments",
-            "instruments": [
-              {
-                "id": "i0",
-                "kind": "pre_money_safe",
-                "principalMinor": "40",
-                "capMinor": "900",
-                "discountPpm": 0,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "not_applicable",
-                "maturityDate": null,
-                "interestTreatment": "none",
-                "capitalizationPolicy": "base_excludes_all_conversions",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              },
-              {
-                "id": "i1",
-                "kind": "post_money_safe",
-                "principalMinor": "47",
-                "capMinor": "1310",
-                "discountPpm": 25000,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "not_applicable",
-                "maturityDate": null,
-                "interestTreatment": "none",
-                "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              },
-              {
-                "id": "i2",
-                "kind": "note_pre_money",
-                "principalMinor": "54",
-                "capMinor": "1720",
-                "discountPpm": 50000,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "ACT/365F",
-                "maturityDate": "2030-12-31",
-                "interestTreatment": "simple_same_conversion_price",
-                "capitalizationPolicy": "base_excludes_all_conversions",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              },
-              {
-                "id": "i3",
-                "kind": "pre_money_safe",
-                "principalMinor": "61",
-                "capMinor": "2130",
-                "discountPpm": 75000,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "not_applicable",
-                "maturityDate": null,
-                "interestTreatment": "none",
-                "capitalizationPolicy": "base_excludes_all_conversions",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              },
-              {
-                "id": "i4",
-                "kind": "post_money_safe",
-                "principalMinor": "68",
-                "capMinor": "2540",
-                "discountPpm": 100000,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "not_applicable",
-                "maturityDate": null,
-                "interestTreatment": "none",
-                "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              },
-              {
-                "id": "i5",
-                "kind": "note_pre_money",
-                "principalMinor": "75",
-                "capMinor": "2950",
-                "discountPpm": 125000,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "ACT/365F",
-                "maturityDate": "2030-12-31",
-                "interestTreatment": "simple_same_conversion_price",
-                "capitalizationPolicy": "base_excludes_all_conversions",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              },
-              {
-                "id": "i6",
-                "kind": "pre_money_safe",
-                "principalMinor": "82",
-                "capMinor": "3360",
-                "discountPpm": 150000,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "not_applicable",
-                "maturityDate": null,
-                "interestTreatment": "none",
-                "capitalizationPolicy": "base_excludes_all_conversions",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              },
-              {
-                "id": "i7",
-                "kind": "post_money_safe",
-                "principalMinor": "89",
-                "capMinor": "3770",
-                "discountPpm": 175000,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "not_applicable",
-                "maturityDate": null,
-                "interestTreatment": "none",
-                "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              },
-              {
-                "id": "i8",
-                "kind": "note_pre_money",
-                "principalMinor": "96",
-                "capMinor": "4180",
-                "discountPpm": 200000,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "ACT/365F",
-                "maturityDate": "2030-12-31",
-                "interestTreatment": "simple_same_conversion_price",
-                "capitalizationPolicy": "base_excludes_all_conversions",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              },
-              {
-                "id": "i9",
-                "kind": "pre_money_safe",
-                "principalMinor": "103",
-                "capMinor": "4590",
-                "discountPpm": 225000,
-                "issuedOn": "2026-01-01",
-                "annualInterestPpm": 0,
-                "dayCount": "not_applicable",
-                "maturityDate": null,
-                "interestTreatment": "none",
-                "capitalizationPolicy": "base_excludes_all_conversions",
-                "conversionRule": "lower_of_cap_and_discounted_round",
-                "qualifiedFinancingMinimumMinor": "100"
-              }
-            ]
-          }
-        ]
-      },
-      "accrual": {
-        "note": "One uncapped note at round price 2. The last two interest amounts end in exactly half a minor unit.",
-        "rows": [
-          {
-            "id": "zero-rate",
-            "principalMinor": "100000",
-            "annualInterestPpm": 0,
-            "dayCount": "ACT/365F",
-            "issuedOn": "2025-01-31",
-            "conversionDate": "2026-01-31"
-          },
-          {
-            "id": "same-day",
-            "principalMinor": "100000",
-            "annualInterestPpm": 80000,
-            "dayCount": "ACT/365F",
-            "issuedOn": "2026-01-31",
-            "conversionDate": "2026-01-31"
-          },
-          {
-            "id": "one-day",
-            "principalMinor": "1000000",
-            "annualInterestPpm": 80000,
-            "dayCount": "ACT/360",
-            "issuedOn": "2026-01-30",
-            "conversionDate": "2026-01-31"
-          },
-          {
-            "id": "leap-day-365f",
-            "principalMinor": "1000000",
-            "annualInterestPpm": 80000,
-            "dayCount": "ACT/365F",
-            "issuedOn": "2024-02-28",
-            "conversionDate": "2024-03-01"
-          },
-          {
-            "id": "leap-year-isda",
-            "principalMinor": "1000000",
-            "annualInterestPpm": 80000,
-            "dayCount": "ACT/ACT_ISDA",
-            "issuedOn": "2023-10-01",
-            "conversionDate": "2024-03-01"
-          },
-          {
-            "id": "three-years-isda",
-            "principalMinor": "1000000",
-            "annualInterestPpm": 125000,
-            "dayCount": "ACT/ACT_ISDA",
-            "issuedOn": "2023-07-01",
-            "conversionDate": "2026-06-30"
-          },
-          {
-            "id": "on-maturity",
-            "principalMinor": "1000000",
-            "annualInterestPpm": 80000,
-            "dayCount": "ACT/365F",
-            "issuedOn": "2025-01-31",
-            "conversionDate": "2030-12-31"
-          },
-          {
-            "id": "half-to-even-down",
-            "principalMinor": "1000",
-            "annualInterestPpm": 1000,
-            "dayCount": "ACT/360",
-            "issuedOn": "2025-08-04",
-            "conversionDate": "2026-01-31"
-          },
-          {
-            "id": "half-to-even-up",
-            "principalMinor": "3000",
-            "annualInterestPpm": 1000,
-            "dayCount": "ACT/360",
-            "issuedOn": "2025-08-04",
-            "conversionDate": "2026-01-31"
-          }
-        ]
-      },
-      "solvability": {
-        "note": "Two post-money SAFEs, both with cap 1000 and no discount, at round price 2.",
-        "principalPairs": [
-          [
-            "1",
-            "1"
-          ],
-          [
-            "300",
-            "600"
-          ],
-          [
-            "499",
-            "500"
-          ],
-          [
-            "500",
-            "500"
-          ],
-          [
-            "500",
-            "501"
-          ],
-          [
-            "999",
-            "1"
-          ],
-          [
-            "900",
-            "900"
-          ]
-        ]
-      },
-      "moneyScales": [
-        "3",
-        "1000"
-      ],
-      "refusals": [
-        {
-          "id": "round-price-zero",
-          "change": {
-            "roundPriceExactMinorPerShare": {
-              "numerator": "0",
-              "denominator": "1"
-            }
-          },
-          "expectedErrorCode": "POSITIVE_PRICE_REQUIRED"
-        },
-        {
-          "id": "share-policy-other",
-          "change": {
-            "sharePolicy": "round_down"
-          },
-          "expectedErrorCode": "CONVERSION_SHARE_POLICY"
-        },
-        {
-          "id": "no-shares",
-          "change": {
-            "baseCapitalizationShares": "0"
-          },
-          "expectedErrorCode": "CONVERSION_SHARE_POLICY"
-        },
-        {
-          "id": "no-instruments",
-          "change": {
-            "instruments": []
-          },
-          "expectedErrorCode": "INSTRUMENT_LIMIT"
-        },
-        {
-          "id": "financing-too-small",
-          "change": {
-            "newInvestmentMinor": "99"
-          },
-          "expectedErrorCode": "QUALIFIED_FINANCING_NOT_MET"
-        },
-        {
-          "id": "converted-before-issue",
-          "change": {
-            "conversionDate": "2025-12-31"
-          },
-          "expectedErrorCode": "CONVERSION_DATE_ORDER"
-        },
-        {
-          "id": "cap-zero",
-          "instrument": {
-            "capMinor": "0"
-          },
-          "expectedErrorCode": "POSITIVE_CAP_REQUIRED"
-        },
-        {
-          "id": "principal-zero",
-          "instrument": {
-            "principalMinor": "0"
-          },
-          "expectedErrorCode": "POSITIVE_PRINCIPAL_REQUIRED"
-        },
-        {
-          "id": "rule-missing",
-          "instrument": {
-            "conversionRule": "unresolved"
-          },
-          "expectedErrorCode": "UNRESOLVED_CONVERSION_CLAUSE"
-        },
-        {
-          "id": "capitalization-not-matching-kind",
-          "instrument": {
-            "capitalizationPolicy": "base_plus_all_conversions_excludes_new_money"
-          },
-          "expectedErrorCode": "UNRESOLVED_CAPITALIZATION_OR_CUSTOM_CYCLE"
-        },
-        {
-          "id": "safe-with-interest",
-          "instrument": {
-            "annualInterestPpm": 50000
-          },
-          "expectedErrorCode": "UNRESOLVED_SAFE_CLAUSE"
-        },
-        {
-          "id": "note-without-maturity",
-          "instrument": {
-            "kind": "note_pre_money",
-            "dayCount": "ACT/365F",
-            "interestTreatment": "simple_same_conversion_price"
-          },
-          "expectedErrorCode": "UNRESOLVED_NOTE_CLAUSE"
-        },
-        {
-          "id": "note-past-maturity",
-          "instrument": {
-            "kind": "note_pre_money",
-            "dayCount": "ACT/365F",
-            "interestTreatment": "simple_same_conversion_price",
-            "maturityDate": "2026-01-30"
-          },
-          "expectedErrorCode": "MATURITY_CONVERSION_TERMS_REQUIRED"
-        },
-        {
-          "id": "unknown-day-count",
-          "instrument": {
-            "kind": "note_pre_money",
-            "dayCount": "30/360",
-            "interestTreatment": "simple_same_conversion_price",
-            "maturityDate": "2026-12-31"
-          },
-          "expectedErrorCode": "UNSUPPORTED_DAY_COUNT"
-        },
-        {
-          "id": "unknown-kind",
-          "instrument": {
-            "kind": "warrant"
-          },
-          "expectedErrorCode": "UNSUPPORTED_INSTRUMENT_RULE"
-        }
-      ]
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "The plan was committed and pushed at d3a6c77fcc6a43be74ea323c66b3d9af60b19d17 before any measuring code existed. It was then run, and passed, before this document was written, because the plan alone does not meet the closed protocol schema. The plan's bytes have not changed since that commit. The 21 checks of the reference study were known to pass before the plan was written."
     }
   },
-  "baseline": {
-    "kind": "independent exact-rational recomputation from the inputs",
-    "source": "recomputation in gfm_measures/gf_m36.py from the declared conventions of conversion-1.0.0: amount = principal + principal x rate x year fraction, rounded half to even; discounted price = round price x (1 - discount); an instrument without a post-money cap converts amount / min(discounted price, cap / base shares); a capped post-money SAFE converts max(amount / discounted price, amount x (base shares + T) / cap), where T is the total of all conversion shares; T is the root of the sum of these minus T, found exactly between the breakpoints where a cap starts to bind; it exists and is unique exactly when the amounts over caps of the capped post-money SAFEs sum to less than 1; new money shares = new investment / round price; the reference study's own hand-derived checks"
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Exact conversion arithmetic over supplied instrument terms: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
   },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen conversion-s04-2026-12-04 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "accrual-mismatch-count",
+      "unit": "instruments",
+      "description": "Per instrument of each computed execution: accruedInterestMinor not equal to principal x rate x year fraction rounded half to even, with days counted per calendar year from the dates, or conversionAmountMinor not principal plus interest",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "conversion-mismatch-count",
+      "unit": "fields",
+      "description": "Per computed execution: conversion price, conversion shares, bindingRule, totalConversionShares, newMoneyShares and postFinancingShares differing from the exact piecewise-linear solution",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "amount-reconciliation-residual-max",
+      "unit": "USD minor units",
+      "description": "max over instruments of |principal + independently accrued interest - conversionShares x conversionPriceExactMinorPerShare|, from the reported exact values",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "ownership-residual-max",
+      "unit": "ratio",
+      "description": "max over computed executions of |1 - base - new money - all instrument ownerships|, and of the difference between each reported ownership and its reported shares over the reported total",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "solvability-mismatch-count",
+      "unit": "executions",
+      "description": "Executions refused with CIRCULAR_CONVERSION_NO_UNIQUE_FINITE_SOLUTION whose capped post-money SAFEs have amounts over caps summing below 1, or computed although the sum is 1 or more",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "order-dependence-count",
+      "unit": "executions",
+      "description": "Simultaneous sets whose results, matched by instrument id, change when the instruments are listed in reverse order",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "money-homogeneity-mismatch-count",
+      "unit": "executions",
+      "description": "Zero-interest study cases and simultaneous sets (without interest) in which multiplying every money amount and the round price by k changes any share count, ownership or bindingRule",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return a conversion",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "cap-binding-share",
+      "unit": "ratio",
+      "description": "instruments of computed executions with bindingRule cap over all their instruments",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "tie-count",
+      "unit": "instruments",
+      "description": "instruments of computed executions with bindingRule cap_discount_tie",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "lowest-base-ownership",
+      "unit": "ratio",
+      "description": "smallest baseOwnership over computed executions of the simultaneous sets",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "signed-instrument-agreement",
+      "unit": "ratio",
+      "description": "unavailable: no signed SAFE or note with a completed financing is permitted here; every instrument is hand-built",
+      "uncertaintyMethod": "none: the metric has no value for this population"
+    },
+    {
+      "id": "clause-reading-accuracy",
+      "unit": "ratio",
+      "description": "unavailable: the engine takes declared parameters and reads no contract; a legal reading needs a named reviewer",
+      "uncertaintyMethod": "none: the metric has no value for this population"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "recomputation in gfm_measures/gf_m36.py from the declared conventions of conversion-1.0.0: amount = principal + principal x rate x year fraction, rounded half to even; discounted price = round price x (1 - discount); an instrument without a post-money cap converts amount / min(discounted price, cap / base shares); a capped post-money SAFE converts max(amount / discounted price, amount x (base shares + T) / cap), where T is the total of all conversion shares; T is the root of the sum of these minus T, found exactly between the breakpoints where a cap starts to bind; it exists and is unique exactly when the amounts over caps of the capped post-money SAFEs sum to less than 1; new money shares = new investment / round price; the reference study's own hand-derived checks"
+    }
+  ],
   "criteria": [
     {
       "id": "reference-check-agreement",
@@ -671,7 +162,9 @@
       "unit": "checks",
       "operator": "eq",
       "threshold": 21,
-      "description": "Every hand-derived check of the frozen conversion-s04-2026-12-04 reference study matches (count registered when the study was frozen)"
+      "description": "Every hand-derived check of the frozen conversion-s04-2026-12-04 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
     },
     {
       "id": "accrual-mismatch-count",
@@ -679,7 +172,9 @@
       "unit": "instruments",
       "operator": "eq",
       "threshold": 0,
-      "description": "Per instrument of each computed execution: accruedInterestMinor not equal to principal x rate x year fraction rounded half to even, with days counted per calendar year from the dates, or conversionAmountMinor not principal plus interest"
+      "description": "Per instrument of each computed execution: accruedInterestMinor not equal to principal x rate x year fraction rounded half to even, with days counted per calendar year from the dates, or conversionAmountMinor not principal plus interest",
+      "basis": "exact_invariant",
+      "rationale": "Interest is defined exactly, with one stated rounding, so no amount may differ."
     },
     {
       "id": "conversion-mismatch-count",
@@ -687,7 +182,9 @@
       "unit": "fields",
       "operator": "eq",
       "threshold": 0,
-      "description": "Per computed execution: conversion price, conversion shares, bindingRule, totalConversionShares, newMoneyShares and postFinancingShares differing from the exact piecewise-linear solution"
+      "description": "Per computed execution: conversion price, conversion shares, bindingRule, totalConversionShares, newMoneyShares and postFinancingShares differing from the exact piecewise-linear solution",
+      "basis": "exact_invariant",
+      "rationale": "Both methods use exact fractions, so no price, share count or rule may differ."
     },
     {
       "id": "amount-reconciliation-residual-max",
@@ -695,7 +192,9 @@
       "unit": "USD minor units",
       "operator": "eq",
       "threshold": 0,
-      "description": "max over instruments of |principal + independently accrued interest - conversionShares x conversionPriceExactMinorPerShare|, from the reported exact values"
+      "description": "max over instruments of |principal + independently accrued interest - conversionShares x conversionPriceExactMinorPerShare|, from the reported exact values",
+      "basis": "exact_invariant",
+      "rationale": "Shares times price must return the whole amount. Exact fractions leave nothing over."
     },
     {
       "id": "ownership-residual-max",
@@ -703,7 +202,9 @@
       "unit": "ratio",
       "operator": "eq",
       "threshold": 0,
-      "description": "max over computed executions of |1 - base - new money - all instrument ownerships|, and of the difference between each reported ownership and its reported shares over the reported total"
+      "description": "max over computed executions of |1 - base - new money - all instrument ownerships|, and of the difference between each reported ownership and its reported shares over the reported total",
+      "basis": "exact_invariant",
+      "rationale": "The owners together must hold exactly all shares."
     },
     {
       "id": "solvability-mismatch-count",
@@ -711,7 +212,9 @@
       "unit": "executions",
       "operator": "eq",
       "threshold": 0,
-      "description": "Executions refused with CIRCULAR_CONVERSION_NO_UNIQUE_FINITE_SOLUTION whose capped post-money SAFEs have amounts over caps summing below 1, or computed although the sum is 1 or more"
+      "description": "Executions refused with CIRCULAR_CONVERSION_NO_UNIQUE_FINITE_SOLUTION whose capped post-money SAFEs have amounts over caps summing below 1, or computed although the sum is 1 or more",
+      "basis": "exact_invariant",
+      "rationale": "A unique finite total exists exactly when the amounts over the caps sum to less than one."
     },
     {
       "id": "order-dependence-count",
@@ -719,7 +222,9 @@
       "unit": "executions",
       "operator": "eq",
       "threshold": 0,
-      "description": "Simultaneous sets whose results, matched by instrument id, change when the instruments are listed in reverse order"
+      "description": "Simultaneous sets whose results, matched by instrument id, change when the instruments are listed in reverse order",
+      "basis": "exact_invariant",
+      "rationale": "The order of a list has no financial meaning."
     },
     {
       "id": "money-homogeneity-mismatch-count",
@@ -727,7 +232,9 @@
       "unit": "executions",
       "operator": "eq",
       "threshold": 0,
-      "description": "Zero-interest study cases and simultaneous sets (without interest) in which multiplying every money amount and the round price by k changes any share count, ownership or bindingRule"
+      "description": "Zero-interest study cases and simultaneous sets (without interest) in which multiplying every money amount and the round price by k changes any share count, ownership or bindingRule",
+      "basis": "exact_invariant",
+      "rationale": "Counting money in another unit cannot change who owns what."
     },
     {
       "id": "controlled-refusal-mismatch-count",
@@ -735,7 +242,9 @@
       "unit": "executions",
       "operator": "eq",
       "threshold": 0,
-      "description": "Refusal changes to the base case that do not return their registered error code"
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "basis": "exact_invariant",
+      "rationale": "Terms that are missing or not supported must stop the calculation with their own code."
     },
     {
       "id": "reexecution-mismatch-count",
@@ -743,39 +252,42 @@
       "unit": "executions",
       "operator": "eq",
       "threshold": 0,
-      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
     }
   ],
-  "descriptiveMetrics": [
-    {
-      "metricId": "computed-executions",
-      "unit": "executions",
-      "method": "executions of the study and grid that return a conversion"
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M36@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
     },
-    {
-      "metricId": "cap-binding-share",
-      "unit": "ratio",
-      "method": "instruments of computed executions with bindingRule cap over all their instruments"
-    },
-    {
-      "metricId": "tie-count",
-      "unit": "instruments",
-      "method": "instruments of computed executions with bindingRule cap_discount_tie"
-    },
-    {
-      "metricId": "lowest-base-ownership",
-      "unit": "ratio",
-      "method": "smallest baseOwnership over computed executions of the simultaneous sets"
-    },
-    {
-      "metricId": "signed-instrument-agreement",
-      "unit": "ratio",
-      "availability": "unavailable: no signed SAFE or note with a completed financing is permitted here; every instrument is hand-built"
-    },
-    {
-      "metricId": "clause-reading-accuracy",
-      "unit": "ratio",
-      "availability": "unavailable: the engine takes declared parameters and reads no contract; a legal reading needs a named reviewer"
+    "randomness": {
+      "kind": "deterministic"
     }
-  ]
+  },
+  "limitations": [
+    "Public synthetic contracts only: a passed criterion is not evidence that a signed contract is read correctly",
+    "The result was known when this document was written",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M36.json",
+    "sha256": "3648f7027cd398c1fd6741084a1a7cbd40c2a2b86e3582dc55d3724bfa879d12"
+  }
 }

@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DOMAIN_VERSION, bytesDigest, canonical, digest, type Admission } from "../packages/schemas/src/domain/common.ts";
 import { evaluate, type EvidenceRepository, type ExperimentPlan, type ExperimentResult } from "../packages/schemas/src/domain/evidence.ts";
@@ -92,6 +92,9 @@ export function loadProtocols(folder: string) {
   const versions = new Map(REGISTERED_EXPERIMENTS.map(id => [id, protocolVersions<Protocol>(folder, id)] as const));
   const known = new Set([...versions.values()].flat().map(({ file }) => file.slice(0, -5)));
   const unregistered = names.filter(name => !known.has(name));
+  // A plan is executed only through the closed protocol that pins it.
+  const plans = existsSync(join(folder, "plans")) ? readdirSync(join(folder, "plans")).sort() : [];
+  unregistered.push(...plans.filter(name => !("randomness" in (versions.get(name.slice(0, -5))?.[0]!.protocol ?? {}))).map(name => `plans/${name}`));
   if (unregistered.length) throw new Error(`gfm_protocol_unregistered:${unregistered.join(",")}`);
   return REGISTERED_EXPERIMENTS.map(id => {
     const { protocol, bytes, file } = versions.get(id)!.at(-1)!;
@@ -302,7 +305,7 @@ export async function checkDeclarations(protocol: Protocol, version: string, eng
       if (pinned !== undefined) {
         let bytes: Buffer;
         try { bytes = readFileSync(join(platformRoot, path)); } catch { return fail("protocol"); }
-        if (await bytesDigest(bytes) !== pinned || !sameExecutedProtocol(JSON.parse(bytes.toString("utf8")), protocol)) fail("protocol");
+        if (await bytesDigest(bytes) !== pinned || !sameExecutedProtocol(protocolVersions<Record<string, unknown>>(join(platformRoot, "evaluation/gfm_protocols"), protocol.experimentId)[0]!.protocol, protocol)) fail("protocol");
       }
       if (!versions.includes(version)) fail("version");
     }

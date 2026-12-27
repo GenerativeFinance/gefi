@@ -118,6 +118,36 @@ class ProtocolRevisionTests(unittest.TestCase):
             with self.edited(experiment, edit), self.assertRaisesRegex(RuntimeError, message):
                 versions.load_protocol(experiment)
 
+    def test_a_first_version_in_the_closed_format_runs_its_pinned_plan(self):
+        plan_bytes = (gfm.PROTOCOLS / 'plans/GF-M36.json').read_bytes()
+        plan, (protocol, digest) = json.loads(plan_bytes), versions.load_protocol('GF-M36')
+        self.assertEqual(digest, gfm.sha256((gfm.PROTOCOLS / 'GF-M36.json').read_bytes()))
+        self.assertEqual({**plan, 'randomness': {'kind': 'deterministic'}}, protocol)
+        # The bytes committed before any measuring code existed.
+        self.assertEqual(gfm.sha256(plan_bytes), '3648f7027cd398c1fd6741084a1a7cbd40c2a2b86e3582dc55d3724bfa879d12')
+        self.assertEqual(sorted(p.name for p in (gfm.PROTOCOLS / 'plans').iterdir()), ['GF-M36.json'])
+
+        def refused(message, edit=lambda d: None, change_plan=False):
+            folder = tempfile.TemporaryDirectory()
+            self.addCleanup(folder.cleanup)
+            copy = Path(folder.name) / 'gfm_protocols'
+            shutil.copytree(gfm.PROTOCOLS, copy)
+            document = json.loads((copy / 'GF-M36.json').read_text())
+            edit(document)
+            (copy / 'GF-M36.json').write_text(json.dumps(document))
+            if change_plan:
+                (copy / 'plans/GF-M36.json').write_bytes(plan_bytes + b' ')
+            with patch.object(versions, 'PROTOCOLS', copy), self.assertRaisesRegex(RuntimeError, message):
+                versions.load_protocol('GF-M36')
+        refused('does not pin the plan', change_plan=True)
+        refused('does not pin the plan', lambda d: d.pop('cataloguePlan'))
+        refused('does not pin the plan', lambda d: d['cataloguePlan'].update(path='evaluation/gfm_protocols/plans/GF-M35.json'))
+        refused('does not pin the plan', lambda d: d.update(version='v2'))
+        refused('names other studies', lambda d: d['data']['sources'][0].update(snapshotSha256='0' * 64))
+        refused('changes the criteria', lambda d: d['criteria'][1].update(threshold=1))
+        refused('changes the criteria or metrics', lambda d: d['metrics'].pop())
+        refused('declared randomness differs', lambda d: d['environment'].update(randomness={'kind': 'seeded', 'seeds': [1], 'generator': PCG32}))
+
     def test_a_gap_in_the_versions_and_an_empty_selection_are_refused(self):
         with self.edited('GF-M88', lambda d: None):
             (versions.PROTOCOLS / 'v5.GF-M88.json').write_text('{}')

@@ -10,6 +10,9 @@ import { protocolViolation, type ResearchProtocol } from "../packages/schemas/sr
  * field and changes nothing else that is executed: the resolved protocol is the superseded one with the revision's
  * version, registration and randomness. `evaluation/gfm_protocol_versions.py` (`load_protocol`) resolves by the same rules.
  *
+ * A protocol registered since the schema closed (#1268) is a closed document from its first version. Its `cataloguePlan`
+ * pins the bytes in `plans/` that hold what is executed, and is resolved in the same way.
+ *
  * Refusals read `gfm_protocol_revision_<reason>:<experimentId>:<version>`.
  */
 export type TypedRandomness = ResearchProtocol["environment"]["randomness"];
@@ -55,29 +58,43 @@ export function randomnessAgrees(declared: TypedRandomness, found: FoundRandomne
   return canonical(expected as never) === canonical(compared as never);
 }
 
+type Study = { study: string; inputSha256: string };
+const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+
+/** `previous` is the superseded version, or the pinned plan of a first version. */
 function resolve<P>(previous: ProtocolVersion<P>, experimentId: string, version: string, bytes: Buffer, file: string): ProtocolVersion<P> {
   const refuse = (reason: string): never => { throw new Error(`gfm_protocol_revision_${reason}:${experimentId}:${version}`); };
   const document = JSON.parse(bytes.toString("utf8")) as ResearchProtocol;
   const violation = protocolViolation(document);
   if (violation !== null) refuse(`invalid_${violation}`);
-  const revision = document.catalogueRevision ?? refuse("undeclared");
   if (document.experimentId !== experimentId || document.version !== version) refuse("identity");
   const before = previous.protocol as unknown as Json & { version: string; criteria: Criterion[]; descriptiveMetrics: { metricId: string; unit: string }[] };
-  if (revision.supersedes.path !== `evaluation/gfm_protocols/${previous.file}` || revision.supersedes.version !== before.version
-      || revision.supersedes.sha256 !== createHash("sha256").update(previous.bytes).digest("hex")) refuse("supersedes");
+  const path = `evaluation/gfm_protocols/${previous.file}`;
+  if (version === "v1") {
+    const plan = document.cataloguePlan ?? refuse("undeclared");
+    if (plan.path !== path || plan.sha256 !== sha256(previous.bytes) || before.version !== version || before.experimentId !== experimentId) refuse("plan");
+    const population = before.population as Study & { additionalStudies?: Study[] };
+    if (canonical(document.data.sources.map(s => [s.name, s.snapshotSha256]) as never)
+        !== canonical([population, ...(population.additionalStudies ?? [])].map(s => [s.study, s.inputSha256]) as never)) refuse("sources");
+  } else {
+    const { supersedes } = document.catalogueRevision ?? refuse("undeclared");
+    if (supersedes.path !== path || supersedes.version !== before.version || supersedes.sha256 !== sha256(previous.bytes)) refuse("supersedes");
+  }
   const criteria = document.criteria.map(({ basis: _basis, rationale: _rationale, ...criterion }) => criterion);
   if (canonical(criteria as never) !== canonical(before.criteria as never)) refuse("criteria");
   const metrics = (list: { id: string; unit: string }[]) => canonical(list.map(({ id, unit }) => [id, unit]) as never);
   if (metrics(document.metrics) !== metrics([...before.criteria, ...before.descriptiveMetrics].map(m => ({ id: m.metricId, unit: m.unit })))) refuse("metrics");
   const { randomness } = document.environment;
-  if (!randomnessAgrees(randomness, populationRandomness(before.population), createHash("sha256").update(bytes).digest("hex"))) refuse("randomness");
+  if (!randomnessAgrees(randomness, populationRandomness(before.population), sha256(bytes))) refuse("randomness");
   return { bytes, file, protocol: { ...before, version, registeredAt: document.registeredAt.slice(0, 10), registeredBy: document.registeredBy, randomness } as never };
 }
 
 /** Every registered version of one experiment, oldest first. The last is the one executed and admitted. */
 export function protocolVersions<P>(folder: string, experimentId: string): ProtocolVersion<P>[] {
   const file = `${experimentId}.json`, bytes = readFileSync(join(folder, file));
-  const versions: ProtocolVersion<P>[] = [{ protocol: JSON.parse(bytes.toString("utf8")) as P & { randomness?: TypedRandomness }, bytes, file }];
+  const read = (from: Buffer, name: string): ProtocolVersion<P> => ({ protocol: JSON.parse(from.toString("utf8")) as P & { randomness?: TypedRandomness }, bytes: from, file: name });
+  const first = read(bytes, file), plan = `plans/${file}`;
+  const versions = ["schemaVersion" in (first.protocol as object) ? resolve(read(readFileSync(join(folder, plan)), plan), experimentId, "v1", bytes, file) : first];
   for (let n = 2; existsSync(join(folder, `v${n}.${experimentId}.json`)); n += 1) {
     const next = `v${n}.${experimentId}.json`;
     versions.push(resolve(versions.at(-1)!, experimentId, `v${n}`, readFileSync(join(folder, next)), next));

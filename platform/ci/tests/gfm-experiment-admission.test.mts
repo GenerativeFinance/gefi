@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -100,7 +100,7 @@ test("rejects a changed protocol, criteria, population, unit, metric set or assu
 
 function protocolCopy(edit: (dir: string) => void) {
   const dir = mkdtempSync(join(tmpdir(), "gfm-protocols-"));
-  for (const name of readdirSync(folder)) copyFileSync(join(folder, name), join(dir, name));
+  cpSync(folder, dir, { recursive: true });
   edit(dir);
   return dir;
 }
@@ -108,8 +108,7 @@ function protocolCopy(edit: (dir: string) => void) {
 test("fails when a required protocol is omitted or an unregistered one appears", () => {
   assert.equal(loadProtocols(protocolCopy(() => {})).length, 48);
   for (const id of ["GF-M19", "GF-M85", "GF-M38"]) {
-    const removed = mkdtempSync(join(tmpdir(), "gfm-protocols-"));
-    for (const name of readdirSync(folder)) if (name !== `${id}.json`) copyFileSync(join(folder, name), join(removed, name));
+    const removed = protocolCopy(d => rmSync(join(d, `${id}.json`)));
     assert.throws(() => loadProtocols(removed), new RegExp(`gfm_protocol_missing:${id}$`));
   }
   const extra = protocolCopy(d => copyFileSync(join(folder, "GF-M21.json"), join(d, "GF-M93.json")));

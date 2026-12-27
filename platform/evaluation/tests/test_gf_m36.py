@@ -5,6 +5,7 @@ from fractions import Fraction as F
 from unittest.mock import patch
 
 import gfm_experiments as gfm
+import gfm_protocol_versions as versions
 from gfm_measures import gf_m36
 
 
@@ -24,7 +25,7 @@ def report_with(corrupt):
             return corrupt(data, copy.deepcopy(out))
         self.function = wrapped
     with patch.object(gfm.Runner, '__init__', broken):
-        return gfm.run_experiment('GF-M36')
+        return versions.run_experiment('GF-M36')
 
 
 def changed(edit):
@@ -48,7 +49,7 @@ class GfM36Tests(unittest.TestCase):
         return report
 
     def test_registered_outcome(self):
-        report = gfm.run_experiment('GF-M36')
+        report = versions.run_experiment('GF-M36')
         self.assertEqual(report['status'], 'passed', report['criterionOutcomes'])
         self.assertEqual(report['population']['modelExecutions'], 368)
         metrics = {m['id']: m for m in report['metrics']}
@@ -59,7 +60,7 @@ class GfM36Tests(unittest.TestCase):
 
     def test_solution_by_hand(self):
         # Two post-money SAFEs, 100 at cap 1000 and 250 at cap 2500: T = (1000 + T) x (1/10 + 1/10), so T = 250.
-        protocol = gfm.load_protocol('GF-M36')[0]
+        protocol = versions.load_protocol('GF-M36')[0]
         grid, spec = protocol['population']['perturbationGrid'], gfm.load_study(protocol)
         base = gfm.cases_of(spec, {'cap_binds'})['cap_binds']
         found = gf_m36.solve(gf_m36.with_instruments(base, grid['simultaneous']['sets'][0]['instruments'], {'numerator': '4', 'denominator': '1'}))
