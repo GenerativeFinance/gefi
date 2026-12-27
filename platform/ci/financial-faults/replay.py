@@ -11,6 +11,9 @@ with no change must fail nothing. The repository is never modified.
     python3 platform/ci/financial-faults/replay.py <record> --print-ids   # also list every failing id
     python3 platform/ci/financial-faults/replay.py <record>... --recorded --jobs 3
 
+Use Python 3.12, as the hosted quant-engine tests do. `sum()` of floats rounds differently before 3.12, so on 3.11 the
+control entries of gfm54-reversal and gfm55-macro-signal fail without any fault.
+
 By default each fault runs the whole quant-engine discovery. With --recorded it runs only the tests
 that its record names, which takes under a tenth of a second for most faults. That proves that the
 recorded tests still detect the fault; it cannot find an escape that was recorded as detected by
@@ -31,7 +34,8 @@ def failing(package: Path, tests: list[str]) -> tuple[set[str], str]:
                        cwd=QUANT / "tests", env=env, capture_output=True, text=True, timeout=1800)
     ids = {m.group(2) for m in re.finditer(r"^(FAIL|ERROR): \S+ \(([^)]+)\)", p.stderr, re.M)}
     summary = " ".join(l for l in p.stderr.splitlines() if re.match(r"^(Ran|OK|FAILED)", l))
-    if p.returncode and not ids or not re.search(r"^Ran [1-9]", p.stderr, re.M):
+    # A fault that breaks setUpClass is reported as an ERROR with "Ran 0 tests": that is a detection, not a failed start.
+    if not ids and (p.returncode or not re.search(r"^Ran [1-9]", p.stderr, re.M)):
         raise RuntimeError(f"the tests did not run: {p.stderr[-500:]}")
     return ids, summary
 

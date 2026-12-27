@@ -39,6 +39,17 @@ class ReplayRecordedTests(unittest.TestCase):
                 self.assertEqual(code, 1, out)
                 self.assertIn(message, out)
 
+    def test_a_fault_that_breaks_the_setup_of_its_tests_is_detected(self):
+        record = json.loads((FAULTS / "gfm06-credit-oracle.json").read_text())
+        code, out = run("replay.py", [f for f in record["faults"] if f["id"] == "policy-equal-refused"], "--recorded")
+        self.assertEqual(code, 0, out)
+        self.assertIn("policy-equal-refused: detected", out)
+        self.assertIn("Ran 0 tests", out)
+
+    def test_a_test_that_cannot_be_loaded_does_not_hold(self):
+        code, out = run("replay.py", [{**INTEREST, "expectedFailingTests": ["test_no_such_file.Missing.test_x"]}], "--recorded")
+        self.assertEqual(code, 1, out)
+
     def test_a_record_without_tests_is_an_error_not_a_pass(self):
         code, out = run("replay.py", [{**INTEREST, "expectedFailingTests": [], "acceptedEscape": "x"}], "--recorded")
         self.assertNotEqual(code, 0, out)

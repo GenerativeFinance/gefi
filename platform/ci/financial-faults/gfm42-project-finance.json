@@ -668,7 +668,7 @@
     },
     {
       "id": "unpaid-interest-lost",
-      "rule": "interest unpaid at the start and then paid are not charged again",
+      "rule": "interest unpaid at the start and then paid is not charged again",
       "file": "project_finance.py",
       "old": "                openingUnpaidInterestMinor=state[\"unpaidInterestMinor\"],\n",
       "new": "",
