@@ -69,8 +69,9 @@ describe.skipIf(!url || !!restoreUrl)("browser sessions against PostgreSQL", () 
   afterAll(async () => { await repo?.close(); await sql?.end(); });
 
   it("refuses an identity token without a session id on every route but the two that come before a session", async () => {
-    const routes = (app as unknown as { routes: { method: string; path: string }[] }).routes
-      .filter(route => route.method !== "ALL" && route.path.startsWith("/v1/") && route.path !== "/v1/billing/webhook");
+    // Hono lists a route once for each of its handlers, so a route with a size limit appears twice. One request for each is enough.
+    const routes = [...new Map((app as unknown as { routes: { method: string; path: string }[] }).routes
+      .filter(route => route.method !== "ALL" && route.path.startsWith("/v1/") && route.path !== "/v1/billing/webhook").map(route => [`${route.method} ${route.path}`, route])).values()];
     expect(routes.length).toBeGreaterThan(50);
     for (const { method, path } of routes) {
       if (path === "/v1/browser-sessions") continue;
@@ -86,7 +87,7 @@ describe.skipIf(!url || !!restoreUrl)("browser sessions against PostgreSQL", () 
     // Command-line GitHub callers have no browser session and keep their access.
     expect((await me("gho_9")).status).toBe(200);
     expect(await call("POST", "/v1/browser-sessions", "gho_9")).toEqual({ status: 400, body: { error: "identity_token_required" } });
-  });
+  }, 30_000); // It grows with the number of routes.
 
   it("opens a session of at most an hour that never outlives the token, and stores no bearer", async () => {
     const long = await open(ANALYST, { exp: Math.floor(Date.now() / 1000) + 7200 });
@@ -199,6 +200,9 @@ describe.skipIf(!url || !!restoreUrl)("browser sessions against PostgreSQL", () 
       app = createApp(repo, ORG, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "staging");
     });
     afterAll(() => { app = other; });
+    // My workspace (#1256) opens no organisation session. This deployment does not offer it, so its save is refused before
+    // the notice is asked about. Where it is offered, each save must carry the notice (apps/api/src/personal/workspace.test.ts).
+    const refusal = (route: string) => route === "POST /v1/personal/runs" ? { status: 403, body: { error: "personal_workspace_not_offered" } } : NOT_ACKNOWLEDGED;
     const runs = () => (app as unknown as { routes: { method: string; path: string }[] }).routes.filter(route => route.method !== "ALL" && createsRun(route.method, route.path))
       .map(route => `${route.method} ${route.path}`);
     // A refused tool call leaves its usual rejection record; nothing else may appear.
@@ -212,7 +216,7 @@ describe.skipIf(!url || !!restoreUrl)("browser sessions against PostgreSQL", () 
       const session = await open(OWNER), before = await written();
       for (const route of runs()) {
         const [method, path] = route.split(" ") as [string, string];
-        expect(await call(method, path.replace(/:[a-zA-Z]+/g, "x"), session.bearer, session.id, {}), route).toEqual(NOT_ACKNOWLEDGED);
+        expect(await call(method, path.replace(/:[a-zA-Z]+/g, "x"), session.bearer, session.id, {}), route).toEqual(refusal(route));
       }
       expect(await written()).toBe(before);
       // Reading stays open, and one session's acknowledgement does not cover another session of the same user.

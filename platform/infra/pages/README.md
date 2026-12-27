@@ -18,6 +18,20 @@ Install dependencies from `platform/pnpm-lock.yaml` with the pinned pnpm. Pages'
 
 The frontend renders its demo workspace with its current source data. To enable live actions, configure the intended production control API and runtime mode for the web proxy, and configure the contact receiver independently. Never put production bindings or credentials in the preview environment. The `/ready` endpoint returns HTTP 503 while the control API is unavailable.
 
+### Size of the server code
+
+Cloudflare Pages refuses server code over 25 MiB. Its check on GitHub then only says "Build failed"; the reason is in the Pages build log. After the build command, Cloudflare bundles `_worker.js/index.js` once more without shortening it, which adds about a sixth to a large file, and uploads the other modules of that folder unchanged. `scripts/package-pages.mjs` therefore writes a one-line `index.js` that hands over to `server.js`. It prints the size and stops the build when the code is over the limit.
+
+To measure what Cloudflare receives, run this in `platform/` after `build:pages`. The size of the output file is what counts.
+
+```bash
+apps/web/node_modules/.bin/wrangler pages functions build --build-output-directory apps/web/.pages --outfile /tmp/pages.bundle --compatibility-date=2026-12-01 --compatibility-flags=nodejs_compat --compatibility-flags=fetch_redirect_error
+```
+
+On 26 December 2026 that was 20.4 MiB, with the data of the 92 model pages.
+
+For every page, Next.js lists the client components that the page can load (`page_client-reference-manifest.js`), and most entries are the same on every page. `patches/@opennextjs__cloudflare@1.20.19.patch` stores each entry once, which saves 4.4 MiB. Check that patch when the adapter is updated.
+
 ## Fork previews
 
 Cloudflare's Git integration does not build a PR from a fork. The read-only GitHub Actions build checks out GitHub's proposed merge for each open, reopened or updated fork PR. It freezes dependencies and uploads a prebundled Pages artifact. GitHub may require maintainer approval before a first-time contributor's build runs.

@@ -128,6 +128,68 @@ try {
       0,
     );
     assert.equal(await snapshot.getByRole("button").count(), 0);
+    // The other ways a job ends or restarts under the coordinator: each sample has its own heading and sentence.
+    const clickSample = async (name) => {
+      const link = examples.getByRole("link", { name, exact: true });
+      const expected = new URL(await link.getAttribute("href"), base).href;
+      await link.click();
+      await page.waitForURL(expected, { timeout: 6000 });
+    };
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    await clickSample("Stop confirmed by recovery");
+    await history.getByText("Expired lease recovered. The supervisor confirmed the requested stop.").waitFor();
+    await snapshot.getByRole("heading", { name: "Canceled" }).waitFor();
+    assert.match(await summary.innerText(), /The worker did not acknowledge the stop request\. The supervisor confirmed that execution stopped/);
+    assert.doesNotMatch(await summary.innerText(), /worker acknowledged/);
+    assert.ok(await fits(), "stop confirmed by recovery fits the page");
+    await clickSample("Canceled before any attempt");
+    await summary.getByText(/canceled before any attempt started, so no worker was involved/).waitFor();
+    await snapshot.getByRole("heading", { name: "Canceled" }).waitFor();
+    assert.doesNotMatch(await summary.innerText(), /worker acknowledged/);
+    assert.equal(await history.getByRole("row").count(), 3);
+    assert.equal(await history.getByText("Cancellation requested", { exact: true }).count(), 0);
+    assert.ok(await fits(), "canceled before any attempt fits the page");
+    await clickSample("Completed (a later stop changes nothing)");
+    await snapshot.getByRole("heading", { name: "Completed" }).waitFor();
+    assert.match(await summary.innerText(), /The job completed, which the coordinator accepts only with a committed output receipt, but this snapshot does not name that receipt/);
+    assert.doesNotMatch(await summary.innerText(), /No result: this job has not recorded an output receipt/);
+    assert.match(await summary.innerText(), /A stop request made after completion changes nothing and is not recorded in the job's events\./);
+    assert.equal(await history.getByText(/Cancel/).count(), 0);
+    assert.match(await page.getByTestId("job-review-boundary").innerText(), /completed, but this snapshot names no output receipt and no linkage to a financial run/);
+    // The two context links of a completed sample must open its context, not a mismatch warning.
+    await page.getByRole("link", { name: "Review this job’s result prerequisites" }).click();
+    await page.getByText("No result review is available for this job.").waitFor();
+    assert.equal(await page.getByText("Job result binding unavailable").count(), 0);
+    await page.goBack();
+    await snapshot.getByRole("heading", { name: "Completed" }).waitFor();
+    assert.ok(await fits(), "completed sample fits the page");
+    await clickSample("Sent again after a missed dispatch");
+    await snapshot.getByRole("heading", { name: "Preparing" }).waitFor();
+    await history.getByText("Sent again by an authorised person after the dispatch deadline passed").waitFor();
+    await history.getByText("Lease renewed by the worker's heartbeat").waitFor();
+    assert.equal(await history.getByText(/dispatch_redriven|lease_renewed/).count(), 0);
+    assert.match(await summary.innerText(), /Attempt 1 of 2 is running; 1 more attempt remains/);
+    assert.ok(await fits(), "redriven sample fits the page");
+    assert.match(await page.getByTestId("job-sample-label").innerText(), /Sample snapshot — not a live job/);
+    assert.equal(await snapshot.getByRole("button").count(), 0);
+    // Every sample link is followed on every click. These links change only the query string of the current
+    // page, the case a dropped Suspense ping in Next's bundled React used to leave on the previous sample
+    // about one click in three (fixed by patches/next@15.5.29.patch).
+    const sampleLinks = await examples.getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    assert.ok(sampleLinks.length >= 4, "every sample is linked");
+    for (let round = 0; round < 3; round++) {
+      for (const href of sampleLinks) {
+        const expected = new URL(href, base);
+        if (new URL(page.url()).search === expected.search) continue;
+        const link = examples.locator(`a[href="${href}"]`);
+        await link.click();
+        await page
+          .waitForURL((url) => url.pathname === expected.pathname && url.search === expected.search, { timeout: 6000 })
+          .catch(() => assert.fail(`click on ${href} was not followed (round ${round + 1}, ${width}px); still on ${page.url()}`));
+        await examples.locator(`a[href="${href}"][aria-current="page"]`).waitFor({ timeout: 6000 });
+        await snapshot.waitFor();
+      }
+    }
     if (width === 390) {
       await page.goto(base + route + "?example=missing");
       await page

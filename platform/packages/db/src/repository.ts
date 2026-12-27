@@ -1,5 +1,6 @@
 import postgres from "postgres";
 import { createMemoryStore, type MemoryStore } from "./index";
+import { personalUnitOfWork, type PersonalUnitOfWork } from "./personal-repository";
 
 /** A request-scoped unit of work. No live state is cached between requests. */
 export interface Repository {
@@ -9,8 +10,18 @@ export interface Repository {
   administer?<T>(tenantId: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T>;
   /** The same unit of work, also allowed to write memberships, invitations and grants (#1276). Only the member routes use it. */
   administerMembers?<T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser) => Promise<T>): Promise<T>;
+  /** The same unit of work, with the bytes of uploaded files (#1536). They commit or roll back with the upload's history. */
+  withUploadObjects?<T>(tenantId: string | null, work: (state: MemoryStore, objects: UploadObjects) => Promise<T>): Promise<T>;
+  personal?: PersonalUnitOfWork; // My workspace (#1256): one person's own rows, by verified identity subject. PostgreSQL only.
   close(): Promise<void>;
 }
+
+/** The bytes of one organisation's uploads. They are never part of the state that every request loads. */
+export type UploadObjects = {
+  put(uploadId: string, name: string, bytes: Uint8Array): Promise<void>;
+  read(uploadId: string, name: string): Promise<Uint8Array | null>;
+  removeAll(uploadId: string): Promise<void>;
+};
 
 /** Finds the account of a verified identity, or creates it for an open invitation. The database checks the invitation. */
 export type ProvisionInvitedUser = (invitationId: string, subject: string, displayName: string) =>
@@ -62,6 +73,9 @@ const tables = {
   cashRuns: "domain_cash_runs", cashReviews: "domain_cash_reviews", cashReviewDecisions: "domain_cash_review_decisions",
   cashReplays: "domain_cash_replays", valuationReplays: "domain_valuation_replays",
   evidenceReviews: "domain_evidence_reviews", evidenceReviewDecisions: "domain_evidence_review_decisions",
+  fundingRecords: "domain_funding_records", reportRecords: "domain_report_records",
+  controlRecords: "domain_control_records", datasetUploadRecords: "domain_dataset_upload_records", auditExportRecords: "domain_audit_export_records", fundingGaps: "domain_funding_gaps", datedViews: "domain_dated_views",
+  accessElevations: "domain_access_elevations", accessChangeReceipts: "domain_access_change_receipts",
   domainProjects: "domain_projects", projectGrants: "domain_project_grants",
   projectNames: "domain_project_names",
   datasetProviderGrants: "domain_dataset_provider_grants", cashPolicies: "domain_cash_policies",
@@ -78,7 +92,7 @@ const memberAdministered = new Set<Key>([...memberAuthority, "projectGrants"]);
 type Row = Record<string, unknown> & { id: string };
 const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions", "calculations", "trainingRounds", "privacyBudgets", "budgetReservations"]);
 const appendOnly = new Set<Key>(["transportDispatchGrants", "transportDispatchOutcomes", "transportDispatchAttempts", "billingObservations", "releaseExecutions", "projectNames", "datasetArtifactHandling", "datasetSnapshotSources",
-  "modelUseThresholds", "modelUses", "modelUseObservations", "modelUseEvents", "modelUseReleases", "modelUseReleaseOutcomes"]);
+  "modelUseThresholds", "modelUses", "modelUseObservations", "modelUseEvents", "modelUseReleases", "modelUseReleaseOutcomes", "fundingRecords", "reportRecords", "controlRecords", "datasetUploadRecords", "auditExportRecords", "fundingGaps", "datedViews", "accessElevations", "accessChangeReceipts"]);
 const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
 /** The table map and write rules, for a conformance check of another store (#1519). */
 export const repositoryRules = { tables, appendOnly,
@@ -87,7 +101,7 @@ export const repositoryRules = { tables, appendOnly,
 export function postgresRepository(connectionString: string): Repository {
   const client = postgres(connectionString, { max: 10, transform: { column: postgres.camel.column } });
   const unitOfWork = (writable: ReadonlySet<Key>) =>
-    async <T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser) => Promise<T>): Promise<T> => {
+    async <T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser, objects: UploadObjects) => Promise<T>): Promise<T> => {
       if (!tenantId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) throw new Error("tenant_required");
       const result = await client.begin("isolation level read committed", async (sql) => {
         // All writers for one tenant serialize, including different API processes.
@@ -116,6 +130,19 @@ export function postgresRepository(connectionString: string): Repository {
           if (!writable.has("invitations")) throw new Error("identity_administration_requires_dedicated_repository");
           const [row] = await sql`select user_id, outcome from gefi_invited_user(${invitationId}, ${subject}, ${displayName})`;
           return row as unknown as Awaited<ReturnType<ProvisionInvitedUser>>;
+        }, {
+          async put(uploadId, name, bytes) {
+            await sql`insert into domain_dataset_upload_objects(organization_id, upload_id, name, sha256, bytes)
+              values (${tenantId}, ${uploadId}, ${name}, encode(sha256(${Buffer.from(bytes)}::bytea), 'hex'), ${Buffer.from(bytes)})`;
+          },
+          async read(uploadId, name) {
+            const [row] = await sql<{ bytes: Uint8Array }[]>`select bytes from domain_dataset_upload_objects
+              where organization_id = ${tenantId} and upload_id = ${uploadId} and name = ${name}`;
+            return row ? Uint8Array.from(row.bytes) : null;
+          },
+          async removeAll(uploadId) {
+            await sql`delete from domain_dataset_upload_objects where organization_id = ${tenantId} and upload_id = ${uploadId}`;
+          },
         });
         for (const [key, table] of Object.entries(tables) as [Key, string][]) {
           if (projectAuthority.has(key) && !writable.has(key) && JSON.stringify(before[key]) !== JSON.stringify(state[key])) {
@@ -131,7 +158,7 @@ export function postgresRepository(connectionString: string): Repository {
             if (old.get(row.id) === JSON.stringify(row)) continue;
             // No destructive snapshot replacement: only changed/new rows are written.
             if (old.has(row.id)) {
-              if (appendOnly.has(key)) throw new Error(key === "billingObservations" ? "billing_observation_append_only" : key === "releaseExecutions" ? "release_execution_append_only" : key === "projectNames" ? "project_name_append_only" : key === "datasetArtifactHandling" ? "dataset_artifact_handling_append_only" : key === "datasetSnapshotSources" ? "dataset_snapshot_source_append_only" : key.startsWith("modelUse") ? "model_use_append_only" : "transport_dispatch_append_only");
+              if (appendOnly.has(key)) throw new Error(key === "billingObservations" ? "billing_observation_append_only" : key === "releaseExecutions" ? "release_execution_append_only" : key === "projectNames" ? "project_name_append_only" : key === "datasetArtifactHandling" ? "dataset_artifact_handling_append_only" : key === "datasetSnapshotSources" ? "dataset_snapshot_source_append_only" : key.startsWith("modelUse") ? "model_use_append_only" : key === "fundingRecords" ? "funding_record_append_only" : key === "reportRecords" ? "report_record_append_only" : key === "controlRecords" ? "control_record_append_only" : key === "datasetUploadRecords" ? "dataset_upload_append_only" : key === "auditExportRecords" ? "audit_export_append_only" : key === "fundingGaps" ? "funding_gap_append_only" : key === "datedViews" ? "dated_view_append_only" : key === "accessElevations" ? "access_elevation_append_only" : key === "accessChangeReceipts" ? "access_change_append_only" : "transport_dispatch_append_only");
               if (key === "roundOperations" || key === "billingOperations" || key === "durableJobs" || key === "protectedPrivacyScopes") {
                 const previous = JSON.parse(old.get(row.id)!) as { revision: number };
                 const updated = await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and organization_id = ${tenantId} and revision = ${previous.revision} returning id`;
@@ -166,6 +193,8 @@ export function postgresRepository(connectionString: string): Repository {
     transaction: unitOfWork(new Set()),
     administer: unitOfWork(administered),
     administerMembers: unitOfWork(memberAdministered),
+    withUploadObjects: (tenantId, work) => unitOfWork(new Set())(tenantId, (state, _provision, objects) => work(state, objects)),
+    personal: personalUnitOfWork(client),
     async close() { await client.end(); },
   };
 }

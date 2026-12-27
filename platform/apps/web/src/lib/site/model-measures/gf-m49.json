@@ -1,0 +1,215 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M49",
+ "slug": "working-capital-forecaster",
+ "sources": [
+  {"path":"platform/evaluation/results/gfm49-forecast-accuracy/development-attempt-1.json","sha256":"fc072009d871a050cd722fc87e5357bed6a6308211dff93e2f6fb676a71b36b0"},
+  {"path":"platform/evaluation/results/gfm49-forecast-accuracy/final-attempt-1.json","sha256":"e55d3fa776fadd2732f1f607239a35027c488baaf3e223c0e3a57ce89c15e33a"},
+  {"path":"platform/evaluation/protocols/gfm49-forecast-accuracy-v1.json","sha256":"f649ba823180d0efaa271f41f752d38d92f8db438490b1d7f7171631f39e32b1"}
+ ],
+ "measures": [
+  {
+   "kind": "accuracy",
+   "id": "cash-gap",
+   "title": "Error of the forecast cash gap",
+   "meaning": "The average distance between the forecast and the amount that came later. Too high and too low count the same.",
+   "better": {"side":"lower","because":"Zero would mean that every estimate was exact."},
+   "test": {
+    "id": "gfm49-forecast-accuracy",
+    "name": "Forecast test on made-up companies that were held back",
+    "protocol": null,
+    "outcome": {"text":"failed","source":1,"place":"decision.status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"failed","source":0,"place":"decision.status"}],
+    "note": "The test failed: the error of the forecast cash gap was larger on average than the error of assuming that every bill is paid on its due date."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Explicit synthetic generating process only; no customer, supplier, market or personal data.","source":2,"place":"dataRights"}},
+   "units": [{"label":"US cents","stated":[{"text":"USD minor units","source":1,"place":"metrics[\"cash-gap-abs-error-difference\"].unit"}]}],
+   "rows": [
+    {
+     "label": "All companies and dates",
+     "figures": [
+      {"role":"model","label":"Average error of the model","value":"933955.7229601518","unit":"US cents","range":null,"source":1,"place":"descriptive[\"cash-gap-abs-error\"].model.estimate","missing":null},
+      {"role":"baseline","label":"Average error when every bill is paid on its due date","value":"686897.7144212524","unit":"US cents","range":null,"source":1,"place":"descriptive[\"cash-gap-abs-error\"].baseline.estimate","missing":null},
+      {
+       "role": "difference",
+       "label": "Model minus comparison (below zero: the model did better)",
+       "value": "247058.00853889942",
+       "unit": "US cents",
+       "range": {"low":"124274.35893788525","high":"378084.2259887006","place":"metrics[\"cash-gap-abs-error-difference\"].interval"},
+       "source": 1,
+       "place": "metrics[\"cash-gap-abs-error-difference\"].value",
+       "missing": null
+      }
+     ],
+     "about": [],
+     "outcome": {"text":"failed","source":1,"place":"decision.criteria[\"cash-gap-accuracy\"]"},
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Every bill is paid on its due date.",
+    "facts": [
+     {"label":"In the test plan","text":"Each open item is paid on its due date; an item already past due at the origin is paid in week 1. Identical items, entities, origins and horizon as the model.","source":2,"place":"baseline.rule"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Forecasts compared","text":"2108","source":1,"place":"metrics[\"cash-gap-abs-error-difference\"].denominator"},
+     {"label":"Made-up companies","text":"120","source":1,"place":"population.entities"}
+    ]
+   },
+   "range": {
+    "state": "recorded",
+    "text": "The range comes from drawing the companies again many times.",
+    "facts": [
+     {"label":"Level of the range","text":"0.95","source":1,"place":"metrics[\"cash-gap-abs-error-difference\"].interval.level"},
+     {"label":"Times drawn","text":"2000","source":1,"place":"metrics[\"cash-gap-abs-error-difference\"].interval.replications"}
+    ]
+   },
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-05T10:30:34Z","source":2,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [{"text":"Results describe this synthetic invoice population and this producer configuration only. No real-world forecasting, benefit or working-capital claim.","source":2,"place":"claimsScope"}],
+   "notMeasured": [{"text":"the producer has no sales or purchase forecast; only items open at the origin are scheduled.","source":2,"place":"unavailableMetrics[1].reason"}]
+  },
+  {
+   "kind": "accuracy",
+   "id": "weekly-collections",
+   "title": "Error of the money expected from customers each week",
+   "meaning": "The average distance between the forecast and the amount that came later. Too high and too low count the same.",
+   "better": {"side":"lower","because":"Zero would mean that every estimate was exact."},
+   "test": {
+    "id": "gfm49-forecast-accuracy",
+    "name": "Forecast test on made-up companies that were held back",
+    "protocol": null,
+    "outcome": {"text":"failed","source":1,"place":"decision.status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"failed","source":0,"place":"decision.status"}],
+    "note": "The test failed: the error of the forecast cash gap was larger on average than the error of assuming that every bill is paid on its due date."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Explicit synthetic generating process only; no customer, supplier, market or personal data.","source":2,"place":"dataRights"}},
+   "units": [{"label":"US cents per week","stated":[{"text":"USD minor units per week","source":1,"place":"metrics[\"collection-weekly-mae-difference\"].unit"}]}],
+   "rows": [
+    {
+     "label": "All companies and dates",
+     "figures": [
+      {"role":"model","label":"Average error of the model","value":"960022.9867172675","unit":"US cents per week","range":null,"source":1,"place":"descriptive[\"collection-weekly-mae\"].model.estimate","missing":null},
+      {"role":"baseline","label":"Average error when every bill is paid on its due date","value":"1736327.4510655378","unit":"US cents per week","range":null,"source":1,"place":"descriptive[\"collection-weekly-mae\"].baseline.estimate","missing":null},
+      {
+       "role": "difference",
+       "label": "Model minus comparison (below zero: the model did better)",
+       "value": "-776304.4643482704",
+       "unit": "US cents per week",
+       "range": {"low":"-913560.9981078524","high":"-647547.2400855507","place":"metrics[\"collection-weekly-mae-difference\"].interval"},
+       "source": 1,
+       "place": "metrics[\"collection-weekly-mae-difference\"].value",
+       "missing": null
+      }
+     ],
+     "about": [],
+     "outcome": {"text":"passed","source":1,"place":"decision.criteria[\"collection-accuracy\"]"},
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Every bill is paid on its due date.",
+    "facts": [
+     {"label":"In the test plan","text":"Each open item is paid on its due date; an item already past due at the origin is paid in week 1. Identical items, entities, origins and horizon as the model.","source":2,"place":"baseline.rule"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Weeks compared","text":"27404","source":1,"place":"metrics[\"collection-weekly-mae-difference\"].denominator"},
+     {"label":"Made-up companies","text":"120","source":1,"place":"population.entities"}
+    ]
+   },
+   "range": {
+    "state": "recorded",
+    "text": "The range comes from drawing the companies again many times.",
+    "facts": [
+     {"label":"Level of the range","text":"0.95","source":1,"place":"metrics[\"collection-weekly-mae-difference\"].interval.level"},
+     {"label":"Times drawn","text":"2000","source":1,"place":"metrics[\"collection-weekly-mae-difference\"].interval.replications"}
+    ]
+   },
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-05T10:30:34Z","source":2,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [{"text":"Results describe this synthetic invoice population and this producer configuration only. No real-world forecasting, benefit or working-capital claim.","source":2,"place":"claimsScope"}],
+   "notMeasured": [{"text":"the producer has no sales or purchase forecast; only items open at the origin are scheduled.","source":2,"place":"unavailableMetrics[1].reason"}]
+  },
+  {
+   "kind": "accuracy",
+   "id": "weekly-payments",
+   "title": "Error of the money expected to go to suppliers each week",
+   "meaning": "The average distance between the forecast and the amount that came later. Too high and too low count the same.",
+   "better": {"side":"lower","because":"Zero would mean that every estimate was exact."},
+   "test": {
+    "id": "gfm49-forecast-accuracy",
+    "name": "Forecast test on made-up companies that were held back",
+    "protocol": null,
+    "outcome": {"text":"failed","source":1,"place":"decision.status"},
+    "otherAttempts": [{"label":"Trial run during development","text":"failed","source":0,"place":"decision.status"}],
+    "note": "The test failed: the error of the forecast cash gap was larger on average than the error of assuming that every bill is paid on its due date."
+   },
+   "data": {"label":"Made-up (synthetic) data","stated":{"text":"Explicit synthetic generating process only; no customer, supplier, market or personal data.","source":2,"place":"dataRights"}},
+   "units": [{"label":"US cents per week","stated":[{"text":"USD minor units per week","source":1,"place":"metrics[\"payment-weekly-mae-difference\"].unit"}]}],
+   "rows": [
+    {
+     "label": "All companies and dates",
+     "figures": [
+      {"role":"model","label":"Average error of the model","value":"638443.0421836228","unit":"US cents per week","range":null,"source":1,"place":"descriptive[\"payment-weekly-mae\"].model.estimate","missing":null},
+      {"role":"baseline","label":"Average error when every bill is paid on its due date","value":"905697.6023573201","unit":"US cents per week","range":null,"source":1,"place":"descriptive[\"payment-weekly-mae\"].baseline.estimate","missing":null},
+      {
+       "role": "difference",
+       "label": "Model minus comparison (below zero: the model did better)",
+       "value": "-267254.56017369725",
+       "unit": "US cents per week",
+       "range": {"low":"-329958.9830588235","high":"-207106.99778246327","place":"metrics[\"payment-weekly-mae-difference\"].interval"},
+       "source": 1,
+       "place": "metrics[\"payment-weekly-mae-difference\"].value",
+       "missing": null
+      }
+     ],
+     "about": [],
+     "outcome": {"text":"passed","source":1,"place":"decision.criteria[\"payment-accuracy\"]"},
+     "note": null
+    }
+   ],
+   "baseline": {
+    "state": "recorded",
+    "text": "Every bill is paid on its due date.",
+    "facts": [
+     {"label":"In the test plan","text":"Each open item is paid on its due date; an item already past due at the origin is paid in week 1. Identical items, entities, origins and horizon as the model.","source":2,"place":"baseline.rule"}
+    ]
+   },
+   "sample": {
+    "state": "recorded",
+    "text": null,
+    "facts": [
+     {"label":"Weeks compared","text":"27404","source":1,"place":"metrics[\"payment-weekly-mae-difference\"].denominator"},
+     {"label":"Made-up companies","text":"120","source":1,"place":"population.entities"}
+    ]
+   },
+   "range": {
+    "state": "recorded",
+    "text": "The range comes from drawing the companies again many times.",
+    "facts": [
+     {"label":"Level of the range","text":"0.95","source":1,"place":"metrics[\"payment-weekly-mae-difference\"].interval.level"},
+     {"label":"Times drawn","text":"2000","source":1,"place":"metrics[\"payment-weekly-mae-difference\"].interval.replications"}
+    ]
+   },
+   "tested": {"state":"recorded","text":null,"facts":[{"label":"Test plan registered on","text":"2026-12-05T10:30:34Z","source":2,"place":"registeredAt"}]},
+   "notes": [],
+   "limits": [{"text":"Results describe this synthetic invoice population and this producer configuration only. No real-world forecasting, benefit or working-capital claim.","source":2,"place":"claimsScope"}],
+   "notMeasured": [{"text":"the producer has no sales or purchase forecast; only items open at the origin are scheduled.","source":2,"place":"unavailableMetrics[1].reason"}]
+  }
+ ],
+ "unread": [],
+ "attempts": [{"study":"gfm49-forecast-accuracy","trial":true,"text":"failed","source":0,"place":"decision.status"}],
+ "testFiles": [],
+ "explained": [],
+ "leftOut": []
+}

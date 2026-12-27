@@ -9,7 +9,7 @@ export const ChainedEvent = z.strictObject({
   kind: Subject, subjectType: Subject, subjectId: Subject, result: Id, createdAt: Timestamp, payload: z.record(z.string(), z.unknown()),
 });
 export type ChainedEvent = z.infer<typeof ChainedEvent>;
-const Filter = z.strictObject({ from: Timestamp.nullable(), until: Timestamp.nullable(), actorRoles: z.array(Id).nullable(), kinds: z.array(Subject).nullable(),
+export const AuditFilter = z.strictObject({ from: Timestamp.nullable(), until: Timestamp.nullable(), actorRoles: z.array(Id).nullable(), kinds: z.array(Subject).nullable(),
   subjectTypes: z.array(Subject).nullable(), results: z.array(Id).nullable() });
 export const AuditGrant = z.strictObject({ grantId: Id, auditorId: Id, organizationId: Id, policyRevision: Id, from: Timestamp, until: Timestamp, revokedAt: Timestamp.nullable(),
   subjectTypes: z.array(Subject).min(1), pageLimit: z.number().int().min(1).max(500) });
@@ -19,7 +19,7 @@ export type AuditGrant = z.infer<typeof AuditGrant>;
 const Row = z.strictObject({ position: z.number().int().positive(), kind: Subject, subjectType: Subject, subjectRef: Digest, actorRole: Id, result: Id, createdAt: Timestamp, previous: Digest, digest: Digest });
 type Row = z.infer<typeof Row>;
 const Manifest = z.strictObject({
-  schema: z.literal("gefi-audit-export-v1"), exportId: Id, organizationId: Id, policyRevision: Id, timeBasis: z.literal("event createdAt, UTC"), frozenAt: Timestamp, filter: Filter,
+  schema: z.literal("gefi-audit-export-v1"), exportId: Id, organizationId: Id, policyRevision: Id, timeBasis: z.literal("event createdAt, UTC"), frozenAt: Timestamp, filter: AuditFilter,
   coverage: z.enum(["full_history", "authorized_subset"]),
   /** Source checkpoints appear only for full history. In a subset they would show how much was left out. */
   source: z.strictObject({ firstSequence: z.number().int(), lastSequence: z.number().int(), startHash: Digest, endHash: Digest }).nullable(),
@@ -37,7 +37,7 @@ export const grantState = (grant: AuditGrant, auditorId: string, organizationId:
 
 /** Fix the high-water mark and the rows now. Events that arrive later, including the record of this export, are not in it. */
 export async function freezeExport(eventInput: unknown, input: { exportId: string; organizationId: string; auditorId: string; now: string; filter: unknown; grant: AuditGrant; protectedSubjectIds: readonly string[] }): Promise<FrozenExport> {
-  const grant = AuditGrant.parse(input.grant), filter = Filter.parse(input.filter);
+  const grant = AuditGrant.parse(input.grant), filter = AuditFilter.parse(input.filter);
   const state = grantState(grant, input.auditorId, input.organizationId, input.now);
   if (state !== "active") throw new Error(`grant_${state}`);
   const events = z.array(ChainedEvent).parse(eventInput).filter(e => e.organizationId === input.organizationId).sort((a, b) => a.sequence - b.sequence);

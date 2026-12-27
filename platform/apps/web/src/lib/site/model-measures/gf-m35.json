@@ -1,0 +1,22 @@
+{
+ "schema": "gefi.web.model-measures.v1",
+ "model": "GF-M35",
+ "slug": "waterfall-distribution",
+ "sources": [
+  {"path":"platform/services/quant-engine/tests/reference_studies/waterfall-checks-2026-12-04-observed.json","sha256":"a862323be64814eb7ea024e9ea4f59a2a438530e6cba61b1f57fa9e4288bb7f0"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/waterfall-grid-2026-12-04-observed.json","sha256":"46e67eb6710d34dc063e80c375f729882c7f6647eea6befdb7fa64742961f7f8"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/waterfall-s04-2026-12-04-observed.json","sha256":"389f812d73e6a2d028acddd7fbf51f43b07ebf0dd7c63573bd8aaf8c20bbdbca"},
+  {"path":"platform/services/quant-engine/tests/waterfall-observed.json","sha256":"2ac6019c7f96d365fadea4b9249a1f46cc697e7f50074bd2c8415941df7b1372"}
+ ],
+ "measures": [],
+ "unread": [],
+ "attempts": [],
+ "testFiles": [
+  {"id":"waterfall-checks-2026-12-04","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
+  {"id":"waterfall-grid-2026-12-04","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null},
+  {"id":"waterfall-s04-2026-12-04","name":null,"text":"passed","source":2,"place":"status","note":null,"stated":null},
+  {"id":"waterfall","name":null,"text":"passed","source":3,"place":"status","note":null,"stated":null}
+ ],
+ "explained": [],
+ "leftOut": []
+}
