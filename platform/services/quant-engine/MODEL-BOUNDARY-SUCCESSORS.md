@@ -62,3 +62,15 @@ Version 1.1.0 keeps the supplied decimals as exact numbers:
 For ordinary prices the schedule, the refusals and the amounts are those of 1.0.0, within 1e-8. The test compares 60 replays.
 
 **Not yet approved.** The rules need the repository owner's review (#170). The versions `pairs-trading-1.0.0` and `pairs-financing-ledger-1.0.0`, their declarations and their results stay unchanged.
+
+## GF-M50 securitization waterfall 1.2.0
+
+`gefi_quant.securitization_120.model_securitization` changes one rule of version 1.1.0: what the collateral test counts. It takes the same input.
+
+Version 1.1.0 divides the pool after the period's repayments by the notes before they receive that cash. With a pool of 100,000 and senior notes of 70,000, a prepayment of 20,000 without any loss gives 80,000 / 70,000 and fails a limit of 120%, although the notes are then covered by 160%. The junior interest stops and the excess interest is diverted. In 3,000 random deals, 1,493 of 13,315 collateral tests failed only because of cash collected on the same date.
+
+Version 1.2.0 adds the scheduled principal, prepayments and recoveries of the period to the numerator. All of that cash goes to the notes on the same date. Everything else stays as declared, including this: without a failed test, excess interest leaves the deal before a loss of the same date is written down. A deal without a collateral test gives the same amounts in both versions.
+
+A tranche without a price now reports `PURCHASE_PRICE_REQUIRED` in place of `PRICE_AND_DATED_IRR_POLICY_REQUIRED`.
+
+**Not yet approved.** The rule needs the repository owner's review (#162). Version 1.1.0, its declarations, studies and results stay unchanged.
