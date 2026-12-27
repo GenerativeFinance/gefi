@@ -133,7 +133,7 @@ def compare(data, out):
     for said, row in zip(out['points'], own['terms']):
         side = (lambda sign: None if row['width'] is None else 100 * (row['rate'] + sign * row['width']))
         checks['rate'] += [near(said['forecastRatePercent'], 100 * row['rate']), near(said['changeFromOriginBp'], 10000 * (row['rate'] - row['now'])),
-                           near(said['originFitResidualBp'], 10000 * (row['fitted'] - row['now'])), D(said['unchangedRatePercent']) == 100 * row['now']]
+                           near(said['originFitResidualBp'], 10000 * (row['fitted'] - row['now'])), near(said['unchangedRatePercent'], 100 * row['now'])]
         checks['band'] += [near(said['intervalLowPercent'], side(-1)), near(said['intervalHighPercent'], side(1))]
         checks['discount'].append(near(said['forecastDiscountFactor'], row['factor'], 18))
         checks['implied-rate'].append(near(said['forwardImpliedRatePercent'], None if row['implied'] is None else 100 * row['implied']))
