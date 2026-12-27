@@ -55,8 +55,8 @@ test("the budget note has no currency amount, no figure, no control and names no
   assert.doesNotMatch(words, /[$€£¥]|\b(USD|EUR|GBP|CHF)\b|\d+(\.\d+)?\s?%|\/v1\/|\bbilling\.ts\b/);
   // The only digits are the date of the decision.
   assert.deepEqual(words.match(/\d+/g), ["25", "2026"]);
-  assert.match(ADMIN_BUDGET_NOTE[0], /not available\. No budget is stored, no service route reads one/);
-  assert.match(ADMIN_BUDGET_NOTE[1], /invented prices only\. Nothing in the running platform calls it, and it charges nobody/);
+  assert.match(ADMIN_BUDGET_NOTE[0], /not available on this page\. The service can store a spending limit .* no page sets one and no job uses it yet/);
+  assert.match(ADMIN_BUDGET_NOTE[1], /invented prices only\. The service refuses every quote until a price list is configured, and it charges nobody/);
   assert.match(ADMIN_BUDGET_RULES_INTRO, /GeFi calculates neither of them today, and counsel has not reviewed them/);
   assert.equal(ADMIN_BUDGET_RULES.length, 2);
   assert.match(ADMIN_BUDGET_RULES_LIMIT, /What a customer pays after a cancellation is a separate decision that is still open/);
@@ -66,9 +66,11 @@ test("the budget note has no currency amount, no figure, no control and names no
   assert.ok(block.length > 100, "the page has the budget block");
   assert.doesNotMatch(block, /<(button|input|select|meter|progress|form|Form)\b/);
   assert.doesNotMatch(block, /[$€£]\s?\d/);
-  // docs/spend-cap.md is the source for "nothing calls it" and "no stored budget".
+  // docs/spend-cap.md is the source for what the service does and what does not use it yet.
   const doc = readFileSync(new URL("../../docs/spend-cap.md", web), "utf8");
-  assert.match(doc, /stored budget or budget-owner role/);
+  assert.match(doc, /every quote answers `rate_card_unavailable`/);
+  assert.match(doc, /and a job service that uses the stored budget/);
+  assert.match(api("spend-routes.ts"), /app\.put\("\/v1\/spending-budgets\/:currency"/);
 });
 
 test("the new /admin readers are mounted above the sample sections", () => {

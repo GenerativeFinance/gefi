@@ -34,8 +34,8 @@ export const ADMIN_NO_SERVICE: readonly NoService[] = [
 
 /** #1576: the budget view of the design has nothing to read. No amount, bar or control belongs here. */
 export const ADMIN_BUDGET_NOTE: readonly string[] = [
-  "Budget, allowance, reservations and a usage statement are not available. No budget is stored, no service route reads one and there is no budget-owner role.",
-  "Code for a quote, a spending cap and a cost calculation exists and is tested with invented prices only. Nothing in the running platform calls it, and it charges nobody.",
+  "Budget, allowance, reservations and a usage statement are not available on this page. The service can store a spending limit that an owner or an admin sets, but no page sets one and no job uses it yet.",
+  "Code for a quote, a spending cap and a cost calculation exists and is tested with invented prices only. The service refuses every quote until a price list is configured, and it charges nobody.",
   "Billing and subscriptions are held.",
 ];
 export const ADMIN_BUDGET_LINK = { href: "/marketplace/billing", label: "Read why billing is held" } as const;
