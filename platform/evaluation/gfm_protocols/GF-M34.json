@@ -1,0 +1,325 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M34",
+  "version": "v1",
+  "title": "Share ledger against a journal of restated movements",
+  "registeredAt": "2026-12-27T13:46:35Z",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Do the holdings, option pool, totals and ownership of the cap table engine equal a journal that restates every movement to the final share basis?",
+    "rationale": "A share that is lost, counted twice or left out of a split would give every holder the wrong ownership."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, position-mismatch-count, total-mismatch-count, ownership-mismatch-count, ownership-residual-max, trace-mismatch-count, split-ownership-change-count, duplicate-event-mismatch-count, order-dependence-count, money-homogeneity-mismatch-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one holding, total, price, ownership or refusal differs from the journal."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against an independent recomputation on public synthetic share ledgers.",
+    "prohibited": [
+      "Issuing, moving or cancelling shares",
+      "Evidence that a real share register is complete or correct"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "cap-table-s04-2026-12-04",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed holders, options and events; no company, employee, holder or personal data",
+        "snapshotSha256": "a730fbc7d82e13e5763541f74b36390b52fdf502d2eaaed812eb2640111b1cd7"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "Written before any measuring code existed and before any grid case was run. The 35 checks of the reference study were known to pass, and the source of the engine had been read. Later studies of other engines on the same subject (cap-table-ledger and cap-table-retirement) existed, and their results were not consulted."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Exact share arithmetic over supplied events: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen cap-table-s04-2026-12-04 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "position-mismatch-count",
+      "unit": "balances",
+      "description": "Per computed execution: a holding, option count, vested count, strike or pool that differs from the journal, or a holder or award that is missing or extra, or a case of the grid outside the refusal list that returns an error",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "total-mismatch-count",
+      "unit": "fields",
+      "description": "Per computed execution: outstandingShares, issuedShares, knownFullyDilutedShares, the two opening totals, cash, fullyDilutedStatus or unresolvedInstrumentCount differing from the journal",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "ownership-mismatch-count",
+      "unit": "holders",
+      "description": "Per holder of each computed execution: outstandingOwnership or knownFullyDilutedOwnership not equal to the shares of the holder over the total, and the pool likewise",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "ownership-residual-max",
+      "unit": "ratio",
+      "description": "max over computed executions with shares of |1 - all outstanding ownership| and |1 - all fully diluted ownership - pool ownership|",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "trace-mismatch-count",
+      "unit": "events",
+      "description": "Per event: status, totals before and after, round price, new shares, post-money value or exercise cash differing from the journal, or a reported residual that is not zero",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "split-ownership-change-count",
+      "unit": "splits",
+      "description": "Splits after which any ownership differs from the ownership just before the split",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "duplicate-event-mismatch-count",
+      "unit": "executions",
+      "description": "Ledgers whose final balances or totals change when every event is sent twice in a row",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "order-dependence-count",
+      "unit": "executions",
+      "description": "Ledgers whose balances, totals or ownership change when the opening holdings and options are listed in reverse order",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "money-homogeneity-mismatch-count",
+      "unit": "executions",
+      "description": "Ledgers in which multiplying every money amount by k changes a share count or an ownership, or does not multiply cash by k",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes that do not return their registered error code",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return a cap table",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "applied-event-count",
+      "unit": "events",
+      "description": "events with status applied in computed executions",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "fractional-price-count",
+      "unit": "rounds",
+      "description": "rounds of computed executions whose price is not a whole number of minor units",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "lowest-opening-holder-ownership",
+      "unit": "ratio",
+      "description": "smallest fully diluted ownership that all opening holders have together at the end of a ledger with shares",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "share-register-agreement",
+      "unit": "ratio",
+      "description": "unavailable: no real share register is permitted here; every ledger is hand-built",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "event-validity",
+      "unit": "ratio",
+      "description": "unavailable: the engine takes declared events and checks no board or shareholder approval; that needs a named reviewer",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "recomputation in gfm_measures/gf_m34.py from the declared conventions of cap-table-1.0.0: every event is a set of signed movements between holdings, options, vested options and the pool; a balance is the sum of its movements, each multiplied by every later split factor; a strike is divided by every later split factor; known fully diluted shares are holdings, options and pool; the price of a round is the pre-money value over the fully diluted shares before the round, with the new pool shares added first when the timing is pre_money; new shares are the investment over the price; cash is every investment plus exercised options times their strike on that day; an event with an id that was already applied is ignored when it is identical; the reference study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 35,
+      "description": "Every hand-derived check of the frozen cap-table-s04-2026-12-04 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "position-mismatch-count",
+      "metricId": "position-mismatch-count",
+      "unit": "balances",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per computed execution: a holding, option count, vested count, strike or pool that differs from the journal, or a holder or award that is missing or extra, or a case of the grid outside the refusal list that returns an error",
+      "basis": "exact_invariant",
+      "rationale": "Shares are whole numbers and every movement is stated, so no balance may differ."
+    },
+    {
+      "id": "total-mismatch-count",
+      "metricId": "total-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per computed execution: outstandingShares, issuedShares, knownFullyDilutedShares, the two opening totals, cash, fullyDilutedStatus or unresolvedInstrumentCount differing from the journal",
+      "basis": "exact_invariant",
+      "rationale": "A total is the sum of the balances."
+    },
+    {
+      "id": "ownership-mismatch-count",
+      "metricId": "ownership-mismatch-count",
+      "unit": "holders",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per holder of each computed execution: outstandingOwnership or knownFullyDilutedOwnership not equal to the shares of the holder over the total, and the pool likewise",
+      "basis": "exact_invariant",
+      "rationale": "Ownership is an exact fraction of two whole numbers."
+    },
+    {
+      "id": "ownership-residual-max",
+      "metricId": "ownership-residual-max",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions with shares of |1 - all outstanding ownership| and |1 - all fully diluted ownership - pool ownership|",
+      "basis": "exact_invariant",
+      "rationale": "The owners together hold exactly all shares."
+    },
+    {
+      "id": "trace-mismatch-count",
+      "metricId": "trace-mismatch-count",
+      "unit": "events",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per event: status, totals before and after, round price, new shares, post-money value or exercise cash differing from the journal, or a reported residual that is not zero",
+      "basis": "exact_invariant",
+      "rationale": "Each step is defined exactly."
+    },
+    {
+      "id": "split-ownership-change-count",
+      "metricId": "split-ownership-change-count",
+      "unit": "splits",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Splits after which any ownership differs from the ownership just before the split",
+      "basis": "exact_invariant",
+      "rationale": "A split changes the number of shares and not who owns what."
+    },
+    {
+      "id": "duplicate-event-mismatch-count",
+      "metricId": "duplicate-event-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Ledgers whose final balances or totals change when every event is sent twice in a row",
+      "basis": "exact_invariant",
+      "rationale": "Sending the same event again must not change the ledger."
+    },
+    {
+      "id": "order-dependence-count",
+      "metricId": "order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Ledgers whose balances, totals or ownership change when the opening holdings and options are listed in reverse order",
+      "basis": "exact_invariant",
+      "rationale": "The order of the opening list has no meaning."
+    },
+    {
+      "id": "money-homogeneity-mismatch-count",
+      "metricId": "money-homogeneity-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Ledgers in which multiplying every money amount by k changes a share count or an ownership, or does not multiply cash by k",
+      "basis": "exact_invariant",
+      "rationale": "Counting money in another unit cannot change who owns what."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes that do not return their registered error code",
+      "basis": "exact_invariant",
+      "rationale": "An event that cannot happen must stop the ledger with its own code."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M34@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic ledgers only: a passed criterion is not evidence that a real share register is correct",
+    "One class of common shares: preferred rights, warrants and convertible contracts are outside the engine",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M34.json",
+    "sha256": "3101fe49a47f90db6ceb5e11f72cf5093736a8ebe5f4afc20fe9b14b705b880a"
+  }
+}

@@ -1,0 +1,879 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-27",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Exact share arithmetic over supplied events: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed holders, options and events; no company, employee, holder or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. The recomputation is exact and takes another route than the engine: it keeps no running balance, and adds up signed movements, each restated by the splits that came after it. The number of events and of round prices with a fraction of a minor unit are descriptive. Agreement with a real share register and the legal validity of an event have no permitted data and are registered unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M34",
+  "issue": 147,
+  "modelDefinitionId": "model-cap-table-manager",
+  "engine": "gefi_quant.cap_table",
+  "population": {
+    "study": "cap-table-s04-2026-12-04",
+    "inputSha256": "a730fbc7d82e13e5763541f74b36390b52fdf502d2eaaed812eb2640111b1cd7",
+    "caseIds": [
+      "transfer_quarter",
+      "grant_vest_exercise",
+      "split_three_for_two",
+      "round_post_money_topup",
+      "round_pre_money_fractional_blocked",
+      "overdrawn_transfer",
+      "unresolved_instrument",
+      "invalid_security_policy"
+    ],
+    "perturbationGrid": {
+      "base": "transfer_quarter",
+      "ledgers": [
+        {
+          "id": "startup",
+          "note": "Every prefix of the events is one execution. Prices are 10 and 20 minor units a share. The event e6 is sent again later and must be ignored.",
+          "positions": [
+            {
+              "holder": "founder-a",
+              "shares": "600000"
+            },
+            {
+              "holder": "founder-b",
+              "shares": "300000"
+            }
+          ],
+          "awards": [],
+          "unallocatedPoolShares": "100000",
+          "unresolvedInstruments": [],
+          "events": [
+            {
+              "id": "e1",
+              "date": "2026-01-10",
+              "type": "grant",
+              "payload": {
+                "id": "emp-1",
+                "holder": "employee",
+                "shares": "40000",
+                "vestedShares": "0",
+                "exercisePriceMinorPerShare": "10"
+              }
+            },
+            {
+              "id": "e2",
+              "date": "2026-02-01",
+              "type": "round",
+              "payload": {
+                "investor": "fund-1",
+                "preMoneyMinor": "10000000",
+                "investmentMinor": "2500000",
+                "poolTopupShares": "0",
+                "poolTiming": "post_money",
+                "pricingBasis": "known_fully_diluted_including_unallocated"
+              }
+            },
+            {
+              "id": "e3",
+              "date": "2026-03-01",
+              "type": "vest",
+              "payload": {
+                "awardId": "emp-1",
+                "shares": "20000"
+              }
+            },
+            {
+              "id": "e4",
+              "date": "2026-03-15",
+              "type": "exercise",
+              "payload": {
+                "awardId": "emp-1",
+                "shares": "10000"
+              }
+            },
+            {
+              "id": "e5",
+              "date": "2026-05-01",
+              "type": "split",
+              "payload": {
+                "numerator": 2,
+                "denominator": 1
+              }
+            },
+            {
+              "id": "e6",
+              "date": "2026-06-01",
+              "type": "transfer",
+              "payload": {
+                "from": "founder-b",
+                "to": "fund-2",
+                "shares": "100000"
+              }
+            },
+            {
+              "id": "e7",
+              "date": "2026-07-01",
+              "type": "cancel",
+              "payload": {
+                "awardId": "emp-1",
+                "shares": "30000",
+                "vestedShares": "5000",
+                "returnToPool": true
+              }
+            },
+            {
+              "id": "e8",
+              "date": "2026-08-01",
+              "type": "round",
+              "payload": {
+                "investor": "fund-2",
+                "preMoneyMinor": "60000000",
+                "investmentMinor": "30000000",
+                "poolTopupShares": "500000",
+                "poolTiming": "pre_money",
+                "pricingBasis": "known_fully_diluted_including_unallocated"
+              }
+            },
+            {
+              "id": "e9",
+              "date": "2026-09-01",
+              "type": "cancel",
+              "payload": {
+                "awardId": "emp-1",
+                "shares": "10000",
+                "vestedShares": "0",
+                "returnToPool": false
+              }
+            },
+            {
+              "id": "e6",
+              "date": "2026-06-01",
+              "type": "transfer",
+              "payload": {
+                "from": "founder-b",
+                "to": "fund-2",
+                "shares": "100000"
+              }
+            }
+          ]
+        },
+        {
+          "id": "reverse-split",
+          "note": "One share for ten, then a round at 2.5 minor units a share. Two awards have one holder.",
+          "positions": [
+            {
+              "holder": "a",
+              "shares": "900"
+            },
+            {
+              "holder": "b",
+              "shares": "90"
+            }
+          ],
+          "awards": [
+            {
+              "id": "x",
+              "holder": "c",
+              "shares": "100",
+              "vestedShares": "50",
+              "exercisePriceMinorPerShare": "2"
+            },
+            {
+              "id": "y",
+              "holder": "c",
+              "shares": "200",
+              "vestedShares": "0",
+              "exercisePriceMinorPerShare": "3"
+            }
+          ],
+          "unallocatedPoolShares": "10",
+          "unresolvedInstruments": [],
+          "events": [
+            {
+              "id": "s",
+              "date": "2026-02-01",
+              "type": "split",
+              "payload": {
+                "numerator": 1,
+                "denominator": 10
+              }
+            },
+            {
+              "id": "r",
+              "date": "2026-03-01",
+              "type": "round",
+              "payload": {
+                "investor": "b",
+                "preMoneyMinor": "325",
+                "investmentMinor": "500",
+                "poolTopupShares": "20",
+                "poolTiming": "post_money",
+                "pricingBasis": "known_fully_diluted_including_unallocated"
+              }
+            },
+            {
+              "id": "v",
+              "date": "2026-04-01",
+              "type": "vest",
+              "payload": {
+                "awardId": "y",
+                "shares": "7"
+              }
+            },
+            {
+              "id": "w",
+              "date": "2026-04-01",
+              "type": "exercise",
+              "payload": {
+                "awardId": "x",
+                "shares": "5"
+              }
+            },
+            {
+              "id": "t",
+              "date": "2026-04-02",
+              "type": "transfer",
+              "payload": {
+                "from": "a",
+                "to": "a",
+                "shares": "90"
+              }
+            }
+          ]
+        },
+        {
+          "id": "open-contract",
+          "note": "An unresolved contract keeps the fully diluted total from being complete. Awards stay unvested.",
+          "positions": [
+            {
+              "holder": "a",
+              "shares": "70"
+            },
+            {
+              "holder": "b",
+              "shares": "30"
+            }
+          ],
+          "awards": [
+            {
+              "id": "x",
+              "holder": "a",
+              "shares": "11",
+              "vestedShares": "0",
+              "exercisePriceMinorPerShare": "0"
+            }
+          ],
+          "unallocatedPoolShares": "0",
+          "unresolvedInstruments": [
+            {
+              "id": "safe-1",
+              "kind": "safe"
+            },
+            {
+              "id": "note-1",
+              "kind": "note"
+            }
+          ],
+          "events": [
+            {
+              "id": "t",
+              "date": "2026-01-02",
+              "type": "transfer",
+              "payload": {
+                "from": "b",
+                "to": "c",
+                "shares": "30"
+              }
+            },
+            {
+              "id": "s",
+              "date": "2026-01-02",
+              "type": "split",
+              "payload": {
+                "numerator": 7,
+                "denominator": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "pool-only",
+          "note": "No holder and no event. Outstanding ownership does not exist.",
+          "positions": [],
+          "awards": [],
+          "unallocatedPoolShares": "5",
+          "unresolvedInstruments": [],
+          "events": []
+        },
+        {
+          "id": "empty",
+          "note": "No share at all.",
+          "positions": [],
+          "awards": [],
+          "unallocatedPoolShares": "0",
+          "unresolvedInstruments": [],
+          "events": []
+        }
+      ],
+      "moneyScales": [
+        "3",
+        "1000"
+      ],
+      "refusalLedger": {
+        "positions": [
+          {
+            "holder": "founder",
+            "shares": "900"
+          }
+        ],
+        "awards": [
+          {
+            "id": "a1",
+            "holder": "emp",
+            "shares": "60",
+            "vestedShares": "20",
+            "exercisePriceMinorPerShare": "5"
+          }
+        ],
+        "unallocatedPoolShares": "40",
+        "unresolvedInstruments": []
+      },
+      "refusals": [
+        {
+          "id": "transfer-too-many",
+          "events": [
+            {
+              "id": "t",
+              "date": "2026-02-01",
+              "type": "transfer",
+              "payload": {
+                "from": "founder",
+                "to": "x",
+                "shares": "901"
+              }
+            }
+          ],
+          "expectedErrorCode": "INSUFFICIENT_SHARES"
+        },
+        {
+          "id": "grant-over-the-pool",
+          "events": [
+            {
+              "id": "g",
+              "date": "2026-02-01",
+              "type": "grant",
+              "payload": {
+                "id": "a2",
+                "holder": "emp",
+                "shares": "41",
+                "vestedShares": "0",
+                "exercisePriceMinorPerShare": "5"
+              }
+            }
+          ],
+          "expectedErrorCode": "POOL_EXHAUSTED"
+        },
+        {
+          "id": "grant-with-a-used-id",
+          "events": [
+            {
+              "id": "g",
+              "date": "2026-02-01",
+              "type": "grant",
+              "payload": {
+                "id": "a1",
+                "holder": "emp",
+                "shares": "1",
+                "vestedShares": "0",
+                "exercisePriceMinorPerShare": "5"
+              }
+            }
+          ],
+          "expectedErrorCode": "DUPLICATE_AWARD"
+        },
+        {
+          "id": "grant-vested-over-total",
+          "events": [
+            {
+              "id": "g",
+              "date": "2026-02-01",
+              "type": "grant",
+              "payload": {
+                "id": "a2",
+                "holder": "emp",
+                "shares": "1",
+                "vestedShares": "2",
+                "exercisePriceMinorPerShare": "5"
+              }
+            }
+          ],
+          "expectedErrorCode": "VESTING_EXCEEDS_AWARD"
+        },
+        {
+          "id": "vest-too-many",
+          "events": [
+            {
+              "id": "v",
+              "date": "2026-02-01",
+              "type": "vest",
+              "payload": {
+                "awardId": "a1",
+                "shares": "41"
+              }
+            }
+          ],
+          "expectedErrorCode": "VESTING_EXCEEDS_AWARD"
+        },
+        {
+          "id": "exercise-before-vesting",
+          "events": [
+            {
+              "id": "x",
+              "date": "2026-02-01",
+              "type": "exercise",
+              "payload": {
+                "awardId": "a1",
+                "shares": "21"
+              }
+            }
+          ],
+          "expectedErrorCode": "UNVESTED_EXERCISE"
+        },
+        {
+          "id": "exercise-an-unknown-award",
+          "events": [
+            {
+              "id": "x",
+              "date": "2026-02-01",
+              "type": "exercise",
+              "payload": {
+                "awardId": "zz",
+                "shares": "1"
+              }
+            }
+          ],
+          "expectedErrorCode": "UNKNOWN_AWARD"
+        },
+        {
+          "id": "cancel-too-many",
+          "events": [
+            {
+              "id": "c",
+              "date": "2026-02-01",
+              "type": "cancel",
+              "payload": {
+                "awardId": "a1",
+                "shares": "61",
+                "vestedShares": "20",
+                "returnToPool": true
+              }
+            }
+          ],
+          "expectedErrorCode": "INVALID_CANCELLATION"
+        },
+        {
+          "id": "cancel-more-unvested-than-there-are",
+          "events": [
+            {
+              "id": "c",
+              "date": "2026-02-01",
+              "type": "cancel",
+              "payload": {
+                "awardId": "a1",
+                "shares": "50",
+                "vestedShares": "5",
+                "returnToPool": true
+              }
+            }
+          ],
+          "expectedErrorCode": "INVALID_CANCELLATION"
+        },
+        {
+          "id": "split-into-parts-of-a-share",
+          "events": [
+            {
+              "id": "s",
+              "date": "2026-02-01",
+              "type": "split",
+              "payload": {
+                "numerator": 1,
+                "denominator": 7
+              }
+            }
+          ],
+          "expectedErrorCode": "FRACTIONAL_SHARE_OR_STRIKE_UNSUPPORTED"
+        },
+        {
+          "id": "split-into-parts-of-a-cent",
+          "events": [
+            {
+              "id": "s",
+              "date": "2026-02-01",
+              "type": "split",
+              "payload": {
+                "numerator": 3,
+                "denominator": 1
+              }
+            }
+          ],
+          "expectedErrorCode": "FRACTIONAL_SHARE_OR_STRIKE_UNSUPPORTED"
+        },
+        {
+          "id": "round-with-parts-of-a-share",
+          "events": [
+            {
+              "id": "r",
+              "date": "2026-02-01",
+              "type": "round",
+              "payload": {
+                "investor": "inv",
+                "preMoneyMinor": "3000",
+                "investmentMinor": "100",
+                "poolTopupShares": "0",
+                "poolTiming": "post_money",
+                "pricingBasis": "known_fully_diluted_including_unallocated"
+              }
+            }
+          ],
+          "expectedErrorCode": "FRACTIONAL_SHARE_OR_STRIKE_UNSUPPORTED"
+        },
+        {
+          "id": "round-without-a-value",
+          "events": [
+            {
+              "id": "r",
+              "date": "2026-02-01",
+              "type": "round",
+              "payload": {
+                "investor": "inv",
+                "preMoneyMinor": "0",
+                "investmentMinor": "100",
+                "poolTopupShares": "0",
+                "poolTiming": "post_money",
+                "pricingBasis": "known_fully_diluted_including_unallocated"
+              }
+            }
+          ],
+          "expectedErrorCode": "ROUND_TERMS_REQUIRED"
+        },
+        {
+          "id": "round-with-an-open-contract",
+          "change": {
+            "unresolvedInstruments": [
+              {
+                "id": "safe-1",
+                "kind": "safe"
+              }
+            ]
+          },
+          "events": [
+            {
+              "id": "r",
+              "date": "2026-02-01",
+              "type": "round",
+              "payload": {
+                "investor": "inv",
+                "preMoneyMinor": "1000",
+                "investmentMinor": "100",
+                "poolTopupShares": "0",
+                "poolTiming": "post_money",
+                "pricingBasis": "known_fully_diluted_including_unallocated"
+              }
+            }
+          ],
+          "expectedErrorCode": "ROUND_TERMS_REQUIRED"
+        },
+        {
+          "id": "round-of-an-empty-company",
+          "change": {
+            "positions": [],
+            "awards": [],
+            "unallocatedPoolShares": "0"
+          },
+          "events": [
+            {
+              "id": "r",
+              "date": "2026-02-01",
+              "type": "round",
+              "payload": {
+                "investor": "inv",
+                "preMoneyMinor": "1000",
+                "investmentMinor": "100",
+                "poolTopupShares": "0",
+                "poolTiming": "post_money",
+                "pricingBasis": "known_fully_diluted_including_unallocated"
+              }
+            }
+          ],
+          "expectedErrorCode": "EMPTY_PRICING_DENOMINATOR"
+        },
+        {
+          "id": "event-not-supported",
+          "events": [
+            {
+              "id": "w",
+              "date": "2026-02-01",
+              "type": "warrant",
+              "payload": {
+                "shares": "1"
+              }
+            }
+          ],
+          "expectedErrorCode": "UNSUPPORTED_LEDGER_EVENT"
+        },
+        {
+          "id": "event-before-the-opening",
+          "events": [
+            {
+              "id": "t",
+              "date": "2025-12-31",
+              "type": "transfer",
+              "payload": {
+                "from": "founder",
+                "to": "x",
+                "shares": "1"
+              }
+            }
+          ],
+          "expectedErrorCode": "EVENT_DATE_ORDER"
+        },
+        {
+          "id": "event-after-the-end",
+          "events": [
+            {
+              "id": "t",
+              "date": "2027-01-01",
+              "type": "transfer",
+              "payload": {
+                "from": "founder",
+                "to": "x",
+                "shares": "1"
+              }
+            }
+          ],
+          "expectedErrorCode": "EVENT_DATE_ORDER"
+        },
+        {
+          "id": "same-id-other-content",
+          "events": [
+            {
+              "id": "t",
+              "date": "2026-02-01",
+              "type": "transfer",
+              "payload": {
+                "from": "founder",
+                "to": "x",
+                "shares": "1"
+              }
+            },
+            {
+              "id": "t",
+              "date": "2026-02-01",
+              "type": "transfer",
+              "payload": {
+                "from": "founder",
+                "to": "x",
+                "shares": "2"
+              }
+            }
+          ],
+          "expectedErrorCode": "EVENT_ID_CONFLICT"
+        },
+        {
+          "id": "holder-listed-twice",
+          "change": {
+            "positions": [
+              {
+                "holder": "founder",
+                "shares": "1"
+              },
+              {
+                "holder": "founder",
+                "shares": "1"
+              }
+            ]
+          },
+          "events": [],
+          "expectedErrorCode": "DUPLICATE_HOLDER"
+        },
+        {
+          "id": "contract-listed-twice",
+          "change": {
+            "unresolvedInstruments": [
+              {
+                "id": "s",
+                "kind": "safe"
+              },
+              {
+                "id": "s",
+                "kind": "safe"
+              }
+            ]
+          },
+          "events": [],
+          "expectedErrorCode": "DUPLICATE_INSTRUMENT"
+        },
+        {
+          "id": "end-before-the-opening",
+          "change": {
+            "asOfDate": "2025-12-31"
+          },
+          "events": [],
+          "expectedErrorCode": "DATE_ORDER"
+        },
+        {
+          "id": "more-than-one-class",
+          "change": {
+            "securityPolicy": "two_classes"
+          },
+          "events": [],
+          "expectedErrorCode": "UNSUPPORTED_SECURITY_RIGHTS"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m34.py from the declared conventions of cap-table-1.0.0: every event is a set of signed movements between holdings, options, vested options and the pool; a balance is the sum of its movements, each multiplied by every later split factor; a strike is divided by every later split factor; known fully diluted shares are holdings, options and pool; the price of a round is the pre-money value over the fully diluted shares before the round, with the new pool shares added first when the timing is pre_money; new shares are the investment over the price; cash is every investment plus exercised options times their strike on that day; an event with an id that was already applied is ignored when it is identical; the reference study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 35,
+      "description": "Every hand-derived check of the frozen cap-table-s04-2026-12-04 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "position-mismatch-count",
+      "metricId": "position-mismatch-count",
+      "unit": "balances",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per computed execution: a holding, option count, vested count, strike or pool that differs from the journal, or a holder or award that is missing or extra, or a case of the grid outside the refusal list that returns an error"
+    },
+    {
+      "id": "total-mismatch-count",
+      "metricId": "total-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per computed execution: outstandingShares, issuedShares, knownFullyDilutedShares, the two opening totals, cash, fullyDilutedStatus or unresolvedInstrumentCount differing from the journal"
+    },
+    {
+      "id": "ownership-mismatch-count",
+      "metricId": "ownership-mismatch-count",
+      "unit": "holders",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per holder of each computed execution: outstandingOwnership or knownFullyDilutedOwnership not equal to the shares of the holder over the total, and the pool likewise"
+    },
+    {
+      "id": "ownership-residual-max",
+      "metricId": "ownership-residual-max",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions with shares of |1 - all outstanding ownership| and |1 - all fully diluted ownership - pool ownership|"
+    },
+    {
+      "id": "trace-mismatch-count",
+      "metricId": "trace-mismatch-count",
+      "unit": "events",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per event: status, totals before and after, round price, new shares, post-money value or exercise cash differing from the journal, or a reported residual that is not zero"
+    },
+    {
+      "id": "split-ownership-change-count",
+      "metricId": "split-ownership-change-count",
+      "unit": "splits",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Splits after which any ownership differs from the ownership just before the split"
+    },
+    {
+      "id": "duplicate-event-mismatch-count",
+      "metricId": "duplicate-event-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Ledgers whose final balances or totals change when every event is sent twice in a row"
+    },
+    {
+      "id": "order-dependence-count",
+      "metricId": "order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Ledgers whose balances, totals or ownership change when the opening holdings and options are listed in reverse order"
+    },
+    {
+      "id": "money-homogeneity-mismatch-count",
+      "metricId": "money-homogeneity-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Ledgers in which multiplying every money amount by k changes a share count or an ownership, or does not multiply cash by k"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a cap table"
+    },
+    {
+      "metricId": "applied-event-count",
+      "unit": "events",
+      "method": "events with status applied in computed executions"
+    },
+    {
+      "metricId": "fractional-price-count",
+      "unit": "rounds",
+      "method": "rounds of computed executions whose price is not a whole number of minor units"
+    },
+    {
+      "metricId": "lowest-opening-holder-ownership",
+      "unit": "ratio",
+      "method": "smallest fully diluted ownership that all opening holders have together at the end of a ledger with shares"
+    },
+    {
+      "metricId": "share-register-agreement",
+      "unit": "ratio",
+      "availability": "unavailable: no real share register is permitted here; every ledger is hand-built"
+    },
+    {
+      "metricId": "event-validity",
+      "unit": "ratio",
+      "availability": "unavailable: the engine takes declared events and checks no board or shareholder approval; that needs a named reviewer"
+    }
+  ]
+}
