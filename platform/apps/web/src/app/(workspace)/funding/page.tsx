@@ -1,3 +1,4 @@
+import { AddressNotice } from "@/components/m8/address-notice";
 import Link from "next/link";
 import { FundingBrief } from "@/components/m8/funding-brief";
 import { FundingProgramme } from "@/components/m8/funding-programme";
@@ -9,7 +10,7 @@ import { GrantNoticeView } from "@/components/m8/grant-notice-view";
 import { OnThisPage } from "@/components/m8/on-this-page";
 import { DemoStateLinks } from "@/components/m8/g09-board";
 import { boardScreen, boardState, fundingStates, parseSubject, stateParam, type ScreenKey } from "@/lib/m8/g09-decisions";
-import type { InstrumentKey } from "@/lib/m8/funding-programme";
+import { BOUNTIES, type InstrumentKey } from "@/lib/m8/funding-programme";
 export const metadata = {"title": "Funding & bounties \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -61,6 +62,10 @@ export default async function FundingPage({ searchParams }: { searchParams: Prom
   const programmeKey = `${instrument}-${bounty ?? ""}-${step ?? ""}-${key ?? ""}`;
   return (
     <Shell project="Atlas Runway Plan" active="funding" crumbs={["Northwind Analytics", "Funding & bounties"]}>
+<AddressNotice values={[
+  { what: "bounty", asked: params.bounty, known: BOUNTIES.map((b) => b.id), shown: "bounty BNT-0009" },
+  { what: "kind of funding", asked: params.instrument, known: INSTRUMENT_KEYS, shown: "task bounties" },
+]} />
 <div className="ph"><div><h1>Prepare a funding brief</h1><p>Write, review and retain a bounty or sponsorship brief for this project before asking anyone to fund it.</p></div></div>
 <OnThisPage sections={[
   ["brief-title", "The funding brief"],
