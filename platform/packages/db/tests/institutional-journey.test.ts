@@ -177,7 +177,7 @@ describe.skipIf(!url)("one institution's case on stored records", () => {
     const other = await prepare(corrected, "grant-2");
     await checkNotice("second-notice", {}, "grant-2"); await approvePackage(other.packageDigest, "grant-2-approval", "grant-2");
     await withdrawLedger(repository);
-    expect(await exporting("after-withdrawal", "grant-2")).toEqual([`gap_source_not_shareable:${corrected.runId}`]);
+    expect(await exporting("after-withdrawal", "grant-2")).toEqual([`gap_source_not_current:${corrected.runId}`, `gap_source_not_shareable:${corrected.runId}`]);
     const report = (await call("chair", "GET", `${reports}/${reportId}`)).body;
     expect(report).toMatchObject({ status: "not_released", blocked: ["source_rights_lapsed"] });
     expect((await call("finance", "POST", "/v1/financial/cash-runs", {}, "after")).status).not.toBe(200);

@@ -30,11 +30,12 @@ export function createFundingGaps(repository: Repository, principal: VerifiedDom
   async function source({ state, now }: Tx, projectId: string, runId: string, cutoff: string) {
     const row = state.cashRuns.find(r => r.id === runId && r.organizationId === organizationId && r.projectId === projectId);
     if (!row) throw new AccessError(404, "not_found");
-    const approved = approvedCashDigests(state, organizationId, projectId), scope = { tenantId: organizationId, projectId };
-    const review = state.cashReviews.find(r => r.runId === runId && r.organizationId === organizationId && r.projectId === projectId && approved.includes(r.artifactSha256));
-    if (!review) throw new Error("funding_gap_run_not_approved");
+    const scope = { tenantId: organizationId, projectId };
     const manifest = await verifyManifest(state.runManifests.find(entry => entry.organizationId === organizationId && entry.id === row.manifestId)?.manifest);
     if (!matchesCurrentDatasetBindings(state, scope, manifest.body.datasets, "derived_artifact", "derived_artifact", now)) throw new AccessError(403, "funding_gap_data_not_permitted");
+    const approved = await approvedCashDigests(state, organizationId, projectId);
+    const review = state.cashReviews.find(r => r.runId === runId && r.organizationId === organizationId && r.projectId === projectId && approved.includes(r.artifactSha256));
+    if (!review) throw new Error("funding_gap_run_not_approved");
     // Data from after the cutoff would make the gap look better informed than anyone was.
     if (manifest.body.datasets.some(binding => snapshotAsOf(state, scope, binding.snapshotId).slice(0, 10) > cutoff)) throw new Error("funding_gap_data_after_cutoff");
     const stored = state.artifacts.find(a => a.organizationId === organizationId && a.kind === "cash_flow_v1" && a.sha256 === review.artifactSha256);

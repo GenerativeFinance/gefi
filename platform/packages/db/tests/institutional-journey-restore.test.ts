@@ -23,6 +23,6 @@ describe.skipIf(!url || !handoff)("the institution's case after a database resto
     const [events] = await admin`select count(*)::int as n from audit_events where organization_id = ${ORG} and subject_id in (${kept.reportId}, 'grant-1')`;
     expect(events!.n).toBe(kept.auditEvents);
     expect((await call("board", "POST", `/v1/report-copies/${kept.copyId}/openings`, { purpose: "board-meeting" })).body).toMatchObject({ files: null });
-    expect(await funding.exportPackage(PROJECT, "grant-2", "after-restore")).toEqual({ exported: false, reasons: [`gap_source_not_shareable:${kept.runId}`] });
+    expect(await funding.exportPackage(PROJECT, "grant-2", "after-restore")).toEqual({ exported: false, reasons: [`gap_source_not_current:${kept.runId}`, `gap_source_not_shareable:${kept.runId}`] });
   });
 });
