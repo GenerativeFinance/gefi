@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { createProject, listProjects, projectNameProblem } from "./projects.ts";
+import { createProject, listProjects, projectLabel, projectNameProblem, readProjectNames } from "./projects.ts";
 
 const real = globalThis.fetch;
 afterEach(() => { globalThis.fetch = real; });
@@ -10,6 +10,18 @@ test("a project whose name cannot be read is listed by its id", async () => {
   globalThis.fetch = async (url) => String(url).endsWith("/v1/projects") ? answer(200, { organizationId: "org-1", projectIds: ["a", "b"] })
     : String(url).includes("/a/") ? answer(200, { projectId: "a", name: "Seed round" }) : answer(404, { error: "not_found" });
   assert.deepEqual(await listProjects(), { ok: true, projects: [{ id: "a", name: "Seed round" }, { id: "b", name: null }] });
+});
+
+test("names are read a few at a time, only for the asked projects, and an ended request asks no more", async () => {
+  const ids = Array.from({ length: 20 }, (_, index) => `p${index}`);
+  let open = 0, most = 0, asked = 0;
+  globalThis.fetch = async (url) => { asked += 1; most = Math.max(most, ++open); await new Promise((done) => setTimeout(done, 1)); open -= 1; const id = /projects\/(p\d+)\/name$/.exec(String(url))[1]; return answer(200, { projectId: id === "p3" ? "p4" : id, name: id === "p5" ? null : `Name ${id}` }); };
+  const names = await readProjectNames(ids);
+  assert.deepEqual([names.size, names.get("p0"), names.get("p3"), names.get("p5"), asked, most], [18, "Name p0", undefined, undefined, 20, 6]);
+  asked = 0;
+  assert.equal((await readProjectNames(ids, AbortSignal.abort())).size, 0);
+  assert.equal(asked, 0);
+  assert.deepEqual([projectLabel("p0", "Seed round"), projectLabel("p0", null), projectLabel("p0", undefined)], ["Seed round · p0", "p0", "p0"]);
 });
 
 test("creating sends the trimmed name under the given key and sorts every answer", async () => {

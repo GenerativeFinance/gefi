@@ -22,11 +22,11 @@ export function apiRoutes() {
   const routes = new Set();
   for (const file of walk(api).filter((name) => name.endsWith(".ts") && !name.includes(".test."))) {
     const text = readFileSync(file, "utf8");
-    const constant = (name) => new RegExp(`const ${name}\\s*=\\s*["'\`]([^"'\`]+)`).exec(text)?.[1] ?? "?";
-    for (const [, method, path] of text.matchAll(/\bapp\.(get|post|put|delete|patch)\(\s*["'`]([^"'`]+)["'`]/g)) {
-      routes.add(`${method.toUpperCase()} ${path.replace(/\$\{(\w+)\}/g, (_, name) => constant(name))}`);
-    }
-    for (const [, method, name] of text.matchAll(/\bapp\.(get|post|put|delete|patch)\(\s*(base|path)\b/g)) routes.add(`${method.toUpperCase()} ${constant(name)}`);
+    // A path can be built from constants that are built from other constants, so names are replaced until none is left.
+    const constant = (name) => new RegExp(`\\b${name}\\s*=\\s*["'\`]([^"'\`]+)`).exec(text)?.[1] ?? "?";
+    const whole = (path) => { let out = path; for (let depth = 0; depth < 5 && out.includes("${"); depth++) out = out.replace(/\$\{(\w+)\}/g, (_, name) => constant(name)); return out; };
+    for (const [, method, path] of text.matchAll(/\bapp\.(get|post|put|delete|patch)\(\s*["'`]([^"'`]+)["'`]/g)) routes.add(`${method.toUpperCase()} ${whole(path)}`);
+    for (const [, method, name] of text.matchAll(/\bapp\.(get|post|put|delete|patch)\(\s*([a-z]\w*)\s*,/g)) routes.add(`${method.toUpperCase()} ${whole(constant(name))}`);
   }
   return routes;
 }

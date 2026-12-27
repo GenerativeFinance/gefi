@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useProjectLabels } from './use-project-names';
 import {useCallback,useEffect,useRef,useState,type FormEvent} from 'react';
 import {z} from 'zod';
 import {canonical} from '@gefi/schemas/domain/common';
@@ -90,6 +91,7 @@ function DocumentBody({document:verified}:{document:VerifiedDocument}){
 
 export function GroundedDocumentWorkflow({initialProject='',initialDraft=''}:{initialProject?:string;initialDraft?:string}){
   const [access,setAccess]=useState<WorkspaceAccess|null>(null),[scope,setScope]=useState<Scope>({projectId:initialProject,draftId:initialDraft});
+  const labels=useProjectLabels(access?.projectIds);
   const [draftInput,setDraftInput]=useState(initialDraft),[loaded,setLoaded]=useState<VerifiedDocument|null>(null),[attempts,setAttempts]=useState<DocumentAttempt[]>([]);
   const [busy,setBusy]=useState<string|null>('Checking access'),[issue,setIssue]=useState<ReturnType<typeof documentRecovery>|null>(null),[notice,setNotice]=useState('');
   const [reason,setReason]=useState(''),[recipient,setRecipient]=useState(''),[approvedOnly,setApprovedOnly]=useState(true),[requestText,setRequestText]=useState(''),[fieldError,setFieldError]=useState('');
@@ -174,7 +176,7 @@ export function GroundedDocumentWorkflow({initialProject='',initialDraft=''}:{in
       <p>Your organization’s model workflow saves each document and returns a reference for it. You need that reference to open a document here. This service lists attempts without links to their documents, and it has no list of the latest reports.</p>
       <p>No reference? <Link href="/reports#report-builder">Build a report of a demo run</Link> on the Reports page.</p></section>}
     <details className="card col" open={!loaded&&!!(scope.projectId||scope.draftId)}><summary>{loaded?'Change saved document selection':'I have a document reference'}</summary>
-      <form onSubmit={open} noValidate className={styles.openForm}><label className="col">Project<select className="btn" value={scope.projectId} disabled={!access||!!busy} onChange={event=>{const next={projectId:event.target.value,draftId:''};setScope(next);setDraftInput('');setReason('');setRequestText('');updateUrl(next);void refresh(next);}}><option value="">Choose a project</option>{access?.projectIds.map(id=><option key={id} value={id}>{id}</option>)}</select></label>
+      <form onSubmit={open} noValidate className={styles.openForm}><label className="col">Project<select className="btn" value={scope.projectId} disabled={!access||!!busy} onChange={event=>{const next={projectId:event.target.value,draftId:''};setScope(next);setDraftInput('');setReason('');setRequestText('');updateUrl(next);void refresh(next);}}><option value="">Choose a project</option>{access?.projectIds.map(id=><option key={id} value={id}>{labels.label(id)}</option>)}</select></label>
         <label className="col">Document reference<input className="btn" ref={draftField} value={draftInput} onChange={event=>setDraftInput(event.target.value)} disabled={!access||!scope.projectId||!!busy} autoComplete="off" spellCheck={false} aria-describedby="document-form-feedback"/></label>
         <button className="btn p" disabled={!access||!scope.projectId||!!busy}>Open document</button>
       </form>
