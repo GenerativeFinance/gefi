@@ -100,7 +100,8 @@ const conversionOutput = moneyContext.extend({ model: z.literal("GF-M36"), model
 const moneyInputs: Record<string, string> = { "fund-cash-model-1_0_0": "plan", "carve-out-1_0_0": "separation",
   "infrastructure-1_0_0": "project", "re-development-1_0_0": "debt", "accretion-dilution-1_0_0": "transaction", "lbo-1_0_0": "debt" };
 
-function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
+/** The outcome of a producer's output. It throws when the output is of another version, money or input. */
+export function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
   if (versionId === "runway-1_0_0") {
     const expected = moneyContext.parse(input.cash);
     const summary = runwayIdentity.parse(output);

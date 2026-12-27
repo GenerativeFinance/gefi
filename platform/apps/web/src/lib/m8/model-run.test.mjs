@@ -101,6 +101,9 @@ test("writes values for reading without losing a digit", () => {
     ["−1,234,567,890,123,456.78 USD", "0.05 USD", "1,500 minor units", "5.25%", "−0.0005%"]);
   assert.deepEqual([readable("dscr", { status: "finite", numerator: "5", denominator: "4" }, usd), readable("dscr", { status: "no_debt", numerator: null, denominator: null }, usd), readable("x", null, usd), exactText({ numerator: 1, denominator: 3 })],
     ["5/4 (about 1.25)", "No debt", "No value", "1/3"]);
+  // A price of 100 cents never reads as 100 dollars.
+  assert.deepEqual([readable("conversionPriceExactMinorPerShare", { numerator: "100", denominator: "1" }, usd), readable("payoutExactMinor", { numerator: "1", denominator: "2" }, usd)],
+    ["100 minor units", "1/2 (about 0.5) minor units"]);
 });
 
 test("exports every row of a table, with its parent, and no formula", () => {
