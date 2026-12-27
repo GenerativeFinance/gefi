@@ -51,7 +51,7 @@ export function pages() {
   return walk(app).filter((file) => file.endsWith("/page.tsx")).map((file) => {
     const parts = relative(app, dirname(file)).split("/"), files = filesOf(file);
     return { route: "/" + parts.filter((part) => part && !/^\(.*\)$/.test(part)).join("/"), area: /^\((\w+)\)$/.exec(parts[0])?.[1] ?? "public", files,
-      sends: files.some((name) => /["'`]\/api\/control|^\s*["']use server["']/m.test(text(name))), control: files.some((name) => /<(button|form|select|textarea|input)\b/.test(text(name))) };
+      sends: files.some((name) => /["'`]\/api\/(control|recovery-check)|^\s*["']use server["']/m.test(text(name))), control: files.some((name) => /<(button|form|select|textarea|input)\b/.test(text(name))) };
   }).sort((a, b) => (a.route < b.route ? -1 : 1));
 }
 
@@ -77,6 +77,12 @@ export function problems(data = DATA, all = pages(), routes = apiRoutes()) {
   return found;
 }
 
+/** Said from the data, so that it cannot disagree with it: a page can be off by default, and an action can lack a test. */
+export function statusOf(action, data = DATA) {
+  const off = data.pages.find((page) => page.route === action.route)?.signIn.includes("off by default");
+  return `${off ? "connected, off by default" : "connected"}${action.test ? "" : ", no test"}`;
+}
+
 const cell = (value) => String(value ?? "not shown").replaceAll("|", "\\|");
 const table = (head, rows) => [`| ${head.join(" | ")} |`, `|${" --- |".repeat(head.length)}`, ...rows.map((row) => `| ${row.map(cell).join(" | ")} |`)].join("\n");
 export function render(data = DATA, all = pages()) {
@@ -98,7 +104,7 @@ figures. No row says that a deployment offers the action, and nobody has tested 
 In "Service route", \`WEB\` is a route of the web app itself and \`FORM\` is a form that the web server handles. "Permission" is what the service checks on each request. A role sets the most a person can do. A project grant is needed as well
 wherever a permission such as \`runs:read\` is named.
 
-${table(["Page", "Action", "Service route", "Permission", "Records", "Test"], data.actions.map((a) => [`\`${a.route}\``, a.action, `\`${a.call}\``, a.permission, a.source, a.test ? `\`${a.test}\`` : "none"]))}
+${table(["Page", "Action", "Service route", "Permission", "Records", "Test", "Status"], data.actions.map((a) => [`\`${a.route}\``, a.action, `\`${a.call}\``, a.permission, a.source, a.test ? `\`${a.test}\`` : "none", statusOf(a, data)]))}
 
 ## What each connected page says while it waits, when it is empty and when it fails
 

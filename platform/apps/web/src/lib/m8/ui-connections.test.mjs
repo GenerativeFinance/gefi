@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { DATA, DOCUMENT, apiRoutes, pages, problems, render } from "../../../scripts/build-ui-connections.mjs";
+import { DATA, DOCUMENT, apiRoutes, pages, problems, render, statusOf } from "../../../scripts/build-ui-connections.mjs";
 import { OWNER_API_READERS } from "./capability-truth.ts";
 
 const all = pages(), routes = apiRoutes();
@@ -21,6 +21,12 @@ test("the document is the one the script writes", () => {
 test("it lists every route that capability-truth says reads the owner API", () => {
   const listed = new Set(DATA.pages.map((page) => page.route));
   assert.deepEqual(OWNER_API_READERS.map((reader) => reader.route).filter((route) => !listed.has(route)), []);
+});
+
+test("the status says when an action is off by default or has no test", () => {
+  assert.equal(statusOf(DATA.actions.find((action) => action.route === "/workspace/personal")), "connected, off by default");
+  assert.equal(statusOf(DATA.actions.find((action) => action.route === "/workspace/jobs")), "connected");
+  assert.equal(statusOf({ route: "/workspace/jobs", test: null }), "connected, no test");
 });
 
 test("a wrong entry is refused", () => {
