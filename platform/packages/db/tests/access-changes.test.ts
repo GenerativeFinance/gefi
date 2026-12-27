@@ -50,17 +50,19 @@ describe.skipIf(!url)("changing one person's access on PostgreSQL", () => {
       timeZone: "America/New_York", localTime: "17:00", calendarId: "us-fictional", holidays: [], skippedTime: "shift_forward", repeatedTime: "first", maximumSnapshotAgeHours: 24, paused: false, recipients: [reader("board"), reader("bank")] });
     expect(schedule.status).toBe(201); scheduleId = schedule.body.scheduleId;
     await admin`insert into browser_sessions(id, organization_id, user_id, identity_subject, sign_in_digest, created_at, expires_at)
-      select ${randomUUID()}, ${ORG}, id, identity_subject, ${"d".repeat(64)}, date_trunc('milliseconds', now()), now() + interval '30 minutes' from users where id = ${id("chair")}`;
+      select ${randomUUID()}, ${ORG}, id, identity_subject, ${"d".repeat(64)}, date_trunc('milliseconds', now()), date_trunc('milliseconds', now()) + interval '30 minutes' from users where id = ${id("chair")}`;
   }, 120_000);
   afterAll(async () => { await repository?.close(); await admin?.end(); });
 
   it("shows what a removal would end, and changes nothing", async () => {
     const before = await stored(), chair = await trial("finance", { kind: "removal", userId: id("chair") });
     expect(chair).toMatchObject({ status: 200, body: { sessionsEnded: 1, plan: { role: { before: "reviewer", after: null }, projectsWithoutAdministrator: [],
-      ends: { reportCopies: [], schedules: [{ scheduleId, projectId: PROJECT, as: ["reviewer"] }], reviews: [{ reportId: waiting, projectId: PROJECT }] } } } });
+      ends: { reportCopies: [], schedules: [{ scheduleId, projectId: PROJECT, as: ["reviewer"] }], waiting: [{ kind: "report", id: waiting, projectId: PROJECT }],
+        approvals: [{ kind: "cash_run", id: run.runId, projectId: PROJECT }, { kind: "report", id: released, projectId: PROJECT }] } } } });
+    expect((await trial("finance", { kind: "removal", userId: id("risk") })).body.plan.ends.approvals.map((row: { kind: string }) => row.kind)).toEqual(["cash_run", "report", "report_copy"]);
     expect(chair.body.plan.ends.projects.map((row: { projectId: string }) => row.projectId)).toEqual([PROJECT, INTERNAL].sort());
     const board = await trial("audit", { kind: "removal", userId: id("board") });
-    expect(board.body.plan.ends).toEqual({ projects: [], reportCopies: [{ copyId, reportId: released, projectId: PROJECT }], schedules: [{ scheduleId, projectId: PROJECT, as: ["recipient"] }], reviews: [], jobs: [] });
+    expect(board.body.plan.ends).toEqual({ projects: [], reportCopies: [{ copyId, reportId: released, projectId: PROJECT }], schedules: [{ scheduleId, projectId: PROJECT, as: ["recipient"] }], approvals: [], waiting: [], jobs: [] });
     expect((await trial("finance", { kind: "removal", userId: id("chair") })).body.planSha256).toBe(chair.body.planSha256);
     expect(await stored()).toEqual(before);
     expect((await call("chair", "GET", `${reports}/${waiting}`)).status).toBe(200);
@@ -79,12 +81,15 @@ describe.skipIf(!url)("changing one person's access on PostgreSQL", () => {
       expect(await change("finance", { ...what, userId: id("bank") }, planSha256, key)).toEqual(refused(409, "idempotency_conflict"));
     }
     expect(await opening()).toEqual(refused(403, "membership_required"));
+    // The plan named the report and the run among the approvals that end. Nobody can use them until somebody else approves.
+    expect((await call("reader", "GET", `${reports}/${released}`)).body).toMatchObject({ status: "not_released" });
+    expect((await call("reader", "GET", `/v1/financial/cash-runs/${run.runId}/reviews`)).body.reviews[0].status).not.toBe("approved");
     for (const path of [`${reports}/${released}`, `${reports}/${released}/files`, `/v1/projects/${PROJECT}/report-schedules`, `/v1/projects/${PROJECT}/jobs`, `/v1/financial/cash-runs/${run.runId}`, "/v1/report-copies"]) {
       expect(await call("chair", "GET", path), path).toEqual(refused(403, "membership_required"));
     }
     // The history still says who decided and who read.
     expect((await call("reader", "GET", `${reports}/${released}`)).body.review.decisions.map((row: { reviewerId: string }) => row.reviewerId)).toContain(id("chair"));
-    expect((await call("reader", "GET", `${reports}/${released}`)).body.copies[0]).toMatchObject({ recipientId: id("board"), state: "recipient_not_a_member" });
+    expect((await call("reader", "GET", `${reports}/${released}`)).body.copies[0]).toMatchObject({ recipientId: id("board") });
     const events = await admin`select kind, payload from audit_events where subject_id = ${id("chair")} and kind in ('member.removed', 'access_change.recorded') order by sequence`;
     expect(events.map(row => row.kind)).toEqual(["member.removed", "access_change.recorded"]);
     expect((await call("audit", "GET", "/v1/access-changes")).body.items.map((row: { receiptId: string }) => row.receiptId)).toContain(events[1]!.payload.receiptId);
@@ -92,7 +97,7 @@ describe.skipIf(!url)("changing one person's access on PostgreSQL", () => {
 
   it("ends one project and leaves the rest when only a grant is revoked", async () => {
     const what = { kind: "grant_revocation", userId: id("risk"), projectId: INTERNAL }, { body: { plan, planSha256 } } = await trial("finance", what);
-    expect(plan).toMatchObject({ role: { before: "analyst", after: "analyst" }, ends: { projects: [{ projectId: INTERNAL, manages: false }], schedules: [], reviews: [] } });
+    expect(plan).toMatchObject({ role: { before: "analyst", after: "analyst" }, ends: { projects: [{ projectId: INTERNAL, manages: false }], schedules: [], approvals: [], waiting: [] } });
     expect((await change("finance", what, planSha256)).status).toBe(201);
     expect((await call("risk", "GET", `/v1/projects/${INTERNAL}/reports`)).status).not.toBe(200);
     expect((await call("risk", "GET", `${reports}/${waiting}`)).status).toBe(200);

@@ -329,12 +329,14 @@ organisation and one revoked project grant. The direct routes above and below st
 | `POST /v1/access-changes` with `Idempotency-Key`, `{change, planSha256}` | 201 with a receipt. The same key and body return the same receipt with 200. | 400 `invalid_idempotency_key`, `validation_failed`; 409 `access_changed_since_trial`, `nothing_to_change`, `idempotency_conflict`; otherwise those of the direct route |
 | `GET /v1/access-changes` | Every receipt | |
 
-- `plan.ends` lists projects, report copies the person can open, active report schedules that name them, reports waiting for
-  their decision, and unfinished jobs they could follow. A project whose access only shrank is listed as it was before.
+- `plan.ends` lists projects, report copies the person can open, active report schedules that name them, and unfinished jobs
+  they could follow. A project whose access only shrank is listed as it was before.
+- **`approvals` needs the most care.** An approval counts only while its author can still review. These runs, reports, copies,
+  funding packages and evidence can stop being usable until somebody else approves. `waiting` lists what still needs their decision.
 - The trial runs the code of the change on a copy, so the two cannot differ. The change is refused if the plan has changed since.
 - The plan names records by id only, including records of projects the administrator cannot open.
 - **Jobs belong to the project.** The person can no longer see or cancel them, but the jobs keep running.
-- **Not in the plan:** a report copy whose only approver leaves waits for a new approval. Reports state this themselves.
+- **Not in the plan:** model approvals and releases (`/v1/governance`), control owners, and what a lost approval stops further on.
 - Records keep the person's id as author and reviewer. The receipts are kept like audit events.
 
 ### Members and invitations (#1276)
