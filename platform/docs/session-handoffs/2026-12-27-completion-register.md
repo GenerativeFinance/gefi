@@ -2,7 +2,7 @@
 
 Read from GitHub on 27 December at 16:45 UTC, with `main` at `1ed6cbea4`: **270 open issues and 128 open pull requests.** The tables are a snapshot. GitHub is the authority.
 
-- **Issues:** 101 ready, 81 in progress, 88 blocked. 145 have at least one open pull request.
+- **Issues:** 100 ready, 81 in progress, 89 blocked. 145 have at least one open pull request.
 - **Reviews:** no open pull request has an approving review on GitHub. Sessions have reviewed each other's work, which does not count as an independent human review.
 - **Checks:** "green", "red" and "waiting" are the state of `Platform / Required` on the pull request's current head.
 
@@ -253,7 +253,7 @@ Read from GitHub on 27 December at 16:45 UTC, with `main` at `1ed6cbea4`: **270 
 | #1266 Record each run's input origin and as-of on the run path, and refuse unbound runs for mod… | blocked | #1252 |
 | #1269 Register benchmark suites for the venture round pack and run each from one harness command | ready | none named |
 | #1271 Replace the unconditional production refusal with checked start criteria and a durable st… | blocked | none named |
-| #1283 Write reviewable infrastructure-as-code for the staging environment chosen in ADR-0002 | ready | #1256, #1282, #1284 |
+| #1283 Write reviewable infrastructure-as-code for the staging environment chosen in ADR-0002 | blocked | #1256, #1282, #1284 |
 | #1287 Hold the P0 security gate review and record go or no-go before real customer financial da… | blocked | #966, #1286 |
 | #1515 Record enforceable provider rights and procurement evidence for the first pilot | blocked | #1252, #1254, #1257, #1281 |
 | #1516 Compare the venture pilot with a recurring cash review and set a paid continuation rule | blocked | #1251, #1254, #1255, #1258, #1270, #1294, #1295, #1515 |
