@@ -1,0 +1,1121 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-27",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Comparison of supplied records: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed portfolios, signals, risk numbers and costs; no market or customer data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. Every number is an exact fraction or a whole number and is compared for equality. The numbers of computed and infeasible executions are descriptive. Values for utility stay unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M75",
+  "issue": 187,
+  "modelDefinitionId": "model-strategy-construction-engine",
+  "engine": "gefi_quant.strategy_joint_lots",
+  "population": {
+    "study": "strategy-joint-lots-2026-12-27",
+    "inputSha256": "02c8a07a2bc3719fbb0072f04290ee58a61c7db5f04129ae13e638660b6e0bc9",
+    "caseIds": [
+      "two_assets_and_a_gross_limit",
+      "perfect_hedge_with_a_short_position",
+      "equal_assets_take_the_first_in_order",
+      "no_reason_to_trade_keeps_the_holding",
+      "odd_holding_may_stay",
+      "old_signal_freezes_the_position",
+      "tiers_and_impact",
+      "trade_limit_in_shares",
+      "cost_leaves_too_little_cash",
+      "turnover_too_large",
+      "too_many_points",
+      "no_usable_signal",
+      "covariance_that_cannot_exist_rejected",
+      "signal_from_the_future_rejected",
+      "proof_required_blocked"
+    ],
+    "perturbationGrid": {
+      "base": "two_assets_and_a_gross_limit",
+      "decisionDate": "2026-06-30",
+      "signalPolicy": {
+        "horizonDays": 30,
+        "maxSignalAgeDays": 5
+      },
+      "currencyFactor": 7,
+      "splitFactor": 10,
+      "books": [
+        {
+          "id": "one-odd-holding",
+          "note": "One asset with a holding that is no whole number of lots.",
+          "navMinor": "1000003",
+          "assets": [
+            {
+              "id": "only",
+              "priceMinor": "1230",
+              "lotSize": 7,
+              "currentShares": "45",
+              "advShares": "350",
+              "maxTradeShares": "120"
+            }
+          ],
+          "covariance": [
+            [
+              "0.0625"
+            ]
+          ]
+        },
+        {
+          "id": "long-and-short",
+          "note": "A long and a short holding whose prices move together.",
+          "navMinor": "2500000",
+          "assets": [
+            {
+              "id": "beta",
+              "priceMinor": "9870",
+              "lotSize": 5,
+              "currentShares": "60",
+              "advShares": "400",
+              "maxTradeShares": "75"
+            },
+            {
+              "id": "alpha",
+              "priceMinor": "4110",
+              "lotSize": 10,
+              "currentShares": "-130",
+              "advShares": "900",
+              "maxTradeShares": "150"
+            }
+          ],
+          "covariance": [
+            [
+              "0.09",
+              "0.054"
+            ],
+            [
+              "0.054",
+              "0.0484"
+            ]
+          ]
+        },
+        {
+          "id": "three-assets",
+          "note": "Three assets, listed out of order, one of them odd.",
+          "navMinor": "777770",
+          "assets": [
+            {
+              "id": "north",
+              "priceMinor": "2150",
+              "lotSize": 10,
+              "currentShares": "40",
+              "advShares": "500",
+              "maxTradeShares": "60"
+            },
+            {
+              "id": "east",
+              "priceMinor": "5430",
+              "lotSize": 4,
+              "currentShares": "-3",
+              "advShares": "120",
+              "maxTradeShares": "20"
+            },
+            {
+              "id": "south",
+              "priceMinor": "890",
+              "lotSize": 25,
+              "currentShares": "0",
+              "advShares": "2000",
+              "maxTradeShares": "125"
+            }
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "-0.012",
+              "0.006"
+            ],
+            [
+              "-0.012",
+              "0.0225",
+              "0.003"
+            ],
+            [
+              "0.006",
+              "0.003",
+              "0.1225"
+            ]
+          ]
+        },
+        {
+          "id": "copies",
+          "note": "Two assets that are equal in everything but the name, so results are often equal.",
+          "navMinor": "1000000",
+          "assets": [
+            {
+              "id": "twin-b",
+              "priceMinor": "5000",
+              "lotSize": 10,
+              "currentShares": "0",
+              "advShares": "1000",
+              "maxTradeShares": "80"
+            },
+            {
+              "id": "twin-a",
+              "priceMinor": "5000",
+              "lotSize": 10,
+              "currentShares": "0",
+              "advShares": "1000",
+              "maxTradeShares": "80"
+            }
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0.04"
+            ],
+            [
+              "0.04",
+              "0.04"
+            ]
+          ]
+        }
+      ],
+      "signals": [
+        {
+          "id": "all-positive",
+          "note": "The same positive score for all.",
+          "rows": [
+            {
+              "score": "0.8",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            },
+            {
+              "score": "0.8",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            },
+            {
+              "score": "0.8",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            }
+          ],
+          "withoutVolatility": []
+        },
+        {
+          "id": "opposed",
+          "note": "Scores of different signs, one at the oldest allowed age.",
+          "rows": [
+            {
+              "score": "-0.35",
+              "asOf": "2026-06-25",
+              "horizonDays": 30
+            },
+            {
+              "score": "1.2",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            },
+            {
+              "score": "-0.9",
+              "asOf": "2026-06-30",
+              "horizonDays": 30
+            }
+          ],
+          "withoutVolatility": []
+        },
+        {
+          "id": "first-too-old",
+          "note": "The signal of the first asset is one day too old.",
+          "rows": [
+            {
+              "score": "5",
+              "asOf": "2026-06-24",
+              "horizonDays": 30
+            },
+            {
+              "score": "0.6",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            },
+            {
+              "score": "0",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            }
+          ],
+          "withoutVolatility": []
+        },
+        {
+          "id": "other-period-and-missing",
+          "note": "One signal for another period, one absent, and one asset without volatility.",
+          "rows": [
+            {
+              "score": "0.7",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            },
+            {
+              "score": "0.7",
+              "asOf": "2026-06-29",
+              "horizonDays": 31
+            },
+            null
+          ],
+          "withoutVolatility": [
+            2
+          ]
+        }
+      ],
+      "limits": [
+        {
+          "id": "wide",
+          "note": "Little is ruled out.",
+          "lower": "-0.9",
+          "upper": "0.9",
+          "targetGross": "2",
+          "maxGross": "2.5",
+          "minNet": "-2",
+          "maxNet": "2",
+          "maxOneWayTurnover": "2",
+          "minPostCostCashMinor": "-100000000"
+        },
+        {
+          "id": "market-neutral",
+          "note": "Long and short amounts nearly cancel.",
+          "lower": "-0.5",
+          "upper": "0.5",
+          "targetGross": "0.9",
+          "maxGross": "0.8",
+          "minNet": "-0.02",
+          "maxNet": "0.02",
+          "maxOneWayTurnover": "0.45",
+          "minPostCostCashMinor": "0"
+        },
+        {
+          "id": "long-only-with-cash",
+          "note": "No short position and a third of the portfolio stays in cash.",
+          "lower": "0",
+          "upper": "0.6",
+          "targetGross": "1",
+          "maxGross": "1",
+          "minNet": "0",
+          "maxNet": "1",
+          "maxOneWayTurnover": "0.5",
+          "minPostCostCashMinor": "333333"
+        },
+        {
+          "id": "small-trades",
+          "note": "Little turnover is allowed.",
+          "lower": "-0.7",
+          "upper": "0.7",
+          "targetGross": "1.2",
+          "maxGross": "1.2",
+          "minNet": "-1",
+          "maxNet": "1",
+          "maxOneWayTurnover": "0.06",
+          "minPostCostCashMinor": "-5000000"
+        }
+      ],
+      "widerLimits": {
+        "targetGross": "4",
+        "maxGross": "4",
+        "minNet": "-4",
+        "maxNet": "4",
+        "maxOneWayTurnover": "4",
+        "minPostCostCashMinor": "-1000000000"
+      },
+      "costs": [
+        {
+          "id": "free",
+          "note": "Trading costs nothing.",
+          "tiers": [
+            {
+              "upToParticipation": null,
+              "marginalRate": "0"
+            }
+          ],
+          "impactCoefficient": "0",
+          "alphaScale": "0.05",
+          "riskAversion": "0.5"
+        },
+        {
+          "id": "steps-and-impact",
+          "note": "Three rates by share of the daily volume, and an impact that grows with the square.",
+          "tiers": [
+            {
+              "upToParticipation": "0.013",
+              "marginalRate": "0.0005"
+            },
+            {
+              "upToParticipation": "0.07",
+              "marginalRate": "0.002"
+            },
+            {
+              "upToParticipation": null,
+              "marginalRate": "0.009"
+            }
+          ],
+          "impactCoefficient": "0.015",
+          "alphaScale": "0.1",
+          "riskAversion": "1.75"
+        },
+        {
+          "id": "cost-only",
+          "note": "No score and no risk count, so any trade is a loss.",
+          "tiers": [
+            {
+              "upToParticipation": null,
+              "marginalRate": "0.001"
+            }
+          ],
+          "impactCoefficient": "0",
+          "alphaScale": "0",
+          "riskAversion": "0"
+        }
+      ],
+      "refusals": [
+        {
+          "id": "field-missing",
+          "set": [],
+          "remove": [
+            [
+              "jointPolicy",
+              "maxTradeShares"
+            ]
+          ],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-field",
+          "set": [
+            [
+              [
+                "jointPolicy",
+                "maxAssets"
+              ],
+              5
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-assurance",
+          "set": [
+            [
+              [
+                "requestedAssurance"
+              ],
+              "partial"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSURANCE_POLICY"
+        },
+        {
+          "id": "assurance-inside",
+          "set": [
+            [
+              [
+                "construction",
+                "requestedAssurance"
+              ],
+              "proof_required"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "ASSURANCE_POLICY"
+        },
+        {
+          "id": "no-asset",
+          "set": [
+            [
+              [
+                "construction",
+                "portfolio",
+                "positions"
+              ],
+              []
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "JOINT_ASSET_LIMIT"
+        },
+        {
+          "id": "same-asset-twice",
+          "set": [
+            [
+              [
+                "construction",
+                "portfolio",
+                "positions",
+                1,
+                "assetId"
+              ],
+              "A"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_ASSET"
+        },
+        {
+          "id": "holding-too-large",
+          "set": [
+            [
+              [
+                "construction",
+                "portfolio",
+                "positions",
+                0,
+                "currentShares"
+              ],
+              "1000000001"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "JOINT_SHARE_DOMAIN"
+        },
+        {
+          "id": "no-price",
+          "set": [
+            [
+              [
+                "construction",
+                "portfolio",
+                "positions",
+                0,
+                "priceMinor"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_DOMAIN"
+        },
+        {
+          "id": "no-portfolio-value",
+          "set": [
+            [
+              [
+                "construction",
+                "portfolio",
+                "navMinor"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_DOMAIN"
+        },
+        {
+          "id": "currency-in-small-letters",
+          "set": [
+            [
+              [
+                "construction",
+                "portfolio",
+                "currency"
+              ],
+              "usd"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_CURRENCY"
+        },
+        {
+          "id": "signal-of-unknown-asset",
+          "set": [
+            [
+              [
+                "construction",
+                "signals",
+                0,
+                "assetId"
+              ],
+              "Z"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "UNKNOWN_ASSET"
+        },
+        {
+          "id": "two-signals-for-one-asset",
+          "set": [
+            [
+              [
+                "construction",
+                "signals",
+                1,
+                "assetId"
+              ],
+              "A"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "DUPLICATE_SIGNAL"
+        },
+        {
+          "id": "signal-after-decision",
+          "set": [
+            [
+              [
+                "construction",
+                "signals",
+                1,
+                "asOf"
+              ],
+              "2026-07-01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "LOOK_AHEAD"
+        },
+        {
+          "id": "covariance-after-decision",
+          "set": [
+            [
+              [
+                "covarianceModel",
+                "asOf"
+              ],
+              "2026-07-01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "LOOK_AHEAD"
+        },
+        {
+          "id": "no-volatility",
+          "set": [
+            [
+              [
+                "construction",
+                "riskModel",
+                "annualisedVol",
+                "A"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NONPOSITIVE_VOLATILITY"
+        },
+        {
+          "id": "bounds-crossed",
+          "set": [
+            [
+              [
+                "construction",
+                "constraints",
+                "lower",
+                "A"
+              ],
+              "0.5"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "BOUNDS_ORDER"
+        },
+        {
+          "id": "net-band-crossed",
+          "set": [
+            [
+              [
+                "construction",
+                "constraints",
+                "minNet"
+              ],
+              "1.5"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NET_BAND_ORDER"
+        },
+        {
+          "id": "no-gross",
+          "set": [
+            [
+              [
+                "construction",
+                "targetGross"
+              ],
+              "0"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "GROSS_DOMAIN"
+        },
+        {
+          "id": "bound-missing",
+          "set": [],
+          "remove": [
+            [
+              "construction",
+              "constraints",
+              "upper",
+              "B"
+            ]
+          ],
+          "expectedErrorCode": "MISSING_ASSET"
+        },
+        {
+          "id": "second-cost-model",
+          "set": [
+            [
+              [
+                "construction",
+                "costModel",
+                "proportionalRate"
+              ],
+              "0.001"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "BASELINE_COST_MUST_BE_ZERO"
+        },
+        {
+          "id": "risk-aversion-below-zero",
+          "set": [
+            [
+              [
+                "construction",
+                "objective",
+                "riskAversion"
+              ],
+              "-1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NEGATIVE_DOMAIN"
+        },
+        {
+          "id": "turnover-below-zero",
+          "set": [
+            [
+              [
+                "jointPolicy",
+                "maxOneWayTurnover"
+              ],
+              "-0.1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "NEGATIVE_DOMAIN"
+        },
+        {
+          "id": "trade-limit-missing",
+          "set": [],
+          "remove": [
+            [
+              "jointPolicy",
+              "maxTradeShares",
+              "B"
+            ]
+          ],
+          "expectedErrorCode": "JOINT_LIQUIDITY_KEYS"
+        },
+        {
+          "id": "trade-limit-below-zero",
+          "set": [
+            [
+              [
+                "jointPolicy",
+                "maxTradeShares",
+                "A"
+              ],
+              "-1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "JOINT_LIQUIDITY_DOMAIN"
+        },
+        {
+          "id": "too-many-sets-asked",
+          "set": [
+            [
+              [
+                "jointPolicy",
+                "maxJointCandidates"
+              ],
+              20001
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "other-impact-power",
+          "set": [
+            [
+              [
+                "convexCostModel",
+                "impactExponent"
+              ],
+              "1.5"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "JOINT_QUADRATIC_PROFILE_REQUIRED"
+        },
+        {
+          "id": "unknown-impact-power",
+          "set": [
+            [
+              [
+                "convexCostModel",
+                "impactExponent"
+              ],
+              "3"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "IMPACT_EXPONENT_POLICY"
+        },
+        {
+          "id": "rate-falls",
+          "set": [
+            [
+              [
+                "convexCostModel",
+                "tiers"
+              ],
+              [
+                {
+                  "upToParticipation": "0.1",
+                  "marginalRate": "0.02"
+                },
+                {
+                  "upToParticipation": null,
+                  "marginalRate": "0.01"
+                }
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "COST_NOT_CONVEX"
+        },
+        {
+          "id": "steps-out-of-order",
+          "set": [
+            [
+              [
+                "convexCostModel",
+                "tiers"
+              ],
+              [
+                {
+                  "upToParticipation": "0.1",
+                  "marginalRate": "0.01"
+                },
+                {
+                  "upToParticipation": "0.1",
+                  "marginalRate": "0.02"
+                },
+                {
+                  "upToParticipation": null,
+                  "marginalRate": "0.03"
+                }
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "TIER_ORDER"
+        },
+        {
+          "id": "last-step-ends",
+          "set": [
+            [
+              [
+                "convexCostModel",
+                "tiers",
+                0,
+                "upToParticipation"
+              ],
+              "1"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "TIER_UNBOUNDED"
+        },
+        {
+          "id": "rate-above-price",
+          "set": [
+            [
+              [
+                "convexCostModel",
+                "tiers",
+                0,
+                "marginalRate"
+              ],
+              "1.01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "RATE_DOMAIN"
+        },
+        {
+          "id": "covariance-not-square",
+          "set": [
+            [
+              [
+                "covarianceModel",
+                "covariance"
+              ],
+              [
+                [
+                  "0.04",
+                  "0"
+                ]
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "COVARIANCE_DIMENSION"
+        },
+        {
+          "id": "covariance-not-symmetric",
+          "set": [
+            [
+              [
+                "covarianceModel",
+                "covariance",
+                0,
+                1
+              ],
+              "0.01"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "COVARIANCE_ASYMMETRIC"
+        },
+        {
+          "id": "covariance-impossible",
+          "set": [
+            [
+              [
+                "covarianceModel",
+                "covariance"
+              ],
+              [
+                [
+                  "0.04",
+                  "0.05"
+                ],
+                [
+                  "0.05",
+                  "0.04"
+                ]
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "COVARIANCE_NOT_PSD"
+        },
+        {
+          "id": "covariance-without-an-asset",
+          "set": [
+            [
+              [
+                "covarianceModel",
+                "assetIds"
+              ],
+              [
+                "A"
+              ]
+            ],
+            [
+              [
+                "covarianceModel",
+                "covariance"
+              ],
+              [
+                [
+                  "0.04"
+                ]
+              ]
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "MISSING_ASSET"
+        },
+        {
+          "id": "weight-as-a-percentage",
+          "set": [
+            [
+              [
+                "construction",
+                "constraints",
+                "maxGross"
+              ],
+              "60%"
+            ]
+          ],
+          "remove": [],
+          "expectedErrorCode": "INVALID_DECIMAL"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "complete listing in gfm_measures/gf_m75.py from the declared rules of strategy-joint-lots-1.0.0, in whole numbers and exact fractions of money: every whole number of shares in the trade limit is tried, not only lots; costs come from the first rate plus the rise in rate above each step; risk from squares and pairs of amounts; the best set is found by sorting; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 63,
+      "description": "Every hand-derived check of the frozen strategy-joint-lots-2026-12-27 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "status-mismatch-count",
+      "metricId": "status-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose status or reason differs from the listing, or cases of the grid outside the refusal list that return an error"
+    },
+    {
+      "id": "eligibility-mismatch-count",
+      "metricId": "eligibility-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Assets whose signal status differs, or that move although their signal cannot be used"
+    },
+    {
+      "id": "target-mismatch-count",
+      "metricId": "target-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Target or traded shares, weights or amounts of an asset that differ from the best set of the listing"
+    },
+    {
+      "id": "objective-mismatch-count",
+      "metricId": "objective-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Score, variance, risk, cost or net parts of the result, turnover or cash that differ from the listing"
+    },
+    {
+      "id": "cost-mismatch-count",
+      "metricId": "cost-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Step costs, impact costs or totals that differ, or a cost that is not charged exactly once"
+    },
+    {
+      "id": "residual-mismatch-count",
+      "metricId": "residual-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Remaining room under any limit that differs from the listing or lies below zero, or a budget that does not add up"
+    },
+    {
+      "id": "search-count-mismatch-count",
+      "metricId": "search-count-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Numbers of listed, allowed and rejected sets, or the first limit that rejects them, that differ from the listing"
+    },
+    {
+      "id": "currency-scale-mismatch-count",
+      "metricId": "currency-scale-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which seven times every price and amount does not give the same shares, seven times every amount and the same fractions"
+    },
+    {
+      "id": "share-split-mismatch-count",
+      "metricId": "share-split-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which a split of every share into ten does not give ten times the shares and the same money and fractions"
+    },
+    {
+      "id": "asset-order-dependence-count",
+      "metricId": "asset-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which the order of assets, signals or the covariance table changes the result"
+    },
+    {
+      "id": "wider-limit-loss-count",
+      "metricId": "wider-limit-loss-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which wider limits on size, turnover and cash give a lower result or none"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code or reason"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return positions"
+    },
+    {
+      "metricId": "infeasible-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid without an allowed set"
+    },
+    {
+      "metricId": "listed-set-count",
+      "unit": "sets",
+      "method": "sets of positions listed in all compared executions"
+    },
+    {
+      "metricId": "frozen-position-count",
+      "unit": "positions",
+      "method": "positions kept because their signal could not be used, in compared executions"
+    },
+    {
+      "metricId": "realised-net-return",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted record of market prices is part of this study"
+    },
+    {
+      "metricId": "signal-forecast-error",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted record of outcomes is part of this study"
+    }
+  ]
+}
