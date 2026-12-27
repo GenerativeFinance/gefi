@@ -12,7 +12,7 @@ import { FirstVisit, NOTICE_VERSION, PERSONAL_ERRORS, PersonalError, RunList, Ru
 import { createApp } from "../index.js";
 import { createRequestQuota, type RequestQuota } from "../request-quota.js";
 import { isPersonalRoute } from "./routes.js";
-import { WORKSPACE_CAP, checkPersonalSession, createWorkspace, listRuns, personalWorkspacesOffered, readRun, readRunVersion, readWorkspace, saveRun,
+import { WORKSPACE_CAP, checkPersonalSession, createWorkspace, keyedDigest, listRuns, personalWorkspacesOffered, readRun, readRunVersion, readWorkspace, saveRun,
   visitorMark, workspaceLimit } from "./workspace.js";
 
 const TENANT = "12560000-0000-4000-8000-0000000000aa";
@@ -227,8 +227,12 @@ describe("the service functions", () => {
     const saved = saveRun(state, { idempotencyKey: key(), body: save() });
     expect(saved.status).toBe(201);
     const view = RunVersionView.parse(saved.body), engine = exampleRunway(SIX);
-    expect(view).toMatchObject({ displayId: "RUN-0001", version: 1, previousVersion: null, reproduced: true, inputs: SIX,
-      inputDigest: engine.inputDigest, resultDigest: engine.resultDigest, summary: engine.summary });
+    expect(view).toMatchObject({ displayId: "RUN-0001", version: 1, previousVersion: null, reproduced: true, inputs: SIX, summary: engine.summary });
+    // The digests are the engine's, keyed with a random value that no answer and no event holds.
+    const { digestKey } = state.runs[0]!;
+    expect(digestKey).toMatch(/^[a-f0-9]{64}$/);
+    expect([view.inputDigest, view.resultDigest]).toEqual([keyedDigest({ digestKey }, engine.inputDigest), keyedDigest({ digestKey }, engine.resultDigest)]);
+    for (const plain of [engine.inputDigest, engine.resultDigest, digestKey!]) expect(JSON.stringify([saved.body, state.auditEvents])).not.toContain(plain);
     expect(state.runs).toHaveLength(1);
     expect(state.runs[0]).toMatchObject({ runNumber: 1, version: 1, previousId: null, dataClass: "synthetic", engine: "example-runway-1", noticeVersion: NOTICE_VERSION,
       workspaceId: state.workspace!.id, identitySubject: "github|9001", erasedAt: null });
@@ -238,14 +242,20 @@ describe("the service functions", () => {
     expect(withoutIds(JSON.stringify(event))).not.toMatch(/250000|40000|90000|A-0|closingCash|github\||9001|@/);
   });
 
-  it("every vector of the engine saves with the engine's digests", () => {
+  it("two saves of the same figures carry different digests, so neither tells that the other holds the same figures", () => {
+    const state = withWorkspace();
+    for (let n = 0; n < 2; n++) expect(saveRun(state, { idempotencyKey: key(), body: save() }).status).toBe(201);
+    for (const name of ["inputDigest", "resultDigest", "requestDigest", "digestKey"] as const) expect(state.runs[0]![name], name).not.toBe(state.runs[1]![name]);
+  });
+
+  it("every vector of the engine saves with the engine's digests, keyed", () => {
     const vectors = JSON.parse(readFileSync(new URL("../../../../packages/calc/src/example-runway.vectors.json", import.meta.url), "utf8")) as { cases: { id: string; inputs: Record<string, number> }[] };
     expect(vectors.cases.length).toBeGreaterThan(0);
     const state = withWorkspace();
     for (const vector of vectors.cases) {
       const saved = saveRun(state, { idempotencyKey: key(), body: save(vector.inputs) });
       expect(saved.status, vector.id).toBe(201);
-      expect(RunVersionView.parse(saved.body)).toMatchObject({ resultDigest: exampleRunway(vector.inputs).resultDigest, reproduced: true });
+      expect(RunVersionView.parse(saved.body)).toMatchObject({ resultDigest: keyedDigest(state.runs.at(-1)!, exampleRunway(vector.inputs).resultDigest), reproduced: true });
     }
   });
 
@@ -331,7 +341,7 @@ describe("the service functions", () => {
     saveRun(state, { idempotencyKey: key(), body: save({ ...SIX, "A-01": 2 }) });
     state.runs[0] = { ...state.runs[0]!, resultDigest: "f".repeat(64) };
     expect(RunVersionView.parse(readRunVersion(state, "RUN-0001", "1").body).reproduced).toBe(false);
-    state.runs[1] = { ...state.runs[1]!, inputs: null, summary: null, erasedAt: new Date() };
+    state.runs[1] = { ...state.runs[1]!, inputs: null, summary: null, digestKey: null, erasedAt: new Date() };
     expect(readRunVersion(state, "RUN-0002", "1")).toEqual({ status: 404, body: { error: "not_found" } });
     expect(RunList.parse(listRuns(state).body).runs.map(run => run.displayId)).toEqual(["RUN-0001"]);
   });

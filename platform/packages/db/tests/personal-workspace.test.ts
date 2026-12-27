@@ -70,7 +70,7 @@ const workspaceRow = (subject: string, over: Partial<PersonalWorkspaceRow> = {})
 const runRow = (workspace: PersonalWorkspaceRow, over: Partial<PersonalRunRow> = {}): PersonalRunRow => ({
   id: randomUUID(), organizationId: workspace.organizationId, workspaceId: workspace.id, identitySubject: workspace.identitySubject,
   runNumber: 1, version: 1, previousId: null, engine: "example-runway-1", inputs: { ...SIX }, summary: { ...SUMMARY },
-  inputDigest: sha("inputs"), resultDigest: sha("result"), dataClass: "synthetic", noticeVersion: "pilot-notice-1", consentedAt: new Date(),
+  digestKey: sha(randomUUID()), inputDigest: sha("inputs"), resultDigest: sha("result"), dataClass: "synthetic", noticeVersion: "pilot-notice-1", consentedAt: new Date(),
   requestKeyDigest: sha(randomUUID()), requestDigest: sha("request"), createdAt: new Date(), erasedAt: null, ...over });
 const sessionRow = (subject: string, over: Partial<PersonalSessionRow> = {}): PersonalSessionRow => {
   const createdAt = new Date();
@@ -275,7 +275,7 @@ describe.skipIf(!url)("personal workspace storage against PostgreSQL as the appl
   it("refuses every rewrite or deletion of a saved run; only erasing its figures once is allowed", async () => {
     const own = { org: ORG, subject: A };
     for (const change of ["summary = '{}'::jsonb", `inputs = '{"A-01":1,"A-02":1,"A-03":0,"A-04":0,"A-05":1,"A-06":0}'::jsonb`, "version = 5", "result_digest = repeat('f', 64)",
-      "created_at = now()", "data_class = 'synthetic', run_number = 3", "erased_at = now()", "inputs = null, summary = null", "identity_subject = 'google|synthetic-person-b'"])
+      "created_at = now()", "data_class = 'synthetic', run_number = 3", "erased_at = now()", "inputs = null, summary = null", "digest_key = null", "digest_key = repeat('a', 64)", "erased_at = now(), inputs = null, summary = null", "identity_subject = 'google|synthetic-person-b'"])
       expect(await refused(own, sql => sql.unsafe(`update personal_runs set ${change} where id = '${runA1.id}'`)), change).toBe("23514");
     expect(await refused(own, sql => sql`delete from personal_runs where id = ${runA1.id}`)).toBe("23514");
     // The superuser is refused by the same trigger.
@@ -283,14 +283,14 @@ describe.skipIf(!url)("personal workspace storage against PostgreSQL as the appl
     await expect(admin`update personal_runs set summary = '{}'::jsonb where id = ${runA1.id}`).rejects.toMatchObject({ code: "23514" });
     // The one transition, tried inside a probe that rolls back: figures gone, ids and digests kept, and no second change.
     expect(await probe(own, async sql => {
-      const erased = await sql`update personal_runs set erased_at = now(), inputs = null, summary = null where id = ${runA1.id}
-        returning inputs, summary, result_digest, run_number, version`;
+      const erased = await sql`update personal_runs set erased_at = now(), inputs = null, summary = null, digest_key = null where id = ${runA1.id}
+        returning inputs, summary, digest_key, result_digest, run_number, version`;
       await sql`savepoint erased`;
       const again = await code(() => sql`update personal_runs set erased_at = now() where id = ${runA1.id}`);
       await sql`rollback to savepoint erased`;
       const restore = await code(() => sql`update personal_runs set erased_at = null, inputs = '{}'::jsonb, summary = '{}'::jsonb where id = ${runA1.id}`);
       return { erased: erased[0], again, restore };
-    })).toEqual({ erased: { inputs: null, summary: null, resultDigest: runA1.resultDigest, runNumber: 1, version: 1 }, again: "23514", restore: "23514" });
+    })).toEqual({ erased: { inputs: null, summary: null, digestKey: null, resultDigest: runA1.resultDigest, runNumber: 1, version: 1 }, again: "23514", restore: "23514" });
     // The unit of work writes no change to a stored run and drops none. The one exception is erasing a whole run (the last
     // suite in this file): this run has a second version that keeps its figures, so erasing version 1 alone is refused.
     await expect(personal(A, async state => { state.runs[0]!.summary = { closingCash: 0 }; })).rejects.toThrow("personal_run_append_only");
@@ -1407,7 +1407,7 @@ describe.skipIf(!url)("stored private reports and erasing a run against PostgreS
   });
 
   it("erasing a run through the unit of work removes the figures of every version at once, keeps ids and digests, and is neither repeated nor undone", async () => {
-    const erase = (rows: PersonalRunRow[], at = new Date()) => { for (const row of rows) { row.erasedAt = at; row.inputs = null; row.summary = null; } };
+    const erase = (rows: PersonalRunRow[], at = new Date()) => { for (const row of rows) { row.erasedAt = at; row.inputs = null; row.summary = null; row.digestKey = null; } };
     // One version of two, an erasure that changes anything else, or one that adds a version with figures, is refused.
     await expect(mine(RA, async state => { erase([state.runs[0]!]); })).rejects.toThrow("personal_run_append_only");
     await expect(mine(RA, async state => { erase([state.runs[1]!]); })).rejects.toThrow("personal_run_append_only");
@@ -1424,6 +1424,9 @@ describe.skipIf(!url)("stored private reports and erasing a run against PostgreS
       { id: firstA.id, run_number: 1, version: 1, inputs: null, summary: null, erased_at: at, input_digest: firstA.inputDigest, result_digest: firstA.resultDigest, previous_id: null },
       { id: secondA.id, run_number: 1, version: 2, inputs: null, summary: null, erased_at: at, input_digest: secondA.inputDigest, result_digest: secondA.resultDigest, previous_id: firstA.id },
     ]);
+    // The key of the digests is gone too, and an erased run gets no new version, whoever writes it.
+    expect((await admin`select count(digest_key)::int as n from personal_runs where identity_subject = ${RA}`)[0]!.n).toBe(0);
+    await expect(mine(RA, async state => { state.runs.push(runRow(spaceA, { version: 3, previousId: secondA.id })); })).rejects.toMatchObject({ code: "23514" });
     // A later unit of work reads the same: no figure, the same ids and digests.
     expect((await mine(RA, async state => structuredClone(state.runs))).map(row => [row.id, row.inputs, row.summary, row.erasedAt, row.resultDigest]))
       .toEqual([[firstA.id, null, null, at, firstA.resultDigest], [secondA.id, null, null, at, secondA.resultDigest]]);

@@ -610,6 +610,18 @@ try {
       assert.equal(await region.getByRole("button", { name: "Cancel this change" }).count(), 0);
       assert.equal(await fits(), true);
       await tab.screenshot({ path: `${output}/input-change-record-320.png`, fullPage: true });
+      // The same values proposed again after the page's own proposal was cancelled make a new change, not the closed one.
+      const send = region.getByRole("button", { name: "Propose input change" }), proposed = region.getByRole("status").filter({ hasText: "Change proposed." });
+      const shownId = () => region.getByTestId("input-change-id").textContent();
+      await send.click(); await proposed.waitFor();
+      const second = await shownId();
+      await region.getByLabel("Cancellation reason").fill("Wrong month");
+      await region.getByRole("button", { name: "Cancel this change" }).click();
+      await region.getByRole("status").filter({ hasText: "Change cancelled." }).waitFor();
+      await region.getByRole("button", { name: "Use these values in a new proposal" }).click();
+      await region.getByRole("status").filter({ hasText: "Nothing has been sent." }).waitFor();
+      await send.click(); await proposed.waitFor();
+      assert.notEqual(await shownId(), second, "a cancelled change is not returned as a new proposal");
       journey.push("320 px: proposal shows in force 3,000.00, proposed 3,200.50, difference 200.50; rejected change shows its review reason; approved change refused as out of date after another apply (v3), stays open, copied into the form with no POST and focus on the amount; cancelled with a reason");
       await record.close();
     }

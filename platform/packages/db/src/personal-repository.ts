@@ -93,8 +93,8 @@ export function personalUnitOfWork(client: postgres.Sql): PersonalUnitOfWork {
         for (const row of state.runs) {
           const old = oldRuns.get(row.id);
           if (!old || same(old, row)) continue;
-          if (old.erasedAt || !row.erasedAt || row.inputs !== null || row.summary !== null
-            || !same({ ...old, inputs: null, summary: null, erasedAt: null }, { ...row, erasedAt: null })) return fail("personal_run_append_only");
+          if (old.erasedAt || !row.erasedAt || row.inputs !== null || row.summary !== null || row.digestKey !== null
+            || !same({ ...old, inputs: null, summary: null, digestKey: null, erasedAt: null }, { ...row, erasedAt: null })) return fail("personal_run_append_only");
           erasures.push({ id: row.id, runNumber: row.runNumber, erasedAt: row.erasedAt });
         }
         // A run is erased whole: no version of it keeps its figures, and none is added in the same request.
@@ -106,7 +106,7 @@ export function personalUnitOfWork(client: postgres.Sql): PersonalUnitOfWork {
         }
         for (const erased of erasures) {
           // Ids, numbers and digests stay; the trigger of migration 0060 allows exactly this change, once.
-          const updated = await sql`update personal_runs set inputs = null, summary = null, erased_at = ${erased.erasedAt}
+          const updated = await sql`update personal_runs set inputs = null, summary = null, digest_key = null, erased_at = ${erased.erasedAt}
             where id = ${erased.id} and organization_id = ${tenant} and identity_subject = ${subject} and erased_at is null returning id`;
           if (updated.length !== 1) return fail("personal_run_erasure_conflict");
         }

@@ -80,6 +80,7 @@ const SAVE_REFUSALS: Partial<Record<PersonalErrorCode, string>> = {
   unchanged_inputs: "These inputs equal the latest saved version, so there is nothing new to save. Nothing was saved.",
   notice_required: "The synthetic-data notice has changed since this page was loaded. Reload the page, read the notice and save again. Nothing was saved.",
   run_limit_reached: "My workspace keeps at most 200 saved versions, erased ones included, and that limit is reached. Nothing was saved.",
+  run_erased: "The figures of this run were erased, so it gets no new version. Nothing was saved. To keep these inputs, save them as a new run from the example.",
   personal_store_failed: "The workspace service could not store this just now. Nothing was saved. You can try again.",
 };
 

@@ -15,7 +15,7 @@ import { REPORT_ERRORS, REPORT_EXPORT_LABELS, REPORT_OMISSIONS, REPORT_VERSION_L
 import { NOTICE_VERSION } from "@gefi/schemas/domain/personal-workspace";
 import { createApp } from "../index.js";
 import { createReport, eraseRun, exportReport, listReports, readReport, reportView, saveReportVersion, selfCheckReport } from "./reports.js";
-import { createWorkspace, saveRun } from "./workspace.js";
+import { createWorkspace, keyedDigest, saveRun } from "./workspace.js";
 
 const TENANT = "12560000-0000-4000-8000-0000000000ab";
 const SIX = { "A-01": 250000, "A-02": 40000, "A-03": 0.06, "A-04": 0.7, "A-05": 90000, "A-06": 0.01 };
@@ -402,7 +402,7 @@ describe("the self-check and the export", () => {
       inputDigest: v2.inputDigest, resultDigest: v2.resultDigest, recalculated: true });
     // Every figure is the engine's own calculation from the stored inputs.
     const again = exampleRunway(v2.inputs), earlier = exampleRunway(v1.inputs);
-    expect(again.resultDigest).toBe(v2.resultDigest);
+    expect(keyedDigest(store.person("github|9001").runs.find(row => row.id === v2.recordId)!, again.resultDigest)).toBe(v2.resultDigest);
     expect(document.answer).toEqual(again.summary);
     expect(document.inputs).toEqual(v2.inputs);
     expect(document.monthly).toEqual(again.periods.map(period => ({ month: period.month, label: period.label, cash: period.cash })));
@@ -582,20 +582,38 @@ describe("erasing a run", () => {
     expect((await call("GET", "/v1/personal/reports/RPT-0001/versions/3/export", "Bearer gho_A")).status).toBe(200);
   });
 
-  it("erases only what still holds figures, once: a version saved after an erasure is erased by the next request and the first keeps its time", () => {
+  it("leaves nothing that tells a right guess at the erased figures from a wrong one", () => {
+    const state = stateWithRuns(), figures = state.runs.map(row => row.inputs as typeof SIX), requests = state.runs.map(row => row.requestDigest);
+    // While the run holds its figures the key is there, and the right figures do match.
+    expect(keyedDigest(state.runs[0]!, exampleRunway(figures[0]!).inputDigest)).toBe(state.runs[0]!.inputDigest);
+    expect(eraseRun(state, "RUN-0001", { body: ERASE }).status).toBe(200);
+    // Everything that stays: the rows, the report rows and the events.
+    const kept = JSON.stringify([state.runs, state.reports, state.auditEvents]);
+    for (const row of state.runs) expect(keyedDigest(row, "0".repeat(64))).toBeNull();
+    for (const inputs of figures) {
+      const right = exampleRunway(inputs);
+      for (const digest of [right.inputDigest, right.resultDigest, sha(JSON.stringify(inputs))]) expect(kept).not.toContain(digest);
+    }
+    // The digests themselves stay, as the owner decided.
+    for (const digest of requests) expect(kept).toContain(digest);
+  });
+
+  it("erases a run once: a repeat keeps the first time, and an erased run gets no new version", () => {
     const state = stateWithRuns(), first = new Date("2026-12-25T10:00:00.000Z"), later = new Date("2026-12-25T11:00:00.000Z");
     expect(eraseRun(state, "RUN-0001", { body: ERASE }, { now: first }).status).toBe(200);
-    expect(state.auditEvents.filter(event => event.kind === "personal_run.erased")).toHaveLength(2);
-    // The run routes (S3) let a new version follow an erased one.
-    expect(saveRun(state, { idempotencyKey: key(), body: save({ ...SIX, "A-01": 5 }, { runId: "RUN-0001", version: 2 }) }).status).toBe(201);
-    // A page that shows two versions does not erase the third unseen.
-    expect(eraseRun(state, "RUN-0001", { body: ERASE }, { now: later })).toEqual({ status: 409, body: { error: "version_conflict" } });
-    expect(state.runs.map(row => row.inputs === null)).toEqual([true, true, false]);
-    const answer = eraseRun(state, "RUN-0001", { body: { ...ERASE, latestVersion: 3 } }, { now: later });
+    // A page left open in another tab can still ask for one.
+    for (const version of [1, 2]) expect(saveRun(state, { idempotencyKey: key(), body: save({ ...SIX, "A-01": 5 }, { runId: "RUN-0001", version }) }))
+      .toEqual({ status: 409, body: { error: "run_erased" } });
+    expect(state.runs).toHaveLength(2);
+    // A page that shows other versions than there are erases nothing.
+    expect(eraseRun(state, "RUN-0001", { body: { ...ERASE, latestVersion: 3 } }, { now: later })).toEqual({ status: 409, body: { error: "version_conflict" } });
+    const answer = eraseRun(state, "RUN-0001", { body: ERASE }, { now: later });
     if (answer.status !== 200) throw new Error("expected the erasure");
-    expect(answer.body.versions.map(version => [version.version, version.erasedAt])).toEqual([[1, first.toISOString()], [2, first.toISOString()], [3, later.toISOString()]]);
-    expect(state.auditEvents.filter(event => event.kind === "personal_run.erased").map(event => event.payload.version)).toEqual([1, 2, 3]);
-    expect(state.runs.map(row => [row.inputs, row.summary])).toEqual([[null, null], [null, null], [null, null]]);
+    expect(answer.body.versions.map(version => [version.version, version.erasedAt])).toEqual([[1, first.toISOString()], [2, first.toISOString()]]);
+    expect(state.auditEvents.filter(event => event.kind === "personal_run.erased").map(event => event.payload.version)).toEqual([1, 2]);
+    expect(state.runs.map(row => [row.inputs, row.summary, row.digestKey])).toEqual([[null, null, null], [null, null, null]]);
+    // The same figures as a new run are a new record with its own number.
+    expect(saveRun(state, { idempotencyKey: key(), body: save() })).toMatchObject({ status: 201, body: { displayId: "RUN-0002", version: 1 } });
     // Without a workspace there is no run to name.
     expect(eraseRun({ ...state, workspace: null }, "RUN-0001", { body: ERASE })).toEqual({ status: 404, body: { error: "not_found" } });
   });

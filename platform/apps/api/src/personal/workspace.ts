@@ -5,7 +5,7 @@
 // Owner's answers of 25 Dec 2026 that this file carries out (counsel has not reviewed any of them): a personal
 // workspace is keyed by the verified identity and visible to no organisation member (answers 1 and 6), and it is off by
 // default with a cap of 25 workspaces for the pilot (answer 2).
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { appendAuditEvent } from "@gefi/audit-events";
 import { ExampleRunwayInputError, exampleRunway } from "@gefi/calc";
 import type { PersonalRunRow, PersonalState, PersonalWorkspaceRow } from "@gefi/db";
@@ -73,6 +73,13 @@ export function workspaceView(row: PersonalWorkspaceRow): WorkspaceView {
   return { workspaceId: row.id, name: WORKSPACE_NAME, visibility: "only_you", dataClass: PERSONAL_DATA_CLASS, noticeVersion: row.noticeVersion, createdAt: iso(row.createdAt) };
 }
 
+/**
+ * A digest as this row keeps it: keyed with the row's own random key. The figures are a few round numbers, so a plain digest
+ * would let someone who knows five of them find the sixth by trying. An erasure removes the key. Null once it is gone.
+ */
+export const keyedDigest = (row: Pick<PersonalRunRow, "digestKey">, digest: string) =>
+  row.digestKey ? createHmac("sha256", Buffer.from(row.digestKey, "hex")).update(digest, "utf8").digest("hex") : null;
+
 /** One stored version as the contract shows it, calculated again from the stored inputs. Null for a version whose figures were erased. */
 export function runView(row: PersonalRunRow): RunVersionView | null {
   const inputs = SixInputs.safeParse(row.inputs), summary = RunSummary.safeParse(row.summary);
@@ -80,7 +87,7 @@ export function runView(row: PersonalRunRow): RunVersionView | null {
   let reproduced = false;
   try {
     const again = exampleRunway(inputs.data);
-    reproduced = again.inputDigest === row.inputDigest && again.resultDigest === row.resultDigest && canonical(again.summary) === canonical(summary.data);
+    reproduced = keyedDigest(row, again.inputDigest) === row.inputDigest && keyedDigest(row, again.resultDigest) === row.resultDigest && canonical(again.summary) === canonical(summary.data);
   } catch { /* stored inputs the engine no longer accepts are shown as not reproduced */ }
   return {
     displayId: displayRunId(row.runNumber), version: row.version, recordId: row.id, engine: PERSONAL_ENGINE, dataClass: PERSONAL_DATA_CLASS,
@@ -133,7 +140,7 @@ export function saveRun(state: PersonalState, request: { idempotencyKey: string 
   try { requestDigest = sha256(canonical(request.body)); } catch { return invalid(); }
   const held = state.runs.find(row => row.requestKeyDigest === requestKeyDigest);
   if (held) {
-    const view = held.requestDigest === requestDigest ? runView(held) : null;
+    const view = held.requestDigest === keyedDigest(held, requestDigest) ? runView(held) : null;
     return view ? { status: 200, body: view } : refuse("idempotency_conflict");
   }
   if (staleNotice(request.body)) return refuse("notice_required");
@@ -147,6 +154,8 @@ export function saveRun(state: PersonalState, request: { idempotencyKey: string 
     const versions = state.runs.filter(row => displayRunId(row.runNumber) === runId).sort((a, b) => a.version - b.version);
     const latest = versions.at(-1);
     if (!latest || !versions.some(row => row.version === basedOn)) return refuse("not_found");
+    // A run is erased whole. Saving into it again would put figures back under a number the person was told is empty.
+    if (latest.erasedAt) return refuse("run_erased");
     if (latest.version !== basedOn) return refuse("version_conflict");
     if (latest.inputs && INPUT_IDS.every(id => latest.inputs![id] === parsed.data.inputs[id])) return refuse("unchanged_inputs");
     runNumber = latest.runNumber; version = latest.version + 1; previousId = latest.id;
@@ -160,13 +169,14 @@ export function saveRun(state: PersonalState, request: { idempotencyKey: string 
   const summary = RunSummary.safeParse(calculated.summary);
   if (!summary.success) throw new Error("personal_run_summary_outside_contract");
   const now = options.now ?? new Date();
+  const digestKey = randomBytes(32).toString("hex"), keyed = (digest: string) => keyedDigest({ digestKey }, digest)!;
   const row: PersonalRunRow = {
     id: (options.newId ?? randomUUID)(), organizationId: state.organizationId, workspaceId: workspace.id, identitySubject: state.subject,
     runNumber, version, previousId, engine: PERSONAL_ENGINE,
     inputs: Object.fromEntries(INPUT_IDS.map(id => [id, calculated.inputs[id]])), summary: { ...summary.data },
-    inputDigest: calculated.inputDigest, resultDigest: calculated.resultDigest,
+    digestKey, inputDigest: keyed(calculated.inputDigest), resultDigest: keyed(calculated.resultDigest),
     dataClass: PERSONAL_DATA_CLASS, noticeVersion: parsed.data.noticeVersion, consentedAt: now,
-    requestKeyDigest, requestDigest, createdAt: now, erasedAt: null,
+    requestKeyDigest, requestDigest: keyed(requestDigest), createdAt: now, erasedAt: null,
   };
   const view = runView(row);
   if (!view) throw new Error("personal_run_view_outside_contract");

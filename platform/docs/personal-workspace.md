@@ -111,7 +111,8 @@ belongs in the #1287 review.
 | `verified_email_required` | 403 | The identity provider has not verified the account's email address |
 | `sign_in_already_used` | 409 | That sign-in already opened a session. Sign in again |
 | `self_check_required` | 409 | The owner's own checks are not recorded for this exact report version |
-| `run_erased`, `run_not_reproduced` | 409 | The cited run's figures were erased, or do not give the stored result again |
+| `run_erased` | 409 | The run's figures were erased. It gets no new version, and no draft can cite it |
+| `run_not_reproduced` | 409 | The cited run's figures do not give the stored result again |
 | `audience_unavailable` | 409 | A report for anyone other than "Only you" |
 | `unchanged_report`, `report_limit_reached` | 409 | Nothing changed since the last version, or 200 versions are kept |
 
@@ -155,11 +156,12 @@ Given by the owner on 25 Dec 2026. Counsel has not reviewed any of them.
   identity, no email) go into the deployment's audit chain and appear in that organization's exported chain.
 - **Backups.** A database backup made before an erasure still holds the figures until that backup is deleted. How long backups are kept
   belongs to the retention decision (#1253).
-- **Digests outlive an erasure.** They are plain SHA-256 values of the six inputs, the result and the request. The figures cannot be
-  read from them, but a guess can be checked: whoever knows five of the six inputs finds the last one by trying. Review this before
-  the customer-data gate (#1287) lets anything but synthetic figures in.
-- **A page open in another tab.** It keeps showing a run that was erased meanwhile until it is loaded again, and a new version can still
-  be saved from it. That version holds figures under the erased run's number, and the list shows it. Erasing the run again removes them.
+- **Digests outlive an erasure, their key does not.** Every digest that covers figures is keyed with a random value kept in that
+  version's row. Erasing the run removes the value, so nobody can test guesses at the erased figures against the digests that stay
+  in the record, the report drafts or the audit chain. A digest therefore shows that a record is unchanged; it cannot be recalculated
+  from the six inputs outside the service. A backup made before the erasure still holds the key with the figures.
+- **A page open in another tab.** It keeps showing a run that was erased meanwhile until it is loaded again. A new version saved
+  from it is refused with `run_erased`: an erased run gets no new version.
 - **Exit packages.** An organization's exit package lists the five personal tables as withheld, with their row counts only.
   No personal row leaves in it, and it does not close a personal workspace or a personal session.
 - **"Built" is not "live".** Until the owner sets the secrets, a staging owner API and the switch, none of this is reachable on

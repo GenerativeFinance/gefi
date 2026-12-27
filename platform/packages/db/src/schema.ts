@@ -1200,6 +1200,7 @@ export const personalRuns = pgTable("personal_runs", {
   engine: text("engine").notNull(),
   inputs: jsonb("inputs"),
   summary: jsonb("summary"),
+  digestKey: text("digest_key"),
   inputDigest: text("input_digest").notNull(),
   resultDigest: text("result_digest").notNull(),
   dataClass: text("data_class").notNull(),
