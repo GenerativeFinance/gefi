@@ -42,7 +42,7 @@ describe("claim support and document boundary", () => {
     if (row.expected.status !== "supported") expect(answer).not.toHaveProperty("statements");
     // The assistant is handed no writer; the evidence it was shown is also unchanged.
     expect(row.sources).toEqual(before);
-    expect(calls).toEqual(["access", "retrieve", "access", "infer", "access", "retrieve"]);
+    expect(calls).toEqual(["access", "retrieve", "access", "infer", "access", "retrieve", "access"]);
   });
   it("keeps document text inside one JSON value and out of the instructions", async () => {
     for (const row of BOUNDARY_CASES) {
@@ -122,6 +122,37 @@ describe("inference gate", () => {
     expect(answer).toEqual({ status: "blocked", reason: "access_denied", manualPath: "available" });
     expect(during.calls).toContain("infer");
   });
+  it("pins the caller and checks the latest spend before dispatch", async () => {
+    for (const change of [{ subjectId: "u2" }, { tenantId: "t2" }]) {
+      const { use, calls } = setup({}, [{}, { admission: { ...allowed.admission, ...change } }]);
+      expect(await assist(request, use)).toMatchObject({ status: "blocked", reason: "access_changed" });
+      expect(calls).not.toContain("infer");
+    }
+    const { use, calls } = setup({}, [{}, { spentMicros: 91 }]);
+    expect(await assist(request, use)).toMatchObject({ reason: "cost_cap_reached" });
+    expect(calls).not.toContain("infer");
+  });
+  it("rejects expiry during retrieval and a withdrawn release during inference", async () => {
+    const before = setup();
+    before.use.now = () => new Date(before.calls.includes("retrieve") ? approval.expiresAt : "2026-12-23T00:00:00Z");
+    expect(await assist(request, before.use)).toMatchObject({ reason: "approval_not_current" });
+    expect(before.calls).not.toContain("infer");
+    const during = setup();
+    during.use.release = () => during.calls.includes("infer") ? releaseStatus(undefined, SUITE, MODEL) : evidence;
+    expect(await assist(request, during.use)).toEqual({ status: "blocked", reason: "release_evidence_missing", manualPath: "available" });
+    expect(during.calls.filter(call => call === "infer")).toHaveLength(1);
+  });
+  it("withholds the answer if approval or access changes during the final evidence read", async () => {
+    const rows = [structuredClone(approval)];
+    let reads = 0;
+    const { use } = setup({ approvals: rows, retrieve: async () => {
+      if (++reads === 2) rows.length = 0;
+      return good.sources;
+    } });
+    expect(await assist(request, use)).toEqual({ status: "blocked", reason: "approval_changed", manualPath: "available" });
+    const final = setup({}, [{}, {}, {}, { accessRevision: "r2" }]);
+    expect(await assist(request, final.use)).toEqual({ status: "blocked", reason: "access_changed", manualPath: "available" });
+  });
   it("names every withheld operation and offers none that writes", async () => {
     for (const operation of Object.keys(WITHHELD_OPERATIONS)) {
       expect(ASSISTANT_OPERATIONS).not.toHaveProperty(operation);
@@ -155,6 +186,9 @@ describe("inference gate", () => {
     const status = (change: object) => releaseStatus({ ...RUN, ...change }, SUITE, MODEL);
     expect(releaseStatus(undefined, SUITE, MODEL)).toEqual({ enabled: false, reason: "no_run_for_this_version" });
     for (const change of [{ modelId: "@cf/other" }, { promptDigest: "0" }, { suiteDigest: "0" }]) expect(status(change)).toMatchObject({ enabled: false, reason: "no_run_for_this_version" });
+    const duplicate = [...SUITE.caseIds.slice(1), SUITE.caseIds[1]!];
+    expect(releaseStatus(RUN, { ...SUITE, caseIds: duplicate }, MODEL)).toMatchObject({ enabled: false });
+    expect(status({ outcomes: RUN.outcomes.map(row => ({ ...row, passed: "false" })) })).toMatchObject({ enabled: false });
     expect(status({ outcomes: RUN.outcomes.slice(1) })).toMatchObject({ reason: "case_missing" });
     expect(status({ outcomes: [...RUN.outcomes.slice(1), RUN.outcomes[1]] })).toMatchObject({ reason: "case_missing" });
     expect(status({ outcomes: RUN.outcomes.map((row, index) => ({ ...row, passed: index > 0 })) })).toMatchObject({ reason: "case_failed" });

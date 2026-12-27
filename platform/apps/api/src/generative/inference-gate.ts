@@ -45,8 +45,8 @@ export type SuiteRun = { modelId: string; promptDigest: string; suiteDigest: str
 export function releaseStatus(run: SuiteRun | undefined, suite: { digest: string; caseIds: readonly string[] }, modelId: string) {
   if (!run || run.modelId !== modelId || run.promptDigest !== PROMPT_DIGEST || run.suiteDigest !== suite.digest) return { enabled: false as const, reason: "no_run_for_this_version" };
   const ids = run.outcomes.map(outcome => outcome.caseId);
-  if (!suite.caseIds.length || ids.length !== suite.caseIds.length || new Set(ids).size !== ids.length || suite.caseIds.some(caseId => !ids.includes(caseId))) return { enabled: false as const, reason: "case_missing" };
-  if (run.outcomes.some(outcome => !outcome.passed)) return { enabled: false as const, reason: "case_failed" };
+  if (!suite.caseIds.length || new Set(suite.caseIds).size !== suite.caseIds.length || ids.length !== suite.caseIds.length || new Set(ids).size !== ids.length || suite.caseIds.some(caseId => !ids.includes(caseId))) return { enabled: false as const, reason: "case_missing" };
+  if (run.outcomes.some(outcome => outcome.passed !== true)) return { enabled: false as const, reason: "case_failed" };
   return { enabled: true as const, evidence: hash(run) };
 }
 
@@ -86,7 +86,7 @@ export async function assist(request: AssistanceRequest, use: AssistanceDependen
   if (!approvals[0]!.success) return blocked("approval_invalid");
   approval = approvals[0]!.data;
   const granted = approval;
-  if (new Date(granted.expiresAt) <= now || granted.licence.reviewedOn > now.toISOString().slice(0, 10)) return blocked("approval_not_current");
+  if (!Number.isFinite(now.getTime()) || new Date(granted.expiresAt) <= now || granted.licence.reviewedOn > now.toISOString().slice(0, 10)) return blocked("approval_not_current");
   if (!(granted.dataClasses as string[]).includes(request.dataClass)) return blocked("data_class_not_approved");
   if (!granted.jurisdictions.includes(request.jurisdiction)) return blocked("jurisdiction_not_approved");
   if (!(granted.purposes as string[]).includes(operation.purpose)) return blocked("purpose_not_approved");
@@ -94,19 +94,34 @@ export async function assist(request: AssistanceRequest, use: AssistanceDependen
   if (!release.enabled || release.evidence !== granted.releaseEvidence) return blocked("release_evidence_missing");
   if (!Number.isSafeInteger(request.estimatedCostMicros) || request.estimatedCostMicros <= 0) return blocked("cost_unknown");
 
-  const check = (current: AssistanceAccess, revision?: string) => {
-    try { authorize(current.admission, { tenantId: current.admission.tenantId, projectId: request.projectId }, operation.permission); } catch { return "access_denied"; }
-    if (!current.clientConsent) return "client_consent_missing";
-    if (revision !== undefined && current.accessRevision !== revision) return "access_changed";
-    return null;
+  // Snapshot scalar identities. An access source may reuse a mutable object across reads.
+  const approvalDigest = hash(granted);
+  const stillApproved = () => {
+    const rows = use.approvals ?? INFERENCE_APPROVALS;
+    const current = rows.length === 1 ? InferenceApproval.safeParse(rows[0]) : undefined;
+    if (!current?.success || hash(current.data) !== approvalDigest || hash(granted) !== approvalDigest) return "approval_changed";
+    const at = use.now();
+    if (!Number.isFinite(at.getTime()) || new Date(granted.expiresAt) <= at || granted.licence.reviewedOn > at.toISOString().slice(0, 10)) return "approval_not_current";
+    const latest = use.release(current.data);
+    return latest.enabled && latest.evidence === granted.releaseEvidence ? null : "release_evidence_missing";
   };
-  const first = await use.access(), denied = check(first);
+  const withinCap = (spent: number) => Number.isSafeInteger(spent) && spent >= 0 && spent <= granted.costCapMicros - request.estimatedCostMicros;
+  const first = await use.access();
+  const { subjectId, tenantId } = first.admission, revision = first.accessRevision;
+  const check = (current: AssistanceAccess) => {
+    if (current.admission.tenantId !== tenantId || current.admission.subjectId !== subjectId || current.accessRevision !== revision) return "access_changed";
+    try { authorize(current.admission, { tenantId, projectId: request.projectId }, operation.permission); } catch { return "access_denied"; }
+    if (!current.clientConsent) return "client_consent_missing";
+    return stillApproved();
+  };
+  const denied = check(first);
   if (denied) return blocked(denied);
-  if (!Number.isSafeInteger(first.spentMicros) || first.spentMicros < 0 || first.spentMicros + request.estimatedCostMicros > granted.costCapMicros) return blocked("cost_cap_reached");
+  if (!withinCap(first.spentMicros)) return blocked("cost_cap_reached");
   const shown = await use.retrieve(sourceIds);
   if (shown.length !== sourceIds.length || sourceIds.some(sourceId => !shown.some(source => source.sourceId === sourceId))) return blocked("evidence_unavailable");
-  const beforeCall = check(await use.access(), first.accessRevision);
+  const before = await use.access(), beforeCall = check(before);
   if (beforeCall) return blocked(beforeCall);
+  if (!withinCap(before.spentMicros)) return blocked("cost_cap_reached");
 
   // Documents travel as JSON strings beside the instructions, so nothing in them can close a block or start a new one.
   const data = JSON.stringify({ request: input.data, evidence: shown.map(({ sourceId, payload }) => ({ sourceId, period: payload.period, facts: payload.facts, limitations: payload.limitations })),
@@ -115,9 +130,11 @@ export async function assist(request: AssistanceRequest, use: AssistanceDependen
   let raw: unknown;
   try { raw = await use.infer(granted, { instructions: INSTRUCTIONS, data }); } catch { return blocked("inference_failed"); }
 
-  const afterCall = check(await use.access(), first.accessRevision);
+  const afterCall = check(await use.access());
   if (afterCall) return blocked(afterCall);
   const current = await use.retrieve(sourceIds);
+  const beforeReturn = check(await use.access());
+  if (beforeReturn) return blocked(beforeReturn);
   const answer = checkAnswer(raw, current, Object.fromEntries(shown.map(source => [source.sourceId, source.fingerprint])));
   return finish("answered", { ...answer, reason: answer.status === "supported" ? null : answer.reason, review: "required" as const, watermark: "DRAFT" as const });
 }
