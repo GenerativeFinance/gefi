@@ -21,6 +21,7 @@ wherever a permission such as `runs:read` is named.
 | `/sign-in` | Sign out | `WEB POST /api/auth/sign-out` | own session | browser_sessions | `google-session.test.mjs` | connected |
 | `/workspace` | Read one local calculation by ID | `GET /v1/calculations/:calculationId` | models:read | calculations | none | connected, no test |
 | `/workspace/access` | List the projects the person can open | `GET /v1/projects` | own grants | domain_project_grants | `workspace-access-browser-check.mjs` | connected |
+| `/workspace/access` | Show the name of each project, here and in every project picker | `GET /v1/projects/:projectId/name` | any grant on the project | domain_project_names | `workspace-access-browser-check.mjs` | connected |
 | `/workspace/access/project` | List who can open a project | `GET /v1/projects/:projectId/grants` | owner or admin | domain_project_grants, memberships | `project-people-browser-check.mjs` | connected |
 | `/workspace/access/project` | Give or change a person's access | `PUT /v1/projects/:projectId/grants/:userId` | owner or admin; no more than their own grant | domain_project_grants | `project-people-browser-check.mjs` | connected |
 | `/workspace/access/project` | Remove a person's access | `POST /v1/projects/:projectId/grants/:userId/revocations` | owner or admin | domain_project_grants | `project-people-browser-check.mjs` | connected |

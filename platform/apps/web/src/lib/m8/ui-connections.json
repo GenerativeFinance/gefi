@@ -198,6 +198,14 @@
    "test": "workspace-access-browser-check.mjs"
   },
   {
+   "route": "/workspace/access",
+   "action": "Show the name of each project, here and in every project picker",
+   "call": "GET /v1/projects/:projectId/name",
+   "permission": "any grant on the project",
+   "source": "domain_project_names",
+   "test": "workspace-access-browser-check.mjs"
+  },
+  {
    "route": "/workspace/access/project",
    "action": "List who can open a project",
    "call": "GET /v1/projects/:projectId/grants",

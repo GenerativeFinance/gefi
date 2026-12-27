@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { cancelJob, cancelOutcome, capacityText, eventText, isSettled, JOB_FAILURES, readJob, readJobs, STATUS_TEXT,
   type JobList, type JobRecord } from "@/lib/m8/project-jobs";
 import { isId, type Outcome } from "@/lib/m8/project-model-registry";
+import { useProjectLabels } from "./use-project-names";
 
 const POLL_MS = 5_000;
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300";
@@ -42,14 +43,14 @@ function Problem({ kind, retry }: { kind: Exclude<Outcome<never>["kind"], "ok">;
 
 const Time = ({ at }: { at: string }) => <time dateTime={at}>{at.slice(0, 19).replace("T", " ")} UTC</time>;
 
-function JobTable({ projectId }: { projectId: string }) {
+function JobTable({ projectId, label }: { projectId: string; label: string }) {
   const { answer, refresh } = useRead<JobList>(signal => readJobs(projectId, signal), projectId, () => false);
   if (!answer) return <p role="status">Reading jobs…</p>;
   if (answer.kind !== "ok") return <Problem kind={answer.kind} retry={refresh} />;
   const { jobs, total } = answer.data;
   if (!jobs.length) return <p>This project has no jobs.</p>;
   return <>
-    <p>{total > jobs.length ? `The newest ${jobs.length} of ${total} jobs` : `${total} ${total === 1 ? "job" : "jobs"}`} in {projectId}</p>
+    <p>{total > jobs.length ? `The newest ${jobs.length} of ${total} jobs` : `${total} ${total === 1 ? "job" : "jobs"}`} in {label}</p>
     <ul className="divide-y divide-slate-700">
       {jobs.map(job => <li key={job.jobId} className="flex flex-wrap gap-x-4 gap-y-1 py-3">
         <Link className={link} href={href(projectId, job.jobId)}>{job.jobId}</Link>
@@ -118,11 +119,13 @@ function JobDetail({ projectId, jobId }: { projectId: string; jobId: string }) {
 export function ProjectJobs() {
   const params = useSearchParams();
   const projects = params.getAll("project"), jobs = params.getAll("job");
+  const only = projects.length === 1 && isId(projects[0]) ? projects[0] : null;
+  const label = useProjectLabels(only === null ? null : [only]).label(only ?? "");
   if (!projects.length) return <p>Choose a project first. <Link className={link} href="/workspace/access">Open your projects</Link></p>;
   if (projects.length > 1 || jobs.length > 1 || !isId(projects[0]) || (jobs.length > 0 && !isId(jobs[0]))) return <Problem kind="invalid_identity" />;
   const [projectId] = projects, [jobId] = jobs;
   return jobId ? <>
-    <p><Link className={link} href={href(projectId)}>All jobs in {projectId}</Link></p>
+    <p><Link className={link} href={href(projectId)}>All jobs in {label}</Link></p>
     <JobDetail key={`${projectId} ${jobId}`} projectId={projectId} jobId={jobId} />
-  </> : <JobTable key={projectId} projectId={projectId} />;
+  </> : <JobTable key={projectId} projectId={projectId} label={label} />;
 }
