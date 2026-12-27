@@ -1,7 +1,7 @@
 // /admin wording (#1517, #1518, #1576): every route the page names exists in the merged API source, the page calls
 // none of them, and the budget note holds no amount and no control.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { ADMIN_BUDGET_LINK, ADMIN_BUDGET_NOTE, ADMIN_BUDGET_RULES, ADMIN_BUDGET_RULES_INTRO, ADMIN_BUDGET_RULES_LIMIT, ADMIN_NO_SERVICE,
   ADMIN_SERVICE_ABILITIES, ADMIN_SERVICE_ABILITIES_NOTE } from "./admin-service-notes.ts";
@@ -22,7 +22,9 @@ test("every named route is registered in the merged API source", () => {
     assert.ok(source.includes(registered), `${route}: ${registered} is in the API source`);
   }
   assert.match(ADMIN_SERVICE_ABILITIES_NOTE, /owner or an admin/);
-  assert.match(ADMIN_SERVICE_ABILITIES_NOTE, /This page calls none of them yet/);
+  assert.match(ADMIN_SERVICE_ABILITIES_NOTE, /This page sends none of them/);
+  for (const { action, page: linked } of ADMIN_SERVICE_ABILITIES) assert.ok(existsSync(new URL(`src/app/(services)${linked.href}/page.tsx`, web)), `${action}: ${linked.href} is a page`);
+  assert.match(page, /href=\{row\.page\.href\}/);
   // Without a signed-in principal the member routes answer 409 and the grant routes 503 (member-routes.ts, project-grant-routes.ts).
   assert.match(ADMIN_SERVICE_ABILITIES_NOTE, /only where it runs with signed-in identities\. A demo service without sign-in refuses them/);
   assert.match(api("member-routes.ts"), /if \(!principal\) return c\.json\(\{ error: "authenticated_mode_required" \}, 409\)/);

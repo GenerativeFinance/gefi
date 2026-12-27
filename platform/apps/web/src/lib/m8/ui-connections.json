@@ -247,6 +247,14 @@
   },
   {
    "route": "/workspace/access/people",
+   "action": "Sign a member out everywhere",
+   "call": "POST /v1/users/:userId/browser-sessions/revocations",
+   "permission": "owner or admin",
+   "source": "browser_sessions",
+   "test": "organisation-people-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/access/people",
    "action": "List invitations",
    "call": "GET /v1/invitations",
    "permission": "owner or admin",
@@ -691,11 +699,6 @@
    "need": "Accept an invitation",
    "api": "POST /v1/invitations/acceptances",
    "state": "No page on this branch. Built in #2143 (sign-in with an invitation link)."
-  },
-  {
-   "need": "End another member's sessions",
-   "api": "POST /v1/users/:userId/browser-sessions/revocations",
-   "state": "No page. Removing the member already ends them."
   },
   {
    "need": "Run a saved, approved model definition",
