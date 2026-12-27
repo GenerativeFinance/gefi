@@ -54,6 +54,7 @@ const EXAMPLES = [
   { id: "risk-parity-1_0_1", experiment: "GF-M70", declaration: "risk-parity-1.0.1" },
   { id: "conversion-1_0_0", experiment: "GF-M36", declaration: "conversion-1.0.0" },
   { id: "working-capital-1_0_0", experiment: "GF-M49", declaration: "working-capital-accounting-1.0.0" },
+  { id: "fixed-income-arb-1_0_1", experiment: "GF-M60", declaration: "fixed-income-arb-1.0.1" },
   { id: "merger-arbitrage-spread-1_0_0", experiment: "GF-M61", declaration: "merger-arbitrage-spread-1.0.0" },
   { id: "avellaneda-stoikov-replay-1_0_0", experiment: "GF-M65", declaration: "avellaneda-stoikov-replay-1.0.0" },
   { id: "deposit-behavior-1_0_0", experiment: "GF-M83", study: "deposit-behavior-2026-12-04" },

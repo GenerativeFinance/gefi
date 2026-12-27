@@ -11,7 +11,7 @@ import wrong_engine
 from wrong_engine import WrongEngineCase, refused_as_other
 
 HALF_YEARLY = {'couponRate': '0.04', 'frequency': 2, 'maturity': '2027-08-31', 'dayCount': '30/360'}
-ATTEMPT = json.loads((Path(__file__).parents[1] / 'results/gfm60-bond-pair/attempt-1.json').read_text())
+ATTEMPT = json.loads((Path(__file__).parents[1] / 'results/gfm60-bond-pair/first-result.json').read_text())
 
 
 def changed(edit):

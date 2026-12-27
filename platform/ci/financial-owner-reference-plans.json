@@ -9104,5 +9104,104 @@
         }
       }
     }
+  },
+  {
+    "id": "fixed-income-arb-101-2026-12-27",
+    "modelDefinitionId": "model-fixed-income-arbitrage-engine",
+    "producer": "gefi_quant.fixed_income_arb_101.fixed_income_arb",
+    "fixtureSha256": "9a47d011b3465d808845ca21f3927f4ce96ac1f4eea0cefd84f5e8b4778fee9f",
+    "protocolDigest": "38ead7fd61747f323f96cc13e4216095e1e4addd7106545c35695d70fd8fb6ec",
+    "population": [
+      "zero_coupon_one_year",
+      "par_on_coupon_date",
+      "entry_accrual_and_paths",
+      "equal_move_keeps_the_spread",
+      "proof_required_blocked",
+      "target_met_exactly",
+      "unsupported_day_count_rejected"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "modelVersion": {
+        "unit": "model version",
+        "denominator": 1
+      },
+      "entrySpreadBps": {
+        "unit": "basis points of yield",
+        "denominator": 2
+      },
+      "paths.0.marks.0.spreadBps": {
+        "unit": "basis points of yield",
+        "denominator": 2
+      },
+      "paths.1.marks.0.spreadBps": {
+        "unit": "basis points of yield",
+        "denominator": 1
+      },
+      "legs.long.accruedPer100": {
+        "unit": "rational price per 100 face",
+        "denominator": 2
+      },
+      "legs.short.accruedPer100": {
+        "unit": "rational price per 100 face",
+        "denominator": 1
+      },
+      "legs.long.dirtyPrice": {
+        "unit": "price per 100 face",
+        "denominator": 2
+      },
+      "legs.short.lots": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "hedge.residualDv01": {
+        "unit": "currency per basis point",
+        "denominator": 1
+      },
+      "initialMarginDemand": {
+        "unit": "currency",
+        "denominator": 1
+      },
+      "paths.0.decomposition.repoFinancing": {
+        "unit": "currency",
+        "denominator": 1
+      },
+      "paths.0.convergence": {
+        "unit": "convergence status tag",
+        "denominator": 3
+      },
+      "paths.1.convergence": {
+        "unit": "convergence status tag",
+        "denominator": 3
+      },
+      "paths.2.convergence": {
+        "unit": "convergence status tag",
+        "denominator": 1
+      },
+      "paths.5.convergence": {
+        "unit": "convergence status tag",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "8d3086f69530b7113d7833d6dee27da8a4efa5fb8fcc83efe87d1efd0814f48d",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M60",
+      "algorithmVersion": "fixed-income-arb-1.0.1",
+      "unitlessOutcomes": {
+        "unsupported_day_count_rejected": {
+          "errorCode": "DAY_COUNT",
+          "field": "long.dayCount"
+        }
+      }
+    }
   }
 ]

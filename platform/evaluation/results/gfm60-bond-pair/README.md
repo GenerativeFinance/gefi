@@ -1,6 +1,6 @@
 # GF-M60, attempt 1: failed
 
-`attempt-1.json` is the first result of the registered plan `gfm_protocols/plans/GF-M60.json` (#172). It is kept as it came out. It was made with the measuring code
+`first-result.json` is the first result of the registered plan `gfm_protocols/plans/GF-M60.json` (#172). It is kept as it came out. It was made with the measuring code
 `gfm_measures/gf_m60.py` of commit `a7ad3022aae3b49a32366be55513c783760af8c8` (SHA-256 `6b29ad66…3b52`).
 
 | Criterion | Result |

@@ -173,6 +173,25 @@ STUDIES = {
             "paths.0.convergence": "convergence status tag", "paths.1.convergence": "convergence status tag",
         },
     },
+    "fixed-income-arb-101-2026-12-27": {
+        "experiment": "GF-M60", "producer": "gefi_quant.fixed_income_arb_101.fixed_income_arb",
+        "input_digest": "9a47d011b3465d808845ca21f3927f4ce96ac1f4eea0cefd84f5e8b4778fee9f",
+        "archive_digest": "8d3086f69530b7113d7833d6dee27da8a4efa5fb8fcc83efe87d1efd0814f48d",
+        "universe": "Seven frozen synthetic pairs of fixed-coupon bonds with declared yield paths.",
+        "costs": "Declared entry and exit costs in basis points of price, repo and haircuts.",
+        "horizon": "Settlement date to the last declared path mark",
+        "baseline": "gfm60-fixed-income-101-hand-reference",
+        "cutoff": lambda c: c["settlement"], "vintage": lambda c: f'{c["long"]["id"]}-{c["short"]["id"]}-{c["settlement"]}',
+        "exact_archive": False,
+        "units": {
+            **OUTCOME, "modelVersion": "model version", "entrySpreadBps": "basis points of yield",
+            **{f"paths.{n}.marks.0.spreadBps": "basis points of yield" for n in (0, 1)},
+            "legs.long.accruedPer100": "rational price per 100 face", "legs.short.accruedPer100": "rational price per 100 face",
+            "legs.long.dirtyPrice": "price per 100 face", "legs.short.lots": "count", "hedge.residualDv01": "currency per basis point",
+            "initialMarginDemand": "currency", "paths.0.decomposition.repoFinancing": "currency",
+            **{f"paths.{n}.convergence": "convergence status tag" for n in (0, 1, 2, 5)},
+        },
+    },
 }
 
 

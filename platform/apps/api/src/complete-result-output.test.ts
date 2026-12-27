@@ -141,3 +141,33 @@ describe("output rule of liquidity-stress-1.0.0 (#120)", () => {
     expect(() => check(entry, change)).toThrow("valuation_output_identity_mismatch");
   });
 });
+
+describe("output rule of fixed-income-arb-1.0.1 (#172)", () => {
+  const { input, output } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/declarations/fixed-income-arb-1.0.1-example.json", import.meta.url), "utf8"));
+  const check = (change: Record<string, unknown> = {}) => checkedOutput("fixed-income-arb-1_0_1", "fixed-income-arb-1.0.1", input, { ...output, ...change });
+  const [first, ...others] = output.paths;
+
+  it("passes a complete result, also when the spread does not close, and blocks one that asks for a proof", () => {
+    expect(check()).toEqual({ status: "passed", reason: "valuation_output_recorded" });
+    expect(output.paths.map((path: { convergence: string }) => path.convergence)).toContain("non_convergence_widened");
+    const refusal = { modelVersion: "fixed-income-arb-1.0.1", computationStatus: "blocked", code: "UNSUPPORTED_CAPABILITY" };
+    expect(checkedOutput("fixed-income-arb-1_0_1", "fixed-income-arb-1.0.1", input, refusal)).toEqual({ status: "blocked", reason: "UNSUPPORTED_CAPABILITY" });
+    expect(() => checkedOutput("fixed-income-arb-1_0_1", "fixed-income-arb-1.0.1", input, { ...refusal, modelVersion: "fixed-income-arb-1.0.0" })).toThrow();
+  });
+
+  it.each([
+    ["the version with the label fault", { modelVersion: "fixed-income-arb-1.0.0" }],
+    ["the two bonds in each other's place", { legs: { long: output.legs.short, short: output.legs.long } }],
+    ["another target", { targetSpreadBps: 3 }],
+    ["a missing path", { paths: others }],
+    ["paths in another order", { paths: [...others, first] }],
+    ["a missing date", { paths: [{ ...first, marks: first.marks.slice(1) }, ...others] }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses another model and an unknown status", () => {
+    expect(() => check({ model: "GF-M61" })).toThrow();
+    expect(() => check({ computationStatus: "computed" })).toThrow();
+  });
+});
