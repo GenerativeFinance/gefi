@@ -4,12 +4,12 @@ import unittest
 
 from reference_study import ROOT, execute, replay
 
-STUDY = 'fund-cash-model-2026-12-27'
+STUDY = 'fund-cash-plan-2026-12-27'
 
 
 class FundCashModelStudy(unittest.TestCase):
     def test_every_hand_check_holds_and_the_archive_replays(self):
-        self.assertEqual(len(replay(STUDY)), 8)
+        self.assertEqual(len(replay(STUDY)), 7)
 
     def test_a_wrong_expectation_fails(self):
         spec = json.loads((ROOT / 'reference_studies' / f'{STUDY}-inputs.json').read_text())
