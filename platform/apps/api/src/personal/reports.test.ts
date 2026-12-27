@@ -10,11 +10,11 @@ import { readFileSync } from "node:fs";
 import { exampleRunway } from "@gefi/calc";
 import { createMemoryStore, type MemoryAudit, type PersonalReportCheckRow, type PersonalReportRow, type PersonalRunRow, type PersonalState, type PersonalUnitOfWork,
   type PersonalWorkspaceRow, type Repository } from "@gefi/db";
-import { REPORT_ERRORS, REPORT_EXPORT_LABELS, REPORT_OMISSIONS, REPORT_VERSION_LIMIT, ReportExport, ReportList, ReportVersionView, RunErasure, SELF_CHECK_IDS,
+import { PERSONAL_ACTIVITY_LIMIT, PersonalActivity, REPORT_ERRORS, REPORT_EXPORT_LABELS, REPORT_OMISSIONS, REPORT_VERSION_LIMIT, ReportExport, ReportList, ReportVersionView, RunErasure, SELF_CHECK_IDS,
 } from "@gefi/schemas/domain/personal-report";
 import { NOTICE_VERSION, PERSONAL_ERRORS } from "@gefi/schemas/domain/personal-workspace";
 import { createApp } from "../index.js";
-import { createReport, eraseRun, exportReport, listReports, readReport, reportView, saveReportVersion, selfCheckReport } from "./reports.js";
+import { createReport, eraseRun, exportReport, listActivity, listReports, readReport, reportView, saveReportVersion, selfCheckReport } from "./reports.js";
 import { createWorkspace, keyedDigest, saveRun } from "./workspace.js";
 
 const TENANT = "12560000-0000-4000-8000-0000000000ab";
@@ -74,11 +74,11 @@ const security = { mode: "authenticated" as const, audience: "personal:test", id
     return { active: true, credential_type: "user", claims: { iss: who.iss, sub: who.sub, aud: "personal:test", iat: now - 1, exp: now + 60, email_verified: who.verified } };
   } };
 
-/** The seven routes of this slice, each with a body a signed-in owner could send. */
+/** The eight routes of this slice, each with a body a signed-in owner could send. */
 const ROUTES: [string, string, unknown][] = [["POST", "/v1/personal/reports", draft("RUN-0001", 1)], ["GET", "/v1/personal/reports", undefined],
   ["GET", "/v1/personal/reports/RPT-0001", undefined], ["POST", "/v1/personal/reports/RPT-0001/versions", { ...draft("RUN-0001", 2), basedOn: 1 }],
   ["POST", "/v1/personal/reports/RPT-0001/versions/1/self-check", CHECKS], ["GET", "/v1/personal/reports/RPT-0001/versions/1/export", undefined],
-  ["POST", "/v1/personal/runs/RUN-0001/erasure", ERASE]];
+  ["GET", "/v1/personal/activity", undefined], ["POST", "/v1/personal/runs/RUN-0001/erasure", ERASE]];
 const UNKNOWN: [string, string][] = [["DELETE", "/v1/personal/reports/RPT-0001"], ["PUT", "/v1/personal/reports/RPT-0001/versions/1"], ["GET", "/v1/personal/reports/RPT-0001/versions/1"],
   ["GET", "/v1/personal/reports/RPT-0001/versions/1/self-check"], ["POST", "/v1/personal/reports/RPT-0001/versions/1/export"], ["POST", "/v1/personal/reports/RPT-0001/share"],
   ["POST", "/v1/personal/reports/RPT-0001/versions/1/approval"], ["DELETE", "/v1/personal/runs/RUN-0001/erasure"], ["GET", "/v1/personal/runs/RUN-0001/erasure"],
@@ -616,6 +616,46 @@ describe("erasing a run", () => {
     expect(saveRun(state, { idempotencyKey: key(), body: save() })).toMatchObject({ status: 201, body: { displayId: "RUN-0002", version: 1 } });
     // Without a workspace there is no run to name.
     expect(eraseRun({ ...state, workspace: null }, "RUN-0001", { body: ERASE })).toEqual({ status: 404, body: { error: "not_found" } });
+  });
+});
+
+describe("the owner's own history", () => {
+  const at = (minute: number) => new Date(Date.UTC(2026, 11, 25, 10, minute));
+  it("names what was done, newest first, with no figure, digest, record id or person, and an erasure once", () => {
+    const state = stateWithRuns(), report = { ...draft("RUN-0001", 2) };
+    state.workspace!.createdAt = at(0); state.runs[0]!.createdAt = at(1); state.runs[1]!.createdAt = at(2);
+    expect(createReport(state, { idempotencyKey: key(), body: report }, { now: at(3) }).status).toBe(201);
+    expect(selfCheckReport(state, "RPT-0001", "1", { body: CHECKS }, { now: at(4) }).status).toBe(201);
+    expect(eraseRun(state, "RUN-0001", { body: ERASE }, { now: at(5) }).status).toBe(200);
+    const answer = listActivity(state), run = { displayId: "RUN-0001" }, stored = { displayId: "RPT-0001", version: 1 };
+    expect(answer).toEqual({ status: 200, body: { total: 6, events: [
+      { kind: "run_erased", at: at(5).toISOString(), ...run, version: 2 }, { kind: "report_self_checked", at: at(4).toISOString(), ...stored },
+      { kind: "report_saved", at: at(3).toISOString(), ...stored }, { kind: "run_saved", at: at(2).toISOString(), ...run, version: 2 },
+      { kind: "run_saved", at: at(1).toISOString(), ...run, version: 1 }, { kind: "workspace_created", at: at(0).toISOString() }] } });
+    expect(PersonalActivity.safeParse(answer.body).success).toBe(true);
+    hides(JSON.stringify(answer.body), [state.subject, state.workspace!.id, state.runs[0]!.id, state.runs[0]!.inputDigest, state.reports![0]!.id]);
+  });
+  it("puts the later of two events of one moment first, and lists the latest up to the limit with the full count", () => {
+    const state = stateWithRuns(), now = at(1);
+    state.workspace!.createdAt = now;
+    for (const row of state.runs) row.createdAt = now;
+    expect((listActivity(state).body as PersonalActivity).events.map(event => "version" in event ? event.version : event.kind)).toEqual([2, 1, "workspace_created"]);
+    const last = state.runs[1]!;
+    for (let version = 3; version <= PERSONAL_ACTIVITY_LIMIT + 5; version++) state.runs.push({ ...last, id: randomUUID(), version, createdAt: at(version) });
+    const body = listActivity(state).body as PersonalActivity;
+    expect([body.total, body.events.length, body.events[0]]).toEqual([PERSONAL_ACTIVITY_LIMIT + 6, PERSONAL_ACTIVITY_LIMIT,
+      { kind: "run_saved", at: at(PERSONAL_ACTIVITY_LIMIT + 5).toISOString(), displayId: "RUN-0001", version: PERSONAL_ACTIVITY_LIMIT + 5 }]);
+    expect(PersonalActivity.safeParse(body).success).toBe(true);
+  });
+  it("is each person's own, and not found for someone without a workspace", async () => {
+    on();
+    const { call } = setup();
+    await withRuns(call);
+    expect((await call("GET", "/v1/personal/activity", "Bearer gho_B")).json).toEqual({ error: "not_found" });
+    expect((await call("POST", "/v1/personal/workspace", "Bearer gho_B", { noticeVersion: NOTICE_VERSION })).status).toBe(201);
+    const [a, b] = [await call("GET", "/v1/personal/activity", "Bearer gho_A"), await call("GET", "/v1/personal/activity", "Bearer gho_B")];
+    expect([a.json.total, b.json.total, b.json.events[0].kind]).toEqual([3, 1, "workspace_created"]);
+    expect(a.headers.get("cache-control")).toBe("private, no-store");
   });
 });
 

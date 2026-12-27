@@ -17,10 +17,10 @@ import { exampleRunway } from "@gefi/calc";
 import type { PersonalReportCheckRow, PersonalReportRow, PersonalRunRow, PersonalState } from "@gefi/db";
 import { canonical } from "@gefi/schemas/domain/common";
 import {
-  CreateReportRequest, EraseRunRequest, NewReportVersionRequest, REPORT_ERRORS, REPORT_EXPORT_LABELS, REPORT_EXPORT_METHOD_AND_LIMITS,
+  CreateReportRequest, EraseRunRequest, NewReportVersionRequest, PERSONAL_ACTIVITY_LIMIT, REPORT_ERRORS, REPORT_EXPORT_LABELS, REPORT_EXPORT_METHOD_AND_LIMITS,
   REPORT_EXPORT_NOT_RECONCILED, REPORT_EXPORT_SCHEMA, REPORT_OMISSIONS, REPORT_VERSION_LIMIT, ReportContents, ReportExport, ReportId, SELF_CHECK_IDS,
   STORED_REPORT_AUDIENCE, STORED_REPORT_REVIEW, STORED_REPORT_STATE, SelfCheckRequest, displayReportId,
-  type ReportErrorCode, type ReportExportBlock, type ReportList, type ReportVersionView, type RunErasure,
+  type PersonalActivity, type PersonalActivityEvent, type ReportErrorCode, type ReportExportBlock, type ReportList, type ReportVersionView, type RunErasure,
 } from "@gefi/schemas/domain/personal-report";
 import {
   INPUT_IDS, PERSONAL_DATA_CLASS, PERSONAL_ENGINE, PERSONAL_ERRORS, RunId, WORKSPACE_NAME, displayRunId, type PersonalErrorCode, type RunVersionView,
@@ -291,4 +291,29 @@ export function eraseRun(state: PersonalState, runId: string, request: { body: u
   }
   return { status: 200, body: { displayId: displayRunId(versions[0]!.runNumber), erased: true,
     versions: versions.map(row => ({ version: row.version, recordId: row.id, inputDigest: row.inputDigest, resultDigest: row.resultDigest, erasedAt: iso(row.erasedAt!) })) } };
+}
+
+/**
+ * What the owner did here, from their own stored rows: nothing is read from the audit chain, which holds other people's events.
+ * Erasing a run removes the figures of all its versions at once, so it is one event, named by the last of them.
+ */
+export function listActivity(state: PersonalState): ReportAnswer<PersonalActivity> {
+  if (!stored(state)) return refuse("personal_workspace_unavailable");
+  const workspace = state.workspace;
+  if (!workspace) return refuse("not_found");
+  const events: PersonalActivityEvent[] = [{ kind: "workspace_created", at: iso(workspace.createdAt) }];
+  const erased = new Map<number, PersonalRunRow>();
+  for (const row of state.runs) {
+    events.push({ kind: "run_saved", at: iso(row.createdAt), displayId: displayRunId(row.runNumber), version: row.version });
+    if (row.erasedAt && (erased.get(row.runNumber)?.version ?? 0) < row.version) erased.set(row.runNumber, row);
+  }
+  for (const row of erased.values()) events.push({ kind: "run_erased", at: iso(row.erasedAt!), displayId: displayRunId(row.runNumber), version: row.version });
+  for (const row of state.reports) {
+    const named = { displayId: displayReportId(row.reportNumber), version: row.version }, check = state.reportChecks.find(item => item.reportId === row.id);
+    events.push({ kind: "report_saved", at: iso(row.createdAt), ...named });
+    if (check) events.push({ kind: "report_self_checked", at: iso(check.createdAt), ...named });
+  }
+  // Events of one moment keep their stored order, so the later one comes first.
+  events.reverse().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  return { status: 200, body: { total: events.length, events: events.slice(0, PERSONAL_ACTIVITY_LIMIT) } };
 }

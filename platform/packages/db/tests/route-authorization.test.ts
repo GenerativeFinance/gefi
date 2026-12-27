@@ -36,7 +36,7 @@ const PERSONAL = ["GET /v1/personal/workspace", "POST /v1/personal/workspace", "
   "POST /v1/personal/sessions", "POST /v1/personal/sessions/current/revocations",
   "POST /v1/personal/reports", "GET /v1/personal/reports", "GET /v1/personal/reports/:reportId", "POST /v1/personal/reports/:reportId/versions",
   "POST /v1/personal/reports/:reportId/versions/:version/self-check", "GET /v1/personal/reports/:reportId/versions/:version/export",
-  "POST /v1/personal/runs/:runId/erasure"];
+  "POST /v1/personal/runs/:runId/erasure", "GET /v1/personal/activity"];
 /** Tenant-protected: anonymous 401, another tenant 403, never another tenant's identifiers. */
 const TENANT = [
   "POST /v1/browser-sessions", "POST /v1/browser-sessions/current/revocations", "GET /v1/browser-sessions/current", "POST /v1/browser-sessions/current/acknowledgements", "POST /v1/users/:userId/browser-sessions/revocations",
