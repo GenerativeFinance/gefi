@@ -58,6 +58,6 @@ Version 1.0.0 subtracts two binary yields. In 80 of 315 cases where both yields 
 
 The result also states when a call, a put and a conversion take place: before the coupon of the same tree step is paid. This is the timing of version 1.0.0, which did not state it. Refusals of scenarios now come before the tree is calculated.
 
-**What stays.** Close to an equal amount, but not at it, the value of a finite tree still moves in steps. This belongs to the method and shrinks as the tree grows.
+**What stays.** Close to an equal amount, but not at it, the value of a finite tree still moves in steps. Without a call these shrink as the tree grows. With a call and a credit spread they do not, although the limitation text of 1.0.1 says so. Version 1.0.1 therefore has no declaration and is not offered to projects. See `evaluation/GFM59-CALL-CONVERGENCE.md`.
 
 **Not yet approved.** These rules need the repository owner's review (#171). Version 1.0.0, its declaration and its results stay unchanged.
