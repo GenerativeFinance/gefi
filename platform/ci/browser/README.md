@@ -2,7 +2,7 @@
 
 `platform/apps/web/scripts/` holds the web app's Playwright checks (`*-browser-check.mjs`). This directory holds the
 harness and the inventory for running them. `.github/workflows/browser-ci.yml` runs steps 1 and 2 on pull requests that
-reach the web app (the paths in `selection.py`); the nightly batches of step 3 are not wired. **Every part is
+reach the web app (the paths in `selection.py`); `browser-nightly.yml` runs the batches of step 3 every night. **Every part is
 informational.** None of it gates a merge, holds a credential, or runs in `pages-verify.yml`. Promotion to
 `Platform / Required` stays blocked: it is the owner's decision, and comes only after a 30-PR informational pilot
 through #966.
@@ -253,21 +253,23 @@ fixed here:
 4. **Not observed here:** request payloads (there are none on this page) and downloaded units (this flow has no
    download). The export journeys cover units: `cash-export-scope`.
 
-## Step 3: nightly batches (plan; not wired, and no inventory-driven runner exists yet)
+## Step 3: nightly batches
 
 `inventory.json` assigns every script:
 
 - `pr-journeys`: the five above.
-- `nightly-url-01` … `nightly-url-11`: at most twelve scripts each (121 in all on 15 Dec), which need only a served build.
+- `nightly-url-01` … `nightly-url-12`: about twelve scripts each, which need only a served build.
 - `nightly-self-hosted`: scripts that start their own fixture servers.
 - No batch, with a named `skip_reason`: scripts that need a database, a Python service or another worktree.
 
 Owners are `unassigned: owner decision on #1230` until the page and model sessions claim their rows.
 
-- **Running (future work).** One nightly job per batch, serially within the batch, all from one build. Today
-  `run-journeys.mjs` runs only its fixed list of five journeys. Reading a batch from `inventory.json` is a change still
-  to be made, and nothing in this directory runs a nightly batch yet. Where a script supports it, vary
-  the viewport, zoom, keyboard-only use, reduced motion and offline recovery.
+- **Running.** `run-journeys.mjs --batch nightly-url-01,nightly-url-02` runs the named batches one check at a time, all
+  against one build. Each check is judged like a journey: it must exit 0, pass at least one assertion and fail none.
+  `browser-nightly.yml` divides the batches over three jobs, two at a time. A test fails if a batch of the inventory
+  is missing there or listed twice.
+- **Not varied yet.** Each check uses the viewports and inputs it sets itself. The run adds no zoom, keyboard-only,
+  reduced-motion or offline pass of its own.
 - **Recording.** Each run records passed assertions, skips and owners per batch. `last_true_pass` is set only to the
   URL of a CI run of `GenerativeFinance/gefi` where that script passed. `inventory.py --check` refuses any other URL,
   including a local pass. `--check --verify-runs` also reads each run from the Actions API, and refuses one that did
@@ -277,18 +279,9 @@ Owners are `unassigned: owner decision on #1230` until the page and model sessio
 - **Freshness.** Report each batch's last successful run age from the Actions API, independently of the schedule, in
   the same way as `platform/infra/pages/sweep_age.py` for the preview sweeps.
 
-## Wiring card for S02 (central CI): not done here
+## Still open
 
-Blocked on #1230 owner decisions 2 (scope: every PR or fork builds only) and 3 (browser provisioning: may hosted
-runners download a browser, or must they use one in the image?). When decided:
-
-1. Add a job with `permissions: contents: read`, no secrets, no environment, and `timeout-minutes` within
-   `workflow_bounds.py`.
-   - Step 1 goes after `build:pages` in the unprivileged build job (fork builds) or the canonical web job.
-   - Step 2 goes in a job for PRs touching `platform/apps/web/**`.
-   - Use pinned `uses:` SHAs.
-   - Never in `pages-verify.yml`.
-2. Write the summaries to `$GITHUB_STEP_SUMMARY`, and upload evidence only on failure.
-3. Replace `test_no_workflow_runs_the_harness_yet` in `platform/ci/tests/test_browser_harness.py` with a test that pins
-   the job's permissions and steps.
-4. Record the run time of each step from the first 30 informational runs. Promotion follows #966.
+- **Pilot.** Record the run time and result of the first 30 pull requests that run `browser-ci.yml`. Only then can the
+  owner decide on promotion (#966).
+- **Owners.** Every inventory row still says `unassigned`.
+- **First passes.** After the first nightly run, set `last_true_pass` for the checks that passed in it.

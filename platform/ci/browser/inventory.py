@@ -35,7 +35,7 @@ SUFFIX = "-browser-check.mjs"
 # Environment a served-build runner provides to every script. Anything else is a further need.
 PROVIDED = {"CHROMIUM_EXECUTABLE_PATH", "CHROMIUM_BIN", "WEB_TEST_URL", "WEB_TEST_EVIDENCE", "SCREENSHOT_DIR", "WEB_SCREENSHOT_DIR",
             "TEST_SOURCE_REVISION"}
-EXTERNAL = re.compile(r"DATABASE_URL|_PYTHON$|_WORKTREE$|FIXTURE_URL$|_REVIEW_ID$|_BEARER$|TEST_RUNWAY_EVIDENCE")
+EXTERNAL = re.compile(r"DATABASE_URL|_PYTHON$|_WORKTREE$|FIXTURE_URL$|_REVIEW_ID$|_BEARER$|_AUTHORIZATION$|TEST_RUNWAY_EVIDENCE")
 HAND_FIELDS = ("owner", "batch", "skip_reason", "next_review", "last_true_pass")
 UNASSIGNED = "unassigned: owner decision on #1230"
 # The five journeys #1230 step 2 starts with, and the step-1 preview interaction's source.
