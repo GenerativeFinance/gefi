@@ -26,12 +26,17 @@ const view = (grant: Grant) => ({ projectId: grant.projectId, userId: grant.user
 const grantsOf = (state: MemoryStore, principal: Principal, projectId: string) =>
   state.projectGrants.filter(row => row.organizationId === principal.organizationId && row.projectId === projectId);
 
+/** The current grants of the owners and admins who can manage a project now. */
+export function projectManagers(state: MemoryStore, organizationId: string, projectId: string, now: Date) {
+  return state.projectGrants.filter(row => row.organizationId === organizationId && row.projectId === projectId && !row.revokedAt && (!row.expiresAt || row.expiresAt > now) &&
+    state.users.some(user => user.id === row.userId && !user.disabledAt) &&
+    state.memberships.some(m => m.organizationId === organizationId && m.userId === row.userId && ["owner", "admin"].includes(m.role)));
+}
+
 /** True if the change would leave nobody to manage the project, now or once the remaining grants expire (#1517). Only owners
  * and admins with a current grant manage it, so without one the project could be neither shared nor archived again. */
 function removesLastAdministrator(state: MemoryStore, principal: Principal, target: Grant, expiresAt: Date | null | "revoked", now: Date) {
-  const manages = (row: Grant) => state.users.some(user => user.id === row.userId && !user.disabledAt) &&
-    state.memberships.some(m => m.organizationId === row.organizationId && m.userId === row.userId && ["owner", "admin"].includes(m.role));
-  const managers = grantsOf(state, principal, target.projectId).filter(row => !row.revokedAt && (!row.expiresAt || row.expiresAt > now) && manages(row));
+  const managers = projectManagers(state, principal.organizationId, target.projectId, now);
   if (!managers.includes(target)) return false;
   const others = managers.filter(row => row !== target), after = expiresAt === "revoked" ? others : [...others, { ...target, expiresAt }];
   return managers.some(row => !row.expiresAt) ? !after.some(row => !row.expiresAt) : after.length === 0;

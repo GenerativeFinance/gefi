@@ -187,6 +187,8 @@ export function isBrowserSessionCreateRoute(method: string, path: string) {
 /** Project creation, archiving and grants (#1276). These run in the administration transaction, not the ordinary one. */
 export function isProjectAdministrationRoute(method: string, path: string) {
   return method === "POST" && (path === "/v1/projects" || /^\/v1\/projects\/[^/]+\/(archive|grants\/[^/]+\/revocations)$/.test(path)) ||
+    // Temporary access that a second person approves (#1517).
+    method === "GET" && path === "/v1/access-elevations" || method === "POST" && /^\/v1\/access-elevations(\/[^/]+\/(decisions|end))?$/.test(path) ||
     method === "GET" && /^\/v1\/projects\/[^/]+\/grants$/.test(path) ||
     method === "PUT" && /^\/v1\/projects\/[^/]+\/grants\/[^/]+$/.test(path);
 }

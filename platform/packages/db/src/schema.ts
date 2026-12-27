@@ -1270,6 +1270,23 @@ export const domainFundingGaps = pgTable("domain_funding_gaps", {
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
 ]);
 
+/** Temporary access that a second person approves (#1517). Its rules are triggers in the migration. */
+export const domainAccessElevations = pgTable("domain_access_elevations", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  elevationId: uuid("elevation_id").notNull(),
+  kind: text("kind").notNull(),
+  projectId: text("project_id").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  record: jsonb("record").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_access_elevation_once").on(table.organizationId, table.elevationId, table.kind),
+  uniqueIndex("domain_access_elevation_decision").on(table.organizationId, table.elevationId).where(sql`${table.kind} in ('approved','declined')`),
+  foreignKey({ name: "domain_access_elevation_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
+
 /** Who may export audit events, and what each export froze (#1557). Its rules are triggers in the migration. */
 export const domainAuditExportRecords = pgTable("domain_audit_export_records", {
   id: uuid("id").primaryKey(),

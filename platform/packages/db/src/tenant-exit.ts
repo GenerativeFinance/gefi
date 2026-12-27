@@ -94,6 +94,7 @@ export const EXIT_TABLES: Record<string, Rule> = {
   domain_funding_gaps: { section: "funding" },
   audit_events: { section: "audit" },
   domain_audit_export_records: { section: "audit" },
+  domain_access_elevations: { section: "audit" },
   billing_products: { section: "subscriptions" },
   billing_subscriptions: { section: "subscriptions" },
   billing_ledger: { section: "subscriptions" },

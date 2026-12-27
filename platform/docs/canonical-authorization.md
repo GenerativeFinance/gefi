@@ -285,9 +285,38 @@ the same transaction. Only owners and admins see those events in `GET /v1/audit`
 - `grant_exceeds_actor` covers permissions the caller's own grant lacks, and an expiry later than the caller's own.
 - `last_project_administrator` refuses a change that would leave no active owner or admin with a grant that never expires.
   Archiving the project needs no successor. The member routes below do not refuse for this reason, and name the project
-  instead. An operator then has to add a grant, as after disabling a user.
+  instead. Two owners or admins can then open it for a day (next section). Giving it a lasting administrator again takes an
+  operator, as after disabling a user.
 - These routes run in `Repository.administer`, which may write projects and grants. The ordinary transaction still
   refuses them, and neither may write memberships or users.
+
+### Temporary access with a second approver (#1517)
+
+An owner or admin without a current grant on a project cannot let themselves in. They can ask for access, and another owner
+or admin decides. Approval makes an ordinary project grant that ends by itself, so every other check applies to it.
+
+| Route | Effect | Refusals |
+| --- | --- | --- |
+| `GET /v1/access-elevations` | Every request with its status: `waiting`, `lapsed`, `declined`, `active`, `expired`, `ended` or `replaced` | |
+| `POST /v1/access-elevations`, `{projectId, permissions, hours, reason}` | 201: asks for the caller's own access, for 1 to 24 hours | 400 `validation_failed`; 404 `not_found`; 409 `current_grant_exists`, `elevation_waiting` |
+| `POST /v1/access-elevations/:elevationId/decisions`, `{decision, note}` | 201: `approve` starts the hours now, `decline` closes the request | 400 `validation_failed`; 403 `self_approval_refused`, `project_administrator_required`, `grant_exceeds_actor`; 404 `not_found`; 409 `elevation_decided`, `elevation_lapsed`, `requester_not_eligible`, `current_grant_exists` |
+| `POST /v1/access-elevations/:elevationId/end` | Ends the access now. Any owner or admin may. | 404 `not_found`; 409 `elevation_not_active` |
+
+- **While somebody manages the project, only they can approve**, and not beyond their own grant. Another owner or admin can
+  approve only when the project has no administrator.
+- A request nobody decides lapses after 24 hours. Both limits of 24 hours are defaults in `access-elevations.ts`.
+- The database repeats the main rules: an active owner or admin, never the person who asked, one decision, and an end within
+  the hours asked for. The history cannot be changed.
+- The reason and the note stay in `domain_access_elevations`. The audit event holds their digest.
+- Ending the access does not undo what was done with it, such as archiving the project. Grants that were passed on end no
+  later than the access would have.
+
+**Emergency recovery.** When a project has lost its administrators, one owner or admin asks and another approves. If only one
+owner or admin can sign in, there is no second person: an operator adds a grant through the database, and the reason is
+recorded outside GeFi. Look at `GET /v1/access-elevations` in each access review and ask about every approval.
+
+**Not covered.** An owner can still make someone an owner or admin alone, through the member routes. Whether that also needs
+a second person is an open owner decision.
 
 ### Members and invitations (#1276)
 
@@ -335,7 +364,7 @@ as `access_review.recorded`, so a saved copy can be checked later.
 | `no_administrator`, `administrator_expires` | No active owner or admin holds a grant on the project, or only grants that expire. |
 | `similar_name` | Another open project's name differs only by case, accents, spacing or punctuation. |
 
-Directory groups, service accounts and two-person elevation are not implemented (#1517).
+Directory groups and service accounts are not implemented (#1517).
 
 ### Runtime modes
 

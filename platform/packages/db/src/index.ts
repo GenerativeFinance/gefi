@@ -144,6 +144,7 @@ export type MemoryStore = {
   auditExportRecords: AuditExportRecordRow[];
   fundingGaps: FundingGapRow[];
   datedViews: DatedViewRow[];
+  accessElevations: AccessElevationRow[];
   modelActivations: ModelActivationRow[];
   modelActivationRevocations: ModelActivationRevocationRow[];
   modelUseThresholds: ModelUseThresholdRow[];
@@ -239,6 +240,7 @@ export function createMemoryStore(): MemoryStore {
   auditExportRecords: [],
   fundingGaps: [],
   datedViews: [],
+  accessElevations: [],
   modelActivations: [],
   modelActivationRevocations: [],
   modelUseThresholds: [],
@@ -443,6 +445,12 @@ export type CashRunRow = {
   inputHash: string;
   createdBy: string;
   createdAt: Date;
+};
+
+/** One event of a request for temporary access (#1517). */
+export type AccessElevationRow = {
+  id: string; organizationId: string; elevationId: string; kind: "requested" | "approved" | "declined" | "ended";
+  projectId: string; actorId: string; record: Record<string, unknown>; createdAt: Date;
 };
 
 /** What was known here at one cutoff (#1538). The record is null only after retention deleted it. */

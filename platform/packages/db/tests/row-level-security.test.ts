@@ -185,7 +185,7 @@ describe("row-level security declarations", () => {
     const migration = readFileSync(fileURLToPath(new URL("../drizzle/0035_row_level_security.sql", import.meta.url)), "utf8");
     const tables = migration.slice(migration.indexOf("ARRAY["), migration.indexOf("]", migration.indexOf("ARRAY[")))
       .split(",").map(entry => entry.trim().replace(/^ARRAY\[|'/g, "")).filter(Boolean);
-    expect(new Set(tables).size).toBe(58);
+    expect(new Set(tables).size).toBe(59);
     expect(tables.filter(table => (RLS_TEMPORARY_EXCEPTIONS as readonly string[]).includes(table))).toEqual([]);
     expect(migration).toContain("FORCE ROW LEVEL SECURITY");
     expect(migration).toContain(`CREATE POLICY ${RLS_POLICY_NAME}`);
