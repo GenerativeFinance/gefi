@@ -93,10 +93,13 @@ try {
     assert.equal(await output.getByRole("row").count(), 8, "header, six months and total");
     const toggle = page.getByRole("button", { name: "Exact values table" });
     const startsAsTable = width < 360;
+    const pressed = (state) => page.locator(`button[aria-pressed="${state}"]`).filter({ hasText: "Exact values table" }).waitFor(); // The page picks the table after it loads.
+    await pressed(startsAsTable);
     assert.equal(await toggle.getAttribute("aria-pressed"), String(startsAsTable));
     assert.equal(await page.getByRole("img", { name: /Billed revenue of issued invoices in USD/ }).count(), startsAsTable ? 0 : 1);
     await toggle.focus();
     await page.keyboard.press("Enter");
+    await pressed(!startsAsTable);
     assert.equal(await toggle.getAttribute("aria-pressed"), String(!startsAsTable));
     assert.equal(await toggle.evaluate((el) => el === document.activeElement), true, "focus stays on the toggle");
     await noSidewaysScroll(page, `${width} aggregate preview`);

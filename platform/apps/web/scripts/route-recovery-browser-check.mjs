@@ -102,6 +102,7 @@ try {
     await home.focus();
     await page.keyboard.press("Enter");
     await page.waitForURL(`${base}/home`);
+    await page.locator("[data-recovery]").first().waitFor({ state: "detached" }); // The address changes before the page does.
     assert.equal(await page.locator("[data-recovery]").count(), 0);
 
     // 6. The #999 not-found page stays distinct from the error boundary.
