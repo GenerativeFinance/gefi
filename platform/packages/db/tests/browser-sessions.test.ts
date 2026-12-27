@@ -149,6 +149,23 @@ describe.skipIf(!url || !!restoreUrl)("browser sessions against PostgreSQL", () 
     expect((await me(owner.bearer, owner.id)).status).toBe(200);
   });
 
+  it("an administrator ends a member's sessions but not an owner's; an owner ends another owner's", async () => {
+    const role = (n: number, value: string) => sql`update memberships set role = ${value} where organization_id = ${ORG} and user_id = ${user(n)}`;
+    const path = (n: number) => `/v1/users/${user(n)}/browser-sessions/revocations`;
+    await role(ANALYST, "admin");
+    try {
+      const owner = await open(OWNER), admin = await open(ANALYST), member = await open(MEMBER);
+      expect(await call("POST", path(OWNER), admin.bearer, admin.id)).toEqual({ status: 403, body: { error: "role_exceeds_actor" } });
+      expect((await me(owner.bearer, owner.id)).status).toBe(200);
+      expect((await audited(owner.id)).map(event => event[0])).toEqual(["browser_session.created"]);
+      expect((await call("POST", path(MEMBER), admin.bearer, admin.id)).status).toBe(200);
+      expect(await me(member.bearer, member.id)).toEqual(REVOKED);
+      await role(ANALYST, "owner");
+      expect((await call("POST", path(OWNER), admin.bearer, admin.id)).status).toBe(200);
+      expect(await me(owner.bearer, owner.id)).toEqual(REVOKED);
+    } finally { await role(ANALYST, "analyst"); }
+  });
+
   it("removing a membership ends its sessions for good; without a session the answer stays membership_required", async () => {
     const session = await open(MEMBER);
     await sql`delete from memberships where organization_id = ${ORG} and user_id = ${user(MEMBER)}`;
