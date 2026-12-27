@@ -1,0 +1,168 @@
+# Evidence for the institutional workflows, 27 December 2026
+
+What was tried for each workflow, what happened, and what an owner still has to decide. All people, companies, funders, rules and amounts are made up. Nothing was sent, paid or deployed. This is not a certification and not the independent review that closing an issue needs.
+
+- **Commit:** `839db2ba1`, the top of an open stack of pull requests (#2212 to #2277 and the rehearsal). Most of it is not on main yet.
+- **Where:** local PostgreSQL 16, Node 22, Chromium, the real web relay and the real API. People sign in with fixture tokens, not a real login.
+- **Browser checks do not run in hosted CI** (#1230). The database suites do.
+
+## Results on that commit
+
+| Browser check in `apps/web/scripts` | Result |
+|---|---|
+| `dataset-setup-browser-check.mjs` | passed |
+| `dataset-uploads-browser-check.mjs` | passed |
+| `cash-data-browser-check.mjs` | passed |
+| `institutional-reports-browser-check.mjs` | passed |
+| `funding-records-browser-check.mjs` | passed |
+| `grant-shortlist-browser-check.mjs` | passed |
+| `award-accounts-browser-check.mjs` | passed |
+| `control-register-browser-check.mjs` | passed |
+| `audit-exports-browser-check.mjs` | passed |
+| `access-control-browser-check.mjs` | passed |
+| `institutional-rehearsal-browser-check.mjs` | passed, 23 steps, [record](rehearsal-2026-12-27.json) |
+
+| Database suite, as the restricted application role | Cases passed |
+|---|---|
+| `scripts/test-dataset-uploads.sh` | 9 + 6 + 1 |
+| `scripts/test-institutional-reports.sh` (reports, schedules, access changes, cash files, dataset terms, withheld figures, funding gaps, grants, journey, restores) | 22 + 1 + 10 + 7 + 7 + 7 + 7 + 5 + 7 + 15 + 2 |
+| `scripts/test-funding-records.sh` | 15 + 1 + 4 + 8 |
+| `scripts/test-control-records.sh` | 9 + 1 + 4 |
+| `scripts/test-audit-exports.sh` | 7 + 1 |
+
+Three more suites ran as a superuser, so they do not test row-level security here: `access-elevations.test.ts` 10, `member-administration.test.ts` 14, `project-administration.test.ts` 14. `route-authorization.test.ts` asks every route as every kind of person: 219 with and 219 without the application role, on the commit before.
+
+## The whole case
+
+One institution goes from its own file to its exit, and its people do every step on a page. The exit package and the database restore are an operator's commands.
+
+File and terms → comparison with the books → second person accepts → permission for a cash model → plan and challenger → two reviewers each → report → correction → funding need → application → obligation, evidence request and test → audit export → a reviewer leaves → the file is withdrawn → exit package → restore.
+
+| Tried | Answer |
+|---|---|
+| Decide on one's own request | "Someone with permission to review results has to decide." |
+| Send figures from the institution's own file to someone else | "The data behind this report may be used inside the project but not passed on." |
+| Make a funder's file from the same data | "The data behind a cash result may be used here but not passed to a funder" |
+| A removed reviewer reads the report on a page that was open | "You are no longer a member of this organization." |
+| Read the result or the rows after the withdrawal | 403 and 410. The report, the calculation and the application no longer show the figure |
+
+After the restore, nothing that had ended came back, the control register read the same, and the auditor's saved export still matched. No row of a second institution changed.
+
+Not measured: cost for each workflow (#1523), a real person's time, and wrong decisions by people. No thresholds are registered, so the rehearsal decides no release (#1579).
+
+## Each workflow
+
+### Dataset terms, files and dated views (#1536, #1538)
+
+- **Pages:** `/data/setup`, `/data/uploads`
+- **Permission tests:**
+  - "resumes an interrupted upload, reconciles it, and lets only a second person make it selectable"
+  - "asks for the right again at every step, so a revoked or expired right stops later access"
+  - "lets the project's manager say who may send files, and nobody else"
+  - "ends the right to send with the access it rests on, and does not bring it back"
+- **Owner decides:** retention periods, after counsel's review (#1257). Who carries out a deletion (#85).
+- **Missing:** workbooks, a timer that expires files, a scanner in an isolated job (#1521).
+
+### Files for a cash model, plan and challenger (#1537)
+
+- **Page:** `/data/cash-plan`
+- **Permission tests:**
+  - "calculates nothing until a second person has allowed the file, and one person cannot do both"
+  - "lets only somebody other than the file's sender decide, whoever asked"
+  - "ends the use at once, withholds every result, and does not bring back what ended when files are allowed again"
+- **Owner decides:** nothing new.
+- **Missing:** no service reads the amounts from the file. A person types them in.
+
+### Reports, corrections, schedules and copies (#1551 to #1554, #1556)
+
+- **Pages:** `/reports/institutional`, `/reports`
+- **Permission tests:**
+  - "releases a report only after the panel approves, with every figure taken from the stored run"
+  - "gives one named reader only the approved figures, and tells nobody else that the copy exists"
+  - "stops at download time for a lapsed reviewer, a former member, a revoked copy and a withdrawn report"
+- **Owner decides:** whether a report must also look at a rejection in another review of the same run. A funding package does, a report does not.
+- **Missing:** nothing runs the schedule sweep on a timer (#1521). Only cash results have a report.
+
+### Figures that stop together (#1537)
+
+- **Test:** `withheld-figures.test.ts` asks every route that shows a figure, across reports, results, exports and funding.
+  - "withholds every figure while the model is recalled"
+  - "withholds every figure once the permission has expired"
+  - "withholds every figure for good when the provider withdraws the data"
+  - "stops everything that leaves the project, or that rests on the review, when a reviewer leaves"
+- **Owner decides:** may results from an institution's own data be passed on? Until then no report copy or funding file can be made from them (#1257).
+- **Missing:** a file that a person saved earlier cannot be called back. Pages name who has one.
+
+### Funding need, grants and applications (#1568, #1569, #1571, #1572)
+
+- **Page:** `/funding/applications`
+- **Permission tests:**
+  - "keeps the preparer, the reviewer, outsiders and the other organization apart"
+  - "stops the export when the calculation, the notice, the reviewer or the package changes"
+  - "stops reading a gap when a review, the source bytes or the data right changes"
+  - "keeps the list from other projects and institutions, and refuses writes that skip the service"
+- **Owner decides:** the home jurisdiction and counsel's review before a real funder is accepted (#1254). Whether a notice read 7 days ago still counts as current.
+- **Missing:** nothing reads a funder's website or submits anything. Fees, repayment and dilution are not calculated.
+
+### Award money and reports (#1573)
+
+- **Page:** `/funding/awards`
+- **Permission tests:**
+  - "splits one cost between awards but never charges it twice, and books one transfer once"
+  - "keeps an approved report for its known recipient when an invoice is corrected, and asks for a new review"
+  - "keeps the books from others, and refuses writes that skip the service"
+- **Owner decides:** nothing new. Real funders wait for #1254.
+- **Missing:** money left from an award is entered in a funding need by hand.
+
+### Control register (#1555)
+
+- **Page:** `/governance/controls`
+- **Permission tests:**
+  - "turns a failed test into a case that closes only after an independent retest"
+  - "shows a restricted auditor only the granted entities and stops when the grant ends"
+  - "asks a person for evidence by a day, takes the answer from the file, and waits again when it is taken back"
+  - "gives each reader a file of exactly what they may see, and records that it was made"
+- **Owner decides:** the companies, activities and territories in scope, after counsel's review (#1254). Until then only made-up obligations are accepted.
+- **Missing:** reminders.
+
+### Audit exports (#1557)
+
+- **Page:** `/admin/activity/exports`
+- **Permission tests:**
+  - "asks for the grant again at every page and records each refused attempt"
+  - "lets only an owner or admin decide, never for themselves, and shows an auditor only their own"
+  - "keeps a protected record out, and closes an export that already contained it"
+- **Owner decides:** an approved destination for a monitoring feed.
+- **Missing:** an export limited to one project.
+
+### Temporary access, role changes and removal (#1517)
+
+- **Page:** `/admin/access`
+- **Permission tests:**
+  - "lets nobody in alone, and opens the project once another owner or admin approves"
+  - "takes the right to send data with it when it ends or runs out"
+  - "makes the confirmed change once, keeps the receipt, and closes everything it named"
+  - "asks again when the access changed after the trial"
+- **Owner decides:** the identity provider, and with it the mapping of groups to roles.
+- **Missing:** sign-in through an institution's own provider.
+
+## Not covered by any row
+
+- Hosted sign-in, a hosted database and production settings.
+- The walkthroughs at 1440, 1024 and 320 px and at 200% zoom that several issues ask for. The checks use 1280 and 390 px.
+- A person outside this work who repeats it.
+
+## Repeat it
+
+Each browser check names its fixture server and commands in its first lines. For the whole case, from `apps/api`:
+
+```sh
+REPORT_FIXTURE_DATABASE_URL=postgres://…/rehearsal_test REHEARSAL_PG_BIN=/usr/lib/postgresql/16/bin TEST_REPORT_PYTHON=/abs/python3 \
+  node_modules/.bin/tsx ../web/scripts/institutional-rehearsal-fixture-server.mts 4406
+```
+
+Then, from `apps/web`, with the web app built and started with `API_INTERNAL_URL=http://127.0.0.1:4406`:
+
+```sh
+WEB_TEST_URL=http://127.0.0.1:3000 FIXTURE_URL=http://127.0.0.1:4406 node scripts/institutional-rehearsal-browser-check.mjs
+```
