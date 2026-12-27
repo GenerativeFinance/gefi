@@ -15,6 +15,7 @@ from .strategy_common import bounded
 
 VERSION = 'convertible-arb-1.0.1'
 EQUAL = 1e-12
+NOISE = 1e-9  # a share of the bond value: smaller differences in a slope are rounding, not inconsistency
 MAX_STEPS = 300
 
 
@@ -134,10 +135,11 @@ def convertible_arb(c):
     values = [value(s)['value'] for s in grid]
     slopes = [(b - a) / (t - s) for a, b, s, t in zip(values, values[1:], grid, grid[1:])]
     parity = terms['ratio'] * spot
+    delta_noise, gamma_noise = NOISE * base['value'] / spot, NOISE * base['value'] / spot ** 2
     checks = {'bondFloor': straight_bond(terms, rate, spread), 'parity': parity, 'valueAtLeastParity': base['value'] >= parity * (1 - EQUAL),
-              'treeDelta': delta, 'finiteDifferenceDelta': fd_delta, 'deltaConsistent': abs(delta - fd_delta) <= delta_limit * max(abs(fd_delta), 1e-12),
-              'treeGamma': gamma, 'finiteDifferenceGamma': fd_gamma, 'gammaConsistent': abs(gamma - fd_gamma) <= gamma_limit * max(abs(fd_gamma), 1e-12),
-              'maxSlope': max(slopes), 'minSlope': min(slopes), 'continuity': max(slopes) <= terms['ratio'] + slack and min(slopes) >= -slack}
+              'treeDelta': delta, 'finiteDifferenceDelta': fd_delta, 'deltaConsistent': abs(delta - fd_delta) <= delta_limit * abs(fd_delta) + delta_noise,
+              'treeGamma': gamma, 'finiteDifferenceGamma': fd_gamma, 'gammaConsistent': abs(gamma - fd_gamma) <= gamma_limit * abs(fd_gamma) + gamma_noise,
+              'maxSlope': max(slopes), 'minSlope': min(slopes), 'continuity': max(slopes) <= terms['ratio'] + slack + delta_noise and min(slopes) >= -slack - delta_noise}
 
     costs = base['value'] * bond_bps / 10000 + abs(delta) * spot * stock_bps / 10000
     scenarios = []

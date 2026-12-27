@@ -48,12 +48,13 @@ Version 1.0.0 subtracts two binary yields. In 80 of 315 cases where both yields 
 
 ## GF-M59 convertible bond 1.0.1
 
-`gefi_quant.convertible_arb_101.convertible_arb` keeps the method of version 1.0.0 and changes four things.
+`gefi_quant.convertible_arb_101.convertible_arb` keeps the method of version 1.0.0 and changes five things.
 
 1. **Equal amounts.** Version 1.0.0 multiplies its way to each share price of the tree. When conversion is worth exactly the redemption amount or the call price, the last binary digit decides whether that amount is discounted as equity or as debt. For a five-year bond convertible at par, at a rate of 3%, a spread of 2% and 200 steps, this lowered the value of a single tree in 29 of the 51 volatilities from 0.10 to 0.60, by up to 0.23 per 100. The published value averages two trees, so about half of that remains. Version 1.0.1 takes each share price from its distance to the start and treats amounts that agree to 1e-12 as equal: the holder then converts, the issuer does not call and the holder does not put.
 2. **Hedge.** `hedgeRatioShares` was the hedge divided by the conversion ratio, not a number of shares. `hedgeSharesPerBond` replaces it and is the number of shares per bond.
 3. **Scenario names.** Two scenarios with one name are refused with `DUPLICATE_SCENARIO_ID`.
 4. **Size.** Trees have at most 300 steps. Version 1.0.0 accepts 1,000, which can take longer than a project run may last.
+5. **Checks near zero.** The checks of delta, gamma and slope ignore differences below 1e-9 of the bond value per unit of share price (per unit squared for gamma). Version 1.0.0 uses a fixed 1e-12, so with a low share price rounding alone can report a gamma of zero as inconsistent.
 
 The result also states when a call, a put and a conversion take place: before the coupon of the same tree step is paid. This is the timing of version 1.0.0, which did not state it. Refusals of scenarios now come before the tree is calculated.
 

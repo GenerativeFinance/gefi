@@ -33,7 +33,7 @@ def numbers(value, path=()):
 
 class ConvertibleArb101Study(unittest.TestCase):
     def test_every_hand_check_holds(self):
-        self.assertEqual(len(execute(SPEC)), 10)
+        self.assertEqual(len(execute(SPEC)), 11)
 
     def test_conversion_worth_par_does_not_depend_on_the_last_digit(self):
         # A share that is a trillionth cheaper must be worth the same. In 1.0.0 the discounting of the middle node flips.
@@ -60,6 +60,18 @@ class ConvertibleArb101Study(unittest.TestCase):
             for (path, a), (other, b) in zip(sorted(numbers(before), key=lambda r: str(r[0])), sorted(numbers(after), key=lambda r: str(r[0]))):
                 self.assertEqual(path, other)
                 self.assertTrue(math.isclose(a, b, rel_tol=1e-8, abs_tol=1e-8), (spot, path, a, b))
+
+    def test_rounding_is_not_reported_as_an_inconsistency(self):
+        failed = {earlier: 0, convertible_arb: 0}
+        for spot in ("50", "7.3", "2.9"):
+            for steps in (50, 60, 70):
+                data = copy.deepcopy(CASES["low_share_price_and_many_shares"])
+                data["market"]["spot"] = spot
+                data["model"]["steps"] = steps
+                for engine in failed:
+                    failed[engine] += not all(engine(data)["checks"][k] for k in ("deltaConsistent", "gammaConsistent", "continuity"))
+        self.assertEqual(failed[convertible_arb], 0)
+        self.assertGreater(failed[earlier], 0)
 
     def test_size_limit(self):
         data = at_par("0.3")

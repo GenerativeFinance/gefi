@@ -531,6 +531,85 @@
    ]
   },
   {
+   "id": "low_share_price_and_many_shares",
+   "input": {
+    "bond": {
+     "face": "1",
+     "conversionRatio": "200",
+     "coupons": [],
+     "maturityYears": "5",
+     "call": null,
+     "put": null
+    },
+    "market": {
+     "spot": "50",
+     "volatility": "0.3",
+     "riskFreeRate": "0.03",
+     "creditSpread": "0.02",
+     "dividendYield": "0.04",
+     "marketPrice": null
+    },
+    "model": {
+     "steps": 50,
+     "finiteDifferenceBump": "0.013"
+    },
+    "hedge": {
+     "stockCostBps": "5",
+     "convertibleCostBps": "10"
+    },
+    "tolerances": {
+     "deltaRelative": "0.03",
+     "gammaRelative": "0.05",
+     "continuitySlack": "0"
+    },
+    "scenarios": [
+     {
+      "id": "jump_down",
+      "stockMove": "-0.2",
+      "spreadShiftBps": "0",
+      "elapsedYears": "0"
+     },
+     {
+      "id": "jump_up_with_widening",
+      "stockMove": "0.2",
+      "spreadShiftBps": "300",
+      "elapsedYears": "0.25"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "200 shares of 50 against a face of 1: the bond is 200 shares, so delta is 200, gamma is 0 and every slope is 200. Rounding must not turn a check into a failure.",
+   "checks": [
+    {
+     "path": "value",
+     "expected": 10000.0,
+     "absoluteTolerance": 1e-06
+    },
+    {
+     "path": "hedgeSharesPerBond",
+     "expected": 200.0,
+     "absoluteTolerance": 1e-06
+    },
+    {
+     "path": "checks.treeGamma",
+     "expected": 0.0,
+     "absoluteTolerance": 1e-06
+    },
+    {
+     "path": "checks.deltaConsistent",
+     "expected": true
+    },
+    {
+     "path": "checks.gammaConsistent",
+     "expected": true
+    },
+    {
+     "path": "checks.continuity",
+     "expected": true
+    }
+   ]
+  },
+  {
    "id": "scenario_at_maturity_rejected",
    "input": {
     "bond": {
