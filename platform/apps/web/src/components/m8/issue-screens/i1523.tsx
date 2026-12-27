@@ -1267,8 +1267,7 @@ function View({ v }: { v: Values }) {
                               </button>
                             </div>
                             <p id="py1523" style={st.tinyMuted}>
-                              Unavailable. There is no checkout, payment or payout in the pilot. The final cost is a cost, not a bill. Real
-                              prices are not decided (#1255).
+                              Unavailable. There is no checkout, payment or payout in the pilot. The final cost is a cost, not a bill. The owner decided on 24 Dec 2026 that prices stay private (#1255). No amount is set, and legal has not reviewed this.
                             </p>
                           </div>
                         </div>
@@ -1786,7 +1785,8 @@ function View({ v }: { v: Values }) {
                         <div style={st.factRow}>
                           <dt style={st.factLabel}>Storage, retention</dt>
                           <dd className={css.num} style={st.factValue}>
-                            Not decided
+                            Place not decided (#1520). Kept for the life of the project plus 90 days, or until a deletion request. Decided by
+                            the owner on 23 Dec 2026 (#1257), not built, not reviewed by counsel
                           </dd>
                         </div>
                         <div style={st.factRow}>
