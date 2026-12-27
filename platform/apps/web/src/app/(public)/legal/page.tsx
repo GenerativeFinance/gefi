@@ -54,7 +54,7 @@ export default function LegalPage() {
 <section className="sec alt" id="open-items" aria-labelledby="oi">
 <div className="wrap">
 <h2 id="oi" className="h3">Open items</h2>
-<p className="mu" style={{marginTop: "8px", maxWidth: "760px"}}>Facts this site doesn’t state yet, who must confirm each one, and what you can rely on until then. Status as of {PENDING_AS_OF}.</p>
+<p className="mu" style={{marginTop: "8px", maxWidth: "760px"}}>Facts this site doesn’t state yet, who must confirm each one, and what you can rely on until then. Status as of {PENDING_AS_OF}, unless an item gives a later date.</p>
 <p className="b sm" id="oi-count" style={{marginTop: "16px"}}>{open.length} open items as of {PENDING_AS_OF}</p>
 <ol className="open-items" aria-labelledby="oi-count">
 {open.map((fact) => (
@@ -62,6 +62,7 @@ export default function LegalPage() {
 <h3 className="b" style={{fontSize: "16px"}}>{fact.item}</h3>
 <dl className="privacy-answers sm">
 <div><dt>Who confirms it</dt><dd>{fact.ownerName}</dd></div>
+{fact.asOf !== PENDING_AS_OF && <div><dt>Status as of</dt><dd>{fact.asOf}</dd></div>}
 <div><dt>Meanwhile</dt><dd>{fact.meanwhile}</dd></div>
 <div><dt>Shown on</dt><dd><Link href={fact.page}>{fact.page}</Link></dd></div>
 </dl>

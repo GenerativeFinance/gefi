@@ -45,18 +45,15 @@ try {
 
       const faq = pricing.getByText("Is there a free trial of Pro?", { exact: true });
       await faq.press("Enter");
-      await pricing.getByText("A public Pro trial is unavailable.", { exact: true }).waitFor();
-      await pricing.locator('[data-pending="pro-trial"]').getByRole("link", { name: "Not confirmed yet" }).press("Enter");
-      await page.waitForURL("**/legal#open-pro-trial");
-      await page.locator("#open-pro-trial").getByText("Commercial owner", { exact: false }).waitFor();
-      await page.goBack();
-      await page.waitForURL("**/pricing");
+      await pricing.getByText("No. GeFi offers no trial of Pro.", { exact: true }).waitFor();
+      assert.equal(await page.locator('[data-pending="pro-trial"]').count(), 0);
 
       for (const id of ["pro-price", "usage-terms", "enterprise-terms"]) {
         await pricing.locator(`[data-pending="${id}"]`).getByRole("link", { name: "Not confirmed yet" }).press("Enter");
         await page.waitForURL(`**/legal#open-${id}`);
         const item = page.locator(`#open-${id}`);
         await item.getByText("Commercial owner", { exact: false }).waitFor();
+        if (id === "pro-price") assert.match(await item.innerText(), /24 Dec 2026[\s\S]*does not publish its prices and offers no trial of Pro/);
         assert.equal(await item.isVisible(), true);
         await page.goBack();
         await page.waitForURL("**/pricing");
@@ -67,7 +64,7 @@ try {
       await page.getByRole("heading", { name: "Request access or a call", exact: true }).waitFor();
       const contactOverflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       assert.equal(contactOverflow, false);
-      results.push({ width, path: "/pricing", commercialTerms: "unconfirmed", publicTrial: "unavailable", requestPath: "/contact?topic=access" });
+      results.push({ width, path: "/pricing", commercialTerms: "unconfirmed", publicTrial: "not offered", requestPath: "/contact?topic=access" });
       // Legal: one row per open item; the caption states the count and date.
       await page.goto(base + "/legal");
       const count = await page.locator("#oi-count").innerText();

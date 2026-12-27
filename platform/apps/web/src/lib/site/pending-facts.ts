@@ -22,6 +22,8 @@ export type PendingFactEntry = Readonly<{
   owner: OwnerKey;
   /** What a visitor can rely on or do until it is confirmed. */
   meanwhile: string;
+  /** Date of this entry's status, when it is later than PENDING_AS_OF. */
+  asOf?: string;
   /** Public page where the gap shows. */
   page: "/privacy" | "/legal" | "/pricing" | "/contact";
 }>;
@@ -120,7 +122,9 @@ export const PENDING_FACTS = {
   "pro-price": {
     item: "Pro plan price and included features",
     owner: "commercial",
-    meanwhile: "Use the access form to ask about a written quote. No payment is taken on the site.",
+    // #1255 part 2: private prices and no trials. No price is set.
+    meanwhile: "No price is set. The owner decided on 24 December 2026 that GeFi does not publish its prices and offers no trial of Pro. Legal counsel has not reviewed this. Use the access form to ask about a written quote. No payment is taken on the site.",
+    asOf: "24 Dec 2026",
     page: "/pricing",
   },
   "usage-terms": {
@@ -138,13 +142,8 @@ export const PENDING_FACTS = {
   "enterprise-terms": {
     item: "Enterprise pricing, contract duration and included services",
     owner: "commercial",
-    meanwhile: "Use the contact form to ask about Enterprise terms.",
-    page: "/pricing",
-  },
-  "pro-trial": {
-    item: "Pro trial eligibility, duration and billing terms",
-    owner: "commercial",
-    meanwhile: "A public Pro trial is unavailable. The public runway calculator works without an account or payment.",
+    meanwhile: "No price is set, and GeFi does not publish its prices. Use the contact form to ask about Enterprise terms.",
+    asOf: "24 Dec 2026",
     page: "/pricing",
   },
   "payment-methods": {
@@ -171,7 +170,7 @@ export type PendingFactId = keyof typeof PENDING_FACTS;
 
 export function pendingFact(id: PendingFactId) {
   const entry: PendingFactEntry = PENDING_FACTS[id];
-  return { id, ...entry, ownerName: OWNERS[entry.owner], asOf: PENDING_AS_OF };
+  return { id, ...entry, ownerName: OWNERS[entry.owner], asOf: entry.asOf ?? PENDING_AS_OF };
 }
 
 export function pendingFacts() {
