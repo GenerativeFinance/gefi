@@ -185,9 +185,9 @@ if (!database) {
         }
         const { wire, output } = await outputOf(response);
         if (member.rounded) expect(rounded(output, member.rounded), id).toEqual(rounded(observed, member.rounded)); else expect(output, id).toEqual(observed);
-        // GF-M61 states no computation status. It says whether its signal is suspended.
+        // GF-M61 states no computation status. It says whether its signal is suspended. GF-M75 names the reason itself.
         const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.computationStatus ?? "computed";
-        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : state === "solver_failed" ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? state });
+        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : state === "solver_failed" ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? (member.experiment === "GF-M75" ? observed.reason : state) });
         seen[wire.status === "passed" ? "passed" : "blocked"]++;
       }
       // A result that stops for missing funds or terms is kept, and never reads as passed.
