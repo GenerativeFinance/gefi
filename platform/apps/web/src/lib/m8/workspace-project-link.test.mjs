@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { workspaceProjectHint, currentWorkspaceSelection, workspaceProjectHref } from "./workspace-project-link.ts";
+import { workspaceProjectHint, currentWorkspaceSelection, workspaceProjectHref, workspaceVersionHref } from "./workspace-project-link.ts";
 const access = { organizationId: "org-a", userId: "user-a", projectIds: ["alpha", "beta"], roles: ["analyst"] };
 const selected = { organizationId: "org-a", userId: "user-a", projectId: "alpha" };
 test("project hint rejects malformed, empty, oversized and duplicate identifiers", () => {
@@ -24,4 +24,9 @@ test("all supported reader links retain the exact valid project without extra sc
   for (const path of ["/workspace/access", "/workspace/access/settings", "/workspace/models", "/reviews/cash"])
     assert.equal(workspaceProjectHref(path, "alpha-2026_12"), `${path}?project=alpha-2026_12`);
   assert.throws(() => workspaceProjectHref("/workspace/access", "../foreign"));
+});
+test("a public page's link names the version only, and its project is still the reader's choice", () => {
+  assert.equal(workspaceVersionHref("liquidity-stress-1_0_0"), "/workspace/models?version=liquidity-stress-1_0_0");
+  assert.deepEqual(workspaceProjectHint(workspaceVersionHref("liquidity-stress-1_0_0").split("?")[1]), { kind: "none" });
+  assert.throws(() => workspaceVersionHref("../foreign"));
 });

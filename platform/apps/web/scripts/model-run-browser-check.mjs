@@ -245,6 +245,26 @@ try {
       await noOverflow();
       await shot(`model-run-${id}`);
     }
+    // From the public page of a model to its version in a project. The address names no project until the reader chooses one.
+    await page.goto(`${web}/explore/models/liquidity-stress-engine`);
+    const unfold = page.getByRole("button", { name: "Show the places, the code and the open decisions" });
+    if (await unfold.isVisible()) await unfold.click();
+    const open = page.getByRole("link", { name: "Open liquidity-stress-1.0.0 in a project" });
+    await open.scrollIntoViewIfNeeded();
+    await noOverflow();
+    if (evidence) await page.screenshot({ path: join(evidence, `model-public-link-${width}.png`) });
+    await open.click();
+    const hint = page.getByTestId("registry-version-hint");
+    await hint.getByText("liquidity-stress-1_0_0").waitFor();
+    assert.equal(new URL(page.url()).search, "?version=liquidity-stress-1_0_0");
+    await noOverflow();
+    await shot("model-run-choose-project");
+    await page.getByRole("combobox", { name: "Authorized project" }).selectOption(projectId);
+    await run.waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("version"), "liquidity-stress-1_0_0");
+    assert.equal(await hint.count(), 0);
+    const about = page.getByRole("link", { name: "Read the method, tests and limits of this model" });
+    assert.equal(await about.getAttribute("href"), "/explore/models/liquidity-stress-engine");
     await page.goto(page$(VERSIONS[0].id));
     await run.waitFor();
     // What is typed stays while another tab is open. The project's results do not stay on the page.

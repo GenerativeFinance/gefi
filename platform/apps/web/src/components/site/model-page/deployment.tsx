@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { ModelRunState } from "@/lib/site/model-run-state";
+import { workspaceVersionHref } from "@/lib/m8/workspace-project-link";
 import styles from "./model-page.module.css";
 import { PhoneFold } from "./phone-fold";
 import { SourceLink } from "./pieces";
@@ -19,6 +21,10 @@ export function Deployment({ run }: { run: ModelRunState }) {
     </table>
     <h3>What exists as code</h3>
     <p>A demo for one computer, a closed container for one calculation, and an API, which is a service that other software can call. No visitor of this site can use any of them. {api.text}</p>
+    {api.versions.map(({ id, version }) => <p key={id}>
+      An organization that runs its own copy of the API can run this version in a project. The project first checks access, the evidence and the activation.{" "}
+      <Link href={workspaceVersionHref(id)}>Open {version} in a project</Link>
+    </p>)}
     <details className={styles.more}>
       <summary>Show what the demo and the closed container do</summary>
       <div className={styles.moreBody}><p><b>The demo.</b> {demo.text}</p><p><b>The closed container.</b> {runner.text} {runner.missing.text} {runner.own.text}</p></div>
