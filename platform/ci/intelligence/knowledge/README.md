@@ -22,13 +22,35 @@ admitted or released. Any current reviewer other than its producer can renew the
 `reviewed`; it must then be admitted again. A review that still holds cannot be repeated, and superseded or revoked
 records cannot be renewed. A successor needs a current review and cannot be put in place by its own producer.
 
-The evidence resolver is the handoff from the provenance and rights store (#1620–#1624). Its observations
-must come from reviewed evidence and a current rights view. A caller must provide consistent policy and
+The evidence resolver is the handoff from the provenance and rights store (#1620–#1624). `store_evidence.StoreEvidence`
+reads the current store: commits come from the batches that wrote the claim and the artifact, bytes are hashed again, and
+the rights receipt covers the whole decision history of the required rights. Contested, contradicted or non-supporting
+evidence is unverified, and so is one of two different artifacts recorded for the same URL and revision until a person
+decides. Its observations must come from reviewed evidence and a current rights view. A caller must provide consistent policy and
 rights snapshots for one transaction. The ledger consumes no asserted rights or approval from a candidate.
 This library does not read credentials, deploy the local specialist, or establish a person's authority.
 
 Run with `PYTHONPATH=platform/ci python3 -m unittest discover -s platform/ci/tests -p 'test_intelligence_knowledge*.py'`.
 Tests use only synthetic principals, evidence and rights receipts.
+
+## After a restore
+
+A restored copy has forgotten what was decided after its snapshot. These values, kept outside the files they protect, stop
+it from bringing revoked knowledge back:
+
+| Value | Recorded with | Refusal |
+| --- | --- | --- |
+| Latest decision on every right, withdrawn artifacts | `store_evidence.decision_heads(store)` | `rights_history_rollback` |
+| Which bytes have which id, conflicting sources, contradicted claims | the same | `decision_history_rollback` |
+| Last admission event and the digest of all events | `Ledger.head()`, passed as `minimum_head` | `ledger_rollback` |
+| Minimum revocation epoch | the revocation authority | `revocation_rollback` |
+
+Record them after each decision. Without `minimum_head` the ledger cannot tell an old copy from the current one, and
+an old copy would admit revoked text again under a new id. The revocation feed does not catch that, because it names
+candidates and not their text.
+
+`store_evidence.releases_to_revoke` lists released candidates that could not be released today, with the reason. The
+revocation authority decides what to publish.
 
 ## Signed generations and local synchronization
 
