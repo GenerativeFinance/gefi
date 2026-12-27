@@ -660,7 +660,7 @@
    "call": "POST /v1/financial/cash-runs",
    "permission": "runs:write + runs:read + evidence:write + evidence:read + models:read",
    "source": "domain_cash_runs, artifacts",
-   "test": null
+   "test": "authorized-cash-browser-check.mjs"
   },
   {
    "route": "/reviews/record",
@@ -924,7 +924,7 @@
    "call": "POST /v1/projects/:projectId/dataset-uploads/expirations",
    "permission": "datasets:write",
    "source": "domain_dataset_upload_records",
-   "test": null
+   "test": "dataset-uploads-browser-check.mjs"
   },
   {
    "route": "/data/uploads",
@@ -1020,7 +1020,7 @@
    "call": "POST /v1/projects/:projectId/reports/:reportId/withdrawal",
    "permission": "runs:read + evidence:read + models:read + evidence:write",
    "source": "domain_report_records",
-   "test": null
+   "test": "institutional-reports-browser-check.mjs"
   },
   {
    "route": "/reports/institutional",
@@ -1052,7 +1052,7 @@
    "call": "POST /v1/projects/:projectId/reports/:reportId/copies/:copyId/revocation",
    "permission": "runs:read + evidence:read + models:read + evidence:write",
    "source": "domain_report_records",
-   "test": null
+   "test": "institutional-reports-browser-check.mjs"
   },
   {
    "route": "/reports/institutional",
@@ -1092,7 +1092,7 @@
    "call": "POST /v1/projects/:projectId/run-impacts/:runId/releases",
    "permission": "runs:read + evidence:read + models:read + results:review; not the person who recorded it",
    "source": "domain_report_records",
-   "test": null
+   "test": "institutional-reports-browser-check.mjs"
   },
   {
    "route": "/reports/institutional",
@@ -1132,7 +1132,7 @@
    "call": "POST /v1/projects/:projectId/report-schedules/:scheduleId/due-periods",
    "permission": "runs:read + evidence:read + models:read + evidence:write",
    "source": "domain_report_records",
-   "test": null
+   "test": "institutional-reports-browser-check.mjs"
   },
   {
    "route": "/reports/institutional",
@@ -1140,7 +1140,7 @@
    "call": "POST /v1/projects/:projectId/report-schedules/:scheduleId/periods/:period/copies",
    "permission": "runs:read + evidence:read + models:read + evidence:write",
    "source": "domain_report_records",
-   "test": null
+   "test": "institutional-reports-browser-check.mjs"
   },
   {
    "route": "/reports/institutional",
@@ -1396,7 +1396,7 @@
    "call": "POST /v1/projects/:projectId/funding/applications/:applicationId/withdrawal",
    "permission": "runs:read + evidence:read + evidence:write",
    "source": "domain_funding_records",
-   "test": null
+   "test": "funding-records-browser-check.mjs"
   },
   {
    "route": "/funding/applications",
@@ -1468,7 +1468,7 @@
    "call": "POST /v1/projects/:projectId/control-register/controls/:controlId/evidence-withdrawals",
    "permission": "runs:read + evidence:read + evidence:write",
    "source": "domain_control_records",
-   "test": null
+   "test": "control-register-browser-check.mjs"
   },
   {
    "route": "/governance/controls",
