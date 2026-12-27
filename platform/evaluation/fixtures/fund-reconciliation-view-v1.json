@@ -1,0 +1,758 @@
+{
+  "schema": "gefi.fund-reconciliation-view-plan.v1",
+  "scope": "public_synthetic_reference_only",
+  "note": "Inputs are the invented cases in services/quant-engine/tests/test_fund_reconciliation.py. Rates are passed as text so no stored figure depends on floating-point output. The first producer holds the checks; the others are the gefi_quant files it runs or imports, plus fund_performance for the contrast.",
+  "producers": [
+    {
+      "path": "services/quant-engine/gefi_quant/fund_reconciliation.py",
+      "sourceRevision": "b823d65489e8f845f46d7e9255d1213c375dc677",
+      "sha256": "09afb098742e736d2d7383657365108b21f97fd7e359a567a798c05bdcdf2f31"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/cap_table.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/waterfall.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/dated_returns.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/fund_performance.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "2eee47c886329768bcdac977e013fc7247edfd988ff0cb28a0a2030c1634dd23"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/cash.py",
+      "sourceRevision": "3a5e016c532177a0953adc3424bfcc80494c8f7d",
+      "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/debt.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/discounting.py",
+      "sourceRevision": "8977ab7a2bb3e4a20816f040410891d97b8bbfd0",
+      "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+    }
+  ],
+  "value": [
+    {
+      "id": "payout-explained",
+      "label": "Reported value falls by the payout",
+      "input": {
+        "mark": {
+          "date": "2026-03-31",
+          "valueMinor": "100000",
+          "paidInMinor": "100000",
+          "distributedMinor": "0"
+        },
+        "movements": [
+          {
+            "id": "p",
+            "date": "2026-04-15",
+            "kind": "payout_from_marked_assets",
+            "amountMinor": "20000",
+            "evidenceId": null
+          }
+        ],
+        "asOf": "2026-04-30",
+        "reportedResidual": "80000"
+      }
+    },
+    {
+      "id": "payout-unexplained",
+      "label": "Reported value unchanged after the payout",
+      "input": {
+        "mark": {
+          "date": "2026-03-31",
+          "valueMinor": "100000",
+          "paidInMinor": "100000",
+          "distributedMinor": "0"
+        },
+        "movements": [
+          {
+            "id": "p",
+            "date": "2026-04-15",
+            "kind": "payout_from_marked_assets",
+            "amountMinor": "20000",
+            "evidenceId": null
+          }
+        ],
+        "asOf": "2026-04-30",
+        "reportedResidual": "100000"
+      }
+    }
+  ],
+  "producerContrast": {
+    "id": "fund-performance-same-facts",
+    "label": "Fund performance producer on the unchanged value",
+    "input": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "asOfDate": "2026-04-30",
+      "maxMarkAgeDays": 90,
+      "stalePolicy": "block",
+      "markPolicy": "carry_mark_to_asof_with_age",
+      "gross": {
+        "residualValueMinor": "100000",
+        "markDate": "2026-03-31",
+        "flows": [
+          {
+            "id": "c",
+            "date": "2025-01-01",
+            "contributionMinor": "100000",
+            "distributionMinor": "0",
+            "currency": "USD"
+          },
+          {
+            "id": "d",
+            "date": "2026-04-15",
+            "contributionMinor": "0",
+            "distributionMinor": "20000",
+            "currency": "USD"
+          }
+        ],
+        "basis": "portfolio_before_fund_fees_expenses_carry"
+      },
+      "net": {
+        "residualValueMinor": "100000",
+        "markDate": "2026-03-31",
+        "flows": [
+          {
+            "id": "c",
+            "date": "2025-01-01",
+            "contributionMinor": "100000",
+            "distributionMinor": "0",
+            "currency": "USD"
+          },
+          {
+            "id": "d",
+            "date": "2026-04-15",
+            "contributionMinor": "0",
+            "distributionMinor": "20000",
+            "currency": "USD"
+          }
+        ],
+        "basis": "investor_after_all_fees_expenses_carry"
+      }
+    }
+  },
+  "order": [
+    {
+      "id": "split-first",
+      "label": "Split recorded first",
+      "input": {
+        "config": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingDate": "2026-01-01",
+          "asOfDate": "2026-12-31",
+          "securityPolicy": "single_common_class_whole_shares_no_treasury",
+          "positions": [
+            {
+              "holder": "a",
+              "shares": "100"
+            },
+            {
+              "holder": "b",
+              "shares": "0"
+            }
+          ],
+          "awards": [],
+          "unallocatedPoolShares": "0",
+          "unresolvedInstruments": [],
+          "events": [
+            {
+              "id": "e1",
+              "date": "2026-06-30",
+              "type": "split",
+              "payload": {
+                "numerator": 2,
+                "denominator": 1
+              }
+            },
+            {
+              "id": "e2",
+              "date": "2026-06-30",
+              "type": "transfer",
+              "payload": {
+                "from": "a",
+                "to": "b",
+                "shares": "10"
+              }
+            }
+          ]
+        },
+        "effectiveOrder": {
+          "e1": 1,
+          "e2": 2
+        }
+      }
+    },
+    {
+      "id": "transfer-first",
+      "label": "Transfer recorded first",
+      "input": {
+        "config": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingDate": "2026-01-01",
+          "asOfDate": "2026-12-31",
+          "securityPolicy": "single_common_class_whole_shares_no_treasury",
+          "positions": [
+            {
+              "holder": "a",
+              "shares": "100"
+            },
+            {
+              "holder": "b",
+              "shares": "0"
+            }
+          ],
+          "awards": [],
+          "unallocatedPoolShares": "0",
+          "unresolvedInstruments": [],
+          "events": [
+            {
+              "id": "e1",
+              "date": "2026-06-30",
+              "type": "split",
+              "payload": {
+                "numerator": 2,
+                "denominator": 1
+              }
+            },
+            {
+              "id": "e2",
+              "date": "2026-06-30",
+              "type": "transfer",
+              "payload": {
+                "from": "a",
+                "to": "b",
+                "shares": "10"
+              }
+            }
+          ]
+        },
+        "effectiveOrder": {
+          "e1": 2,
+          "e2": 1
+        }
+      }
+    },
+    {
+      "id": "order-unknown",
+      "label": "Order not recorded",
+      "input": {
+        "config": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingDate": "2026-01-01",
+          "asOfDate": "2026-12-31",
+          "securityPolicy": "single_common_class_whole_shares_no_treasury",
+          "positions": [
+            {
+              "holder": "a",
+              "shares": "100"
+            },
+            {
+              "holder": "b",
+              "shares": "0"
+            }
+          ],
+          "awards": [],
+          "unallocatedPoolShares": "0",
+          "unresolvedInstruments": [],
+          "events": [
+            {
+              "id": "e1",
+              "date": "2026-06-30",
+              "type": "split",
+              "payload": {
+                "numerator": 2,
+                "denominator": 1
+              }
+            },
+            {
+              "id": "e2",
+              "date": "2026-06-30",
+              "type": "transfer",
+              "payload": {
+                "from": "a",
+                "to": "b",
+                "shares": "10"
+              }
+            }
+          ]
+        },
+        "effectiveOrder": {
+          "e1": null,
+          "e2": null
+        }
+      }
+    },
+    {
+      "id": "renamed-and-relisted",
+      "label": "Split first, with events renamed and listed in the other order",
+      "input": {
+        "config": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingDate": "2026-01-01",
+          "asOfDate": "2026-12-31",
+          "securityPolicy": "single_common_class_whole_shares_no_treasury",
+          "positions": [
+            {
+              "holder": "a",
+              "shares": "100"
+            },
+            {
+              "holder": "b",
+              "shares": "0"
+            }
+          ],
+          "awards": [],
+          "unallocatedPoolShares": "0",
+          "unresolvedInstruments": [],
+          "events": [
+            {
+              "id": "a1",
+              "date": "2026-06-30",
+              "type": "transfer",
+              "payload": {
+                "from": "a",
+                "to": "b",
+                "shares": "10"
+              }
+            },
+            {
+              "id": "z9",
+              "date": "2026-06-30",
+              "type": "split",
+              "payload": {
+                "numerator": 2,
+                "denominator": 1
+              }
+            }
+          ]
+        },
+        "effectiveOrder": {
+          "z9": 1,
+          "a1": 2
+        }
+      }
+    }
+  ],
+  "conversion": [
+    {
+      "id": "two-halves",
+      "label": "Two holders ask for 5,000 shares each",
+      "input": {
+        "note": {
+          "id": "note",
+          "principalMinor": "100000",
+          "priceMinorPerShare": "10",
+          "fractionPolicy": "cash_in_lieu"
+        },
+        "requests": [
+          {
+            "id": "r",
+            "noteId": "note",
+            "allocations": [
+              {
+                "holder": "h0",
+                "shares": "5000"
+              },
+              {
+                "holder": "h1",
+                "shares": "5000"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-wholes",
+      "label": "Two holders ask for 10,000 shares each",
+      "input": {
+        "note": {
+          "id": "note",
+          "principalMinor": "100000",
+          "priceMinorPerShare": "10",
+          "fractionPolicy": "cash_in_lieu"
+        },
+        "requests": [
+          {
+            "id": "r",
+            "noteId": "note",
+            "allocations": [
+              {
+                "holder": "h0",
+                "shares": "10000"
+              },
+              {
+                "holder": "h1",
+                "shares": "10000"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "repeated-request",
+      "label": "The same request arrives three times",
+      "input": {
+        "note": {
+          "id": "note",
+          "principalMinor": "100000",
+          "priceMinorPerShare": "10",
+          "fractionPolicy": "cash_in_lieu"
+        },
+        "requests": [
+          {
+            "id": "r",
+            "noteId": "note",
+            "allocations": [
+              {
+                "holder": "h0",
+                "shares": "5000"
+              }
+            ]
+          },
+          {
+            "id": "r",
+            "noteId": "note",
+            "allocations": [
+              {
+                "holder": "h0",
+                "shares": "5000"
+              }
+            ]
+          },
+          {
+            "id": "s",
+            "noteId": "note",
+            "allocations": [
+              {
+                "holder": "h0",
+                "shares": "5000"
+              }
+            ]
+          },
+          {
+            "id": "r",
+            "noteId": "note",
+            "allocations": [
+              {
+                "holder": "h0",
+                "shares": "5000"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fraction-agreed",
+      "label": "7 left over, cash payment agreed",
+      "input": {
+        "note": {
+          "id": "note",
+          "principalMinor": "100007",
+          "priceMinorPerShare": "10",
+          "fractionPolicy": "cash_in_lieu"
+        },
+        "requests": [
+          {
+            "id": "r",
+            "noteId": "note",
+            "allocations": [
+              {
+                "holder": "h0",
+                "shares": "9999"
+              }
+            ]
+          },
+          {
+            "id": "s",
+            "noteId": "note",
+            "allocations": [
+              {
+                "holder": "h0",
+                "shares": "1"
+              }
+            ]
+          },
+          {
+            "id": "s",
+            "noteId": "note",
+            "allocations": [
+              {
+                "holder": "h0",
+                "shares": "1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fraction-not-agreed",
+      "label": "7 left over, nothing agreed",
+      "input": {
+        "note": {
+          "id": "note",
+          "principalMinor": "100007",
+          "priceMinorPerShare": "10",
+          "fractionPolicy": "not_agreed"
+        },
+        "requests": [
+          {
+            "id": "r",
+            "noteId": "note",
+            "allocations": [
+              {
+                "holder": "h0",
+                "shares": "10000"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "installments": [
+    {
+      "id": "preferred-then-common",
+      "label": "Preferred is paid 100 first, then common",
+      "input": {
+        "terms": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "com",
+              "kind": "common",
+              "seniority": 0,
+              "asConvertedShares": "1",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "pref",
+              "kind": "non_participating",
+              "seniority": 1,
+              "asConvertedShares": "1",
+              "investedMinor": "100",
+              "preferenceMultiplePpm": 1000000,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "never"
+            }
+          ]
+        },
+        "installments": [
+          "60",
+          "70",
+          "0",
+          "20"
+        ]
+      }
+    },
+    {
+      "id": "rounding-fall",
+      "label": "Three classes sharing 6:6:2",
+      "input": {
+        "terms": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "electionPolicy": "class_best_response_preference_on_tie",
+          "roundingPolicy": "largest_remainder_id_tie",
+          "classes": [
+            {
+              "id": "a",
+              "kind": "common",
+              "seniority": 0,
+              "asConvertedShares": "6",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "b",
+              "kind": "common",
+              "seniority": 0,
+              "asConvertedShares": "6",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            },
+            {
+              "id": "c",
+              "kind": "common",
+              "seniority": 0,
+              "asConvertedShares": "2",
+              "investedMinor": "0",
+              "preferenceMultiplePpm": 0,
+              "participationCapMultiplePpm": null,
+              "conversionRight": "already_common"
+            }
+          ]
+        },
+        "installments": [
+          "10",
+          "1"
+        ]
+      }
+    }
+  ],
+  "bridge": [
+    {
+      "id": "adds-up",
+      "label": "Fees and carry explain the difference",
+      "input": {
+        "gross": "1000",
+        "fees": "20",
+        "carry": "80",
+        "net": "900"
+      }
+    },
+    {
+      "id": "does-not-add-up",
+      "label": "Net payout reported equal to gross",
+      "input": {
+        "gross": "1000",
+        "fees": "20",
+        "carry": "80",
+        "net": "1000"
+      }
+    }
+  ],
+  "rates": [
+    {
+      "id": "rate-agrees",
+      "label": "Reported 10% a year",
+      "input": {
+        "flows": [
+          [
+            "2025-01-01",
+            "-100000"
+          ],
+          [
+            "2026-01-01",
+            "110000"
+          ]
+        ],
+        "exportedRate": "0.1",
+        "toleranceMinor": "1"
+      }
+    },
+    {
+      "id": "rate-disagrees",
+      "label": "Reported 9% a year",
+      "input": {
+        "flows": [
+          [
+            "2025-01-01",
+            "-100000"
+          ],
+          [
+            "2026-01-01",
+            "110000"
+          ]
+        ],
+        "exportedRate": "0.09",
+        "toleranceMinor": "1"
+      }
+    },
+    {
+      "id": "two-possible-rates",
+      "label": "Cash flows that fit two rates",
+      "input": {
+        "flows": [
+          [
+            "2025-01-01",
+            "100"
+          ],
+          [
+            "2026-01-01",
+            "-230"
+          ],
+          [
+            "2027-01-01",
+            "132"
+          ]
+        ],
+        "exportedRate": "0.1",
+        "toleranceMinor": "1"
+      }
+    },
+    {
+      "id": "rate-missing",
+      "label": "No rate reported",
+      "input": {
+        "flows": [
+          [
+            "2025-01-01",
+            "-100000"
+          ],
+          [
+            "2026-01-01",
+            "110000"
+          ]
+        ],
+        "exportedRate": null,
+        "toleranceMinor": "1"
+      }
+    }
+  ],
+  "facility": {
+    "id": "facility-delays-the-call",
+    "label": "A credit facility delays the capital call",
+    "input": {
+      "without": {
+        "flows": [
+          [
+            "2025-01-01",
+            "-100000"
+          ],
+          [
+            "2026-01-01",
+            "110000"
+          ]
+        ],
+        "annualRate": "0.1"
+      },
+      "withFacility": {
+        "flows": [
+          [
+            "2025-10-20",
+            "-102000"
+          ],
+          [
+            "2026-01-01",
+            "110000"
+          ]
+        ],
+        "annualRate": "0.4586885265"
+      },
+      "toleranceMinor": "1"
+    }
+  }
+}

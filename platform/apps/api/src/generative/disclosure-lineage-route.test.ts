@@ -50,7 +50,7 @@ async function fixture({ planner = true, backend = true, missingRisk = false } =
             permissions: ['runs:read', 'evidence:read', 'drafts:read', 'disclosures:CH:read', ...(actor.userId === 'author' ? ['drafts:write', 'drafts:export'] : []), ...(actor.userId === 'reviewer' && reviewerAllowed ? ['drafts:review'] : [])] }),
         loadSource: (_s, a, id) => a.projectIds.includes(project) ? sources.get(id) : undefined,
         policies: { 'disclosure-drafter': disclosurePolicyFor(() => createdAt) }, planner: planner ? async () => plan() : undefined };
-    const security: ApiSecurity = { mode: 'authenticated', audience: 'synthetic-disclosure-lineage', verifyIdentity: async (req) => {
+    const security: ApiSecurity = { mode: 'authenticated', identityEnvironment: 'dev', audience: 'synthetic-disclosure-lineage', verifyIdentity: async (req) => {
             const actor = req.headers.get('authorization')?.replace('Bearer gho_', '') ?? '';
             return { active: true, credential_type: 'user', claims: { iss: 'https://github.com', sub: subjects[actor], aud: 'synthetic-disclosure-lineage', iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } };
         } };

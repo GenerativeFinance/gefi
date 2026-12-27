@@ -16,6 +16,16 @@ export function readReviewLocation(search: string): ReviewLocation {
   return { reviewId, findingId, artifact: artifact.length === 1 && artifact[0] === "submitted" };
 }
 
+const REVIEW_ID_FORMAT = "36 characters, such as 123e4567-e89b-12d3-a456-426614174000";
+/** Shown beside the Review ID field. No request is made in either case. */
+export const REVIEW_ID_ERROR = `Enter the full review ID: ${REVIEW_ID_FORMAT}. Nothing was requested.`;
+export const REVIEW_LINK_ERROR = `The link did not contain one complete review ID. Nothing was requested. Enter the full ID: ${REVIEW_ID_FORMAT}.`;
+
+/** The message for a link that names a review badly (cut short, empty or repeated), or null. Never echoes the value. */
+export function reviewLinkError(search: string) {
+  return new URLSearchParams(search).has("review") && !readReviewLocation(search).reviewId ? REVIEW_LINK_ERROR : null;
+}
+
 export function reviewRecordHref({ reviewId, findingId, artifact }: ReviewLocation) {
   const params = new URLSearchParams();
   if (reviewId) {

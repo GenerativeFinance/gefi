@@ -65,7 +65,7 @@ export function FundingProgramme({ instrument = "task_bounty", bounty, step, sta
   const view = INSTRUMENT_VIEWS.find((v) => v.key === key)!;
   return (
     <section className="card col" aria-labelledby="fp-title" data-testid="funding-programme">
-      <h2 className="b" id="fp-title">Funding instruments</h2>
+      <h2 className="b" id="fp-title" tabIndex={-1}>Terms and amounts by instrument</h2>
       <p className="sm mu">
         Each instrument pays for something different. Choose one to see its terms, its amounts and what is not
         available yet. None of them is an investment.

@@ -21,7 +21,7 @@ const OWNER = 1, ANALYST = 2, MEMBER = 3, DISABLED = 4, OUTSIDER = 5;
 const token = (n: number, claims: Record<string, unknown> = {}) => ["e30", Buffer.from(JSON.stringify({
   sub: String(n), nonce: randomUUID(), exp: Math.floor(Date.now() / 1000) + 3600, ...claims })).toString("base64url"), "sig"].join(".");
 const security = {
-  mode: "authenticated" as const, audience: "canonical:test",
+  mode: "authenticated" as const, identityEnvironment: "dev", audience: "canonical:test",
   verifyIdentity: async (request: Request) => {
     const bearer = request.headers.get("authorization")!.slice(7), now = Math.floor(Date.now() / 1000);
     const github = bearer.startsWith("gho_");
@@ -199,6 +199,9 @@ describe.skipIf(!url || !!restoreUrl)("browser sessions against PostgreSQL", () 
       app = createApp(repo, ORG, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "staging");
     });
     afterAll(() => { app = other; });
+    // My workspace (#1256) opens no organisation session. This deployment does not offer it, so its save is refused before
+    // the notice is asked about. Where it is offered, each save must carry the notice (apps/api/src/personal/workspace.test.ts).
+    const refusal = (route: string) => route === "POST /v1/personal/runs" ? { status: 403, body: { error: "personal_workspace_not_offered" } } : NOT_ACKNOWLEDGED;
     const runs = () => (app as unknown as { routes: { method: string; path: string }[] }).routes.filter(route => route.method !== "ALL" && createsRun(route.method, route.path))
       .map(route => `${route.method} ${route.path}`);
     // A refused tool call leaves its usual rejection record; nothing else may appear.
@@ -212,7 +215,7 @@ describe.skipIf(!url || !!restoreUrl)("browser sessions against PostgreSQL", () 
       const session = await open(OWNER), before = await written();
       for (const route of runs()) {
         const [method, path] = route.split(" ") as [string, string];
-        expect(await call(method, path.replace(/:[a-zA-Z]+/g, "x"), session.bearer, session.id, {}), route).toEqual(NOT_ACKNOWLEDGED);
+        expect(await call(method, path.replace(/:[a-zA-Z]+/g, "x"), session.bearer, session.id, {}), route).toEqual(refusal(route));
       }
       expect(await written()).toBe(before);
       // Reading stays open, and one session's acknowledgement does not cover another session of the same user.

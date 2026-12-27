@@ -36,7 +36,8 @@ export function verify(root: string, crosswalk: Crosswalk): string[] {
       for (const literal of item.asserts) if (!text.includes(literal)) problems.push(`${row.id}: ${item.file} does not assert ${literal}`);
       if (item.definedTests !== undefined) {
         const now = definedTests(text, item.file);
-        if (now !== item.definedTests) problems.push(`${row.id}: ${item.file} defines ${now} tests, crosswalk records ${item.definedTests}`);
+        // Fewer only: the cited files belong to other work, and a test added there does not make a row wrong.
+        if (now < item.definedTests) problems.push(`${row.id}: ${item.file} defines ${now} tests, crosswalk records ${item.definedTests}`);
       }
     }
   };

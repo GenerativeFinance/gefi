@@ -1,0 +1,372 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M82",
+  "slug": "irrbb-alm-modeler",
+  "views": [
+    {
+      "id": "change-by-rate-shock",
+      "title": "Change in the value and in the yearly interest income of a made-up bank, by change of interest rates",
+      "shows": "How much the value of the bank and its interest income of one year rise or fall when market interest rates change, if savers leave step by step and get a part of the change, and if all savings are paid back after one year.",
+      "doesNotShow": "It does not show how likely a change of interest rates is or how savers really behave, because both rules for the savings were given to the model.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Change of interest rates",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "shockId",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/irrbb-2026-12-04-observed.json",
+          "sha256": "73539b833f3dade5dcc254126d154802493b00af5aa3c15dcdaf7c60ee9507b2"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.results",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        },
+        {
+          "source": "reference",
+          "place": "cases[0].observed.behaviouralSensitivity",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "value",
+          "label": "Change in value, savers leave step by step",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "deltaEveMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "value-paid-back",
+          "label": "Change in value, all savings paid back after one year",
+          "role": "result",
+          "unit": "US cents",
+          "list": 1,
+          "field": "deltaEveContractualMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "income",
+          "label": "Change in income, savers leave step by step",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "deltaNiiMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "income-paid-back",
+          "label": "Change in income, all savings paid back after one year",
+          "role": "result",
+          "unit": "US cents",
+          "list": 1,
+          "field": "deltaNiiContractualMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"base","name":"No change","at":[0,0],"values":["0","0","0","0"],"cells":[]},
+        {"order":"up200","name":"All rates rise","at":[1,1],"values":["-49501","-48438","-6400","0"],"cells":[]},
+        {"order":"down200","name":"All rates fall","at":[2,2],"values":["53222","52392","6400","0"],"cells":[]},
+        {"order":"steepener","name":"Short rates fall, long rates rise","at":[3,3],"values":["-15071","-27714","3200","0"],"cells":[]}
+      ]
+    },
+    {
+      "id": "money-by-new-rate-date",
+      "title": "Money lent and borrowed by the time when its interest rate is set again",
+      "shows": "How much of the money that the made-up bank lends and borrows gets a new interest rate in each time band, and the difference between the two.",
+      "doesNotShow": "It does not show the interest rates themselves.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Time band",
+        "kind": "name",
+        "unit": null,
+        "from": "position",
+        "field": null,
+        "first": 1,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/irrbb-2026-12-04-observed.json",
+          "sha256": "73539b833f3dade5dcc254126d154802493b00af5aa3c15dcdaf7c60ee9507b2"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases[0].observed.repricingGap",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "lent",
+          "label": "Money lent",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "assetsMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "borrowed",
+          "label": "Money borrowed",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "liabilitiesMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "difference",
+          "label": "Money lent minus money borrowed",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "gapMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "sum",
+          "label": "Difference added up over the time bands",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "cumulativeGapMinor",
+          "number": "decimal",
+          "opening": false
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"1","name":"First year","at":[0],"values":["500000","400000","100000","100000"],"cells":[]},
+        {"order":"2","name":"Second year","at":[1],"values":["0","240000","-240000","-140000"],"cells":[]},
+        {"order":"3","name":"Later years","at":[2],"values":["1000000","160000","840000","700000"],"cells":[]}
+      ]
+    },
+    {
+      "id": "value-and-income-by-case",
+      "title": "Value and interest income of each made-up bank, by tested case",
+      "shows": "For each made-up bank, its value and its interest income at the starting interest rates, and how much both change when the rates change.",
+      "doesNotShow": "It does not show the other changes of rates and the other rule for the savings of the reference bank, which another view shows.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "reference",
+              "place": "cases[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "reference",
+              "place": "cases[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/irrbb-2026-12-04-observed.json",
+          "sha256": "73539b833f3dade5dcc254126d154802493b00af5aa3c15dcdaf7c60ee9507b2"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "value",
+          "label": "Value at the starting rates",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.results[0].eveMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "income",
+          "label": "Interest income at the starting rates",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.results[0].niiMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "value-change",
+          "label": "Change in the value",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.results[1].deltaEveMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "income-change",
+          "label": "Change in the interest income",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.results[1].deltaNiiMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "One case has no change of rates, and a refused input or request has no result, because the model does not calculate it.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"reference-parallel-shocks","name":"Reference bank, all rates rise","at":[0],"values":["777750","77000","-49501","-6400"],"cells":[]},
+        {"order":"constant-balance-sheet-nii","name":"Same bank over two years, no change of rates","at":[1],"values":["777750","154000",null,null],"cells":[]},
+        {"order":"zero-spread-floater-par","name":"One loan whose rate follows the market, all rates rise","at":[2],"values":["500000","15000","-9524","0"],"cells":[]},
+        {"order":"floored-down-shock","name":"Same bank, all rates fall to zero","at":[3],"values":["777750","77000","127250","8000"],"cells":[]},
+        {"order":"unknown-balance-sheet-treatment","name":"Input refused: unknown rule for loans that end","at":[4],"values":[null,null,null,null],"cells":[]},
+        {"order":"proof-required-blocked","name":"Request refused: a proof was asked for","at":[5],"values":[null,null,null,null],"cells":[]}
+      ]
+    }
+  ]
+}
