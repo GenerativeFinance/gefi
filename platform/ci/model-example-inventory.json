@@ -2399,6 +2399,7 @@
      "nodeTestsNaming": [
       "apps/api/src/fund-cash-contract.test.ts",
       "apps/web/src/lib/m8/fund-cash.test.mjs",
+      "apps/web/src/lib/site/model-page-view.test.mjs",
       "packages/db/tests/fund-cash-runs.test.ts"
      ],
      "status": "replayed"
@@ -6922,10 +6923,10 @@
    ],
    "published": {
     "guides": [
-     "docs/financial/model-capabilities.md:197",
-     "docs/financial/model-capabilities.md:200",
-     "docs/financial/model-capabilities.md:203",
-     "docs/financial/model-capabilities.md:205",
+     "docs/financial/model-capabilities.md:225",
+     "docs/financial/model-capabilities.md:228",
+     "docs/financial/model-capabilities.md:231",
+     "docs/financial/model-capabilities.md:233",
      "docs/financial/runway-assumption-versions.md:93"
     ],
     "learning": [],
@@ -9881,42 +9882,35 @@
  ],
  "learning": [
   {
-   "location": "apps/web/src/lib/m8/learning-content.ts:10",
-   "id": "runway",
-   "contract": "MDL-0007 v1.3 \u00b7 browser demo graph",
-   "namesDeclaredVersion": [],
-   "fixture": null
-  },
-  {
-   "location": "apps/web/src/lib/m8/learning-content.ts:17",
+   "location": "apps/web/src/lib/m8/learning-content.ts:21",
    "id": "cash-review",
    "contract": "Owner API v1 \u00b7 cashflow-1-0-0",
    "namesDeclaredVersion": [],
    "fixture": null
   },
   {
-   "location": "apps/web/src/lib/m8/learning-content.ts:24",
+   "location": "apps/web/src/lib/m8/learning-content.ts:28",
    "id": "data",
    "contract": "DS-0102 v3 \u00b7 labelled metadata examples",
    "namesDeclaredVersion": [],
    "fixture": null
   },
   {
-   "location": "apps/web/src/lib/m8/learning-content.ts:31",
+   "location": "apps/web/src/lib/m8/learning-content.ts:35",
    "id": "scenarios",
    "contract": "MDL-0007 v1.3 \u00b7 labelled scenario examples",
    "namesDeclaredVersion": [],
    "fixture": null
   },
   {
-   "location": "apps/web/src/lib/m8/learning-content.ts:38",
+   "location": "apps/web/src/lib/m8/learning-content.ts:42",
    "id": "evidence",
    "contract": "gefi.contracts.v1 \u00b7 exact statement and workload scope",
    "namesDeclaredVersion": [],
    "fixture": null
   },
   {
-   "location": "apps/web/src/lib/m8/learning-content.ts:45",
+   "location": "apps/web/src/lib/m8/learning-content.ts:49",
    "id": "release",
    "contract": "Labelled review/release examples \u00b7 current service authority required",
    "namesDeclaredVersion": [],
