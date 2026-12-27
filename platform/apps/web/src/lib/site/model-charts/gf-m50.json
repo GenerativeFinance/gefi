@@ -1,0 +1,670 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M50",
+  "slug": "securitization-modeler",
+  "views": [
+    {
+      "id": "loss-by-place",
+      "title": "Money that investors do not get back, by their place in the queue",
+      "shows": "For many made-up deals that pass loan payments on to groups of investors, the money that stays unpaid for those paid first, in the middle and last, in normal and in hard times.",
+      "doesNotShow": "It does not show how likely hard times are, because they are an assumption: more loans fail and less money comes back.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "stressPlan",
+              "place": "dealProcess.currency"
+            },
+            {
+              "text": "2",
+              "source": "stressPlan",
+              "place": "dealProcess.minorDigits"
+            },
+            {
+              "text": "USD",
+              "source": "small",
+              "place": "observations[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "small",
+              "place": "observations[0].observed.minorDigits"
+            }
+          ]
+        },
+        {
+          "label": "parts of deals",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Place in the queue",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "stress",
+          "path": "platform/evaluation/results/gfm50-stress-conservation/final-attempt-1.json",
+          "sha256": "6910c26d84f28818923c69815ce4ecffaa463b0b6f37dec4bb604ab1378915f4"
+        },
+        {
+          "id": "stressPlan",
+          "path": "platform/evaluation/protocols/gfm50-stress-conservation-v1.json",
+          "sha256": "869c0f97b490a35c752a0930db425328c672216a1be3ca8fc10fe6bff51a6230"
+        },
+        {
+          "id": "statement",
+          "path": "platform/services/quant-engine/declarations/securitization-stress-1.1.0.json",
+          "sha256": "acbc11f3008bcbb3092def32723691c905db3dba82aa53f075f4bf379a6a1e62"
+        },
+        {
+          "id": "small",
+          "path": "platform/evaluation/results/gfm50-waterfall/final-attempt-1.json",
+          "sha256": "c816ca2196be26040d928886bccf40c82c7b4c89dc78699edfb0ddbadc6f4b40"
+        },
+        {
+          "id": "practiceOne",
+          "path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-1.json",
+          "sha256": "216eb91be8ceb11b1ee9978805b3e5ca7ecf973d8ae92d5fd38e0c44113c57e2"
+        },
+        {
+          "id": "practiceTwo",
+          "path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-2.json",
+          "sha256": "36b785594fa62316ae692a72feb347364495c6546366fd40af3f13e9e6b93c72"
+        },
+        {
+          "id": "practiceThree",
+          "path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-3.json",
+          "sha256": "31e7783550bdff0d359c16f5a91d68c1d89035ee375148f95daa9b5d5741ee19"
+        },
+        {
+          "id": "practiceFour",
+          "path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-4.json",
+          "sha256": "135c0384e8daa44267aebe1dd9db49e0013cc2e1fc98ae4e01bc90bab951bb97"
+        }
+      ],
+      "lists": [
+        {
+          "source": "stress",
+          "place": "descriptive[\"loss-by-tranche-rank\"]",
+          "recorded": 6,
+          "kept": 6,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "principal",
+          "label": "Money lent and not paid back",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "principalShortfallMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "interest",
+          "label": "Interest not paid",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "interestShortfallMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "lent",
+          "label": "Money lent at the start",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "openingMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "parts",
+          "label": "Parts of deals counted",
+          "role": "result",
+          "unit": "parts of deals",
+          "list": 0,
+          "field": "tranches",
+          "value": "decimal"
+        },
+        {
+          "id": "with-loss",
+          "label": "Parts with a loss",
+          "role": "result",
+          "unit": "parts of deals",
+          "list": 0,
+          "field": "withLoss",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Made-up deals under hard times",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "stress",
+        "place": "decision.status",
+        "note": "Some practice runs before this test gave no answers, and others failed, because the money did not add up on some payment dates or because another rule of the test was not met.",
+        "because": [
+          {
+            "text": "incomplete",
+            "source": "practiceOne",
+            "place": "decision.status"
+          },
+          {
+            "text": "incomplete",
+            "source": "practiceTwo",
+            "place": "decision.status"
+          },
+          {
+            "text": "failed",
+            "source": "practiceThree",
+            "place": "decision.status"
+          },
+          {
+            "text": "failed",
+            "source": "practiceThree",
+            "place": "decision.criteria.conservation"
+          },
+          {
+            "text": "42",
+            "source": "practiceThree",
+            "place": "metrics[\"conservation-violation-count\"].value"
+          },
+          {
+            "text": "failed",
+            "source": "practiceFour",
+            "place": "decision.status"
+          },
+          {
+            "text": "failed",
+            "source": "practiceFour",
+            "place": "decision.criteria[\"stress-exercised\"]"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "The registered synthetic stress study passed its cash conservation and priority checks. It establishes no empirical credit, cashflow or correlation accuracy.",
+          "source": "statement",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"base/senior","name":"Paid first, normal times","at":["base/senior"],"values":["17720758508","1178349"],"cells":["204275413790","240","89"]},
+        {"order":"base/mezzanine","name":"Paid in the middle, normal times","at":["base/mezzanine"],"values":["11277500024","1839040469"],"cells":["37509350167","258","147"]},
+        {"order":"base/most_junior","name":"Paid last, normal times","at":["base/most_junior"],"values":["17933867561","4604367923"],"cells":["48072104233","240","178"]},
+        {"order":"severe/senior","name":"Paid first, hard times","at":["severe/senior"],"values":["27312001649","281023477"],"cells":["204275413790","240","140"]},
+        {"order":"severe/mezzanine","name":"Paid in the middle, hard times","at":["severe/mezzanine"],"values":["24312923736","1877079078"],"cells":["37509350167","258","229"]},
+        {"order":"severe/most_junior","name":"Paid last, hard times","at":["severe/most_junior"],"values":["39054288174","1983215818"],"cells":["48072104233","240","225"]}
+      ]
+    },
+    {
+      "id": "one-small-deal",
+      "title": "One small deal, payment date by payment date",
+      "shows": "For one small made-up deal in which a loan fails, what each of two groups of investors is still owed after each payment date and what is left for the owner.",
+      "doesNotShow": "It does not show the interest paid to the two groups.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "stressPlan",
+              "place": "dealProcess.currency"
+            },
+            {
+              "text": "2",
+              "source": "stressPlan",
+              "place": "dealProcess.minorDigits"
+            },
+            {
+              "text": "USD",
+              "source": "small",
+              "place": "observations[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "small",
+              "place": "observations[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Payment date",
+        "kind": "date",
+        "unit": null,
+        "from": "field",
+        "field": "date",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "stressPlan",
+          "path": "platform/evaluation/protocols/gfm50-stress-conservation-v1.json",
+          "sha256": "869c0f97b490a35c752a0930db425328c672216a1be3ca8fc10fe6bff51a6230"
+        },
+        {
+          "id": "small",
+          "path": "platform/evaluation/results/gfm50-waterfall/final-attempt-1.json",
+          "sha256": "c816ca2196be26040d928886bccf40c82c7b4c89dc78699edfb0ddbadc6f4b40"
+        },
+        {
+          "id": "smallPlan",
+          "path": "platform/evaluation/protocols/gfm50-waterfall-v1.json",
+          "sha256": "e142f091c69cfc28f4d51fe13a1719e1237ddcd4f9e9d6aeff3249bda2358e2a"
+        }
+      ],
+      "lists": [
+        {
+          "source": "small",
+          "place": "observations[0].observed.periods",
+          "recorded": 3,
+          "kept": 3,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "first",
+          "label": "Still owed to those paid first",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "tranches[0].closingBalanceMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "last",
+          "label": "Still owed to those paid last",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "tranches[1].closingBalanceMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "owner",
+          "label": "Left for the owner",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "residualMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "failed",
+          "label": "Loans that failed",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "pool.defaultMinor",
+          "value": "decimal"
+        },
+        {
+          "id": "recovered",
+          "label": "Money recovered from failed loans",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "pool.recoveryMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Small deals with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "small",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Public synthetic explicit schedules; no borrower, personal, live or vendor data.",
+          "source": "smallPlan",
+          "place": "dataRights"
+        }
+      },
+      "rows": [
+        {"order":"2028-01-01","at":[0],"values":["600","200","10"],"cells":["0","0"]},
+        {"order":"2028-12-31","at":[1],"values":["454","146","0"],"cells":["200","0"]},
+        {"order":"2029-12-31","at":[2],"values":["0","0","7"],"cells":["0","50"]}
+      ]
+    },
+    {
+      "id": "deals-with-failed-test",
+      "title": "Deals in which a safety test fails",
+      "shows": "How many of the made-up deals break one of their own safety limits, for two rules of sharing the money and for normal and hard times.",
+      "doesNotShow": "It does not show how early the limit is broken.",
+      "form": "bars",
+      "unit": "deals",
+      "units": [
+        {
+          "label": "deals",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Rule and times",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "stress",
+          "path": "platform/evaluation/results/gfm50-stress-conservation/final-attempt-1.json",
+          "sha256": "6910c26d84f28818923c69815ce4ecffaa463b0b6f37dec4bb604ab1378915f4"
+        },
+        {
+          "id": "statement",
+          "path": "platform/services/quant-engine/declarations/securitization-stress-1.1.0.json",
+          "sha256": "acbc11f3008bcbb3092def32723691c905db3dba82aa53f075f4bf379a6a1e62"
+        },
+        {
+          "id": "practiceOne",
+          "path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-1.json",
+          "sha256": "216eb91be8ceb11b1ee9978805b3e5ca7ecf973d8ae92d5fd38e0c44113c57e2"
+        },
+        {
+          "id": "practiceTwo",
+          "path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-2.json",
+          "sha256": "36b785594fa62316ae692a72feb347364495c6546366fd40af3f13e9e6b93c72"
+        },
+        {
+          "id": "practiceThree",
+          "path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-3.json",
+          "sha256": "31e7783550bdff0d359c16f5a91d68c1d89035ee375148f95daa9b5d5741ee19"
+        },
+        {
+          "id": "practiceFour",
+          "path": "platform/evaluation/results/gfm50-stress-conservation/development-attempt-4.json",
+          "sha256": "135c0384e8daa44267aebe1dd9db49e0013cc2e1fc98ae4e01bc90bab951bb97"
+        }
+      ],
+      "lists": [
+        {
+          "source": "stress",
+          "place": "descriptive[\"triggers-by-scenario-and-version\"]",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "tested",
+          "label": "Deals tested",
+          "role": "result",
+          "unit": "deals",
+          "list": 0,
+          "field": "cases",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "failed",
+          "label": "Deals with a failed safety test",
+          "role": "result",
+          "unit": "deals",
+          "list": 0,
+          "field": "withFailedTest",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Made-up deals under hard times",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "stress",
+        "place": "decision.status",
+        "note": "Some practice runs before this test gave no answers, and others failed, because the money did not add up on some payment dates or because another rule of the test was not met.",
+        "because": [
+          {
+            "text": "incomplete",
+            "source": "practiceOne",
+            "place": "decision.status"
+          },
+          {
+            "text": "incomplete",
+            "source": "practiceTwo",
+            "place": "decision.status"
+          },
+          {
+            "text": "failed",
+            "source": "practiceThree",
+            "place": "decision.status"
+          },
+          {
+            "text": "failed",
+            "source": "practiceThree",
+            "place": "decision.criteria.conservation"
+          },
+          {
+            "text": "42",
+            "source": "practiceThree",
+            "place": "metrics[\"conservation-violation-count\"].value"
+          },
+          {
+            "text": "failed",
+            "source": "practiceFour",
+            "place": "decision.status"
+          },
+          {
+            "text": "failed",
+            "source": "practiceFour",
+            "place": "decision.criteria[\"stress-exercised\"]"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "The registered synthetic stress study passed its cash conservation and priority checks. It establishes no empirical credit, cashflow or correlation accuracy.",
+          "source": "statement",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"base/sequential_pay_oc_ic_turbo_v1","name":"One group after the other, normal times","at":["base/sequential_pay_oc_ic_turbo_v1"],"values":["120","61"],"cells":[]},
+        {"order":"base/pro_rata_until_trigger_v1","name":"All groups together, normal times","at":["base/pro_rata_until_trigger_v1"],"values":["120","71"],"cells":[]},
+        {"order":"severe/sequential_pay_oc_ic_turbo_v1","name":"One group after the other, hard times","at":["severe/sequential_pay_oc_ic_turbo_v1"],"values":["120","112"],"cells":[]},
+        {"order":"severe/pro_rata_until_trigger_v1","name":"All groups together, hard times","at":["severe/pro_rata_until_trigger_v1"],"values":["120","115"],"cells":[]}
+      ]
+    },
+    {
+      "id": "small-deals-by-case",
+      "title": "Who gets the money back in small deals, by tested case",
+      "shows": "For each small made-up deal, how much two groups of investors lent and how much of it is never paid back.",
+      "doesNotShow": "It does not show when the money comes back.",
+      "form": "bars",
+      "unit": "US cents",
+      "units": [
+        {
+          "label": "US cents",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "stressPlan",
+              "place": "dealProcess.currency"
+            },
+            {
+              "text": "2",
+              "source": "stressPlan",
+              "place": "dealProcess.minorDigits"
+            },
+            {
+              "text": "USD",
+              "source": "small",
+              "place": "observations[0].observed.currency"
+            },
+            {
+              "text": "2",
+              "source": "small",
+              "place": "observations[0].observed.minorDigits"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Tested deal",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "stressPlan",
+          "path": "platform/evaluation/protocols/gfm50-stress-conservation-v1.json",
+          "sha256": "869c0f97b490a35c752a0930db425328c672216a1be3ca8fc10fe6bff51a6230"
+        },
+        {
+          "id": "small",
+          "path": "platform/evaluation/results/gfm50-waterfall/final-attempt-1.json",
+          "sha256": "c816ca2196be26040d928886bccf40c82c7b4c89dc78699edfb0ddbadc6f4b40"
+        },
+        {
+          "id": "smallPlan",
+          "path": "platform/evaluation/protocols/gfm50-waterfall-v1.json",
+          "sha256": "e142f091c69cfc28f4d51fe13a1719e1237ddcd4f9e9d6aeff3249bda2358e2a"
+        }
+      ],
+      "lists": [
+        {
+          "source": "small",
+          "place": "observations",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "first-lent",
+          "label": "Lent by those paid first",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.tranches[0].openingBalanceMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "first-lost",
+          "label": "Lost by those paid first",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.tranches[0].principalShortfallMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "last-lent",
+          "label": "Lent by those paid last",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.tranches[1].openingBalanceMinor",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "last-lost",
+          "label": "Lost by those paid last",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.tranches[1].principalShortfallMinor",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "owner",
+          "label": "Left for the owner",
+          "role": "result",
+          "unit": "US cents",
+          "list": 0,
+          "field": "observed.residualTotalMinor",
+          "value": "decimal"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "One deal has only one group of investors, and a refused input is not calculated.",
+      "test": {
+        "name": "Small deals with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "small",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Public synthetic explicit schedules; no borrower, personal, live or vendor data.",
+          "source": "smallPlan",
+          "place": "dataRights"
+        }
+      },
+      "rows": [
+        {"order":"oc_breach_turbo_writedown_delayed_recovery","name":"Loan fails, a part of the money comes back later","at":[0],"values":["700","0","200","0"],"cells":["17"]},
+        {"order":"reserve_draw_covers_interest_shortfall","name":"Savings of the deal cover missing interest, only one group","at":[1],"values":["800","0",null,null],"cells":["200"]},
+        {"order":"total_loss_then_delayed_recovery_reimburses_senior","name":"All loans fail, a part of the money comes back later","at":[2],"values":["80","50","20","20"],"cells":["0"]},
+        {"order":"pro_rata_until_cumulative_loss_trigger_with_realised_yield","name":"Both groups paid together until losses grow","at":[3],"values":["600","0","300","0"],"cells":["50"]},
+        {"order":"overcollateralization-senior-750","name":"Safety limit just kept","at":[4],"values":["750","0","150","0"],"cells":["26"]},
+        {"order":"overcollateralization-senior-751","name":"Safety limit just broken","at":[5],"values":["751","0","149","0"],"cells":["25"]},
+        {"order":"recovery-before-default","name":"Input refused: money comes back before the loan has failed","at":[6],"values":[null,null,null,null],"cells":[null]},
+        {"order":"double-recovery","name":"Input refused: more money comes back than was lost","at":[7],"values":[null,null,null,null],"cells":[null]}
+      ]
+    }
+  ]
+}

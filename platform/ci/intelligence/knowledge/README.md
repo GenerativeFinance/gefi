@@ -81,3 +81,28 @@ observed identity before an outcome can replace one already counted.
 
 The local receipt records `independent_review: pending`. It measures synthetic controls on the
 recorded revision. It conveys no knowledge approval, live collector qualification, or deployment authority.
+
+## Status of each item
+
+`status.report` lists every register row, artifact and submitted revision with seven separate facts: discovered, reviewed,
+rights-verified, tested, admitted, withdrawn and revoked. None is derived from another, so a disagreement stays visible, such
+as an admitted revision whose rights were denied later. A row of the Master Register is only ever `discovered`. `null` means
+that a fact does not apply or could not be established.
+
+`status.record_test` appends a test result for one exact revision, with the digest of the result file. The recorder must be a
+reviewer who did not produce it. **Test results do not gate admission.** Making them a condition is an owner decision. The test
+records are in the ledger file, but no recorded head covers them, so a restored copy can lack recent results.
+
+## Foundation receipt (INT-01 to INT-05)
+
+`foundation.py` runs every test module behind issues #1605 to #1629 once, at one exact commit, and writes one receipt. For
+seven threats it also names the cases that must work and the cases that must be refused: unauthorized access, bad signatures,
+malformed artifacts, poisoned metadata, duplicate delivery, revoked material and a compromised collector. A skipped, missing
+or renamed test blocks. From a clean checkout, with Node 22.18 or later and OpenSSL:
+
+```bash
+PYTHONPATH=platform/ci python3 -m intelligence.knowledge.foundation --source-sha "$(git rev-parse HEAD)"
+```
+
+The same commit and tools give the same receipt. Each issue lists what no test here can show, under `open`. The receipt is the
+author's evidence, `independent_review` always reads `pending`, and it closes no issue.

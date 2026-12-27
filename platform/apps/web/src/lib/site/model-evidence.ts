@@ -26,6 +26,21 @@ export const REGISTER_PATH = "platform/docs/financial/model-evidence-register.js
 export const LEGEND_PATH = "/resources/evidence-labels";
 const BLOB = "https://github.com/GenerativeFinance/gefi/blob/main/";
 
+/** Versions with a generated model card in `platform/docs/models/cards` (`CARD_VERSIONS` in ci/model-cards.mts). */
+export const MODEL_CARD_VERSIONS: readonly string[] = ["startup-1.0.0", "vc-valuation-1.0.0", "runway-1.0.0"];
+
+/**
+ * Studies whose results folder in `platform/evaluation/results` is not named for the study id. Each folder's attempt
+ * file records the protocol sha256 that the register row holds.
+ */
+export const STUDY_RESULT_FOLDERS: Readonly<Record<string, string>> = Object.freeze({
+  "gfm39-fund-lifecycle-conformance": "gfm39-fund-lifecycle",
+  "stat-arb-selection-synthetic-v1-study": "stat-arb-selection-synthetic-v1",
+});
+
+/** Reference studies with no `<studyId>-observed.json` file, so no result link is shown. */
+export const REFERENCE_STUDIES_WITHOUT_RESULT: readonly string[] = ["vc-portfolio-owner-reference"];
+
 const Outcome = z.enum(EVIDENCE_OUTCOMES as [EvidenceOutcome, ...EvidenceOutcome[]]);
 const RegisterRow = z.object({
   slug: z.string(),
@@ -38,6 +53,7 @@ const RegisterRow = z.object({
     status: Outcome, attemptStatuses: z.array(Outcome),
   }).passthrough().nullable(),
   referenceStudies: z.array(z.object({ studyId: z.string(), status: Outcome })),
+  declaredVersions: z.array(z.object({ version: z.string(), relation: z.string() }).passthrough()),
   registeredStudies: z.array(z.object({
     studyId: z.string(), experimentId: z.string(), protocolFile: z.string(), protocolSha256: z.string(),
     discovery: z.enum(["attempts_read", "results_unread", "no_results"]),
@@ -82,6 +98,8 @@ export type EvidenceItem = Readonly<{
   /** Further register facts, each printed as recorded (attempt outcomes, protocol, attempt file). */
   facts: readonly string[];
   record: Readonly<{ href: string; label: string }>;
+  /** The study's result file, or its attempt file when that records no outcome; null when there is no such file. */
+  result: Readonly<{ href: string; label: string }> | null;
 }>;
 
 export type EvidencePair = Readonly<{
@@ -102,6 +120,8 @@ export type ModelEvidence = Readonly<{
   sentence: string;
   items: readonly EvidenceItem[];
   pairs: readonly EvidencePair[];
+  /** The generated model card for the row's admitted version, where one exists. */
+  card: Readonly<{ href: string; version: string }> | null;
 }>;
 
 /** Labels for register study states the #1289 contract does not cover yet (see module comment). */
@@ -160,6 +180,10 @@ function studyChip(study: RegisterRow["registeredStudies"][number]): { chip: Evi
   return { chip: { label, tone, href: legend(anchorFor("study", state)), date: NO_DATE }, meaning };
 }
 
+/** An attempt file that records no outcome is linked as an attempt file, not as a result. */
+const resultLink = (studyId: string, file: string, status: EvidenceOutcome | null) =>
+  ({ href: `${BLOB}platform/${file}`, label: `${status === null ? "Attempt file" : "Result"} of ${studyId}` });
+
 /** The evidence a model page shows. `source` is the register; null stands for a register that could not be read. */
 export function modelEvidenceFor(slug: string, source: RegisterFile | null = MODEL_EVIDENCE_REGISTER): ModelEvidence {
   const row = source?.models.find((m) => m.slug === slug) ?? null;
@@ -167,7 +191,7 @@ export function modelEvidenceFor(slug: string, source: RegisterFile | null = MOD
   const date = row?.experiment ? (row.experiment.registeredAt ? `Protocol registered ${row.experiment.registeredAt}` : NO_DATE) : NO_DATE;
   const headline: EvidenceChip = { label, tone: toneForModelLabel(label), href: legend(anchorFor("model", label)), date };
   if (row === null) {
-    return { slug, experimentId: null, headline, sentence: `Recorded evidence: ${label}. ${MODEL_LABEL_NOTES[label]}`, items: [], pairs: [] };
+    return { slug, experimentId: null, headline, sentence: `Recorded evidence: ${label}. ${MODEL_LABEL_NOTES[label]}`, items: [], pairs: [], card: null };
   }
   const state = statusMapping("ci_evidence_state", row.evidenceState);
   const experimentChip = (): EvidenceChip => ({ label: state.label, tone: state.outcome, href: legend(anchorFor("row", "ci_evidence_state", row.evidenceState)), date });
@@ -182,6 +206,7 @@ export function modelEvidenceFor(slug: string, source: RegisterFile | null = MOD
       facts: [`Attempts, in order: ${row.experiment.attemptStatuses.map((s) => statusMapping("outcome", s).label).join(", ")}`,
         `Protocol sha256 ${row.experiment.protocolSha256}`],
       record: { href: BLOB + file, label: file },
+      result: null,
     });
   }
   for (const study of row.referenceStudies) {
@@ -190,6 +215,8 @@ export function modelEvidenceFor(slug: string, source: RegisterFile | null = MOD
       chip: outcomeChip(study.status, NO_DATE), meaning: statusMapping("outcome", study.status).meaning,
       facts: ["Frozen reference check replayed for the producer; never an experiment."],
       record: { href: BLOB + REGISTER_PATH, label: REGISTER_PATH },
+      result: REFERENCE_STUDIES_WITHOUT_RESULT.includes(study.studyId) ? null
+        : resultLink(study.studyId, `services/quant-engine/tests/reference_studies/${study.studyId}-observed.json`, study.status),
     });
   }
   for (const study of row.registeredStudies) {
@@ -201,6 +228,8 @@ export function modelEvidenceFor(slug: string, source: RegisterFile | null = MOD
       facts: [study.outcome ? `Attempt file ${study.outcome.attempt} (${study.outcome.kind})` : `Register discovery state ${study.discovery}`,
         `Protocol sha256 ${study.protocolSha256}`],
       record: { href: BLOB + file, label: file },
+      result: study.outcome
+        ? resultLink(study.studyId, `evaluation/results/${STUDY_RESULT_FOLDERS[study.studyId] ?? study.studyId}/${study.outcome.attempt}`, study.outcome.recordedStatus) : null,
     });
   }
 
@@ -216,8 +245,10 @@ export function modelEvidenceFor(slug: string, source: RegisterFile | null = MOD
     };
   });
 
+  const carded = row.declaredVersions.find((v) => v.relation === "admitted_version" && MODEL_CARD_VERSIONS.includes(v.version));
   return {
     slug, experimentId: row.experimentId, headline, items, pairs,
+    card: carded ? { version: carded.version, href: `${BLOB}platform/docs/models/cards/${carded.version}.md` } : null,
     // The label's own meaning, then (when the label comes from the catalogue entry rather than the evidence state) the
     // evidence state's meaning, so "Research specification" still says what the register admits.
     sentence: [`Recorded evidence: ${label}.`,
