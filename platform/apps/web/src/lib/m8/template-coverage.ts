@@ -116,6 +116,8 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   named("(public)/publications/[id]/[revision]/page.tsx", 111, 2025, 1534),
   near("(public)/resources/model-guides/page.tsx", "/resources", 111, 2023, 1533),
   near("(public)/resources/model-guides/[version]/page.tsx", "/resources", 111, 2023, 1533),
+  near("(services)/workspace/personal/page.tsx", "/workspace", 97, 2111, 1256), // My workspace: proposed personal scope, not offered by any deployment
+  near("(services)/workspace/access/settings/page.tsx", "/workspace/access", 95, 2111, 1276),
 ];
 
 /**
@@ -144,6 +146,7 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   near("(services)/workspace/access/project/page.tsx", "/workspace/access", 95, 2134, 1276),
   near("(services)/workspace/access/people/page.tsx", "/workspace/access", 95, 2144, 1276),
   named("(workspace)/(evidence-missing)/evidence/[...missing]/page.tsx", 101, 1416),
+  named("(workspace)/models/[slug]/[...view]/page.tsx", 97, 2152),
   near("(workspace)/governance/vendor-cases/page.tsx", "/governance", 104, 952, 122),
   named("(workspace)/evaluation/ranking-backtest/page.tsx", 103, 949, 179),
   near("(workspace)/evaluation/momentum-reference/page.tsx", "/evaluation", 103, 927, 180),
@@ -151,6 +154,7 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   near("(workspace)/evaluation/project-finance-reference/page.tsx", "/evaluation", 103, 898, 154),
   near("(workspace)/evaluation/liquidity-stress/page.tsx", "/evaluation", 103, 771, 120),
   near("(services)/workspace/datasets/page.tsx", "/workspace", 97, 814, 85),
+  near("(services)/workspace/jobs/page.tsx", "/workspace", 97, 814, 85),
   near("(public)/resources/methods/strategy-construction-engine/page.tsx", "/resources", 111, 789, 187),
   near("(public)/resources/methods/reversal-detector/page.tsx", "/resources", 111, 744, 166),
   near("(public)/explore/models/securitization-modeler/page.tsx", "/explore/models", 328, 741, 162),

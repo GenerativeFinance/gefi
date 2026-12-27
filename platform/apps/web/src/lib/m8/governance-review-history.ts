@@ -1,5 +1,5 @@
 import { canonical } from "@gefi/schemas/domain/common";
-import type { ReviewRecord } from "./governance-review";
+import { approvalsNotCounted, type ReviewRecord } from "./governance-review";
 
 /**
  * Reviewer-facing reading of one review record across a drift withdrawal and a restart (#83).
@@ -78,6 +78,8 @@ export function effectiveDecision(record: ReviewRecord): EffectiveDecision {
     case "rejected":
       return { state: "rejected", heading: "Rejected", detail: "A recorded rejection governs this review. A new request is needed after the reasons are addressed." };
     default:
+      if (approvalsNotCounted(record)) return { state: "none", heading: "Every assigned reviewer approved, but the service does not count all of them now",
+        detail: "No approval is in effect. The response does not say which reviewer is not counted, or why. The recorded approvals stay in the history. If that reviewer counts again, so does the recorded approval." };
       return { state: "none", heading: "No decision yet", detail: "No approval is in effect until every assigned reviewer records one and no blocking finding is open." };
   }
 }

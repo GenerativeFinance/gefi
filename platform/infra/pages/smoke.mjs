@@ -4,7 +4,11 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const origin = new URL(process.argv[2]).origin;
 // Where each probed route must end. A dashboard route that lands on a sign-in or unavailable page is not a dashboard.
-const ROUTES = { "/": ["/"], "/home": ["/home"], "/dashboard": ["/home", "/dashboard"] };
+// The evidence pages share their address with a directory of public files. A rule for that whole directory once made Pages
+// answer all five with an empty 404, so each is opened, and one of the files is read. test_pages_smoke.py pins the list.
+const EVIDENCE = ["/evidence", "/evidence/execution", "/evidence/experiment", "/evidence/operation", "/evidence/proof-profile"];
+const EVIDENCE_FILE = "/evidence/renewable/operation-on-time.json";
+const ROUTES = { "/": ["/"], "/home": ["/home"], "/dashboard": ["/home", "/dashboard"], ...Object.fromEntries(EVIDENCE.map(path => [path, [path]])) };
 // The skip-link target of the workspace shell (apps/web/src/components/m8/shell.tsx); test_pages_smoke.py pins it there.
 const WORKSPACE = /\sid="workspace-main"/;
 // Budgets for content a pull request controls. The canonical build's three pages reference 17 scripts, the largest 174 kB.
@@ -70,8 +74,14 @@ async function verify() {
   assert.equal(title(alias), title(dashboard), "/dashboard did not open the dashboard");
   assert.match(dashboard, WORKSPACE, "/home did not render the workspace");
   assert.match(alias, WORKSPACE, "/dashboard did not render the workspace");
+  const evidence = await Promise.all(EVIDENCE.map(path => html(path, deadline)));
+  const { response: file } = await request(EVIDENCE_FILE, deadline);
+  assert.equal(file.status, 200, `HTTP status for ${EVIDENCE_FILE}`);
+  assert.match(file.headers.get("content-type") || "", /application\/json/i, `${EVIDENCE_FILE} was not served as a file`);
+  JSON.parse((await read(file, EVIDENCE_FILE)).toString());
   // Every script each screen loads, not only the first one on the landing page: a screen without its own chunk is broken.
-  const assets = [...new Set([...scripts(landing, "landing"), ...scripts(dashboard, "dashboard"), ...scripts(alias, "/dashboard")])];
+  const assets = [...new Set([...scripts(landing, "landing"), ...scripts(dashboard, "dashboard"), ...scripts(alias, "/dashboard"),
+    ...evidence.flatMap((page, i) => scripts(page, EVIDENCE[i]))])];
   assert.ok(assets.length <= MAX_SCRIPTS, `more than ${MAX_SCRIPTS} scripts to check`);
   for (let i = 0; i < assets.length; i += 8) await Promise.all(assets.slice(i, i + 8).map(path => script(path, deadline)));
   const { response: ready } = await request("/ready", deadline);
@@ -79,7 +89,7 @@ async function verify() {
   const body = JSON.parse((await read(ready, "/ready")).toString());
   assert.equal(body.service, "gefi-web", "expected the live Pages Function at /ready");
   assert.equal(body.ok, ready.status === 200, "readiness status and payload disagree");
-  console.log(`Landing, dashboard, alias, ${assets.length} scripts and readiness handler passed at ${origin} (control API readiness HTTP ${ready.status}).`);
+  console.log(`Landing, dashboard, alias, ${EVIDENCE.length} evidence pages, ${assets.length} scripts and readiness handler passed at ${origin} (control API readiness HTTP ${ready.status}).`);
 }
 
 for (let attempt = 1; ; attempt++) {

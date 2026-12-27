@@ -1,0 +1,430 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M02",
+  "slug": "portfolio-optimiser",
+  "views": [
+    {
+      "id": "asset-shares",
+      "title": "Share of the money put in each asset, by tested case",
+      "shows": "For small cases with known answers, how the model splits the money between the assets under different goals and limits.",
+      "doesNotShow": "It does not show which split earns more, because the assets, their expected returns and their risks are made up.",
+      "form": "bars",
+      "unit": "share of the money, from 0 to 1",
+      "units": [
+        {
+          "label": "share of the money, from 0 to 1",
+          "stated": []
+        }
+      ],
+      "order": {
+        "label": "Tested case",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "reference",
+          "path": "platform/services/quant-engine/tests/reference_studies/portfolio-2026-12-03-observed.json",
+          "sha256": "d8e790cf061c73cd5742235358548a5a1706eb8179adc922cc696f3722dd0574"
+        }
+      ],
+      "lists": [
+        {
+          "source": "reference",
+          "place": "cases",
+          "recorded": 10,
+          "kept": 10,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "first-asset",
+          "label": "First asset",
+          "role": "result",
+          "unit": "share of the money, from 0 to 1",
+          "list": 0,
+          "field": "observed.weights[0].weight",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "second-asset",
+          "label": "Second asset",
+          "role": "result",
+          "unit": "share of the money, from 0 to 1",
+          "list": 0,
+          "field": "observed.weights[1].weight",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "state",
+          "label": "State of the calculation, as recorded",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "observed.computationStatus",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "Some cases have no split, because the limits cannot all be met or because the request asked for a proof, which the model cannot give.",
+      "test": {
+        "name": "Small cases with known answers",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "reference",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "public_synthetic_numerical_reference",
+          "source": "reference",
+          "place": "scope"
+        }
+      },
+      "rows": [
+        {"order":"two_asset","name":"Lowest risk","at":[0],"values":["9/13","4/13"],"cells":["optimal"]},
+        {"order":"mean_variance","name":"Balance of return and risk","at":[1],"values":["4/13","9/13"],"cells":["optimal"]},
+        {"order":"upper","name":"Lowest risk, each asset limited","at":[2],"values":["3/5","2/5"],"cells":["optimal"]},
+        {"order":"group","name":"Lowest risk, group limited","at":[3],"values":["3/5","2/5"],"cells":["optimal"]},
+        {"order":"turnover","name":"Lowest risk, little trading allowed","at":[4],"values":["3/5","2/5"],"cells":["optimal"]},
+        {"order":"zero_turnover","name":"Lowest risk, no trading allowed","at":[5],"values":["1/2","1/2"],"cells":["optimal"]},
+        {"order":"singular","name":"Two assets that move as one","at":[6],"values":["0/1","1/1"],"cells":["optimal"]},
+        {"order":"zero_risk","name":"Two assets without risk","at":[7],"values":["0/1","1/1"],"cells":["optimal"]},
+        {"order":"infeasible_budget","name":"Not possible: limits that cannot all be met","at":[8],"values":[null,null],"cells":["infeasible"]},
+        {"order":"proof_blocked","name":"Request refused: a proof was asked for","at":[9],"values":[null,null],"cells":["blocked"]}
+      ]
+    },
+    {
+      "id": "forecast-error",
+      "title": "Error of the monthly return forecast, by method",
+      "shows": "Error scores for each way to forecast next month's return of a fixed mix, where a lower score is better.",
+      "doesNotShow": "It does not show that drawing from the same market state is better than drawing from all past months, because the recorded range for that difference includes zero.",
+      "form": "bars",
+      "unit": "basis points, hundredths of a percent",
+      "units": [
+        {
+          "label": "basis points, hundredths of a percent",
+          "stated": [
+            {
+              "text": "basis points",
+              "source": "result",
+              "place": "contract.criteria[1].unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Method",
+        "kind": "name",
+        "unit": null,
+        "from": "key",
+        "field": null,
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm02-regime-distribution/final-attempt-1.json",
+          "sha256": "76a49484adbdbc641a04d3a8e82f9acbceeca58ca6cbca8c2b329f416a6ea820"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm02-regime-distribution-v1.json",
+          "sha256": "fc5690056127314732281a1107e8d44e7af21266368ac47bca3fbd78e9a08049"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "summary",
+          "recorded": 4,
+          "kept": 4,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "range-score",
+          "label": "CRPS error score of the whole forecast range",
+          "role": "result",
+          "unit": "basis points, hundredths of a percent",
+          "list": 0,
+          "field": "crpsBp",
+          "number": "decimal",
+          "opening": true
+        },
+        {
+          "id": "middle-error",
+          "label": "Average error of the middle forecast",
+          "role": "result",
+          "unit": "basis points, hundredths of a percent",
+          "list": 0,
+          "field": "maeBp",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": null,
+      "test": {
+        "name": "Forecast test on made-up months that were held back",
+        "recorded": "inconclusive",
+        "outcome": "inconclusive",
+        "source": "result",
+        "place": "status",
+        "note": "The test is inconclusive: the recorded range for the difference between drawing from past months in the same market state and drawing from all past months includes zero, so the data cannot tell the two ways apart.",
+        "because": [
+          {
+            "text": "inconclusive",
+            "source": "result",
+            "place": "contract.criterionOutcomes[\"crps-conditional-minus-pooled\"]"
+          },
+          {
+            "text": "0",
+            "source": "result",
+            "place": "contract.criteria[1].threshold"
+          },
+          {
+            "text": "-26.091114908854166",
+            "source": "result",
+            "place": "contract.metrics[1].interval[0]"
+          },
+          {
+            "text": "4.237501085069451",
+            "source": "result",
+            "place": "contract.metrics[1].interval[1]"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Synthetic method discrimination with supplied covariance, a known scenario label and fixed positions. The study measures distributions at fixed weights and does not make an allocation-performance claim.",
+          "source": "protocol",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"zeroReturn","name":"Always expect no change","at":["zeroReturn"],"values":["173.675","173.675"],"cells":[]},
+        {"order":"pooledJoint","name":"Draw from all past months","at":["pooledJoint"],"values":["133.0397154405382","173.05"],"cells":[]},
+        {"order":"conditionalJoint","name":"Draw from past months in the same market state","at":["conditionalJoint"],"values":["122.62908013237848","174.2675"],"cells":[]},
+        {"order":"conditionalIndependent","name":"Same market state, assets drawn separately","at":["conditionalIndependent"],"values":["122.57853271484375","177.7"],"cells":[]}
+      ]
+    },
+    {
+      "id": "monthly-return",
+      "title": "Monthly return of the fixed mix in the made-up months",
+      "shows": "The return of a fixed mix of made-up assets in each month that the forecasts were checked against.",
+      "doesNotShow": "It does not show a return that anyone earned, because the months are generated by a program.",
+      "form": "bars",
+      "unit": "basis points, hundredths of a percent",
+      "units": [
+        {
+          "label": "basis points, hundredths of a percent",
+          "stated": [
+            {
+              "text": "basis points",
+              "source": "result",
+              "place": "contract.criteria[1].unit"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Month number",
+        "kind": "step",
+        "unit": "month",
+        "from": "field",
+        "field": "origin.month",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "result",
+          "path": "platform/evaluation/results/gfm02-regime-distribution/final-attempt-1.json",
+          "sha256": "76a49484adbdbc641a04d3a8e82f9acbceeca58ca6cbca8c2b329f416a6ea820"
+        },
+        {
+          "id": "protocol",
+          "path": "platform/evaluation/protocols/gfm02-regime-distribution-v1.json",
+          "sha256": "fc5690056127314732281a1107e8d44e7af21266368ac47bca3fbd78e9a08049"
+        }
+      ],
+      "lists": [
+        {
+          "source": "result",
+          "place": "observations",
+          "recorded": 80,
+          "kept": 80,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "return",
+          "label": "Return of the mix",
+          "role": "actual",
+          "unit": "basis points, hundredths of a percent",
+          "list": 0,
+          "field": "actualPortfolioBp",
+          "number": "decimal",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "stressed",
+          "label": "Month under stress",
+          "role": "note",
+          "unit": null,
+          "list": 0,
+          "field": "origin.stressed",
+          "value": "text"
+        }
+      ],
+      "levels": [],
+      "periods": {
+        "by": "rows",
+        "rows": 20
+      },
+      "missing": null,
+      "test": {
+        "name": "Forecast test on made-up months that were held back",
+        "recorded": "inconclusive",
+        "outcome": "inconclusive",
+        "source": "result",
+        "place": "status",
+        "note": "The test is inconclusive: the recorded range for the difference between drawing from past months in the same market state and drawing from all past months includes zero, so the data cannot tell the two ways apart.",
+        "because": [
+          {
+            "text": "inconclusive",
+            "source": "result",
+            "place": "contract.criterionOutcomes[\"crps-conditional-minus-pooled\"]"
+          },
+          {
+            "text": "0",
+            "source": "result",
+            "place": "contract.criteria[1].threshold"
+          },
+          {
+            "text": "-26.091114908854166",
+            "source": "result",
+            "place": "contract.metrics[1].interval[0]"
+          },
+          {
+            "text": "4.237501085069451",
+            "source": "result",
+            "place": "contract.metrics[1].interval[1]"
+          }
+        ]
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "Synthetic method discrimination with supplied covariance, a known scenario label and fixed positions. The study measures distributions at fixed weights and does not make an allocation-performance claim.",
+          "source": "protocol",
+          "place": "limitations[0]"
+        }
+      },
+      "rows": [
+        {"order":"180","at":[0],"values":["-83.2"],"cells":["false"]},
+        {"order":"181","at":[1],"values":["-703.4"],"cells":["true"]},
+        {"order":"182","at":[2],"values":["-0.8"],"cells":["false"]},
+        {"order":"183","at":[3],"values":["-64.4"],"cells":["true"]},
+        {"order":"184","at":[4],"values":["10.8"],"cells":["false"]},
+        {"order":"185","at":[5],"values":["-83.4"],"cells":["true"]},
+        {"order":"186","at":[6],"values":["69.4"],"cells":["false"]},
+        {"order":"187","at":[7],"values":["10.0"],"cells":["true"]},
+        {"order":"188","at":[8],"values":["-0.2"],"cells":["false"]},
+        {"order":"189","at":[9],"values":["-65.0"],"cells":["true"]},
+        {"order":"190","at":[10],"values":["-64.4"],"cells":["false"]},
+        {"order":"191","at":[11],"values":["-681.8"],"cells":["true"]},
+        {"order":"192","at":[12],"values":["-43.8"],"cells":["false"]},
+        {"order":"193","at":[13],"values":["44.6"],"cells":["true"]},
+        {"order":"194","at":[14],"values":["-27.6"],"cells":["false"]},
+        {"order":"195","at":[15],"values":["-715.2"],"cells":["true"]},
+        {"order":"196","at":[16],"values":["-10.0"],"cells":["false"]},
+        {"order":"197","at":[17],"values":["-22.0"],"cells":["true"]},
+        {"order":"198","at":[18],"values":["-82.6"],"cells":["false"]},
+        {"order":"199","at":[19],"values":["-749.0"],"cells":["true"]},
+        {"order":"200","at":[20],"values":["-51.4"],"cells":["false"]},
+        {"order":"201","at":[21],"values":["-671.4"],"cells":["true"]},
+        {"order":"202","at":[22],"values":["-77.2"],"cells":["false"]},
+        {"order":"203","at":[23],"values":["-715.0"],"cells":["true"]},
+        {"order":"204","at":[24],"values":["115.0"],"cells":["false"]},
+        {"order":"205","at":[25],"values":["-746.0"],"cells":["true"]},
+        {"order":"206","at":[26],"values":["-49.8"],"cells":["false"]},
+        {"order":"207","at":[27],"values":["31.6"],"cells":["true"]},
+        {"order":"208","at":[28],"values":["-37.8"],"cells":["false"]},
+        {"order":"209","at":[29],"values":["-66.2"],"cells":["true"]},
+        {"order":"210","at":[30],"values":["8.8"],"cells":["false"]},
+        {"order":"211","at":[31],"values":["-752.8"],"cells":["true"]},
+        {"order":"212","at":[32],"values":["-95.8"],"cells":["false"]},
+        {"order":"213","at":[33],"values":["39.2"],"cells":["true"]},
+        {"order":"214","at":[34],"values":["-64.2"],"cells":["false"]},
+        {"order":"215","at":[35],"values":["-47.2"],"cells":["true"]},
+        {"order":"216","at":[36],"values":["-72.8"],"cells":["false"]},
+        {"order":"217","at":[37],"values":["160.0"],"cells":["true"]},
+        {"order":"218","at":[38],"values":["-19.6"],"cells":["false"]},
+        {"order":"219","at":[39],"values":["74.6"],"cells":["true"]},
+        {"order":"220","at":[40],"values":["-74.6"],"cells":["false"]},
+        {"order":"221","at":[41],"values":["-3.2"],"cells":["true"]},
+        {"order":"222","at":[42],"values":["-39.6"],"cells":["false"]},
+        {"order":"223","at":[43],"values":["-621.0"],"cells":["true"]},
+        {"order":"224","at":[44],"values":["44.0"],"cells":["false"]},
+        {"order":"225","at":[45],"values":["89.6"],"cells":["true"]},
+        {"order":"226","at":[46],"values":["10.8"],"cells":["false"]},
+        {"order":"227","at":[47],"values":["-3.4"],"cells":["true"]},
+        {"order":"228","at":[48],"values":["64.6"],"cells":["false"]},
+        {"order":"229","at":[49],"values":["128.2"],"cells":["true"]},
+        {"order":"230","at":[50],"values":["120.2"],"cells":["false"]},
+        {"order":"231","at":[51],"values":["34.8"],"cells":["true"]},
+        {"order":"232","at":[52],"values":["-6.6"],"cells":["false"]},
+        {"order":"233","at":[53],"values":["97.0"],"cells":["true"]},
+        {"order":"234","at":[54],"values":["121.8"],"cells":["false"]},
+        {"order":"235","at":[55],"values":["104.2"],"cells":["true"]},
+        {"order":"236","at":[56],"values":["60.0"],"cells":["false"]},
+        {"order":"237","at":[57],"values":["-645.4"],"cells":["true"]},
+        {"order":"238","at":[58],"values":["-109.2"],"cells":["false"]},
+        {"order":"239","at":[59],"values":["85.0"],"cells":["true"]},
+        {"order":"240","at":[60],"values":["-23.2"],"cells":["false"]},
+        {"order":"241","at":[61],"values":["-45.6"],"cells":["true"]},
+        {"order":"242","at":[62],"values":["100.0"],"cells":["false"]},
+        {"order":"243","at":[63],"values":["-696.0"],"cells":["true"]},
+        {"order":"244","at":[64],"values":["70.4"],"cells":["false"]},
+        {"order":"245","at":[65],"values":["-719.4"],"cells":["true"]},
+        {"order":"246","at":[66],"values":["-43.2"],"cells":["false"]},
+        {"order":"247","at":[67],"values":["39.4"],"cells":["true"]},
+        {"order":"248","at":[68],"values":["109.2"],"cells":["false"]},
+        {"order":"249","at":[69],"values":["189.2"],"cells":["true"]},
+        {"order":"250","at":[70],"values":["33.6"],"cells":["false"]},
+        {"order":"251","at":[71],"values":["-81.4"],"cells":["true"]},
+        {"order":"252","at":[72],"values":["16.0"],"cells":["false"]},
+        {"order":"253","at":[73],"values":["-710.6"],"cells":["true"]},
+        {"order":"254","at":[74],"values":["64.0"],"cells":["false"]},
+        {"order":"255","at":[75],"values":["-769.6"],"cells":["true"]},
+        {"order":"256","at":[76],"values":["-40.4"],"cells":["false"]},
+        {"order":"257","at":[77],"values":["149.6"],"cells":["true"]},
+        {"order":"258","at":[78],"values":["44.0"],"cells":["false"]},
+        {"order":"259","at":[79],"values":["-58.0"],"cells":["true"]}
+      ]
+    }
+  ]
+}

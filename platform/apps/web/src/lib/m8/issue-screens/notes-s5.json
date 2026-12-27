@@ -7,7 +7,7 @@
    {
     "title": "Decision this screen answers",
     "paragraphs": [
-     "May the downside result RUN-2292 be used in a report, funding submission or export now? On 15 Dec 2026, no: REV-0131 has 1 of 2 approvals, and the bridge condition is open. One dissent travels with the result. Whether an approval of the board cash section is enough for memo RPT-0042 or a funding submission is an owner decision.",
+     "May the downside result RUN-2292 be used in a report, funding submission or export now? On 15 Dec 2026, no: REV-0131 has 1 of 2 approvals, and the bridge condition is open. One dissent travels with the result. REV-0131 covers the board cash section only: memo RPT-0042 and a funding submission each need their own review.",
      "For: R. Lindqvist (analyst, prepared the submission), T. Weber (independent validator), K. Osei (independent reviewer) and A. Okafor (treasurer, owner and committee chair) at Northwind Analytics (demo). M. Haddad is excluded for a conflict of interest."
     ],
     "items": [],
@@ -54,7 +54,7 @@
     "title": "Held or unavailable here",
     "paragraphs": [],
     "items": [
-     "Sending, submitting, exporting or sharing the result: Not part of the pilot. The page previews what would travel with the result. Sharing outside the project also needs the recipient approval of #1553 (report copies for one recipient, open).",
+     "Sending, submitting, exporting or sharing the result: Not part of the pilot. The page previews what would travel with the result. Sharing outside the project also needs the data owner’s approval of each share and the recipient approval of #1553 (report copies for one recipient, open).",
      "Giving a reviewer their access back: The owner grants access in project administration, not from a review. Ending access on this page is a simulation and changes no real access."
     ],
     "ordered": false
@@ -81,7 +81,7 @@
     "items": [
      "A decision on this page is simulated and lasts until Reset demo. It does not submit, send or publish anything",
      "Fictional reviewers and records only. The order of work follows the research plan (#1250, open). Real customer data waits for the security review before real customer data (#1287, open)",
-     "A reviewer whose access ended keeps their name on past decisions and gets no access back from this page"
+     "A reviewer whose access ended keeps their name on past decisions and gets no access back from this page. Their approval still counts for the exact version they approved, and the record shows that their access ended"
     ],
     "ordered": false
    },
@@ -105,7 +105,7 @@
    {
     "title": "Decision this screen answers",
     "paragraphs": [
-     "Can this memo go to the committee, and if not, what is missing? At the start: not yet, because the downside rests on RUN-2292, and REV-0131 has 1 of 2 approvals.",
+     "Can this memo go to the committee, and if not, what is missing? At the start: not yet, because the downside rests on RUN-2292. REV-0131 has 1 of 2 approvals, and it covers the board cash section, not this memo.",
      "For: R. Lindqvist (analyst), who prepares the memo, and M. Haddad (reviewer), who traces and approves it. A. Okafor chairs the committee that reads it, so they do not approve it."
     ],
     "items": [],
@@ -162,7 +162,7 @@
      "Not met. The venture evidence pack for PRJ-014 cannot yet be reopened independently: #1267 evidence pack archive is open, the archive code is only a draft in pull request #1919, and pull request #1930 says nobody has reproduced the result. This whole board is a proposal."
     ],
     "items": [
-     "#1551 independent sign-off, conditions and dissent, open. REV-0131 has to be approved before the downside may be included. It covers the board cash section only; whether that is enough for this memo is an owner decision",
+     "#1551 independent sign-off, conditions and dissent, open. REV-0131 covers the board cash section only, so this memo needs its own review of RUN-2292 before the downside may be included. Each use needs its own review. Decided by the owner on 25 Dec 2026.",
      "#1541 model register matched with public claims, open",
      "#1525 checked files in private storage, open",
      "#108 design of reports, risk views and exports, open",
@@ -252,7 +252,7 @@
     "title": "Held or unavailable here",
     "paragraphs": [],
     "items": [
-     "Issuing the copy, making a link or sending a notice: Held, also after approval. No copy link, storage or notice exists in GeFi. The owner must first allow sharing outside the workspace.",
+     "Issuing the copy, making a link or sending a notice: Held, also after approval. No copy link, storage or notice exists in GeFi. Each share with someone without access also needs the data owner’s approval: the person, the purpose and the end date.",
      "FZKML proof of a total: Optional and unavailable. It is not connected to GeFi runs."
     ],
     "ordered": false
@@ -260,7 +260,7 @@
    {
     "title": "Start condition and dependencies",
     "paragraphs": [
-     "Before Northwind's first report for an outside reader. The recipient and passing the data on must be approved first. Neither is approved, so this screen is a proposal."
+     "Before Northwind's first report for an outside reader. The data owner must first approve the share, and the source terms must allow passing the data on. Neither is approved, so this screen is a proposal."
     ],
     "items": [
      "#1551 independent sign-off, conditions and dissent, open",
@@ -279,7 +279,7 @@
     "paragraphs": [],
     "items": [
      "Sharing outside GeFi stays off. The copy is a preview on this page and is not stored",
-     "Giving S. Brandt access is held until the owner decides. Test reads open nothing outside this page",
+     "Giving S. Brandt access is held. Test reads open nothing outside this page",
      "Fictional names, pay and vendors only. Protected names are marked RESTRICTED"
     ],
     "ordered": false
@@ -353,7 +353,7 @@
     "title": "Held or unavailable here",
     "paragraphs": [],
     "items": [
-     "Real schedule, email or outside delivery: Nothing runs on a timer or is sent in the pilot. No policy for outside recipients is approved.",
+     "Real schedule, email or outside delivery: Nothing runs on a timer or is sent in the pilot. Someone without access may get a total from private data only if the data owner approves that share: the person, the purpose and the end date. Decided by the owner on 25 Dec 2026. Legal counsel has not reviewed it.",
      "Charging for usage: A usage entry counts one issued copy. It is not a charge."
     ],
     "ordered": false
@@ -456,7 +456,7 @@
     "items": [
      "Deciding whether a rulebook applies: Held for a qualified reviewer and counsel. The page only records the judgement of K. Osei. It does not check that a reviewer is qualified.",
      "Sending the matrix to an outside auditor: Giving an outside person access is held in the pilot. The auditor view is a preview inside the page.",
-     "Storing the register, sending requests, attaching files: None of this exists in the product. The rules are in open pull request #1892, an offline reference. Requests, late cases and the link between a case and its control are proposed here."
+     "Storing the register, sending requests, attaching files: None of this exists in the product. The rules are on main as an offline reference (#1892) that nothing in the product calls. Storage for the register is proposed in open pull request #2063. Requests, late cases and the link between a case and its control are proposed here."
     ],
     "ordered": false
    },
@@ -474,7 +474,7 @@
      "#1254 contracting entity, countries and counsel review, open",
      "#1281 threat model and security gates, open",
      "#1287 security review before real customer data, open",
-     "#1892 pull request with the rules of this screen, open, not on main"
+     "#1892 pull request with the rules of this screen, merged on 24 Dec 2026 as an offline reference"
     ],
     "ordered": false
    },
@@ -483,6 +483,7 @@
     "paragraphs": [],
     "items": [
      "Whether a rule applies, and any formal finding, stays with qualified reviewers. GeFi only records them",
+     "REV-0131 covers the board cash section only. The committee memo and a funding submission each need their own review. Decided by the owner on 25 Dec 2026.",
      "No score, no certificate and no claim that a regulator accepts anything. “Evidence complete” means only that each item asked for is valid, the last test passed, that test or an earlier passed one covered every item where the number is known, and no case is open",
      "Fictional clauses, rulebooks, people and evidence only. No real rule is named as applying"
     ],
@@ -663,7 +664,7 @@
    {
     "title": "Start condition and dependencies",
     "paragraphs": [
-     "When the single writer of numbered activity events and an institution audit request are available. Neither is met: the writer is pull request #1864, numbered activity record, open, and AUD-002 is demo data. The export, copy check and test sending are pull request #1892, also open."
+     "When the single writer of numbered activity events and an institution audit request are available. Not met as a whole. The writer is on main since 25 Dec 2026 (#1864). No institution audit request exists: AUD-002 is demo data. The export, copy check and test sending are on main only as an offline reference (#1892), with no storage, route or screen."
     ],
     "items": [
      "#1517 institutional identities and delegated access, open",

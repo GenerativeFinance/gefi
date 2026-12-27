@@ -74,6 +74,13 @@ const next = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "st
   env: { ...process.env, GEFI_MODE: "demo", API_INTERNAL_URL: `http://127.0.0.1:${upstream.address().port}` },
   stdio: "inherit",
 });
+/** Focus moves just after the text appears, so wait for it. It must arrive within the page's timeout. */
+async function focused(region) {
+  const handle = await region.elementHandle();
+  await region.page().waitForFunction(node => node === window.document.activeElement, handle);
+  assert.ok(await region.evaluate(node => node === window.document.activeElement));
+}
+
 let browser;
 try {
   for (let attempt = 0; attempt < 40; attempt++) {
@@ -123,6 +130,7 @@ try {
     await download.press("Enter");
     const recovery = page.getByRole("alert", { name: "Recovery" });
     await recovery.getByText("Download scope could not be confirmed").waitFor();
+    await focused(recovery);
     assert.equal(downloads.length, 1);
 
     mode = "change-policy-after-export";
@@ -132,7 +140,7 @@ try {
     assert.equal(await section.count(), 0);
     assert.equal(downloads.length, 1);
     assert.equal(exportRequests, 3);
-    assert.ok(await recovery.evaluate(node => node === window.document.activeElement));
+    await focused(recovery);
     assert.deepEqual(errors, []);
     steps.push({ width, bytes: downloaded.length, sha256: digest, unavailableGETs: 0, refusedDownloads: 2 });
     await page.close();

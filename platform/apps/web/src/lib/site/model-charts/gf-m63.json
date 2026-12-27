@@ -1,0 +1,243 @@
+{
+  "schema": "gefi.web.model-charts.v1",
+  "model": "GF-M63",
+  "slug": "calendar-spread-optimizer",
+  "views": [
+    {
+      "id": "result-by-price-path",
+      "title": "Result of holding a later contract against an earlier one",
+      "shows": "For each made-up price path, the gain or loss after costs when the earlier contract is replaced in time and when both first contracts are kept.",
+      "doesNotShow": "It does not show real gains, because prices, costs and trading amounts are made up.",
+      "form": "bars",
+      "unit": "US dollars",
+      "units": [
+        {
+          "label": "US dollars",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "plan",
+              "place": "rule.currency"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Made-up prices",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "replay",
+          "path": "platform/evaluation/results/gfm63-fixed-calendar-replay/final-attempt-1.json",
+          "sha256": "647d4e20ca63c283994386be18ceb0f0a4ac747717f8dd5fa61799c031efdf1c"
+        },
+        {
+          "id": "plan",
+          "path": "platform/evaluation/protocols/gfm63-fixed-calendar-replay-v1.json",
+          "sha256": "70381ccf1cf6948cec0833d72e812bf9b4270a1332c90639114f4b1d0eac570c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "replay",
+          "place": "evaluation.observations",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "changed",
+          "label": "Contract replaced in time",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "strategy.summary.netMajor",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "kept",
+          "label": "First contracts kept",
+          "role": "comparison",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "baseline.summary.netMajor",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [
+        {
+          "id": "costs",
+          "label": "Costs when the contract is replaced",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "strategy.summary.totalCostsMajor",
+          "value": "fraction"
+        }
+      ],
+      "levels": [],
+      "periods": null,
+      "missing": "A path that is left out or stopped has no result, because the model does not assume a sale that could not be made.",
+      "test": {
+        "name": "Fixed rule for changing the contract",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "replay",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "authored_public_synthetic_numerical_fixed_rule_replay_not_blinded_empirical_OOS",
+          "source": "replay",
+          "place": "evaluation.scope"
+        }
+      },
+      "rows": [
+        {"order":"dev-smooth","name":"Prices move slowly","at":[0],"values":["392/1","426/1"],"cells":["108/1"]},
+        {"order":"dev-level-gap","name":"New contract starts at another price","at":[1],"values":["-108/1","-74/1"],"cells":["108/1"]},
+        {"order":"held-seasonal-reversal","name":"Price gap turns around","at":[2],"values":["-3108/1","-6074/1"],"cells":["108/1"]},
+        {"order":"held-contract-sizes","name":"Contracts of different sizes","at":[3],"values":["1876/1","1922/1"],"cells":["124/1"]},
+        {"order":"held-delivery-breach","name":"Left out: delivery too close","at":[4],"values":[null,null],"cells":[null]},
+        {"order":"held-signed-zero-marks","name":"Prices at and below zero","at":[5],"values":["1892/1","-2074/1"],"cells":["108/1"]},
+        {"order":"held-entry-thin","name":"Left out: too little on offer on the first day","at":[6],"values":[null,null],"cells":[null]},
+        {"order":"held-roll-thin","name":"Stopped: too little on offer on the day of the change","at":[7],"values":[null,"-74/1"],"cells":[null]}
+      ]
+    },
+    {
+      "id": "costs-by-price-path",
+      "title": "What the trade costs when the contract is replaced",
+      "shows": "For each made-up price path, the cost of the gap between buying and selling prices, the fees, the worse price of larger trades and the cost of the money set aside.",
+      "doesNotShow": "It does not show real trading costs.",
+      "form": "bars",
+      "unit": "US dollars",
+      "units": [
+        {
+          "label": "US dollars",
+          "stated": [
+            {
+              "text": "USD",
+              "source": "plan",
+              "place": "rule.currency"
+            }
+          ]
+        }
+      ],
+      "order": {
+        "label": "Made-up prices",
+        "kind": "name",
+        "unit": null,
+        "from": "field",
+        "field": "id",
+        "first": null,
+        "repeats": null
+      },
+      "sources": [
+        {
+          "id": "replay",
+          "path": "platform/evaluation/results/gfm63-fixed-calendar-replay/final-attempt-1.json",
+          "sha256": "647d4e20ca63c283994386be18ceb0f0a4ac747717f8dd5fa61799c031efdf1c"
+        },
+        {
+          "id": "plan",
+          "path": "platform/evaluation/protocols/gfm63-fixed-calendar-replay-v1.json",
+          "sha256": "70381ccf1cf6948cec0833d72e812bf9b4270a1332c90639114f4b1d0eac570c"
+        }
+      ],
+      "lists": [
+        {
+          "source": "replay",
+          "place": "evaluation.observations",
+          "recorded": 8,
+          "kept": 8,
+          "subset": null
+        }
+      ],
+      "series": [
+        {
+          "id": "gap",
+          "label": "Gap between buying and selling prices",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "strategy.summary.crossingMajor",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "worse",
+          "label": "Worse price of the trade",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "strategy.summary.slippageMajor",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "fees",
+          "label": "Fees",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "strategy.summary.feesMajor",
+          "number": "fraction",
+          "opening": true
+        },
+        {
+          "id": "funding",
+          "label": "Cost of the money set aside",
+          "role": "result",
+          "unit": "US dollars",
+          "list": 0,
+          "field": "strategy.summary.fundingMajor",
+          "number": "fraction",
+          "opening": true
+        }
+      ],
+      "columns": [],
+      "levels": [],
+      "periods": null,
+      "missing": "A path that is left out or stopped has no costs of a finished trade.",
+      "test": {
+        "name": "Fixed rule for changing the contract",
+        "recorded": "passed",
+        "outcome": "passed",
+        "source": "replay",
+        "place": "status",
+        "note": null,
+        "because": []
+      },
+      "data": {
+        "label": "Made-up (synthetic) data",
+        "stated": {
+          "text": "authored_public_synthetic_numerical_fixed_rule_replay_not_blinded_empirical_OOS",
+          "source": "replay",
+          "place": "evaluation.scope"
+        }
+      },
+      "rows": [
+        {"order":"dev-smooth","name":"Prices move slowly","at":[0],"values":["60/1","30/1","12/1","6/1"],"cells":[]},
+        {"order":"dev-level-gap","name":"New contract starts at another price","at":[1],"values":["60/1","30/1","12/1","6/1"],"cells":[]},
+        {"order":"held-seasonal-reversal","name":"Price gap turns around","at":[2],"values":["60/1","30/1","12/1","6/1"],"cells":[]},
+        {"order":"held-contract-sizes","name":"Contracts of different sizes","at":[3],"values":["60/1","30/1","28/1","6/1"],"cells":[]},
+        {"order":"held-delivery-breach","name":"Left out: delivery too close","at":[4],"values":[null,null,null,null],"cells":[]},
+        {"order":"held-signed-zero-marks","name":"Prices at and below zero","at":[5],"values":["60/1","30/1","12/1","6/1"],"cells":[]},
+        {"order":"held-entry-thin","name":"Left out: too little on offer on the first day","at":[6],"values":[null,null,null,null],"cells":[]},
+        {"order":"held-roll-thin","name":"Stopped: too little on offer on the day of the change","at":[7],"values":[null,null,null,null],"cells":[]}
+      ]
+    }
+  ]
+}
