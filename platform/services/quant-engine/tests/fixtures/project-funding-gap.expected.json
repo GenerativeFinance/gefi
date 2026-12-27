@@ -1,0 +1,428 @@
+{
+ "base": {
+  "closingMinor": "8500000",
+  "eventReconciliation": [
+   {
+    "amountMinor": "5000000",
+    "cashDeltaMinor": "-5000000",
+    "closingMinor": "-3500000",
+    "date": "2027-02-01",
+    "id": "payroll",
+    "instrument": "operating",
+    "kind": "payment",
+    "order": 2,
+    "restriction": "unrestricted",
+    "sourceRef": "fictional-payroll",
+    "state": "due"
+   },
+   {
+    "amountMinor": "12000000",
+    "cashDeltaMinor": "12000000",
+    "closingMinor": "8500000",
+    "date": "2027-02-01",
+    "id": "customer-settlement",
+    "instrument": "operating",
+    "kind": "receipt",
+    "order": 5,
+    "restriction": "unrestricted",
+    "sourceRef": "fictional-invoice",
+    "state": "scheduled"
+   },
+   {
+    "amountMinor": "20000000",
+    "cashDeltaMinor": "0",
+    "closingMinor": "8500000",
+    "date": "2027-02-01",
+    "id": "unawarded-grant",
+    "instrument": "grant",
+    "kind": "receipt",
+    "order": 6,
+    "restriction": "unrestricted",
+    "sourceRef": "fictional-call",
+    "state": "unawarded"
+   },
+   {
+    "amountMinor": "4000000",
+    "cashDeltaMinor": "0",
+    "closingMinor": "8500000",
+    "date": "2027-02-02",
+    "id": "restricted-grant",
+    "instrument": "grant",
+    "kind": "receipt",
+    "order": 1,
+    "restriction": "restricted",
+    "sourceRef": "fictional-terms",
+    "state": "settled"
+   },
+   {
+    "amountMinor": "6000000",
+    "cashDeltaMinor": "0",
+    "closingMinor": "8500000",
+    "date": "2027-02-02",
+    "id": "conditional-credit",
+    "instrument": "credit",
+    "kind": "receipt",
+    "order": 2,
+    "restriction": "unrestricted",
+    "sourceRef": "fictional-credit",
+    "state": "conditional"
+   }
+  ],
+  "firstReserveBreach": {
+   "date": "2027-02-01",
+   "eventId": "payroll",
+   "order": 2,
+   "shortfallMinor": "4500000"
+  },
+  "minimum": {
+   "balanceMinor": "-3500000",
+   "date": "2027-02-01",
+   "eventId": "payroll",
+   "order": 2
+  },
+  "minimumTimelyContributionMinor": "4500000"
+ },
+ "calculationSha256": "0eaa518e8896ead8fc41c14e15c4977fa251635bb1419498c5d35e734790172e",
+ "endExclusive": "2027-05-03",
+ "hypotheticalScenarios": {
+  "cent-short-equity": {
+   "closingMinor": "12999999",
+   "eventReconciliation": [
+    {
+     "amountMinor": "4499999",
+     "cashDeltaMinor": "4499999",
+     "closingMinor": "5999999",
+     "date": "2027-02-01",
+     "id": "cent-short-equity",
+     "instrument": "equity",
+     "kind": "receipt",
+     "order": 1,
+     "restriction": "unrestricted",
+     "sourceRef": "fictional-equity-net-of-fees",
+     "state": "hypothetical"
+    },
+    {
+     "amountMinor": "5000000",
+     "cashDeltaMinor": "-5000000",
+     "closingMinor": "999999",
+     "date": "2027-02-01",
+     "id": "payroll",
+     "instrument": "operating",
+     "kind": "payment",
+     "order": 2,
+     "restriction": "unrestricted",
+     "sourceRef": "fictional-payroll",
+     "state": "due"
+    },
+    {
+     "amountMinor": "12000000",
+     "cashDeltaMinor": "12000000",
+     "closingMinor": "12999999",
+     "date": "2027-02-01",
+     "id": "customer-settlement",
+     "instrument": "operating",
+     "kind": "receipt",
+     "order": 5,
+     "restriction": "unrestricted",
+     "sourceRef": "fictional-invoice",
+     "state": "scheduled"
+    },
+    {
+     "amountMinor": "20000000",
+     "cashDeltaMinor": "0",
+     "closingMinor": "12999999",
+     "date": "2027-02-01",
+     "id": "unawarded-grant",
+     "instrument": "grant",
+     "kind": "receipt",
+     "order": 6,
+     "restriction": "unrestricted",
+     "sourceRef": "fictional-call",
+     "state": "unawarded"
+    },
+    {
+     "amountMinor": "4000000",
+     "cashDeltaMinor": "0",
+     "closingMinor": "12999999",
+     "date": "2027-02-02",
+     "id": "restricted-grant",
+     "instrument": "grant",
+     "kind": "receipt",
+     "order": 1,
+     "restriction": "restricted",
+     "sourceRef": "fictional-terms",
+     "state": "settled"
+    },
+    {
+     "amountMinor": "6000000",
+     "cashDeltaMinor": "0",
+     "closingMinor": "12999999",
+     "date": "2027-02-02",
+     "id": "conditional-credit",
+     "instrument": "credit",
+     "kind": "receipt",
+     "order": 2,
+     "restriction": "unrestricted",
+     "sourceRef": "fictional-credit",
+     "state": "conditional"
+    }
+   ],
+   "firstReserveBreach": {
+    "date": "2027-02-01",
+    "eventId": "payroll",
+    "order": 2,
+    "shortfallMinor": "1"
+   },
+   "minimum": {
+    "balanceMinor": "999999",
+    "date": "2027-02-01",
+    "eventId": "payroll",
+    "order": 2
+   },
+   "minimumTimelyContributionMinor": "1"
+  },
+  "late-grant": {
+   "closingMinor": "13000000",
+   "eventReconciliation": [
+    {
+     "amountMinor": "5000000",
+     "cashDeltaMinor": "-5000000",
+     "closingMinor": "-3500000",
+     "date": "2027-02-01",
+     "id": "payroll",
+     "instrument": "operating",
+     "kind": "payment",
+     "order": 2,
+     "restriction": "unrestricted",
+     "sourceRef": "fictional-payroll",
+     "state": "due"
+    },
+    {
+     "amountMinor": "4500000",
+     "cashDeltaMinor": "4500000",
+     "closingMinor": "1000000",
+     "date": "2027-02-01",
+     "id": "late-grant",
+     "instrument": "grant",
+     "kind": "receipt",
+     "order": 3,
+     "restriction": "unrestricted",
+     "sourceRef": "fictional-delayed-grant",
+     "state": "hypothetical"
+    },
+    {
+     "amountMinor": "12000000",
+     "cashDeltaMinor": "12000000",
+     "closingMinor": "13000000",
+     "date": "2027-02-01",
+     "id": "customer-settlement",
+     "instrument": "operating",
+     "kind": "receipt",
+     "order": 5,
+     "restriction": "unrestricted",
+     "sourceRef": "fictional-invoice",
+     "state": "scheduled"
+    },
+    {
+     "amountMinor": "20000000",
+     "cashDeltaMinor": "0",
+     "closingMinor": "13000000",
+     "date": "2027-02-01",
+     "id": "unawarded-grant",
+     "instrument": "grant",
+     "kind": "receipt",
+     "order": 6,
+     "restriction": "unrestricted",
+     "sourceRef": "fictional-call",
+     "state": "unawarded"
+    },
+    {
+     "amountMinor": "4000000",
+     "cashDeltaMinor": "0",
+     "closingMinor": "13000000",
+     "date": "2027-02-02",
+     "id": "restricted-grant",
+     "instrument": "grant",
+     "kind": "receipt",
+     "order": 1,
+     "restriction": "restricted",
+     "sourceRef": "fictional-terms",
+     "state": "settled"
+    },
+    {
+     "amountMinor": "6000000",
+     "cashDeltaMinor": "0",
+     "closingMinor": "13000000",
+     "date": "2027-02-02",
+     "id": "conditional-credit",
+     "instrument": "credit",
+     "kind": "receipt",
+     "order": 2,
+     "restriction": "unrestricted",
+     "sourceRef": "fictional-credit",
+     "state": "conditional"
+    }
+   ],
+   "firstReserveBreach": {
+    "date": "2027-02-01",
+    "eventId": "payroll",
+    "order": 2,
+    "shortfallMinor": "4500000"
+   },
+   "minimum": {
+    "balanceMinor": "-3500000",
+    "date": "2027-02-01",
+    "eventId": "payroll",
+    "order": 2
+   },
+   "minimumTimelyContributionMinor": "4500000"
+  },
+  "timely-credit": {
+   "closingMinor": "13000000",
+   "eventReconciliation": [
+    {
+     "amountMinor": "4500000",
+     "cashDeltaMinor": "4500000",
+     "closingMinor": "6000000",
+     "date": "2027-02-01",
+     "id": "timely-credit",
+     "instrument": "credit",
+     "kind": "receipt",
+     "order": 1,
+     "restriction": "unrestricted",
+     "sourceRef": "fictional-draw-net-of-fees",
+     "state": "hypothetical"
+    },
+    {
+     "amountMinor": "5000000",
+     "cashDeltaMinor": "-5000000",
+     "closingMinor": "1000000",
+     "date": "2027-02-01",
+     "id": "payroll",
+     "instrument": "operating",
+     "kind": "payment",
+     "order": 2,
+     "restriction": "unrestricted",
+     "sourceRef": "fictional-payroll",
+     "state": "due"
+    },
+    {
+     "amountMinor": "12000000",
+     "cashDeltaMinor": "12000000",
+     "closingMinor": "13000000",
+     "date": "2027-02-01",
+     "id": "customer-settlement",
+     "instrument": "operating",
+     "kind": "receipt",
+     "order": 5,
+     "restriction": "unrestricted",
+     "sourceRef": "fictional-invoice",
+     "state": "scheduled"
+    },
+    {
+     "amountMinor": "20000000",
+     "cashDeltaMinor": "0",
+     "closingMinor": "13000000",
+     "date": "2027-02-01",
+     "id": "unawarded-grant",
+     "instrument": "grant",
+     "kind": "receipt",
+     "order": 6,
+     "restriction": "unrestricted",
+     "sourceRef": "fictional-call",
+     "state": "unawarded"
+    },
+    {
+     "amountMinor": "4000000",
+     "cashDeltaMinor": "0",
+     "closingMinor": "13000000",
+     "date": "2027-02-02",
+     "id": "restricted-grant",
+     "instrument": "grant",
+     "kind": "receipt",
+     "order": 1,
+     "restriction": "restricted",
+     "sourceRef": "fictional-terms",
+     "state": "settled"
+    },
+    {
+     "amountMinor": "6000000",
+     "cashDeltaMinor": "0",
+     "closingMinor": "13000000",
+     "date": "2027-02-02",
+     "id": "conditional-credit",
+     "instrument": "credit",
+     "kind": "receipt",
+     "order": 2,
+     "restriction": "unrestricted",
+     "sourceRef": "fictional-credit",
+     "state": "conditional"
+    }
+   ],
+   "firstReserveBreach": null,
+   "minimum": {
+    "balanceMinor": "1000000",
+    "date": "2027-02-01",
+    "eventId": "payroll",
+    "order": 2
+   },
+   "minimumTimelyContributionMinor": "0"
+  }
+ },
+ "monthlyOverlap": [
+  {
+   "endExclusive": "2027-03-01",
+   "netMinor": "7000000",
+   "paymentsMinor": "5000000",
+   "receiptsMinor": "12000000",
+   "start": "2027-02-01"
+  },
+  {
+   "endExclusive": "2027-04-01",
+   "netMinor": "0",
+   "paymentsMinor": "0",
+   "receiptsMinor": "0",
+   "start": "2027-03-01"
+  },
+  {
+   "endExclusive": "2027-05-01",
+   "netMinor": "0",
+   "paymentsMinor": "0",
+   "receiptsMinor": "0",
+   "start": "2027-04-01"
+  },
+  {
+   "endExclusive": "2027-05-03",
+   "netMinor": "0",
+   "paymentsMinor": "0",
+   "receiptsMinor": "0",
+   "start": "2027-05-01"
+  }
+ ],
+ "openingSpendableMinor": "1500000",
+ "reserveMinor": "1000000",
+ "sources": {
+  "dated": {
+   "artifactSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "currency": "USD",
+   "cutoff": "2027-01-31",
+   "entityId": "fictional-entity",
+   "minorDigits": 2,
+   "projectId": "fictional-project",
+   "runId": "synthetic-13-week",
+   "scenarioId": "base"
+  },
+  "monthly": {
+   "artifactSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "currency": "USD",
+   "cutoff": "2027-01-31",
+   "entityId": "fictional-entity",
+   "minorDigits": 2,
+   "projectId": "fictional-project",
+   "runId": "synthetic-24-month",
+   "scenarioId": "base"
+  }
+ },
+ "start": "2027-02-01",
+ "version": "project-funding-gap-reference-1.0.0"
+}
