@@ -1,0 +1,973 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-cross-border-payment-router",
+  "experimentId": "GF-M14",
+  "issue": 127,
+  "producer": {
+    "version": "payment-route-eval-1.0.0",
+    "modelVersionId": "payment-route-eval-1_0_0",
+    "module": "gefi_quant.payment_route_eval",
+    "entry": "gefi_quant.payment_route_eval.evaluate_route_availability",
+    "path": "services/quant-engine/gefi_quant/payment_route_eval.py",
+    "sha256": "18e64b94cedd9a62ecde5b609aa93f55b5cc3b34e70ed9d561a62c22a94e7719",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/latency_probe.py",
+        "sha256": "adaf829766c7fd5a6677c4c6fd9052f4f07ea677fc824c93a15e54848f23b7e4"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/payment_router.py",
+        "sha256": "25f16a81bbee2a38e1565ae79fa9951532c67e1eb1645b1bb7697b2d92b58a19"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "dataRequirement": "none",
+  "capability": "deterministic",
+  "units": {
+    "instants": "UTC instants YYYY-MM-DDTHH:MM:SSZ",
+    "shares": "exact {numerator, denominator} ratios of requests",
+    "routerAmounts": "integer minor units of the stated currency",
+    "counts": "integer cases or routes"
+  },
+  "horizon": "One call covers 1 to 200 cases and 0 to 500 outages. Each case is one routing request at its own requestTime, with at most 500 hops, 6 hops per route and 10000 candidate routes.",
+  "rounding": "Availability shares are exact ratios. Router fees round up and conversions round down, as payment-router-1.0.0 declares.",
+  "refusals": {
+    "typed": "Input that inputSchema accepts gives a result or one of the codes listed in errors. Check inputSchema first: some values it rejects, such as a list in place of an id, stop the producer with an untyped Python error.",
+    "assurance": "requestedAssurance proof_required returns a blocked result."
+  },
+  "missingValues": {
+    "truncatedSearch": "With no surviving route and an incomplete search, the case is undetermined_search_truncated. It counts in the denominator and is not counted as available.",
+    "quote": "A cross-currency hop with no usable quote makes the route infeasible. No rate is imputed.",
+    "nullable": "deadline null means no deadline. maxAmountMinor null means no declared limit."
+  },
+  "permittedUse": [
+    "Compare route availability with and without declared outages, on synthetic or permitted routing requests."
+  ],
+  "prohibitedUses": [
+    "Authorising, starting or sending a payment.",
+    "Reporting the shares as the uptime of a real provider.",
+    "Treating sanctionsCleared as a sanctions screening result."
+  ],
+  "limitations": [
+    "Recommendation only: no payment is authorised, initiated or transmitted.",
+    "Quotes, fees, liquidity, cut-offs and eligibility flags are caller-declared and not verified.",
+    "No sanctions screening is performed; sanctionsCleared is an input flag.",
+    "Missed cut-offs are rejected, not rolled to the next business day; no holiday calendars.",
+    "Settlement latency is a declared constant per hop; no delay prediction or guarantee.",
+    "Outages are caller-declared scenario inputs (hop or provider, UTC window); no live availability is observed.",
+    "Settlement intervals and observed settlements are caller-supplied replay fixtures; coverage describes those fixtures only and is not a settlement guarantee, a calibrated probability or a delay model.",
+    "Selection latency is a single-environment wall-clock measurement; it depends on machine, load and Python build and is not a service-level objective or a cross-machine comparison.",
+    "inputSchema admits only dates in years 1001 to 9998. Outside that range the producer can raise an untyped OverflowError, or print a year with fewer than four digits.",
+    "maxPaths limits complete routes only. A graph with many partial routes that never reach the destination can run for hours. Limit the hops per case before the call.",
+    "The version string payment-route-eval-1.0.0 is shared by the entries of this module. Each declared entry has its own declaration name. measure_selection_latency is not declared: it reads a wall clock and cannot be replayed."
+  ],
+  "errors": {
+    "representation": "Raised NumericalError(code, field). It is a refusal, not a computed result. requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY instead of a result.",
+    "modelCodes": [
+      "ASSURANCE_POLICY",
+      "CASE_COUNT",
+      "DUPLICATE_CASE_ID",
+      "DUPLICATE_OUTAGE_ID",
+      "OUTAGE_COUNT",
+      "OUTAGE_TARGET_KIND",
+      "OUTAGE_UNKNOWN_TARGET",
+      "OUTAGE_WINDOW"
+    ],
+    "innerProducerCodes": [
+      "AMOUNT_CONSERVATION",
+      "AMOUNT_RANGE",
+      "CURRENCY_TABLE",
+      "DEADLINE_BEFORE_REQUEST",
+      "DECIMAL_RANGE",
+      "DUPLICATE_HOP_ID",
+      "FEE_RANGE",
+      "FX_QUOTE_NOT_ALLOWED",
+      "FX_REQUIRED",
+      "HOP_COUNT",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DECIMAL",
+      "INVALID_FLAG",
+      "INVALID_ID",
+      "INVALID_INTEGER",
+      "INVALID_JSON_INPUT",
+      "INVALID_OBJECTIVE",
+      "INVALID_TIME",
+      "INVALID_TIMESTAMP",
+      "NEGATIVE_DOMAIN",
+      "NONPOSITIVE_AMOUNT",
+      "NONPOSITIVE_RATE",
+      "QUOTE_CURRENCY_MISMATCH",
+      "QUOTE_WINDOW",
+      "REFERENCE_RATE_POLICY",
+      "SAME_ENDPOINT",
+      "SELF_LOOP",
+      "UNDECLARED_CURRENCY"
+    ]
+  },
+  "errorNotes": {
+    "AMOUNT_CONSERVATION": "Defensive check on the router arithmetic. No input is known to reach it.",
+    "FX_REQUIRED": "Raised by the shared money formatter only when a display currency is passed. This entry passes none.",
+    "INVALID_JSON_INPUT": "Raised only for a value JSON cannot represent, such as NaN. inputSchema excludes it."
+  },
+  "evidence": {
+    "experimentStatus": "not_run",
+    "tests": [
+      "services/quant-engine/tests/test_payment_route_eval.py",
+      "evaluation/tests/test_evaluator_declarations_b.py"
+    ],
+    "retainedStudies": [
+      {
+        "protocol": {
+          "path": "evaluation/protocols/gfm14-quote-decision-v1.json",
+          "sha256": "bb1b24b1bb09ca46b64a8fa85e085f7aef36036042838fbafca32ae5b08b7d75"
+        },
+        "result": {
+          "path": "evaluation/results/gfm14-quote-decision/attempt-1/result.json",
+          "sha256": "34a18d5bb11cf5be589dee328780a1e8f6fc817d1d597f6dd9ad1517ca181936"
+        },
+        "receipt": {
+          "path": "evaluation/results/gfm14-quote-decision/attempt-1/receipt.json",
+          "sha256": "7b2c5a8a1fbba763942ffdf4e1c7a9c0bde65e2e52a4cd79b0f60f1b47527d3d"
+        },
+        "recordedStatus": "passed",
+        "recordedStates": {
+          "computation": "passed",
+          "privacy": "not_run",
+          "proof": "not_run",
+          "review": "unreviewed"
+        },
+        "scope": "25 fixed synthetic quote decisions: 23 computed and 2 expected refusals. The receipt records the producer bytes pinned here.",
+        "relation": "payment-quote-decision-1.0.0 calls this entry for each computed decision. The study checked the chosen route. It did not check the availability shares."
+      }
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "clock": {
+        "type": "string",
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "feeRate": {
+        "type": "string",
+        "pattern": "^0(?:\\.[0-9]{1,12})?$",
+        "$comment": "decimal string in [0, 1)"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "instant": {
+        "type": "string",
+        "pattern": "^(?!0|1000|9999)[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+        "$comment": "years 1001 to 9998; see limitations"
+      },
+      "nonnegativeMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "positiveMinor": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$"
+      },
+      "rate": {
+        "type": "string",
+        "pattern": "^(?=.*[1-9])(?:0|[1-9][0-9]{0,6})(?:\\.[0-9]{1,12})?$",
+        "$comment": "positive decimal string; the producer refuses values above 1000000"
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "cases",
+      "outages",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "cases": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 200,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "caseId",
+            "corridorId",
+            "router"
+          ],
+          "properties": {
+            "caseId": {
+              "$ref": "#/$defs/id"
+            },
+            "corridorId": {
+              "$ref": "#/$defs/id"
+            },
+            "router": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "payment",
+                "currencies",
+                "hops",
+                "search",
+                "objective",
+                "requestedAssurance"
+              ],
+              "properties": {
+                "payment": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "paymentId",
+                    "sourceNode",
+                    "destinationNode",
+                    "sourceCurrency",
+                    "destinationCurrency",
+                    "amountMinor",
+                    "referenceRate",
+                    "requestTime",
+                    "deadline"
+                  ],
+                  "properties": {
+                    "paymentId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "sourceNode": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "destinationNode": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "sourceCurrency": {
+                      "$ref": "#/$defs/currency"
+                    },
+                    "destinationCurrency": {
+                      "$ref": "#/$defs/currency"
+                    },
+                    "amountMinor": {
+                      "$ref": "#/$defs/positiveMinor"
+                    },
+                    "referenceRate": {
+                      "$ref": "#/$defs/rate"
+                    },
+                    "requestTime": {
+                      "$ref": "#/$defs/instant"
+                    },
+                    "deadline": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/$defs/instant"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "currencies": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "maxProperties": 50,
+                  "propertyNames": {
+                    "$ref": "#/$defs/currency"
+                  },
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 6
+                  }
+                },
+                "hops": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "hopId",
+                      "provider",
+                      "fromNode",
+                      "toNode",
+                      "fromCurrency",
+                      "toCurrency",
+                      "fixedFeeMinor",
+                      "percentageFee",
+                      "fxQuote",
+                      "cutoffTime",
+                      "settlementMinutes",
+                      "complianceEligible",
+                      "sanctionsCleared",
+                      "available",
+                      "maxAmountMinor"
+                    ],
+                    "properties": {
+                      "hopId": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "provider": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "fromNode": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "toNode": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "fromCurrency": {
+                        "$ref": "#/$defs/currency"
+                      },
+                      "toCurrency": {
+                        "$ref": "#/$defs/currency"
+                      },
+                      "fixedFeeMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "percentageFee": {
+                        "$ref": "#/$defs/feeRate"
+                      },
+                      "fxQuote": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "quoteId",
+                              "baseCurrency",
+                              "quoteCurrency",
+                              "rate",
+                              "quotedAt",
+                              "expiresAt"
+                            ],
+                            "properties": {
+                              "quoteId": {
+                                "$ref": "#/$defs/id"
+                              },
+                              "baseCurrency": {
+                                "$ref": "#/$defs/currency"
+                              },
+                              "quoteCurrency": {
+                                "$ref": "#/$defs/currency"
+                              },
+                              "rate": {
+                                "$ref": "#/$defs/rate"
+                              },
+                              "quotedAt": {
+                                "$ref": "#/$defs/instant"
+                              },
+                              "expiresAt": {
+                                "$ref": "#/$defs/instant"
+                              }
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "cutoffTime": {
+                        "$ref": "#/$defs/clock"
+                      },
+                      "settlementMinutes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 43200
+                      },
+                      "complianceEligible": {
+                        "type": "boolean"
+                      },
+                      "sanctionsCleared": {
+                        "type": "boolean"
+                      },
+                      "available": {
+                        "type": "boolean"
+                      },
+                      "maxAmountMinor": {
+                        "oneOf": [
+                          {
+                            "$ref": "#/$defs/nonnegativeMinor"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "search": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "maxHops",
+                    "maxPaths"
+                  ],
+                  "properties": {
+                    "maxHops": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 6
+                    },
+                    "maxPaths": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10000
+                    }
+                  }
+                },
+                "objective": {
+                  "enum": [
+                    "min_cost",
+                    "earliest_arrival"
+                  ]
+                },
+                "requestedAssurance": {
+                  "const": "none"
+                }
+              }
+            }
+          }
+        }
+      },
+      "outages": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 500,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outageId",
+            "targetKind",
+            "target",
+            "startsAt",
+            "endsAt"
+          ],
+          "properties": {
+            "outageId": {
+              "$ref": "#/$defs/id"
+            },
+            "targetKind": {
+              "enum": [
+                "hop",
+                "provider"
+              ]
+            },
+            "target": {
+              "$ref": "#/$defs/id"
+            },
+            "startsAt": {
+              "$ref": "#/$defs/instant"
+            },
+            "endsAt": {
+              "$ref": "#/$defs/instant"
+            }
+          }
+        }
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "outInstant": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "signedRatio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "summary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requests",
+          "underOutages",
+          "noOutageBaseline",
+          "modelMinusBaselineShare",
+          "casesLosingAllRoutes",
+          "casesRerouted",
+          "routesRemovedByOutages"
+        ],
+        "properties": {
+          "requests": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "underOutages": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "available",
+              "unavailable",
+              "undetermined",
+              "availabilityShare"
+            ],
+            "properties": {
+              "available": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unavailable": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "undetermined": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "availabilityShare": {
+                "$ref": "#/$defs/ratio"
+              }
+            }
+          },
+          "noOutageBaseline": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "available",
+              "unavailable",
+              "undetermined",
+              "availabilityShare"
+            ],
+            "properties": {
+              "available": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unavailable": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "undetermined": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "availabilityShare": {
+                "$ref": "#/$defs/ratio"
+              }
+            }
+          },
+          "modelMinusBaselineShare": {
+            "$ref": "#/$defs/signedRatio"
+          },
+          "casesLosingAllRoutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "casesRerouted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "routesRemovedByOutages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "paymentInitiation",
+          "units",
+          "rules",
+          "routerVersion",
+          "outages",
+          "cases",
+          "byCorridor",
+          "pooled",
+          "baselineRule",
+          "thresholds",
+          "limitations"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M14"
+          },
+          "modelVersion": {
+            "const": "payment-route-eval-1.0.0"
+          },
+          "configurationSha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "paymentInitiation": {
+            "const": "not_supported_recommendation_only"
+          },
+          "units": {
+            "const": {
+              "instants": "UTC instants YYYY-MM-DDTHH:MM:SSZ",
+              "shares": "exact {numerator, denominator} ratios of requests",
+              "rates": "exact {numerator, denominator} ratios of scored payments",
+              "lateness": "integer seconds beyond the declared latestSettlement (0 when not late)",
+              "earliness": "integer seconds before the declared earliestSettlement (0 when not early)",
+              "width": "integer seconds latestSettlement - earliestSettlement",
+              "latency": "integer nanoseconds of wall-clock time (time.perf_counter_ns)",
+              "percentile": "nearest-rank: the ceil(p/100 * n)-th smallest sample"
+            }
+          },
+          "rules": {
+            "const": {
+              "routing": "each availability case is routed by payment-router-1.0.0 unchanged (enumeration, fees, FX, quote validity, cut-offs, eligibility, liquidity and deadline rules as declared there)",
+              "outageTarget": "targetKind 'hop' matches hopId; 'provider' matches the hop provider",
+              "outageWindow": "outage active on [startsAt, endsAt) UTC; endsAt > startsAt",
+              "outageHit": "a leg of a feasible route is affected when legStart < endsAt and legArrival >= startsAt (its activity interval [legStart, legArrival] meets the window); a feasible route with any affected leg becomes infeasible (declared_outage); routes already infeasible stay infeasible; outages never make a route feasible",
+              "chosenRoute": "first remaining feasible route in the slice-1 ranking order of the case objective (ranking keys do not depend on outages, so the order is unchanged)",
+              "caseStatus": "available if at least one feasible route; otherwise undetermined_search_truncated when the slice-1 search was not exhaustive; otherwise unavailable",
+              "availabilityShare": "available cases / cases, per corridor and pooled; undetermined cases are counted in the denominator and never counted as available",
+              "availabilityBaseline": "no_outage: the same cases routed with no outage applied",
+              "outageUnknownTarget": "an outage whose target matches no hop in any case -> OUTAGE_UNKNOWN_TARGET",
+              "intervalPointInTime": "an interval declared after its requestTime is withheld (declared_after_request), counted and not scored",
+              "intervalPosition": "inside when earliest <= settledAt <= latest (both ends inclusive); early when settledAt < earliest; late when settledAt > latest",
+              "coverageRate": "inside / scored; scored = current intervals with an observation",
+              "latenessBeyondInterval": "settledAt - latestSettlement in seconds for late payments, else 0",
+              "nominalCoverage": "optional caller-declared nominal coverage; coverageMinusNominal = coverageRate - nominal; no threshold or pass/fail is inferred",
+              "settlementBaseline": "upper_bound_only: covered when settledAt <= latestSettlement (one-sided, the slice-1 on-or-before rule); modelMinusBaseline = coverageRate - baselineCoverageRate",
+              "selectionLatency": "latency_probe.measure over payment_router.recommend_route on the declared routers, after validating every router; reported as environment_dependent, never asserted",
+              "ordering": "cases, corridors, outages and payments by id; lateness lists ascending"
+            }
+          },
+          "routerVersion": {
+            "const": "payment-router-1.0.0"
+          },
+          "outages": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "outageId",
+                "targetKind",
+                "target",
+                "startsAt",
+                "endsAt"
+              ],
+              "properties": {
+                "outageId": {
+                  "$ref": "#/$defs/id"
+                },
+                "targetKind": {
+                  "enum": [
+                    "hop",
+                    "provider"
+                  ]
+                },
+                "target": {
+                  "$ref": "#/$defs/id"
+                },
+                "startsAt": {
+                  "$ref": "#/$defs/outInstant"
+                },
+                "endsAt": {
+                  "$ref": "#/$defs/outInstant"
+                }
+              }
+            }
+          },
+          "cases": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "caseId",
+                "corridorId",
+                "paymentId",
+                "objective",
+                "candidatesEvaluated",
+                "searchExhaustive",
+                "feasibleWithoutOutages",
+                "feasibleUnderOutages",
+                "statusWithoutOutages",
+                "statusUnderOutages",
+                "chosenRouteWithoutOutages",
+                "chosenRouteUnderOutages",
+                "rerouted",
+                "routesRemovedByOutages"
+              ],
+              "properties": {
+                "caseId": {
+                  "$ref": "#/$defs/id"
+                },
+                "corridorId": {
+                  "$ref": "#/$defs/id"
+                },
+                "paymentId": {
+                  "$ref": "#/$defs/id"
+                },
+                "objective": {
+                  "enum": [
+                    "min_cost",
+                    "earliest_arrival"
+                  ]
+                },
+                "candidatesEvaluated": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "searchExhaustive": {
+                  "type": "boolean"
+                },
+                "feasibleWithoutOutages": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "feasibleUnderOutages": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "statusWithoutOutages": {
+                  "enum": [
+                    "available",
+                    "unavailable",
+                    "undetermined_search_truncated"
+                  ]
+                },
+                "statusUnderOutages": {
+                  "enum": [
+                    "available",
+                    "unavailable",
+                    "undetermined_search_truncated"
+                  ]
+                },
+                "chosenRouteWithoutOutages": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:>-]{1,773}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "chosenRouteUnderOutages": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:>-]{1,773}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "rerouted": {
+                  "type": "boolean"
+                },
+                "routesRemovedByOutages": {
+                  "type": "array",
+                  "minItems": 0,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "routeId",
+                      "rejectionReason",
+                      "affectedHops"
+                    ],
+                    "properties": {
+                      "routeId": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:>-]{1,773}$"
+                      },
+                      "rejectionReason": {
+                        "const": "declared_outage"
+                      },
+                      "affectedHops": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "hopId",
+                            "outageId"
+                          ],
+                          "properties": {
+                            "hopId": {
+                              "$ref": "#/$defs/id"
+                            },
+                            "outageId": {
+                              "$ref": "#/$defs/id"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "byCorridor": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "$ref": "#/$defs/id"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/summary"
+            }
+          },
+          "pooled": {
+            "$ref": "#/$defs/summary"
+          },
+          "baselineRule": {
+            "const": "no_outage: no_outage: the same cases routed with no outage applied"
+          },
+          "thresholds": {
+            "const": "none_declared: metrics are descriptive only"
+          },
+          "limitations": {
+            "const": [
+              "Recommendation only: no payment is authorised, initiated or transmitted.",
+              "Quotes, fees, liquidity, cut-offs and eligibility flags are caller-declared and not verified.",
+              "No sanctions screening is performed; sanctionsCleared is an input flag.",
+              "Missed cut-offs are rejected, not rolled to the next business day; no holiday calendars.",
+              "Settlement latency is a declared constant per hop; no delay prediction or guarantee.",
+              "Outages are caller-declared scenario inputs (hop or provider, UTC window); no live availability is observed.",
+              "Settlement intervals and observed settlements are caller-supplied replay fixtures; coverage describes those fixtures only and is not a settlement guarantee, a calibrated probability or a delay model.",
+              "Selection latency is a single-environment wall-clock measurement; it depends on machine, load and Python build and is not a service-level objective or a cross-machine comparison."
+            ]
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M14"
+          },
+          "modelVersion": {
+            "const": "payment-route-eval-1.0.0"
+          },
+          "configurationSha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,921 @@
+{
+  "capability": "deterministic_policy_on_uncalibrated_rule_points",
+  "declaration": "model-version-declaration",
+  "errors": {
+    "modelCodes": [
+      "AMOUNT_NOT_ALLOWED",
+      "CROSS_TENANT_ACCESS",
+      "DUPLICATE_EDGE_ID",
+      "DUPLICATE_LABEL",
+      "EDGE_COUNT",
+      "EDGE_ENDPOINT_TYPE",
+      "INVALID_EDGE_KIND",
+      "INVALID_ENTITY",
+      "INVALID_LABEL",
+      "INVALID_TIMESTAMP",
+      "LABEL_BEFORE_EVENT",
+      "LABEL_COUNT",
+      "NEW_PAYER_POLICY",
+      "NONPOSITIVE_AMOUNT",
+      "NOT_A_PAYMENT",
+      "SELF_LOOP",
+      "UNKNOWN_TRANSACTION",
+      "UNREACHABLE_THRESHOLD"
+    ],
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result. requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY before any edge is read.",
+    "sharedCodes": [
+      "AMOUNT_RANGE",
+      "ASSURANCE_POLICY",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_ID",
+      "INVALID_INTEGER",
+      "INVALID_JSON_INPUT"
+    ]
+  },
+  "evidence": {
+    "experimentStatus": "not_run",
+    "tests": [
+      "services/quant-engine/tests/test_fraud_graph_escalation.py",
+      "evaluation/tests/test_fraud_graph_escalation_declaration.py"
+    ],
+    "retainedStudies": []
+  },
+  "experimentId": "GF-M10",
+  "horizon": "Point in time, strict: the score uses edges with at strictly before the payment. graphUpdatedThrough is the caller's statement of how far the graph is complete; graph age is measured from it to the payment.",
+  "inputSchema": {
+    "$defs": {
+      "edge": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "amountMinor": {
+                "$ref": "#/$defs/positiveMinor"
+              },
+              "at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "from": {
+                "pattern": "^account:[A-Za-z0-9_.-]{1,64}$",
+                "type": "string"
+              },
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "const": "payment"
+              },
+              "tenantId": {
+                "$ref": "#/$defs/id"
+              },
+              "to": {
+                "pattern": "^(?:account|merchant):[A-Za-z0-9_.-]{1,64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "tenantId",
+              "at",
+              "kind",
+              "from",
+              "to",
+              "amountMinor"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "amountMinor": {
+                "const": null
+              },
+              "at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "from": {
+                "pattern": "^account:[A-Za-z0-9_.-]{1,64}$",
+                "type": "string"
+              },
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "const": "uses_device"
+              },
+              "tenantId": {
+                "$ref": "#/$defs/id"
+              },
+              "to": {
+                "pattern": "^(?:device):[A-Za-z0-9_.-]{1,64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "tenantId",
+              "at",
+              "kind",
+              "from",
+              "to",
+              "amountMinor"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "amountMinor": {
+                "const": null
+              },
+              "at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "from": {
+                "pattern": "^account:[A-Za-z0-9_.-]{1,64}$",
+                "type": "string"
+              },
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "const": "account_link"
+              },
+              "tenantId": {
+                "$ref": "#/$defs/id"
+              },
+              "to": {
+                "pattern": "^(?:account):[A-Za-z0-9_.-]{1,64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "tenantId",
+              "at",
+              "kind",
+              "from",
+              "to",
+              "amountMinor"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "id": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      },
+      "label": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "enum": [
+              "fraud",
+              "legit"
+            ]
+          },
+          "labelledAt": {
+            "$ref": "#/$defs/timestamp"
+          },
+          "tenantId": {
+            "$ref": "#/$defs/id"
+          },
+          "transactionId": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "required": [
+          "transactionId",
+          "tenantId",
+          "label",
+          "labelledAt"
+        ],
+        "type": "object"
+      },
+      "positiveMinor": {
+        "pattern": "^[1-9][0-9]{0,18}$",
+        "type": "string"
+      },
+      "ruleBaseline": {
+        "additionalProperties": false,
+        "properties": {
+          "thresholds": {
+            "additionalProperties": false,
+            "properties": {
+              "componentSize": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "fanIn": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "fanOut": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "sharedAccount": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "sharedDevice": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sharedDevice",
+              "sharedAccount",
+              "fanOut",
+              "fanIn",
+              "componentSize"
+            ],
+            "type": "object"
+          },
+          "weights": {
+            "additionalProperties": false,
+            "properties": {
+              "componentSize": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "fanIn": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "fanOut": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "sharedAccount": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "sharedDevice": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sharedDevice",
+              "sharedAccount",
+              "fanOut",
+              "fanIn",
+              "componentSize"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "weights",
+          "thresholds"
+        ],
+        "type": "object"
+      },
+      "timestamp": {
+        "$comment": "UTC second precision; calendar validity is checked by the producer (INVALID_TIMESTAMP)",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "currency": {
+        "pattern": "^[A-Z]{3}$",
+        "type": "string"
+      },
+      "edges": {
+        "items": {
+          "$ref": "#/$defs/edge"
+        },
+        "maxItems": 50000,
+        "type": "array"
+      },
+      "labels": {
+        "items": {
+          "$ref": "#/$defs/label"
+        },
+        "maxItems": 50000,
+        "type": "array"
+      },
+      "minorDigits": {
+        "maximum": 6,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "ruleBaseline": {
+        "$ref": "#/$defs/ruleBaseline"
+      },
+      "tenantId": {
+        "$ref": "#/$defs/id"
+      },
+      "transactionId": {
+        "$ref": "#/$defs/id"
+      },
+      "graphUpdatedThrough": {
+        "$ref": "#/$defs/timestamp"
+      },
+      "reviewPolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "policyId",
+          "reviewAtOrAbovePoints",
+          "newPayer",
+          "maxGraphAgeSeconds"
+        ],
+        "properties": {
+          "policyId": {
+            "$ref": "#/$defs/id"
+          },
+          "reviewAtOrAbovePoints": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000,
+            "$comment": "must not exceed the sum of ruleBaseline.weights (UNREACHABLE_THRESHOLD)"
+          },
+          "newPayer": {
+            "enum": [
+              "review",
+              "score_only"
+            ]
+          },
+          "maxGraphAgeSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        }
+      }
+    },
+    "required": [
+      "tenantId",
+      "currency",
+      "minorDigits",
+      "edges",
+      "labels",
+      "ruleBaseline",
+      "requestedAssurance",
+      "transactionId",
+      "graphUpdatedThrough",
+      "reviewPolicy"
+    ],
+    "type": "object"
+  },
+  "issue": 123,
+  "limitations": [
+    "The registered GF-M10 final attempt for fraud-graph-1.0.0 FAILED, and this version uses the same score. Nothing here shows that the policy finds fraud; experimentStatus is not_run.",
+    "Rule points are uncalibrated. The threshold, the new-payer rule and the graph age limit are the caller's choices; none is recommended.",
+    "do_not_escalate means only that no policy reason applied. It does not clear the payment.",
+    "graphUpdatedThrough is declared by the caller and is not checked against the edges. Edge confidence is not an input.",
+    "The lower-bound rule covers edges that are missing. It does not cover edges that are wrong or were later withdrawn.",
+    "The payment amount is reported but does not affect the outcome.",
+    "No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration."
+  ],
+  "missingValues": "Every input key is required and none defaults, the review policy included. An unseen payer is scored from all-zero features with componentSize 1 and payerHistory new. A graph older than the policy allows gives undetermined_stale_graph unless the score already reaches the threshold.",
+  "modelDefinitionId": "model-fraud-graph",
+  "operationScope": "one payment, one caller-declared review policy, over the unchanged fraud-graph-transaction-1.0.0 score",
+  "outputSchema": {
+    "$defs": {
+      "account": {
+        "pattern": "^account:[A-Za-z0-9_.-]{1,64}$",
+        "type": "string"
+      },
+      "entity": {
+        "pattern": "^(?:account|device|merchant):[A-Za-z0-9_.-]{1,64}$",
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      },
+      "nonnegativeMinor": {
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+        "type": "string"
+      },
+      "positiveMinor": {
+        "pattern": "^[1-9][0-9]{0,18}$",
+        "type": "string"
+      },
+      "ruleScore": {
+        "maximum": 5000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "timestamp": {
+        "$comment": "UTC second precision; calendar validity is checked by the producer (INVALID_TIMESTAMP)",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "type": "string"
+          },
+          "escalation": {
+            "const": "caller_policy_on_uncalibrated_points; no action is taken and no payment is blocked or cleared"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "minorDigits": {
+            "maximum": 6,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "model": {
+            "const": "GF-M10"
+          },
+          "modelVersion": {
+            "const": "fraud-graph-escalation-1.0.0"
+          },
+          "payerFeatures": {
+            "additionalProperties": false,
+            "properties": {
+              "componentSize": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "degree": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "entity": {
+                "$ref": "#/$defs/account"
+              },
+              "entityType": {
+                "const": "account"
+              },
+              "fanIn": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "fanOut": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "outflowMinor": {
+                "$ref": "#/$defs/nonnegativeMinor"
+              },
+              "paymentsOut": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "seen": {
+                "type": "boolean"
+              },
+              "sharedAccountLinks": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "sharedDeviceLinks": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "entity",
+              "entityType",
+              "seen",
+              "degree",
+              "sharedDeviceLinks",
+              "sharedAccountLinks",
+              "fanOut",
+              "fanIn",
+              "componentSize",
+              "paymentsOut",
+              "outflowMinor"
+            ],
+            "type": "object"
+          },
+          "payerHistory": {
+            "enum": [
+              "new",
+              "established"
+            ]
+          },
+          "riskEstimate": {
+            "const": "not_supported_uncalibrated_rule_points_only"
+          },
+          "ruleScore": {
+            "$ref": "#/$defs/ruleScore"
+          },
+          "rules": {
+            "const": {
+              "score": "a payment is scored from the payer features over edges with at strictly before the payment; an edge at the same instant as the payment is not admitted (strictly before), exactly as in evaluate_time_split",
+              "graphAge": "max(0, payment time - graphUpdatedThrough); the graph is stale iff graphAge > maxGraphAgeSeconds",
+              "escalate": "escalate_to_review iff ruleScore >= reviewAtOrAbovePoints, or the graph is not stale, the payer is new and newPayer is review",
+              "stale": "a missing edge can only raise a feature and weights are not negative, so a stale score is a lower bound: at or above the threshold it still escalates, below it the outcome is undetermined",
+              "doNotEscalate": "only when the graph is not stale and no policy reason applies; it does not clear the payment",
+              "evidence": "for each reason, every admitted edge its feature counts: uses_device edges of the payer's devices, account_link edges of the payer, payments from or to the payer; componentSize lists every edge of the payer's component"
+            }
+          },
+          "scoringKernelVersion": {
+            "const": "fraud-graph-1.0.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "tenantId": {
+            "$ref": "#/$defs/id"
+          },
+          "transaction": {
+            "additionalProperties": false,
+            "properties": {
+              "amountMinor": {
+                "$ref": "#/$defs/positiveMinor"
+              },
+              "at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "payee": {
+                "$ref": "#/$defs/entity"
+              },
+              "payer": {
+                "$ref": "#/$defs/account"
+              },
+              "transactionId": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "required": [
+              "transactionId",
+              "at",
+              "payer",
+              "payee",
+              "amountMinor"
+            ],
+            "type": "object"
+          },
+          "units": {
+            "const": {
+              "timestamps": "UTC, YYYY-MM-DDTHH:MM:SSZ",
+              "amounts": "minor currency units (integer string)",
+              "degree": "distinct neighbouring entities (undirected, all edge kinds)",
+              "counts": "integers",
+              "ruleScore": "integer points",
+              "rates": "exact ratios in [0,1]",
+              "graphAge": "seconds"
+            }
+          },
+          "scoreVersion": {
+            "const": "fraud-graph-transaction-1.0.0"
+          },
+          "ruleScoreIsLowerBound": {
+            "type": "boolean"
+          },
+          "reviewPolicy": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "policyId",
+              "reviewAtOrAbovePoints",
+              "newPayer",
+              "maxGraphAgeSeconds"
+            ],
+            "properties": {
+              "policyId": {
+                "$ref": "#/$defs/id"
+              },
+              "reviewAtOrAbovePoints": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5000,
+                "$comment": "must not exceed the sum of ruleBaseline.weights (UNREACHABLE_THRESHOLD)"
+              },
+              "newPayer": {
+                "enum": [
+                  "review",
+                  "score_only"
+                ]
+              },
+              "maxGraphAgeSeconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              }
+            }
+          },
+          "graph": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "updatedThrough",
+              "ageSeconds",
+              "stale",
+              "admittedEdges",
+              "withheldEdgesAtOrAfterPayment"
+            ],
+            "properties": {
+              "updatedThrough": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "ageSeconds": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "stale": {
+                "type": "boolean"
+              },
+              "admittedEdges": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "withheldEdgesAtOrAfterPayment": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "outcome": {
+            "enum": [
+              "escalate_to_review",
+              "do_not_escalate",
+              "undetermined_stale_graph"
+            ]
+          },
+          "outcomeReasons": {
+            "type": "array",
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "policy:ruleScore",
+                "policy:newPayer"
+              ]
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reasonCode",
+                "edgeIds"
+              ],
+              "properties": {
+                "reasonCode": {
+                  "enum": [
+                    "rule:sharedDevice",
+                    "rule:sharedAccount",
+                    "rule:fanOut",
+                    "rule:fanIn",
+                    "rule:componentSize"
+                  ]
+                },
+                "edgeIds": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "maxItems": 50000,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "units",
+          "rules",
+          "scoreVersion",
+          "scoringKernelVersion",
+          "tenantId",
+          "currency",
+          "minorDigits",
+          "transaction",
+          "ruleScore",
+          "ruleScoreIsLowerBound",
+          "payerHistory",
+          "payerFeatures",
+          "reviewPolicy",
+          "graph",
+          "outcome",
+          "outcomeReasons",
+          "evidence",
+          "riskEstimate",
+          "escalation"
+        ],
+        "type": "object",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "escalate_to_review"
+                }
+              },
+              "required": [
+                "outcome"
+              ]
+            },
+            "then": {
+              "properties": {
+                "outcomeReasons": {
+                  "minItems": 1
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "outcomeReasons": {
+                  "maxItems": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "do_not_escalate"
+                }
+              },
+              "required": [
+                "outcome"
+              ]
+            },
+            "then": {
+              "properties": {
+                "graph": {
+                  "properties": {
+                    "stale": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "undetermined_stale_graph"
+                }
+              },
+              "required": [
+                "outcome"
+              ]
+            },
+            "then": {
+              "properties": {
+                "graph": {
+                  "properties": {
+                    "stale": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M10"
+          },
+          "modelVersion": {
+            "const": "fraud-graph-escalation-1.0.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Research on which single payments a declared policy would send to a person for review. Not a fraud decision, an approval, a block or a calibrated risk."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/fraud_graph.py",
+        "sha256": "0ab2cb204b2b735fbd343d497af39d0faeb6833387d642047c275c3b3dbc05a4"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/fraud_graph_latency.py",
+        "sha256": "0b7388cb16cf38c1d2c0e79c510538500eeacaef0cf38f3149fe1950251ff27b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/fraud_graph_transaction.py",
+        "sha256": "ba709b827ea4101b246a54ea7c11950c710b6e8e505bf60abce58a6413eb9166"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/latency_probe.py",
+        "sha256": "adaf829766c7fd5a6677c4c6fd9052f4f07ea677fc824c93a15e54848f23b7e4"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ],
+    "entry": "gefi_quant.fraud_graph_escalation.review_escalation",
+    "modelVersionId": "fraud-graph-escalation-1_0_0",
+    "module": "gefi_quant.fraud_graph_escalation",
+    "path": "services/quant-engine/gefi_quant/fraud_graph_escalation.py",
+    "sha256": "030b84aa137a873000f7bc962f9196d3cd66c4aae67437704a3733d3c8eac12f",
+    "version": "fraud-graph-escalation-1.0.0"
+  },
+  "proof": "unsupported_complete_workload",
+  "rounding": "None: points, counts and seconds are integers.",
+  "units": {
+    "timestamps": "UTC, YYYY-MM-DDTHH:MM:SSZ",
+    "amounts": "minor currency units (integer string)",
+    "degree": "distinct neighbouring entities (undirected, all edge kinds)",
+    "counts": "integers",
+    "ruleScore": "integer points",
+    "rates": "exact ratios in [0,1]",
+    "graphAge": "seconds"
+  },
+  "owner": "unassigned: #1255 names owners only for GF-M31, GF-M32 and GF-M38",
+  "dataRequirement": "none",
+  "prohibitedUses": [
+    "Blocking, approving or clearing a payment, or any customer-facing action, without a person deciding.",
+    "Reporting rule points or outcomes as a fraud probability.",
+    "Any claim that the policy detects fraud: the registered study of the underlying score failed."
+  ]
+}

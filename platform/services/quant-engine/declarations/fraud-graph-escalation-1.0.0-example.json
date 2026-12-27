@@ -1,0 +1,217 @@
+{
+  "entry": "gefi_quant.fraud_graph_escalation.review_escalation",
+  "input": {
+    "currency": "EUR",
+    "edges": [
+      {
+        "amountMinor": null,
+        "at": "2027-01-01T09:00:00Z",
+        "from": "account:a1",
+        "id": "e1",
+        "kind": "uses_device",
+        "tenantId": "example-tenant",
+        "to": "device:d1"
+      },
+      {
+        "amountMinor": null,
+        "at": "2027-01-01T10:00:00Z",
+        "from": "account:a2",
+        "id": "e2",
+        "kind": "uses_device",
+        "tenantId": "example-tenant",
+        "to": "device:d1"
+      },
+      {
+        "amountMinor": null,
+        "at": "2027-01-02T00:00:00Z",
+        "from": "account:a1",
+        "id": "e3",
+        "kind": "account_link",
+        "tenantId": "example-tenant",
+        "to": "account:a3"
+      },
+      {
+        "amountMinor": "1500",
+        "at": "2027-01-03T00:00:00Z",
+        "from": "account:a1",
+        "id": "e4",
+        "kind": "payment",
+        "tenantId": "example-tenant",
+        "to": "merchant:m1"
+      },
+      {
+        "amountMinor": "700",
+        "at": "2027-01-04T00:00:00Z",
+        "from": "account:a1",
+        "id": "e5",
+        "kind": "payment",
+        "tenantId": "example-tenant",
+        "to": "account:a2"
+      },
+      {
+        "amountMinor": "900",
+        "at": "2027-01-05T00:00:00Z",
+        "from": "account:a2",
+        "id": "e6",
+        "kind": "payment",
+        "tenantId": "example-tenant",
+        "to": "merchant:m1"
+      },
+      {
+        "amountMinor": "400",
+        "at": "2027-01-05T06:00:00Z",
+        "from": "account:a9",
+        "id": "e7",
+        "kind": "payment",
+        "tenantId": "example-tenant",
+        "to": "merchant:m1"
+      }
+    ],
+    "labels": [
+      {
+        "label": "legit",
+        "labelledAt": "2027-01-04T12:00:00Z",
+        "tenantId": "example-tenant",
+        "transactionId": "e4"
+      },
+      {
+        "label": "fraud",
+        "labelledAt": "2027-01-06T00:00:00Z",
+        "tenantId": "example-tenant",
+        "transactionId": "e5"
+      },
+      {
+        "label": "fraud",
+        "labelledAt": "2027-01-05T12:00:00Z",
+        "tenantId": "example-tenant",
+        "transactionId": "e6"
+      }
+    ],
+    "minorDigits": 2,
+    "requestedAssurance": "none",
+    "ruleBaseline": {
+      "thresholds": {
+        "componentSize": 5,
+        "fanIn": 1,
+        "fanOut": 2,
+        "sharedAccount": 1,
+        "sharedDevice": 1
+      },
+      "weights": {
+        "componentSize": 1,
+        "fanIn": 2,
+        "fanOut": 1,
+        "sharedAccount": 2,
+        "sharedDevice": 3
+      }
+    },
+    "tenantId": "example-tenant",
+    "transactionId": "e5",
+    "graphUpdatedThrough": "2027-01-03T23:00:00Z",
+    "reviewPolicy": {
+      "policyId": "example-policy",
+      "reviewAtOrAbovePoints": 6,
+      "newPayer": "review",
+      "maxGraphAgeSeconds": 3600
+    }
+  },
+  "model": "GF-M10",
+  "output": {
+    "model": "GF-M10",
+    "modelVersion": "fraud-graph-escalation-1.0.0",
+    "configurationSha256": "363577ddb16d855c927f66ca2f0ffa3fc19e5ebbbd540ef585aa80e10a5a068c",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "timestamps": "UTC, YYYY-MM-DDTHH:MM:SSZ",
+      "amounts": "minor currency units (integer string)",
+      "degree": "distinct neighbouring entities (undirected, all edge kinds)",
+      "counts": "integers",
+      "ruleScore": "integer points",
+      "rates": "exact ratios in [0,1]",
+      "graphAge": "seconds"
+    },
+    "rules": {
+      "score": "a payment is scored from the payer features over edges with at strictly before the payment; an edge at the same instant as the payment is not admitted (strictly before), exactly as in evaluate_time_split",
+      "graphAge": "max(0, payment time - graphUpdatedThrough); the graph is stale iff graphAge > maxGraphAgeSeconds",
+      "escalate": "escalate_to_review iff ruleScore >= reviewAtOrAbovePoints, or the graph is not stale, the payer is new and newPayer is review",
+      "stale": "a missing edge can only raise a feature and weights are not negative, so a stale score is a lower bound: at or above the threshold it still escalates, below it the outcome is undetermined",
+      "doNotEscalate": "only when the graph is not stale and no policy reason applies; it does not clear the payment",
+      "evidence": "for each reason, every admitted edge its feature counts: uses_device edges of the payer's devices, account_link edges of the payer, payments from or to the payer; componentSize lists every edge of the payer's component"
+    },
+    "scoreVersion": "fraud-graph-transaction-1.0.0",
+    "scoringKernelVersion": "fraud-graph-1.0.0",
+    "tenantId": "example-tenant",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "transaction": {
+      "transactionId": "e5",
+      "at": "2027-01-04T00:00:00Z",
+      "payer": "account:a1",
+      "payee": "account:a2",
+      "amountMinor": "700"
+    },
+    "ruleScore": 6,
+    "ruleScoreIsLowerBound": false,
+    "payerHistory": "established",
+    "payerFeatures": {
+      "entity": "account:a1",
+      "entityType": "account",
+      "seen": true,
+      "degree": 3,
+      "sharedDeviceLinks": 1,
+      "sharedAccountLinks": 1,
+      "fanOut": 1,
+      "fanIn": 0,
+      "componentSize": 5,
+      "paymentsOut": 1,
+      "outflowMinor": "1500"
+    },
+    "reviewPolicy": {
+      "policyId": "example-policy",
+      "reviewAtOrAbovePoints": 6,
+      "newPayer": "review",
+      "maxGraphAgeSeconds": 3600
+    },
+    "graph": {
+      "updatedThrough": "2027-01-03T23:00:00Z",
+      "ageSeconds": 3600,
+      "stale": false,
+      "admittedEdges": 4,
+      "withheldEdgesAtOrAfterPayment": 3
+    },
+    "outcome": "escalate_to_review",
+    "outcomeReasons": [
+      "policy:ruleScore"
+    ],
+    "evidence": [
+      {
+        "reasonCode": "rule:sharedDevice",
+        "edgeIds": [
+          "e1",
+          "e2"
+        ]
+      },
+      {
+        "reasonCode": "rule:sharedAccount",
+        "edgeIds": [
+          "e3"
+        ]
+      },
+      {
+        "reasonCode": "rule:componentSize",
+        "edgeIds": [
+          "e1",
+          "e2",
+          "e3",
+          "e4"
+        ]
+      }
+    ],
+    "riskEstimate": "not_supported_uncalibrated_rule_points_only",
+    "escalation": "caller_policy_on_uncalibrated_points; no action is taken and no payment is blocked or cleared"
+  },
+  "scope": "Fictional payments and policy. Shows one escalation decision with its evidence; it is not a fraud finding."
+}
