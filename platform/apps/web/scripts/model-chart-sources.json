@@ -3963,7 +3963,8 @@
     },
     "GF-M35": {
       "files": {
-        "reference": {"path": "platform/services/quant-engine/tests/reference_studies/waterfall-grid-2026-12-04-observed.json", "names": "cases[0].observed.model"}
+        "reference": {"path": "platform/services/quant-engine/tests/reference_studies/waterfall-grid-2026-12-04-observed.json", "names": "cases[0].observed.model"},
+        "declared": {"path": "platform/services/quant-engine/declarations/waterfall-1.0.0.json", "names": "experimentId"}
       },
       "units": {
         "US cents": [
@@ -3971,7 +3972,7 @@
           "reference:cases[id=nonparticipating-1x-conversion].observed.units.proceeds"
         ]
       },
-      "test": {"name": "Small cases with known answers", "outcome": "reference:status"},
+      "test": {"name": "Small cases with known answers", "outcome": "reference:status", "note": "These cases were calculated with another version than the one that is declared today.", "because": ["reference:cases[id=nonparticipating-1x-conversion].observed.modelVersion", "declared:producer.version"]},
       "data": {"label": "Made-up (synthetic) data", "stated": "reference:scope"},
       "views": [
         {
