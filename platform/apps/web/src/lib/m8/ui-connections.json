@@ -155,7 +155,7 @@
    "call": "FORM app/(public)/contact/actions.ts",
    "permission": "none",
    "source": "nothing is kept by GeFi; sent to CONTACT_WEBHOOK_URL, and refused as unavailable without it",
-   "test": null
+   "test": "trust-path-browser-check.mjs"
   },
   {
    "route": "/home",
@@ -163,7 +163,7 @@
    "call": "WEB GET /api/workspace/access",
    "permission": "own grants",
    "source": "domain_project_grants",
-   "test": null
+   "test": "workspace-access-browser-check.mjs"
   },
   {
    "route": "/sign-in",
@@ -187,7 +187,7 @@
    "call": "GET /v1/calculations/:calculationId",
    "permission": "models:read",
    "source": "calculations",
-   "test": null
+   "test": "calculation-reader-check.mjs"
   },
   {
    "route": "/workspace/access",

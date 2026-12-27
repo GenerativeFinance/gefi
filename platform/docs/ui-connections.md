@@ -15,11 +15,11 @@ wherever a permission such as `runs:read` is named.
 
 | Page | Action | Service route | Permission | Records | Test | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `/contact` | Send a contact request | `FORM app/(public)/contact/actions.ts` | none | nothing is kept by GeFi; sent to CONTACT_WEBHOOK_URL, and refused as unavailable without it | none | connected, no test |
-| `/home` | Say which projects the person can open | `WEB GET /api/workspace/access` | own grants | domain_project_grants | none | connected, no test |
+| `/contact` | Send a contact request | `FORM app/(public)/contact/actions.ts` | none | nothing is kept by GeFi; sent to CONTACT_WEBHOOK_URL, and refused as unavailable without it | `trust-path-browser-check.mjs` | connected |
+| `/home` | Say which projects the person can open | `WEB GET /api/workspace/access` | own grants | domain_project_grants | `workspace-access-browser-check.mjs` | connected |
 | `/sign-in` | Start a Google sign-in | `WEB GET /api/auth/google/start` | none | Google identity, then POST /v1/browser-sessions | `google-session.test.mjs` | connected |
 | `/sign-in` | Sign out | `WEB POST /api/auth/sign-out` | own session | browser_sessions | `google-session.test.mjs` | connected |
-| `/workspace` | Read one local calculation by ID | `GET /v1/calculations/:calculationId` | models:read | calculations | none | connected, no test |
+| `/workspace` | Read one local calculation by ID | `GET /v1/calculations/:calculationId` | models:read | calculations | `calculation-reader-check.mjs` | connected |
 | `/workspace/access` | List the projects the person can open | `GET /v1/projects` | own grants | domain_project_grants | `workspace-access-browser-check.mjs` | connected |
 | `/workspace/access` | Show the name of each project, here and in every project picker | `GET /v1/projects/:projectId/name` | any grant on the project | domain_project_names | `workspace-access-browser-check.mjs` | connected |
 | `/workspace/access/project` | List who can open a project | `GET /v1/projects/:projectId/grants` | owner or admin | domain_project_grants, memberships | `project-people-browser-check.mjs` | connected |

@@ -638,6 +638,23 @@ try {
   }
   console.log("Project table, service header and offline snapshot passed at 1440px, 390px and 320px.");
 
+  // The home card lists the same projects by name, opens one, and offers a new check when the service does not answer.
+  await page.goto(`${base}/home`);
+  const home = page.getByTestId("home-access");
+  await home.getByRole("link", { name: `Open project ${ALPHA_NAME} · alpha`, exact: true }).waitFor();
+  assert.equal(await home.getByRole("link", { name: /^Open project/ }).count(), 2);
+  await home.getByRole("link", { name: `Open project ${ALPHA_NAME} · alpha`, exact: true }).press("Enter");
+  await page.waitForURL("**/workspace/access?project=alpha");
+  await shown(/Active project alpha/);
+  projectMode = "missing";
+  await page.goto(`${base}/home`);
+  const again = home.getByRole("button", { name: "Check access again" });
+  await again.waitFor();
+  assert.equal(await home.getByRole("link", { name: /^Open project/ }).count(), 0);
+  projectMode = "normal";
+  await again.press("Enter");
+  await home.getByRole("link", { name: `Open project ${ALPHA_NAME} · alpha`, exact: true }).waitFor();
+
   // The dataset page: a link names the project, the address keeps a later choice, and a project outside the list is refused.
   await page.goto(`${base}/workspace/datasets?project=alpha`);
   await named();
