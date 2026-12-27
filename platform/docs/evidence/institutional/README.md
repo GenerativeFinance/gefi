@@ -2,7 +2,7 @@
 
 What was tried for each workflow, what happened, and what an owner still has to decide. All people, companies, funders, rules and amounts are made up. Nothing was sent, paid or deployed. This is not a certification and not the independent review that closing an issue needs.
 
-- **Commit:** `839db2ba1`, the top of an open stack of pull requests (#2212 to #2277 and the rehearsal). Most of it is not on main yet.
+- **Commit:** `839db2ba1`, the top of an open stack of pull requests (#2212 to #2278). Most of it is not on main yet.
 - **Where:** local PostgreSQL 16, Node 22, Chromium, the real web relay and the real API. People sign in with fixture tokens, not a real login.
 - **Browser checks do not run in hosted CI** (#1230). The database suites do.
 
