@@ -51,6 +51,17 @@ cross-scope writes. Foreign keys, participant ownership checks and unique indexe
 provide additional constraints for non-API writes. These are not a substitute for
 using a restricted database role and authenticated application access.
 
+PostgreSQL limits every API connection (`packages/db/src/connection-limits.ts`), so nothing holds a tenant's lock for ever:
+
+| Limit | Value | What happens |
+| --- | --- | --- |
+| Wait for a lock | 15 seconds | `503 database_busy` with `Retry-After: 5` |
+| One statement | 30 seconds | `503 database_busy` with `Retry-After: 5` |
+| Pause between two statements of a transaction | 30 seconds | PostgreSQL closes the connection and frees the lock |
+
+Each one rolls the transaction back, so nothing of it is stored. Migrations, restores and exports use their own connections, without
+these limits. A connection pooler must accept these settings when a connection opens, or the API cannot connect.
+
 All mutations are committed before the HTTP response returns. Handler exceptions,
 HTTP errors and constraint errors roll back the unit of work. Memory tests use the
 same serialized, copy-on-write rollback semantics. All application writers must use

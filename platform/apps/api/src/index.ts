@@ -42,7 +42,7 @@ import { CalculationRequestSchema, ClientVerifyRequestSchema, CONTRACT_VERSION }
 import { z } from "zod";
 import { CalculationInputError, runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
 import { appendAuditEvent } from "@gefi/audit-events";
-import { memoryRepository, type ProvisionInvitedUser, type Repository, type MemoryStore } from "@gefi/db";
+import { databaseBusy, memoryRepository, type ProvisionInvitedUser, type Repository, type MemoryStore } from "@gefi/db";
 import {
   canSpend,
   createBudget,
@@ -199,6 +199,14 @@ export function createApp(
       if (code === "23503" || code === "23514") { c.res = c.json({ error: "ownership_or_constraint_violation" }, 409); return; }
       throw error;
     }
+  });
+
+  // Every route ends here, whichever transaction it uses. All but a busy database is answered as Hono does by default.
+  app.onError((error, c) => {
+    if (databaseBusy(error)) return c.json({ error: "database_busy" }, 503, { "Retry-After": "5" });
+    if ("getResponse" in error) return error.getResponse();
+    console.error(error);
+    return c.text("Internal Server Error", 500);
   });
 
   app.get("/live", (c) => c.json({ ok: true, service: "gefi-api" }));

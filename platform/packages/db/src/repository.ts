@@ -1,4 +1,5 @@
 import postgres from "postgres";
+import { connectionLimits, type ConnectionLimits } from "./connection-limits";
 import { createMemoryStore, type MemoryStore } from "./index";
 import { personalUnitOfWork, type PersonalUnitOfWork } from "./personal-repository";
 
@@ -98,8 +99,8 @@ const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpda
 export const repositoryRules = { tables, appendOnly,
   operatorOnly: new Set<Key>([...projectAuthority, "users", ...memberAuthority, "billingProducts", "modelPrivacyPolicies"]) } as const;
 
-export function postgresRepository(connectionString: string): Repository {
-  const client = postgres(connectionString, { max: 10, transform: { column: postgres.camel.column } });
+export function postgresRepository(connectionString: string, limits?: ConnectionLimits): Repository {
+  const client = postgres(connectionString, { max: 10, connection: connectionLimits(limits), transform: { column: postgres.camel.column } });
   const unitOfWork = (writable: ReadonlySet<Key>) =>
     async <T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser, objects: UploadObjects) => Promise<T>): Promise<T> => {
       if (!tenantId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) throw new Error("tenant_required");
