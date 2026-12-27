@@ -331,7 +331,7 @@ export function withDraft(draft: Draft, path: string, next: Draft | undefined): 
 }
 
 /** Short forms that finance writes in capitals. A model's field names hold them in lower case. */
-const CAPITALS = new Set(["irr", "npv", "dscr", "llcr", "cfads", "nav", "fx", "moic", "tvpi", "dpi", "rvpi", "ebitda", "ebit", "eve", "nii", "nmd", "ecl", "rwa", "var", "ipo", "id", "lp", "gp", "roe", "roic", "wacc", "pd", "lgd", "ead"]);
+const CAPITALS = new Set(["irr", "npv", "dscr", "llcr", "cfads", "nav", "fx", "moic", "tvpi", "dpi", "rvpi", "ebitda", "ebit", "eve", "nii", "nmd", "ecl", "rwa", "var", "dv01", "ipo", "id", "lp", "gp", "roe", "roic", "wacc", "pd", "lgd", "ead"]);
 /** "openingCashMinor" reads "Opening cash". The unit is shown beside the field, from `unitText`. */
 export function humanize(name: string): string {
   const words = name.replace(/(Minor|Ppm|Bps)(?=$|[A-Z])/g, "").replace(/[_-]+/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").trim();

@@ -89,3 +89,8 @@ test("sets the figures of several runs side by side, and leaves out what is the 
     { key: "same", label: "same", cells: ["x", "x", "No value"] }, { key: "other", label: "other", cells: ["1", "2", "No value"] }]);
   assert.deepEqual(figureRows([of(base), of(base)]).map(row => row.key), ["npvMinor", "rows[]#0.closingMinor"]);
 });
+
+test("states basis points once, whether or not the field's name holds the unit", () => {
+  assert.equal(mainText({ name: "entrySpreadBps", kind: "basis_points", value: 10 }, null), "10 basis points");
+  assert.equal(mainText({ name: "spread", kind: "basis_points", value: 10 }, null), "10 basis points");
+});
