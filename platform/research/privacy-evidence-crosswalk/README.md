@@ -18,7 +18,7 @@ For each row, the checker confirms four things:
 - the cited check is a Required check that `ci/aggregate.py` measures;
 - `ci/run.py` collects the cited test file;
 - the test file contains the cited assertion;
-- the file still defines the recorded number of tests (`definedTests`, a
+- the file still defines at least the recorded number of tests (`definedTests`, a
   static count of `def test_*` or top-level `it(`/`test(` calls).
 
 It also confirms that no label on main claims an established guarantee, that no
@@ -29,7 +29,7 @@ silently.
 
 The staleness controls copy only the cited files into a temporary directory,
 change them, and require the exact problem list. They cover:
-- a test removed from or added to a cited file;
+- a test removed from a cited file;
 - a deleted evidence file;
 - a removed assertion;
 - a check renamed in `ci/aggregate.py`;

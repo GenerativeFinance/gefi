@@ -1,6 +1,7 @@
-import { cp, mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { websiteHeaders } from "../pages-headers.mjs";
+import { staticAddresses } from "../pages-routes.mjs";
 
 const assets = ".open-next/assets";
 const runtime = ".open-next/pages-runtime";
@@ -21,10 +22,10 @@ await rename(join(worker, "pages-entry.js"), join(worker, "index.js"));
 // Pages serves versioned chunks and public files directly. All other URLs
 // (including App Router navigation, server actions and the control API) reach
 // the Next server, so deep links and response status codes survive deployment.
-const publicFiles = await readdir("public", { withFileTypes: true });
-const exclude = ["/_next/static/*", ...publicFiles.map((file) =>
-  `/${file.name}${file.isDirectory() ? "/*" : ""}`
-)];
+const tree = async (directory) => Promise.all((await readdir(directory, { withFileTypes: true })).sort((a, b) => a.name < b.name ? -1 : 1).map(async (file) =>
+  file.isDirectory() ? { name: file.name, children: await tree(join(directory, file.name)) } : { name: file.name }));
+const pages = Object.values(JSON.parse(await readFile(".next/app-path-routes-manifest.json", "utf8")));
+const exclude = ["/_next/static/*", ...staticAddresses(await tree("public"), pages)];
 await writeFile(join(output, "_routes.json"),
   JSON.stringify({ version: 1, include: ["/*"], exclude }, null, 2) + "\n");
 

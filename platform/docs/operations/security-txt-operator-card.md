@@ -2,11 +2,11 @@
 
 Work item OPS-02 ([#1282](https://github.com/GenerativeFinance/gefi/issues/1282)), scope items 3 and 4.
 
-**Status: blocked.** The owner has not named a monitored contact, an acknowledgement target or a controlled encryption key on #1282. No unconfirmed address is published. If no contact is named by day 30 (13 January 2027), the `security.txt` criterion reads `blocked` with this reason.
+**Status: blocked.** The owner chose a shared security mailbox on 24 December 2026. They have not yet confirmed its address, that it is monitored, an acknowledgement target or a controlled encryption key on #1282. No unconfirmed address is published. If no contact is named by day 30 (13 January 2027), the `security.txt` criterion reads `blocked` with this reason.
 
 ## Inputs the owner must give on #1282
 
-1. **Contact:** a monitored address (`mailto:` or `https:`) and who monitors it.
+1. **Contact:** the shared mailbox's address, confirmation that it receives mail, and the two people who read it. The old root pages already name `security@gefi.io`; nobody has confirmed that it is monitored.
 2. **Acknowledgement target** for reporters (for example, a number of business days).
 3. **Encryption** (optional): who controls the key. Leave this out unless confirmed.
 4. **Policy URL:** the runbook's disclosure section or a page the owner approves.
@@ -28,7 +28,7 @@ Work item OPS-02 ([#1282](https://github.com/GenerativeFinance/gefi/issues/1282)
    ```
 3. Build the web app and show that `.well-known/security.txt` is in the built `.pages` output and that `/.well-known/*` is in `_routes.json`'s `exclude` list.
    - `package-pages.mjs` (L24-L27) adds every entry of `public/` to `exclude`, dot-folders included, because `readdir` lists them.
-   - Whether the OpenNext asset copy keeps a dot-folder is **not verified**.
+   - Verified on 24 December 2026 with a placeholder file: `build:pages` keeps the dot-folder, `_routes.json` excludes `/.well-known/*`, and the local Pages server answers `200` with `text/plain`. The deployed site still needs step 4.
 4. After the normal Pages deploy (operator action, not a session action), record:
    ```bash
    curl -i https://gefi.io/.well-known/security.txt

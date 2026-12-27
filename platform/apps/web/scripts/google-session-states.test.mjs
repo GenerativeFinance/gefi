@@ -211,6 +211,22 @@ test("#1231 callback with no pending sign-in leaves the browser session alone (#
   assertRejected(response);
 });
 
+test("#1231 drafts stored in the browser are cleared at sign-out, at an account switch and when a sign-in ends the session", async (t) => {
+  const services = fakeServices(t);
+  const cleared = (response) => response.headers.get("clear-site-data");
+  const first = await signIn(t, services, alice);
+  assert.equal(cleared(first.response), null, "a first sign-in keeps the tab");
+  const again = await signIn(t, services, alice, first.session);
+  assert.equal(cleared(again.response), null, "the same person keeps their drafts");
+  const switched = await signIn(t, services, bob, again.session);
+  assert.equal(cleared(switched.response), '"storage"');
+  const rejected = await finishGoogle(callback({ ...await begin(), state: "wrong", extraCookie: switched.session }), env);
+  assert.equal(cleared(rejected), '"storage"');
+  const signOut = (from) => endGoogleSession(new Request(origin + "/logout", { method: "POST", headers: { Origin: from } }), env);
+  assert.equal(cleared(await signOut(origin)), '"storage"');
+  assert.equal(cleared(await signOut("https://other.example")), null, "another site cannot clear anything");
+});
+
 test("#1231 revoked membership on the next request (#61): the proxy rechecks every request and passes the denial through", async (t) => {
   let revoked = false;
   const services = fakeServices(t, { api: () => revoked
@@ -226,6 +242,32 @@ test("#1231 revoked membership on the next request (#61): the proxy rechecks eve
   assert.equal(JSON.stringify(await (await read()).json()).includes("synthetic-org"), false);
   assert.equal(services.apiCalls.filter(call => call.href.endsWith("/v1/auth/me")).length, 3, "no cached success is reused");
   assert.ok(services.apiCalls.every(call => call.authorization?.startsWith("Bearer ")));
+});
+
+test("#1524 a change with the browser session needs this site's origin and a JSON body", async (t) => {
+  const services = fakeServices(t);
+  const { session } = await signIn(t, services, alice);
+  const send = async (headers, body = "{}", method = "POST") => {
+    const before = services.apiCalls.length;
+    const response = await forwardControlRequest(new Request(origin + "/api/control/v1/models", { method, body, headers: { Cookie: session, ...headers } }), ["v1", "models"], env);
+    return [response.status, services.apiCalls.length - before];
+  };
+  assert.deepEqual(await send({ Origin: origin, "content-type": "Application/JSON; charset=utf-8" }), [200, 1]);
+  assert.deepEqual(await send({ Origin: origin }, null, "DELETE"), [200, 1], "a change without a body needs no content type");
+  for (const type of ["text/plain", "application/x-www-form-urlencoded", "multipart/form-data", "application/jsonp"]) assert.deepEqual(await send({ Origin: origin, "content-type": type }), [415, 0], type);
+  assert.deepEqual(await send({ Origin: origin }), [415, 0], "text sent without a type");
+  for (const other of [undefined, "null", "https://attacker.example", origin + ".attacker.example", origin.replace("https", "http")]) {
+    assert.deepEqual(await send({ ...(other && { Origin: other }), "content-type": "application/json" }), [403, 0], other);
+  }
+});
+
+test("#1524 the proxy passes on only a short, whole number of seconds to wait", async (t) => {
+  let wait = "10";
+  const services = fakeServices(t, { api: () => Response.json({ error: "too_many_requests" }, { status: 429, headers: { "retry-after": wait } }) });
+  const { session } = await signIn(t, services, alice);
+  const read = async () => { const response = await forwardControlRequest(new Request(origin + "/api/control/v1/models", { headers: { Cookie: session } }), ["v1", "models"], env); return [response.status, response.headers.get("retry-after")]; };
+  assert.deepEqual(await read(), [429, "10"]);
+  for (wait of ["0", "100", "Wed, 21 Oct 2026 07:28:00 GMT", "1; x=y"]) assert.deepEqual(await read(), [429, null], wait);
 });
 
 test("#1231 sign-out clears both cookies, and the cleared session forwards no credential", async (t) => {
