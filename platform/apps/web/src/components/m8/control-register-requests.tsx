@@ -32,6 +32,6 @@ export function EvidenceRequests({ register, now, busy, person, onSave }: { regi
 
 export function EvidenceIndex({ register, person }: { register: Register; person: Person }) {
   return <section className="card col" aria-labelledby="index" style={{ minWidth: 0 }}><h2 className="b" id="index">All evidence in order</h2>
-    {register.evidence.length ? <Table label="All evidence in order" head={["Collected", "Evidence", "Control", "Valid until", "SHA-256", "Put on file", "State"]} rows={register.evidence.map(row => [row.collectedOn, `${row.id}, ${row.version}`, row.controlId, row.validUntil, <code key="sha">{row.sha256.slice(0, 12)}</code>, <>{utc(row.at)} by {person(row.recordedBy)}</>,
+    {register.evidence.length ? <Table label="Evidence, oldest first" head={["Collected", "Evidence", "Control", "Valid until", "SHA-256", "Put on file", "State"]} rows={register.evidence.map(row => [row.collectedOn, `${row.id}, ${row.version}`, row.controlId, row.validUntil, <code key="sha">{row.sha256.slice(0, 12)}</code>, <>{utc(row.at)} by {person(row.recordedBy)}</>,
       row.takenBack ? <>Taken back {utc(row.takenBack.at)} by {person(row.takenBack.by)}: {row.takenBack.reason}</> : register.asOf >= row.validUntil ? "Expired" : "On file"])} /> : <p className="sm mu">None.</p>}</section>;
 }
