@@ -1068,7 +1068,7 @@ function View({ v }: { v: Values }) {
                         </button>
                       </div>
                       <p id="er1517" style={st.tinyMuted}>
-                        Unavailable. Use only if no owner can sign in. The two people are not named yet. That decision is due 29 Dec 2026.
+                        Unavailable. Use only if no owner can sign in. The two people are not named yet. For GeFi itself, the owner decided on 23 Dec 2026 to hold emergency access, with each use logged and reviewed (#1258).
                       </p>
                     </>
                   ) : null}
