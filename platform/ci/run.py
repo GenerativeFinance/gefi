@@ -37,6 +37,7 @@ POSTGRES_FIXTURES = {
         "postgres-tenant-exit": "tests/tenant-exit.test.ts",
         "postgres-project-administration": "tests/project-administration.test.ts",
         "postgres-access-review": "tests/access-review.test.ts",
+        "postgres-agent-interface": "tests/agent-interface.test.ts",
         "postgres-member-administration": "tests/member-administration.test.ts",
         "postgres-personal-workspace": "tests/personal-workspace.test.ts",
         "postgres-job-dispatch": "tests/job-dispatch.test.ts",

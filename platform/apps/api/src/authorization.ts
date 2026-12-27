@@ -12,6 +12,8 @@ export type ApiSecurity = { mode: "demo" } | {
   checkAvailability?: () => Promise<void>;
   /** Limits changes by each verified person and institution. The runtime always sets it. */
   quota?: RequestQuota;
+  /** Serves the Model Context Protocol for agents that act as a signed-in person. Off unless an operator turns it on. */
+  agents?: boolean;
   /** Entry of `identity-issuers.json` (dev, staging or prod). Unset accepts only issuers common to every environment. */
   identityEnvironment?: string;
 };
@@ -178,6 +180,8 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
+  // Every member may connect an agent. Each tool call is authorized again as the route it stands for.
+  if (method === "POST" && path === "/v1/mcp") return;
   if (path === "/v1/access-reviews") {
     if (method === "POST" && ["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");

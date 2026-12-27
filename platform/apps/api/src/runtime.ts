@@ -18,6 +18,12 @@ import { createRequestQuota } from "./request-quota.js";
 import { readRuntimeConfig, requireSupportedRuntime } from "./runtime-config.js";
 import { groundedOptionsFromEnvironment } from "./generative/runtime.js";
 
+/** The agent interface stays off until an operator sets GEFI_AGENT_INTERFACE to exactly `enabled`. */
+function agentsEnabled(env: NodeJS.ProcessEnv) {
+  if (![undefined, "", "disabled", "enabled"].includes(env.GEFI_AGENT_INTERFACE)) throw new Error("GEFI_AGENT_INTERFACE must be enabled or disabled");
+  return env.GEFI_AGENT_INTERFACE === "enabled";
+}
+
 export function createRuntime(
   env: NodeJS.ProcessEnv = process.env,
   security?: ApiSecurity,
@@ -75,7 +81,7 @@ export function createRuntime(
     governanceAdapter = { ...governanceAdapter, deploy: releaseExecutor };
   }
   const grounded = groundedOptionsFromEnvironment(env, repository);
-  const limited = security?.mode === "authenticated" ? { ...security, quota: security.quota ?? createRequestQuota() } : security;
+  const limited = security?.mode === "authenticated" ? { ...security, quota: security.quota ?? createRequestQuota(), agents: security.agents ?? agentsEnabled(env) } : security;
   const app = createApp(repository, tenantId, limited, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations, config.mode);
   if (jobs) {
     if (!tenantId) throw new Error("Job workers require authenticated PostgreSQL");

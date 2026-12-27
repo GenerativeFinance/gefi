@@ -103,6 +103,10 @@ TEST_PROJECT_ADMIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/
 docker exec "$container" createdb -U gefi gefi_access_review_test
 TEST_ACCESS_REVIEW_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_access_review_test" \
   run_suite postgres-access-review tests/access-review.test.ts
+# Agents over the Model Context Protocol: each call as the person's own route, with two institutions and ended access.
+docker exec "$container" createdb -U gefi gefi_agent_interface_test
+TEST_AGENT_INTERFACE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_agent_interface_test" \
+  run_suite postgres-agent-interface tests/agent-interface.test.ts
 docker exec "$container" createdb -U gefi gefi_member_admin_test
 TEST_MEMBER_ADMIN_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_member_admin_test" \
   run_suite postgres-member-administration tests/member-administration.test.ts
