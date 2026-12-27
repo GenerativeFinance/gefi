@@ -35,6 +35,9 @@ regulated activity is needed before the first paid user.
 | [#2191](https://github.com/GenerativeFinance/gefi/pull/2191) | Fetches the smoke test's database image from another registry when Docker Hub refuses |
 | [#2192](https://github.com/GenerativeFinance/gefi/pull/2192) | Stores spending budgets and serves quotes, caps and costs |
 | [#2196](https://github.com/GenerativeFinance/gefi/pull/2196) | Serves financial agents over the Model Context Protocol, off by default |
+| [#2211](https://github.com/GenerativeFinance/gefi/pull/2211) | Writes a service report from the stored records with a read-only command |
+| [#2217](https://github.com/GenerativeFinance/gefi/pull/2217) | Queues requests for one organisation before they take a database connection |
+| [#2221](https://github.com/GenerativeFinance/gefi/pull/2221) | Reads the request body, and asks the proof verifier, without holding the organisation's lock |
 
 Work owned by other sessions: jobs, recovery and exit ([#2154](https://github.com/GenerativeFinance/gefi/pull/2154)), temporary and changed access
 ([#2186](https://github.com/GenerativeFinance/gefi/pull/2186), [#2187](https://github.com/GenerativeFinance/gefi/pull/2187)), and joining by
