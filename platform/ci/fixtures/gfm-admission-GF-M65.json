@@ -1,0 +1,689 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M65",
+  "experimentVersion": "v2",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-market-making-engine",
+    "modelVersionId": "avellaneda-stoikov-replay-1_0_0",
+    "module": "gefi_quant.market_making",
+    "path": "services/quant-engine/gefi_quant/market_making.py",
+    "version": "avellaneda-stoikov-replay-1.0.0",
+    "entry": "gefi_quant.market_making.market_making",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-market_making",
+      "sha256": "a22e489e1b8b76232d9cc239a8cb2c8510e523d9703b4e037e689dac7983e77d",
+      "mediaType": "text/x-python",
+      "bytes": 12874
+    }
+  },
+  "source": {
+    "revision": "c2086d0f6a9189c760e64a13f6417a1f9495adab",
+    "digest": "f6e8c2f5e35568d19bd94e387855761147178a9c3e0c31f3c5dc36632c162299"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "dac8ec151185d5426e72627824da08c534104f3c76b0eb2b396fed915ba09379",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-market-making-engine",
+      "modelVersionId": "avellaneda-stoikov-replay-1_0_0",
+      "sourceRevision": "c2086d0f6a9189c760e64a13f6417a1f9495adab",
+      "sourceDigest": "f6e8c2f5e35568d19bd94e387855761147178a9c3e0c31f3c5dc36632c162299",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-market_making",
+        "sha256": "a22e489e1b8b76232d9cc239a8cb2c8510e523d9703b4e037e689dac7983e77d",
+        "mediaType": "text/x-python",
+        "bytes": 12874
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M65",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M65",
+        "experimentVersion": "v2",
+        "protocolSha256": "9a4ffaf3b8d7f6468b82e55a1c7e08d7d6f6640727da7e906b17100c8d080c1e",
+        "populationInputSha256": "2a375375f0cb10d9fabc309b6b92f8d82a18fa9e6238d75b86561a77a9f46706",
+        "population": [
+          "first-quotes-and-fill",
+          "through-policy-no-touch-fill"
+        ],
+        "referencePlanId": "market-making-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.market_making",
+          "path": "services/quant-engine/gefi_quant/market_making.py",
+          "version": "avellaneda-stoikov-replay-1.0.0",
+          "entry": "gefi_quant.market_making.market_making",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m65.py",
+          "sha256": "1d024351c47d11644a970320d0b911fe5941e48b6e64655fa5fdda9f7b0d426e",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        },
+        "protocolSelection": {
+          "module": "gfm_protocol_versions.py",
+          "sha256": "a018fd8876d0d8435e051253bb9cd7954fe7d985fdf3b3fcaa8a0d2ae3bda99c"
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M65",
+    "version": "v2",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "dac8ec151185d5426e72627824da08c534104f3c76b0eb2b396fed915ba09379",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 10,
+        "description": "Every hand-derived check of the frozen market-making-2026-12-04 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "quote-formula-mismatch-count",
+        "metricId": "quote-formula-mismatch-count",
+        "unit": "quotes",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Quote records whose reservationPrice or optimalSpread differ from the recomputation at the posting time, mid and inventory by more than 1e-12 x max(1, |expected|), whose price is not the floored bid or ceiled ask of the reported reservation and spread on the tick grid (ask at least one tick above bid), or whose side, size or posting order differ from the recomputed requote sequence"
+      },
+      {
+        "id": "quote-lifecycle-mismatch-count",
+        "metricId": "quote-lifecycle-mismatch-count",
+        "unit": "quotes",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Quote records whose state or end time differs from the recomputed lifecycle: cancellation at next requote plus latency, effective only at a later event; suppression exactly when the worst-case inventory would pass the limit; self-cross rejection exactly when a live opposite own quote would be crossed; filled when no units remain; unfilled_at_end otherwise"
+      },
+      {
+        "id": "fill-replay-mismatch-count",
+        "metricId": "fill-replay-mismatch-count",
+        "unit": "fills",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Fills in the engine output and the independent matching of each trade against the live own quotes under the declared fill policy that differ in quoteId, eventSeq, time, side, price, quantity or midAtFill, counted in either direction"
+      },
+      {
+        "id": "accounting-mismatch-count",
+        "metricId": "accounting-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per variant: finalCash, finalInventory, finalMid, both conservation residuals, total, spread-capture, inventory and adverse-selection P&L, markoutsUnavailable, fillRate, maxAbsInventory and maxMarkToMidDrawdown differing from the exact recomputation from the fills and the tape, plus quoteStateCounts differing from the records"
+      },
+      {
+        "id": "inventory-limit-violation-count",
+        "metricId": "inventory-limit-violation-count",
+        "unit": "events",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Events after which the replayed inventory's absolute value exceeds inventoryLimit"
+      },
+      {
+        "id": "own-quote-cross-violation-count",
+        "metricId": "own-quote-cross-violation-count",
+        "unit": "events",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Events after which a live own bid is at or above a live own ask"
+      },
+      {
+        "id": "quote-monotonicity-violation-count",
+        "metricId": "quote-monotonicity-violation-count",
+        "unit": "grid steps",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Consecutive grid points at which the first quote's optimalSpread does not strictly decrease in liquidityK or strictly increase in volatility, its reservationPrice does not strictly decrease in initialInventory, or the first quoted bid-ask width moves against the optimal spread"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Each registered refusal mutation whose errorCode (code for proof-required) differs from the registered code, or that returns a computed result"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "abd2cf14ee56f9e1616e8d14b591ac6a153ad5e4ee37450c61816542a5bc8792",
+  "attempt": {
+    "id": "GF-M65-attempt-1",
+    "runId": "GF-M65",
+    "manifestId": "dac8ec151185d5426e72627824da08c534104f3c76b0eb2b396fed915ba09379",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-27T12:34:01.194Z"
+  },
+  "receipt": {
+    "id": "GF-M65-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M65",
+    "attemptId": "GF-M65-attempt-1",
+    "manifestId": "dac8ec151185d5426e72627824da08c534104f3c76b0eb2b396fed915ba09379",
+    "modelVersionId": "avellaneda-stoikov-replay-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M65",
+      "sha256": "9547818de4688c3be70e3cbfe408140e140d4f6fb829cf247e1f2765a2f9194c",
+      "mediaType": "application/json",
+      "bytes": 11460
+    },
+    "createdAt": "2026-12-27T12:34:10.446Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M65-result-1",
+    "experimentId": "GF-M65",
+    "experimentVersion": "v2",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M65",
+      "status": "passed",
+      "sourceRevision": "c2086d0f6a9189c760e64a13f6417a1f9495adab"
+    },
+    "attemptId": "GF-M65-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "dac8ec151185d5426e72627824da08c534104f3c76b0eb2b396fed915ba09379",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "a65ecc4d0d210d44ed28c5ac4c0c115889a3dced25a3c21d577de6624bfb8318",
+    "criteriaDigest": "abd2cf14ee56f9e1616e8d14b591ac6a153ad5e4ee37450c61816542a5bc8792",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 10,
+        "unit": "checks",
+        "denominator": 10,
+        "interval": null
+      },
+      {
+        "id": "quote-formula-mismatch-count",
+        "value": 0,
+        "unit": "quotes",
+        "denominator": 182,
+        "interval": null
+      },
+      {
+        "id": "quote-lifecycle-mismatch-count",
+        "value": 0,
+        "unit": "quotes",
+        "denominator": 182,
+        "interval": null
+      },
+      {
+        "id": "fill-replay-mismatch-count",
+        "value": 0,
+        "unit": "fills",
+        "denominator": 23,
+        "interval": null
+      },
+      {
+        "id": "accounting-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 34,
+        "interval": null
+      },
+      {
+        "id": "inventory-limit-violation-count",
+        "value": 0,
+        "unit": "events",
+        "denominator": 102,
+        "interval": null
+      },
+      {
+        "id": "own-quote-cross-violation-count",
+        "value": 0,
+        "unit": "events",
+        "denominator": 102,
+        "interval": null
+      },
+      {
+        "id": "quote-monotonicity-violation-count",
+        "value": 0,
+        "unit": "grid steps",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 8,
+        "interval": null
+      },
+      {
+        "id": "reference-total-pnl",
+        "value": 0.65,
+        "unit": "currency",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reference-adverse-selection-cost",
+        "value": 0.5,
+        "unit": "currency",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "boundary-touch-minus-through-fills",
+        "value": 2,
+        "unit": "fills",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "latency-grid-self-cross-rejections",
+        "value": 0,
+        "unit": "quotes",
+        "denominator": 8,
+        "interval": null
+      },
+      {
+        "id": "market-fill-rate",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-adverse-selection",
+        "value": null,
+        "unit": "currency",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-realized-pnl",
+        "value": null,
+        "unit": "currency",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 29,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M65-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-27T12:34:01.194Z",
+    "completedAt": "2026-12-27T12:34:10.446Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric market-adverse-selection has no value (protocol): unavailable: no permitted market tape or venue fills; markouts are measured on synthetic mids only",
+      "metric market-fill-rate has no value (protocol): unavailable: no permitted order-book or trade tape exists (#85); the population is a hand-built three-event synthetic tape with a deterministic fill rule",
+      "metric market-realized-pnl has no value (protocol): unavailable: no authorized run path (#82) or venue; quotes are simulated and no order is transmitted"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M65",
+    "experimentVersion": "v2",
+    "attemptId": "GF-M65-attempt-1",
+    "status": "passed",
+    "sourceRevision": "c2086d0f6a9189c760e64a13f6417a1f9495adab",
+    "manifestId": "dac8ec151185d5426e72627824da08c534104f3c76b0eb2b396fed915ba09379",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "a65ecc4d0d210d44ed28c5ac4c0c115889a3dced25a3c21d577de6624bfb8318",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 10,
+        "description": "Every hand-derived check of the frozen market-making-2026-12-04 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "quote-formula-mismatch-count",
+        "metricId": "quote-formula-mismatch-count",
+        "unit": "quotes",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Quote records whose reservationPrice or optimalSpread differ from the recomputation at the posting time, mid and inventory by more than 1e-12 x max(1, |expected|), whose price is not the floored bid or ceiled ask of the reported reservation and spread on the tick grid (ask at least one tick above bid), or whose side, size or posting order differ from the recomputed requote sequence"
+      },
+      {
+        "id": "quote-lifecycle-mismatch-count",
+        "metricId": "quote-lifecycle-mismatch-count",
+        "unit": "quotes",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Quote records whose state or end time differs from the recomputed lifecycle: cancellation at next requote plus latency, effective only at a later event; suppression exactly when the worst-case inventory would pass the limit; self-cross rejection exactly when a live opposite own quote would be crossed; filled when no units remain; unfilled_at_end otherwise"
+      },
+      {
+        "id": "fill-replay-mismatch-count",
+        "metricId": "fill-replay-mismatch-count",
+        "unit": "fills",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Fills in the engine output and the independent matching of each trade against the live own quotes under the declared fill policy that differ in quoteId, eventSeq, time, side, price, quantity or midAtFill, counted in either direction"
+      },
+      {
+        "id": "accounting-mismatch-count",
+        "metricId": "accounting-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per variant: finalCash, finalInventory, finalMid, both conservation residuals, total, spread-capture, inventory and adverse-selection P&L, markoutsUnavailable, fillRate, maxAbsInventory and maxMarkToMidDrawdown differing from the exact recomputation from the fills and the tape, plus quoteStateCounts differing from the records"
+      },
+      {
+        "id": "inventory-limit-violation-count",
+        "metricId": "inventory-limit-violation-count",
+        "unit": "events",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Events after which the replayed inventory's absolute value exceeds inventoryLimit"
+      },
+      {
+        "id": "own-quote-cross-violation-count",
+        "metricId": "own-quote-cross-violation-count",
+        "unit": "events",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Events after which a live own bid is at or above a live own ask"
+      },
+      {
+        "id": "quote-monotonicity-violation-count",
+        "metricId": "quote-monotonicity-violation-count",
+        "unit": "grid steps",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Consecutive grid points at which the first quote's optimalSpread does not strictly decrease in liquidityK or strictly increase in volatility, its reservationPrice does not strictly decrease in initialInventory, or the first quoted bid-ask width moves against the optimal spread"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Each registered refusal mutation whose errorCode (code for proof-required) differs from the registered code, or that returns a computed result"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 10,
+        "unit": "checks",
+        "denominator": 10,
+        "interval": null
+      },
+      {
+        "id": "quote-formula-mismatch-count",
+        "value": 0,
+        "unit": "quotes",
+        "denominator": 182,
+        "interval": null
+      },
+      {
+        "id": "quote-lifecycle-mismatch-count",
+        "value": 0,
+        "unit": "quotes",
+        "denominator": 182,
+        "interval": null
+      },
+      {
+        "id": "fill-replay-mismatch-count",
+        "value": 0,
+        "unit": "fills",
+        "denominator": 23,
+        "interval": null
+      },
+      {
+        "id": "accounting-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 34,
+        "interval": null
+      },
+      {
+        "id": "inventory-limit-violation-count",
+        "value": 0,
+        "unit": "events",
+        "denominator": 102,
+        "interval": null
+      },
+      {
+        "id": "own-quote-cross-violation-count",
+        "value": 0,
+        "unit": "events",
+        "denominator": 102,
+        "interval": null
+      },
+      {
+        "id": "quote-monotonicity-violation-count",
+        "value": 0,
+        "unit": "grid steps",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 8,
+        "interval": null
+      },
+      {
+        "id": "reference-total-pnl",
+        "value": 0.65,
+        "unit": "currency",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reference-adverse-selection-cost",
+        "value": 0.5,
+        "unit": "currency",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "boundary-touch-minus-through-fills",
+        "value": 2,
+        "unit": "fills",
+        "denominator": 6,
+        "interval": null
+      },
+      {
+        "id": "latency-grid-self-cross-rejections",
+        "value": 0,
+        "unit": "quotes",
+        "denominator": 8,
+        "interval": null
+      },
+      {
+        "id": "market-fill-rate",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-adverse-selection",
+        "value": null,
+        "unit": "currency",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-realized-pnl",
+        "value": null,
+        "unit": "currency",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 29,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric market-adverse-selection has no value (protocol): unavailable: no permitted market tape or venue fills; markouts are measured on synthetic mids only",
+      "metric market-fill-rate has no value (protocol): unavailable: no permitted order-book or trade tape exists (#85); the population is a hand-built three-event synthetic tape with a deterministic fill rule",
+      "metric market-realized-pnl has no value (protocol): unavailable: no authorized run path (#82) or venue; quotes are simulated and no order is transmitted"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "9547818de4688c3be70e3cbfe408140e140d4f6fb829cf247e1f2765a2f9194c"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M65.json",
+    "sha256": "9547818de4688c3be70e3cbfe408140e140d4f6fb829cf247e1f2765a2f9194c",
+    "bytes": 11460,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M65\",\n  \"experimentVersion\": \"v2\",\n  \"issue\": 177,\n  \"modelDefinitionId\": \"model-market-making-engine\",\n  \"protocolSha256\": \"9a4ffaf3b8d7f6468b82e55a1c7e08d7d6f6640727da7e906b17100c8d080c1e\",\n  \"population\": {\n    \"study\": \"market-making-2026-12-04\",\n    \"inputSha256\": \"2a375375f0cb10d9fabc309b6b92f8d82a18fa9e6238d75b86561a77a9f46706\",\n    \"referenceCases\": 2,\n    \"modelExecutions\": 29\n  },\n  \"baseline\": {\n    \"kind\": \"independent replay from the input tape and the engine's quote records\",\n    \"source\": \"recomputation in gfm_measures/gf_m65.py from the declared conventions of avellaneda-stoikov-replay-1.0.0: requote after every mid event and every event with a fill while time < horizon; reservation = mid - inventory x gamma x sigma^2 x tau and optimal spread = gamma x sigma^2 x tau + (2 / gamma) ln(1 + gamma / k) with tau = horizon - time; bid floored and ask ceiled to tick, ask at least one tick above bid; a requote schedules cancellation of every live quote at requote time + cancel latency, effective at the first event at or after it; suppression when the side's worst-case inventory would pass the limit; touch fills at or through the quote, through fills strictly through, best price then earliest posting first; cash, inventory, mark-to-mid P&L, spread capture, adverse selection at the last mark within the markout and fill rate in exact rationals from the fills and the tape; the reference study's own hand-derived checks\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 10,\n      \"description\": \"Every hand-derived check of the frozen market-making-2026-12-04 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"quote-formula-mismatch-count\",\n      \"metricId\": \"quote-formula-mismatch-count\",\n      \"unit\": \"quotes\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Quote records whose reservationPrice or optimalSpread differ from the recomputation at the posting time, mid and inventory by more than 1e-12 x max(1, |expected|), whose price is not the floored bid or ceiled ask of the reported reservation and spread on the tick grid (ask at least one tick above bid), or whose side, size or posting order differ from the recomputed requote sequence\"\n    },\n    {\n      \"id\": \"quote-lifecycle-mismatch-count\",\n      \"metricId\": \"quote-lifecycle-mismatch-count\",\n      \"unit\": \"quotes\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Quote records whose state or end time differs from the recomputed lifecycle: cancellation at next requote plus latency, effective only at a later event; suppression exactly when the worst-case inventory would pass the limit; self-cross rejection exactly when a live opposite own quote would be crossed; filled when no units remain; unfilled_at_end otherwise\"\n    },\n    {\n      \"id\": \"fill-replay-mismatch-count\",\n      \"metricId\": \"fill-replay-mismatch-count\",\n      \"unit\": \"fills\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Fills in the engine output and the independent matching of each trade against the live own quotes under the declared fill policy that differ in quoteId, eventSeq, time, side, price, quantity or midAtFill, counted in either direction\"\n    },\n    {\n      \"id\": \"accounting-mismatch-count\",\n      \"metricId\": \"accounting-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per variant: finalCash, finalInventory, finalMid, both conservation residuals, total, spread-capture, inventory and adverse-selection P&L, markoutsUnavailable, fillRate, maxAbsInventory and maxMarkToMidDrawdown differing from the exact recomputation from the fills and the tape, plus quoteStateCounts differing from the records\"\n    },\n    {\n      \"id\": \"inventory-limit-violation-count\",\n      \"metricId\": \"inventory-limit-violation-count\",\n      \"unit\": \"events\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Events after which the replayed inventory's absolute value exceeds inventoryLimit\"\n    },\n    {\n      \"id\": \"own-quote-cross-violation-count\",\n      \"metricId\": \"own-quote-cross-violation-count\",\n      \"unit\": \"events\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Events after which a live own bid is at or above a live own ask\"\n    },\n    {\n      \"id\": \"quote-monotonicity-violation-count\",\n      \"metricId\": \"quote-monotonicity-violation-count\",\n      \"unit\": \"grid steps\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Consecutive grid points at which the first quote's optimalSpread does not strictly decrease in liquidityK or strictly increase in volatility, its reservationPrice does not strictly decrease in initialInventory, or the first quoted bid-ask width moves against the optimal spread\"\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"metricId\": \"controlled-refusal-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Each registered refusal mutation whose errorCode (code for proof-required) differs from the registered code, or that returns a computed result\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose canonical output differs on re-execution, or whose input was mutated\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"quote-formula-mismatch-count\": \"passed\",\n    \"quote-lifecycle-mismatch-count\": \"passed\",\n    \"fill-replay-mismatch-count\": \"passed\",\n    \"accounting-mismatch-count\": \"passed\",\n    \"inventory-limit-violation-count\": \"passed\",\n    \"own-quote-cross-violation-count\": \"passed\",\n    \"quote-monotonicity-violation-count\": \"passed\",\n    \"controlled-refusal-mismatch-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m65.py\",\n    \"sha256\": \"1d024351c47d11644a970320d0b911fe5941e48b6e64655fa5fdda9f7b0d426e\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 10.0,\n      \"unit\": \"checks\",\n      \"denominator\": 10,\n      \"interval\": null\n    },\n    {\n      \"id\": \"quote-formula-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"quotes\",\n      \"denominator\": 182,\n      \"interval\": null\n    },\n    {\n      \"id\": \"quote-lifecycle-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"quotes\",\n      \"denominator\": 182,\n      \"interval\": null\n    },\n    {\n      \"id\": \"fill-replay-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fills\",\n      \"denominator\": 23,\n      \"interval\": null\n    },\n    {\n      \"id\": \"accounting-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 34,\n      \"interval\": null\n    },\n    {\n      \"id\": \"inventory-limit-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"events\",\n      \"denominator\": 102,\n      \"interval\": null\n    },\n    {\n      \"id\": \"own-quote-cross-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"events\",\n      \"denominator\": 102,\n      \"interval\": null\n    },\n    {\n      \"id\": \"quote-monotonicity-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"grid steps\",\n      \"denominator\": 6,\n      \"interval\": null\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 8,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reference-total-pnl\",\n      \"value\": 0.65,\n      \"unit\": \"currency\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reference-adverse-selection-cost\",\n      \"value\": 0.5,\n      \"unit\": \"currency\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"boundary-touch-minus-through-fills\",\n      \"value\": 2.0,\n      \"unit\": \"fills\",\n      \"denominator\": 6,\n      \"interval\": null\n    },\n    {\n      \"id\": \"latency-grid-self-cross-rejections\",\n      \"value\": 0.0,\n      \"unit\": \"quotes\",\n      \"denominator\": 8,\n      \"interval\": null\n    },\n    {\n      \"id\": \"market-fill-rate\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"market-adverse-selection\",\n      \"value\": null,\n      \"unit\": \"currency\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"market-realized-pnl\",\n      \"value\": null,\n      \"unit\": \"currency\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 29,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"market-adverse-selection\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted market tape or venue fills; markouts are measured on synthetic mids only\"\n    },\n    \"market-fill-rate\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted order-book or trade tape exists (#85); the population is a hand-built three-event synthetic tape with a deterministic fill rule\"\n    },\n    \"market-realized-pnl\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no authorized run path (#82) or venue; quotes are simulated and no order is transmitted\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

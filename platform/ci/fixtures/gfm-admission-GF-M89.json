@@ -1,0 +1,793 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M89",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-volatility-surface-service",
+    "modelVersionId": "quote-iv-black76-1_0_0",
+    "module": "gefi_quant.quote_iv",
+    "path": "services/quant-engine/gefi_quant/quote_iv.py",
+    "version": "quote-iv-black76-1.0.0",
+    "entry": "gefi_quant.quote_iv.quote_iv",
+    "additional": [
+      {
+        "study": "black-variance-curve-2026-12-03",
+        "referencePlanId": "black-variance-curve-2026-12-03",
+        "module": "gefi_quant.black_variance_curve",
+        "path": "services/quant-engine/gefi_quant/black_variance_curve.py",
+        "version": "black-term-variance-1.0.0",
+        "entry": "gefi_quant.black_variance_curve.black_variance_curve",
+        "sha256": "caa2b5f61b89ab90ace4825c95ec7f9a3a03b7a6c26eb0ef15dad45ff2d75799",
+        "bytes": 22486
+      }
+    ],
+    "engine": {
+      "id": "gefi_quant-quote_iv",
+      "sha256": "3a65656b655dafc16584633dcc8e3b5f64811e8643d40fb5eb25f7d2e022b877",
+      "mediaType": "text/x-python",
+      "bytes": 13676
+    }
+  },
+  "source": {
+    "revision": "c2086d0f6a9189c760e64a13f6417a1f9495adab",
+    "digest": "f6e8c2f5e35568d19bd94e387855761147178a9c3e0c31f3c5dc36632c162299"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "798fec2a1b4c4882eef306082e7bdf3cb06742dfb04c1fee5142a47723db88ae",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-volatility-surface-service",
+      "modelVersionId": "quote-iv-black76-1_0_0",
+      "sourceRevision": "c2086d0f6a9189c760e64a13f6417a1f9495adab",
+      "sourceDigest": "f6e8c2f5e35568d19bd94e387855761147178a9c3e0c31f3c5dc36632c162299",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-quote_iv",
+        "sha256": "3a65656b655dafc16584633dcc8e3b5f64811e8643d40fb5eb25f7d2e022b877",
+        "mediaType": "text/x-python",
+        "bytes": 13676
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M89",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M89",
+        "experimentVersion": "v1",
+        "protocolSha256": "4b765a1682461173dfd1f8c997d62a099e0f9b33468110f6c7eb347a2467a09c",
+        "populationInputSha256": "ad14f9bcd9fde6477e1907205c2e710dd70f3ab50ed6195663a199def160af7b",
+        "population": [
+          "independent-atm-call",
+          "independent-atm-put",
+          "independent-itm-call",
+          "independent-otm-put",
+          "independent-otm-call",
+          "independent-itm-put",
+          "independent-discounted",
+          "independent-negative-rate-discount",
+          "independent-two-year",
+          "independent-two-year-low-vol",
+          "independent-one-year-high-vol",
+          "matched-call-put",
+          "failed-call-put-spread",
+          "spread-parity-not-midpoint-equality",
+          "crossed",
+          "unsupported-contract",
+          "ask-below-intrinsic",
+          "bid-above-upper",
+          "expiry",
+          "expiry-price-mismatch",
+          "zero-vol-atm",
+          "zero-vol-unidentifiable-tail",
+          "upper-bound-no-finite-iv",
+          "near-upper-unidentifiable",
+          "root-outside-bracket",
+          "bounded-nonconvergence",
+          "declared-conditioning-threshold",
+          "invalid-calendar",
+          "inconsistent-day-count",
+          "negative-year-fraction-at-expiry",
+          "leap-one-day-analytical-inverse",
+          "proof-required"
+        ],
+        "referencePlanId": "quote-iv-2026-12-03",
+        "producer": {
+          "module": "gefi_quant.quote_iv",
+          "path": "services/quant-engine/gefi_quant/quote_iv.py",
+          "version": "quote-iv-black76-1.0.0",
+          "entry": "gefi_quant.quote_iv.quote_iv",
+          "additional": [
+            {
+              "study": "black-variance-curve-2026-12-03",
+              "referencePlanId": "black-variance-curve-2026-12-03",
+              "module": "gefi_quant.black_variance_curve",
+              "path": "services/quant-engine/gefi_quant/black_variance_curve.py",
+              "version": "black-term-variance-1.0.0",
+              "entry": "gefi_quant.black_variance_curve.black_variance_curve",
+              "sha256": "caa2b5f61b89ab90ace4825c95ec7f9a3a03b7a6c26eb0ef15dad45ff2d75799",
+              "bytes": 22486
+            }
+          ]
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m89.py",
+          "sha256": "3ded0e7582165dcf85248883bb938607fd7ffadb32bea1dfd1b308f5bbc31bb5",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M89",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "798fec2a1b4c4882eef306082e7bdf3cb06742dfb04c1fee5142a47723db88ae",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 85,
+        "description": "Every hand-derived check of the frozen quote-iv reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "curve-reference-check-agreement",
+        "metricId": "curve-reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 58,
+        "description": "Every hand-derived check of the frozen black-variance-curve reference study matches, evaluated with the same check rule (count registered when the study was frozen)"
+      },
+      {
+        "id": "known-volatility-recovery-error-max",
+        "metricId": "known-volatility-recovery-error-max",
+        "unit": "annualized decimal volatility",
+        "operator": "lte",
+        "threshold": 1e-9,
+        "description": "exact-d1 and exact-d095: max |impliedVolatility - known volatility|. A priori: bisection half-width volatilityTolerance/2 = 5e-11 plus (12-decimal rounding 5e-13 + binary64 pricing difference 1e-12)/vega with vega >= 1 on every grid quote (checked by the measure from the closed form; metric missing otherwise)"
+      },
+      {
+        "id": "known-total-variance-error-max",
+        "metricId": "known-total-variance-error-max",
+        "unit": "annualized decimal volatility squared times ACT/365F years",
+        "operator": "lte",
+        "threshold": 2e-9,
+        "description": "exact-d1 and exact-d095: max |fitted knot totalVarianceExact - known sigma^2*T|. Known variances are increasing so each knot is the weighted mean of its targets; error <= 2*sigma*T*1e-9 <= 1e-9 for sigma <= 0.25, T <= 2; 2e-9 is the tolerance registered in black-variance-curve-2026-12-03"
+      },
+      {
+        "id": "price-bound-violation-count",
+        "metricId": "price-bound-violation-count",
+        "unit": "prices",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "every engine price (quote_iv reconstructedPrice of accepted quotes, black_variance_curve quoteResiduals fittedPrice and query price) outside [D*max(F-K,0), D*F] for calls or [D*max(K-F,0), D*K] for puts by more than 1e-12*D*max(F,K) (binary64 bound), bounds recomputed from inputs"
+      },
+      {
+        "id": "strike-arbitrage-violation-count",
+        "metricId": "strike-arbitrage-violation-count",
+        "unit": "comparisons",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "for every market, bump and query tenor with computed query prices on the 9-strike grid: adjacent call prices increasing in strike, vertical spreads steeper than -D, or negative second differences, each by more than 1e-10*D*F (the registered diagnosticTolerance in normalized price units)"
+      },
+      {
+        "id": "calendar-arbitrage-violation-count",
+        "metricId": "calendar-arbitrage-violation-count",
+        "unit": "comparisons",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "exact-rational comparisons where fitted knot totalVarianceExact (accepted or candidate curve) is negative, above maximumTotalVariance or decreasing in yearFractionExact, or query totalVarianceExact at a fixed strike decreases with query tenor"
+      },
+      {
+        "id": "interpolation-mismatch-count",
+        "metricId": "interpolation-mismatch-count",
+        "unit": "queries",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "queries whose totalVarianceExact differs (exact rationals) from linear total-variance interpolation of the curve definition knots with a (0,0) anchor computed by the measure, plus the two outside-representation queries not returned as unavailable_outside_representation"
+      },
+      {
+        "id": "inconsistent-market-acceptance-count",
+        "metricId": "inconsistent-market-acceptance-count",
+        "unit": "markets",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "declared inconsistent markets for which black_variance_curve returns accepted true or a non-null curve"
+      },
+      {
+        "id": "curve-replay-mismatch-count",
+        "metricId": "curve-replay-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "a second execution of every black_variance_curve call made by the measure (frozen study and grid) returns identical canonical JSON after removing only measuredRuntimeSeconds and executionArtifactSha256, and leaves the input unchanged"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "63e0d58bc5250dc89277adc1bead17918ffd005d2d3938d79b0307ec1d0577d6",
+  "attempt": {
+    "id": "GF-M89-attempt-1",
+    "runId": "GF-M89",
+    "manifestId": "798fec2a1b4c4882eef306082e7bdf3cb06742dfb04c1fee5142a47723db88ae",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-27T12:34:01.704Z"
+  },
+  "receipt": {
+    "id": "GF-M89-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M89",
+    "attemptId": "GF-M89-attempt-1",
+    "manifestId": "798fec2a1b4c4882eef306082e7bdf3cb06742dfb04c1fee5142a47723db88ae",
+    "modelVersionId": "quote-iv-black76-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M89",
+      "sha256": "c1af832ed7556d8c56d89e4ef1524532d468bcf36a1eec144b359d190602d14e",
+      "mediaType": "application/json",
+      "bytes": 12057
+    },
+    "createdAt": "2026-12-27T12:34:10.449Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M89-result-1",
+    "experimentId": "GF-M89",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M89",
+      "status": "passed",
+      "sourceRevision": "c2086d0f6a9189c760e64a13f6417a1f9495adab"
+    },
+    "attemptId": "GF-M89-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "798fec2a1b4c4882eef306082e7bdf3cb06742dfb04c1fee5142a47723db88ae",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "9018003bf7c09761f66484094fc80db64460d372185a2be0d6e0977b896ab089",
+    "criteriaDigest": "63e0d58bc5250dc89277adc1bead17918ffd005d2d3938d79b0307ec1d0577d6",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 85,
+        "unit": "checks",
+        "denominator": 85,
+        "interval": null
+      },
+      {
+        "id": "curve-reference-check-agreement",
+        "value": 58,
+        "unit": "checks",
+        "denominator": 58,
+        "interval": null
+      },
+      {
+        "id": "known-volatility-recovery-error-max",
+        "value": 2.1827872842550278e-11,
+        "unit": "annualized decimal volatility",
+        "denominator": 40,
+        "interval": null
+      },
+      {
+        "id": "known-total-variance-error-max",
+        "value": 8.97035917782112e-13,
+        "unit": "annualized decimal volatility squared times ACT/365F years",
+        "denominator": 8,
+        "interval": null
+      },
+      {
+        "id": "price-bound-violation-count",
+        "value": 0,
+        "unit": "prices",
+        "denominator": 658,
+        "interval": null
+      },
+      {
+        "id": "strike-arbitrage-violation-count",
+        "value": 0,
+        "unit": "comparisons",
+        "denominator": 621,
+        "interval": null
+      },
+      {
+        "id": "calendar-arbitrage-violation-count",
+        "value": 0,
+        "unit": "comparisons",
+        "denominator": 249,
+        "interval": null
+      },
+      {
+        "id": "interpolation-mismatch-count",
+        "value": 0,
+        "unit": "queries",
+        "denominator": 261,
+        "interval": null
+      },
+      {
+        "id": "inconsistent-market-acceptance-count",
+        "value": 0,
+        "unit": "markets",
+        "denominator": 4,
+        "interval": null
+      },
+      {
+        "id": "curve-replay-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 30,
+        "interval": null
+      },
+      {
+        "id": "weighted-fit-error",
+        "value": 0.011088775653925182,
+        "unit": "USD per underlying unit",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "heldout-error",
+        "value": 0.04305337575852267,
+        "unit": "USD per underlying unit",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "sparse-tenor-heldout-error",
+        "value": 0.42965082423650697,
+        "unit": "USD per underlying unit",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "parameter-stability",
+        "value": 0.9999999983924294,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "input-arbitrage-flag-count",
+        "value": 1,
+        "unit": "markets",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "noisy-market-accepted",
+        "value": 0,
+        "unit": "markets",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "calibration-runtime",
+        "value": 0.009381980999023654,
+        "unit": "seconds",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-heldout-error",
+        "value": null,
+        "unit": "USD per underlying unit",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "realised-volatility-forecast-error",
+        "value": null,
+        "unit": "annualized decimal volatility",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 43,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M89-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-27T12:34:01.704Z",
+    "completedAt": "2026-12-27T12:34:10.449Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric market-heldout-error has no value (protocol): unavailable: no licensed or permitted market option quote data in this public synthetic population",
+      "metric realised-volatility-forecast-error has no value (protocol): unavailable: no realised return history and no forecasting model in this engine; implied surfaces are not realised-volatility predictions"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M89",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M89-attempt-1",
+    "status": "passed",
+    "sourceRevision": "c2086d0f6a9189c760e64a13f6417a1f9495adab",
+    "manifestId": "798fec2a1b4c4882eef306082e7bdf3cb06742dfb04c1fee5142a47723db88ae",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "9018003bf7c09761f66484094fc80db64460d372185a2be0d6e0977b896ab089",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 85,
+        "description": "Every hand-derived check of the frozen quote-iv reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "curve-reference-check-agreement",
+        "metricId": "curve-reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 58,
+        "description": "Every hand-derived check of the frozen black-variance-curve reference study matches, evaluated with the same check rule (count registered when the study was frozen)"
+      },
+      {
+        "id": "known-volatility-recovery-error-max",
+        "metricId": "known-volatility-recovery-error-max",
+        "unit": "annualized decimal volatility",
+        "operator": "lte",
+        "threshold": 1e-9,
+        "description": "exact-d1 and exact-d095: max |impliedVolatility - known volatility|. A priori: bisection half-width volatilityTolerance/2 = 5e-11 plus (12-decimal rounding 5e-13 + binary64 pricing difference 1e-12)/vega with vega >= 1 on every grid quote (checked by the measure from the closed form; metric missing otherwise)"
+      },
+      {
+        "id": "known-total-variance-error-max",
+        "metricId": "known-total-variance-error-max",
+        "unit": "annualized decimal volatility squared times ACT/365F years",
+        "operator": "lte",
+        "threshold": 2e-9,
+        "description": "exact-d1 and exact-d095: max |fitted knot totalVarianceExact - known sigma^2*T|. Known variances are increasing so each knot is the weighted mean of its targets; error <= 2*sigma*T*1e-9 <= 1e-9 for sigma <= 0.25, T <= 2; 2e-9 is the tolerance registered in black-variance-curve-2026-12-03"
+      },
+      {
+        "id": "price-bound-violation-count",
+        "metricId": "price-bound-violation-count",
+        "unit": "prices",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "every engine price (quote_iv reconstructedPrice of accepted quotes, black_variance_curve quoteResiduals fittedPrice and query price) outside [D*max(F-K,0), D*F] for calls or [D*max(K-F,0), D*K] for puts by more than 1e-12*D*max(F,K) (binary64 bound), bounds recomputed from inputs"
+      },
+      {
+        "id": "strike-arbitrage-violation-count",
+        "metricId": "strike-arbitrage-violation-count",
+        "unit": "comparisons",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "for every market, bump and query tenor with computed query prices on the 9-strike grid: adjacent call prices increasing in strike, vertical spreads steeper than -D, or negative second differences, each by more than 1e-10*D*F (the registered diagnosticTolerance in normalized price units)"
+      },
+      {
+        "id": "calendar-arbitrage-violation-count",
+        "metricId": "calendar-arbitrage-violation-count",
+        "unit": "comparisons",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "exact-rational comparisons where fitted knot totalVarianceExact (accepted or candidate curve) is negative, above maximumTotalVariance or decreasing in yearFractionExact, or query totalVarianceExact at a fixed strike decreases with query tenor"
+      },
+      {
+        "id": "interpolation-mismatch-count",
+        "metricId": "interpolation-mismatch-count",
+        "unit": "queries",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "queries whose totalVarianceExact differs (exact rationals) from linear total-variance interpolation of the curve definition knots with a (0,0) anchor computed by the measure, plus the two outside-representation queries not returned as unavailable_outside_representation"
+      },
+      {
+        "id": "inconsistent-market-acceptance-count",
+        "metricId": "inconsistent-market-acceptance-count",
+        "unit": "markets",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "declared inconsistent markets for which black_variance_curve returns accepted true or a non-null curve"
+      },
+      {
+        "id": "curve-replay-mismatch-count",
+        "metricId": "curve-replay-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "a second execution of every black_variance_curve call made by the measure (frozen study and grid) returns identical canonical JSON after removing only measuredRuntimeSeconds and executionArtifactSha256, and leaves the input unchanged"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 85,
+        "unit": "checks",
+        "denominator": 85,
+        "interval": null
+      },
+      {
+        "id": "curve-reference-check-agreement",
+        "value": 58,
+        "unit": "checks",
+        "denominator": 58,
+        "interval": null
+      },
+      {
+        "id": "known-volatility-recovery-error-max",
+        "value": 2.1827872842550278e-11,
+        "unit": "annualized decimal volatility",
+        "denominator": 40,
+        "interval": null
+      },
+      {
+        "id": "known-total-variance-error-max",
+        "value": 8.97035917782112e-13,
+        "unit": "annualized decimal volatility squared times ACT/365F years",
+        "denominator": 8,
+        "interval": null
+      },
+      {
+        "id": "price-bound-violation-count",
+        "value": 0,
+        "unit": "prices",
+        "denominator": 658,
+        "interval": null
+      },
+      {
+        "id": "strike-arbitrage-violation-count",
+        "value": 0,
+        "unit": "comparisons",
+        "denominator": 621,
+        "interval": null
+      },
+      {
+        "id": "calendar-arbitrage-violation-count",
+        "value": 0,
+        "unit": "comparisons",
+        "denominator": 249,
+        "interval": null
+      },
+      {
+        "id": "interpolation-mismatch-count",
+        "value": 0,
+        "unit": "queries",
+        "denominator": 261,
+        "interval": null
+      },
+      {
+        "id": "inconsistent-market-acceptance-count",
+        "value": 0,
+        "unit": "markets",
+        "denominator": 4,
+        "interval": null
+      },
+      {
+        "id": "curve-replay-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 30,
+        "interval": null
+      },
+      {
+        "id": "weighted-fit-error",
+        "value": 0.011088775653925182,
+        "unit": "USD per underlying unit",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "heldout-error",
+        "value": 0.04305337575852267,
+        "unit": "USD per underlying unit",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "sparse-tenor-heldout-error",
+        "value": 0.42965082423650697,
+        "unit": "USD per underlying unit",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "parameter-stability",
+        "value": 0.9999999983924294,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "input-arbitrage-flag-count",
+        "value": 1,
+        "unit": "markets",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "noisy-market-accepted",
+        "value": 0,
+        "unit": "markets",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "calibration-runtime",
+        "value": 0.009381980999023654,
+        "unit": "seconds",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "market-heldout-error",
+        "value": null,
+        "unit": "USD per underlying unit",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "realised-volatility-forecast-error",
+        "value": null,
+        "unit": "annualized decimal volatility",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 43,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric market-heldout-error has no value (protocol): unavailable: no licensed or permitted market option quote data in this public synthetic population",
+      "metric realised-volatility-forecast-error has no value (protocol): unavailable: no realised return history and no forecasting model in this engine; implied surfaces are not realised-volatility predictions"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "c1af832ed7556d8c56d89e4ef1524532d468bcf36a1eec144b359d190602d14e"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M89.json",
+    "sha256": "c1af832ed7556d8c56d89e4ef1524532d468bcf36a1eec144b359d190602d14e",
+    "bytes": 12057,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M89\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 201,\n  \"modelDefinitionId\": \"model-volatility-surface-service\",\n  \"protocolSha256\": \"4b765a1682461173dfd1f8c997d62a099e0f9b33468110f6c7eb347a2467a09c\",\n  \"population\": {\n    \"study\": \"quote-iv-2026-12-03\",\n    \"inputSha256\": \"ad14f9bcd9fde6477e1907205c2e710dd70f3ab50ed6195663a199def160af7b\",\n    \"referenceCases\": 32,\n    \"modelExecutions\": 43\n  },\n  \"baseline\": {\n    \"kind\": \"constructed ground truth, closed form and independent hand derivation\",\n    \"source\": \"known volatilities and total variances declared in perturbationGrid; independent Black-76 prices (math.erf) computed outside the engine; reference checks of quote-iv-2026-12-03 (80-digit mpmath) and black-variance-curve-2026-12-03; inconsistency of the declared inconsistent markets by construction\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 85,\n      \"description\": \"Every hand-derived check of the frozen quote-iv reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"curve-reference-check-agreement\",\n      \"metricId\": \"curve-reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 58,\n      \"description\": \"Every hand-derived check of the frozen black-variance-curve reference study matches, evaluated with the same check rule (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"known-volatility-recovery-error-max\",\n      \"metricId\": \"known-volatility-recovery-error-max\",\n      \"unit\": \"annualized decimal volatility\",\n      \"operator\": \"lte\",\n      \"threshold\": 1e-09,\n      \"description\": \"exact-d1 and exact-d095: max |impliedVolatility - known volatility|. A priori: bisection half-width volatilityTolerance/2 = 5e-11 plus (12-decimal rounding 5e-13 + binary64 pricing difference 1e-12)/vega with vega >= 1 on every grid quote (checked by the measure from the closed form; metric missing otherwise)\"\n    },\n    {\n      \"id\": \"known-total-variance-error-max\",\n      \"metricId\": \"known-total-variance-error-max\",\n      \"unit\": \"annualized decimal volatility squared times ACT/365F years\",\n      \"operator\": \"lte\",\n      \"threshold\": 2e-09,\n      \"description\": \"exact-d1 and exact-d095: max |fitted knot totalVarianceExact - known sigma^2*T|. Known variances are increasing so each knot is the weighted mean of its targets; error <= 2*sigma*T*1e-9 <= 1e-9 for sigma <= 0.25, T <= 2; 2e-9 is the tolerance registered in black-variance-curve-2026-12-03\"\n    },\n    {\n      \"id\": \"price-bound-violation-count\",\n      \"metricId\": \"price-bound-violation-count\",\n      \"unit\": \"prices\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"every engine price (quote_iv reconstructedPrice of accepted quotes, black_variance_curve quoteResiduals fittedPrice and query price) outside [D*max(F-K,0), D*F] for calls or [D*max(K-F,0), D*K] for puts by more than 1e-12*D*max(F,K) (binary64 bound), bounds recomputed from inputs\"\n    },\n    {\n      \"id\": \"strike-arbitrage-violation-count\",\n      \"metricId\": \"strike-arbitrage-violation-count\",\n      \"unit\": \"comparisons\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"for every market, bump and query tenor with computed query prices on the 9-strike grid: adjacent call prices increasing in strike, vertical spreads steeper than -D, or negative second differences, each by more than 1e-10*D*F (the registered diagnosticTolerance in normalized price units)\"\n    },\n    {\n      \"id\": \"calendar-arbitrage-violation-count\",\n      \"metricId\": \"calendar-arbitrage-violation-count\",\n      \"unit\": \"comparisons\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"exact-rational comparisons where fitted knot totalVarianceExact (accepted or candidate curve) is negative, above maximumTotalVariance or decreasing in yearFractionExact, or query totalVarianceExact at a fixed strike decreases with query tenor\"\n    },\n    {\n      \"id\": \"interpolation-mismatch-count\",\n      \"metricId\": \"interpolation-mismatch-count\",\n      \"unit\": \"queries\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"queries whose totalVarianceExact differs (exact rationals) from linear total-variance interpolation of the curve definition knots with a (0,0) anchor computed by the measure, plus the two outside-representation queries not returned as unavailable_outside_representation\"\n    },\n    {\n      \"id\": \"inconsistent-market-acceptance-count\",\n      \"metricId\": \"inconsistent-market-acceptance-count\",\n      \"unit\": \"markets\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"declared inconsistent markets for which black_variance_curve returns accepted true or a non-null curve\"\n    },\n    {\n      \"id\": \"curve-replay-mismatch-count\",\n      \"metricId\": \"curve-replay-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"a second execution of every black_variance_curve call made by the measure (frozen study and grid) returns identical canonical JSON after removing only measuredRuntimeSeconds and executionArtifactSha256, and leaves the input unchanged\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"curve-reference-check-agreement\": \"passed\",\n    \"known-volatility-recovery-error-max\": \"passed\",\n    \"known-total-variance-error-max\": \"passed\",\n    \"price-bound-violation-count\": \"passed\",\n    \"strike-arbitrage-violation-count\": \"passed\",\n    \"calendar-arbitrage-violation-count\": \"passed\",\n    \"interpolation-mismatch-count\": \"passed\",\n    \"inconsistent-market-acceptance-count\": \"passed\",\n    \"curve-replay-mismatch-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m89.py\",\n    \"sha256\": \"3ded0e7582165dcf85248883bb938607fd7ffadb32bea1dfd1b308f5bbc31bb5\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 85.0,\n      \"unit\": \"checks\",\n      \"denominator\": 85,\n      \"interval\": null\n    },\n    {\n      \"id\": \"curve-reference-check-agreement\",\n      \"value\": 58.0,\n      \"unit\": \"checks\",\n      \"denominator\": 58,\n      \"interval\": null\n    },\n    {\n      \"id\": \"known-volatility-recovery-error-max\",\n      \"value\": 2.1827872842550278e-11,\n      \"unit\": \"annualized decimal volatility\",\n      \"denominator\": 40,\n      \"interval\": null\n    },\n    {\n      \"id\": \"known-total-variance-error-max\",\n      \"value\": 8.97035917782112e-13,\n      \"unit\": \"annualized decimal volatility squared times ACT/365F years\",\n      \"denominator\": 8,\n      \"interval\": null\n    },\n    {\n      \"id\": \"price-bound-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"prices\",\n      \"denominator\": 658,\n      \"interval\": null\n    },\n    {\n      \"id\": \"strike-arbitrage-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"comparisons\",\n      \"denominator\": 621,\n      \"interval\": null\n    },\n    {\n      \"id\": \"calendar-arbitrage-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"comparisons\",\n      \"denominator\": 249,\n      \"interval\": null\n    },\n    {\n      \"id\": \"interpolation-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"queries\",\n      \"denominator\": 261,\n      \"interval\": null\n    },\n    {\n      \"id\": \"inconsistent-market-acceptance-count\",\n      \"value\": 0.0,\n      \"unit\": \"markets\",\n      \"denominator\": 4,\n      \"interval\": null\n    },\n    {\n      \"id\": \"curve-replay-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 30,\n      \"interval\": null\n    },\n    {\n      \"id\": \"weighted-fit-error\",\n      \"value\": 0.011088775653925182,\n      \"unit\": \"USD per underlying unit\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"heldout-error\",\n      \"value\": 0.04305337575852267,\n      \"unit\": \"USD per underlying unit\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"sparse-tenor-heldout-error\",\n      \"value\": 0.42965082423650697,\n      \"unit\": \"USD per underlying unit\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"parameter-stability\",\n      \"value\": 0.9999999983924294,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"input-arbitrage-flag-count\",\n      \"value\": 1.0,\n      \"unit\": \"markets\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"noisy-market-accepted\",\n      \"value\": 0.0,\n      \"unit\": \"markets\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"calibration-runtime\",\n      \"value\": 0.009381980999023654,\n      \"unit\": \"seconds\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"market-heldout-error\",\n      \"value\": null,\n      \"unit\": \"USD per underlying unit\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"realised-volatility-forecast-error\",\n      \"value\": null,\n      \"unit\": \"annualized decimal volatility\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 43,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"market-heldout-error\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no licensed or permitted market option quote data in this public synthetic population\"\n    },\n    \"realised-volatility-forecast-error\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no realised return history and no forecasting model in this engine; implied surfaces are not realised-volatility predictions\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}
