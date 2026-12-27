@@ -11,21 +11,21 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 48,
-    "experimentPassed": 47,
+    "withExperiment": 49,
+    "experimentPassed": 48,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
-    "noAdmittedEvidence": 30,
-    "declaredVersions": 157,
+    "noAdmittedEvidence": 29,
+    "declaredVersions": 158,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 4,
     "studyOutcomeDisagreementPairs": 5,
-    "modelsWithRoutedApiVersion": 30,
+    "modelsWithRoutedApiVersion": 31,
     "ownersAssigned": 0
   },
   "models": [
@@ -2086,15 +2086,41 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
-      "declaredVersions": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "99018cbd1d187a98bdefc207cd9cb6fb02577463f2dddacaebabf0433d26794d",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "waterfall-s04-2026-12-04",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "waterfall-s04-2026-12-04"
+      ],
+      "declaredVersions": [
+        {
+          "version": "waterfall-1.0.0",
+          "file": "waterfall-1.0.0.json",
+          "sha256": "47c9627768dcc639834779aec9b8c2963e6a448102a9766dc89c9412741ade2d",
+          "relation": "admitted_version",
+          "importClosure": "complete"
+        }
+      ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
-      "issue": null,
+      "routedApiVersions": [
+        "waterfall-1_0_0"
+      ],
+      "issue": 148,
       "owner": "unassigned"
     },
     {
