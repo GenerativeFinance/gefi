@@ -11,13 +11,13 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 61,
-    "experimentPassed": 60,
+    "withExperiment": 62,
+    "experimentPassed": 61,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
-    "referenceStudiesOnly": 7,
+    "referenceStudiesOnly": 6,
     "noAdmittedEvidence": 24,
     "declaredVersions": 165,
     "registeredStudiesOfCatalogueModels": 72,
@@ -25,7 +25,7 @@
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 7,
     "studyOutcomeDisagreementPairs": 8,
-    "modelsWithRoutedApiVersion": 43,
+    "modelsWithRoutedApiVersion": 44,
     "ownersAssigned": 0
   },
   "models": [
@@ -3509,8 +3509,17 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "reference_studies_only",
-      "experiment": null,
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "23ce5c81dc8bb6b4d711e0f52f7823e7a188ccced87daa8234209ab43a453751",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
       "referenceStudies": [
         {
           "studyId": "stat-arb-causal-2026-12-09",
@@ -3519,18 +3528,23 @@
         {
           "studyId": "stat-arb-deterministic-2026-12-04",
           "status": "passed"
+        },
+        {
+          "studyId": "stat-arb-hand-2026-12-27",
+          "status": "passed"
         }
       ],
       "referencePlans": [
         "stat-arb-causal-2026-12-09",
-        "stat-arb-deterministic-2026-12-04"
+        "stat-arb-deterministic-2026-12-04",
+        "stat-arb-hand-2026-12-27"
       ],
       "declaredVersions": [
         {
           "version": "stat-arb-causal-1.0.0",
           "file": "stat-arb-causal-1.0.0.json",
           "sha256": "7050aa5e257e84073ade247f343ceef8cc80a4fed54006f586f7943f5aa2afbe",
-          "relation": "no_registered_experiment",
+          "relation": "admitted_version",
           "importClosure": "complete"
         }
       ],
@@ -3549,7 +3563,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "stat-arb-causal-1_0_0"
+      ],
       "issue": 169,
       "owner": "unassigned"
     },
