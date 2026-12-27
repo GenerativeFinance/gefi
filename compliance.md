@@ -38,15 +38,7 @@ wide: true
 
 ## Compliance posture
 
-<ul class="badge-row">
-  {% for badge in site.compliance_badges %}
-    <li><span class="badge badge--compliance">{{ badge.label }}</span></li>
-  {% endfor %}
-</ul>
-
-Live status of our certifications, audits, and policies is published on
-[trust.gefi.io](https://trust.gefi.io). Customers on the Pro tier and above
-can request a full evidence pack on demand from inside the dashboard.
+GeFi holds no certification. No audit or penetration-test report exists.
 
 </section>
 
