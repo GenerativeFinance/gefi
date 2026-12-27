@@ -1,0 +1,1272 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-27",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Exact comparison of supplied records: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed fund plans and marks; no market or customer data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. Amounts are whole minor units and multiples are exact fractions; both are compared exactly. A yearly rate is a rounded number: the present value of the flows must change its sign within 1e-10 of it. The number of results by state is descriptive. Values for utility stay unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M39",
+  "issue": 151,
+  "modelDefinitionId": "model-fund-cash-flow-modeler",
+  "engine": "gefi_quant.fund_cash_model",
+  "population": {
+    "study": "fund-cash-plan-2026-12-27",
+    "inputSha256": "db9ef9ab5a4a39da612c4bafc2a8ce6589a8bcdce465a37d2898acc343e3defd",
+    "caseIds": [
+      "one-year-one-investor",
+      "fee-on-days",
+      "an-investor-pays-half",
+      "recycling-and-a-second-round",
+      "more-owed-than-held",
+      "second-round-before-the-first",
+      "payment-date-outside-its-year"
+    ],
+    "perturbationGrid": {
+      "base": "recycling-and-a-second-round",
+      "structures": [
+        {
+          "id": "two-investors-four-years",
+          "note": "Unequal commitments, two companies and two later rounds.",
+          "dates": [
+            "2026-01-01",
+            "2027-01-01",
+            "2028-01-01",
+            "2029-01-01",
+            "2030-01-01"
+          ],
+          "postingDays": [
+            0,
+            45,
+            200,
+            364
+          ],
+          "recyclingLimitMinor": "0",
+          "lps": [
+            {
+              "id": "LP-B",
+              "commitmentMinor": "600001",
+              "callFulfillmentPpm": 1000000
+            },
+            {
+              "id": "LP-A",
+              "commitmentMinor": "399998",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "300001",
+              "recallCallMinor": "0",
+              "expensesMinor": "1009",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "250000",
+              "recallCallMinor": "0",
+              "expensesMinor": "1009",
+              "portfolioDistributionsMinor": "10007",
+              "lpDistributionsMinor": "9001",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "100003",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "180000",
+              "lpDistributionsMinor": "170001",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "650011",
+              "lpDistributionsMinor": "640003",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            }
+          ],
+          "investments": [
+            {
+              "id": "a1",
+              "companyId": "A",
+              "kind": "initial",
+              "periodIndex": 0,
+              "amountMinor": "200003",
+              "recycledMinor": "0"
+            },
+            {
+              "id": "b1",
+              "companyId": "B",
+              "kind": "initial",
+              "periodIndex": 0,
+              "amountMinor": "50000",
+              "recycledMinor": "0"
+            },
+            {
+              "id": "a2",
+              "companyId": "A",
+              "kind": "follow_on",
+              "periodIndex": 1,
+              "amountMinor": "120001",
+              "recycledMinor": "0"
+            },
+            {
+              "id": "b2",
+              "companyId": "B",
+              "kind": "follow_on",
+              "periodIndex": 2,
+              "amountMinor": "90007",
+              "recycledMinor": "0"
+            }
+          ],
+          "marks": {
+            "portfolioNavMinor": "350003",
+            "otherAssetsMinor": "1201",
+            "accruedLiabilitiesMinor": "777",
+            "accruedCarryMinor": "30011"
+          }
+        },
+        {
+          "id": "equal-investors",
+          "note": "Three equal investors, so every odd cent is a tie that the id decides.",
+          "dates": [
+            "2026-01-01",
+            "2027-01-01",
+            "2028-01-01",
+            "2029-01-01"
+          ],
+          "postingDays": [
+            0,
+            0,
+            0
+          ],
+          "recyclingLimitMinor": "0",
+          "lps": [
+            {
+              "id": "c",
+              "commitmentMinor": "1000",
+              "callFulfillmentPpm": 1000000
+            },
+            {
+              "id": "a",
+              "commitmentMinor": "1000",
+              "callFulfillmentPpm": 1000000
+            },
+            {
+              "id": "b",
+              "commitmentMinor": "1000",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "100",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "101",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "50",
+              "lpDistributionsMinor": "50",
+              "recallableLpDistributionsMinor": "25",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "10",
+              "recallCallMinor": "25",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "200",
+              "lpDistributionsMinor": "110",
+              "recallableLpDistributionsMinor": "1",
+              "retainedForRecyclingMinor": "0"
+            }
+          ],
+          "investments": [
+            {
+              "id": "x",
+              "companyId": "X",
+              "kind": "initial",
+              "periodIndex": 0,
+              "amountMinor": "80",
+              "recycledMinor": "0"
+            }
+          ],
+          "marks": {
+            "portfolioNavMinor": "95",
+            "otherAssetsMinor": "0",
+            "accruedLiabilitiesMinor": "0",
+            "accruedCarryMinor": "0"
+          }
+        },
+        {
+          "id": "investors-who-pay-in-part",
+          "note": "One investor pays everything, one a third and one nothing.",
+          "dates": [
+            "2026-01-01",
+            "2027-01-01",
+            "2028-01-01",
+            "2029-01-01"
+          ],
+          "postingDays": [
+            10,
+            10,
+            10
+          ],
+          "recyclingLimitMinor": "0",
+          "lps": [
+            {
+              "id": "full",
+              "commitmentMinor": "500000",
+              "callFulfillmentPpm": 1000000
+            },
+            {
+              "id": "third",
+              "commitmentMinor": "300000",
+              "callFulfillmentPpm": 333333
+            },
+            {
+              "id": "none",
+              "commitmentMinor": "200000",
+              "callFulfillmentPpm": 0
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "250001",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "250001",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "90000",
+              "lpDistributionsMinor": "80000",
+              "recallableLpDistributionsMinor": "40000",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "20001",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            }
+          ],
+          "investments": [
+            {
+              "id": "x",
+              "companyId": "X",
+              "kind": "initial",
+              "periodIndex": 0,
+              "amountMinor": "150000",
+              "recycledMinor": "0"
+            },
+            {
+              "id": "y",
+              "companyId": "Y",
+              "kind": "initial",
+              "periodIndex": 1,
+              "amountMinor": "150000",
+              "recycledMinor": "0"
+            }
+          ],
+          "marks": {
+            "portfolioNavMinor": "200000",
+            "otherAssetsMinor": "0",
+            "accruedLiabilitiesMinor": "0",
+            "accruedCarryMinor": "0"
+          }
+        },
+        {
+          "id": "cash-that-is-used-twice",
+          "note": "Sales that are kept in the fund and invested again up to the limit.",
+          "dates": [
+            "2026-01-01",
+            "2027-01-01",
+            "2028-01-01",
+            "2029-01-01",
+            "2030-01-01"
+          ],
+          "postingDays": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recyclingLimitMinor": "90000",
+          "lps": [
+            {
+              "id": "LP-A",
+              "commitmentMinor": "700000",
+              "callFulfillmentPpm": 1000000
+            },
+            {
+              "id": "LP-B",
+              "commitmentMinor": "300000",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "400000",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "120000",
+              "lpDistributionsMinor": "20000",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "70000"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "60000",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "20000"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "500000",
+              "lpDistributionsMinor": "480000",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            }
+          ],
+          "investments": [
+            {
+              "id": "a1",
+              "companyId": "A",
+              "kind": "initial",
+              "periodIndex": 0,
+              "amountMinor": "330000",
+              "recycledMinor": "0"
+            },
+            {
+              "id": "b1",
+              "companyId": "B",
+              "kind": "initial",
+              "periodIndex": 1,
+              "amountMinor": "30000",
+              "recycledMinor": "30000"
+            },
+            {
+              "id": "b2",
+              "companyId": "B",
+              "kind": "follow_on",
+              "periodIndex": 2,
+              "amountMinor": "60000",
+              "recycledMinor": "60000"
+            }
+          ],
+          "marks": {
+            "portfolioNavMinor": "100000",
+            "otherAssetsMinor": "0",
+            "accruedLiabilitiesMinor": "0",
+            "accruedCarryMinor": "0"
+          }
+        },
+        {
+          "id": "costs-only",
+          "note": "A fund without any investment: nothing was paid in before fund costs.",
+          "dates": [
+            "2026-01-01",
+            "2027-01-01",
+            "2028-01-01"
+          ],
+          "postingDays": [
+            0,
+            0
+          ],
+          "recyclingLimitMinor": "0",
+          "lps": [
+            {
+              "id": "LP-A",
+              "commitmentMinor": "1000000",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "30000",
+              "recallCallMinor": "0",
+              "expensesMinor": "500",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "30000",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            }
+          ],
+          "investments": [],
+          "marks": {
+            "portfolioNavMinor": "0",
+            "otherAssetsMinor": "0",
+            "accruedLiabilitiesMinor": "0",
+            "accruedCarryMinor": "0"
+          }
+        },
+        {
+          "id": "eight-months",
+          "note": "Months of 28 to 31 days, so fees by days differ from month to month.",
+          "dates": [
+            "2027-09-01",
+            "2027-10-01",
+            "2027-11-01",
+            "2027-12-01",
+            "2028-01-01",
+            "2028-02-01",
+            "2028-03-01",
+            "2028-04-01",
+            "2028-05-01"
+          ],
+          "postingDays": [
+            0,
+            29,
+            14,
+            30,
+            0,
+            28,
+            7,
+            1
+          ],
+          "recyclingLimitMinor": "0",
+          "lps": [
+            {
+              "id": "LP-A",
+              "commitmentMinor": "7000003",
+              "callFulfillmentPpm": 1000000
+            },
+            {
+              "id": "LP-B",
+              "commitmentMinor": "2999999",
+              "callFulfillmentPpm": 999999
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "1000001",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "700001",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "3",
+              "lpDistributionsMinor": "2",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "400009",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "900000",
+              "lpDistributionsMinor": "800001",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "77",
+              "lpDistributionsMinor": "1",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            }
+          ],
+          "investments": [
+            {
+              "id": "a1",
+              "companyId": "A",
+              "kind": "initial",
+              "periodIndex": 0,
+              "amountMinor": "900000",
+              "recycledMinor": "0"
+            },
+            {
+              "id": "b1",
+              "companyId": "B",
+              "kind": "initial",
+              "periodIndex": 2,
+              "amountMinor": "600000",
+              "recycledMinor": "0"
+            },
+            {
+              "id": "a2",
+              "companyId": "A",
+              "kind": "follow_on",
+              "periodIndex": 5,
+              "amountMinor": "300000",
+              "recycledMinor": "0"
+            }
+          ],
+          "marks": {
+            "portfolioNavMinor": "1500000",
+            "otherAssetsMinor": "0",
+            "accruedLiabilitiesMinor": "0",
+            "accruedCarryMinor": "0"
+          }
+        },
+        {
+          "id": "large-amounts",
+          "note": "Amounts beyond the exact range of a binary number, and an investor without a commitment.",
+          "dates": [
+            "2026-01-01",
+            "2027-01-01",
+            "2028-01-01"
+          ],
+          "postingDays": [
+            0,
+            0
+          ],
+          "recyclingLimitMinor": "0",
+          "lps": [
+            {
+              "id": "big",
+              "commitmentMinor": "90071992547409931",
+              "callFulfillmentPpm": 1000000
+            },
+            {
+              "id": "nothing",
+              "commitmentMinor": "0",
+              "callFulfillmentPpm": 1000000
+            },
+            {
+              "id": "small",
+              "commitmentMinor": "7",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "90071992547409937",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "9007199254740995",
+              "lpDistributionsMinor": "9007199254740993",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            }
+          ],
+          "investments": [
+            {
+              "id": "a",
+              "companyId": "A",
+              "kind": "initial",
+              "periodIndex": 0,
+              "amountMinor": "81064793292668929",
+              "recycledMinor": "0"
+            }
+          ],
+          "marks": {
+            "portfolioNavMinor": "90071992547409939",
+            "otherAssetsMinor": "0",
+            "accruedLiabilitiesMinor": "0",
+            "accruedCarryMinor": "0"
+          }
+        },
+        {
+          "id": "more-owed-than-held",
+          "note": "Liabilities above everything the fund holds.",
+          "dates": [
+            "2026-01-01",
+            "2027-01-01",
+            "2028-01-01"
+          ],
+          "postingDays": [
+            0,
+            0
+          ],
+          "recyclingLimitMinor": "0",
+          "lps": [
+            {
+              "id": "LP-A",
+              "commitmentMinor": "50000",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "10000",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "500",
+              "lpDistributionsMinor": "400",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            }
+          ],
+          "investments": [
+            {
+              "id": "a",
+              "companyId": "A",
+              "kind": "initial",
+              "periodIndex": 0,
+              "amountMinor": "9000",
+              "recycledMinor": "0"
+            }
+          ],
+          "marks": {
+            "portfolioNavMinor": "100",
+            "otherAssetsMinor": "0",
+            "accruedLiabilitiesMinor": "900000",
+            "accruedCarryMinor": "0"
+          }
+        },
+        {
+          "id": "total-loss",
+          "note": "Nothing comes back and nothing remains in the portfolio.",
+          "dates": [
+            "2026-01-01",
+            "2027-01-01",
+            "2028-01-01"
+          ],
+          "postingDays": [
+            0,
+            0
+          ],
+          "recyclingLimitMinor": "0",
+          "lps": [
+            {
+              "id": "LP-A",
+              "commitmentMinor": "50000",
+              "callFulfillmentPpm": 1000000
+            }
+          ],
+          "periods": [
+            {
+              "ordinaryCallMinor": "10000",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            },
+            {
+              "ordinaryCallMinor": "0",
+              "recallCallMinor": "0",
+              "expensesMinor": "0",
+              "portfolioDistributionsMinor": "0",
+              "lpDistributionsMinor": "0",
+              "recallableLpDistributionsMinor": "0",
+              "retainedForRecyclingMinor": "0"
+            }
+          ],
+          "investments": [
+            {
+              "id": "a",
+              "companyId": "A",
+              "kind": "initial",
+              "periodIndex": 0,
+              "amountMinor": "10000",
+              "recycledMinor": "0"
+            }
+          ],
+          "marks": {
+            "portfolioNavMinor": "0",
+            "otherAssetsMinor": "0",
+            "accruedLiabilitiesMinor": "0",
+            "accruedCarryMinor": "0"
+          }
+        }
+      ],
+      "fees": [
+        {
+          "amount": "0"
+        },
+        {
+          "amount": "777"
+        },
+        {
+          "annualRatePpm": 20000
+        },
+        {
+          "annualRatePpm": 17501
+        }
+      ],
+      "reserves": [
+        "0",
+        "5000"
+      ],
+      "refusals": [
+        {
+          "id": "unknown-mode",
+          "set": [
+            [
+              [
+                "mode"
+              ],
+              "random"
+            ]
+          ],
+          "expectedErrorCode": "SCENARIO_MODE"
+        },
+        {
+          "id": "timing-without-its-mode",
+          "set": [
+            [
+              [
+                "timing"
+              ],
+              {}
+            ]
+          ],
+          "expectedErrorCode": "TIMING_NOT_APPLICABLE"
+        },
+        {
+          "id": "payment-date-missing",
+          "set": [
+            [
+              [
+                "postingDates"
+              ],
+              [
+                "2026-01-01",
+                "2027-01-01"
+              ]
+            ]
+          ],
+          "expectedErrorCode": "PERIOD_ALIGNMENT"
+        },
+        {
+          "id": "payment-date-after-its-period",
+          "set": [
+            [
+              [
+                "postingDates",
+                2
+              ],
+              "2029-01-01"
+            ]
+          ],
+          "expectedErrorCode": "POSTING_DATE_OUTSIDE_PERIOD"
+        },
+        {
+          "id": "negative-reserve",
+          "set": [
+            [
+              [
+                "minimumLiquidityMinor",
+                0
+              ],
+              "-1"
+            ]
+          ],
+          "expectedErrorCode": "NEGATIVE_DOMAIN"
+        },
+        {
+          "id": "two-fee-rules",
+          "set": [
+            [
+              [
+                "feeTerms",
+                "annualRatePpm"
+              ],
+              20000
+            ]
+          ],
+          "expectedErrorCode": "CONTRADICTORY_FEE_TERMS"
+        },
+        {
+          "id": "fee-amount-missing",
+          "set": [
+            [
+              [
+                "feeTerms",
+                "amountsMinor"
+              ],
+              [
+                "50",
+                "50"
+              ]
+            ]
+          ],
+          "expectedErrorCode": "CONTRADICTORY_FEE_TERMS"
+        },
+        {
+          "id": "unknown-fee-rule",
+          "set": [
+            [
+              [
+                "feeTerms",
+                "method"
+              ],
+              "invested_capital"
+            ]
+          ],
+          "expectedErrorCode": "FEE_POLICY"
+        },
+        {
+          "id": "investment-listed-twice",
+          "set": [
+            [
+              [
+                "investmentDetails",
+                1,
+                "id"
+              ],
+              "a"
+            ]
+          ],
+          "expectedErrorCode": "DUPLICATE_INVESTMENT"
+        },
+        {
+          "id": "investment-of-nothing",
+          "set": [
+            [
+              [
+                "investmentDetails",
+                0,
+                "amountMinor"
+              ],
+              "0"
+            ]
+          ],
+          "expectedErrorCode": "INVESTMENT_TERMS"
+        },
+        {
+          "id": "more-reused-than-invested",
+          "set": [
+            [
+              [
+                "investmentDetails",
+                0,
+                "recycledMinor"
+              ],
+              "401"
+            ]
+          ],
+          "expectedErrorCode": "INVESTMENT_TERMS"
+        },
+        {
+          "id": "unknown-kind-of-investment",
+          "set": [
+            [
+              [
+                "investmentDetails",
+                1,
+                "kind"
+              ],
+              "bridge"
+            ]
+          ],
+          "expectedErrorCode": "INVESTMENT_KIND"
+        },
+        {
+          "id": "two-first-investments",
+          "set": [
+            [
+              [
+                "investmentDetails",
+                1,
+                "kind"
+              ],
+              "initial"
+            ]
+          ],
+          "expectedErrorCode": "DUPLICATE_INITIAL_INVESTMENT"
+        },
+        {
+          "id": "second-round-without-a-first",
+          "set": [
+            [
+              [
+                "investmentDetails",
+                1,
+                "companyId"
+              ],
+              "B"
+            ]
+          ],
+          "expectedErrorCode": "FOLLOW_ON_BEFORE_INITIAL"
+        },
+        {
+          "id": "marks-of-another-day",
+          "set": [
+            [
+              [
+                "valuation",
+                "date"
+              ],
+              "2028-12-31"
+            ]
+          ],
+          "expectedErrorCode": "VALUATION_HORIZON"
+        },
+        {
+          "id": "negative-mark",
+          "set": [
+            [
+              [
+                "valuation",
+                "portfolioNavMinor"
+              ],
+              "-1"
+            ]
+          ],
+          "expectedErrorCode": "NEGATIVE_DOMAIN"
+        },
+        {
+          "id": "call-above-commitment",
+          "set": [
+            [
+              [
+                "plan",
+                "periods",
+                0,
+                "ordinaryCallMinor"
+              ],
+              "1001"
+            ]
+          ],
+          "expectedErrorCode": "CALL_CAPACITY_EXCEEDED"
+        },
+        {
+          "id": "recall-above-recallable",
+          "set": [
+            [
+              [
+                "plan",
+                "periods",
+                2,
+                "recallCallMinor"
+              ],
+              "41"
+            ]
+          ],
+          "expectedErrorCode": "CALL_CAPACITY_EXCEEDED"
+        },
+        {
+          "id": "recallable-above-paid",
+          "set": [
+            [
+              [
+                "plan",
+                "periods",
+                1,
+                "recallableLpDistributionsMinor"
+              ],
+              "101"
+            ]
+          ],
+          "expectedErrorCode": "RECALLABLE_EXCEEDS_DISTRIBUTION"
+        },
+        {
+          "id": "kept-above-sales",
+          "set": [
+            [
+              [
+                "plan",
+                "periods",
+                1,
+                "retainedForRecyclingMinor"
+              ],
+              "301"
+            ]
+          ],
+          "expectedErrorCode": "RECYCLING_DOUBLE_COUNT"
+        },
+        {
+          "id": "reuse-above-limit",
+          "set": [
+            [
+              [
+                "plan",
+                "recyclingLimitMinor"
+              ],
+              "149"
+            ]
+          ],
+          "expectedErrorCode": "RECYCLING_LIMIT"
+        },
+        {
+          "id": "reuse-of-nothing-kept",
+          "set": [
+            [
+              [
+                "plan",
+                "periods",
+                1,
+                "retainedForRecyclingMinor"
+              ],
+              "149"
+            ]
+          ],
+          "expectedErrorCode": "RECYCLING_SOURCE_EXHAUSTED"
+        },
+        {
+          "id": "investment-after-its-period",
+          "set": [
+            [
+              [
+                "plan",
+                "investmentPeriodEndExclusive"
+              ],
+              "2028-12-31"
+            ]
+          ],
+          "expectedErrorCode": "INVESTMENT_PERIOD_EXCEEDED"
+        },
+        {
+          "id": "reuse-after-its-period",
+          "set": [
+            [
+              [
+                "plan",
+                "recyclingEndExclusive"
+              ],
+              "2028-12-31"
+            ]
+          ],
+          "expectedErrorCode": "RECYCLING_PERIOD_EXCEEDED"
+        },
+        {
+          "id": "gap-between-periods",
+          "set": [
+            [
+              [
+                "plan",
+                "periods",
+                1,
+                "startDate"
+              ],
+              "2027-01-02"
+            ]
+          ],
+          "expectedErrorCode": "PERIOD_BOUNDARY"
+        },
+        {
+          "id": "no-commitment",
+          "set": [
+            [
+              [
+                "plan",
+                "lps",
+                0,
+                "commitmentMinor"
+              ],
+              "0"
+            ]
+          ],
+          "expectedErrorCode": "POSITIVE_COMMITMENT_REQUIRED"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m39.py from the declared conventions of fund-cash-model-1.0.0: a call is shared by what each investor has not yet been called for, a payment by original commitments, whole minor units go to the largest remainders and then by id; what an investor pays is its share times its rate of payment, rounded half to even; balances are running totals; fees are days over 365; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 50,
+      "description": "Every hand-derived check of the frozen fund-cash-plan-2026-12-27 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "state-mismatch-count",
+      "metricId": "state-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed executions whose plan status, largest gap, lowest or last balance or first gap date differs from the recomputation, or a case of the grid outside the refusal list that returns an error"
+    },
+    {
+      "id": "cash-table-mismatch-count",
+      "metricId": "cash-table-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Fields of the cash table that differ from the running totals of the plan"
+    },
+    {
+      "id": "investor-mismatch-count",
+      "metricId": "investor-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Calls, payments, distributions, open calls, unfunded or recallable amounts of one investor in one period that differ from the recomputation, or shares that do not add up to the total"
+    },
+    {
+      "id": "fee-mismatch-count",
+      "metricId": "fee-mismatch-count",
+      "unit": "periods",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Fees whose exact amount, posted amount or rounding difference differs"
+    },
+    {
+      "id": "return-mismatch-count",
+      "metricId": "return-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Multiples, states, reasons, dated flows or the bridge of the net asset value that differ from the exact recomputation, or a yearly rate at which the present value of the flows does not change sign within 1e-10"
+    },
+    {
+      "id": "list-order-dependence-count",
+      "metricId": "list-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which listing the investors and the investments in reverse order changes a result"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a result"
+    },
+    {
+      "metricId": "unfunded-count",
+      "unit": "executions",
+      "method": "computed executions with a gap in at least one period"
+    },
+    {
+      "metricId": "unique-rate-count",
+      "unit": "returns",
+      "method": "series with one yearly rate"
+    },
+    {
+      "metricId": "forecast-error",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted record of a realised fund is part of this study"
+    }
+  ]
+}

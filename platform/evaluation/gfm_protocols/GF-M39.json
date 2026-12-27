@@ -1,0 +1,266 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M39",
+  "version": "v1",
+  "title": "Cash, investor accounts and returns of a planned fund against a recomputation from the plan",
+  "registeredAt": "2026-12-27T16:30:18Z",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Does the fund cash model keep every cent of a planned fund, share calls and payments among the investors by its declared rules, and report multiples and rates that follow from the plan?",
+    "rationale": "A lost amount, a wrong share or a rate that does not belong to the cash flows would mislead a reader about whether a fund can pay and what an investor receives."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, state-mismatch-count, cash-table-mismatch-count, investor-mismatch-count, fee-mismatch-count, return-mismatch-count, list-order-dependence-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one balance, share, fee, multiple, rate, state or refusal differs from the recomputation."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against an independent recomputation on public synthetic fund plans.",
+    "prohibited": [
+      "Issuing a capital call",
+      "Evidence that a plan or a mark is likely"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "fund-cash-plan-2026-12-27",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed fund plans and marks; no market or customer data",
+        "snapshotSha256": "db9ef9ab5a4a39da612c4bafc2a8ce6589a8bcdce465a37d2898acc343e3defd"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "Written before any grid case was run. An earlier text of this plan also covered late-payment paths; the registry refused it before anything was executed, because the model names its random generator only in its answers, and the paths were taken out. A draft of the measuring code existed by then, but had given no result. The 50 checks of the reference study were known to pass, and the source of the engine had been read."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Exact comparison of supplied records: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen fund-cash-plan-2026-12-27 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "state-mismatch-count",
+      "unit": "executions",
+      "description": "Computed executions whose plan status, largest gap, lowest or last balance or first gap date differs from the recomputation, or a case of the grid outside the refusal list that returns an error",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "cash-table-mismatch-count",
+      "unit": "fields",
+      "description": "Fields of the cash table that differ from the running totals of the plan",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "investor-mismatch-count",
+      "unit": "fields",
+      "description": "Calls, payments, distributions, open calls, unfunded or recallable amounts of one investor in one period that differ from the recomputation, or shares that do not add up to the total",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "fee-mismatch-count",
+      "unit": "periods",
+      "description": "Fees whose exact amount, posted amount or rounding difference differs",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "return-mismatch-count",
+      "unit": "fields",
+      "description": "Multiples, states, reasons, dated flows or the bridge of the net asset value that differ from the exact recomputation, or a yearly rate at which the present value of the flows does not change sign within 1e-10",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "list-order-dependence-count",
+      "unit": "executions",
+      "description": "Grid executions in which listing the investors and the investments in reverse order changes a result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return a result",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "unfunded-count",
+      "unit": "executions",
+      "description": "computed executions with a gap in at least one period",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "unique-rate-count",
+      "unit": "returns",
+      "description": "series with one yearly rate",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "forecast-error",
+      "unit": "ratio",
+      "description": "unavailable: no permitted record of a realised fund is part of this study",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "recomputation in gfm_measures/gf_m39.py from the declared conventions of fund-cash-model-1.0.0: a call is shared by what each investor has not yet been called for, a payment by original commitments, whole minor units go to the largest remainders and then by id; what an investor pays is its share times its rate of payment, rounded half to even; balances are running totals; fees are days over 365; the study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 50,
+      "description": "Every hand-derived check of the frozen fund-cash-plan-2026-12-27 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "state-mismatch-count",
+      "metricId": "state-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed executions whose plan status, largest gap, lowest or last balance or first gap date differs from the recomputation, or a case of the grid outside the refusal list that returns an error",
+      "basis": "exact_invariant",
+      "rationale": "All follow from the balances."
+    },
+    {
+      "id": "cash-table-mismatch-count",
+      "metricId": "cash-table-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Fields of the cash table that differ from the running totals of the plan",
+      "basis": "exact_invariant",
+      "rationale": "Amounts are whole minor units."
+    },
+    {
+      "id": "investor-mismatch-count",
+      "metricId": "investor-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Calls, payments, distributions, open calls, unfunded or recallable amounts of one investor in one period that differ from the recomputation, or shares that do not add up to the total",
+      "basis": "exact_invariant",
+      "rationale": "The sharing rule is stated exactly."
+    },
+    {
+      "id": "fee-mismatch-count",
+      "metricId": "fee-mismatch-count",
+      "unit": "periods",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Fees whose exact amount, posted amount or rounding difference differs",
+      "basis": "exact_invariant",
+      "rationale": "A fee is a fraction of the commitment by days."
+    },
+    {
+      "id": "return-mismatch-count",
+      "metricId": "return-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Multiples, states, reasons, dated flows or the bridge of the net asset value that differ from the exact recomputation, or a yearly rate at which the present value of the flows does not change sign within 1e-10",
+      "basis": "exact_invariant",
+      "rationale": "Multiples are exact fractions, and a rate belongs to its flows."
+    },
+    {
+      "id": "list-order-dependence-count",
+      "metricId": "list-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which listing the investors and the investments in reverse order changes a result",
+      "basis": "exact_invariant",
+      "rationale": "The order of a list has no meaning."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "basis": "exact_invariant",
+      "rationale": "Records that are missing or not supported must stop the calculation with their own code."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M39@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic plans only: a passed criterion says nothing about whether a plan or a mark is plausible",
+    "Late-payment paths (the seeded timing mode) are not part of this experiment",
+    "Balances are checked at the end of each period and not within it; no waterfall, paid carry or financing is part of the model",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M39.json",
+    "sha256": "c36883b36ed49ffb95137909035c839fa8cd3107f50a3f3ed980aa570442f22b"
+  }
+}
