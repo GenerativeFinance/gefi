@@ -1,0 +1,673 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-27",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Exact comparison of supplied records: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256, and the grid written in this protocol; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed cash flows and residual values; no fund, investor or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded, all at zero mismatches, plus the reference-check count fixed when the study was frozen. Amounts and multiples are compared exactly. A yearly return cannot be written exactly, so it is judged by the net present value it gives: the reported interval must hold a change of sign and the exported rate must meet the residual limit that the engine states, both evaluated with 120 digits. The number of returns by state is descriptive. Agreement with audited fund reports has no permitted data and is registered unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M40",
+  "issue": 152,
+  "modelDefinitionId": "model-fund-performance-engine",
+  "engine": "gefi_quant.fund_performance_101",
+  "population": {
+    "study": "fund-performance-101-2026-12-27",
+    "inputSha256": "56a70b366d8b55db9c13be7bfd505c3eb01778d58b061a4ed2f187b8e35bcd61",
+    "caseIds": [
+      "one-year-gross-net",
+      "two-year-stale-warning",
+      "zero-paid-in-undefined",
+      "multiple-sign-changes",
+      "stale-mark-blocks",
+      "fx-required",
+      "later-call-and-interim-distribution"
+    ],
+    "perturbationGrid": {
+      "base": "one-year-gross-net",
+      "structures": [
+        {
+          "id": "seven-years",
+          "note": "A fund with calls and distributions on uneven dates, two flows on one day, and a leap day. The gross and net dates differ.",
+          "asOfDate": "2026-12-31",
+          "gross": {
+            "residualValueMinor": "4210377",
+            "markDate": "2026-12-16",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2020-02-29",
+                "contributionMinor": "1000000",
+                "distributionMinor": "0"
+              },
+              {
+                "id": "b",
+                "date": "2020-09-30",
+                "contributionMinor": "750001",
+                "distributionMinor": "0"
+              },
+              {
+                "id": "c",
+                "date": "2021-06-15",
+                "contributionMinor": "1250000",
+                "distributionMinor": "0"
+              },
+              {
+                "id": "d",
+                "date": "2021-06-15",
+                "contributionMinor": "0",
+                "distributionMinor": "90000"
+              },
+              {
+                "id": "e",
+                "date": "2022-11-11",
+                "contributionMinor": "400000",
+                "distributionMinor": "33333"
+              },
+              {
+                "id": "f",
+                "date": "2023-03-01",
+                "contributionMinor": "0",
+                "distributionMinor": "612345"
+              },
+              {
+                "id": "g",
+                "date": "2024-02-29",
+                "contributionMinor": "0",
+                "distributionMinor": "777777"
+              },
+              {
+                "id": "h",
+                "date": "2025-08-31",
+                "contributionMinor": "0",
+                "distributionMinor": "1"
+              },
+              {
+                "id": "i",
+                "date": "2026-10-01",
+                "contributionMinor": "0",
+                "distributionMinor": "500000"
+              }
+            ]
+          },
+          "net": {
+            "residualValueMinor": "3650012",
+            "markDate": "2026-12-16",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2020-03-14",
+                "contributionMinor": "1100000",
+                "distributionMinor": "0"
+              },
+              {
+                "id": "b",
+                "date": "2020-10-14",
+                "contributionMinor": "800000",
+                "distributionMinor": "0"
+              },
+              {
+                "id": "c",
+                "date": "2021-06-29",
+                "contributionMinor": "1310000",
+                "distributionMinor": "0"
+              },
+              {
+                "id": "d",
+                "date": "2022-11-25",
+                "contributionMinor": "450000",
+                "distributionMinor": "0"
+              },
+              {
+                "id": "e",
+                "date": "2023-03-20",
+                "contributionMinor": "0",
+                "distributionMinor": "540000"
+              },
+              {
+                "id": "f",
+                "date": "2024-03-20",
+                "contributionMinor": "0",
+                "distributionMinor": "690000"
+              },
+              {
+                "id": "g",
+                "date": "2026-10-20",
+                "contributionMinor": "0",
+                "distributionMinor": "410000"
+              }
+            ]
+          }
+        },
+        {
+          "id": "loss-and-even",
+          "note": "Gross gets back exactly what was paid in, so the return is zero. Net loses most of its money.",
+          "asOfDate": "2026-12-31",
+          "gross": {
+            "residualValueMinor": "600",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2024-01-01",
+                "contributionMinor": "700",
+                "distributionMinor": "0"
+              },
+              {
+                "id": "b",
+                "date": "2025-01-01",
+                "contributionMinor": "300",
+                "distributionMinor": "0"
+              },
+              {
+                "id": "c",
+                "date": "2025-07-01",
+                "contributionMinor": "0",
+                "distributionMinor": "400"
+              }
+            ]
+          },
+          "net": {
+            "residualValueMinor": "7",
+            "markDate": "2026-12-01",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2024-01-01",
+                "contributionMinor": "700",
+                "distributionMinor": "0"
+              },
+              {
+                "id": "b",
+                "date": "2025-01-01",
+                "contributionMinor": "300",
+                "distributionMinor": "0"
+              },
+              {
+                "id": "c",
+                "date": "2025-07-01",
+                "contributionMinor": "0",
+                "distributionMinor": "11"
+              }
+            ]
+          }
+        },
+        {
+          "id": "several-signs",
+          "note": "Money goes in, out and in again: more than one return can exist. The net series has three changes of sign.",
+          "asOfDate": "2026-12-31",
+          "gross": {
+            "residualValueMinor": "0",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2023-01-01",
+                "contributionMinor": "100",
+                "distributionMinor": "0"
+              },
+              {
+                "id": "b",
+                "date": "2024-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "230"
+              },
+              {
+                "id": "c",
+                "date": "2024-12-31",
+                "contributionMinor": "132",
+                "distributionMinor": "0"
+              }
+            ]
+          },
+          "net": {
+            "residualValueMinor": "1716",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2023-01-01",
+                "contributionMinor": "1000",
+                "distributionMinor": "0"
+              },
+              {
+                "id": "b",
+                "date": "2024-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "3600"
+              },
+              {
+                "id": "c",
+                "date": "2024-12-31",
+                "contributionMinor": "4310",
+                "distributionMinor": "0"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nothing-back-and-nothing-in",
+          "note": "Gross never gets money back. Net pays nothing in and still receives money.",
+          "asOfDate": "2026-12-31",
+          "gross": {
+            "residualValueMinor": "0",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2024-01-01",
+                "contributionMinor": "700",
+                "distributionMinor": "0"
+              }
+            ]
+          },
+          "net": {
+            "residualValueMinor": "5",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2025-01-01",
+                "contributionMinor": "0",
+                "distributionMinor": "50"
+              }
+            ]
+          }
+        },
+        {
+          "id": "no-records",
+          "note": "No flow at all. Net has a residual value only.",
+          "asOfDate": "2026-12-31",
+          "gross": {
+            "residualValueMinor": "0",
+            "markDate": "2026-12-31",
+            "flows": []
+          },
+          "net": {
+            "residualValueMinor": "9",
+            "markDate": "2026-12-31",
+            "flows": []
+          }
+        },
+        {
+          "id": "one-day",
+          "note": "Every flow is on the as-of date, so the flows net to one amount or to zero.",
+          "asOfDate": "2026-12-31",
+          "gross": {
+            "residualValueMinor": "40",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2026-12-31",
+                "contributionMinor": "100",
+                "distributionMinor": "0"
+              },
+              {
+                "id": "b",
+                "date": "2026-12-31",
+                "contributionMinor": "0",
+                "distributionMinor": "60"
+              }
+            ]
+          },
+          "net": {
+            "residualValueMinor": "90",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2026-12-31",
+                "contributionMinor": "100",
+                "distributionMinor": "0"
+              }
+            ]
+          }
+        },
+        {
+          "id": "outside-the-bounds",
+          "note": "Thirty days: a loss to one unit of a billion, and a gain from one unit to a billion. Both yearly returns lie outside the bounds.",
+          "asOfDate": "2026-12-31",
+          "gross": {
+            "residualValueMinor": "1",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2026-12-01",
+                "contributionMinor": "1000000000",
+                "distributionMinor": "0"
+              }
+            ]
+          },
+          "net": {
+            "residualValueMinor": "1000000000",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2026-12-01",
+                "contributionMinor": "1",
+                "distributionMinor": "0"
+              }
+            ]
+          }
+        },
+        {
+          "id": "steep-inside-the-bounds",
+          "note": "The same thirty days with a result inside the bounds: twelve-fold growth, and a loss of ninety percent.",
+          "asOfDate": "2026-12-31",
+          "gross": {
+            "residualValueMinor": "12000",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2026-12-01",
+                "contributionMinor": "1000",
+                "distributionMinor": "0"
+              }
+            ]
+          },
+          "net": {
+            "residualValueMinor": "100",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2026-12-01",
+                "contributionMinor": "1000",
+                "distributionMinor": "0"
+              }
+            ]
+          }
+        },
+        {
+          "id": "largest-amounts",
+          "note": "Amounts near the largest that a record can hold.",
+          "asOfDate": "2026-12-31",
+          "gross": {
+            "residualValueMinor": "4611686018427387904",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "a",
+                "date": "2016-12-31",
+                "contributionMinor": "4000000000000000001",
+                "distributionMinor": "0"
+              },
+              {
+                "id": "b",
+                "date": "2021-06-30",
+                "contributionMinor": "0",
+                "distributionMinor": "4000000000000000000"
+              }
+            ]
+          },
+          "net": {
+            "residualValueMinor": "9000000000000000000",
+            "markDate": "2026-12-31",
+            "flows": [
+              {
+                "id": "a",
+                "date": "1996-12-31",
+                "contributionMinor": "9000000000000000000",
+                "distributionMinor": "0"
+              }
+            ]
+          }
+        }
+      ],
+      "markRules": [
+        {
+          "maxMarkAgeDays": 3660,
+          "stalePolicy": "block"
+        },
+        {
+          "maxMarkAgeDays": 14,
+          "stalePolicy": "allow_with_warning"
+        }
+      ],
+      "moneyScales": [
+        "3",
+        "1000"
+      ],
+      "scaledStructures": [
+        "seven-years",
+        "loss-and-even",
+        "several-signs",
+        "nothing-back-and-nothing-in",
+        "no-records",
+        "one-day",
+        "steep-inside-the-bounds"
+      ],
+      "refusals": [
+        {
+          "id": "other-mark-policy",
+          "change": {
+            "markPolicy": "revalue"
+          },
+          "expectedErrorCode": "PERFORMANCE_POLICY"
+        },
+        {
+          "id": "other-stale-policy",
+          "change": {
+            "stalePolicy": "ignore"
+          },
+          "expectedErrorCode": "PERFORMANCE_POLICY"
+        },
+        {
+          "id": "net-labelled-as-gross",
+          "net": {
+            "basis": "portfolio_before_fund_fees_expenses_carry"
+          },
+          "expectedErrorCode": "GROSS_NET_BASIS"
+        },
+        {
+          "id": "mark-of-tomorrow",
+          "gross": {
+            "markDate": "2027-01-02"
+          },
+          "expectedErrorCode": "FUTURE_MARK"
+        },
+        {
+          "id": "mark-too-old",
+          "net": {
+            "markDate": "2026-12-31"
+          },
+          "expectedErrorCode": "STALE_MARK"
+        },
+        {
+          "id": "flow-of-tomorrow",
+          "grossFlow": {
+            "date": "2027-01-02"
+          },
+          "expectedErrorCode": "FUTURE_CASHFLOW"
+        },
+        {
+          "id": "flow-in-another-currency",
+          "netFlow": {
+            "currency": "EUR"
+          },
+          "expectedErrorCode": "FX_REQUIRED"
+        },
+        {
+          "id": "flow-listed-twice",
+          "grossFlow": {
+            "id": "exit"
+          },
+          "expectedErrorCode": "DUPLICATE_FLOW"
+        },
+        {
+          "id": "negative-call",
+          "grossFlow": {
+            "contributionMinor": "-1"
+          },
+          "expectedErrorCode": "NEGATIVE_DOMAIN"
+        },
+        {
+          "id": "negative-residual-value",
+          "net": {
+            "residualValueMinor": "-1"
+          },
+          "expectedErrorCode": "NEGATIVE_DOMAIN"
+        },
+        {
+          "id": "age-limit-too-long",
+          "change": {
+            "maxMarkAgeDays": 3661
+          },
+          "expectedErrorCode": "INVALID_INTEGER"
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m40.py from the declared conventions of fund-performance-1.0.1: paid in and distributed are sums over all flows; DPI, RVPI and TVPI divide distributions, residual value and their sum by all paid in, and do not exist when nothing is paid in; flows of one day net, and the residual value is added on the as-of date; the yearly return r makes the sum of amount / (1 + r)^(days / 365) zero, counted from the first date with money; no change of sign gives no return, more than one gives unavailable, and exactly one gives a unique return unless it lies outside growth of e^-32 to e^32 a year; the study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 62,
+      "description": "Every hand-derived check of the frozen fund-performance-101-2026-12-27 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "money-mismatch-count",
+      "metricId": "money-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per computed series: paidInMinor, distributedMinor, residualValueMinor, cashDates or sourceFlowIds differing from the recomputation, or a case of the grid outside the refusal list that returns an error"
+    },
+    {
+      "id": "multiple-mismatch-count",
+      "metricId": "multiple-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per computed series: dpi, rvpi, tvpi or moic differing from the exact fraction, or present when nothing is paid in"
+    },
+    {
+      "id": "return-state-mismatch-count",
+      "metricId": "return-state-mismatch-count",
+      "unit": "series",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per computed series: a state of the yearly return other than the one that the signs of the dated amounts give"
+    },
+    {
+      "id": "return-mismatch-count",
+      "metricId": "return-mismatch-count",
+      "unit": "series",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per unique return: an interval wider than 1e-12, an interval whose ends do not lie on both sides of zero net present value (an end within 1e-30 minor units counts as zero), an exported rate that is not one of the ends, a net present value at the exported rate above 1e-8 minor units, or a reported residual further than 1e-30 from it"
+    },
+    {
+      "id": "mark-and-date-mismatch-count",
+      "metricId": "mark-and-date-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per computed execution: age or state of a mark, or a field of periodAlignment, differing from the recomputation"
+    },
+    {
+      "id": "identity-residual-max",
+      "metricId": "identity-residual-max",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed series of |DPI + RVPI - TVPI| and of the reported tvpiIdentityResidual"
+    },
+    {
+      "id": "flow-order-dependence-count",
+      "metricId": "flow-order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions whose output changes when the flows of both series are listed in reverse order"
+    },
+    {
+      "id": "series-independence-mismatch-count",
+      "metricId": "series-independence-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which exchanging the numbers of the gross and net series does not exchange their results"
+    },
+    {
+      "id": "money-homogeneity-mismatch-count",
+      "metricId": "money-homogeneity-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Grid executions in which multiplying every money amount by k changes a multiple or a state of the return, or gives a return interval that does not touch the first one"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "computed-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid that return a result"
+    },
+    {
+      "metricId": "unique-return-count",
+      "unit": "series",
+      "method": "computed series with one yearly return"
+    },
+    {
+      "metricId": "unavailable-return-count",
+      "unit": "series",
+      "method": "computed series with more than one change of sign, for which no return is given"
+    },
+    {
+      "metricId": "return-outside-bounds-count",
+      "unit": "series",
+      "method": "computed series whose only return lies outside the declared bounds"
+    },
+    {
+      "metricId": "audited-report-agreement",
+      "unit": "ratio",
+      "availability": "unavailable: no audited fund report is permitted here; every flow is hand-built"
+    },
+    {
+      "metricId": "benchmark-comparison",
+      "unit": "ratio",
+      "availability": "unavailable: no authorized benchmark series exists"
+    }
+  ]
+}
