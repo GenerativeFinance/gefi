@@ -2,7 +2,7 @@
 
 Issue #1543. The register records who relies on an activated model version, for which purpose and under which
 thresholds, and it stops showing a claim when its support fails. It lives in `apps/api/src/model-use.ts` and migration
-`0050_model_use`. It has HTTP routes but no screen or scheduled job yet, and its tests use synthetic data only.
+`0050_model_use`. It has HTTP routes and a project screen, but no scheduled job yet. Its tests use synthetic data only.
 
 ## Flow
 
@@ -64,3 +64,21 @@ All are under `/v1/projects/{projectId}/model-uses`. The route checks the organi
 | `POST /{useId}/presentations` | What a reader may see for one purpose. An unapproved purpose is recorded |
 
 The support role has no access. Reviewers may validate, reinstate, read and object. Viewers may read and object.
+
+## Screen
+
+`/workspace/model-uses` lists a project's uses, those needing attention first, and opens one. The address holds the project and the use. The page reads the register each time and keeps nothing after access ends or the project changes.
+
+- **Steps.** Approve, suspend, record a remediation, reinstate and object. The page offers a step only when the role, the person and the history allow it. The register checks again, and each refusal is shown in words.
+- **Lost answers.** If the answer to a step is lost, the page reads the use again before it offers any step, and says whether the step is in the history.
+- **Results.** A reader chooses a purpose and sees the current result, a labelled fallback or the reason nothing is shown. The release list leaves out the claim text, so it cannot reveal a withheld result.
+- **API only.** Registering thresholds and uses, recording observations, and scheduling or issuing releases.
+
+Limits:
+
+- People appear by user ID, because no route gives a project member their colleagues' names.
+- The register returns the threshold set's version and digest, not its limits. Only a limit that was missed or could not be judged appears, in the evidence or the case.
+- A missed review or expired evidence shows as a suspension, because the register suspends on the next read. The list cannot name the cause; the open case does.
+- The reviewer role can call these routes but not `GET /v1/auth/me` or `GET /v1/projects`, which every workspace page needs. A reviewer therefore cannot open the screen yet.
+
+Browser check: `pnpm --filter @gefi/web test:project-model-uses-browser` after a web build. It runs the real routes and rules on an in-memory store.

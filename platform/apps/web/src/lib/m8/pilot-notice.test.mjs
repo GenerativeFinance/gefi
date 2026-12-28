@@ -41,7 +41,7 @@ test("the visibility of every navigation entry in each mode", () => {
     ["Projects", "/workspace/access"], ["Venture round pack", "/venture-round-pack"], ["Run record", "/workspace/runs"], ["Evidence review", "/reviews/bundle"]]]]);
   const hidden = SEARCH_PAGES.filter((item) => !pages.some((page) => page.key === item.key)).map((item) => item.key);
   assert.deepEqual(hidden, ["home", "data", "conn", "provider-proposals", "rights", "connector-recovery", "registry", "authorized-models", "builder", "scenario",
-    "eval", "market", "review", "authorized-cash", "cases", "evidence", "portfolio", "reports", "collab", "funding", "learn", "admin", "activity", "fed", "deploy", "jobs", "monitor"]);
+    "eval", "market", "review", "authorized-cash", "model-uses", "cases", "evidence", "portfolio", "reports", "collab", "funding", "learn", "admin", "activity", "fed", "deploy", "jobs", "monitor"]);
   // Search cannot find what the sidebar hides.
   for (const word of ["marketplace", "federations", "admin", "models"]) assert.deepEqual(searchDestinations(word, pages), [], word);
   assert.deepEqual(searchDestinations("review", pages).map((item) => item.href), ["/reviews/bundle"]);

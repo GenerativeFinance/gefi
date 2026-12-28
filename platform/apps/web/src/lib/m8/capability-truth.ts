@@ -27,6 +27,7 @@ export const OWNER_API_READERS: readonly Readonly<{ route: string; page: string;
   { route: "/workspace", page: "apps/web/src/app/(services)/workspace/page.tsx", reader: "CalculationReader", call: "GET /v1/calculations/{id}" },
   { route: "/workspace/access", page: "apps/web/src/app/(services)/workspace/access/page.tsx", reader: "WorkspaceAccessPanel", call: "GET /v1/auth/me, /v1/projects" },
   { route: "/workspace/models", page: "apps/web/src/app/(services)/workspace/models/page.tsx", reader: "ProjectModelRegistry", call: "GET /v1/auth/me, /v1/projects" },
+  { route: "/workspace/model-uses", page: "apps/web/src/app/(services)/workspace/model-uses/page.tsx", reader: "ProjectModelUses", call: "GET /v1/auth/me, /v1/projects; /v1/projects/{id}/model-uses/**" },
   { route: "/workspace/runs", page: "apps/web/src/app/(services)/workspace/runs/page.tsx", reader: "RunRecordView", call: "GET /v1/projects/{id}/runs/{id}, attempts, receipts, evidence-reviews; POST model-registry runs and replays" },
   { route: "/admin", page: "apps/web/src/app/(workspace)/admin/page.tsx", reader: "WorkspaceAccessPanel", call: "GET /v1/auth/me, /v1/projects" },
   { route: "/venture-round-pack", page: "apps/web/src/app/(workspace)/venture-round-pack/page.tsx", reader: "RoundPackView", call: "POST /v1/projects/{id}/model-registry/{version}/runs; GET /v1/projects/{id}/runs, attempts, evidence, receipts" },
@@ -51,7 +52,7 @@ export const OWNER_API_READER_EXCEPTIONS: Readonly<Record<string, string>> = {
   "/admin": "Mounts the /workspace/access panel (WorkspaceAccessPanel); the register records that reader once, under /workspace/access.",
 };
 
-const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen"];
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one", "Twenty-two", "Twenty-three", "Twenty-four"];
 const routeCount = (n: number) => `${COUNT_WORDS[n] ?? String(n)} routes`;
 const viaProxy = OWNER_API_READERS.filter((r) => r.route !== "/workspace").length;
 
