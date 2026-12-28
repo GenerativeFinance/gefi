@@ -1,6 +1,6 @@
 # Model inventory
 
-A snapshot at `583654ec3`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
+A snapshot at `391a1aee7`, printed by `python3 ci/model_inventory.py`. Run that for the current state.
 
 Every entry is copied or counted from the repository. It shows what exists, not whether a model is right.
 
@@ -75,8 +75,8 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M54 | Reversal Detector (Trading / Directional) | #166 | 1 | reference studies only | 3 | none | recorded results only | 7 | 46 | no registered experiment; no API version |
 | GF-M55 | Global Macro Signal Engine (Trading / Directional) | #167 | 3 | experiment passed | 3 | `macro-signal-1_2_0` | `/workspace/models` | 9 | 66 | none |
 | GF-M56 | Carry Trade Optimizer (Trading / Directional) | #168 | 2 | reference studies only | 2 | none | recorded results only | 10 | 59 | no registered experiment; no API version |
-| GF-M57 | Statistical Arbitrage Engine (Trading / Arbitrage) | #169 | 1 | experiment passed | 4 | `stat-arb-causal-1_0_0` | `/workspace/models` | 5 | 0 | none |
-| GF-M58 | Pairs Trading Engine (Trading / Arbitrage) | #170 | 3 | experiment passed | 3 | `pairs-financing-ledger-1_1_0` | `/workspace/models` | 7 | 0 | none |
+| GF-M57 | Statistical Arbitrage Engine (Trading / Arbitrage) | #169 | 1 | experiment passed | 4 | `stat-arb-causal-1_0_0` | `/workspace/models` | 6 | 44 | none |
+| GF-M58 | Pairs Trading Engine (Trading / Arbitrage) | #170 | 3 | experiment passed | 3 | `pairs-financing-ledger-1_1_0` | `/workspace/models` | 8 | 72 | none |
 | GF-M59 | Convertible Arbitrage Modeler (Trading / Arbitrage) | #171 | 1 | reference studies only | 2 | none | recorded results only | 3 | 0 | no registered experiment; no API version |
 | GF-M60 | Fixed Income Arbitrage Engine (Trading / Arbitrage) | #172 | 2 | experiment passed | 3 | `fixed-income-arb-1_0_1` | `/workspace/models` | 5 | 0 | none |
 | GF-M61 | Merger Arbitrage Tracker (Trading / Arbitrage) | #173 | 1 | experiment passed | 2 | `merger-arbitrage-spread-1_0_0` | `/workspace/models` | 4 | 47 | none |
@@ -95,10 +95,10 @@ Every entry is copied or counted from the repository. It shows what exists, not 
 | GF-M74 | Alternative Data Alpha Scanner (Trading / ML & Alt-Data) | — | 0 | none admitted | 0 | none | recorded results only | 0 | 0 | no declared version |
 | GF-M75 | Strategy Construction Engine (Trading / Infrastructure) | #187 | 3 | experiment passed | 2 | `strategy-joint-lots-1_0_0` | `/workspace/models` | 9 | 0 | none |
 | GF-M76 | GeFi Copilot (Generative / Copilot) | — | 0 | none admitted | 0 | none | recorded results only | 0 | 0 | no declared version |
-| GF-M77 | IC & Credit Memo Generator (Generative / Documents) | #189 | 1 | experiment passed | 2 | none | recorded results only | 2 | 0 | the passed experiment measured another calculation of this model; no API version |
-| GF-M78 | Board & LP Report Generator (Generative / Documents) | #190 | 1 | experiment passed | 1 | none | recorded results only | 2 | 0 | no API version |
-| GF-M79 | Scenario Narrative Engine (Generative / Narrative) | #191 | 2 | experiment passed | 1 | none | recorded results only | 5 | 0 | no API version |
-| GF-M80 | Disclosure Drafter (Generative / Documents) | #192 | 1 | experiment passed | 3 | none | recorded results only | 3 | 0 | no API version |
+| GF-M77 | IC & Credit Memo Generator (Generative / Documents) | #189 | 1 | experiment passed | 2 | none | recorded results only | 3 | 9 | the passed experiment measured another calculation of this model; no API version |
+| GF-M78 | Board & LP Report Generator (Generative / Documents) | #190 | 1 | experiment passed | 1 | none | recorded results only | 3 | 27 | no API version |
+| GF-M79 | Scenario Narrative Engine (Generative / Narrative) | #191 | 2 | experiment passed | 1 | none | recorded results only | 6 | 49 | no API version |
+| GF-M80 | Disclosure Drafter (Generative / Documents) | #192 | 1 | experiment passed | 3 | none | recorded results only | 4 | 34 | no API version |
 | GF-M81 | CECL / IFRS 9 ECL Engine (Banking / Provisioning) | #193 | 1 | experiment passed | 1 | none | recorded results only | 5 | 60 | no API version |
 | GF-M82 | IRRBB / ALM Modeler (Banking / ALM) | #194 | 2 | experiment passed | 3 | `irrbb-1_0_0` | `/workspace/models` | 9 | 60 | none |
 | GF-M83 | Deposit Behavior Model (Banking / ALM) | #195 | 2 | experiment passed | 1 | `deposit-behavior-1_0_0` | `/workspace/models` | 10 | 44 | none |
