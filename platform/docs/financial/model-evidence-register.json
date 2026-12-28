@@ -11,21 +11,21 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 66,
-    "experimentPassed": 65,
+    "withExperiment": 67,
+    "experimentPassed": 66,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
-    "referenceStudiesOnly": 6,
+    "referenceStudiesOnly": 5,
     "noAdmittedEvidence": 20,
-    "declaredVersions": 166,
+    "declaredVersions": 167,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
-    "studyOutcomeDisagreementModels": 8,
-    "studyOutcomeDisagreementPairs": 9,
-    "modelsWithRoutedApiVersion": 48,
+    "studyOutcomeDisagreementModels": 9,
+    "studyOutcomeDisagreementPairs": 10,
+    "modelsWithRoutedApiVersion": 49,
     "ownersAssigned": 0
   },
   "models": [
@@ -3484,15 +3484,29 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "reference_studies_only",
-      "experiment": null,
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "363d75bb47762737256283554f89b3adf340fe63b283b985f61d494c706e9dc7",
+        "registeredAt": "2026-12-28",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
       "referenceStudies": [
+        {
+          "studyId": "macro-signal-120-2026-12-28",
+          "status": "passed"
+        },
         {
           "studyId": "macro-signal-2026-12-04",
           "status": "passed"
         }
       ],
       "referencePlans": [
+        "macro-signal-120-2026-12-28",
         "macro-signal-2026-12-04"
       ],
       "declaredVersions": [
@@ -3500,14 +3514,21 @@
           "version": "macro-signal-1.0.0",
           "file": "macro-signal-1.0.0.json",
           "sha256": "2a186898b390afa9acc0ae2e19fabbd3e012b36b760f1bcf0fd1702b6cb197ec",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete"
         },
         {
           "version": "macro-signal-1.1.0",
           "file": "macro-signal-1.1.0.json",
           "sha256": "b05de98d6f81bb6cf1e2155a0e846a7da4843a917de6800406f000551e3cd17e",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
+          "importClosure": "complete"
+        },
+        {
+          "version": "macro-signal-1.2.0",
+          "file": "macro-signal-1.2.0.json",
+          "sha256": "ab0151c4fd31f55e5f4304b70996134d832766868d4a42e49ef470a841af8dc7",
+          "relation": "admitted_version",
           "importClosure": "complete"
         }
       ],
@@ -3525,8 +3546,20 @@
           }
         }
       ],
-      "disagreements": [],
-      "routedApiVersions": [],
+      "disagreements": [
+        {
+          "studyId": "gfm55-release-replay",
+          "studyExperimentId": "GF-M55-CALENDAR",
+          "studyProtocolSha256": "da20923c19de6cb4060f9af9b171b36923f964d0b1f9b8c687c0ba5f4b15c856",
+          "studyStatus": "failed",
+          "experimentStatus": "passed",
+          "experimentProtocolSha256": "363d75bb47762737256283554f89b3adf340fe63b283b985f61d494c706e9dc7",
+          "direction": "experiment_passed_study_failed"
+        }
+      ],
+      "routedApiVersions": [
+        "macro-signal-1_2_0"
+      ],
       "issue": 167,
       "owner": "unassigned"
     },
