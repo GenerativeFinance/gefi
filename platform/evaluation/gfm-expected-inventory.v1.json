@@ -29,6 +29,20 @@
       "basis": "registered_text_and_measurement_code",
       "derivation": "69 checks on the 10 frozen reference cases. 10 reference executions plus 296: 5 loans x 3 sets of coefficients x 3 paths x 2 loss severities = 90, each also without its last month and with house-price levels in another unit (180), and 26 refusals."
     },
+    "GF-M09": {
+      "protocolSha256": "41ebfb4b2f8cd6266b65d30260e333a328246f0f733366e9f59e51369d5373ec",
+      "referenceChecks": 120,
+      "modelExecutions": 105,
+      "basis": "registered_text_and_measurement_code",
+      "derivation": "120 checks on the 20 frozen reference cases. 20 reference executions plus 85: 3 lists x 2 days x 3 sets of rules = 18, each also with its lists in reverse order (18) and with two later records (18), and 31 refusals."
+    },
+    "GF-M13": {
+      "protocolSha256": "7a5250e780bd8a577b07d31eef985369e04e16cd0b42697a55e8394ff4f08965",
+      "referenceChecks": 97,
+      "modelExecutions": 118,
+      "basis": "registered_text_and_measurement_code",
+      "derivation": "97 checks on the 25 frozen reference cases. 25 reference executions plus 93: 12 sets of documents x 2 settings = 24, each also with its lists in reverse order (24), 14 with other texts in a document that came later, and 31 refusals."
+    },
     "GF-M14": {
       "protocolSha256": "28857924ca244ef67554a3c98dd7bccd7d909b90e82190acbb5c84596171955d",
       "referenceChecks": 69,

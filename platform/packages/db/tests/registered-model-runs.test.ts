@@ -103,6 +103,8 @@ const MODELS: Model[] = [
   { experiment: "GF-M53", versionId: "breakout-1_1_0", tag: "breakout-1.1.0", study: "breakout-freshness-2026-12-28", passes: "computed" },
   { experiment: "GF-M55", versionId: "macro-signal-1_2_0", tag: "macro-signal-1.2.0", study: "macro-signal-120-2026-12-28", passes: "computed_provisional" },
   { experiment: "GF-M14", versionId: "payment-router-1_0_0", tag: "payment-router-1.0.0", study: "payment-router-hand-2026-12-28", passes: "computed_provisional" },
+  { experiment: "GF-M09", versionId: "vendor-risk-1_2_0", tag: "vendor-risk-1.2.0", study: "vendor-risk-120-2026-12-28", passes: "computed_provisional" },
+  { experiment: "GF-M13", versionId: "trade-doc-recon-1_2_0", tag: "trade-doc-recon-1.2.0", study: "trade-doc-recon-120-2026-12-28", passes: "computed_provisional" },
 ];
 /** Every number to so many decimals, so that two computers agree on it. */
 const rounded = (value: unknown, digits: number): unknown => typeof value === "number" ? Math.round(value * 10 ** digits) / 10 ** digits + 0 : Array.isArray(value) ? value.map(item => rounded(item, digits))
@@ -126,10 +128,13 @@ if (!database) {
   it("pins each model's evidence to its declared producer", verifyPins);
 } else {
   describe("registered models in a project", () => {
-    const org = randomUUID(), user = randomUUID(), model = randomUUID(), subject = "github|14201";
+    const user = randomUUID(), subject = "github|14201";
     const headers = { Authorization: "Bearer gho_registeredModels", "Content-Type": "application/json" };
     const sql = postgres(database), repo = postgresRepository(database);
-    let app: ReturnType<typeof createApp>, projectId: string, producers: NonNullable<Awaited<ReturnType<typeof valuationOptionsFromEnvironment>>>;
+    // Each request reads the whole stored history of its organization. Five models share one project, so that the history stays short.
+    const MODELS_PER_PROJECT = 5;
+    let studies = 0, model: string, app: ReturnType<typeof createApp>, projectId: string;
+    let producers: NonNullable<Awaited<ReturnType<typeof valuationOptionsFromEnvironment>>>, appFor: (organization: string) => Promise<ReturnType<typeof createApp>>;
     const post = (path: string, key: string, body: unknown) =>
       app.request(path, { method: "POST", headers: { ...headers, "Idempotency-Key": key }, body: JSON.stringify(body) });
 
@@ -140,11 +145,16 @@ if (!database) {
         request.headers.get("authorization") !== headers.Authorization ? { active: false }
           : { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "registered-models",
             iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } } };
-      app = createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined,
+      appFor = async organization => createApp(repo, organization, security, undefined, undefined, undefined, undefined, undefined,
         await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root }), undefined, producers);
       await migrate(drizzle(sql), { migrationsFolder: join(root, "packages/db/drizzle") });
-      await sql`insert into organizations(id,name,slug) values (${org},'Registered models','registered-models')`;
       await sql`insert into users(id,email,display_name,identity_subject) values (${user},'registered-models@example.test','Owner',${subject})`;
+    }, 60_000);
+    async function openProject() {
+      const org = randomUUID();
+      model = randomUUID();
+      app = await appFor(org);
+      await sql`insert into organizations(id,name,slug) values (${org},'Registered models',${`registered-models-${studies}`})`;
       await sql`insert into memberships(organization_id,user_id,role) values (${org},${user},'owner')`;
       const project = await post("/v1/projects", "registered-models", { name: "Registered models" });
       expect(project.status).toBe(201);
@@ -157,12 +167,13 @@ if (!database) {
           sha256: sha, mediaType: "application/json", createdBy: user, createdAt: stamp });
         state.modelVersions.push({ id: randomUUID(), modelId: model, version: 1, contentHash: sha, artifactUri: `/v1/artifacts/${artifact}`, createdAt: stamp });
       });
-    }, 60_000);
+    }
     afterAll(async () => { await Promise.all([repo.close(), sql.end()]); });
 
     it("pins each model's evidence to its declared producer", verifyPins);
 
     async function runStudy(member: Model) {
+      if (studies++ % MODELS_PER_PROJECT === 0) await openProject();
       const { experiment, versionId } = member, cases = casesOf(member), base = `/v1/projects/${projectId}/model-registry/${versionId}`;
       let sent = 0;
       const run = (input: Input, proofRequired = false) =>
@@ -198,9 +209,9 @@ if (!database) {
         }
         const { wire, output } = await outputOf(response);
         if (member.rounded) expect(rounded(output, member.rounded), id).toEqual(rounded(observed, member.rounded)); else expect(output, id).toEqual(observed);
-        // GF-M61 states no computation status. It says whether its signal is suspended. GF-M75 names the reason itself. GF-M14 says whether its search stopped early.
-        const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.search?.searchExhaustive === false ? "route_search_stopped_early" : observed.computationStatus ?? "computed";
-        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : state === "solver_failed" || state === "route_search_stopped_early" ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? (member.experiment === "GF-M75" ? observed.reason : state) });
+        // GF-M61 states no computation status. It says whether its signal is suspended. GF-M75 names the reason itself. GF-M14 says whether its search stopped early, and GF-M13 whether a person must read a text first.
+        const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.search?.searchExhaustive === false ? "route_search_stopped_early" : observed.bundleStatus === "review_required" ? "documents_need_review" : observed.computationStatus ?? "computed";
+        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : ["solver_failed", "route_search_stopped_early", "documents_need_review"].includes(state) ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? (member.experiment === "GF-M75" ? observed.reason : state) });
         seen[wire.status === "passed" ? "passed" : "blocked"]++;
       }
       // A result that stops for missing funds or terms is kept, and never reads as passed.
@@ -330,6 +341,12 @@ if (!database) {
     }, 120_000);
     it("GF-M14 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[38]!)).toEqual({ passed: 12, blocked: 2, refused: 2 });
+    }, 120_000);
+    it("GF-M09 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[39]!)).toEqual({ passed: 17, blocked: 1, refused: 2 });
+    }, 120_000);
+    it("GF-M13 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[40]!)).toEqual({ passed: 14, blocked: 9, refused: 2 });
     }, 120_000);
   });
 }

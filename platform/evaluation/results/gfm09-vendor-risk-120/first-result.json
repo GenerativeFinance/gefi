@@ -1,0 +1,329 @@
+{
+ "experimentId": "GF-M09",
+ "experimentVersion": "v1",
+ "issue": 122,
+ "modelDefinitionId": "model-vendor-risk-aiops",
+ "protocolSha256": "41ebfb4b2f8cd6266b65d30260e333a328246f0f733366e9f59e51369d5373ec",
+ "population": {
+  "study": "vendor-risk-120-2026-12-28",
+  "inputSha256": "c688ecd7c16b78402800a917f83b4e8272dd69c550d34ad702b0ae0c7b615f0e",
+  "referenceCases": 20,
+  "modelExecutions": 105
+ },
+ "baseline": {
+  "kind": "independent exact-rational recomputation from the inputs",
+  "source": "recomputation in gfm_measures/gf_m09.py from the declared rules: days as whole numbers, scores in whole parts of one common number, possible duplicates found by comparing every pair of vendors; the study's own hand-derived checks"
+ },
+ "criteria": [
+  {
+   "id": "reference-check-agreement",
+   "metricId": "reference-check-agreement",
+   "unit": "checks",
+   "operator": "eq",
+   "threshold": 120,
+   "description": "Every hand-derived check of the frozen vendor-risk-120-2026-12-28 reference study matches (count registered when the study was frozen)"
+  },
+  {
+   "id": "status-mismatch-count",
+   "metricId": "status-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Executions of the study and grid that return no result, or whose date, currency, rules or vendors do not belong to the input"
+  },
+  {
+   "id": "score-mismatch-count",
+   "metricId": "score-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Scores, states, weights and shares of a part, or total scores, that differ from the recomputation"
+  },
+  {
+   "id": "bound-mismatch-count",
+   "metricId": "bound-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Lower bounds, upper bounds, known incident scores or known weights that differ from the recomputation"
+  },
+  {
+   "id": "evidence-mismatch-count",
+   "metricId": "evidence-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Selected reports, ages, incident counts, states of the feeds or counts of withheld records that differ from the recomputation"
+  },
+  {
+   "id": "task-mismatch-count",
+   "metricId": "task-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Tasks, missing parts or places in the review list that differ from the recomputation"
+  },
+  {
+   "id": "change-mismatch-count",
+   "metricId": "change-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Published scores, earlier scores, states or opened cases that differ from the recomputation"
+  },
+  {
+   "id": "duplicate-mismatch-count",
+   "metricId": "duplicate-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Possible duplicates, their conflicts or their shares that differ from the recomputation"
+  },
+  {
+   "id": "total-mismatch-count",
+   "metricId": "total-mismatch-count",
+   "unit": "fields",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Total spend, concentration or lists of vendors that differ from the recomputation"
+  },
+  {
+   "id": "list-order-mismatch-count",
+   "metricId": "list-order-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Grid executions in which the lists in reverse order change the answer"
+  },
+  {
+   "id": "later-record-mismatch-count",
+   "metricId": "later-record-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Grid executions in which a report and an incident from after the day change more than the counts of withheld records"
+  },
+  {
+   "id": "controlled-refusal-mismatch-count",
+   "metricId": "controlled-refusal-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Refusal changes to the base case that do not return their registered error code"
+  },
+  {
+   "id": "reexecution-mismatch-count",
+   "metricId": "reexecution-mismatch-count",
+   "unit": "executions",
+   "operator": "eq",
+   "threshold": 0,
+   "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+  }
+ ],
+ "criterionOutcomes": {
+  "reference-check-agreement": "passed",
+  "status-mismatch-count": "passed",
+  "score-mismatch-count": "passed",
+  "bound-mismatch-count": "passed",
+  "evidence-mismatch-count": "passed",
+  "task-mismatch-count": "passed",
+  "change-mismatch-count": "passed",
+  "duplicate-mismatch-count": "failed",
+  "total-mismatch-count": "passed",
+  "list-order-mismatch-count": "passed",
+  "later-record-mismatch-count": "passed",
+  "controlled-refusal-mismatch-count": "passed",
+  "reexecution-mismatch-count": "passed"
+ },
+ "measurement": {
+  "module": "gfm_measures/gf_m09.py",
+  "sha256": "a760bf126bf6eab3493cb6a1156125439a904cef4dd0d65cb858ec2e8d844b75",
+  "dependencies": [
+   {
+    "module": "gfm_experiments.py",
+    "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+   },
+   {
+    "module": "gfm_measures/__init__.py",
+    "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+   },
+   {
+    "module": "gfm_s03.py",
+    "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+   },
+   {
+    "module": "gfm_s03_banking.py",
+    "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+   },
+   {
+    "module": "gfm_s03_common.py",
+    "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+   },
+   {
+    "module": "gfm_s03_grounding.py",
+    "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+   },
+   {
+    "module": "gfm_s03_project.py",
+    "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+   },
+   {
+    "module": "gfm_s03_transactions.py",
+    "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+   },
+   {
+    "module": "gfm_s03_venture.py",
+    "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+   }
+  ]
+ },
+ "metrics": [
+  {
+   "id": "reference-check-agreement",
+   "value": 120.0,
+   "unit": "checks",
+   "denominator": 120,
+   "interval": null
+  },
+  {
+   "id": "status-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 35,
+   "interval": null
+  },
+  {
+   "id": "score-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 837,
+   "interval": null
+  },
+  {
+   "id": "bound-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 837,
+   "interval": null
+  },
+  {
+   "id": "evidence-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 872,
+   "interval": null
+  },
+  {
+   "id": "task-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 593,
+   "interval": null
+  },
+  {
+   "id": "change-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 1186,
+   "interval": null
+  },
+  {
+   "id": "duplicate-mismatch-count",
+   "value": 12.0,
+   "unit": "fields",
+   "denominator": 70,
+   "interval": null
+  },
+  {
+   "id": "total-mismatch-count",
+   "value": 0.0,
+   "unit": "fields",
+   "denominator": 663,
+   "interval": null
+  },
+  {
+   "id": "list-order-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 18,
+   "interval": null
+  },
+  {
+   "id": "later-record-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 18,
+   "interval": null
+  },
+  {
+   "id": "controlled-refusal-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 31,
+   "interval": null
+  },
+  {
+   "id": "computed-executions",
+   "value": 35.0,
+   "unit": "executions",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "scored-vendor-count",
+   "value": 279.0,
+   "unit": "vendors",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "withheld-score-count",
+   "value": 125.0,
+   "unit": "vendors",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "opened-case-count",
+   "value": 131.0,
+   "unit": "cases",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "incident-prediction-quality",
+   "value": null,
+   "unit": "ratio",
+   "denominator": null,
+   "interval": null
+  },
+  {
+   "id": "reexecution-mismatch-count",
+   "value": 0.0,
+   "unit": "executions",
+   "denominator": 105,
+   "interval": null
+  }
+ ],
+ "unavailableMetrics": {
+  "incident-prediction-quality": {
+   "source": "protocol",
+   "reason": "unavailable: the study holds no real incidents, and the score is not a forecast"
+  }
+ },
+ "status": "failed",
+ "computation": "failed",
+ "proof": "not_run",
+ "proofScope": "unsupported_complete_workload",
+ "privacy": "not_run",
+ "environment": {
+  "python": "3.12.3",
+  "implementation": "CPython"
+ },
+ "limitations": [
+  "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+  "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+  "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+  "Passing invariants is not evidence of predictive accuracy or investment utility."
+ ]
+}

@@ -542,3 +542,78 @@ describe("output rule of payment-router-1.0.0 (#127)", () => {
     expect(() => check(usual, { paymentInitiation: "started" })).toThrow();
   });
 });
+
+describe("output rule of vendor-risk-1.2.0 (#122)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/vendor-risk-120-2026-12-28-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("vendor-risk-1_2_0", "vendor-risk-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "three_vendors", held = "a_large_change", { vendors: [alpha, beta, gamma] } = recorded(usual).observed, whole = { numerator: "1", denominator: "1" };
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["known_incidents_above_the_mean", "passed", "valuation_output_recorded"],
+    [held, "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "vendor-risk-1.1.0" }],
+    ["another day", { asOf: "2026-07-01" }],
+    ["other rules", { ruleVersion: "rules-2" }],
+    ["a vendor that is left out", { vendors: [alpha, beta] }],
+    ["a vendor without approval that is not named", { excludedNotApprovedVendors: [] }],
+    ["a task that is not in the review list", { reviewQueue: ["alpha", "beta"] }],
+    ["a score above its upper bound", { vendors: [{ ...alpha, compositeScore: whole, publishedScore: whole }, beta, gamma] }],
+    ["an incident score without a list of incidents", { vendors: [alpha, beta, { ...gamma, components: { ...gamma.components, operational: { ...gamma.components.operational, score: { numerator: "0", denominator: "1" } } } }] }],
+    ["a published score that is not the calculated one", { vendors: [{ ...alpha, publishedScore: whole }, beta, gamma] }],
+    ["a case that no vendor has", { materialChangeCases: [{ vendorId: "alpha" }] }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses a large change that is published, a feed that was not supplied, and a certificate", () => {
+    const [first, ...rest] = recorded(held).observed.vendors;
+    expect(() => check(held, { vendors: [{ ...first, publishedScore: first.compositeScore }, ...rest] })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, {}, { incidentCoverage: [] })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, { assuranceStatements: "certified" })).toThrow();
+  });
+});
+
+describe("output rule of trade-doc-recon-1.2.0 (#126)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/trade-doc-recon-120-2026-12-28-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("trade-doc-recon-1_2_0", "trade-doc-recon-1.2.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "one_cent_too_much", { checks, documents } = recorded(usual).observed;
+
+  it.each([
+    ["three_documents_that_agree", "passed", "valuation_output_recorded"],
+    [usual, "passed", "valuation_output_recorded"],
+    ["a_document_that_came_later", "passed", "valuation_output_recorded"],
+    ["a_comma_after_zero", "inconclusive", "documents_need_review"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "trade-doc-recon-1.1.0" }],
+    ["another set of documents", { bundleId: "bundle-2" }],
+    ["another day", { informationCutoff: "2026-07-01" }],
+    ["other rules", { ruleSet: { ruleSetId: "rules", version: "v2" } }],
+    ["a comparison that is left out", { checks: checks.slice(0, 4) }],
+    ["a document that is left out", { documents: documents.slice(1) }],
+    ["a difference that is not listed", { discrepancies: [] }],
+    ["a difference that the overall result hides", { bundleStatus: "no_discrepancy_detected" }],
+    ["a comparison that agrees with a reason against it", { checks: [{ ...checks[0], status: "consistent" }, ...checks.slice(1)] }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses a document that came later and was used, and an export that nobody approved", () => {
+    expect(() => check(usual, {}, { informationCutoff: "2026-06-20" })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, { informationCutoff: "2026-06-20" }, { informationCutoff: "2026-06-20" })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, { exportStatus: "approved" })).toThrow();
+  });
+});

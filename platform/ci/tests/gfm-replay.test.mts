@@ -170,7 +170,7 @@ test("rejects unavailable or corrupt stored bytes, changed inputs, another engin
 test("the wall-clock declaration equals what the registered protocols describe", () => {
   // The versions that run, of every registered experiment.
   const protocols = loadProtocols(new URL("../../evaluation/gfm_protocols/", import.meta.url).pathname).map(({ protocol }) => protocol as any);
-  assert.equal(protocols.length, 68);
+  assert.equal(protocols.length, 70);
   checkWallClockDeclaration(protocols);
   assert.deepEqual(Object.keys(WALL_CLOCK_METRICS).sort(), ["GF-M88", "GF-M89"]);
   const gfm88 = protocols.find(p => p.experimentId === "GF-M88");

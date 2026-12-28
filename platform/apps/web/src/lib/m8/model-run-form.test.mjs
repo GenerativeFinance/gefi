@@ -59,6 +59,15 @@ test("offers a text or nothing for a field of both types, and says in words how 
   });
 });
 
+test("takes capital letters where a field allows only those, and names the rule when they are missing", () => {
+  const schema = schemaOf("trade-doc-recon-1.2.0"), node = formNode(schema), { input } = read("declarations/trade-doc-recon-1.2.0-example.json");
+  const textsOf = change => readForm(schema, node, draftOf(node, { ...input, ...change })).problems.map(({ text }) => text);
+  assert.deepEqual(textsOf({}), []);
+  assert.deepEqual(textsOf({ partySuffixes: ["SARL", "ltd"] }), ["Use only capital letters and digits, without spaces."]);
+  assert.deepEqual(textsOf({ quantityUnits: { kg: "1" } }), ["Use only capital letters, without spaces."]);
+  assert.deepEqual(textsOf({ currencyMinorDigits: { usd: 2 } }), ["Use a three-letter currency code, such as USD."]);
+});
+
 test("offers the values that a condition allows for a field without a type of its own", () => {
   const schema = schemaOf("purchase-allocation-1.0.0"), node = formNode(schema);
   const { input } = read("tests/reference_studies/purchase-allocation-2026-12-04-observed.json").cases[0], draft = draftOf(node, input);
