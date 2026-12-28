@@ -111,3 +111,21 @@ Version 1.1.0 takes every comma for a thousands separator. It reads "0,500 KG" a
 "1,500 KG" stays 1,500 kg, as declared. Whoever supplies the texts must know that a comma separates thousands here. Documents without such a number give the result of 1.1.0.
 
 **Not yet approved.** The rule needs the repository owner's review (#126). Versions 1.0.0 and 1.1.0, their declarations, studies and results stay unchanged. The reviewer draft `trade-document-review` still reads numbers with the earlier rule.
+
+## GF-M03 filing language 1.1.0
+
+`gefi_quant.filing_sentiment_110.analyse_filing` takes the input of version 1.0.0 and returns the same fields. It changes how a text is cut into sentences and what a sentence may contain.
+
+| Text | Version 1.0.0 | Version 1.1.0 |
+| --- | --- | --- |
+| "The net loss was $3.5 million against a gain of $1.2 million." | Three pieces, cut at the decimal points. One reads as negative and one as positive | One sentence with one negative and one positive word, so without a tone |
+| "Costs did not change. Growth was strong." | "not" turns "Growth" of the next sentence into a negative word | "Growth" is positive |
+| "We keep going. Forward sales may fall." | "going forward" is found across the two sentences | Not found |
+| A heading, an empty line and a paragraph | One sentence | Two sentences |
+| "didn’t" with a curly apostrophe, where the word list has "didn't" | Not recognised | Recognised |
+
+Two more rules concern the previous filing. If one of the two filings could not be measured, the change is empty and not counted from zero. If two previous filings have the same time and version, the id decides and not the order of the list. Two previous filings with the same id and version are refused (`DUPLICATE_FILING`).
+
+An abbreviation such as "U.S. sales" still ends a sentence, and a negation still turns only positive words.
+
+**Not yet approved.** The rules need the repository owner's review (#116). Version 1.0.0, its declaration, tests and evaluators stay unchanged.

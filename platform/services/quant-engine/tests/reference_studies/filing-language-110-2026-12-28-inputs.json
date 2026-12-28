@@ -1,0 +1,2323 @@
+{
+ "profile": "filing-language-110-2026-12-28",
+ "module": "filing_sentiment_110",
+ "entry": "analyse_filing",
+ "cases": [
+  {
+   "id": "three_sentences",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "Revenue rose to $3.5 million. Margins did not improve. We expect further gains, but demand may fall."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [
+     {
+      "id": "report-1",
+      "issuerId": "acme",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2025-03-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+       {
+        "id": "s1",
+        "title": "Made-up section",
+        "text": "Profit warning: a loss of $1.25 million. A lawsuit may follow."
+       }
+      ]
+     }
+    ],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "Rose and gains are positive. Improve follows not, so it counts as negative, and fall is negative. (2 - 2) / 4 = 0. There are 4 + 4 + 8 = 16 words, and 1000 x 2 / 16 = 125. The third sentence has one word of each tone, so it has no tone. It has a word of doubt and one about the future. The older report has two negative terms, so its tone is -1.",
+   "checks": [
+    {
+     "path": "aggregates.termCounts.positive",
+     "expected": 2
+    },
+    {
+     "path": "aggregates.termCounts.negative",
+     "expected": 2
+    },
+    {
+     "path": "aggregates.termCounts.uncertainty",
+     "expected": 1
+    },
+    {
+     "path": "aggregates.termCounts.litigious",
+     "expected": 0
+    },
+    {
+     "path": "aggregates.termCounts.forward_looking",
+     "expected": 1
+    },
+    {
+     "path": "aggregates.words",
+     "expected": 16
+    },
+    {
+     "path": "aggregates.netTone",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "aggregates.per1000Words.positive",
+     "expected": "125.000000000000"
+    },
+    {
+     "path": "aggregates.sourceCoverage",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "sections.0.spans",
+     "expected": 4
+    },
+    {
+     "path": "spans.0.label",
+     "expected": "tone_positive"
+    },
+    {
+     "path": "spans.0.start",
+     "expected": 0
+    },
+    {
+     "path": "spans.0.end",
+     "expected": 29
+    },
+    {
+     "path": "spans.1.label",
+     "expected": "tone_negative"
+    },
+    {
+     "path": "spans.1.quote",
+     "expected": "Margins did not improve."
+    },
+    {
+     "path": "spans.1.start",
+     "expected": 30
+    },
+    {
+     "path": "spans.1.end",
+     "expected": 54
+    },
+    {
+     "path": "spans.1.evidence.0.start",
+     "expected": 46
+    },
+    {
+     "path": "spans.1.evidence.0.end",
+     "expected": 53
+    },
+    {
+     "path": "spans.1.evidence.0.negated",
+     "expected": true
+    },
+    {
+     "path": "spans.2.label",
+     "expected": "risk"
+    },
+    {
+     "path": "spans.3.label",
+     "expected": "forward_looking"
+    },
+    {
+     "path": "spans.3.start",
+     "expected": 55
+    },
+    {
+     "path": "spans.3.end",
+     "expected": 100
+    },
+    {
+     "path": "spans.3.evidence.0.term",
+     "expected": "we expect"
+    },
+    {
+     "path": "previousComparison.filingId",
+     "expected": "report-1"
+    },
+    {
+     "path": "previousComparison.netToneChange",
+     "expected": "1.000000000000"
+    },
+    {
+     "path": "previousComparison.termCountChange.positive",
+     "expected": 2
+    },
+    {
+     "path": "previousComparison.termCountChange.negative",
+     "expected": 0
+    },
+    {
+     "path": "previousComparison.termCountChange.litigious",
+     "expected": -1
+    },
+    {
+     "path": "previousComparison.termCountChange.forward_looking",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "a_decimal_point_ends_no_sentence",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "The net loss was $3.5 million against gains of $1.2 million."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "One sentence with one word of each tone, so no tone.",
+   "checks": [
+    {
+     "path": "aggregates.termCounts.positive",
+     "expected": 1
+    },
+    {
+     "path": "aggregates.termCounts.negative",
+     "expected": 1
+    },
+    {
+     "path": "sections.0.spans",
+     "expected": 0
+    },
+    {
+     "path": "aggregates.netTone",
+     "expected": "0.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "not_in_the_sentence_before",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "Costs did not change. Gains were strong."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "Not belongs to the first sentence.",
+   "checks": [
+    {
+     "path": "aggregates.termCounts.positive",
+     "expected": 1
+    },
+    {
+     "path": "aggregates.termCounts.negative",
+     "expected": 0
+    },
+    {
+     "path": "spans.0.label",
+     "expected": "tone_positive"
+    },
+    {
+     "path": "spans.0.start",
+     "expected": 22
+    },
+    {
+     "path": "spans.0.end",
+     "expected": 40
+    }
+   ]
+  },
+  {
+   "id": "a_term_across_two_sentences",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "That is who we. Expect more."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "We and expect lie in two sentences. Only expect counts, from place 16 on.",
+   "checks": [
+    {
+     "path": "aggregates.termCounts.forward_looking",
+     "expected": 1
+    },
+    {
+     "path": "spans.0.evidence.0.term",
+     "expected": "expect"
+    },
+    {
+     "path": "spans.0.evidence.0.start",
+     "expected": 16
+    }
+   ]
+  },
+  {
+   "id": "not_four_words_before",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "It was not one of the gains."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "One, of and the lie between. Three words are looked at.",
+   "checks": [
+    {
+     "path": "aggregates.termCounts.positive",
+     "expected": 1
+    },
+    {
+     "path": "aggregates.termCounts.negative",
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "four_words_are_looked_at",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "It was not one of the gains."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 4,
+    "requestedAssurance": "none"
+   },
+   "reference": "Now not is reached.",
+   "checks": [
+    {
+     "path": "aggregates.termCounts.positive",
+     "expected": 0
+    },
+    {
+     "path": "aggregates.termCounts.negative",
+     "expected": 1
+    },
+    {
+     "path": "spans.0.evidence.0.negated",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "id": "a_negation_of_a_negative_word",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "There was no loss."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "Only positive words are turned. This limit is stated.",
+   "checks": [
+    {
+     "path": "aggregates.termCounts.negative",
+     "expected": 1
+    },
+    {
+     "path": "spans.0.evidence.0.negated",
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "two_terms_that_share_a_word",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "A record profit warning came."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "From the left, record profit is found first, and its words are used up.",
+   "checks": [
+    {
+     "path": "aggregates.termCounts.positive",
+     "expected": 1
+    },
+    {
+     "path": "aggregates.termCounts.negative",
+     "expected": 0
+    },
+    {
+     "path": "spans.0.evidence.0.start",
+     "expected": 2
+    },
+    {
+     "path": "spans.0.evidence.0.end",
+     "expected": 15
+    }
+   ]
+  },
+  {
+   "id": "a_heading_and_an_empty_line",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "Loss\n\nGains"
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "The empty line ends the heading. Loss takes places 0 to 4 and Gains 6 to 11.",
+   "checks": [
+    {
+     "path": "sections.0.spans",
+     "expected": 2
+    },
+    {
+     "path": "spans.0.end",
+     "expected": 4
+    },
+    {
+     "path": "spans.1.start",
+     "expected": 6
+    },
+    {
+     "path": "spans.1.end",
+     "expected": 11
+    },
+    {
+     "path": "aggregates.netTone",
+     "expected": "0.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "a_line_break_ends_no_sentence",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "Not all\ngains count."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "One line break is only a space.",
+   "checks": [
+    {
+     "path": "aggregates.termCounts.negative",
+     "expected": 1
+    },
+    {
+     "path": "aggregates.termCounts.positive",
+     "expected": 0
+    },
+    {
+     "path": "spans.0.start",
+     "expected": 0
+    },
+    {
+     "path": "spans.0.end",
+     "expected": 20
+    }
+   ]
+  },
+  {
+   "id": "a_curly_apostrophe",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "Sales didn’t improve."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "The list has didn't with a straight sign.",
+   "checks": [
+    {
+     "path": "aggregates.termCounts.negative",
+     "expected": 1
+    },
+    {
+     "path": "spans.0.quote",
+     "expected": "Sales didn’t improve."
+    },
+    {
+     "path": "aggregates.words",
+     "expected": 3
+    }
+   ]
+  },
+  {
+   "id": "an_end_sign_before_a_closing_quote",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "They said “no gains.” A loss came."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "The first sentence ends after the closing quote, at place 21.",
+   "checks": [
+    {
+     "path": "sections.0.spans",
+     "expected": 2
+    },
+    {
+     "path": "spans.0.end",
+     "expected": 21
+    },
+    {
+     "path": "spans.1.start",
+     "expected": 22
+    },
+    {
+     "path": "aggregates.termCounts.negative",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "an_abbreviation",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "U.S. gains rose."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "The point of U.S. stands before a space and ends a sentence. This limit is stated.",
+   "checks": [
+    {
+     "path": "spans.0.quote",
+     "expected": "gains rose."
+    },
+    {
+     "path": "spans.0.start",
+     "expected": 5
+    },
+    {
+     "path": "aggregates.termCounts.positive",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "a_sign_outside_the_basic_plane",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "😀 gains"
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "Places count signs. The face is one sign.",
+   "checks": [
+    {
+     "path": "spans.0.evidence.0.start",
+     "expected": 2
+    },
+    {
+     "path": "spans.0.end",
+     "expected": 7
+    }
+   ]
+  },
+  {
+   "id": "no_word_of_either_tone",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "The office moved."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "Without such a word there is no tone.",
+   "checks": [
+    {
+     "path": "aggregates.netTone",
+     "expected": null
+    },
+    {
+     "path": "aggregates.words",
+     "expected": 3
+    },
+    {
+     "path": "aggregates.per1000Words.positive",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "sections.0.spans",
+     "expected": 0
+    }
+   ]
+  },
+  {
+   "id": "a_text_without_words",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "2026: 100%"
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "Nothing to divide by.",
+   "checks": [
+    {
+     "path": "aggregates.words",
+     "expected": 0
+    },
+    {
+     "path": "aggregates.per1000Words",
+     "expected": null
+    },
+    {
+     "path": "measurementStatus",
+     "expected": "measured"
+    }
+   ]
+  },
+  {
+   "id": "a_section_that_is_damaged",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "A loss was booked in the year."
+      },
+      {
+       "id": "s2",
+       "title": "Made-up section",
+       "text": "��loss abc"
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "2 of 10 signs of the second section are unreadable. 30 of 40 signs are used. 1000 / 7 = 142.857...",
+   "checks": [
+    {
+     "path": "sections.1.status",
+     "expected": "abstained"
+    },
+    {
+     "path": "sections.1.reason",
+     "expected": "MALFORMED_TEXT"
+    },
+    {
+     "path": "aggregates.sourceCoverage",
+     "expected": "0.750000000000"
+    },
+    {
+     "path": "aggregates.per1000Words.negative",
+     "expected": "142.857142857143"
+    },
+    {
+     "path": "aggregates.termCounts.negative",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "a_scan_with_few_letters",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "ocr_text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "4 loss 8 15 16 23 42 108"
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "4 of 17 signs are letters, less than half.",
+   "checks": [
+    {
+     "path": "measurementStatus",
+     "expected": "abstained"
+    },
+    {
+     "path": "sections.0.reason",
+     "expected": "LOW_QUALITY_SCAN"
+    },
+    {
+     "path": "aggregates.sourceCoverage",
+     "expected": "0.000000000000"
+    },
+    {
+     "path": "aggregates.netTone",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "another_language",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "fr",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "Revenue rose to $3.5 million. Margins did not improve. We expect further gains, but demand may fall."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [
+     {
+      "id": "report-1",
+      "issuerId": "acme",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2025-03-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+       {
+        "id": "s1",
+        "title": "Made-up section",
+        "text": "Profit warning: a loss of $1.25 million. A lawsuit may follow."
+       }
+      ]
+     }
+    ],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "The word list is English. Nothing is counted, so nothing can be compared.",
+   "checks": [
+    {
+     "path": "measurementStatus",
+     "expected": "abstained"
+    },
+    {
+     "path": "sections.0.reason",
+     "expected": "UNSUPPORTED_LANGUAGE"
+    },
+    {
+     "path": "previousComparison.status",
+     "expected": "measured"
+    },
+    {
+     "path": "previousComparison.termCountChange",
+     "expected": null
+    },
+    {
+     "path": "previousComparison.netToneChange",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "an_older_report_that_cannot_be_read",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "Revenue rose to $3.5 million. Margins did not improve. We expect further gains, but demand may fall."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [
+     {
+      "id": "report-1",
+      "issuerId": "acme",
+      "version": 1,
+      "language": "fr",
+      "publishedAt": "2025-03-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+       {
+        "id": "s1",
+        "title": "Made-up section",
+        "text": "Profit warning: a loss of $1.25 million. A lawsuit may follow."
+       }
+      ]
+     }
+    ],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "Its counts are unknown and not zero.",
+   "checks": [
+    {
+     "path": "previousComparison.status",
+     "expected": "abstained"
+    },
+    {
+     "path": "previousComparison.termCountChange",
+     "expected": null
+    },
+    {
+     "path": "previousComparison.netToneChange",
+     "expected": null
+    },
+    {
+     "path": "aggregates.termCounts.positive",
+     "expected": 2
+    }
+   ]
+  },
+  {
+   "id": "the_latest_older_report",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "Revenue rose to $3.5 million. Margins did not improve. We expect further gains, but demand may fall."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [
+     {
+      "id": "a",
+      "issuerId": "acme",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2024-03-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+       {
+        "id": "s1",
+        "title": "Made-up section",
+        "text": "A loss."
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "issuerId": "acme",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2025-03-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+       {
+        "id": "s1",
+        "title": "Made-up section",
+        "text": "Sales rose."
+       }
+      ]
+     },
+     {
+      "id": "c",
+      "issuerId": "acme",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2026-03-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+       {
+        "id": "s1",
+        "title": "Made-up section",
+        "text": "A loss."
+       }
+      ]
+     },
+     {
+      "id": "d",
+      "issuerId": "other",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2025-06-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+       {
+        "id": "s1",
+        "title": "Made-up section",
+        "text": "A loss."
+       }
+      ]
+     }
+    ],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "c appeared at the same time and d belongs to another company. b is the latest of the rest, with a tone of 1.",
+   "checks": [
+    {
+     "path": "previousComparison.filingId",
+     "expected": "b"
+    },
+    {
+     "path": "previousComparison.netToneChange",
+     "expected": "-1.000000000000"
+    },
+    {
+     "path": "previousExcluded.futureOrSimultaneous",
+     "expected": 1
+    },
+    {
+     "path": "previousExcluded.otherIssuer",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "two_older_reports_at_the_same_time",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "Revenue rose to $3.5 million. Margins did not improve. We expect further gains, but demand may fall."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [
+     {
+      "id": "z",
+      "issuerId": "acme",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2025-03-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+       {
+        "id": "s1",
+        "title": "Made-up section",
+        "text": "A loss."
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "issuerId": "acme",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2025-03-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+       {
+        "id": "s1",
+        "title": "Made-up section",
+        "text": "Sales rose."
+       }
+      ]
+     }
+    ],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "Same time and version. The last id decides, not the order of the list.",
+   "checks": [
+    {
+     "path": "previousComparison.filingId",
+     "expected": "z"
+    },
+    {
+     "path": "previousComparison.netToneChange",
+     "expected": "1.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "an_amendment",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "Revenue rose to $3.5 million. Margins did not improve. We expect further gains, but demand may fall."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [
+     {
+      "id": "report-2",
+      "issuerId": "acme",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2026-02-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+       {
+        "id": "s1",
+        "title": "Made-up section",
+        "text": "Sales rose."
+       }
+      ]
+     },
+     {
+      "id": "report-2",
+      "issuerId": "acme",
+      "version": 2,
+      "language": "en",
+      "publishedAt": "2026-02-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+       {
+        "id": "s1",
+        "title": "Made-up section",
+        "text": "A loss."
+       }
+      ]
+     }
+    ],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "The same id is an amendment. Version 2 is the later one.",
+   "checks": [
+    {
+     "path": "previousComparison.relation",
+     "expected": "amendment"
+    },
+    {
+     "path": "previousComparison.version",
+     "expected": 2
+    },
+    {
+     "path": "previousComparison.netToneChange",
+     "expected": "1.000000000000"
+    }
+   ]
+  },
+  {
+   "id": "no_older_report",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "Revenue rose to $3.5 million. Margins did not improve. We expect further gains, but demand may fall."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "Nothing to compare with.",
+   "checks": [
+    {
+     "path": "previousComparison",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "a_word_in_two_lists",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "Revenue rose to $3.5 million. Margins did not improve. We expect further gains, but demand may fall."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning",
+       "rose"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [
+     {
+      "id": "report-1",
+      "issuerId": "acme",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2025-03-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+       {
+        "id": "s1",
+        "title": "Made-up section",
+        "text": "Profit warning: a loss of $1.25 million. A lawsuit may follow."
+       }
+      ]
+     }
+    ],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "Refused.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "AMBIGUOUS_TERM"
+    }
+   ]
+  },
+  {
+   "id": "a_report_twice",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "Revenue rose to $3.5 million. Margins did not improve. We expect further gains, but demand may fall."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [
+     {
+      "id": "report-1",
+      "issuerId": "acme",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2025-03-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+       {
+        "id": "s1",
+        "title": "Made-up section",
+        "text": "Profit warning: a loss of $1.25 million. A lawsuit may follow."
+       }
+      ]
+     },
+     {
+      "id": "report-1",
+      "issuerId": "acme",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2025-03-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+       {
+        "id": "s1",
+        "title": "Made-up section",
+        "text": "Revenue rose to $3.5 million. Margins did not improve. We expect further gains, but demand may fall."
+       }
+      ]
+     }
+    ],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+   },
+   "reference": "Refused, because the order of the list would decide.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "DUPLICATE_FILING"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "filing": {
+     "id": "report-2",
+     "issuerId": "acme",
+     "version": 1,
+     "language": "en",
+     "publishedAt": "2026-03-01T12:00:00Z",
+     "sourceFormat": "text",
+     "sections": [
+      {
+       "id": "s1",
+       "title": "Made-up section",
+       "text": "Revenue rose to $3.5 million. Margins did not improve. We expect further gains, but demand may fall."
+      }
+     ]
+    },
+    "lexicon": {
+     "id": "made-up-words",
+     "version": "1",
+     "language": "en",
+     "categories": {
+      "positive": [
+       "rose",
+       "improve",
+       "gains",
+       "record profit"
+      ],
+      "negative": [
+       "fall",
+       "loss",
+       "profit warning"
+      ],
+      "uncertainty": [
+       "may"
+      ],
+      "litigious": [
+       "lawsuit",
+       "claim"
+      ],
+      "forward_looking": [
+       "expect",
+       "we expect"
+      ]
+     },
+     "negations": [
+      "not",
+      "no",
+      "didn't"
+     ]
+    },
+    "previousFilings": [
+     {
+      "id": "report-1",
+      "issuerId": "acme",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2025-03-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+       {
+        "id": "s1",
+        "title": "Made-up section",
+        "text": "Profit warning: a loss of $1.25 million. A lawsuit may follow."
+       }
+      ]
+     }
+    ],
+    "negationWindow": 3,
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "No proof exists for this model.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}
