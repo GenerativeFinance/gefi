@@ -91,7 +91,7 @@
     },
     {
      "title": "Investment product",
-     "tag": "Planned · undefined",
+     "tag": "Not offered",
      "tone": "off",
      "rows": [
       [
@@ -1245,7 +1245,7 @@
    "route": "/funding/collection (proposed · held)",
    "h1": "Collecting contributions",
    "lede": "GeFi does not collect, hold or refund money. This page shows where collection would sit between a pledge and a payment, what has to be decided first, and what you can do in the meantime.",
-   "ctx": "FND-0003 · USD 12,500.00 committed · collected: not available · no payment provider · decision held",
+   "ctx": "FND-0003 · USD 12,500.00 committed · collected: not available · no payment provider · GeFi moves no money",
    "chip": "▲ Held · owner decision",
    "kv": [
     [
@@ -1318,7 +1318,7 @@
    ],
    "gate": {
     "title": "Collecting, holding and refunding contributions",
-    "text": "Not available: collecting money needs an owner decision on whether GeFi handles contributions at all, and a payment provider under contract. Briefs, pledges and the bounty journey work without it.",
+    "text": "Not available: the owner decided on 24 December 2026 that GeFi is a research and technology provider only. It does not hold or move money, so it does not collect contributions. Counsel has not reviewed this. Anything else would need a new decision by the owner. Briefs, pledges and the bounty journey work without it.",
     "owner": "GeFi commercial owner, with legal and finance",
     "needs": "A decision on the legal counterparty; a payment provider contract covering collection, escrow, settlement and refunds; signed (not draft) sponsorship agreements; written refund and withdrawal rules; receipts that can be read back",
     "until": "A pledge stays a pledge. Committed means pledges with a draft agreement. Collected and escrow read “Not available”; Available and Paid stay USD 0.00 with the reason shown. No card, bank or wallet detail is ever asked for.",
@@ -1496,7 +1496,7 @@
    ],
    "gate": {
     "title": "Awarding and paying rewards",
-    "text": "Not available: paying a contributor needs an owner decision on awards and payouts, and a payout provider under contract. Claiming, submitting, review and dispute work without it.",
+    "text": "Not available: the owner decided on 24 December 2026 that GeFi does not hold or move money and pays no creator rewards. Counsel has not reviewed this. Whether GeFi may record a sponsor’s award without money is not decided. Claiming, submitting, review and dispute work without it.",
     "owner": "GeFi commercial owner, with legal and finance; the sponsor makes each award",
     "needs": "A decision on who awards and whether an accrued reward is a liability; payee identity and tax checks; a payout provider contract; collected funds to pay from (see Collecting contributions); a rule for failed or returned payouts; receipts that can be read back",
     "until": "An accepted submission reads “Reward USD 4,000.00: payment integration unavailable. Nothing was escrowed or paid.” A delivered milestone reads “Delivered · payout unavailable”. The word “Paid” is never shown as a status.",
@@ -1635,12 +1635,12 @@
    "route": "/funding/investment (proposed · held)",
    "h1": "Investing in a model or bot",
    "lede": "GeFi offers no investment and no return of any kind. You cannot put money into a model or a bot here. You can fund development work on one through a bounty or a sponsorship, which promises no return.",
-   "ctx": "Investment product · planned and undefined · no contribution possible · decision held",
+   "ctx": "Investment product · not offered · no contribution possible",
    "chip": "▲ Held · owner decision",
    "kv": [
     [
      "Investment product",
-     "Planned · undefined"
+     "Not offered"
     ],
     [
      "Contributions",
@@ -1750,7 +1750,7 @@
    ],
    "gate": {
     "title": "An investment product for models or bots",
-    "text": "Not available: offering an investment needs an owner decision on whether GeFi does this at all. Planned and undefined: no contribution is possible. No return, yield or performance figure is shown, and none is implied.",
+    "text": "Not available: the owner decided on 24 December 2026 that GeFi is a research and technology provider only, with no advice, custody or money movement. So no contribution is possible. Counsel has not reviewed this. Anything else would need a new decision by the owner. No return, yield or performance figure is shown, and none is implied.",
     "owner": "GeFi board-level owner, with legal and compliance",
     "needs": "All five items in the list above, in that order; none exists today",
     "until": "A model or bot can only be the subject of a development brief. There is no pooled capital, no minimum contribution, no backer count, no funding progress toward an investment target and no projected return anywhere in the product.",

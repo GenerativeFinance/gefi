@@ -123,12 +123,12 @@ export const ASSISTANT_LIMITS: readonly string[] = [
   "Whether a provider's gateway keeps no log and no cache of content has not been verified.",
 ];
 export const ASSISTANT_UNAVAILABLE: readonly { control: string; reason: string }[] = [
-  { control: "Turn AI assistance on", reason: "The owner has not named a provider, the data classes or the thresholds. It is undecided." },
-  { control: "Choose a provider or a region", reason: "The owner has not named a provider, the data classes or the thresholds. It is undecided." },
-  { control: "Change which data an operation may read", reason: "The two data classes are fixed in the gate code until the owner decides. No service accepts a change." },
+  { control: "Turn AI assistance on", reason: "No provider is chosen and no test thresholds are set. The owner decided on 25 December 2026 that a language model may read public and synthetic data only. Counsel has not reviewed this." },
+  { control: "Choose a provider or a region", reason: "No provider is chosen. The owner allows one at most, under an agreement that it never trains on customer data." },
+  { control: "Change which data an operation may read", reason: "The owner allows public and synthetic data only. The gate code holds the same two classes, and no service accepts a change." },
   { control: "Run the cases from this page", reason: "No service route runs them. A developer runs them outside the product, with the command in the case list above." },
 ];
-/** For engineers, in the closed case list: where the records and the open decision are, and how the cases are run. */
+/** For engineers, in the closed case list: where the records and the owner's answers are, and how the cases are run. */
 export const ASSISTANT_SOURCE_NOTE =
-  "The open decision on the provider, the data classes and the thresholds is issue #1257. The research set is R25 of issue #1574. The gate is described for developers in platform/docs/inference-gate.md. A developer runs the cases from platform/apps/api with";
+  "The owner's answers of 25 December 2026 on language models and data classes are in issue #1257, and counsel has not reviewed them. The choice of a provider and the thresholds are still open. The research set is R25 of issue #1574. The gate is described for developers in platform/docs/inference-gate.md. A developer runs the cases from platform/apps/api with";
 export const ASSISTANT_CASE_COMMAND = "pnpm exec vitest run src/generative/inference-gate.test.ts";

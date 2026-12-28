@@ -326,7 +326,7 @@ The most important upgrade is to bridge the current ledger to a **dated, evidenc
 
 **GeFi source of truth**
 
-- [Current model catalogue page source](https://github.com/GenerativeFinance/gefi/blob/main/_models/re-development-modeler.md) — legacy/Jekyll model description; the root Jekyll site is deprecated for new product work.
+- [Current model catalogue page source](https://github.com/GenerativeFinance/gefi/blob/main/archive/2026-jekyll-claims/_models/re-development-modeler.md) — legacy/Jekyll model description; the root Jekyll site is deprecated for new product work.
 - [GF-M45 numerical handoff](https://github.com/GenerativeFinance/gefi/blob/main/platform/services/quant-engine/RE-DEVELOPMENT-HANDOFF.md).
 - [GF-M45 appraisal and project-finance adapter handoff](https://github.com/GenerativeFinance/gefi/blob/main/platform/services/quant-engine/PROJECT-FINANCE-ADAPTERS-HANDOFF.md).
 - [GF-M45 preregistered protocol](https://github.com/GenerativeFinance/gefi/blob/main/platform/evaluation/gfm_protocols/GF-M45.json).

@@ -10,7 +10,7 @@ export default async function LicenceTermsPage({ searchParams }: { searchParams:
   return (
     <Shell active="market" crumbs={["Northwind Analytics", "Marketplace", "Licence terms (held)"]} role="Analyst">
       <HeldDecisionPage screen={g07Screen("licensing")} defs={g07Definitions("licensing")} requested={state} here="/marketplace/licences"
-        nav="licensing" reason="Held: needs an owner decision. No price or licence terms are approved and no payment provider is connected, so nothing can be accepted, started or charged." />
+        nav="licensing" reason="Held: the owner decided on 24 December 2026 that the marketplace stays closed for 12 months. No price or licence terms are approved and no payment provider is connected, so nothing can be accepted, started or charged." />
     </Shell>
   );
 }

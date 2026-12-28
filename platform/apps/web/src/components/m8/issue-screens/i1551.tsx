@@ -879,7 +879,7 @@ function View({ v }: { v: Values }) {
                 </li>
                 <li>What is a material change? No definition exists, so every review here needs the same two approvals.</li>
                 <li>Does dissent block use, or only travel? POL-REV r3 lets it travel, even when it is a rejection.</li>
-                <li>How long are decisions and refused attempts kept?</li>
+                <li>How long does the history of decisions stay after a project’s records are deleted? The owner decided on 23 Dec 2026 that audit events are kept then (#1257), but set no end. Counsel has not reviewed this.</li>
                 <li>May the chair both approve and administer the review? A. Okafor does both here.</li>
               </ul>
             ) : null}
