@@ -65,7 +65,11 @@ def inputs_of(schema):
 def tests_by_module():
     found = collections.defaultdict(set)
     for path in [*QUANT.glob('tests/test_*.py'), *QUANT.glob('declaration-tests/test_*.py'), *(PLATFORM / 'evaluation/tests').glob('test_*.py')]:
-        for name in set(re.findall(r'gefi_quant(?:\.| import )([a-z0-9_]+)', path.read_text())):
+        text = path.read_text()
+        names = set(re.findall(r'gefi_quant\.([a-z0-9_]+)', text))
+        for listed in re.findall(r'from gefi_quant import (\([^)]*\)|[^\n#]+)', text):
+            names |= set(re.findall(r'(?:^|,)\s*([a-z0-9_]+)', listed.strip('()')))
+        for name in names:
             found[name].add(path.name)
     return found
 
