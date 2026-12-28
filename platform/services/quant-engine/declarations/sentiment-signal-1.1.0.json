@@ -1,0 +1,926 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-transformer-sentiment-alpha",
+  "experimentId": "GF-M72",
+  "issue": 184,
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "producer": {
+    "version": "sentiment-signal-1.1.0",
+    "modelVersionId": "sentiment-signal-1_1_0",
+    "module": "gefi_quant.sentiment_signal_110",
+    "entry": "gefi_quant.sentiment_signal_110.sentiment_signal",
+    "path": "services/quant-engine/gefi_quant/sentiment_signal_110.py",
+    "sha256": "0910dff5c94d87e3c57023f9cd5eea94a56eb3295288d5294d179c89acfc5889",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/sentiment_signal.py",
+        "sha256": "377671e4215f299f3890b8e69de151617b5f983090939f698520b3ca0dc0935a"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "version": "v1",
+      "profile": "news-signal-110-2026-12-28",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M72.json",
+        "sha256": "f780142673464bf54ce8cb3924c96283d7a730d3d621bc2173e16be6a755e18c"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/news-signal-110-2026-12-28-inputs.json",
+        "sha256": "cecfc65a5de5440198982ededa7a8dbd98d1862092398305eac6aec43219afb4"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/news-signal-110-2026-12-28-observed.json",
+        "sha256": "d59c09c40e4f64b896883144b878cbf68995abef3b2d13fa31132eb3febd50f2"
+      },
+      "outcome": "passed",
+      "outcomeMeaning": "The registered experiment compared made-up reports sign by sign with a separate calculation. It got the same groups of equal texts, signals, agreements, marks, left-out reports and refusals. A first attempt failed because the engine wrote the year 0001 without its zeros. It is kept. The experiment used no real news and no prices, so it does not show that news predicts anything.",
+      "execution": "Retained registered result is separate from per-call experimentStatus:not_run; replays do not register new attempts."
+    }
+  },
+  "capability": "deterministic",
+  "dataRequirement": "none",
+  "units": {
+    "score": "A number from -1 to 1 that your own classifier gave to a text: -1 is very negative, 1 is very positive. It is not a probability.",
+    "signal": "The mean of the scores, from -1 to 1. Each separate text has the same weight.",
+    "agreement": "Share of the separate texts with the most frequent label, from 0 to 1.",
+    "hours": "lookbackHours and maxStaleHours are hours before decisionTime.",
+    "days": "horizonDays are days of 24 hours. They are repeated in the result and change no number.",
+    "timestamps": "Times are in UTC, to the second."
+  },
+  "horizon": "One signal for each company at decisionTime. A text counts if its first version came within lookbackHours before that time, both ends included.",
+  "rounding": "Exact fractions. Nothing is rounded.",
+  "missingValues": "A company without a text that counts has no signal, not a signal of 0. A text whose first report has no label is listed and not counted, even when a copy has one.",
+  "permittedUse": [
+    "Sum up supplied labels of news texts by company, for research."
+  ],
+  "prohibitedUses": [
+    "Trading or investment decisions on the result alone.",
+    "Using texts without the right to do so.",
+    "Reading the signal as a forecast."
+  ],
+  "limitations": [
+    "The model reads no text for its meaning. The labels and scores come from the user.",
+    "Of each report, the last version published by decisionTime counts. Later versions are only counted.",
+    "Two texts are the same if they are equal in lower case, without punctuation and with one space between words. Percent signs, other symbols, and a point, comma, bracket, slash, colon or minus directly before a digit still count, so +5% and -5% stay apart.",
+    "The same news in other words counts as another text.",
+    "Whether a text may be used is stated by the user and not checked."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "sharedCodes": [
+      "AMOUNT_RANGE",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "NEGATIVE_DOMAIN"
+    ],
+    "modelCodes": [
+      "AGREEMENT_THRESHOLD_RANGE",
+      "ASSURANCE_POLICY",
+      "DECIMAL_RANGE",
+      "DOCUMENTS_RANGE",
+      "DOCUMENT_KIND",
+      "DUPLICATE_DOCUMENT",
+      "DUPLICATE_LABEL",
+      "DUPLICATE_VERSION",
+      "FIRST_PUBLICATION_MISMATCH",
+      "INVALID_DECIMAL",
+      "INVALID_ID",
+      "INVALID_LABEL",
+      "INVALID_TEXT",
+      "INVALID_TIMESTAMP",
+      "ISSUER_IDS",
+      "LABELS_RANGE",
+      "LICENSE_FLAG",
+      "MIXED_CLASSIFIERS",
+      "NON_UTC_TIMESTAMP",
+      "SCORE_RANGE",
+      "UNKNOWN_DOCUMENT",
+      "UNKNOWN_VERSION",
+      "VERSIONS_RANGE",
+      "VERSION_ORDER"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "decisionTime",
+      "horizonDays",
+      "lookbackHours",
+      "maxStaleHours",
+      "agreementThreshold",
+      "issuerIds",
+      "documents",
+      "labels",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "decisionTime": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+      },
+      "horizonDays": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 366
+      },
+      "lookbackHours": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 8784
+      },
+      "maxStaleHours": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 8784
+      },
+      "agreementThreshold": {
+        "type": "string",
+        "pattern": "^(0\\.(?=[0-9]*[1-9])[0-9]{1,12}|1(\\.0{1,12})?)$"
+      },
+      "issuerIds": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "uniqueItems": true
+      },
+      "documents": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 500,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "documentId",
+            "issuerIds",
+            "sourceId",
+            "kind",
+            "firstPublishedAt",
+            "versions",
+            "license"
+          ],
+          "properties": {
+            "documentId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "issuerIds": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "uniqueItems": true
+            },
+            "sourceId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "kind": {
+              "enum": [
+                "news",
+                "transcript",
+                "licensed_note"
+              ]
+            },
+            "firstPublishedAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+            },
+            "versions": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "versionId",
+                  "publishedAt",
+                  "text"
+                ],
+                "properties": {
+                  "versionId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "publishedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32768
+                  }
+                }
+              }
+            },
+            "license": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "licensed"
+              ],
+              "properties": {
+                "licensed": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "labels": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 10000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "documentId",
+            "versionId",
+            "label",
+            "score",
+            "classifierId",
+            "classifierVersion"
+          ],
+          "properties": {
+            "documentId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "versionId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "label": {
+              "enum": [
+                "negative",
+                "neutral",
+                "positive"
+              ]
+            },
+            "score": {
+              "type": "string",
+              "pattern": "^-?(0(\\.[0-9]{1,12})?|1(\\.0{1,12})?)$"
+            },
+            "classifierId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "classifierVersion": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            }
+          }
+        }
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "inference",
+          "classifier",
+          "decisionTime",
+          "horizonDays",
+          "lookbackHours",
+          "maxStaleHours",
+          "agreementThreshold",
+          "sameTextRule",
+          "units",
+          "permittedUse",
+          "signals",
+          "clusters",
+          "excludedDocuments",
+          "labelAudit"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M72"
+          },
+          "modelVersion": {
+            "const": "sentiment-signal-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "inference": {
+            "const": "caller_supplied_labels_only"
+          },
+          "classifier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "classifierId",
+                  "classifierVersion"
+                ],
+                "properties": {
+                  "classifierId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "classifierVersion": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  }
+                }
+              }
+            ]
+          },
+          "decisionTime": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "horizonDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 366
+          },
+          "lookbackHours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8784
+          },
+          "maxStaleHours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8784
+          },
+          "agreementThreshold": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "numerator",
+              "denominator"
+            ],
+            "properties": {
+              "numerator": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              },
+              "denominator": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            }
+          },
+          "sameTextRule": {
+            "const": "equal_after_case_spaces_and_punctuation_except_percent_signs_and_what_stands_before_a_digit"
+          },
+          "units": {
+            "const": {
+              "timestamps": "ISO-8601 UTC, whole seconds, Z suffix",
+              "score": "caller classifier score in [-1,1], dimensionless",
+              "signal": "equal-weighted mean of cluster-representative scores in [-1,1]",
+              "agreement": "fraction of included clusters carrying the majority label",
+              "weight": "fraction of issuer signal",
+              "lookbackHours": "hours",
+              "maxStaleHours": "hours",
+              "horizonDays": "days of 24 hours"
+            }
+          },
+          "permittedUse": {
+            "const": "research_signal_only_not_investment_advice"
+          },
+          "signals": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "issuerId",
+                    "horizonDays",
+                    "clusterCount",
+                    "status",
+                    "signal",
+                    "agreement",
+                    "labelCounts",
+                    "majorityLabels",
+                    "flags",
+                    "newestClusterFirstPublishedAt",
+                    "attribution"
+                  ],
+                  "properties": {
+                    "issuerId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "horizonDays": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 366
+                    },
+                    "clusterCount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 500
+                    },
+                    "status": {
+                      "const": "computed_provisional"
+                    },
+                    "signal": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(0|-?[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    },
+                    "agreement": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      }
+                    },
+                    "labelCounts": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "negative",
+                        "neutral",
+                        "positive"
+                      ],
+                      "properties": {
+                        "negative": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "neutral": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "positive": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    },
+                    "majorityLabels": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 3,
+                      "items": {
+                        "enum": [
+                          "negative",
+                          "neutral",
+                          "positive"
+                        ]
+                      },
+                      "uniqueItems": true
+                    },
+                    "flags": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 2,
+                      "items": {
+                        "enum": [
+                          "stale",
+                          "contradictory"
+                        ]
+                      },
+                      "uniqueItems": true
+                    },
+                    "newestClusterFirstPublishedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                    },
+                    "attribution": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 500,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "clusterId",
+                          "sourceIds",
+                          "documentIds",
+                          "label",
+                          "score",
+                          "weight"
+                        ],
+                        "properties": {
+                          "clusterId": {
+                            "type": "string",
+                            "pattern": "^cluster:[0-9a-f]{24}$"
+                          },
+                          "sourceIds": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 500,
+                            "items": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                            }
+                          },
+                          "documentIds": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 500,
+                            "items": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                            }
+                          },
+                          "label": {
+                            "enum": [
+                              "negative",
+                              "neutral",
+                              "positive"
+                            ]
+                          },
+                          "score": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "properties": {
+                              "numerator": {
+                                "type": "string",
+                                "pattern": "^(0|-?[1-9][0-9]*)$"
+                              },
+                              "denominator": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]*$"
+                              }
+                            }
+                          },
+                          "weight": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "properties": {
+                              "numerator": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]*$"
+                              },
+                              "denominator": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]*$"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "issuerId",
+                    "horizonDays",
+                    "clusterCount",
+                    "status",
+                    "signal",
+                    "agreement",
+                    "labelCounts",
+                    "majorityLabels",
+                    "flags",
+                    "newestClusterFirstPublishedAt",
+                    "attribution"
+                  ],
+                  "properties": {
+                    "issuerId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "horizonDays": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 366
+                    },
+                    "clusterCount": {
+                      "const": 0
+                    },
+                    "status": {
+                      "const": "no_sources"
+                    },
+                    "signal": {
+                      "type": "null"
+                    },
+                    "agreement": {
+                      "type": "null"
+                    },
+                    "labelCounts": {
+                      "const": {
+                        "negative": 0,
+                        "neutral": 0,
+                        "positive": 0
+                      }
+                    },
+                    "majorityLabels": {
+                      "const": []
+                    },
+                    "flags": {
+                      "const": [
+                        "no_sources"
+                      ]
+                    },
+                    "newestClusterFirstPublishedAt": {
+                      "type": "null"
+                    },
+                    "attribution": {
+                      "const": []
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "clusters": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "clusterId",
+                "textSha256",
+                "firstPublishedAt",
+                "representativeDocumentId",
+                "issuerIds",
+                "sourceIds",
+                "status",
+                "selectedVersions"
+              ],
+              "properties": {
+                "clusterId": {
+                  "type": "string",
+                  "pattern": "^cluster:[0-9a-f]{24}$"
+                },
+                "textSha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "firstPublishedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                },
+                "representativeDocumentId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "issuerIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 50000,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  }
+                },
+                "sourceIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  }
+                },
+                "status": {
+                  "enum": [
+                    "included",
+                    "outside_lookback",
+                    "missing_representative_label"
+                  ]
+                },
+                "selectedVersions": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "documentId",
+                      "versionId",
+                      "laterVersionsWithheld"
+                    ],
+                    "properties": {
+                      "documentId": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "versionId": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "laterVersionsWithheld": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "excludedDocuments": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "documentId",
+                "reason"
+              ],
+              "properties": {
+                "documentId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "reason": {
+                  "enum": [
+                    "unlicensed",
+                    "not_yet_published"
+                  ]
+                }
+              }
+            }
+          },
+          "labelAudit": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "supplied",
+              "used",
+              "ignoredNonSelectedVersion",
+              "ignoredExcludedDocument",
+              "ignoredDuplicateMember"
+            ],
+            "properties": {
+              "supplied": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "used": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ignoredNonSelectedVersion": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ignoredExcludedDocument": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ignoredDuplicateMember": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M72"
+          },
+          "modelVersion": {
+            "const": "sentiment-signal-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

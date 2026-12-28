@@ -1,0 +1,454 @@
+{
+  "input": {
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": "0.6",
+    "issuerIds": [
+      "ALFA",
+      "BETA",
+      "GAMMA"
+    ],
+    "documents": [
+      {
+        "documentId": "n1",
+        "issuerIds": [
+          "ALFA"
+        ],
+        "sourceId": "wire-a",
+        "kind": "news",
+        "firstPublishedAt": "2026-03-09T08:00:00Z",
+        "versions": [
+          {
+            "versionId": "v1",
+            "publishedAt": "2026-03-09T08:00:00Z",
+            "text": "Alfa wins a large order."
+          }
+        ],
+        "license": {
+          "licensed": true
+        }
+      },
+      {
+        "documentId": "n2",
+        "issuerIds": [
+          "ALFA"
+        ],
+        "sourceId": "wire-b",
+        "kind": "news",
+        "firstPublishedAt": "2026-03-09T09:00:00Z",
+        "versions": [
+          {
+            "versionId": "v1",
+            "publishedAt": "2026-03-09T09:00:00Z",
+            "text": "ALFA wins a large order"
+          }
+        ],
+        "license": {
+          "licensed": true
+        }
+      },
+      {
+        "documentId": "n3",
+        "issuerIds": [
+          "ALFA",
+          "BETA"
+        ],
+        "sourceId": "paper",
+        "kind": "news",
+        "firstPublishedAt": "2026-03-10T07:00:00Z",
+        "versions": [
+          {
+            "versionId": "v1",
+            "publishedAt": "2026-03-10T07:00:00Z",
+            "text": "Alfa loses a customer; Beta gains one."
+          }
+        ],
+        "license": {
+          "licensed": true
+        }
+      },
+      {
+        "documentId": "n4",
+        "issuerIds": [
+          "ALFA"
+        ],
+        "sourceId": "paper",
+        "kind": "news",
+        "firstPublishedAt": "2026-03-09T20:00:00Z",
+        "versions": [
+          {
+            "versionId": "v1",
+            "publishedAt": "2026-03-09T20:00:00Z",
+            "text": "Alfa cuts its forecast"
+          },
+          {
+            "versionId": "v2",
+            "publishedAt": "2026-03-10T13:00:00Z",
+            "text": "Alfa keeps its forecast"
+          }
+        ],
+        "license": {
+          "licensed": true
+        }
+      },
+      {
+        "documentId": "n5",
+        "issuerIds": [
+          "ALFA"
+        ],
+        "sourceId": "notes",
+        "kind": "licensed_note",
+        "firstPublishedAt": "2026-03-09T10:00:00Z",
+        "versions": [
+          {
+            "versionId": "v1",
+            "publishedAt": "2026-03-09T10:00:00Z",
+            "text": "Internal note"
+          }
+        ],
+        "license": {
+          "licensed": false
+        }
+      },
+      {
+        "documentId": "n6",
+        "issuerIds": [
+          "ALFA"
+        ],
+        "sourceId": "wire-a",
+        "kind": "news",
+        "firstPublishedAt": "2026-03-10T13:00:00Z",
+        "versions": [
+          {
+            "versionId": "v1",
+            "publishedAt": "2026-03-10T13:00:00Z",
+            "text": "Too late"
+          }
+        ],
+        "license": {
+          "licensed": true
+        }
+      }
+    ],
+    "labels": [
+      {
+        "documentId": "n1",
+        "versionId": "v1",
+        "label": "positive",
+        "score": "0.9",
+        "classifierId": "hand",
+        "classifierVersion": "1"
+      },
+      {
+        "documentId": "n2",
+        "versionId": "v1",
+        "label": "positive",
+        "score": "0.5",
+        "classifierId": "hand",
+        "classifierVersion": "1"
+      },
+      {
+        "documentId": "n3",
+        "versionId": "v1",
+        "label": "negative",
+        "score": "-0.3",
+        "classifierId": "hand",
+        "classifierVersion": "1"
+      },
+      {
+        "documentId": "n4",
+        "versionId": "v1",
+        "label": "negative",
+        "score": "-0.6",
+        "classifierId": "hand",
+        "classifierVersion": "1"
+      },
+      {
+        "documentId": "n4",
+        "versionId": "v2",
+        "label": "neutral",
+        "score": "0.1",
+        "classifierId": "hand",
+        "classifierVersion": "1"
+      },
+      {
+        "documentId": "n5",
+        "versionId": "v1",
+        "label": "positive",
+        "score": "1",
+        "classifierId": "hand",
+        "classifierVersion": "1"
+      }
+    ],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M72",
+    "modelVersion": "sentiment-signal-1.1.0",
+    "configurationSha256": "dafe8656fab8cc98ac23def89efd405e980bdbcc6d6d65bae21a294d6a48c110",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "inference": "caller_supplied_labels_only",
+    "classifier": {
+      "classifierId": "hand",
+      "classifierVersion": "1"
+    },
+    "decisionTime": "2026-03-10T12:00:00Z",
+    "horizonDays": 5,
+    "lookbackHours": 72,
+    "maxStaleHours": 24,
+    "agreementThreshold": {
+      "numerator": "3",
+      "denominator": "5"
+    },
+    "sameTextRule": "equal_after_case_spaces_and_punctuation_except_percent_signs_and_what_stands_before_a_digit",
+    "units": {
+      "timestamps": "ISO-8601 UTC, whole seconds, Z suffix",
+      "score": "caller classifier score in [-1,1], dimensionless",
+      "signal": "equal-weighted mean of cluster-representative scores in [-1,1]",
+      "agreement": "fraction of included clusters carrying the majority label",
+      "weight": "fraction of issuer signal",
+      "lookbackHours": "hours",
+      "maxStaleHours": "hours",
+      "horizonDays": "days of 24 hours"
+    },
+    "permittedUse": "research_signal_only_not_investment_advice",
+    "signals": [
+      {
+        "issuerId": "ALFA",
+        "horizonDays": 5,
+        "clusterCount": 3,
+        "status": "computed_provisional",
+        "signal": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "agreement": {
+          "numerator": "2",
+          "denominator": "3"
+        },
+        "labelCounts": {
+          "negative": 2,
+          "neutral": 0,
+          "positive": 1
+        },
+        "majorityLabels": [
+          "negative"
+        ],
+        "flags": [],
+        "newestClusterFirstPublishedAt": "2026-03-10T07:00:00Z",
+        "attribution": [
+          {
+            "clusterId": "cluster:0791da37178bd4adcfb276d1",
+            "sourceIds": [
+              "wire-a",
+              "wire-b"
+            ],
+            "documentIds": [
+              "n1",
+              "n2"
+            ],
+            "label": "positive",
+            "score": {
+              "numerator": "9",
+              "denominator": "10"
+            },
+            "weight": {
+              "numerator": "1",
+              "denominator": "3"
+            }
+          },
+          {
+            "clusterId": "cluster:37063238b42d4a6a872e39b7",
+            "sourceIds": [
+              "paper"
+            ],
+            "documentIds": [
+              "n3"
+            ],
+            "label": "negative",
+            "score": {
+              "numerator": "-3",
+              "denominator": "10"
+            },
+            "weight": {
+              "numerator": "1",
+              "denominator": "3"
+            }
+          },
+          {
+            "clusterId": "cluster:6e75ff208b723327d0a13d82",
+            "sourceIds": [
+              "paper"
+            ],
+            "documentIds": [
+              "n4"
+            ],
+            "label": "negative",
+            "score": {
+              "numerator": "-3",
+              "denominator": "5"
+            },
+            "weight": {
+              "numerator": "1",
+              "denominator": "3"
+            }
+          }
+        ]
+      },
+      {
+        "issuerId": "BETA",
+        "horizonDays": 5,
+        "clusterCount": 1,
+        "status": "computed_provisional",
+        "signal": {
+          "numerator": "-3",
+          "denominator": "10"
+        },
+        "agreement": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "labelCounts": {
+          "negative": 1,
+          "neutral": 0,
+          "positive": 0
+        },
+        "majorityLabels": [
+          "negative"
+        ],
+        "flags": [],
+        "newestClusterFirstPublishedAt": "2026-03-10T07:00:00Z",
+        "attribution": [
+          {
+            "clusterId": "cluster:37063238b42d4a6a872e39b7",
+            "sourceIds": [
+              "paper"
+            ],
+            "documentIds": [
+              "n3"
+            ],
+            "label": "negative",
+            "score": {
+              "numerator": "-3",
+              "denominator": "10"
+            },
+            "weight": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ]
+      },
+      {
+        "issuerId": "GAMMA",
+        "horizonDays": 5,
+        "clusterCount": 0,
+        "status": "no_sources",
+        "signal": null,
+        "agreement": null,
+        "labelCounts": {
+          "negative": 0,
+          "neutral": 0,
+          "positive": 0
+        },
+        "majorityLabels": [],
+        "flags": [
+          "no_sources"
+        ],
+        "newestClusterFirstPublishedAt": null,
+        "attribution": []
+      }
+    ],
+    "clusters": [
+      {
+        "clusterId": "cluster:0791da37178bd4adcfb276d1",
+        "textSha256": "0791da37178bd4adcfb276d16b595ed4e2507d81f1f3a7bb368084a71cbc0b56",
+        "firstPublishedAt": "2026-03-09T08:00:00Z",
+        "representativeDocumentId": "n1",
+        "issuerIds": [
+          "ALFA"
+        ],
+        "sourceIds": [
+          "wire-a",
+          "wire-b"
+        ],
+        "status": "included",
+        "selectedVersions": [
+          {
+            "documentId": "n1",
+            "versionId": "v1",
+            "laterVersionsWithheld": 0
+          },
+          {
+            "documentId": "n2",
+            "versionId": "v1",
+            "laterVersionsWithheld": 0
+          }
+        ]
+      },
+      {
+        "clusterId": "cluster:37063238b42d4a6a872e39b7",
+        "textSha256": "37063238b42d4a6a872e39b79da328f0a9ebbd0463cf3e487821ca0dd5312c1c",
+        "firstPublishedAt": "2026-03-10T07:00:00Z",
+        "representativeDocumentId": "n3",
+        "issuerIds": [
+          "ALFA",
+          "BETA"
+        ],
+        "sourceIds": [
+          "paper"
+        ],
+        "status": "included",
+        "selectedVersions": [
+          {
+            "documentId": "n3",
+            "versionId": "v1",
+            "laterVersionsWithheld": 0
+          }
+        ]
+      },
+      {
+        "clusterId": "cluster:6e75ff208b723327d0a13d82",
+        "textSha256": "6e75ff208b723327d0a13d822c917608a283597048639425468e86665c7b2c7e",
+        "firstPublishedAt": "2026-03-09T20:00:00Z",
+        "representativeDocumentId": "n4",
+        "issuerIds": [
+          "ALFA"
+        ],
+        "sourceIds": [
+          "paper"
+        ],
+        "status": "included",
+        "selectedVersions": [
+          {
+            "documentId": "n4",
+            "versionId": "v1",
+            "laterVersionsWithheld": 1
+          }
+        ]
+      }
+    ],
+    "excludedDocuments": [
+      {
+        "documentId": "n5",
+        "reason": "unlicensed"
+      },
+      {
+        "documentId": "n6",
+        "reason": "not_yet_published"
+      }
+    ],
+    "labelAudit": {
+      "supplied": 6,
+      "used": 3,
+      "ignoredNonSelectedVersion": 1,
+      "ignoredExcludedDocument": 1,
+      "ignoredDuplicateMember": 1
+    }
+  }
+}

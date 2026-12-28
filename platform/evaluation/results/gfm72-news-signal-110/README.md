@@ -15,3 +15,9 @@ The plan and its thresholds were not changed.
 The engine version was still a draft. It had no declaration and could not be run in a project, so it kept its number 1.1.0. The admitted result comes from the corrected engine. The measuring code did not change.
 
 The receipt of the hand study was made with the first engine and is kept too. It repeats the wrong day in one case, `a_window_before_the_first_year`. All 114 checks hold for both engines.
+
+## Waiting for the owner
+
+The model is not admitted. The recorded receipt and the corrected engine differ in that one case. So `test_every_frozen_case_conforms_or_is_a_declared_refusal` in `test_news_signal_110_declaration.py` fails, and a project run of the study would not give back the recorded answers.
+
+`record_reference_study.py` refuses to write a second receipt for the same study. A new study would need a new plan. Only the repository owner can allow either.
