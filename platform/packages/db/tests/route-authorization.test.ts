@@ -92,6 +92,8 @@ const TENANT = [
   "GET /v1/projects/:projectId/evidence-exports/:kind/:subjectId",
   "GET /v1/projects/:projectId/jobs/:jobId/observations", "POST /v1/projects/:projectId/jobs/:jobId/observations",
   "GET /v1/projects/:projectId/jobs", "GET /v1/projects/:projectId/jobs/:jobId", "POST /v1/projects/:projectId/jobs/:jobId/cancellation",
+  "GET /v1/spending-budgets", "PUT /v1/spending-budgets/:currency", "GET /v1/projects/:projectId/jobs/:jobId/spending",
+  ...["quotes", "approvals", "costs", "settlement", "invoice-comparisons"].map(part => `POST /v1/projects/:projectId/jobs/:jobId/spending/${part}`),
   "GET /v1/members", "PUT /v1/members/:userId", "POST /v1/members/:userId/removal",
   "GET /v1/invitations", "POST /v1/invitations", "POST /v1/invitations/:invitationId/revocations",
   "POST /v1/projects", "POST /v1/projects/:projectId/archive", "GET /v1/projects/:projectId/grants",
