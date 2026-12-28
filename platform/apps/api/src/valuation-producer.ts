@@ -204,6 +204,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
+  "yield-curve-forecast-1_0_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-yield-curve-forecaster", module: "yield_curve_forecast", entry: "curve_forecast", tag: "yield-curve-forecast-1.0.0",
+    declarationDigest: "9ddf470ed5da0ffd3086c7cce63f48aebf87523333144a810b140af9eff842f1",
+    dependencies: ["forecast_common", "reference_common", "yield_curve"],
+  },
   "mortgage-hazard-1_1_0": {
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
     definitionId: "model-mortgage-default-prepay", module: "mortgage_dated_path", entry: "project_mortgage_path", tag: "mortgage-hazard-1.1.0",
@@ -382,6 +388,8 @@ const moduleHashes: Record<string, string> = {
   glm_fit: "68504c989576fe258942c7ee6f199e20ab07165fe77c87191ee718607163dc77",
   mortgage_dated_path: "beaa408b384998d68c0b4df6923ad446c7a0915b4ed90c23c4fbfac7299ff417",
   mortgage_hazard: "ff61cae7f4f61ec60b6376c5fb18164ed8e95ea7bcc536a06fdf52e2b7489f1d",
+  yield_curve: "355c986481bc9c4d4b0c06c85b0a213cdb26ea548884485e57288f9cfde23c8f",
+  yield_curve_forecast: "83c8aff1b7de56824599d7c2f9459193cfa31abe08505ef7915147497388b29c",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

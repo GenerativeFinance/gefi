@@ -97,6 +97,7 @@ const MODELS: Model[] = [
   // Only a yield is a binary number. Every amount and ratio is exact.
   { experiment: "GF-M50", versionId: "securitization-1_2_0", tag: "securitization-1.2.0", study: "securitization-120-2026-12-27", rounded: 6 },
   { experiment: "GF-M08", versionId: "mortgage-hazard-1_1_0", tag: "mortgage-hazard-1.1.0", study: "mortgage-path-hand-2026-12-27", passes: "completed" },
+  { experiment: "GF-M04", versionId: "yield-curve-forecast-1_0_0", tag: "yield-curve-forecast-1.0.0", study: "yield-curve-forecast-hand-2026-12-27", passes: "computed_provisional" },
 ];
 /** Every number to so many decimals, so that two computers agree on it. */
 const rounded = (value: unknown, digits: number): unknown => typeof value === "number" ? Math.round(value * 10 ** digits) / 10 ** digits + 0 : Array.isArray(value) ? value.map(item => rounded(item, digits))
@@ -312,6 +313,9 @@ if (!database) {
     }, 120_000);
     it("GF-M08 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[34]!)).toEqual({ passed: 6, blocked: 1, refused: 3 });
+    }, 120_000);
+    it("GF-M04 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[35]!)).toEqual({ passed: 9, blocked: 1, refused: 4 });
     }, 120_000);
   });
 }

@@ -398,3 +398,36 @@ describe("output rule of mortgage-hazard-1.1.0 (#121)", () => {
     expect(() => check(usual, { terminal: { ...terminal, massConserved: false } })).toThrow();
   });
 });
+
+describe("output rule of yield-curve-forecast-1.0.0 (#117)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/yield-curve-forecast-hand-2026-12-27-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}) => checkedOutput("yield-curve-forecast-1_0_0", "yield-curve-forecast-1.0.0", recorded(id).input, { ...recorded(id).observed, ...change });
+  const usual = "a_level_that_rises_by_one", { points } = recorded(usual).observed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["a_level_that_halves", "passed", "valuation_output_recorded"],
+    ["two_months_ahead_over_the_new_year", "passed", "valuation_output_recorded"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["an earlier version", { modelVersion: "yield-curve-1.0.0" }],
+    ["another curve", { originCurveId: "curve-4" }],
+    ["another month", { targetPeriod: "2024-07" }],
+    ["another number of months ahead", { horizonMonths: 2 }],
+    ["another number of curves", { historyCurves: 4 }],
+    ["another compounding", { compounding: "simple" }],
+    ["a missing term", { points: points.slice(1) }],
+    ["terms in another order", { points: [...points].reverse() }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses another model", () => {
+    expect(() => check(usual, { model: "GF-M08" })).toThrow();
+  });
+});

@@ -10490,5 +10490,171 @@
         }
       }
     }
+  },
+  {
+    "id": "yield-curve-forecast-hand-2026-12-27",
+    "modelDefinitionId": "model-yield-curve-forecaster",
+    "producer": "gefi_quant.yield_curve_forecast.curve_forecast",
+    "fixtureSha256": "959d85f0c6713c4e5fdbe44aa749b55db8951053791fb7e014b11c578c841c48",
+    "protocolDigest": "72065410209f522673eae44c37275c4eac8f4643d60b2098346768774dcdcf2e",
+    "population": [
+      "a_curve_from_after_the_cutoff_rejected",
+      "a_forecast_above_all_allowed_rates_rejected",
+      "a_level_that_halves",
+      "a_level_that_rises_by_one",
+      "a_missing_month_rejected",
+      "a_rate_below_zero_that_stands_still",
+      "a_start_before_the_first_term",
+      "fewer_curves_than_asked_rejected",
+      "proof_required_blocked",
+      "rates_that_the_last_curve_implies",
+      "simple_interest_and_basis_points",
+      "slope_and_curvature_each_with_its_own_line",
+      "too_few_curves_for_a_line",
+      "two_months_ahead_over_the_new_year"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 4
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "factors.curvature.forecastPercent": {
+        "unit": "percent per year",
+        "denominator": 1
+      },
+      "factors.level.forecastPercent": {
+        "unit": "percent per year",
+        "denominator": 2
+      },
+      "factors.slope.forecastPercent": {
+        "unit": "percent per year",
+        "denominator": 1
+      },
+      "points.0.forecastRatePercent": {
+        "unit": "percent per year",
+        "denominator": 6
+      },
+      "points.0.forwardImpliedRatePercent": {
+        "unit": "percent per year",
+        "denominator": 5
+      },
+      "points.0.intervalHighPercent": {
+        "unit": "percent per year",
+        "denominator": 4
+      },
+      "points.0.intervalLowPercent": {
+        "unit": "percent per year",
+        "denominator": 4
+      },
+      "points.0.unchangedRatePercent": {
+        "unit": "percent per year",
+        "denominator": 1
+      },
+      "points.1.forecastRatePercent": {
+        "unit": "percent per year",
+        "denominator": 2
+      },
+      "points.1.intervalHighPercent": {
+        "unit": "percent per year",
+        "denominator": 1
+      },
+      "points.1.intervalLowPercent": {
+        "unit": "percent per year",
+        "denominator": 1
+      },
+      "points.1.unchangedRatePercent": {
+        "unit": "percent per year",
+        "denominator": 1
+      },
+      "points.3.forecastRatePercent": {
+        "unit": "percent per year",
+        "denominator": 2
+      },
+      "points.3.forwardImpliedRatePercent": {
+        "unit": "percent per year",
+        "denominator": 2
+      },
+      "factors.curvature.method": {
+        "unit": "named method or state",
+        "denominator": 1
+      },
+      "factors.level.method": {
+        "unit": "named method or state",
+        "denominator": 3
+      },
+      "factors.slope.method": {
+        "unit": "named method or state",
+        "denominator": 1
+      },
+      "interval.status": {
+        "unit": "named method or state",
+        "denominator": 1
+      },
+      "interval.maturedErrors": {
+        "unit": "earlier forecasts",
+        "denominator": 4
+      },
+      "originPeriod": {
+        "unit": "calendar month",
+        "denominator": 1
+      },
+      "targetPeriod": {
+        "unit": "calendar month",
+        "denominator": 2
+      },
+      "points.0.changeFromOriginBp": {
+        "unit": "basis points",
+        "denominator": 1
+      },
+      "points.0.originFitResidualBp": {
+        "unit": "basis points",
+        "denominator": 1
+      },
+      "points.2.changeFromOriginBp": {
+        "unit": "basis points",
+        "denominator": 1
+      },
+      "points.0.forecastDiscountFactor": {
+        "unit": "discount factor",
+        "denominator": 4
+      },
+      "points.3.forecastDiscountFactor": {
+        "unit": "discount factor",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "ea25c10430d01cf6b228bedd7c40897c332e3c50a268b6bffe3dd47502f10c62",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M04",
+      "algorithmVersion": "yield-curve-forecast-1.0.0",
+      "unitlessOutcomes": {
+        "a_forecast_above_all_allowed_rates_rejected": {
+          "errorCode": "FORECAST_OUT_OF_DOMAIN",
+          "field": "tenorMonths.12"
+        },
+        "a_curve_from_after_the_cutoff_rejected": {
+          "errorCode": "CURVE_AFTER_CUTOFF",
+          "field": "curves.4.asOf"
+        },
+        "a_missing_month_rejected": {
+          "errorCode": "NON_CONSECUTIVE_PERIODS",
+          "field": "curves.2.period"
+        },
+        "fewer_curves_than_asked_rejected": {
+          "errorCode": "INSUFFICIENT_HISTORY",
+          "field": "curves"
+        }
+      }
+    }
   }
 ]

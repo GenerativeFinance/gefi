@@ -8,6 +8,13 @@
       "basis": "registered_text_and_measurement_code",
       "derivation": "15 checks on the 10 frozen reference cases. 10 reference executions plus 178: 13 markets x 3 objectives = 39, the same 39 with the assets in reverse order, with 1000 times the capital, and with another unit of risk, and 22 refusals."
     },
+    "GF-M04": {
+      "protocolSha256": "acff01f37b36e7770f0e00a5fc184f239cace37eebbe8b3e8b56a00eebe4a02f",
+      "referenceChecks": 60,
+      "modelExecutions": 217,
+      "basis": "registered_text_and_measurement_code",
+      "derivation": "60 checks on the 14 frozen reference cases. 14 reference executions plus 203: 5 histories x 3 horizons x 4 settings = 60, each also with the rates in the other unit and with one percent more on every rate (120), and 23 refusals."
+    },
     "GF-M07": {
       "protocolSha256": "c37373b07685c47624f52205a2190a39244d2764f660bab77b3120ad6fa8b45b",
       "referenceChecks": 17,
