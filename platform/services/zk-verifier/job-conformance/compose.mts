@@ -24,7 +24,7 @@ const {createRunManifestRepository}=await load('platform/apps/api/src/run-manife
 const {createDurableJobs}=await load('platform/apps/api/src/durable-jobs.ts');
 const {registerJobWorkerRoutes}=await load('platform/apps/api/src/job-worker-routes.ts');
 const {seedSupervisedLedger}=await load('platform/packages/db/tests/fixtures/supervised-ledger.ts');
-const {manifestJobExposureIds}=await load('platform/apps/api/src/job-privacy-exposures.ts');
+const exposures=await load('platform/apps/api/src/job-privacy-exposures.ts');
 const {pythonReferenceAccountant}=await load('platform/apps/api/src/privacy-ledger.ts');
 const {buildManifest}=await load('platform/packages/schemas/src/domain/manifests.ts');
 const connection=process.env.GEFI_DURABLE_NATIVE_DATABASE;
@@ -42,12 +42,17 @@ const grants=()=>({projectIds:[scope.projectId],permissions:['runs:read','runs:w
 const artifactServices={resolveGrants:grants,checkBindings:()=>true,async readPermittedArtifact(allowed:any,identity:any,limit:number){
   const value=artifacts.get(identity.id);if(allowed.tenantId!==org||allowed.projectId!==scope.projectId||!value||value.length>limit||hash(value)!==identity.sha256)throw new Error('artifact_unavailable');return value;
 }};
+// The frozen owner reads a job's ledger operation from its manifest. The current owner takes it from a server-held
+// binding, so the harness holds the one the fixture reserved, for the one job that has it (#1222).
+const exposureReceiptIds=exposures.manifestJobExposureIds??exposures.createJobExposureResolver((_state:any,spec:any)=>{
+  const binding=ledger?.parameters.jobExposure;return binding&&binding.jobId===spec.id&&binding.runId===spec.runId?binding:undefined;
+});
 const services={resolveGrants:grants,capacity:{cpuSlots:1,memoryBytes:536870912,gpuCount:0},
   approveRun:(_state:any,spec:any)=>spec.id!=='lease-job'||allowLease,
   executionStopped:(_state:any,spec:any,attempt:string,execution:any)=>{
     const report=stops.get(key(spec.id,attempt,execution.workerSubject,execution.fence));
     return !!report&&report.execution.attempt_id===execution.attemptId&&report.confirmedReaped===true;
-  },exposureReceiptIds:manifestJobExposureIds};
+  },exposureReceiptIds};
 const jobs=createDurableJobs(repo,{subject,organizationId:org},services);
 const runs=createRunManifestRepository(repo,{subject,organizationId:org},artifactServices);
 const app=new Hono();registerJobWorkerRoutes(app,repo,org,{credentials:[{subject,token},{subject:'github|3072',token:'d'.repeat(64)}],jobs:services,artifacts:artifactServices});

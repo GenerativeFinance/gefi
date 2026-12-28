@@ -38,7 +38,7 @@ PER_PAGE = 100
 _RULES = (
     (re.compile(r"^cloudflare-(bundles|candidate|release)-"), "release"),
     (re.compile(r"^release-(assessment|recovery-drill)$"), "release"),
-    (re.compile(r"^(native-proof|admitted-native|durable-native|bounded-checks|native-resource|service-distribution)-"), "native"),
+    (re.compile(r"^(native-proof|admitted-native|durable-native|current-owner-(?:admitted|durable)|bounded-checks|native-resource|service-distribution)-"), "native"),
 )
 
 
