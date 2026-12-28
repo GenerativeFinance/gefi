@@ -91,3 +91,13 @@ Two other answers differ:
 - Sums over events and roots are taken with 50 digits, and each reported number is the nearest binary64 number. The last digits therefore no longer depend on the Python version. When numbers come out in order, the results are those of 1.1.0, within 1e-12.
 
 **Not yet approved.** The rule needs the repository owner's review (#167). Versions 1.0.0 and 1.1.0, their declarations and the failed replay of 1.0.0 stay unchanged.
+
+## GF-M09 vendor risk 1.2.0
+
+`gefi_quant.vendor_risk_120.assess_vendors` changes one rule of version 1.1.0: how names are compared. It takes the same input and returns the same fields.
+
+Version 1.1.0 compares names in plain ASCII with each other, and all other names with each other. "O'Brien Ltd" with a straight apostrophe and with a curly one have the same normalized name, but the pair is not reported. The same happens with a long dash or full-width letters. Version 1.2.0 reports every pair with the same normalized name in one country. A person still decides, and no spend is combined.
+
+Scores, bounds, dates, cases and refusals are those of 1.1.0. Only the possible duplicates, the task `identity_review` and the review list can differ.
+
+**Not yet approved.** The rule needs the repository owner's review (#122). Versions 1.0.0 and 1.1.0, their declarations, studies and results stay unchanged.

@@ -1,0 +1,3169 @@
+{
+ "profile": "vendor-risk-120-2026-12-28",
+ "module": "vendor_risk_120",
+ "entry": "assess_vendors",
+ "cases": [
+  {
+   "id": "three_vendors",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [],
+    "requestedAssurance": "none"
+   },
+   "reference": "Shares of the approved spend: 600, 300 and 100 of 1000. Alpha: money 0.5, incidents 0.4 + 0.1 = 0.5, security 0.4, share 0.6. 0.15 + 0.15 + 0.08 + 0.12 = 0.5, just at the limit. Beta has no security report: (0.06 + 0 + 0.06) / 0.8 = 0.15, and between 0.12 and 0.32. Its feed begins on the first day needed and is 30 days old, just recent enough. Gamma has only its share: 0.1, between 0.02 and 0.82. 0.36 + 0.09 + 0.01 = 0.46.",
+   "checks": [
+    {
+     "path": "vendors.0.compositeScore.numerator",
+     "expected": "1"
+    },
+    {
+     "path": "vendors.0.compositeScore.denominator",
+     "expected": "2"
+    },
+    {
+     "path": "vendors.0.components.operational.score.numerator",
+     "expected": "1"
+    },
+    {
+     "path": "vendors.0.components.operational.score.denominator",
+     "expected": "2"
+    },
+    {
+     "path": "vendors.0.components.concentration.contribution.numerator",
+     "expected": "3"
+    },
+    {
+     "path": "vendors.0.components.concentration.contribution.denominator",
+     "expected": "25"
+    },
+    {
+     "path": "vendors.0.actions.0",
+     "expected": "risk_review"
+    },
+    {
+     "path": "vendors.0.incidentCounts.material",
+     "expected": 1
+    },
+    {
+     "path": "vendors.1.compositeScore.numerator",
+     "expected": "3"
+    },
+    {
+     "path": "vendors.1.compositeScore.denominator",
+     "expected": "20"
+    },
+    {
+     "path": "vendors.1.compositeBounds.lower.numerator",
+     "expected": "3"
+    },
+    {
+     "path": "vendors.1.compositeBounds.lower.denominator",
+     "expected": "25"
+    },
+    {
+     "path": "vendors.1.compositeBounds.upper.numerator",
+     "expected": "8"
+    },
+    {
+     "path": "vendors.1.compositeBounds.upper.denominator",
+     "expected": "25"
+    },
+    {
+     "path": "vendors.1.weightCoverage.numerator",
+     "expected": "4"
+    },
+    {
+     "path": "vendors.1.weightCoverage.denominator",
+     "expected": "5"
+    },
+    {
+     "path": "vendors.1.actions.0",
+     "expected": "evidence_refresh:cyber"
+    },
+    {
+     "path": "vendors.1.incidentCoverage.status",
+     "expected": "current"
+    },
+    {
+     "path": "vendors.1.incidentCoverage.ageDays",
+     "expected": 30
+    },
+    {
+     "path": "vendors.2.compositeScore.numerator",
+     "expected": "1"
+    },
+    {
+     "path": "vendors.2.compositeScore.denominator",
+     "expected": "10"
+    },
+    {
+     "path": "vendors.2.compositeBounds.lower.numerator",
+     "expected": "1"
+    },
+    {
+     "path": "vendors.2.compositeBounds.lower.denominator",
+     "expected": "50"
+    },
+    {
+     "path": "vendors.2.compositeBounds.upper.numerator",
+     "expected": "41"
+    },
+    {
+     "path": "vendors.2.compositeBounds.upper.denominator",
+     "expected": "50"
+    },
+    {
+     "path": "vendors.2.incidentCoverage.status",
+     "expected": "missing"
+    },
+    {
+     "path": "spendConcentrationHhi.numerator",
+     "expected": "23"
+    },
+    {
+     "path": "spendConcentrationHhi.denominator",
+     "expected": "50"
+    },
+    {
+     "path": "approvedSpendMinor",
+     "expected": "1000000"
+    },
+    {
+     "path": "excludedNotApprovedVendors.0",
+     "expected": "delta"
+    }
+   ]
+  },
+  {
+   "id": "no_list_of_incidents",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [],
+    "priorAssessments": [],
+    "requestedAssurance": "none"
+   },
+   "reference": "Without a feed the incidents give no score for alpha: (0.15 + 0.08 + 0.12) / 0.7 = 0.5. The known ones stay in the lower bound: 0.35 + 0.3 x 0.5 = 0.5. The upper bound is 0.35 + 0.3 = 0.65.",
+   "checks": [
+    {
+     "path": "vendors.0.components.operational.score",
+     "expected": null
+    },
+    {
+     "path": "vendors.0.knownIncidentScore.numerator",
+     "expected": "1"
+    },
+    {
+     "path": "vendors.0.knownIncidentScore.denominator",
+     "expected": "2"
+    },
+    {
+     "path": "vendors.0.compositeScore.numerator",
+     "expected": "1"
+    },
+    {
+     "path": "vendors.0.compositeScore.denominator",
+     "expected": "2"
+    },
+    {
+     "path": "vendors.0.compositeBounds.lower.numerator",
+     "expected": "1"
+    },
+    {
+     "path": "vendors.0.compositeBounds.lower.denominator",
+     "expected": "2"
+    },
+    {
+     "path": "vendors.0.compositeBounds.upper.numerator",
+     "expected": "13"
+    },
+    {
+     "path": "vendors.0.compositeBounds.upper.denominator",
+     "expected": "20"
+    }
+   ]
+  },
+  {
+   "id": "known_incidents_above_the_mean",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.3",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "gamma",
+      "occurredOn": "2026-04-01",
+      "reportedOn": "2026-04-10",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "gamma",
+      "occurredOn": "2026-04-02",
+      "reportedOn": "2026-04-10",
+      "severity": "material"
+     },
+     {
+      "id": "i3",
+      "vendorId": "gamma",
+      "occurredOn": "2026-04-03",
+      "reportedOn": "2026-04-10",
+      "severity": "material"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [],
+    "requestedAssurance": "none"
+   },
+   "reference": "Three serious incidents give 1.2, capped at 1. Gamma has no feed, so its mean is only its share, 0.1. The lower bound is 0.02 + 0.3 = 0.32. A mean below it is not published, and the bound alone asks for a review.",
+   "checks": [
+    {
+     "path": "vendors.2.compositeScore",
+     "expected": null
+    },
+    {
+     "path": "vendors.2.publishedScore",
+     "expected": null
+    },
+    {
+     "path": "vendors.2.knownIncidentScore.numerator",
+     "expected": "1"
+    },
+    {
+     "path": "vendors.2.knownIncidentScore.denominator",
+     "expected": "1"
+    },
+    {
+     "path": "vendors.2.compositeBounds.lower.numerator",
+     "expected": "8"
+    },
+    {
+     "path": "vendors.2.compositeBounds.lower.denominator",
+     "expected": "25"
+    },
+    {
+     "path": "vendors.2.components.concentration.contribution",
+     "expected": null
+    },
+    {
+     "path": "vendors.2.actions.0",
+     "expected": "risk_review"
+    }
+   ]
+  },
+  {
+   "id": "a_feed_that_is_too_old",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-05-30"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [],
+    "requestedAssurance": "none"
+   },
+   "reference": "31 days old, and 30 are allowed.",
+   "checks": [
+    {
+     "path": "vendors.0.incidentCoverage.status",
+     "expected": "expired"
+    },
+    {
+     "path": "vendors.0.incidentCoverage.ageDays",
+     "expected": 31
+    },
+    {
+     "path": "vendors.0.nonCurrentComponents.0",
+     "expected": "operational"
+    }
+   ]
+  },
+  {
+   "id": "a_feed_that_begins_too_late",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-02",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [],
+    "requestedAssurance": "none"
+   },
+   "reference": "365 days up to 30 June 2026 begin on 1 July 2025.",
+   "checks": [
+    {
+     "path": "vendors.0.incidentCoverage.status",
+     "expected": "incomplete"
+    },
+    {
+     "path": "vendors.0.incidentCoverage.requiredFrom",
+     "expected": "2025-07-01"
+    }
+   ]
+  },
+  {
+   "id": "a_report_that_is_too_old",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2025-06-29",
+      "receivedOn": "2025-07-05",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [],
+    "requestedAssurance": "none"
+   },
+   "reference": "366 days old, and 365 are allowed. The lower bound is 0.15 + 0.08 + 0.12.",
+   "checks": [
+    {
+     "path": "vendors.0.components.financial.status",
+     "expected": "expired"
+    },
+    {
+     "path": "vendors.0.components.financial.score",
+     "expected": null
+    },
+    {
+     "path": "vendors.0.evidenceFreshness.financial.ageDays",
+     "expected": 366
+    },
+    {
+     "path": "vendors.0.evidenceFreshness.financial.lastObservedRiskScore.numerator",
+     "expected": "1"
+    },
+    {
+     "path": "vendors.0.evidenceFreshness.financial.lastObservedRiskScore.denominator",
+     "expected": "2"
+    },
+    {
+     "path": "vendors.0.compositeBounds.lower.numerator",
+     "expected": "7"
+    },
+    {
+     "path": "vendors.0.compositeBounds.lower.denominator",
+     "expected": "20"
+    }
+   ]
+  },
+  {
+   "id": "a_report_that_came_later",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     },
+     {
+      "id": "e4",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-06-20",
+      "receivedOn": "2026-07-01",
+      "riskScore": "0.9",
+      "source": "report-e4"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [],
+    "requestedAssurance": "none"
+   },
+   "reference": "It describes 20 June, but nobody had it on 30 June.",
+   "checks": [
+    {
+     "path": "vendors.0.components.financial.score.numerator",
+     "expected": "1"
+    },
+    {
+     "path": "vendors.0.components.financial.score.denominator",
+     "expected": "2"
+    },
+    {
+     "path": "vendors.0.evidenceFreshness.financial.evidenceId",
+     "expected": "e1"
+    },
+    {
+     "path": "withheld.evidenceReceivedAfterAsOf",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "the_first_day_of_the_window",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     },
+     {
+      "id": "i3",
+      "vendorId": "alpha",
+      "occurredOn": "2025-06-30",
+      "reportedOn": "2025-07-02",
+      "severity": "minor"
+     },
+     {
+      "id": "i4",
+      "vendorId": "alpha",
+      "occurredOn": "2025-07-01",
+      "reportedOn": "2025-07-02",
+      "severity": "minor"
+     },
+     {
+      "id": "i5",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-29",
+      "reportedOn": "2026-07-01",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [],
+    "requestedAssurance": "none"
+   },
+   "reference": "Only the incident of 1 July 2025 is added. The one of 30 June is outside, and the last one was reported later. 0.4 + 0.2 = 0.6, and 0.15 + 0.18 + 0.08 + 0.12 = 0.53.",
+   "checks": [
+    {
+     "path": "vendors.0.incidentCounts.minor",
+     "expected": 2
+    },
+    {
+     "path": "vendors.0.compositeScore.numerator",
+     "expected": "53"
+    },
+    {
+     "path": "vendors.0.compositeScore.denominator",
+     "expected": "100"
+    },
+    {
+     "path": "withheld.incidentsReportedAfterAsOf",
+     "expected": 1
+    }
+   ]
+  },
+  {
+   "id": "a_small_change",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [
+     {
+      "vendorId": "alpha",
+      "ruleVersion": "rules-1",
+      "asOf": "2026-03-31",
+      "compositeScore": "0.45"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "0.05 is less than 0.1, so the new score is published.",
+   "checks": [
+    {
+     "path": "vendors.0.publishedScore.numerator",
+     "expected": "1"
+    },
+    {
+     "path": "vendors.0.publishedScore.denominator",
+     "expected": "2"
+    },
+    {
+     "path": "vendors.0.priorScore.numerator",
+     "expected": "9"
+    },
+    {
+     "path": "vendors.0.priorScore.denominator",
+     "expected": "20"
+    },
+    {
+     "path": "vendors.0.scoreState",
+     "expected": "updated"
+    },
+    {
+     "path": "vendors.0.caseOpened",
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "a_large_change",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [
+     {
+      "vendorId": "alpha",
+      "ruleVersion": "rules-1",
+      "asOf": "2026-03-31",
+      "compositeScore": {
+       "numerator": "2",
+       "denominator": "5"
+      }
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "0.5 less 2/5 is just 0.1. The old score stays until a person decides.",
+   "checks": [
+    {
+     "path": "vendors.0.publishedScore.numerator",
+     "expected": "2"
+    },
+    {
+     "path": "vendors.0.publishedScore.denominator",
+     "expected": "5"
+    },
+    {
+     "path": "vendors.0.scoreState",
+     "expected": "held_pending_case"
+    },
+    {
+     "path": "materialChangeCases.0.vendorId",
+     "expected": "alpha"
+    },
+    {
+     "path": "materialChangeCases.0.delta.numerator",
+     "expected": "1"
+    },
+    {
+     "path": "materialChangeCases.0.delta.denominator",
+     "expected": "10"
+    },
+    {
+     "path": "materialChangeCases.0.reasons.0",
+     "expected": "score_delta_at_or_above_threshold"
+    }
+   ]
+  },
+  {
+   "id": "other_rules_than_before",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [
+     {
+      "vendorId": "beta",
+      "ruleVersion": "rules-0",
+      "asOf": "2026-03-31",
+      "compositeScore": "0.15"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "The score is the same, but the rules are not.",
+   "checks": [
+    {
+     "path": "vendors.1.publishedScore.numerator",
+     "expected": "3"
+    },
+    {
+     "path": "vendors.1.publishedScore.denominator",
+     "expected": "20"
+    },
+    {
+     "path": "vendors.1.scoreState",
+     "expected": "held_pending_case"
+    },
+    {
+     "path": "materialChangeCases.0.reasons.0",
+     "expected": "rule_version_changed"
+    },
+    {
+     "path": "materialChangeCases.0.delta.numerator",
+     "expected": "0"
+    },
+    {
+     "path": "materialChangeCases.0.delta.denominator",
+     "expected": "1"
+    }
+   ]
+  },
+  {
+   "id": "no_score_after_an_earlier_one",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.3",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "gamma",
+      "occurredOn": "2026-04-01",
+      "reportedOn": "2026-04-10",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "gamma",
+      "occurredOn": "2026-04-02",
+      "reportedOn": "2026-04-10",
+      "severity": "material"
+     },
+     {
+      "id": "i3",
+      "vendorId": "gamma",
+      "occurredOn": "2026-04-03",
+      "reportedOn": "2026-04-10",
+      "severity": "material"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [
+     {
+      "vendorId": "gamma",
+      "ruleVersion": "rules-1",
+      "asOf": "2026-03-31",
+      "compositeScore": "0.2"
+     }
+    ],
+    "requestedAssurance": "none"
+   },
+   "reference": "There is no new score, so the old one stays.",
+   "checks": [
+    {
+     "path": "vendors.2.publishedScore.numerator",
+     "expected": "1"
+    },
+    {
+     "path": "vendors.2.publishedScore.denominator",
+     "expected": "5"
+    },
+    {
+     "path": "materialChangeCases.0.reasons.0",
+     "expected": "composite_not_computable"
+    },
+    {
+     "path": "materialChangeCases.0.proposedScore",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "one_tax_number_twice",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE 123-45",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "de12345",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [],
+    "requestedAssurance": "none"
+   },
+   "reference": "The numbers are equal without spaces and signs. Delta is not approved, so only 300 of 1000 would be added.",
+   "checks": [
+    {
+     "path": "mergeCandidates.0.vendorIds.0",
+     "expected": "beta"
+    },
+    {
+     "path": "mergeCandidates.0.vendorIds.1",
+     "expected": "delta"
+    },
+    {
+     "path": "mergeCandidates.0.matchedOn",
+     "expected": "taxId"
+    },
+    {
+     "path": "mergeCandidates.0.normalizedKey",
+     "expected": "DE12345"
+    },
+    {
+     "path": "mergeCandidates.0.conflict",
+     "expected": null
+    },
+    {
+     "path": "mergeCandidates.0.approvedSpendShareIfMerged.numerator",
+     "expected": "3"
+    },
+    {
+     "path": "mergeCandidates.0.approvedSpendShareIfMerged.denominator",
+     "expected": "10"
+    },
+    {
+     "path": "vendors.1.actions.1",
+     "expected": "identity_review"
+    }
+   ]
+  },
+  {
+   "id": "one_name_twice",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Nordwind GmbH",
+      "taxId": "-",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "NORDWIND Co. Ltd.",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": ".",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [],
+    "requestedAssurance": "none"
+   },
+   "reference": "Both names are \"nordwind\" without the legal form. The tax numbers \"-\" and \".\" say nothing, so they join nobody and give no conflict.",
+   "checks": [
+    {
+     "path": "mergeCandidates.0.vendorIds.1",
+     "expected": "beta"
+    },
+    {
+     "path": "mergeCandidates.0.matchedOn",
+     "expected": "nameCountry"
+    },
+    {
+     "path": "mergeCandidates.0.normalizedKey",
+     "expected": "nordwind|DE"
+    },
+    {
+     "path": "mergeCandidates.0.conflict",
+     "expected": null
+    },
+    {
+     "path": "mergeCandidates.0.approvedSpendShareIfMerged.numerator",
+     "expected": "9"
+    },
+    {
+     "path": "mergeCandidates.0.approvedSpendShareIfMerged.denominator",
+     "expected": "10"
+    }
+   ]
+  },
+  {
+   "id": "straight_and_curly_apostrophe",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "O'Brien Ltd",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "O\u2019Brien Limited",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [],
+    "requestedAssurance": "none"
+   },
+   "reference": "Both names are \"o brien\" without the legal form, whatever apostrophe was typed. 600 + 300 of 1000 would be together. The tax numbers differ.",
+   "checks": [
+    {
+     "path": "mergeCandidates.0.vendorIds.0",
+     "expected": "alpha"
+    },
+    {
+     "path": "mergeCandidates.0.vendorIds.1",
+     "expected": "beta"
+    },
+    {
+     "path": "mergeCandidates.0.normalizedKey",
+     "expected": "obrien|DE"
+    },
+    {
+     "path": "mergeCandidates.0.conflict",
+     "expected": "conflicting_tax_ids"
+    },
+    {
+     "path": "mergeCandidates.0.approvedSpendShareIfMerged.numerator",
+     "expected": "9"
+    },
+    {
+     "path": "mergeCandidates.0.approvedSpendShareIfMerged.denominator",
+     "expected": "10"
+    },
+    {
+     "path": "vendors.0.actions.1",
+     "expected": "identity_review"
+    }
+   ]
+  },
+  {
+   "id": "names_without_letters",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "***",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "!!!",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [],
+    "requestedAssurance": "none"
+   },
+   "reference": "A name without a letter or digit matches nothing.",
+   "checks": [
+    {
+     "path": "mergeCandidates",
+     "expected": []
+    }
+   ]
+  },
+  {
+   "id": "no_spend_at_all",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "0"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "0"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "0"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "0"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [],
+    "requestedAssurance": "none"
+   },
+   "reference": "Without spend there is no share. (0.15 + 0.15 + 0.08) / 0.8 = 0.475.",
+   "checks": [
+    {
+     "path": "vendors.0.compositeScore.numerator",
+     "expected": "19"
+    },
+    {
+     "path": "vendors.0.compositeScore.denominator",
+     "expected": "40"
+    },
+    {
+     "path": "vendors.0.components.concentration.score",
+     "expected": null
+    },
+    {
+     "path": "spendConcentrationHhi",
+     "expected": null
+    }
+   ]
+  },
+  {
+   "id": "a_report_before_its_date_rejected",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-01-30",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [],
+    "requestedAssurance": "none"
+   },
+   "reference": "Nobody can receive a report before the day it describes.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "RECEIVED_BEFORE_OBSERVED"
+    }
+   ]
+  },
+  {
+   "id": "a_feed_from_the_future_rejected",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-07-01"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [],
+    "requestedAssurance": "none"
+   },
+   "reference": "The feed cannot cover a day after the date of the assessment.",
+   "checks": [
+    {
+     "path": "errorCode",
+     "expected": "COVERAGE_AFTER_ASOF"
+    }
+   ]
+  },
+  {
+   "id": "proof_required_blocked",
+   "input": {
+    "asOf": "2026-06-30",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "ruleSet": {
+     "version": "rules-1",
+     "weights": {
+      "financial": "0.3",
+      "operational": "0.3",
+      "cyber": "0.2",
+      "concentration": "0.2"
+     },
+     "evidenceMaxAgeDays": {
+      "financial": 365,
+      "cyber": 180,
+      "operational": 30
+     },
+     "incidentLookbackDays": 365,
+     "incidentPoints": {
+      "material": "0.4",
+      "minor": "0.1"
+     },
+     "reviewThreshold": "0.5",
+     "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+     {
+      "id": "alpha",
+      "legalName": "Alpha GmbH",
+      "taxId": "DE100",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "600000"
+     },
+     {
+      "id": "beta",
+      "legalName": "Beta GmbH",
+      "taxId": "DE200",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "300000"
+     },
+     {
+      "id": "gamma",
+      "legalName": "Gamma GmbH",
+      "taxId": null,
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "approved",
+      "annualSpendMinor": "100000"
+     },
+     {
+      "id": "delta",
+      "legalName": "Delta GmbH",
+      "taxId": "DE400",
+      "country": "DE",
+      "category": "services",
+      "approvalStatus": "pending",
+      "annualSpendMinor": "500000"
+     }
+    ],
+    "evidence": [
+     {
+      "id": "e1",
+      "vendorId": "alpha",
+      "component": "financial",
+      "observedOn": "2026-01-31",
+      "receivedOn": "2026-02-10",
+      "riskScore": "0.5",
+      "source": "report-e1"
+     },
+     {
+      "id": "e2",
+      "vendorId": "alpha",
+      "component": "cyber",
+      "observedOn": "2026-03-31",
+      "receivedOn": "2026-04-05",
+      "riskScore": "0.4",
+      "source": "report-e2"
+     },
+     {
+      "id": "e3",
+      "vendorId": "beta",
+      "component": "financial",
+      "observedOn": "2026-02-28",
+      "receivedOn": "2026-03-01",
+      "riskScore": "0.2",
+      "source": "report-e3"
+     }
+    ],
+    "incidents": [
+     {
+      "id": "i1",
+      "vendorId": "alpha",
+      "occurredOn": "2026-05-01",
+      "reportedOn": "2026-05-03",
+      "severity": "material"
+     },
+     {
+      "id": "i2",
+      "vendorId": "alpha",
+      "occurredOn": "2026-06-01",
+      "reportedOn": "2026-06-02",
+      "severity": "minor"
+     }
+    ],
+    "incidentCoverage": [
+     {
+      "vendorId": "alpha",
+      "source": "feed-1",
+      "coveredFrom": "2025-01-01",
+      "coveredThrough": "2026-06-15"
+     },
+     {
+      "vendorId": "beta",
+      "source": "feed-1",
+      "coveredFrom": "2025-07-01",
+      "coveredThrough": "2026-05-31"
+     }
+    ],
+    "priorAssessments": [],
+    "requestedAssurance": "proof_required"
+   },
+   "reference": "No proof exists for this calculation.",
+   "checks": [
+    {
+     "path": "computationStatus",
+     "expected": "blocked"
+    },
+    {
+     "path": "code",
+     "expected": "UNSUPPORTED_CAPABILITY"
+    }
+   ]
+  }
+ ]
+}
