@@ -47,7 +47,7 @@ def ratio(sign):
 
 def published(name, key):
     schema = deepcopy(json.loads((DECLARATIONS / f"{name}.json").read_text())[key])
-    del schema["$schema"]
+    schema.pop("$schema", None)
     return schema
 
 
