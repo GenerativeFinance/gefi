@@ -9,6 +9,7 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { approvedCashDigests } from "../../../apps/api/src/funding-records.js";
+import { filesResponse } from "../../../apps/web/src/lib/m8/report-files.js";
 import { copyResponse, inboxResponse, openedResponse, questionsResponse, reportResponse, reportsResponse } from "../../../apps/web/src/lib/m8/institutional-reports.js";
 import { verifyPackage } from "../../schemas/src/domain/reviewed-reports.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
@@ -138,6 +139,8 @@ describe.skipIf(!url)("institutional reports on PostgreSQL", () => {
     expect((await call("board", "GET", "/v1/report-copies")).body.copies.filter((c: { copyId: string }) => c.copyId === copy.copyId)).toMatchObject([{ state: "available", opened: false }]);
     const opened = await open("board", copy.copyId), everything = JSON.stringify(opened.body);
     expect(opened).toMatchObject({ status: 200, body: { outcome: "served" } });
+    // The project can tell the reader which files are the right ones.
+    expect((await call("reader", "GET", `${path}/${copy.copyId}`)).body.manifestDigest).toBe(sha(opened.body.files.find((file: { path: string }) => file.path === "manifest.json").text));
     for (const label of ["Opening cash", "Total receipts", "Headroom", "Less: cash threshold"]) expect(everything).not.toContain(label);
     expect(everything).toContain("Closing cash");
     expect((await open("bank", copy.copyId)).body).toEqual({ error: "report_copy_not_found" });
@@ -288,7 +291,7 @@ describe.skipIf(!url)("institutional reports on PostgreSQL", () => {
     await decide("risk", reportId, approve((await read(reportId)).subjectDigest, { decision: "approve_with_conditions", conditions: [{ id: "c", statement: "Paid", dueAt: "2098-01-01T00:00:00Z", amount: { currency: "USD", minor: "1" } }] }));
     await call("chair", "POST", `${reports}/${reportId}/questions`, { kind: "open", figureId: "closing", question: "Why?", material: false, assigneeId: id("finance"), role: "preparer", dueAt: "2098-01-01T00:00:00Z" });
     for (const [schema, body] of [[reportResponse, await read(reportId)], [reportsResponse, await get("reader", reports)], [inboxResponse, await get("board", "/v1/report-copies")], [openedResponse, opened], [questionsResponse, await get("finance", "/v1/report-questions")],
-      [copyResponse, await get("reader", `${reports}/${reportId}/copies/${copy.copyId}`)]] as const) expect(schema.safeParse(body).error?.issues ?? []).toEqual([]);
+      [filesResponse, await get("reader", `${reports}/${reportId}/files`)], [copyResponse, await get("reader", `${reports}/${reportId}/copies/${copy.copyId}`)]] as const) expect(schema.safeParse(body).error?.issues ?? []).toEqual([]);
   });
 
   it("records one opening for a retried request across two processes, and refuses a reused key", async () => {
