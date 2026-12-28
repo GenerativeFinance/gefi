@@ -213,10 +213,12 @@ describe.skipIf(!url)("scheduled institutional reports on PostgreSQL", () => {
     try {
       const asked = await Promise.all([sweep("sweep-2"), sweep("sweep-2", elsewhere), sweep("sweep-3", elsewhere)]);
       expect(asked.map(a => a.status)).toEqual([200, 200, 200]);
-      const issued = asked.map(a => outcome(a.body));
+      // A sweep that starts after another one finished finds nothing due, so its list is empty. Every answer still names the one report.
+      const issued = asked.flatMap(a => a.body.sweep as { period: string; outcome: string; reportId?: string }[]);
       expect(issued.filter(i => i.outcome === "issued").length).toBeGreaterThanOrEqual(1);
-      expect(issued.every(i => i.outcome === "issued" || i.outcome === "already_issued")).toBe(true);
-      expect(new Set(issued.map(i => i.reportId)).size).toBe(1);
+      expect(issued.every(i => i.period === latest && (i.outcome === "issued" || i.outcome === "already_issued"))).toBe(true);
+      expect(asked.map(a => period(a.body).state)).toEqual(["issued", "issued", "issued"]);
+      expect(new Set([...issued, ...asked.map(a => period(a.body))].map(i => i.reportId)).size).toBe(1);
       expect(await stored()).toBe(1);
       const listed = period(await read(scheduleId));
       expect(listed).toMatchObject({ state: "issued", reportId: issued[0]!.reportId, report: { revision: 1, status: "not_released" } });
