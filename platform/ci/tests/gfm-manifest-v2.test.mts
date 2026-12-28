@@ -65,7 +65,7 @@ test("every registered protocol is classified, and the summary names each invali
   const checks = await Promise.all(protocols.map(({ protocol, bytes }) => check(protocol as unknown as GfmProtocol, bytes)));
   const summary = summarizeManifestV2(checks);
   assert.equal(summary.checked, protocols.length);
-  assert.deepEqual(summary, { checked: 65, valid: 65, invalid: {} });
+  assert.deepEqual(summary, { checked: 66, valid: 66, invalid: {} });
   // Five v1 protocols mention simulation, seeds, pseudo-random paths or a stochastic model. Their newest version states the
   // randomness in a typed field (#1835); without it, v1 is refused as before.
   const folder = new URL("../../evaluation/gfm_protocols", import.meta.url).pathname;

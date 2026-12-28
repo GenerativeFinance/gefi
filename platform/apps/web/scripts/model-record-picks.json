@@ -2326,45 +2326,130 @@
   },
   "GF-M53": {
    "version": {
-    "file": "breakout-1.0.0.json",
-    "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded study of this model measured this one. The newer version finds the same events and marks the result when the newest price is too old, as a recorded decision of 24 December 2026 asks. Its file says that no experiment was run on it.",
-    "measuredIn": ["platform/evaluation/protocols/gfm53-event-replay-v1.json"],
-    "others": ["breakout-1.1.0.json"]
+    "file": "breakout-1.1.0.json",
+    "chosenBy": "admitted",
+    "others": [
+     "breakout-1.0.0.json"
+    ]
    },
-   "decision": {"file":"platform/services/quant-engine/gefi_quant/breakout_freshness.py","quote":"GF-M53 breakout-1.1.0: breakout events that say when the newest bar is old (#1238, owner decision of 24 December 2026)."},
    "outputs": [
-    {"path":"events[0].signalState","label":"Was the breakout confirmed?","kind":"status","exampleLabel":"State of the first breakout"},
-    {"path":"events[0].outcome.costAdjustedReturn","label":"Return after the breakout, after costs","kind":"ratio","unit":"units.returns","words":"directionalReturn and costAdjustedReturn are dimensionless fractions signed by breakout direction","exampleLabel":"Return after the first breakout, after costs"},
-    {"path":"metrics.all.falseBreakoutRate","label":"Part of breakouts that failed","kind":"ratio","unit":"units.rates","words":"precision and falseBreakoutRate are fractions of resolved events"}
+    {
+     "path": "events[0].signalState",
+     "label": "Was the breakout confirmed?",
+     "kind": "status",
+     "exampleLabel": "State of the first breakout"
+    },
+    {
+     "path": "events[0].outcome.costAdjustedReturn",
+     "label": "Return after the breakout, after costs",
+     "kind": "ratio",
+     "unit": "units.returns",
+     "words": "directionalReturn and costAdjustedReturn are dimensionless fractions signed by breakout direction",
+     "exampleLabel": "Return after the first breakout, after costs"
+    },
+    {
+     "path": "metrics.all.falseBreakoutRate",
+     "label": "Part of breakouts that failed",
+     "kind": "ratio",
+     "unit": "units.rates",
+     "words": "precision and falseBreakoutRate are fractions of resolved events"
+    }
    ],
    "inputs": [
-    {"path":"bars","label":"Daily high, low, close and volume","kind":"rows"},
-    {"path":"lookbackBars","label":"Days used for the price level","kind":"duration","unit":"horizon.levels","words":"the high and low of the lookbackBars bars strictly before the event bar"},
-    {"path":"confirmationBars","label":"Closes needed to confirm","kind":"duration","unit":"horizon.confirmation","words":"each of the next confirmationBars closes stays beyond the level"},
-    {"path":"minimumVolumeRatio","label":"Volume needed, compared with the average","kind":"ratio","unit":"units.volume","words":"volumeRatio is event-bar volume over the mean volume of the lookback bars (dimensionless)."},
-    {"path":"costBpsRoundTrip","label":"Cost of buying and selling","kind":"basis_points","unit":"units.costs"}
+    {
+     "path": "bars",
+     "label": "Daily high, low, close and volume",
+     "kind": "rows"
+    },
+    {
+     "path": "lookbackBars",
+     "label": "Days used for the price level",
+     "kind": "duration",
+     "unit": "horizon.levels",
+     "words": "the high and low of the lookbackBars bars strictly before the event bar"
+    },
+    {
+     "path": "confirmationBars",
+     "label": "Closes needed to confirm",
+     "kind": "duration",
+     "unit": "horizon.confirmation",
+     "words": "each of the next confirmationBars closes stays beyond the level"
+    },
+    {
+     "path": "costBpsRoundTrip",
+     "label": "Cost of buying and selling",
+     "kind": "basis_points",
+     "unit": "units.costs"
+    },
+    {
+     "path": "maxAgeDays",
+     "label": "Oldest last price that is not marked",
+     "kind": "duration",
+     "unit": "units.ages"
+    }
    ],
    "method": {
-    "give": "You give daily high, low, close and volume, the number of days for the price level, the number of closes that confirm a breakout, and the trading cost.",
+    "give": "You give daily high, low, close and volume, the number of days for the price level, the number of closes that confirm a breakout, the trading cost, the day of your decision and the oldest price you accept.",
     "does": "The calculation takes the highest and lowest price of the days before. A close beyond one of them is a breakout, and the level stays fixed. The breakout is confirmed if the next closes stay beyond the level, and failed if one comes back.",
-    "get": "You get every breakout with its level, its state and the day the state was known, the later return after costs, and the part of breakouts that failed.",
+    "get": "You get every breakout with its level, its state and the day the state was known, the later return after costs, and the part of breakouts that failed. A last price that is too old is marked.",
     "rules": [
-     {"file":"platform/services/quant-engine/BREAKOUT-HANDOFF.md","quote":"At bar t, resistance/support are the max high / min low of the prior lookbackBars bars, excluding t, and are frozen in the event. An up event is a close above resistance; a down event a close below support."},
-     {"file":"platform/services/quant-engine/BREAKOUT-HANDOFF.md","quote":"Confirmation needs confirmationBars consecutive later closes beyond the frozen level; a close back inside first marks failed."},
-     {"file":"platform/services/quant-engine/BREAKOUT-HANDOFF.md","quote":"Precision = confirmed / resolved; false-breakout rate = failed / resolved"}
+     {
+      "file": "platform/services/quant-engine/BREAKOUT-HANDOFF.md",
+      "quote": "At bar t, resistance/support are the max high / min low of the prior lookbackBars bars, excluding t, and are frozen in the event. An up event is a close above resistance; a down event a close below support."
+     },
+     {
+      "file": "platform/services/quant-engine/BREAKOUT-HANDOFF.md",
+      "quote": "Confirmation needs confirmationBars consecutive later closes beyond the frozen level; a close back inside first marks failed."
+     },
+     {
+      "file": "platform/services/quant-engine/declarations/breakout-1.1.0.json",
+      "quote": "Weekends and holidays count towards it.",
+      "at": "horizon.freshness"
+     }
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/breakout-1.0.0-example.json",
-    "outputs": [
-     {"path":"events[0].eventDate","label":"Day of the first breakout","kind":"date"},
-     {"path":"events[0].levelPrice","label":"Price level of the first breakout","kind":"money","unit":"units.prices","words":"high, low and close are caller-supplied prices of one instrument (or caller-adjusted series) in its price units; levelPrice and closePrice are reported in the same units."},
-     {"path":"events[0].closePrice","label":"Closing price on the day of the first breakout","kind":"money","unit":"units.prices","words":"high, low and close are caller-supplied prices of one instrument (or caller-adjusted series) in its price units; levelPrice and closePrice are reported in the same units."},
-     {"path":"events[1].signalState","label":"State of the second breakout","kind":"status"}
+    "file": "platform/services/quant-engine/tests/reference_studies/breakout-freshness-2026-12-28-observed.json",
+    "input": "cases[an_old_last_price].input",
+    "output": "cases[an_old_last_price].observed",
+    "working": [
+     "cases[an_old_last_price].reference"
     ],
-    "origin": {"at":"scope"}
-   }
+    "inputs": [
+     {
+      "path": "bars[3].close",
+      "label": "Closing price on the day of the breakout",
+      "kind": "number"
+     }
+    ],
+    "outputs": [
+     {
+      "path": "events[0].eventDate",
+      "label": "Day of the breakout",
+      "kind": "date"
+     },
+     {
+      "path": "events[0].levelPrice",
+      "label": "Price level that was broken",
+      "kind": "number"
+     },
+     {
+      "path": "dataFreshness.status",
+      "label": "Is the last price fresh or too old?",
+      "kind": "status"
+     }
+    ],
+    "origin": {
+     "at": "scope"
+    }
+   },
+   "question": [
+    {
+     "kind": "study",
+     "file": "platform/evaluation/gfm_protocols/GF-M53.json",
+     "at": "researchQuestion.question"
+    }
+   ]
   },
   "GF-M54": {
    "version": {"file":"reversal-detector-1.0.0.json","chosenBy":"only"},

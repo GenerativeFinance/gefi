@@ -10656,5 +10656,213 @@
         }
       }
     }
+  },
+  {
+    "id": "breakout-freshness-2026-12-28",
+    "modelDefinitionId": "model-breakout-signal-engine",
+    "producer": "gefi_quant.breakout_freshness.breakout_signals_with_freshness",
+    "fixtureSha256": "fef1d74fa8e1e2435ce0dac98a96414b5204b19f1f4606bc5052701fbddc5efc",
+    "protocolDigest": "2b4abbea25afb7ad22d0148d1a305f8db1e43e316684b103a5c7c250b07158af",
+    "population": [
+      "a_close_above_the_high_rejected",
+      "a_close_at_the_level_is_no_breakout",
+      "a_new_breakout_after_a_failed_one",
+      "a_price_from_after_the_decision_rejected",
+      "a_result_before_the_confirmation_rejected",
+      "an_old_last_price",
+      "down_and_failed",
+      "no_volume_at_all",
+      "proof_required_blocked",
+      "still_open_at_the_end",
+      "swings_above_every_limit",
+      "swings_before_the_event",
+      "the_same_prices_known_only_until_the_event",
+      "two_directions_in_one_history",
+      "up_and_confirmed",
+      "volume_against_the_days_before"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "asOf": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "dataFreshness.newestBar": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "events.0.eventDate": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "events.0.outcome.availableAt": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "events.0.stateObservedAt": {
+        "unit": "date",
+        "denominator": 3
+      },
+      "events.1.eventDate": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "events.1.stateObservedAt": {
+        "unit": "date",
+        "denominator": 1
+      },
+      "dataFreshness.ageDays": {
+        "unit": "calendar days",
+        "denominator": 2
+      },
+      "dataFreshness.status": {
+        "unit": "named state",
+        "denominator": 2
+      },
+      "events.0.direction": {
+        "unit": "named state",
+        "denominator": 2
+      },
+      "events.0.signalState": {
+        "unit": "named state",
+        "denominator": 6
+      },
+      "events.1.direction": {
+        "unit": "named state",
+        "denominator": 1
+      },
+      "events.1.signalState": {
+        "unit": "named state",
+        "denominator": 2
+      },
+      "warnings.0": {
+        "unit": "named state",
+        "denominator": 1
+      },
+      "events.0.distance": {
+        "unit": "ratio",
+        "denominator": 2
+      },
+      "events.0.outcome.costAdjustedReturn": {
+        "unit": "ratio",
+        "denominator": 1
+      },
+      "events.0.outcome.directionalReturn": {
+        "unit": "ratio",
+        "denominator": 2
+      },
+      "events.0.volumeRatio": {
+        "unit": "ratio",
+        "denominator": 2
+      },
+      "events.1.volumeRatio": {
+        "unit": "ratio",
+        "denominator": 1
+      },
+      "metrics.all.falseBreakoutRate": {
+        "unit": "ratio",
+        "denominator": 2
+      },
+      "metrics.all.meanCostAdjustedReturn": {
+        "unit": "ratio",
+        "denominator": 2
+      },
+      "metrics.all.precision": {
+        "unit": "ratio",
+        "denominator": 5
+      },
+      "events.0.levelPrice": {
+        "unit": "price in the unit of the input",
+        "denominator": 2
+      },
+      "events.1.levelPrice": {
+        "unit": "price in the unit of the input",
+        "denominator": 2
+      },
+      "events.0.outcome": {
+        "unit": "later return, or none",
+        "denominator": 2
+      },
+      "events.0.volatilityRegimeIndex": {
+        "unit": "position among the limits",
+        "denominator": 2
+      },
+      "metrics.byVolatilityRegime.0.regimeIndex": {
+        "unit": "position among the limits",
+        "denominator": 1
+      },
+      "events.0.volumeQualified": {
+        "unit": "true, false or not known",
+        "denominator": 2
+      },
+      "events.1.volumeQualified": {
+        "unit": "true, false or not known",
+        "denominator": 1
+      },
+      "metrics.all.events": {
+        "unit": "breakouts",
+        "denominator": 7
+      },
+      "metrics.all.outcomesObserved": {
+        "unit": "breakouts",
+        "denominator": 1
+      },
+      "metrics.all.pending": {
+        "unit": "breakouts",
+        "denominator": 1
+      },
+      "metrics.all.resolved": {
+        "unit": "breakouts",
+        "denominator": 2
+      },
+      "metrics.byVolatilityRegime.0.events": {
+        "unit": "breakouts",
+        "denominator": 1
+      },
+      "metrics.volumeQualified.events": {
+        "unit": "breakouts",
+        "denominator": 2
+      },
+      "suppressedDuplicateCrossings": {
+        "unit": "breakouts",
+        "denominator": 4
+      },
+      "metrics.all.meanConfirmationDelayBars": {
+        "unit": "days in the price list",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "2bc18f8afe97f2fb72ee932fa1281474c6d0eacd9b0e3af7fa321869b9a92c3d",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M53",
+      "algorithmVersion": "breakout-1.1.0",
+      "unitlessOutcomes": {
+        "a_price_from_after_the_decision_rejected": {
+          "errorCode": "BAR_AFTER_DECISION",
+          "field": "decisionDate"
+        },
+        "a_result_before_the_confirmation_rejected": {
+          "errorCode": "OUTCOME_BEFORE_CONFIRMATION",
+          "field": "outcomeHorizonBars"
+        },
+        "a_close_above_the_high_rejected": {
+          "errorCode": "BAR_RANGE",
+          "field": "2025-03-04"
+        }
+      }
+    }
   }
 ]

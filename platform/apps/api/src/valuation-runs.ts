@@ -100,6 +100,11 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M53 may name only days that were in use, and must mark an old last price.
+const breakoutInput = z.looseObject({ bars: z.array(z.looseObject({ date: z.string() })), asOfIndex: z.number().nullable(), decisionDate: z.string(), maxAgeDays: z.number() });
+const breakoutOutput = z.looseObject({ model: z.literal("GF-M53"), modelVersion: z.string(), computationStatus: z.literal("computed"), output: z.literal("research_event_replay_no_orders"), asOf: z.string(),
+  events: z.array(z.looseObject({ eventDate: z.string(), stateObservedAt: z.string().nullable(), outcome: z.looseObject({ availableAt: z.string() }).nullable() })), metrics: z.looseObject({ all: z.looseObject({ events: z.number() }) }),
+  dataFreshness: z.looseObject({ status: z.enum(["fresh", "stale"]), newestBar: z.string(), decisionDate: z.string(), ageDays: z.number().min(0), maxAgeDays: z.number() }), warnings: z.array(z.literal("stale_source_observation")) });
 // GF-M04 lists one row for each term of the last supplied curve.
 const curveForecastInput = z.looseObject({ curves: z.array(z.looseObject({ curveId: z.string(), geography: z.string(), asOf: z.string(), period: z.string(), constructionVersion: z.string(), compounding: z.string(),
   points: z.array(z.looseObject({ tenorMonths: z.number() })) })).min(1), horizonMonths: z.number() });
@@ -244,6 +249,19 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "breakout-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = breakoutOutput.parse(output), request = breakoutInput.parse(input), { dataFreshness: mark, events, metrics } = result;
+    const last = request.bars[request.asOfIndex ?? request.bars.length - 1]?.date;
+    const known = new Set(request.bars.map(({ date }) => date).filter(date => last !== undefined && date <= last));
+    if (result.modelVersion !== tag || result.asOf !== last || mark.newestBar !== last || mark.decisionDate !== request.decisionDate || mark.maxAgeDays !== request.maxAgeDays
+        || mark.status !== (mark.ageDays > mark.maxAgeDays ? "stale" : "fresh") || (result.warnings.length > 0) !== (mark.status === "stale") || metrics.all.events !== events.length
+        || events.some(row => !known.has(row.eventDate) || row.stateObservedAt !== null && !known.has(row.stateObservedAt) || row.outcome !== null && !known.has(row.outcome.availableAt))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "yield-curve-forecast-1_0_0") {
     const refusal = proofRefusal.safeParse(output);
