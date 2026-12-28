@@ -418,7 +418,7 @@ POSTGRES_LIVE_CASES = {
     ),
     "postgres-registered-model-runs": tuple(
         f"registered models in a project {experiment} returns its recorded study's results" for experiment in (
-            "GF-M29", "GF-M30", "GF-M42", "GF-M43", "GF-M45", "GF-M46", "GF-M47")),
+            "GF-M28", "GF-M29", "GF-M30", "GF-M42", "GF-M43", "GF-M45", "GF-M46", "GF-M47", "GF-M49", "GF-M83", "GF-M90")),
     "postgres-ecl-project-readback": (
         "reopens two retained CECL cases through durable project evidence and verifies each allowance receipt",
     ),

@@ -33,7 +33,10 @@ const outputIdentity = moneyContext.extend({ modelVersion: z.string(),
     // Growth equity without enough new cash, and project finance after a missed payment whose terms are not given.
     "blocked_issuer_funding", "blocked_default_terms_required",
     // Infrastructure debt left at handback, and an acquisition whose sources do not cover it. A covered one is "funded_scenario".
-    "blocked_terminal_debt", "funded_scenario", "unfunded_scenario"]) });
+    "blocked_terminal_debt", "funded_scenario", "unfunded_scenario",
+    // A purchase price allocation is provisional until its supplied values are reviewed. Without all of them, or with a
+    // bargain amount, it stops for a person. A treasury plan that breaks its own limits is infeasible.
+    "computed_provisional", "bargain_review_required", "blocked_unresolved_valuations", "infeasible_scenario_constraints"]) });
 const runwayIdentity = z.object({
   model: z.literal("GF-M38"),
   modelVersion: z.string(),
@@ -66,6 +69,13 @@ const debtOutput = z.discriminatedUnion("computationStatus", [
 // GF-M30 reports a status for each indicative price, and none for the offering.
 const ipoOutput = z.object({ model: z.literal("GF-M30"),
   priceSensitivity: z.array(z.object({ computationStatus: z.enum(["computed", "blocked_fee_funding"]) })).min(1) });
+
+// GF-M49 names the currency in each period, and none for the whole forecast.
+const workingCapitalOutput = z.object({ model: z.literal("GF-M49"), modelVersion: z.string(),
+  periods: z.array(moneyContext.extend({ modelVersion: z.string(), startDate: z.string(), endExclusive: z.string() })).min(1) });
+const workingCapitalInput = z.object({ periods: z.array(z.object({ startDate: z.string(), endExclusive: z.string() })) });
+// GF-M83 and GF-M90 answer an input that asks for a proof with this result, which names no currency.
+const proofRefusal = z.object({ modelVersion: z.string(), computationStatus: z.literal("blocked"), code: z.literal("UNSUPPORTED_CAPABILITY") });
 
 // Where a version's input holds its currency and exponent, when that is not the top level.
 const moneyInputs: Record<string, string> = { "fund-cash-model-1_0_0": "plan", "carve-out-1_0_0": "separation",
@@ -126,11 +136,27 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
+  if (versionId === "working-capital-1_0_0") {
+    const forecast = workingCapitalOutput.parse(output), sent = workingCapitalInput.parse(input).periods;
+    if (forecast.modelVersion !== tag || forecast.periods.length !== sent.length || forecast.periods.some((period, index) =>
+      period.modelVersion !== tag || period.currency !== expected.currency || period.minorDigits !== expected.minorDigits
+        || period.startDate !== sent[index]!.startDate || period.endExclusive !== sent[index]!.endExclusive)) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "deposit-behavior-1_0_0" || versionId === "lp-treasury-1_0_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success) {
+      if (refusal.data.modelVersion !== tag) throw new Error("valuation_output_identity_mismatch");
+      return { status: "blocked", reason: refusal.data.code } as const;
+    }
+  }
   const summary = outputIdentity.parse(output);
   if (summary.modelVersion !== tag || summary.currency !== expected.currency || summary.minorDigits !== expected.minorDigits) {
     throw new Error("valuation_output_identity_mismatch");
   }
-  return summary.computationStatus === "computed" || summary.computationStatus === "funded_scenario"
+  return ["computed", "funded_scenario", "computed_provisional"].includes(summary.computationStatus)
     ? { status: "passed", reason: "valuation_output_recorded" } as const
     : { status: "blocked", reason: summary.computationStatus } as const;
 }

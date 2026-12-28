@@ -76,6 +76,21 @@ function labelOf(node: FormNode): string {
   return node.kind === "list" ? "A list of values" : node.kind === "enum" ? "One of the listed values" : "Supplied";
 }
 
+/** What the conditions of an object allow for one field that the object itself leaves open. */
+function conditional(owner: Schema, name: string): Schema[] {
+  const parts = [owner.then, owner.else, ...[owner.oneOf, owner.anyOf, owner.allOf].filter(Array.isArray).flat()].filter(isObject);
+  const found = parts.flatMap(part => [...(isObject(part.properties) && isObject(part.properties[name]) ? [part.properties[name]] : []), ...conditional(part, name)]);
+  return found.filter((item, index) => found.findIndex(other => JSON.stringify(other) === JSON.stringify(item)) === index);
+}
+
+/** The field's own schema, or the forms that the conditions name for it. Which of them fits is checked with the whole input. */
+function fieldSchema(owner: Schema, name: string, child: unknown): unknown {
+  if (!isObject(child) || Object.keys(child).length) return child;
+  const allowed = conditional(owner, name);
+  if (allowed.length < 2) return allowed[0] ?? child;
+  return allowed.every(item => Object.hasOwn(item, "const")) ? { enum: allowed.map(item => item.const) } : { anyOf: allowed };
+}
+
 export function formNode(schema: unknown, defs: Schema = definitionsOf(schema), depth = 0): FormNode {
   if (depth > MAX_DEPTH) return { kind: "json" };
   let own: Schema;
@@ -95,7 +110,7 @@ export function formNode(schema: unknown, defs: Schema = definitionsOf(schema), 
   if (isObject(own.properties)) {
     const required = new Set(Array.isArray(own.required) ? own.required : []);
     return { kind: "object", fields: Object.entries(own.properties)
-      .map(([name, child]) => ({ name, node: formNode(child, defs, depth + 1), required: required.has(name) })) };
+      .map(([name, child]) => ({ name, node: formNode(fieldSchema(own, name, child), defs, depth + 1), required: required.has(name) })) };
   }
   if (own.type === "array" && isObject(own.items)) {
     return { kind: "list", item: formNode(own.items, defs, depth + 1), min: typeof own.minItems === "number" ? own.minItems : 0,

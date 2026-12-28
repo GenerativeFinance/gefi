@@ -19,6 +19,8 @@ type CatalogueSpec = {
   module: string;
   entry?: string;
   tag: string;
+  /** The declaration file without `.json`, when it is not named after the version. */
+  declaration?: string;
   declarationDigest: string;
   dependencies: readonly string[];
   sourceRevision: string;
@@ -100,6 +102,32 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "a3a45407448b5b6938d6bee27200213a5b60827944284944633d8e81f556d57b",
     dependencies: ["debt", "discounting"],
   },
+  "purchase-allocation-1_0_0": {
+    // GF-M28's admitted entry: arithmetic on supplied fair values, not a valuation or an accounting opinion.
+    sourceRevision: "a17360c4b0017d91920bdf19b9e520b1fbfd33b1",
+    definitionId: "model-purchase-price-allocation", module: "purchase_allocation", tag: "purchase-allocation-1.0.0",
+    declarationDigest: "db4bb350afb1df5de172c4e4952775237e7f777fe8adbef169c1f2d39254b5d5",
+    dependencies: ["cap_table", "debt", "discounting"],
+  },
+  "working-capital-1_0_0": {
+    // GF-M49's admitted producer. Its declaration file has another name than its version.
+    sourceRevision: "8748ada93b714926e79918034471a72357bf792f",
+    definitionId: "model-working-capital-forecaster", module: "working_capital", entry: "forecast_working_capital", tag: "working-capital-1.0.0", declaration: "working-capital-accounting-1.0.0",
+    declarationDigest: "73c4afc7375e14f3d0a634a4a0de84f4a904532e12515854c64285752034af12",
+    dependencies: [],
+  },
+  "deposit-behavior-1_0_0": {
+    sourceRevision: "a2099594aa887a027e8d5e550eb5868dbd42806c",
+    definitionId: "model-deposit-behavior-model", module: "deposit_behavior", tag: "deposit-behavior-1.0.0",
+    declarationDigest: "e9e5728c48da2dc8f45527802372236372b4f8f7614299090428d174cd72fcde",
+    dependencies: ["grounding", "reference_common"],
+  },
+  "lp-treasury-1_0_0": {
+    sourceRevision: "c6c03d8b8ad3d03aba486ebe7b4d9b95e0ce56a9",
+    definitionId: "model-lp-treasury-cash-management", module: "lp_treasury", tag: "lp-treasury-1.0.0",
+    declarationDigest: "f635e7b420dfefa462d5a4eae06a8051284d786c7cc486b520e43056588d9da0",
+    dependencies: ["reference_common"],
+  },
   "runway-1_0_0": {
     sourceRevision: "05364875563f2dff947689bfa979229f56c0136e",
     definitionId: "model-startup-runway-tracker", module: "runway", tag: "runway-1.0.0",
@@ -165,6 +193,9 @@ const moduleHashes: Record<string, string> = {
   infrastructure: "e9a8d39eee9c7e0ffad508731b26402cfc9763a1c1de40d4d86c3b40a6310294",
   re_development: "05ee9d3273131966fbb86e937719e6c76c111121e85cbe9baf06329803c54ae1",
   real_estate: "4995dd4635da06900af4b61dc2e6c86c180b475a8a6d93e9a0e0be5a574223cc",
+  purchase_allocation: "0bcbb992862ad878b629ab28a93ffa6768e7384d94f0177724028fea3f75263b",
+  deposit_behavior: "420918ba557ae8975e4991c8756c6e1a416a1aeffc8cdb4f497cd15ff26cb51a",
+  lp_treasury: "e80850c095468cab42e84820db423e7e4a5dba0b4de8cec283a54a83ad25494e",
   lease_buy: "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
   working_capital: "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28",
 };
@@ -240,7 +271,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
     python: runtime.stdout.trim(), executableDigest, arch: process.arch, platform: process.platform,
   });
   return new Map(await Promise.all(Object.entries(catalogue).map(async ([id, spec]) => {
-    const declaration = await readFile(new URL(`declarations/${spec.tag}.json`, quant));
+    const declaration = await readFile(new URL(`declarations/${spec.declaration ?? spec.tag}.json`, quant));
     if (await bytesDigest(declaration) !== spec.declarationDigest) throw new Error("valuation_declaration_unapproved");
     const contract = spec.contract === "fund" ? fundCashContract(JSON.parse(declaration.toString("utf8"))) : undefined;
     // GF-M32 declares closed JSON input and output schemas in its pinned declaration.

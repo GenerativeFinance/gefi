@@ -7,14 +7,14 @@ const quant = new URL("../../../../../services/quant-engine/", import.meta.url);
 const read = path => JSON.parse(readFileSync(new URL(path, quant), "utf8"));
 const tags = readdirSync(new URL("declarations/", quant)).filter(name => name.endsWith(".json") && !name.endsWith("-example.json")).map(name => name.slice(0, -5)).sort();
 const producers = readFileSync(new URL("../../../../api/src/valuation-producer.ts", import.meta.url), "utf8");
-const runnable = [...producers.matchAll(/^ {2}"([a-z0-9-]+-\d+_\d+_\d+)": \{[\s\S]*?tag: "([^"]+)"/gm)].map(match => match[2]);
+const runnable = [...producers.matchAll(/^ {2}"([a-z0-9-]+-\d+_\d+_\d+)": \{[\s\S]*?tag: "([^"]+)"(?:, declaration: "([^"]+)")?/gm)].map(match => match[3] ?? match[2]);
 const studies = readdirSync(new URL("tests/reference_studies/", quant)).filter(name => name.endsWith("-observed.json"));
 const schemaOf = tag => read(`declarations/${tag}.json`).inputSchema;
 const kinds = node => [node.kind, ...(node.kind === "object" ? node.fields.flatMap(field => kinds(field.node))
   : node.kind === "list" ? kinds(node.item) : node.kind === "choice" ? node.options.flatMap(option => kinds(option.node)) : [])];
 
 test("draws a form for every published declaration, and typed fields for every version the API can run", () => {
-  assert.ok(runnable.length >= 18, `${runnable.length} runnable versions found`);
+  assert.ok(runnable.length >= 22, `${runnable.length} runnable versions found`);
   for (const tag of tags) assert.doesNotThrow(() => emptyDraft(formNode(schemaOf(tag))), tag);
   for (const tag of runnable) assert.ok(!kinds(formNode(schemaOf(tag))).includes("json"), `${tag} has a field the form cannot draw`);
 });
@@ -40,6 +40,17 @@ test("reopens recorded study inputs of the runnable versions without changing a 
   assert.ok(reopened > 100, `${reopened} inputs reopened`);
   // The fund model has its own form (#1290); its studies hold parts of the request, not the whole one.
   assert.deepEqual(runnable.filter(tag => !covered.has(tag)), ["fund-cash-model-1.0.0"]);
+});
+
+test("offers the values that a condition allows for a field without a type of its own", () => {
+  const schema = schemaOf("purchase-allocation-1.0.0"), node = formNode(schema);
+  const { input } = read("tests/reference_studies/purchase-allocation-2026-12-04-observed.json").cases[0], draft = draftOf(node, input);
+  const fields = Object.fromEntries(node.fields.find(field => field.name === "assets").node.item.fields.map(field => [field.name, field.node]));
+  assert.deepEqual(fields.amortizationPolicy, { kind: "enum", values: ["none", "straight_line_month_end"] });
+  assert.deepEqual(fields.usefulLifeMonths.options.map(option => option.node), [{ kind: "fixed", value: null }, { kind: "number", integer: true }]);
+  // Each value is allowed alone. Together they must still agree.
+  const index = input.assets.findIndex(asset => asset.amortizationPolicy === "straight_line_month_end");
+  assert.ok(readForm(schema, node, withDraft(draft, `assets.${index}.amortizationPolicy`, "none")).problems.length > 0);
 });
 
 test("names what is wrong and where, and sends nothing that the schema refuses", () => {

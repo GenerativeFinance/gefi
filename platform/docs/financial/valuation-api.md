@@ -16,6 +16,10 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M45 Property development | `re-development-1_0_0` | `re-development-1.0.0.json` |
 | GF-M46 Property acquisition | `re-underwriting-1_0_0` | `re-underwriting-1.0.0.json` |
 | GF-M47 Lease or buy | `lease-buy-1_0_0` | `lease-buy-1.0.0.json` |
+| GF-M28 Purchase price allocation | `purchase-allocation-1_0_0` | `purchase-allocation-1.0.0.json` |
+| GF-M49 Working capital | `working-capital-1_0_0` | `working-capital-accounting-1.0.0.json` |
+| GF-M83 Deposit behaviour | `deposit-behavior-1_0_0` | `deposit-behavior-1.0.0.json` |
+| GF-M90 LP treasury | `lp-treasury-1_0_0` | `lp-treasury-1.0.0.json` |
 | GF-M48 Debt schedule | `debt-1_0_0` | `debt-1.0.0.json` |
 
 ## Operator setup
@@ -60,6 +64,10 @@ fees cannot be paid at any price. Otherwise it is `passed`, and prices marked `b
 | GF-M45 | The debt or the cash reserve is not covered (`blocked_funding`) | Homes may be unsold or money uncollected: read `realizationStatus`. Profit is then null |
 | GF-M46 | The sources do not cover the acquisition or exit (`unfunded_scenario`), or a payment is missed without default terms (`blocked_default_terms_required`) | No comparable sales were checked |
 | GF-M47 | Never | It compares present costs under the supplied terms only |
+| GF-M28 | A supplied value is unresolved (`blocked_unresolved_valuations`), or the price is below the net assets (`bargain_review_required`) | The allocation is provisional. Nobody has checked the fair values, useful lives or deferred tax |
+| GF-M49 | Never | Every flow is supplied, so it is not a forecast. The separate GF-M49 forecast study failed |
+| GF-M83 | The input asks for a proof (`UNSUPPORTED_CAPABILITY`) | It measures past accounts. Read `forecastAccuracy`: no balance forecast is supported |
+| GF-M90 | The cash plan breaks a floor or misses an obligation before any proposal is added (`infeasible_scenario_constraints`), or the input asks for a proof | The plan is not the best one, and no transfer is made. Rejected proposals are listed in the result |
 
 For GF-M32, `passed` reports a computed result with a feasible required ownership. The `reference-two-round-dilution` case returns pre-money `500`, investment `100`, and post-money `600` in USD minor units. Dilution retention is `3/5`, implied current ownership is `1/6`, and exit ownership is `1/10`.
 
