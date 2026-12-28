@@ -20,7 +20,7 @@ test("everything the source register allows is said in words", () => {
 
 test("every reason why a file may not be used is worded", () => {
   const source = readFileSync(new URL("../../../../api/src/dataset-uses.ts", import.meta.url), "utf8"), reasons = [...source.match(/type UseReason = ([^;]+);/)[1].matchAll(/"([a-z_]+)"/g)].map((match) => match[1]);
-  assert.ok(reasons.length > 10);
+  assert.equal(reasons.length, 10);
   for (const reason of reasons.filter((name) => name !== "refused")) assert.doesNotMatch(stops([reason]), /The service refuses it/, reason);
   assert.equal(stops(["terms_ended", "not_in_terms"]), "The permission was ended. The terms do not include it.");
 });

@@ -6,14 +6,13 @@ import type { Scope } from "@gefi/schemas/domain/common";
 import type { DataPolicy } from "@gefi/schemas/domain/datasets";
 import type { DataSourceEntry } from "@gefi/schemas/domain/data-sources";
 import { currentDatasetUse } from "./dataset-rights.js";
-import { INFERENCE_APPROVALS } from "./generative/inference-gate.js";
 
 type Pair = readonly [DataPolicy["permittedUses"][number], DataPolicy["permittedOutputs"][number]];
 const CALCULATE: Pair = ["derived_artifact", "derived_artifact"];
 /** Each purpose with every decision that its own path asks for. Figures that go to somebody outside the project first have to be calculated. */
 const PURPOSES = { calculate: [CALCULATE], test_models: [["evaluation", "aggregate_metrics"]], send_outside: [CALCULATE, ["marketplace_redistribution", "aggregate_metrics"]] } as const satisfies Record<string, readonly Pair[]>;
 
-export type UseReason = "terms_missing" | "terms_ended" | "terms_expired" | "terms_not_started" | "not_in_terms" | "source_forbids" | "file_withdrawn" | "file_not_accepted" | "refused" | "no_term_for_ai" | "no_ai_service_approved";
+export type UseReason = "terms_missing" | "terms_ended" | "terms_expired" | "terms_not_started" | "not_in_terms" | "source_forbids" | "file_withdrawn" | "file_not_accepted" | "refused" | "no_term_for_ai";
 
 /** Why a decision was refused. The decision itself is never made here. */
 function reasonsFor(policy: DataPolicy | null, source: DataSourceEntry | null, [use, output]: Pair, code: string, now: Date): UseReason[] {
@@ -41,5 +40,5 @@ export function usesOf(state: MemoryStore, scope: Scope, snapshotId: string, pol
     return { purpose, allowed: reasons.length === 0, reasons: [...new Set(reasons)] };
   });
   // No term names a use by an AI service, so nothing can allow it, whatever service is approved later.
-  return [...uses, { purpose: "ai_service" as const, allowed: false, reasons: ["no_term_for_ai" as const, ...(INFERENCE_APPROVALS.length ? [] : ["no_ai_service_approved" as const])] }];
+  return [...uses, { purpose: "ai_service" as const, allowed: false, reasons: ["no_term_for_ai" as const] }];
 }
