@@ -343,7 +343,7 @@
           "id": "tone-by-text",
           "title": "Tone of each tested text, from fully negative to fully positive",
           "shows": "For short made-up company texts, the tone that the model works out from a list of good and bad words, where a bar below zero means more bad words than good ones.",
-          "doesNotShow": "It does not show whether the tone is right, because the model only counts words and no person judged these texts.",
+          "doesNotShow": "It does not show whether the tone is right, because the model only counts words and no person judged these texts, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "tone, from -1 to 1",
           "order": {
@@ -380,7 +380,7 @@
           "id": "words-by-kind",
           "title": "Words and phrases found in each tested text, by kind",
           "shows": "For each text, how many words or phrases of each kind the model found in its word list.",
-          "doesNotShow": "It does not show which words a reader would call good or bad, because the word list is made up for these tests.",
+          "doesNotShow": "It does not show which words a reader would call good or bad, because the word list is made up for these tests, and it does not show the newer version of the model that is declared today.",
           "form": "bars",
           "unit": "words or phrases found",
           "order": {
