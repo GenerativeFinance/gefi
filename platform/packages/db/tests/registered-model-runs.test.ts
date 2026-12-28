@@ -18,7 +18,9 @@ const root = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (path: string) => readFileSync(join(root, path));
 const hash = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
 type Input = Record<string, unknown>;
-type Case = { id: string; input: Input; observed: Record<string, unknown> };
+/** What a recorded study kept, with the fields that name how a run ended. */
+type Observed = Record<string, unknown> & { computationStatus?: string; search?: { searchExhaustive?: boolean }; cells?: { estimate: string | null }[] };
+type Case = { id: string; input: Input; observed: Observed };
 type Model = { experiment: string; versionId: string; tag: string; declaration?: string; study: string; passes?: string;
   entry?: (recorded: Case) => Case;
   /** The last digits differ between computers, and so does the digest of the whole result. */

@@ -1,0 +1,727 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M14",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-cross-border-payment-router",
+    "modelVersionId": "payment-router-1_0_0",
+    "module": "gefi_quant.payment_router",
+    "path": "services/quant-engine/gefi_quant/payment_router.py",
+    "version": "payment-router-1.0.0",
+    "entry": "gefi_quant.payment_router.recommend_route",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-payment_router",
+      "sha256": "25f16a81bbee2a38e1565ae79fa9951532c67e1eb1645b1bb7697b2d92b58a19",
+      "mediaType": "text/x-python",
+      "bytes": 22886
+    }
+  },
+  "source": {
+    "revision": "9693132b714377e5ef435f912d8bc0c1c964c309",
+    "digest": "b1e34e2d7bfdaca0d67a6233e8421404bfe4b00f5dfca6d2487ec1cf070f1b51"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "47236d0b4389b4bad7a704fe5af625c11a22d57f45de7705b318980590655c86",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-cross-border-payment-router",
+      "modelVersionId": "payment-router-1_0_0",
+      "sourceRevision": "9693132b714377e5ef435f912d8bc0c1c964c309",
+      "sourceDigest": "b1e34e2d7bfdaca0d67a6233e8421404bfe4b00f5dfca6d2487ec1cf070f1b51",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-payment_router",
+        "sha256": "25f16a81bbee2a38e1565ae79fa9951532c67e1eb1645b1bb7697b2d92b58a19",
+        "mediaType": "text/x-python",
+        "bytes": 22886
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M14",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M14",
+        "experimentVersion": "v1",
+        "protocolSha256": "28857924ca244ef67554a3c98dd7bccd7d909b90e82190acbb5c84596171955d",
+        "populationInputSha256": "0cee5fae0d04956c9e30126c99161d67d3479aad5405d00b06c5df1a300f6459",
+        "population": [
+          "two_steps_beat_the_direct_route",
+          "the_fastest_route",
+          "a_currency_without_cents",
+          "a_quote_that_ends_when_the_step_begins",
+          "a_step_that_begins_too_late",
+          "the_largest_amount_of_a_step",
+          "a_quote_from_after_the_request",
+          "no_route_is_possible",
+          "fees_above_the_amount",
+          "a_latest_arrival",
+          "a_search_that_stops_early",
+          "only_direct_routes",
+          "two_equal_routes",
+          "a_quote_that_ends_before_it_begins_rejected",
+          "a_quote_for_other_currencies_rejected",
+          "proof_required_blocked"
+        ],
+        "referencePlanId": "payment-router-hand-2026-12-28",
+        "producer": {
+          "module": "gefi_quant.payment_router",
+          "path": "services/quant-engine/gefi_quant/payment_router.py",
+          "version": "payment-router-1.0.0",
+          "entry": "gefi_quant.payment_router.recommend_route",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m14.py",
+          "sha256": "bc0068e4536d3d19c06720750a3aced3e21940a40776dad713201078b7d98942",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M14",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "47236d0b4389b4bad7a704fe5af625c11a22d57f45de7705b318980590655c86",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 69,
+        "description": "Every hand-derived check of the frozen payment-router-hand-2026-12-28 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "status-mismatch-count",
+        "metricId": "status-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions of the study and grid that return no result, or whose payment, objective or limits do not belong to the input"
+      },
+      {
+        "id": "route-mismatch-count",
+        "metricId": "route-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Routes that are missing, extra or on the wrong side of possible and rejected, wrong counts and wrong marks of a search that stopped early"
+      },
+      {
+        "id": "amount-mismatch-count",
+        "metricId": "amount-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Amounts, fees, conversions, remainders or quotes of a step that differ from the recomputation"
+      },
+      {
+        "id": "time-mismatch-count",
+        "metricId": "time-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Starts, arrivals or durations that differ from the recomputation"
+      },
+      {
+        "id": "reason-mismatch-count",
+        "metricId": "reason-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Reasons against a route or a step, or lists of quotes from after the request, that differ from the recomputation"
+      },
+      {
+        "id": "cost-mismatch-count",
+        "metricId": "cost-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Amounts received, reference amounts, costs, fees by currency or ends of quotes that differ from the recomputation"
+      },
+      {
+        "id": "order-mismatch-count",
+        "metricId": "order-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Places, recommended routes or result names that differ from the recomputation"
+      },
+      {
+        "id": "list-order-mismatch-count",
+        "metricId": "list-order-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which the steps in reverse order change the answer"
+      },
+      {
+        "id": "closed-step-mismatch-count",
+        "metricId": "closed-step-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Complete grid searches in which one more closed step changes a possible route or its place"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "795fb6abb2a226d62892ddf72d99c94a3d2d0133cc213b9268bd43f34a6becc3",
+  "attempt": {
+    "id": "GF-M14-attempt-1",
+    "runId": "GF-M14",
+    "manifestId": "47236d0b4389b4bad7a704fe5af625c11a22d57f45de7705b318980590655c86",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-28T04:50:24.113Z"
+  },
+  "receipt": {
+    "id": "GF-M14-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M14",
+    "attemptId": "GF-M14-attempt-1",
+    "manifestId": "47236d0b4389b4bad7a704fe5af625c11a22d57f45de7705b318980590655c86",
+    "modelVersionId": "payment-router-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M14",
+      "sha256": "973bc1da71a9858c836c4ea3613607cce6c2c3f925bea60f2c07d6ef5c0e288f",
+      "mediaType": "application/json",
+      "bytes": 9708
+    },
+    "createdAt": "2026-12-28T04:51:09.050Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M14-result-1",
+    "experimentId": "GF-M14",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M14",
+      "status": "passed",
+      "sourceRevision": "9693132b714377e5ef435f912d8bc0c1c964c309"
+    },
+    "attemptId": "GF-M14-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "47236d0b4389b4bad7a704fe5af625c11a22d57f45de7705b318980590655c86",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "2ad8efc2b5ee216d93232844d8038d719ced071fd224d62da6dd7c14d22e26d0",
+    "criteriaDigest": "795fb6abb2a226d62892ddf72d99c94a3d2d0133cc213b9268bd43f34a6becc3",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 69,
+        "unit": "checks",
+        "denominator": 69,
+        "interval": null
+      },
+      {
+        "id": "status-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 67,
+        "interval": null
+      },
+      {
+        "id": "route-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 1142,
+        "interval": null
+      },
+      {
+        "id": "amount-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 5592,
+        "interval": null
+      },
+      {
+        "id": "time-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 3175,
+        "interval": null
+      },
+      {
+        "id": "reason-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 1436,
+        "interval": null
+      },
+      {
+        "id": "cost-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 426,
+        "interval": null
+      },
+      {
+        "id": "order-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 201,
+        "interval": null
+      },
+      {
+        "id": "list-order-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 54,
+        "interval": null
+      },
+      {
+        "id": "closed-step-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 36,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 26,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 67,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "compared-route-count",
+        "value": 437,
+        "unit": "routes",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "possible-route-count",
+        "value": 71,
+        "unit": "routes",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "stopped-search-count",
+        "value": 19,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "real-cost-saving",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 186,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M14-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-28T04:50:24.113Z",
+    "completedAt": "2026-12-28T04:51:09.050Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric real-cost-saving has no value (protocol): unavailable: no permitted record of real quotes, fees and arrivals is part of this study"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M14",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M14-attempt-1",
+    "status": "passed",
+    "sourceRevision": "9693132b714377e5ef435f912d8bc0c1c964c309",
+    "manifestId": "47236d0b4389b4bad7a704fe5af625c11a22d57f45de7705b318980590655c86",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "2ad8efc2b5ee216d93232844d8038d719ced071fd224d62da6dd7c14d22e26d0",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 69,
+        "description": "Every hand-derived check of the frozen payment-router-hand-2026-12-28 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "status-mismatch-count",
+        "metricId": "status-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions of the study and grid that return no result, or whose payment, objective or limits do not belong to the input"
+      },
+      {
+        "id": "route-mismatch-count",
+        "metricId": "route-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Routes that are missing, extra or on the wrong side of possible and rejected, wrong counts and wrong marks of a search that stopped early"
+      },
+      {
+        "id": "amount-mismatch-count",
+        "metricId": "amount-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Amounts, fees, conversions, remainders or quotes of a step that differ from the recomputation"
+      },
+      {
+        "id": "time-mismatch-count",
+        "metricId": "time-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Starts, arrivals or durations that differ from the recomputation"
+      },
+      {
+        "id": "reason-mismatch-count",
+        "metricId": "reason-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Reasons against a route or a step, or lists of quotes from after the request, that differ from the recomputation"
+      },
+      {
+        "id": "cost-mismatch-count",
+        "metricId": "cost-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Amounts received, reference amounts, costs, fees by currency or ends of quotes that differ from the recomputation"
+      },
+      {
+        "id": "order-mismatch-count",
+        "metricId": "order-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Places, recommended routes or result names that differ from the recomputation"
+      },
+      {
+        "id": "list-order-mismatch-count",
+        "metricId": "list-order-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which the steps in reverse order change the answer"
+      },
+      {
+        "id": "closed-step-mismatch-count",
+        "metricId": "closed-step-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Complete grid searches in which one more closed step changes a possible route or its place"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 69,
+        "unit": "checks",
+        "denominator": 69,
+        "interval": null
+      },
+      {
+        "id": "status-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 67,
+        "interval": null
+      },
+      {
+        "id": "route-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 1142,
+        "interval": null
+      },
+      {
+        "id": "amount-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 5592,
+        "interval": null
+      },
+      {
+        "id": "time-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 3175,
+        "interval": null
+      },
+      {
+        "id": "reason-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 1436,
+        "interval": null
+      },
+      {
+        "id": "cost-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 426,
+        "interval": null
+      },
+      {
+        "id": "order-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 201,
+        "interval": null
+      },
+      {
+        "id": "list-order-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 54,
+        "interval": null
+      },
+      {
+        "id": "closed-step-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 36,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 26,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 67,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "compared-route-count",
+        "value": 437,
+        "unit": "routes",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "possible-route-count",
+        "value": 71,
+        "unit": "routes",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "stopped-search-count",
+        "value": 19,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "real-cost-saving",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 186,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric real-cost-saving has no value (protocol): unavailable: no permitted record of real quotes, fees and arrivals is part of this study"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "973bc1da71a9858c836c4ea3613607cce6c2c3f925bea60f2c07d6ef5c0e288f"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M14.json",
+    "sha256": "973bc1da71a9858c836c4ea3613607cce6c2c3f925bea60f2c07d6ef5c0e288f",
+    "bytes": 9708,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M14\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 127,\n  \"modelDefinitionId\": \"model-cross-border-payment-router\",\n  \"protocolSha256\": \"28857924ca244ef67554a3c98dd7bccd7d909b90e82190acbb5c84596171955d\",\n  \"population\": {\n    \"study\": \"payment-router-hand-2026-12-28\",\n    \"inputSha256\": \"0cee5fae0d04956c9e30126c99161d67d3479aad5405d00b06c5df1a300f6459\",\n    \"referenceCases\": 16,\n    \"modelExecutions\": 186\n  },\n  \"baseline\": {\n    \"kind\": \"independent exact-rational recomputation from the inputs\",\n    \"source\": \"recomputation in gfm_measures/gf_m14.py from the declared rules: every order of places between the two ends, every choice of steps for it, amounts with whole-number division, times in minutes since the request, and places found by counting the better routes; the study's own hand-derived checks\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 69,\n      \"description\": \"Every hand-derived check of the frozen payment-router-hand-2026-12-28 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"status-mismatch-count\",\n      \"metricId\": \"status-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions of the study and grid that return no result, or whose payment, objective or limits do not belong to the input\"\n    },\n    {\n      \"id\": \"route-mismatch-count\",\n      \"metricId\": \"route-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Routes that are missing, extra or on the wrong side of possible and rejected, wrong counts and wrong marks of a search that stopped early\"\n    },\n    {\n      \"id\": \"amount-mismatch-count\",\n      \"metricId\": \"amount-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Amounts, fees, conversions, remainders or quotes of a step that differ from the recomputation\"\n    },\n    {\n      \"id\": \"time-mismatch-count\",\n      \"metricId\": \"time-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Starts, arrivals or durations that differ from the recomputation\"\n    },\n    {\n      \"id\": \"reason-mismatch-count\",\n      \"metricId\": \"reason-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Reasons against a route or a step, or lists of quotes from after the request, that differ from the recomputation\"\n    },\n    {\n      \"id\": \"cost-mismatch-count\",\n      \"metricId\": \"cost-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Amounts received, reference amounts, costs, fees by currency or ends of quotes that differ from the recomputation\"\n    },\n    {\n      \"id\": \"order-mismatch-count\",\n      \"metricId\": \"order-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Places, recommended routes or result names that differ from the recomputation\"\n    },\n    {\n      \"id\": \"list-order-mismatch-count\",\n      \"metricId\": \"list-order-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which the steps in reverse order change the answer\"\n    },\n    {\n      \"id\": \"closed-step-mismatch-count\",\n      \"metricId\": \"closed-step-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Complete grid searches in which one more closed step changes a possible route or its place\"\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"metricId\": \"controlled-refusal-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Refusal changes to the base case that do not return their registered error code\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose canonical output differs on re-execution, or whose input was mutated\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"status-mismatch-count\": \"passed\",\n    \"route-mismatch-count\": \"passed\",\n    \"amount-mismatch-count\": \"passed\",\n    \"time-mismatch-count\": \"passed\",\n    \"reason-mismatch-count\": \"passed\",\n    \"cost-mismatch-count\": \"passed\",\n    \"order-mismatch-count\": \"passed\",\n    \"list-order-mismatch-count\": \"passed\",\n    \"closed-step-mismatch-count\": \"passed\",\n    \"controlled-refusal-mismatch-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m14.py\",\n    \"sha256\": \"bc0068e4536d3d19c06720750a3aced3e21940a40776dad713201078b7d98942\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 69.0,\n      \"unit\": \"checks\",\n      \"denominator\": 69,\n      \"interval\": null\n    },\n    {\n      \"id\": \"status-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 67,\n      \"interval\": null\n    },\n    {\n      \"id\": \"route-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 1142,\n      \"interval\": null\n    },\n    {\n      \"id\": \"amount-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 5592,\n      \"interval\": null\n    },\n    {\n      \"id\": \"time-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 3175,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reason-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 1436,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cost-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 426,\n      \"interval\": null\n    },\n    {\n      \"id\": \"order-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 201,\n      \"interval\": null\n    },\n    {\n      \"id\": \"list-order-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 54,\n      \"interval\": null\n    },\n    {\n      \"id\": \"closed-step-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 36,\n      \"interval\": null\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 26,\n      \"interval\": null\n    },\n    {\n      \"id\": \"computed-executions\",\n      \"value\": 67.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"compared-route-count\",\n      \"value\": 437.0,\n      \"unit\": \"routes\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"possible-route-count\",\n      \"value\": 71.0,\n      \"unit\": \"routes\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"stopped-search-count\",\n      \"value\": 19.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"real-cost-saving\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 186,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"real-cost-saving\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted record of real quotes, fees and arrivals is part of this study\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}
