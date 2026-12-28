@@ -11,21 +11,21 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 58,
-    "experimentPassed": 57,
+    "withExperiment": 59,
+    "experimentPassed": 58,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
     "referenceStudiesOnly": 9,
-    "noAdmittedEvidence": 25,
+    "noAdmittedEvidence": 24,
     "declaredVersions": 164,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
     "studyOutcomeDisagreementModels": 6,
     "studyOutcomeDisagreementPairs": 7,
-    "modelsWithRoutedApiVersion": 40,
+    "modelsWithRoutedApiVersion": 41,
     "ownersAssigned": 0
   },
   "models": [
@@ -4452,30 +4452,46 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "no_admitted_evidence",
-      "experiment": null,
-      "referenceStudies": [],
-      "referencePlans": [],
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "196cd5d052c6c8e566154a7c719c0f97842842d1cac92246194d38f98b96e7f5",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
+      "referenceStudies": [
+        {
+          "studyId": "strategy-joint-lots-2026-12-27",
+          "status": "passed"
+        }
+      ],
+      "referencePlans": [
+        "strategy-joint-lots-2026-12-27"
+      ],
       "declaredVersions": [
         {
           "version": "signal-composition-1.0.0",
           "file": "signal-composition-1.0.0.json",
           "sha256": "768d96f4f7715bca8b4abf9ea86689fee1e1fb496854a4a3c59d826ff3e4f763",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete"
         },
         {
           "version": "strategy-joint-lots-1.0.0",
           "file": "strategy-joint-lots-1.0.0.json",
           "sha256": "7b97d1bb9eb07886162f8b76c7dd8073ff8ae014b078ee29c218fa772e8ec184",
-          "relation": "no_registered_experiment",
+          "relation": "admitted_version",
           "importClosure": "complete"
         },
         {
           "version": "strategy-nonlinear-costs-1.0.0",
           "file": "strategy-nonlinear-costs-1.0.0.json",
           "sha256": "e72ec5580e7c08450986594d3f2db6386b173a90a0ace756be556092b95d2f2e",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete"
         }
       ],
@@ -4494,7 +4510,9 @@
         }
       ],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "strategy-joint-lots-1_0_0"
+      ],
       "issue": 187,
       "owner": "unassigned"
     },

@@ -902,9 +902,9 @@
   {
    "version": "strategy-joint-lots-1.0.0",
    "entry": "gefi_quant.strategy_joint_lots.construct_joint_lots",
-   "evidence": "services/quant-engine/declarations/strategy-joint-lots-1.0.0-example.json",
-   "kind": "worked-example",
-   "test": "evaluation/tests/test_gfm75_joint_lot_declaration.py::JointLotDeclaration.test_closed_schemas_and_fourteen_complete_worked_interfaces"
+   "evidence": "services/quant-engine/tests/reference_studies/strategy-joint-lots-2026-12-27-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_gfm75_joint_lot_declaration.py::JointLotDeclaration.test_the_frozen_study_replays_exactly_and_conforms"
   },
   {
    "version": "strategy-nonlinear-costs-1.0.0",

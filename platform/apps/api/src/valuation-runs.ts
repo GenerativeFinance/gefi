@@ -100,6 +100,12 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M75 returns its assets sorted by name. Targets are absent when nothing is proposed.
+const jointLotsInput = z.looseObject({ covarianceModel: z.looseObject({ modelId: z.string(), version: z.string() }), jointPolicy: z.looseObject({ maxJointCandidates: z.number() }),
+  construction: z.looseObject({ portfolio: z.looseObject({ currency: z.string(), navMinor: z.string(), positions: z.array(z.looseObject({ assetId: z.string(), currentShares: z.string() })) }) }) });
+const jointLotsOutput = z.looseObject({ model: z.literal("GF-M75"), modelVersion: z.string(), computationStatus: z.enum(["computed", "infeasible", "unavailable"]), reason: z.string().nullable(),
+  currency: z.string(), navMinor: z.json(), riskModel: z.looseObject({ modelId: z.string(), version: z.string() }), search: z.looseObject({ maxJointCandidates: z.number() }), signalEligibility: z.unknown(),
+  targets: z.array(z.object({ assetId: z.string(), currentShares: z.number() })).nullable() });
 // GF-M60 names no currency. It returns both bonds, and each path with its dates, in the order they were sent.
 const datedPaths = z.array(z.looseObject({ id: z.string(), marks: z.unknown() })).transform(rows => rows.map(({ id, marks }) => ({ id, dates: idsOf(marks, "date") })));
 const named = z.looseObject({ id: z.string() });
@@ -199,6 +205,20 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "strategy-joint-lots-1_0_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = jointLotsOutput.parse(output), { construction, covarianceModel, jointPolicy } = jointLotsInput.parse(input), { currency, navMinor, positions } = construction.portfolio;
+    const held = positions.map(({ assetId, currentShares }) => ({ assetId, currentShares: Number(currentShares) })).sort((a, b) => a.assetId < b.assetId ? -1 : 1);
+    if (result.modelVersion !== tag || result.currency !== currency || canonical(result.navMinor) !== canonical({ numerator: navMinor, denominator: "1" })
+        || result.riskModel.modelId !== covarianceModel.modelId || result.riskModel.version !== covarianceModel.version || result.search.maxJointCandidates !== jointPolicy.maxJointCandidates
+        || canonical(idsOf(result.signalEligibility, "assetId")) !== canonical(held.map(row => row.assetId))
+        || canonical(result.targets) !== canonical(result.computationStatus === "computed" ? held : null)) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    // Without an allowed set of positions, or with too many to list, there is no proposal. The result names the reason.
+    return result.computationStatus === "computed" ? { status: "passed", reason: "valuation_output_recorded" } as const : { status: "blocked", reason: z.string().parse(result.reason) } as const;
   }
   if (versionId === "fixed-income-arb-1_0_1") {
     const refusal = proofRefusal.safeParse(output);

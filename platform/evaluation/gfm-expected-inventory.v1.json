@@ -307,6 +307,13 @@
       "basis": "registered_text_and_measurement_code",
       "derivation": "10 checks on the 10 frozen reference cases. 10 reference executions plus 221: 12 markets x 5 scalings = 60, the same 60 with the assets in reverse order and with 1000 times the capital, the 24 without a target with 4 times the covariance, 3 with a limit of one step, and 14 refusals."
     },
+    "GF-M75": {
+      "protocolSha256": "196cd5d052c6c8e566154a7c719c0f97842842d1cac92246194d38f98b96e7f5",
+      "referenceChecks": 63,
+      "modelExecutions": 993,
+      "basis": "registered_text_and_measurement_code",
+      "derivation": "63 checks on the 15 frozen reference cases. 15 reference executions plus 978: 4 portfolios x 4 signal sets x 4 limit sets x 3 cost sets = 192, each also in another currency unit, with split shares and in another order (768), once more with wider limits for the 174 that return positions, and 36 refusals."
+    },
     "GF-M77": {
       "protocolSha256": "0e383d16467f6521920ed2701d158c61c7cf7cfdd670359ecd404dc27f788b45",
       "referenceChecks": 25,

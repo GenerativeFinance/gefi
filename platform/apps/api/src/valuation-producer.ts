@@ -204,6 +204,13 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
+  "strategy-joint-lots-1_0_0": {
+    // GF-M75 lists every allowed set of whole-lot positions of one to three assets. It proposes positions and sends no order.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-strategy-construction-engine", module: "strategy_joint_lots", entry: "construct_joint_lots", tag: "strategy-joint-lots-1.0.0",
+    declarationDigest: "7b97d1bb9eb07886162f8b76c7dd8073ff8ae014b078ee29c218fa772e8ec184",
+    dependencies: ["portfolio_math", "reference_common", "strategy_construction", "strategy_nonlinear_costs", "strategy_outcomes"],
+  },
   "fixed-income-arb-1_0_1": {
     // GF-M60 1.0.1 takes its spread and label from the exact yields. It is not fixed-income-arb-1.0.0, and it sends no order.
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
@@ -332,6 +339,10 @@ const moduleHashes: Record<string, string> = {
   merger_arbitrage: "a96cb754061c74bc4c28a9cd22bb14271a2b27e35de4ea4e84a4ef66d8891b34",
   market_making: "a22e489e1b8b76232d9cc239a8cb2c8510e523d9703b4e037e689dac7983e77d",
   conversion: "1b13872c453abd506ca30e48e2914b6ffb308f7e03e2a9e6def8ebc1a5752f9b",
+  strategy_construction: "44cc482db23082de5290df61bbfa84f1336bf8f63fbe093420542780e1227b16",
+  strategy_joint_lots: "0b62741056429ad7bc7e6e0e110754bc5b96a585eba3197670b98c9316b10329",
+  strategy_nonlinear_costs: "8377de2812ff2bec9769719930d3caf97d0b347a8088598b38770632a1a2003c",
+  strategy_outcomes: "71d8ab995cde84839c4f6611baf0c524e045005e560516daaeeee0db233e6b4a",
   strategy_common: "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4",
   fixed_income_arb: "be96cc8151ebf5951fb79c577fcbaa2d5cc1973e2d56fb809138e3c39e479f03",
   fixed_income_arb_101: "2aa852f4c639335b1a9f967a8b67efbd42295fea959d19d15f284b17572e90ff",

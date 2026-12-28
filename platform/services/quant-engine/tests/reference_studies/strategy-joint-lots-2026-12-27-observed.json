@@ -1,0 +1,4708 @@
+{
+  "profile": "strategy-joint-lots-2026-12-27",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "4f6bedab099efcb70c531037edb355febe496f0e",
+  "sourceTreeSha256": "df43b44ea165e55d83a39e6f4aaaaf0dbed3c69c28bdfa9fad36460a79395eb2",
+  "experimentStatus": "not_run",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "os": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "inputSha256": "02c8a07a2bc3719fbb0072f04290ee58a61c7db5f04129ae13e638660b6e0bc9",
+  "moduleSha256": "0b62741056429ad7bc7e6e0e110754bc5b96a585eba3197670b98c9316b10329",
+  "command": [
+    "/tmp/claude-0/s/554534159807/scratchpad/venv/ci/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/wt-cb/platform/services/quant-engine/tests",
+    "-p",
+    "test_strategy_joint_lots_study.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 2,
+  "logSha256": "19812e5fdabad3de81034778ff9a7fcb52974f05ded52e01582355c215b900ca",
+  "cases": [
+    {
+      "id": "two_assets_and_a_gross_limit",
+      "input": {
+        "construction": {
+          "decisionDate": "2026-06-30",
+          "signalPolicy": {
+            "horizonDays": 30,
+            "maxSignalAgeDays": 5
+          },
+          "signals": [
+            {
+              "assetId": "A",
+              "score": "1",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            },
+            {
+              "assetId": "B",
+              "score": "0.5",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            }
+          ],
+          "portfolio": {
+            "currency": "USD",
+            "navMinor": "1000000",
+            "positions": [
+              {
+                "assetId": "A",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              },
+              {
+                "assetId": "B",
+                "priceMinor": "5000",
+                "lotSize": 20,
+                "currentShares": "0"
+              }
+            ]
+          },
+          "riskModel": {
+            "modelId": "example-volatility",
+            "version": "1",
+            "annualisedVol": {
+              "A": "0.2",
+              "B": "0.2"
+            }
+          },
+          "targetGross": "0.6",
+          "constraints": {
+            "lower": {
+              "A": "0",
+              "B": "0"
+            },
+            "upper": {
+              "A": "0.4",
+              "B": "0.4"
+            },
+            "maxGross": "0.6",
+            "minNet": "-1",
+            "maxNet": "1"
+          },
+          "costModel": {
+            "modelId": "example-volume",
+            "version": "1",
+            "proportionalRate": "0",
+            "impactCoefficient": "0",
+            "advShares": {
+              "A": "1000",
+              "B": "1000"
+            }
+          },
+          "objective": {
+            "alphaScale": "0.1",
+            "riskAversion": "1"
+          },
+          "requestedAssurance": "none"
+        },
+        "convexCostModel": {
+          "modelId": "example-cost",
+          "version": "1",
+          "tiers": [
+            {
+              "upToParticipation": null,
+              "marginalRate": "0.01"
+            }
+          ],
+          "impactCoefficient": "0",
+          "impactExponent": "2"
+        },
+        "covarianceModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "asOf": "2026-06-29",
+          "assetIds": [
+            "A",
+            "B"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.04"
+            ]
+          ]
+        },
+        "jointPolicy": {
+          "maxJointCandidates": 20000,
+          "maxOneWayTurnover": "1",
+          "maxTradeShares": {
+            "A": "1000",
+            "B": "1000"
+          },
+          "minPostCostCashMinor": "0"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Every lot is a tenth of the portfolio of 1,000,000. One tenth-weight w of A adds 0.09w - 0.04w^2 after its cost of 1%, and of B 0.04w - 0.04w^2. A at 0.4 (0.0296) and B at 0.2 (0.0064) use the gross limit of 0.6. A at 0.3 with B at 0.3 gives 0.0318. Five by five points, three of them above 0.6. Cost: 1% of 600,000.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "targets.0.targetShares",
+          "expected": 40
+        },
+        {
+          "path": "targets.1.targetShares",
+          "expected": 40
+        },
+        {
+          "path": "objective.net",
+          "expected": {
+            "numerator": "9",
+            "denominator": "250"
+          }
+        },
+        {
+          "path": "objective.expectedAlpha",
+          "expected": {
+            "numerator": "1",
+            "denominator": "20"
+          }
+        },
+        {
+          "path": "objective.annualisedVariance",
+          "expected": {
+            "numerator": "1",
+            "denominator": "125"
+          }
+        },
+        {
+          "path": "costs.costChargedMinor",
+          "expected": {
+            "numerator": "6000",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "objective.postCostCashMinor",
+          "expected": {
+            "numerator": "394000",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "objective.oneWayTurnover",
+          "expected": {
+            "numerator": "3",
+            "denominator": "10"
+          }
+        },
+        {
+          "path": "search.candidateCount",
+          "expected": "25"
+        },
+        {
+          "path": "search.feasibleCandidates",
+          "expected": 22
+        },
+        {
+          "path": "search.rejections.gross",
+          "expected": 3
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-joint-lots-1.0.0",
+        "configurationSha256": "a9943e9ea3b27bebd71e1e52354ecba7a7ad45453e3695b5c525d7fd041e618d",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "executionStatus": "proposal_only_no_orders",
+        "stageVersions": {
+          "signalValidation": "joint-signal-eligibility-1.0.0",
+          "search": "exact-joint-hold-or-lot-grid-1.0.0",
+          "constraints": "joint-covariance-cash-limits-1.0.0",
+          "costs": "exact-tier-quadratic-costs-1.0.0"
+        },
+        "profile": "one_to_three_assets_exact_tier_quadratic_full_covariance_hold_or_lot_grid",
+        "certificateScope": "declared_finite_grid_only_not_continuous_or_larger_universe",
+        "signalEligibility": [
+          {
+            "assetId": "A",
+            "status": "eligible",
+            "excludedPositionPolicy": null
+          },
+          {
+            "assetId": "B",
+            "status": "eligible",
+            "excludedPositionPolicy": null
+          }
+        ],
+        "grossBudget": {
+          "numerator": "3",
+          "denominator": "5"
+        },
+        "tieBreak": "highest_net_objective_then_lowest_turnover_then_lexicographic_shares_in_sorted_asset_order",
+        "riskModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "scope": "riskAversion_times_annualised_full_covariance_variance_all_positions"
+        },
+        "limitations": [
+          "Supplied scores, risk, costs and source rights are not authenticated or calibrated.",
+          "Excluded positions are frozen and still consume risk, cash and exposure limits.",
+          "TargetGross is a hard ceiling together with maxGross; no full-investment requirement is inferred.",
+          "Post-cost cash reserves exactly one fee charge; no execution, financing or future outcomes simulated.",
+          "Complete-workload proof unsupported; shared experiment and authorized service acceptance not established."
+        ],
+        "computationStatus": "computed",
+        "reason": null,
+        "search": {
+          "version": "exact-joint-hold-or-lot-grid-1.0.0",
+          "candidateCount": "25",
+          "maxJointCandidates": 20000,
+          "enumeratedCandidates": 25,
+          "feasibleCandidates": 22,
+          "domainByAsset": [
+            {
+              "assetId": "A",
+              "firstLot": "0",
+              "lastLot": "4",
+              "includeHeld": false,
+              "count": "5"
+            },
+            {
+              "assetId": "B",
+              "firstLot": "0",
+              "lastLot": "4",
+              "includeHeld": false,
+              "count": "5"
+            }
+          ],
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rejections": {
+            "gross": 3,
+            "net": 0,
+            "turnover": 0,
+            "post_cost_cash": 0
+          },
+          "rejectionCountRule": "exclusive_first_failed_constraint_in_declared_order"
+        },
+        "targets": [
+          {
+            "assetId": "A",
+            "currentShares": 0,
+            "targetShares": 40,
+            "tradeShares": 40,
+            "finalWeight": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "targetExposureMinor": {
+              "numerator": "400000",
+              "denominator": "1"
+            },
+            "deltaFromCurrentWeight": {
+              "numerator": "2",
+              "denominator": "5"
+            }
+          },
+          {
+            "assetId": "B",
+            "currentShares": 0,
+            "targetShares": 40,
+            "tradeShares": 40,
+            "finalWeight": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "targetExposureMinor": {
+              "numerator": "200000",
+              "denominator": "1"
+            },
+            "deltaFromCurrentWeight": {
+              "numerator": "1",
+              "denominator": "5"
+            }
+          }
+        ],
+        "objective": {
+          "expectedAlpha": {
+            "numerator": "1",
+            "denominator": "20"
+          },
+          "annualisedVariance": {
+            "numerator": "1",
+            "denominator": "125"
+          },
+          "riskTerm": {
+            "numerator": "1",
+            "denominator": "125"
+          },
+          "costTerm": {
+            "numerator": "3",
+            "denominator": "500"
+          },
+          "net": {
+            "numerator": "9",
+            "denominator": "250"
+          },
+          "oneWayTurnover": {
+            "numerator": "3",
+            "denominator": "10"
+          },
+          "preCostCashMinor": {
+            "numerator": "400000",
+            "denominator": "1"
+          },
+          "postCostCashMinor": {
+            "numerator": "394000",
+            "denominator": "1"
+          },
+          "certificate": "maximum_declared_objective_over_all_feasible_grid_points"
+        },
+        "constraints": {
+          "version": "joint-covariance-cash-limits-1.0.0",
+          "certificate": "all_declared_limits_checked",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "residuals": {
+            "grossSlack": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "netLowerSlack": {
+              "numerator": "8",
+              "denominator": "5"
+            },
+            "netUpperSlack": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "turnoverSlack": {
+              "numerator": "7",
+              "denominator": "10"
+            },
+            "postCostCashSlackMinor": {
+              "numerator": "394000",
+              "denominator": "1"
+            },
+            "budgetIdentityResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "byAsset": [
+              {
+                "assetId": "A",
+                "lowerSlack": {
+                  "numerator": "2",
+                  "denominator": "5"
+                },
+                "upperSlack": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "liquiditySlackShares": 960
+              },
+              {
+                "assetId": "B",
+                "lowerSlack": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "upperSlack": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "liquiditySlackShares": 960
+              }
+            ]
+          }
+        },
+        "costs": {
+          "version": "exact-tier-quadratic-costs-1.0.0",
+          "status": "computed",
+          "costChargedMinor": {
+            "numerator": "6000",
+            "denominator": "1"
+          },
+          "assets": [
+            {
+              "assetId": "A",
+              "currentShares": 0,
+              "targetShares": 40,
+              "tradeShares": 40,
+              "participation": {
+                "numerator": "1",
+                "denominator": "25"
+              },
+              "tradeNotionalMinor": {
+                "numerator": "400000",
+                "denominator": "1"
+              },
+              "tierCostMinor": {
+                "numerator": "4000",
+                "denominator": "1"
+              },
+              "impactCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactEnclosureMinor": [
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              ],
+              "impactExactness": "exact_rational",
+              "costMinor": {
+                "numerator": "4000",
+                "denominator": "1"
+              }
+            },
+            {
+              "assetId": "B",
+              "currentShares": 0,
+              "targetShares": 40,
+              "tradeShares": 40,
+              "participation": {
+                "numerator": "1",
+                "denominator": "25"
+              },
+              "tradeNotionalMinor": {
+                "numerator": "200000",
+                "denominator": "1"
+              },
+              "tierCostMinor": {
+                "numerator": "2000",
+                "denominator": "1"
+              },
+              "impactCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactEnclosureMinor": [
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              ],
+              "impactExactness": "exact_rational",
+              "costMinor": {
+                "numerator": "2000",
+                "denominator": "1"
+              }
+            }
+          ]
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "perfect_hedge_with_a_short_position",
+      "input": {
+        "construction": {
+          "decisionDate": "2026-06-30",
+          "signalPolicy": {
+            "horizonDays": 30,
+            "maxSignalAgeDays": 5
+          },
+          "signals": [
+            {
+              "assetId": "A",
+              "score": "1",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            },
+            {
+              "assetId": "B",
+              "score": "0",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            }
+          ],
+          "portfolio": {
+            "currency": "USD",
+            "navMinor": "1000000",
+            "positions": [
+              {
+                "assetId": "A",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              },
+              {
+                "assetId": "B",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              }
+            ]
+          },
+          "riskModel": {
+            "modelId": "example-volatility",
+            "version": "1",
+            "annualisedVol": {
+              "A": "0.2",
+              "B": "0.2"
+            }
+          },
+          "targetGross": "1",
+          "constraints": {
+            "lower": {
+              "A": "-0.4",
+              "B": "-0.4"
+            },
+            "upper": {
+              "A": "0.4",
+              "B": "0.4"
+            },
+            "maxGross": "1",
+            "minNet": "-1",
+            "maxNet": "1"
+          },
+          "costModel": {
+            "modelId": "example-volume",
+            "version": "1",
+            "proportionalRate": "0",
+            "impactCoefficient": "0",
+            "advShares": {
+              "A": "1000",
+              "B": "1000"
+            }
+          },
+          "objective": {
+            "alphaScale": "0.1",
+            "riskAversion": "5"
+          },
+          "requestedAssurance": "none"
+        },
+        "convexCostModel": {
+          "modelId": "example-cost",
+          "version": "1",
+          "tiers": [
+            {
+              "upToParticipation": null,
+              "marginalRate": "0"
+            }
+          ],
+          "impactCoefficient": "0",
+          "impactExponent": "2"
+        },
+        "covarianceModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "asOf": "2026-06-29",
+          "assetIds": [
+            "A",
+            "B"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0.04"
+            ],
+            [
+              "0.04",
+              "0.04"
+            ]
+          ]
+        },
+        "jointPolicy": {
+          "maxJointCandidates": 20000,
+          "maxOneWayTurnover": "1",
+          "maxTradeShares": {
+            "A": "1000",
+            "B": "1000"
+          },
+          "minPostCostCashMinor": "0"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Both assets move together, so holding 0.4 of A and -0.4 of B has no risk. It keeps the whole score of A: 0.1 * 0.4 = 0.04. A alone at 0.4 would lose 5 * 0.04 * 0.16 = 0.032 of it.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "targets.0.targetShares",
+          "expected": 40
+        },
+        {
+          "path": "targets.1.targetShares",
+          "expected": -40
+        },
+        {
+          "path": "objective.net",
+          "expected": {
+            "numerator": "1",
+            "denominator": "25"
+          }
+        },
+        {
+          "path": "objective.annualisedVariance",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "objective.preCostCashMinor",
+          "expected": {
+            "numerator": "1000000",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-joint-lots-1.0.0",
+        "configurationSha256": "3c50b4cf8dc2be0b48972a998e00fd665269f95af3a816c0a63e1050ce2ead1e",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "executionStatus": "proposal_only_no_orders",
+        "stageVersions": {
+          "signalValidation": "joint-signal-eligibility-1.0.0",
+          "search": "exact-joint-hold-or-lot-grid-1.0.0",
+          "constraints": "joint-covariance-cash-limits-1.0.0",
+          "costs": "exact-tier-quadratic-costs-1.0.0"
+        },
+        "profile": "one_to_three_assets_exact_tier_quadratic_full_covariance_hold_or_lot_grid",
+        "certificateScope": "declared_finite_grid_only_not_continuous_or_larger_universe",
+        "signalEligibility": [
+          {
+            "assetId": "A",
+            "status": "eligible",
+            "excludedPositionPolicy": null
+          },
+          {
+            "assetId": "B",
+            "status": "eligible",
+            "excludedPositionPolicy": null
+          }
+        ],
+        "grossBudget": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "tieBreak": "highest_net_objective_then_lowest_turnover_then_lexicographic_shares_in_sorted_asset_order",
+        "riskModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "scope": "riskAversion_times_annualised_full_covariance_variance_all_positions"
+        },
+        "limitations": [
+          "Supplied scores, risk, costs and source rights are not authenticated or calibrated.",
+          "Excluded positions are frozen and still consume risk, cash and exposure limits.",
+          "TargetGross is a hard ceiling together with maxGross; no full-investment requirement is inferred.",
+          "Post-cost cash reserves exactly one fee charge; no execution, financing or future outcomes simulated.",
+          "Complete-workload proof unsupported; shared experiment and authorized service acceptance not established."
+        ],
+        "computationStatus": "computed",
+        "reason": null,
+        "search": {
+          "version": "exact-joint-hold-or-lot-grid-1.0.0",
+          "candidateCount": "81",
+          "maxJointCandidates": 20000,
+          "enumeratedCandidates": 81,
+          "feasibleCandidates": 81,
+          "domainByAsset": [
+            {
+              "assetId": "A",
+              "firstLot": "-4",
+              "lastLot": "4",
+              "includeHeld": false,
+              "count": "9"
+            },
+            {
+              "assetId": "B",
+              "firstLot": "-4",
+              "lastLot": "4",
+              "includeHeld": false,
+              "count": "9"
+            }
+          ],
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rejections": {
+            "gross": 0,
+            "net": 0,
+            "turnover": 0,
+            "post_cost_cash": 0
+          },
+          "rejectionCountRule": "exclusive_first_failed_constraint_in_declared_order"
+        },
+        "targets": [
+          {
+            "assetId": "A",
+            "currentShares": 0,
+            "targetShares": 40,
+            "tradeShares": 40,
+            "finalWeight": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "targetExposureMinor": {
+              "numerator": "400000",
+              "denominator": "1"
+            },
+            "deltaFromCurrentWeight": {
+              "numerator": "2",
+              "denominator": "5"
+            }
+          },
+          {
+            "assetId": "B",
+            "currentShares": 0,
+            "targetShares": -40,
+            "tradeShares": -40,
+            "finalWeight": {
+              "numerator": "-2",
+              "denominator": "5"
+            },
+            "targetExposureMinor": {
+              "numerator": "-400000",
+              "denominator": "1"
+            },
+            "deltaFromCurrentWeight": {
+              "numerator": "-2",
+              "denominator": "5"
+            }
+          }
+        ],
+        "objective": {
+          "expectedAlpha": {
+            "numerator": "1",
+            "denominator": "25"
+          },
+          "annualisedVariance": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "riskTerm": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "costTerm": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "net": {
+            "numerator": "1",
+            "denominator": "25"
+          },
+          "oneWayTurnover": {
+            "numerator": "2",
+            "denominator": "5"
+          },
+          "preCostCashMinor": {
+            "numerator": "1000000",
+            "denominator": "1"
+          },
+          "postCostCashMinor": {
+            "numerator": "1000000",
+            "denominator": "1"
+          },
+          "certificate": "maximum_declared_objective_over_all_feasible_grid_points"
+        },
+        "constraints": {
+          "version": "joint-covariance-cash-limits-1.0.0",
+          "certificate": "all_declared_limits_checked",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "residuals": {
+            "grossSlack": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "netLowerSlack": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "netUpperSlack": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "turnoverSlack": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "postCostCashSlackMinor": {
+              "numerator": "1000000",
+              "denominator": "1"
+            },
+            "budgetIdentityResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "byAsset": [
+              {
+                "assetId": "A",
+                "lowerSlack": {
+                  "numerator": "4",
+                  "denominator": "5"
+                },
+                "upperSlack": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "liquiditySlackShares": 960
+              },
+              {
+                "assetId": "B",
+                "lowerSlack": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "upperSlack": {
+                  "numerator": "4",
+                  "denominator": "5"
+                },
+                "liquiditySlackShares": 960
+              }
+            ]
+          }
+        },
+        "costs": {
+          "version": "exact-tier-quadratic-costs-1.0.0",
+          "status": "computed",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "assets": [
+            {
+              "assetId": "A",
+              "currentShares": 0,
+              "targetShares": 40,
+              "tradeShares": 40,
+              "participation": {
+                "numerator": "1",
+                "denominator": "25"
+              },
+              "tradeNotionalMinor": {
+                "numerator": "400000",
+                "denominator": "1"
+              },
+              "tierCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactEnclosureMinor": [
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              ],
+              "impactExactness": "exact_rational",
+              "costMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            {
+              "assetId": "B",
+              "currentShares": 0,
+              "targetShares": -40,
+              "tradeShares": -40,
+              "participation": {
+                "numerator": "1",
+                "denominator": "25"
+              },
+              "tradeNotionalMinor": {
+                "numerator": "400000",
+                "denominator": "1"
+              },
+              "tierCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactEnclosureMinor": [
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              ],
+              "impactExactness": "exact_rational",
+              "costMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          ]
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "equal_assets_take_the_first_in_order",
+      "input": {
+        "construction": {
+          "decisionDate": "2026-06-30",
+          "signalPolicy": {
+            "horizonDays": 30,
+            "maxSignalAgeDays": 5
+          },
+          "signals": [
+            {
+              "assetId": "A",
+              "score": "1",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            },
+            {
+              "assetId": "B",
+              "score": "1",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            }
+          ],
+          "portfolio": {
+            "currency": "USD",
+            "navMinor": "1000000",
+            "positions": [
+              {
+                "assetId": "A",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              },
+              {
+                "assetId": "B",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              }
+            ]
+          },
+          "riskModel": {
+            "modelId": "example-volatility",
+            "version": "1",
+            "annualisedVol": {
+              "A": "0.2",
+              "B": "0.2"
+            }
+          },
+          "targetGross": "0.1",
+          "constraints": {
+            "lower": {
+              "A": "0",
+              "B": "0"
+            },
+            "upper": {
+              "A": "0.4",
+              "B": "0.4"
+            },
+            "maxGross": "0.1",
+            "minNet": "-1",
+            "maxNet": "1"
+          },
+          "costModel": {
+            "modelId": "example-volume",
+            "version": "1",
+            "proportionalRate": "0",
+            "impactCoefficient": "0",
+            "advShares": {
+              "A": "1000",
+              "B": "1000"
+            }
+          },
+          "objective": {
+            "alphaScale": "0.1",
+            "riskAversion": "1"
+          },
+          "requestedAssurance": "none"
+        },
+        "convexCostModel": {
+          "modelId": "example-cost",
+          "version": "1",
+          "tiers": [
+            {
+              "upToParticipation": null,
+              "marginalRate": "0"
+            }
+          ],
+          "impactCoefficient": "0",
+          "impactExponent": "2"
+        },
+        "covarianceModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "asOf": "2026-06-29",
+          "assetIds": [
+            "A",
+            "B"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.04"
+            ]
+          ]
+        },
+        "jointPolicy": {
+          "maxJointCandidates": 20000,
+          "maxOneWayTurnover": "1",
+          "maxTradeShares": {
+            "A": "1000",
+            "B": "1000"
+          },
+          "minPostCostCashMinor": "0"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Room for one lot of either. Both have the same result and turnover, so the list of shares that comes first is taken: 0 of A and 10 of B.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "targets.0.targetShares",
+          "expected": 0
+        },
+        {
+          "path": "targets.1.targetShares",
+          "expected": 10
+        },
+        {
+          "path": "objective.net",
+          "expected": {
+            "numerator": "6",
+            "denominator": "625"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-joint-lots-1.0.0",
+        "configurationSha256": "7b99ccf16f7676acce92c90cce5e9fea559b56d72b177be9fa5a2652a64c832c",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "executionStatus": "proposal_only_no_orders",
+        "stageVersions": {
+          "signalValidation": "joint-signal-eligibility-1.0.0",
+          "search": "exact-joint-hold-or-lot-grid-1.0.0",
+          "constraints": "joint-covariance-cash-limits-1.0.0",
+          "costs": "exact-tier-quadratic-costs-1.0.0"
+        },
+        "profile": "one_to_three_assets_exact_tier_quadratic_full_covariance_hold_or_lot_grid",
+        "certificateScope": "declared_finite_grid_only_not_continuous_or_larger_universe",
+        "signalEligibility": [
+          {
+            "assetId": "A",
+            "status": "eligible",
+            "excludedPositionPolicy": null
+          },
+          {
+            "assetId": "B",
+            "status": "eligible",
+            "excludedPositionPolicy": null
+          }
+        ],
+        "grossBudget": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "tieBreak": "highest_net_objective_then_lowest_turnover_then_lexicographic_shares_in_sorted_asset_order",
+        "riskModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "scope": "riskAversion_times_annualised_full_covariance_variance_all_positions"
+        },
+        "limitations": [
+          "Supplied scores, risk, costs and source rights are not authenticated or calibrated.",
+          "Excluded positions are frozen and still consume risk, cash and exposure limits.",
+          "TargetGross is a hard ceiling together with maxGross; no full-investment requirement is inferred.",
+          "Post-cost cash reserves exactly one fee charge; no execution, financing or future outcomes simulated.",
+          "Complete-workload proof unsupported; shared experiment and authorized service acceptance not established."
+        ],
+        "computationStatus": "computed",
+        "reason": null,
+        "search": {
+          "version": "exact-joint-hold-or-lot-grid-1.0.0",
+          "candidateCount": "25",
+          "maxJointCandidates": 20000,
+          "enumeratedCandidates": 25,
+          "feasibleCandidates": 3,
+          "domainByAsset": [
+            {
+              "assetId": "A",
+              "firstLot": "0",
+              "lastLot": "4",
+              "includeHeld": false,
+              "count": "5"
+            },
+            {
+              "assetId": "B",
+              "firstLot": "0",
+              "lastLot": "4",
+              "includeHeld": false,
+              "count": "5"
+            }
+          ],
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rejections": {
+            "gross": 22,
+            "net": 0,
+            "turnover": 0,
+            "post_cost_cash": 0
+          },
+          "rejectionCountRule": "exclusive_first_failed_constraint_in_declared_order"
+        },
+        "targets": [
+          {
+            "assetId": "A",
+            "currentShares": 0,
+            "targetShares": 0,
+            "tradeShares": 0,
+            "finalWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "targetExposureMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "deltaFromCurrentWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "B",
+            "currentShares": 0,
+            "targetShares": 10,
+            "tradeShares": 10,
+            "finalWeight": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "targetExposureMinor": {
+              "numerator": "100000",
+              "denominator": "1"
+            },
+            "deltaFromCurrentWeight": {
+              "numerator": "1",
+              "denominator": "10"
+            }
+          }
+        ],
+        "objective": {
+          "expectedAlpha": {
+            "numerator": "1",
+            "denominator": "100"
+          },
+          "annualisedVariance": {
+            "numerator": "1",
+            "denominator": "2500"
+          },
+          "riskTerm": {
+            "numerator": "1",
+            "denominator": "2500"
+          },
+          "costTerm": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "net": {
+            "numerator": "6",
+            "denominator": "625"
+          },
+          "oneWayTurnover": {
+            "numerator": "1",
+            "denominator": "20"
+          },
+          "preCostCashMinor": {
+            "numerator": "900000",
+            "denominator": "1"
+          },
+          "postCostCashMinor": {
+            "numerator": "900000",
+            "denominator": "1"
+          },
+          "certificate": "maximum_declared_objective_over_all_feasible_grid_points"
+        },
+        "constraints": {
+          "version": "joint-covariance-cash-limits-1.0.0",
+          "certificate": "all_declared_limits_checked",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "residuals": {
+            "grossSlack": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "netLowerSlack": {
+              "numerator": "11",
+              "denominator": "10"
+            },
+            "netUpperSlack": {
+              "numerator": "9",
+              "denominator": "10"
+            },
+            "turnoverSlack": {
+              "numerator": "19",
+              "denominator": "20"
+            },
+            "postCostCashSlackMinor": {
+              "numerator": "900000",
+              "denominator": "1"
+            },
+            "budgetIdentityResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "byAsset": [
+              {
+                "assetId": "A",
+                "lowerSlack": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "upperSlack": {
+                  "numerator": "2",
+                  "denominator": "5"
+                },
+                "liquiditySlackShares": 1000
+              },
+              {
+                "assetId": "B",
+                "lowerSlack": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "upperSlack": {
+                  "numerator": "3",
+                  "denominator": "10"
+                },
+                "liquiditySlackShares": 990
+              }
+            ]
+          }
+        },
+        "costs": {
+          "version": "exact-tier-quadratic-costs-1.0.0",
+          "status": "computed",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "assets": [
+            {
+              "assetId": "A",
+              "currentShares": 0,
+              "targetShares": 0,
+              "tradeShares": 0,
+              "participation": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "tradeNotionalMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "tierCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactEnclosureMinor": [
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              ],
+              "impactExactness": "exact_rational",
+              "costMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            {
+              "assetId": "B",
+              "currentShares": 0,
+              "targetShares": 10,
+              "tradeShares": 10,
+              "participation": {
+                "numerator": "1",
+                "denominator": "100"
+              },
+              "tradeNotionalMinor": {
+                "numerator": "100000",
+                "denominator": "1"
+              },
+              "tierCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactEnclosureMinor": [
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              ],
+              "impactExactness": "exact_rational",
+              "costMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          ]
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "no_reason_to_trade_keeps_the_holding",
+      "input": {
+        "construction": {
+          "decisionDate": "2026-06-30",
+          "signalPolicy": {
+            "horizonDays": 30,
+            "maxSignalAgeDays": 5
+          },
+          "signals": [
+            {
+              "assetId": "A",
+              "score": "0",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            },
+            {
+              "assetId": "B",
+              "score": "0",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            }
+          ],
+          "portfolio": {
+            "currency": "USD",
+            "navMinor": "1000000",
+            "positions": [
+              {
+                "assetId": "A",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "20"
+              },
+              {
+                "assetId": "B",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "10"
+              }
+            ]
+          },
+          "riskModel": {
+            "modelId": "example-volatility",
+            "version": "1",
+            "annualisedVol": {
+              "A": "0.2",
+              "B": "0.2"
+            }
+          },
+          "targetGross": "1",
+          "constraints": {
+            "lower": {
+              "A": "0",
+              "B": "0"
+            },
+            "upper": {
+              "A": "0.4",
+              "B": "0.4"
+            },
+            "maxGross": "1",
+            "minNet": "-1",
+            "maxNet": "1"
+          },
+          "costModel": {
+            "modelId": "example-volume",
+            "version": "1",
+            "proportionalRate": "0",
+            "impactCoefficient": "0",
+            "advShares": {
+              "A": "1000",
+              "B": "1000"
+            }
+          },
+          "objective": {
+            "alphaScale": "0.1",
+            "riskAversion": "0"
+          },
+          "requestedAssurance": "none"
+        },
+        "convexCostModel": {
+          "modelId": "example-cost",
+          "version": "1",
+          "tiers": [
+            {
+              "upToParticipation": null,
+              "marginalRate": "0"
+            }
+          ],
+          "impactCoefficient": "0",
+          "impactExponent": "2"
+        },
+        "covarianceModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "asOf": "2026-06-29",
+          "assetIds": [
+            "A",
+            "B"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.04"
+            ]
+          ]
+        },
+        "jointPolicy": {
+          "maxJointCandidates": 20000,
+          "maxOneWayTurnover": "1",
+          "maxTradeShares": {
+            "A": "1000",
+            "B": "1000"
+          },
+          "minPostCostCashMinor": "0"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Score, risk and cost are zero, so every allowed point scores 0. The one without turnover is the present holding.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "targets.0.targetShares",
+          "expected": 20
+        },
+        {
+          "path": "targets.1.targetShares",
+          "expected": 10
+        },
+        {
+          "path": "objective.net",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "objective.oneWayTurnover",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-joint-lots-1.0.0",
+        "configurationSha256": "6d4344f585d694ef4101832a8158a48316cf6f7fdad91fa5461bc46a5beea8df",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "executionStatus": "proposal_only_no_orders",
+        "stageVersions": {
+          "signalValidation": "joint-signal-eligibility-1.0.0",
+          "search": "exact-joint-hold-or-lot-grid-1.0.0",
+          "constraints": "joint-covariance-cash-limits-1.0.0",
+          "costs": "exact-tier-quadratic-costs-1.0.0"
+        },
+        "profile": "one_to_three_assets_exact_tier_quadratic_full_covariance_hold_or_lot_grid",
+        "certificateScope": "declared_finite_grid_only_not_continuous_or_larger_universe",
+        "signalEligibility": [
+          {
+            "assetId": "A",
+            "status": "eligible",
+            "excludedPositionPolicy": null
+          },
+          {
+            "assetId": "B",
+            "status": "eligible",
+            "excludedPositionPolicy": null
+          }
+        ],
+        "grossBudget": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "tieBreak": "highest_net_objective_then_lowest_turnover_then_lexicographic_shares_in_sorted_asset_order",
+        "riskModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "scope": "riskAversion_times_annualised_full_covariance_variance_all_positions"
+        },
+        "limitations": [
+          "Supplied scores, risk, costs and source rights are not authenticated or calibrated.",
+          "Excluded positions are frozen and still consume risk, cash and exposure limits.",
+          "TargetGross is a hard ceiling together with maxGross; no full-investment requirement is inferred.",
+          "Post-cost cash reserves exactly one fee charge; no execution, financing or future outcomes simulated.",
+          "Complete-workload proof unsupported; shared experiment and authorized service acceptance not established."
+        ],
+        "computationStatus": "computed",
+        "reason": null,
+        "search": {
+          "version": "exact-joint-hold-or-lot-grid-1.0.0",
+          "candidateCount": "25",
+          "maxJointCandidates": 20000,
+          "enumeratedCandidates": 25,
+          "feasibleCandidates": 25,
+          "domainByAsset": [
+            {
+              "assetId": "A",
+              "firstLot": "0",
+              "lastLot": "4",
+              "includeHeld": false,
+              "count": "5"
+            },
+            {
+              "assetId": "B",
+              "firstLot": "0",
+              "lastLot": "4",
+              "includeHeld": false,
+              "count": "5"
+            }
+          ],
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rejections": {
+            "gross": 0,
+            "net": 0,
+            "turnover": 0,
+            "post_cost_cash": 0
+          },
+          "rejectionCountRule": "exclusive_first_failed_constraint_in_declared_order"
+        },
+        "targets": [
+          {
+            "assetId": "A",
+            "currentShares": 20,
+            "targetShares": 20,
+            "tradeShares": 0,
+            "finalWeight": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "targetExposureMinor": {
+              "numerator": "200000",
+              "denominator": "1"
+            },
+            "deltaFromCurrentWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "B",
+            "currentShares": 10,
+            "targetShares": 10,
+            "tradeShares": 0,
+            "finalWeight": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "targetExposureMinor": {
+              "numerator": "100000",
+              "denominator": "1"
+            },
+            "deltaFromCurrentWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "objective": {
+          "expectedAlpha": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "annualisedVariance": {
+            "numerator": "1",
+            "denominator": "500"
+          },
+          "riskTerm": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "costTerm": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "net": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "oneWayTurnover": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "preCostCashMinor": {
+            "numerator": "700000",
+            "denominator": "1"
+          },
+          "postCostCashMinor": {
+            "numerator": "700000",
+            "denominator": "1"
+          },
+          "certificate": "maximum_declared_objective_over_all_feasible_grid_points"
+        },
+        "constraints": {
+          "version": "joint-covariance-cash-limits-1.0.0",
+          "certificate": "all_declared_limits_checked",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "residuals": {
+            "grossSlack": {
+              "numerator": "7",
+              "denominator": "10"
+            },
+            "netLowerSlack": {
+              "numerator": "13",
+              "denominator": "10"
+            },
+            "netUpperSlack": {
+              "numerator": "7",
+              "denominator": "10"
+            },
+            "turnoverSlack": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "postCostCashSlackMinor": {
+              "numerator": "700000",
+              "denominator": "1"
+            },
+            "budgetIdentityResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "byAsset": [
+              {
+                "assetId": "A",
+                "lowerSlack": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "upperSlack": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "liquiditySlackShares": 1000
+              },
+              {
+                "assetId": "B",
+                "lowerSlack": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "upperSlack": {
+                  "numerator": "3",
+                  "denominator": "10"
+                },
+                "liquiditySlackShares": 1000
+              }
+            ]
+          }
+        },
+        "costs": {
+          "version": "exact-tier-quadratic-costs-1.0.0",
+          "status": "computed",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "assets": [
+            {
+              "assetId": "A",
+              "currentShares": 20,
+              "targetShares": 20,
+              "tradeShares": 0,
+              "participation": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "tradeNotionalMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "tierCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactEnclosureMinor": [
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              ],
+              "impactExactness": "exact_rational",
+              "costMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            {
+              "assetId": "B",
+              "currentShares": 10,
+              "targetShares": 10,
+              "tradeShares": 0,
+              "participation": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "tradeNotionalMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "tierCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactEnclosureMinor": [
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              ],
+              "impactExactness": "exact_rational",
+              "costMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          ]
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "odd_holding_may_stay",
+      "input": {
+        "construction": {
+          "decisionDate": "2026-06-30",
+          "signalPolicy": {
+            "horizonDays": 30,
+            "maxSignalAgeDays": 5
+          },
+          "signals": [
+            {
+              "assetId": "A",
+              "score": "0",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            }
+          ],
+          "portfolio": {
+            "currency": "USD",
+            "navMinor": "1000000",
+            "positions": [
+              {
+                "assetId": "A",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "7"
+              }
+            ]
+          },
+          "riskModel": {
+            "modelId": "example-volatility",
+            "version": "1",
+            "annualisedVol": {
+              "A": "0.2"
+            }
+          },
+          "targetGross": "1",
+          "constraints": {
+            "lower": {
+              "A": "0"
+            },
+            "upper": {
+              "A": "0.4"
+            },
+            "maxGross": "1",
+            "minNet": "-1",
+            "maxNet": "1"
+          },
+          "costModel": {
+            "modelId": "example-volume",
+            "version": "1",
+            "proportionalRate": "0",
+            "impactCoefficient": "0",
+            "advShares": {
+              "A": "1000"
+            }
+          },
+          "objective": {
+            "alphaScale": "0.1",
+            "riskAversion": "0"
+          },
+          "requestedAssurance": "none"
+        },
+        "convexCostModel": {
+          "modelId": "example-cost",
+          "version": "1",
+          "tiers": [
+            {
+              "upToParticipation": null,
+              "marginalRate": "0.01"
+            }
+          ],
+          "impactCoefficient": "0",
+          "impactExponent": "2"
+        },
+        "covarianceModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "asOf": "2026-06-29",
+          "assetIds": [
+            "A"
+          ],
+          "covariance": [
+            [
+              "0.04"
+            ]
+          ]
+        },
+        "jointPolicy": {
+          "maxJointCandidates": 20000,
+          "maxOneWayTurnover": "1",
+          "maxTradeShares": {
+            "A": "1000"
+          },
+          "minPostCostCashMinor": "0"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Seven shares are no whole lot of ten. Any trade costs money and brings nothing.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "targets.0.targetShares",
+          "expected": 7
+        },
+        {
+          "path": "targets.0.tradeShares",
+          "expected": 0
+        },
+        {
+          "path": "objective.net",
+          "expected": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "search.domainByAsset.0.includeHeld",
+          "expected": true
+        },
+        {
+          "path": "search.candidateCount",
+          "expected": "6"
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-joint-lots-1.0.0",
+        "configurationSha256": "fdc8258e58bcb360a486cea66cee87e554b22472c326e19d8cfa85c08c1c62a6",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "executionStatus": "proposal_only_no_orders",
+        "stageVersions": {
+          "signalValidation": "joint-signal-eligibility-1.0.0",
+          "search": "exact-joint-hold-or-lot-grid-1.0.0",
+          "constraints": "joint-covariance-cash-limits-1.0.0",
+          "costs": "exact-tier-quadratic-costs-1.0.0"
+        },
+        "profile": "one_to_three_assets_exact_tier_quadratic_full_covariance_hold_or_lot_grid",
+        "certificateScope": "declared_finite_grid_only_not_continuous_or_larger_universe",
+        "signalEligibility": [
+          {
+            "assetId": "A",
+            "status": "eligible",
+            "excludedPositionPolicy": null
+          }
+        ],
+        "grossBudget": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "tieBreak": "highest_net_objective_then_lowest_turnover_then_lexicographic_shares_in_sorted_asset_order",
+        "riskModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "scope": "riskAversion_times_annualised_full_covariance_variance_all_positions"
+        },
+        "limitations": [
+          "Supplied scores, risk, costs and source rights are not authenticated or calibrated.",
+          "Excluded positions are frozen and still consume risk, cash and exposure limits.",
+          "TargetGross is a hard ceiling together with maxGross; no full-investment requirement is inferred.",
+          "Post-cost cash reserves exactly one fee charge; no execution, financing or future outcomes simulated.",
+          "Complete-workload proof unsupported; shared experiment and authorized service acceptance not established."
+        ],
+        "computationStatus": "computed",
+        "reason": null,
+        "search": {
+          "version": "exact-joint-hold-or-lot-grid-1.0.0",
+          "candidateCount": "6",
+          "maxJointCandidates": 20000,
+          "enumeratedCandidates": 6,
+          "feasibleCandidates": 6,
+          "domainByAsset": [
+            {
+              "assetId": "A",
+              "firstLot": "0",
+              "lastLot": "4",
+              "includeHeld": true,
+              "count": "6"
+            }
+          ],
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rejections": {
+            "gross": 0,
+            "net": 0,
+            "turnover": 0,
+            "post_cost_cash": 0
+          },
+          "rejectionCountRule": "exclusive_first_failed_constraint_in_declared_order"
+        },
+        "targets": [
+          {
+            "assetId": "A",
+            "currentShares": 7,
+            "targetShares": 7,
+            "tradeShares": 0,
+            "finalWeight": {
+              "numerator": "7",
+              "denominator": "100"
+            },
+            "targetExposureMinor": {
+              "numerator": "70000",
+              "denominator": "1"
+            },
+            "deltaFromCurrentWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "objective": {
+          "expectedAlpha": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "annualisedVariance": {
+            "numerator": "49",
+            "denominator": "250000"
+          },
+          "riskTerm": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "costTerm": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "net": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "oneWayTurnover": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "preCostCashMinor": {
+            "numerator": "930000",
+            "denominator": "1"
+          },
+          "postCostCashMinor": {
+            "numerator": "930000",
+            "denominator": "1"
+          },
+          "certificate": "maximum_declared_objective_over_all_feasible_grid_points"
+        },
+        "constraints": {
+          "version": "joint-covariance-cash-limits-1.0.0",
+          "certificate": "all_declared_limits_checked",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "residuals": {
+            "grossSlack": {
+              "numerator": "93",
+              "denominator": "100"
+            },
+            "netLowerSlack": {
+              "numerator": "107",
+              "denominator": "100"
+            },
+            "netUpperSlack": {
+              "numerator": "93",
+              "denominator": "100"
+            },
+            "turnoverSlack": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "postCostCashSlackMinor": {
+              "numerator": "930000",
+              "denominator": "1"
+            },
+            "budgetIdentityResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "byAsset": [
+              {
+                "assetId": "A",
+                "lowerSlack": {
+                  "numerator": "7",
+                  "denominator": "100"
+                },
+                "upperSlack": {
+                  "numerator": "33",
+                  "denominator": "100"
+                },
+                "liquiditySlackShares": 1000
+              }
+            ]
+          }
+        },
+        "costs": {
+          "version": "exact-tier-quadratic-costs-1.0.0",
+          "status": "computed",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "assets": [
+            {
+              "assetId": "A",
+              "currentShares": 7,
+              "targetShares": 7,
+              "tradeShares": 0,
+              "participation": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "tradeNotionalMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "tierCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactEnclosureMinor": [
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              ],
+              "impactExactness": "exact_rational",
+              "costMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          ]
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "old_signal_freezes_the_position",
+      "input": {
+        "construction": {
+          "decisionDate": "2026-06-30",
+          "signalPolicy": {
+            "horizonDays": 30,
+            "maxSignalAgeDays": 5
+          },
+          "signals": [
+            {
+              "assetId": "A",
+              "score": "1",
+              "asOf": "2026-06-20",
+              "horizonDays": 30
+            },
+            {
+              "assetId": "B",
+              "score": "1",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            }
+          ],
+          "portfolio": {
+            "currency": "USD",
+            "navMinor": "1000000",
+            "positions": [
+              {
+                "assetId": "A",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "20"
+              },
+              {
+                "assetId": "B",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              }
+            ]
+          },
+          "riskModel": {
+            "modelId": "example-volatility",
+            "version": "1",
+            "annualisedVol": {
+              "A": "0.2",
+              "B": "0.2"
+            }
+          },
+          "targetGross": "0.5",
+          "constraints": {
+            "lower": {
+              "A": "0",
+              "B": "0"
+            },
+            "upper": {
+              "A": "0.4",
+              "B": "0.4"
+            },
+            "maxGross": "0.5",
+            "minNet": "-1",
+            "maxNet": "1"
+          },
+          "costModel": {
+            "modelId": "example-volume",
+            "version": "1",
+            "proportionalRate": "0",
+            "impactCoefficient": "0",
+            "advShares": {
+              "A": "1000",
+              "B": "1000"
+            }
+          },
+          "objective": {
+            "alphaScale": "0.1",
+            "riskAversion": "1"
+          },
+          "requestedAssurance": "none"
+        },
+        "convexCostModel": {
+          "modelId": "example-cost",
+          "version": "1",
+          "tiers": [
+            {
+              "upToParticipation": null,
+              "marginalRate": "0"
+            }
+          ],
+          "impactCoefficient": "0",
+          "impactExponent": "2"
+        },
+        "covarianceModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "asOf": "2026-06-29",
+          "assetIds": [
+            "A",
+            "B"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.04"
+            ]
+          ]
+        },
+        "jointPolicy": {
+          "maxJointCandidates": 20000,
+          "maxOneWayTurnover": "1",
+          "maxTradeShares": {
+            "A": "1000",
+            "B": "1000"
+          },
+          "minPostCostCashMinor": "0"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "The signal of A is ten days old and five are allowed. A stays at 20 shares, a fifth of the portfolio, and uses gross limit and risk. B gets the rest: 0.3. Score 0.03, risk 0.04 * (0.04 + 0.09) = 0.0052.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "targets.0.targetShares",
+          "expected": 20
+        },
+        {
+          "path": "targets.1.targetShares",
+          "expected": 30
+        },
+        {
+          "path": "objective.net",
+          "expected": {
+            "numerator": "31",
+            "denominator": "1250"
+          }
+        },
+        {
+          "path": "signalEligibility.0.status",
+          "expected": "stale_signal"
+        },
+        {
+          "path": "objective.expectedAlpha",
+          "expected": {
+            "numerator": "3",
+            "denominator": "100"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-joint-lots-1.0.0",
+        "configurationSha256": "200701ea2eb7a9dd76ce945562f53dc1e3ecf48118d353c85ecea4b778d7ed5f",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "executionStatus": "proposal_only_no_orders",
+        "stageVersions": {
+          "signalValidation": "joint-signal-eligibility-1.0.0",
+          "search": "exact-joint-hold-or-lot-grid-1.0.0",
+          "constraints": "joint-covariance-cash-limits-1.0.0",
+          "costs": "exact-tier-quadratic-costs-1.0.0"
+        },
+        "profile": "one_to_three_assets_exact_tier_quadratic_full_covariance_hold_or_lot_grid",
+        "certificateScope": "declared_finite_grid_only_not_continuous_or_larger_universe",
+        "signalEligibility": [
+          {
+            "assetId": "A",
+            "status": "stale_signal",
+            "excludedPositionPolicy": "freeze_current_no_trade"
+          },
+          {
+            "assetId": "B",
+            "status": "eligible",
+            "excludedPositionPolicy": null
+          }
+        ],
+        "grossBudget": {
+          "numerator": "1",
+          "denominator": "2"
+        },
+        "tieBreak": "highest_net_objective_then_lowest_turnover_then_lexicographic_shares_in_sorted_asset_order",
+        "riskModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "scope": "riskAversion_times_annualised_full_covariance_variance_all_positions"
+        },
+        "limitations": [
+          "Supplied scores, risk, costs and source rights are not authenticated or calibrated.",
+          "Excluded positions are frozen and still consume risk, cash and exposure limits.",
+          "TargetGross is a hard ceiling together with maxGross; no full-investment requirement is inferred.",
+          "Post-cost cash reserves exactly one fee charge; no execution, financing or future outcomes simulated.",
+          "Complete-workload proof unsupported; shared experiment and authorized service acceptance not established."
+        ],
+        "computationStatus": "computed",
+        "reason": null,
+        "search": {
+          "version": "exact-joint-hold-or-lot-grid-1.0.0",
+          "candidateCount": "5",
+          "maxJointCandidates": 20000,
+          "enumeratedCandidates": 5,
+          "feasibleCandidates": 4,
+          "domainByAsset": [
+            {
+              "assetId": "A",
+              "firstLot": null,
+              "lastLot": null,
+              "includeHeld": true,
+              "count": "1"
+            },
+            {
+              "assetId": "B",
+              "firstLot": "0",
+              "lastLot": "4",
+              "includeHeld": false,
+              "count": "5"
+            }
+          ],
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rejections": {
+            "gross": 1,
+            "net": 0,
+            "turnover": 0,
+            "post_cost_cash": 0
+          },
+          "rejectionCountRule": "exclusive_first_failed_constraint_in_declared_order"
+        },
+        "targets": [
+          {
+            "assetId": "A",
+            "currentShares": 20,
+            "targetShares": 20,
+            "tradeShares": 0,
+            "finalWeight": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "targetExposureMinor": {
+              "numerator": "200000",
+              "denominator": "1"
+            },
+            "deltaFromCurrentWeight": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "assetId": "B",
+            "currentShares": 0,
+            "targetShares": 30,
+            "tradeShares": 30,
+            "finalWeight": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "targetExposureMinor": {
+              "numerator": "300000",
+              "denominator": "1"
+            },
+            "deltaFromCurrentWeight": {
+              "numerator": "3",
+              "denominator": "10"
+            }
+          }
+        ],
+        "objective": {
+          "expectedAlpha": {
+            "numerator": "3",
+            "denominator": "100"
+          },
+          "annualisedVariance": {
+            "numerator": "13",
+            "denominator": "2500"
+          },
+          "riskTerm": {
+            "numerator": "13",
+            "denominator": "2500"
+          },
+          "costTerm": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "net": {
+            "numerator": "31",
+            "denominator": "1250"
+          },
+          "oneWayTurnover": {
+            "numerator": "3",
+            "denominator": "20"
+          },
+          "preCostCashMinor": {
+            "numerator": "500000",
+            "denominator": "1"
+          },
+          "postCostCashMinor": {
+            "numerator": "500000",
+            "denominator": "1"
+          },
+          "certificate": "maximum_declared_objective_over_all_feasible_grid_points"
+        },
+        "constraints": {
+          "version": "joint-covariance-cash-limits-1.0.0",
+          "certificate": "all_declared_limits_checked",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "residuals": {
+            "grossSlack": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "netLowerSlack": {
+              "numerator": "3",
+              "denominator": "2"
+            },
+            "netUpperSlack": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "turnoverSlack": {
+              "numerator": "17",
+              "denominator": "20"
+            },
+            "postCostCashSlackMinor": {
+              "numerator": "500000",
+              "denominator": "1"
+            },
+            "budgetIdentityResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "byAsset": [
+              {
+                "assetId": "A",
+                "lowerSlack": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "upperSlack": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "liquiditySlackShares": 1000
+              },
+              {
+                "assetId": "B",
+                "lowerSlack": {
+                  "numerator": "3",
+                  "denominator": "10"
+                },
+                "upperSlack": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "liquiditySlackShares": 970
+              }
+            ]
+          }
+        },
+        "costs": {
+          "version": "exact-tier-quadratic-costs-1.0.0",
+          "status": "computed",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "assets": [
+            {
+              "assetId": "A",
+              "currentShares": 20,
+              "targetShares": 20,
+              "tradeShares": 0,
+              "participation": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "tradeNotionalMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "tierCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactEnclosureMinor": [
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              ],
+              "impactExactness": "exact_rational",
+              "costMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            {
+              "assetId": "B",
+              "currentShares": 0,
+              "targetShares": 30,
+              "tradeShares": 30,
+              "participation": {
+                "numerator": "3",
+                "denominator": "100"
+              },
+              "tradeNotionalMinor": {
+                "numerator": "300000",
+                "denominator": "1"
+              },
+              "tierCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactEnclosureMinor": [
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              ],
+              "impactExactness": "exact_rational",
+              "costMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          ]
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "tiers_and_impact",
+      "input": {
+        "construction": {
+          "decisionDate": "2026-06-30",
+          "signalPolicy": {
+            "horizonDays": 30,
+            "maxSignalAgeDays": 5
+          },
+          "signals": [
+            {
+              "assetId": "A",
+              "score": "1",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            }
+          ],
+          "portfolio": {
+            "currency": "USD",
+            "navMinor": "1000000",
+            "positions": [
+              {
+                "assetId": "A",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              }
+            ]
+          },
+          "riskModel": {
+            "modelId": "example-volatility",
+            "version": "1",
+            "annualisedVol": {
+              "A": "0.2"
+            }
+          },
+          "targetGross": "1",
+          "constraints": {
+            "lower": {
+              "A": "0.4"
+            },
+            "upper": {
+              "A": "0.4"
+            },
+            "maxGross": "1",
+            "minNet": "-1",
+            "maxNet": "1"
+          },
+          "costModel": {
+            "modelId": "example-volume",
+            "version": "1",
+            "proportionalRate": "0",
+            "impactCoefficient": "0",
+            "advShares": {
+              "A": "100"
+            }
+          },
+          "objective": {
+            "alphaScale": "0.1",
+            "riskAversion": "1"
+          },
+          "requestedAssurance": "none"
+        },
+        "convexCostModel": {
+          "modelId": "example-cost",
+          "version": "1",
+          "tiers": [
+            {
+              "upToParticipation": "0.1",
+              "marginalRate": "0.001"
+            },
+            {
+              "upToParticipation": null,
+              "marginalRate": "0.01"
+            }
+          ],
+          "impactCoefficient": "0.02",
+          "impactExponent": "2"
+        },
+        "covarianceModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "asOf": "2026-06-29",
+          "assetIds": [
+            "A"
+          ],
+          "covariance": [
+            [
+              "0.04"
+            ]
+          ]
+        },
+        "jointPolicy": {
+          "maxJointCandidates": 20000,
+          "maxOneWayTurnover": "1",
+          "maxTradeShares": {
+            "A": "1000"
+          },
+          "minPostCostCashMinor": "0"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Only 40 shares are allowed. A tenth of the volume of 100 is 10 shares at 0.1%: 100. The other 30 at 1%: 3000. Impact 0.02 * 10000 * 40^2 / 100 = 3200.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "targets.0.targetShares",
+          "expected": 40
+        },
+        {
+          "path": "costs.assets.0.tierCostMinor",
+          "expected": {
+            "numerator": "3100",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "costs.assets.0.impactCostMinor",
+          "expected": {
+            "numerator": "3200",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "costs.costChargedMinor",
+          "expected": {
+            "numerator": "6300",
+            "denominator": "1"
+          }
+        },
+        {
+          "path": "objective.postCostCashMinor",
+          "expected": {
+            "numerator": "593700",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-joint-lots-1.0.0",
+        "configurationSha256": "fa959ce0f3b0aaeedb398ffe51afee324cb3c3a2028a5f7a21ba1e913b1578fd",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "executionStatus": "proposal_only_no_orders",
+        "stageVersions": {
+          "signalValidation": "joint-signal-eligibility-1.0.0",
+          "search": "exact-joint-hold-or-lot-grid-1.0.0",
+          "constraints": "joint-covariance-cash-limits-1.0.0",
+          "costs": "exact-tier-quadratic-costs-1.0.0"
+        },
+        "profile": "one_to_three_assets_exact_tier_quadratic_full_covariance_hold_or_lot_grid",
+        "certificateScope": "declared_finite_grid_only_not_continuous_or_larger_universe",
+        "signalEligibility": [
+          {
+            "assetId": "A",
+            "status": "eligible",
+            "excludedPositionPolicy": null
+          }
+        ],
+        "grossBudget": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "tieBreak": "highest_net_objective_then_lowest_turnover_then_lexicographic_shares_in_sorted_asset_order",
+        "riskModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "scope": "riskAversion_times_annualised_full_covariance_variance_all_positions"
+        },
+        "limitations": [
+          "Supplied scores, risk, costs and source rights are not authenticated or calibrated.",
+          "Excluded positions are frozen and still consume risk, cash and exposure limits.",
+          "TargetGross is a hard ceiling together with maxGross; no full-investment requirement is inferred.",
+          "Post-cost cash reserves exactly one fee charge; no execution, financing or future outcomes simulated.",
+          "Complete-workload proof unsupported; shared experiment and authorized service acceptance not established."
+        ],
+        "computationStatus": "computed",
+        "reason": null,
+        "search": {
+          "version": "exact-joint-hold-or-lot-grid-1.0.0",
+          "candidateCount": "1",
+          "maxJointCandidates": 20000,
+          "enumeratedCandidates": 1,
+          "feasibleCandidates": 1,
+          "domainByAsset": [
+            {
+              "assetId": "A",
+              "firstLot": "4",
+              "lastLot": "4",
+              "includeHeld": false,
+              "count": "1"
+            }
+          ],
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rejections": {
+            "gross": 0,
+            "net": 0,
+            "turnover": 0,
+            "post_cost_cash": 0
+          },
+          "rejectionCountRule": "exclusive_first_failed_constraint_in_declared_order"
+        },
+        "targets": [
+          {
+            "assetId": "A",
+            "currentShares": 0,
+            "targetShares": 40,
+            "tradeShares": 40,
+            "finalWeight": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "targetExposureMinor": {
+              "numerator": "400000",
+              "denominator": "1"
+            },
+            "deltaFromCurrentWeight": {
+              "numerator": "2",
+              "denominator": "5"
+            }
+          }
+        ],
+        "objective": {
+          "expectedAlpha": {
+            "numerator": "1",
+            "denominator": "25"
+          },
+          "annualisedVariance": {
+            "numerator": "4",
+            "denominator": "625"
+          },
+          "riskTerm": {
+            "numerator": "4",
+            "denominator": "625"
+          },
+          "costTerm": {
+            "numerator": "63",
+            "denominator": "10000"
+          },
+          "net": {
+            "numerator": "273",
+            "denominator": "10000"
+          },
+          "oneWayTurnover": {
+            "numerator": "1",
+            "denominator": "5"
+          },
+          "preCostCashMinor": {
+            "numerator": "600000",
+            "denominator": "1"
+          },
+          "postCostCashMinor": {
+            "numerator": "593700",
+            "denominator": "1"
+          },
+          "certificate": "maximum_declared_objective_over_all_feasible_grid_points"
+        },
+        "constraints": {
+          "version": "joint-covariance-cash-limits-1.0.0",
+          "certificate": "all_declared_limits_checked",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "residuals": {
+            "grossSlack": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "netLowerSlack": {
+              "numerator": "7",
+              "denominator": "5"
+            },
+            "netUpperSlack": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "turnoverSlack": {
+              "numerator": "4",
+              "denominator": "5"
+            },
+            "postCostCashSlackMinor": {
+              "numerator": "593700",
+              "denominator": "1"
+            },
+            "budgetIdentityResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "byAsset": [
+              {
+                "assetId": "A",
+                "lowerSlack": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "upperSlack": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "liquiditySlackShares": 960
+              }
+            ]
+          }
+        },
+        "costs": {
+          "version": "exact-tier-quadratic-costs-1.0.0",
+          "status": "computed",
+          "costChargedMinor": {
+            "numerator": "6300",
+            "denominator": "1"
+          },
+          "assets": [
+            {
+              "assetId": "A",
+              "currentShares": 0,
+              "targetShares": 40,
+              "tradeShares": 40,
+              "participation": {
+                "numerator": "2",
+                "denominator": "5"
+              },
+              "tradeNotionalMinor": {
+                "numerator": "400000",
+                "denominator": "1"
+              },
+              "tierCostMinor": {
+                "numerator": "3100",
+                "denominator": "1"
+              },
+              "impactCostMinor": {
+                "numerator": "3200",
+                "denominator": "1"
+              },
+              "impactEnclosureMinor": [
+                {
+                  "numerator": "3200",
+                  "denominator": "1"
+                },
+                {
+                  "numerator": "3200",
+                  "denominator": "1"
+                }
+              ],
+              "impactExactness": "exact_rational",
+              "costMinor": {
+                "numerator": "6300",
+                "denominator": "1"
+              }
+            }
+          ]
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "trade_limit_in_shares",
+      "input": {
+        "construction": {
+          "decisionDate": "2026-06-30",
+          "signalPolicy": {
+            "horizonDays": 30,
+            "maxSignalAgeDays": 5
+          },
+          "signals": [
+            {
+              "assetId": "A",
+              "score": "1",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            }
+          ],
+          "portfolio": {
+            "currency": "USD",
+            "navMinor": "1000000",
+            "positions": [
+              {
+                "assetId": "A",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              }
+            ]
+          },
+          "riskModel": {
+            "modelId": "example-volatility",
+            "version": "1",
+            "annualisedVol": {
+              "A": "0.2"
+            }
+          },
+          "targetGross": "1",
+          "constraints": {
+            "lower": {
+              "A": "0"
+            },
+            "upper": {
+              "A": "0.4"
+            },
+            "maxGross": "1",
+            "minNet": "-1",
+            "maxNet": "1"
+          },
+          "costModel": {
+            "modelId": "example-volume",
+            "version": "1",
+            "proportionalRate": "0",
+            "impactCoefficient": "0",
+            "advShares": {
+              "A": "1000"
+            }
+          },
+          "objective": {
+            "alphaScale": "0.1",
+            "riskAversion": "1"
+          },
+          "requestedAssurance": "none"
+        },
+        "convexCostModel": {
+          "modelId": "example-cost",
+          "version": "1",
+          "tiers": [
+            {
+              "upToParticipation": null,
+              "marginalRate": "0"
+            }
+          ],
+          "impactCoefficient": "0",
+          "impactExponent": "2"
+        },
+        "covarianceModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "asOf": "2026-06-29",
+          "assetIds": [
+            "A"
+          ],
+          "covariance": [
+            [
+              "0.04"
+            ]
+          ]
+        },
+        "jointPolicy": {
+          "maxJointCandidates": 20000,
+          "maxOneWayTurnover": "1",
+          "maxTradeShares": {
+            "A": "25"
+          },
+          "minPostCostCashMinor": "0"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "At most 25 shares may be traded, so two lots of ten.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "computed"
+        },
+        {
+          "path": "targets.0.targetShares",
+          "expected": 20
+        },
+        {
+          "path": "constraints.residuals.byAsset.0.liquiditySlackShares",
+          "expected": 5
+        },
+        {
+          "path": "search.candidateCount",
+          "expected": "3"
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-joint-lots-1.0.0",
+        "configurationSha256": "2e758fa931cf8a872b7fd5eb8af8ec731aecdee4fa37f6e9e91c168bc658d370",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "executionStatus": "proposal_only_no_orders",
+        "stageVersions": {
+          "signalValidation": "joint-signal-eligibility-1.0.0",
+          "search": "exact-joint-hold-or-lot-grid-1.0.0",
+          "constraints": "joint-covariance-cash-limits-1.0.0",
+          "costs": "exact-tier-quadratic-costs-1.0.0"
+        },
+        "profile": "one_to_three_assets_exact_tier_quadratic_full_covariance_hold_or_lot_grid",
+        "certificateScope": "declared_finite_grid_only_not_continuous_or_larger_universe",
+        "signalEligibility": [
+          {
+            "assetId": "A",
+            "status": "eligible",
+            "excludedPositionPolicy": null
+          }
+        ],
+        "grossBudget": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "tieBreak": "highest_net_objective_then_lowest_turnover_then_lexicographic_shares_in_sorted_asset_order",
+        "riskModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "scope": "riskAversion_times_annualised_full_covariance_variance_all_positions"
+        },
+        "limitations": [
+          "Supplied scores, risk, costs and source rights are not authenticated or calibrated.",
+          "Excluded positions are frozen and still consume risk, cash and exposure limits.",
+          "TargetGross is a hard ceiling together with maxGross; no full-investment requirement is inferred.",
+          "Post-cost cash reserves exactly one fee charge; no execution, financing or future outcomes simulated.",
+          "Complete-workload proof unsupported; shared experiment and authorized service acceptance not established."
+        ],
+        "computationStatus": "computed",
+        "reason": null,
+        "search": {
+          "version": "exact-joint-hold-or-lot-grid-1.0.0",
+          "candidateCount": "3",
+          "maxJointCandidates": 20000,
+          "enumeratedCandidates": 3,
+          "feasibleCandidates": 3,
+          "domainByAsset": [
+            {
+              "assetId": "A",
+              "firstLot": "0",
+              "lastLot": "2",
+              "includeHeld": false,
+              "count": "3"
+            }
+          ],
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rejections": {
+            "gross": 0,
+            "net": 0,
+            "turnover": 0,
+            "post_cost_cash": 0
+          },
+          "rejectionCountRule": "exclusive_first_failed_constraint_in_declared_order"
+        },
+        "targets": [
+          {
+            "assetId": "A",
+            "currentShares": 0,
+            "targetShares": 20,
+            "tradeShares": 20,
+            "finalWeight": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "targetExposureMinor": {
+              "numerator": "200000",
+              "denominator": "1"
+            },
+            "deltaFromCurrentWeight": {
+              "numerator": "1",
+              "denominator": "5"
+            }
+          }
+        ],
+        "objective": {
+          "expectedAlpha": {
+            "numerator": "1",
+            "denominator": "50"
+          },
+          "annualisedVariance": {
+            "numerator": "1",
+            "denominator": "625"
+          },
+          "riskTerm": {
+            "numerator": "1",
+            "denominator": "625"
+          },
+          "costTerm": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "net": {
+            "numerator": "23",
+            "denominator": "1250"
+          },
+          "oneWayTurnover": {
+            "numerator": "1",
+            "denominator": "10"
+          },
+          "preCostCashMinor": {
+            "numerator": "800000",
+            "denominator": "1"
+          },
+          "postCostCashMinor": {
+            "numerator": "800000",
+            "denominator": "1"
+          },
+          "certificate": "maximum_declared_objective_over_all_feasible_grid_points"
+        },
+        "constraints": {
+          "version": "joint-covariance-cash-limits-1.0.0",
+          "certificate": "all_declared_limits_checked",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "residuals": {
+            "grossSlack": {
+              "numerator": "4",
+              "denominator": "5"
+            },
+            "netLowerSlack": {
+              "numerator": "6",
+              "denominator": "5"
+            },
+            "netUpperSlack": {
+              "numerator": "4",
+              "denominator": "5"
+            },
+            "turnoverSlack": {
+              "numerator": "9",
+              "denominator": "10"
+            },
+            "postCostCashSlackMinor": {
+              "numerator": "800000",
+              "denominator": "1"
+            },
+            "budgetIdentityResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "byAsset": [
+              {
+                "assetId": "A",
+                "lowerSlack": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "upperSlack": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "liquiditySlackShares": 5
+              }
+            ]
+          }
+        },
+        "costs": {
+          "version": "exact-tier-quadratic-costs-1.0.0",
+          "status": "computed",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "assets": [
+            {
+              "assetId": "A",
+              "currentShares": 0,
+              "targetShares": 20,
+              "tradeShares": 20,
+              "participation": {
+                "numerator": "1",
+                "denominator": "50"
+              },
+              "tradeNotionalMinor": {
+                "numerator": "200000",
+                "denominator": "1"
+              },
+              "tierCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "impactEnclosureMinor": [
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              ],
+              "impactExactness": "exact_rational",
+              "costMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            }
+          ]
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "cost_leaves_too_little_cash",
+      "input": {
+        "construction": {
+          "decisionDate": "2026-06-30",
+          "signalPolicy": {
+            "horizonDays": 30,
+            "maxSignalAgeDays": 5
+          },
+          "signals": [
+            {
+              "assetId": "A",
+              "score": "1",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            }
+          ],
+          "portfolio": {
+            "currency": "USD",
+            "navMinor": "1000000",
+            "positions": [
+              {
+                "assetId": "A",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              }
+            ]
+          },
+          "riskModel": {
+            "modelId": "example-volatility",
+            "version": "1",
+            "annualisedVol": {
+              "A": "0.2"
+            }
+          },
+          "targetGross": "1",
+          "constraints": {
+            "lower": {
+              "A": "0.4"
+            },
+            "upper": {
+              "A": "0.4"
+            },
+            "maxGross": "1",
+            "minNet": "-1",
+            "maxNet": "1"
+          },
+          "costModel": {
+            "modelId": "example-volume",
+            "version": "1",
+            "proportionalRate": "0",
+            "impactCoefficient": "0",
+            "advShares": {
+              "A": "1000"
+            }
+          },
+          "objective": {
+            "alphaScale": "0.1",
+            "riskAversion": "1"
+          },
+          "requestedAssurance": "none"
+        },
+        "convexCostModel": {
+          "modelId": "example-cost",
+          "version": "1",
+          "tiers": [
+            {
+              "upToParticipation": null,
+              "marginalRate": "0.01"
+            }
+          ],
+          "impactCoefficient": "0",
+          "impactExponent": "2"
+        },
+        "covarianceModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "asOf": "2026-06-29",
+          "assetIds": [
+            "A"
+          ],
+          "covariance": [
+            [
+              "0.04"
+            ]
+          ]
+        },
+        "jointPolicy": {
+          "maxJointCandidates": 20000,
+          "maxOneWayTurnover": "1",
+          "maxTradeShares": {
+            "A": "1000"
+          },
+          "minPostCostCashMinor": "596001"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "The only point leaves 600,000 less 4,000 of cost. That is one unit short.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "infeasible"
+        },
+        {
+          "path": "targets",
+          "expected": null
+        },
+        {
+          "path": "search.rejections.post_cost_cash",
+          "expected": 1
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-joint-lots-1.0.0",
+        "configurationSha256": "273477bbc66195625061cb8fbeeea1aa9fbad34908f8975779d45a5e26258d4f",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "executionStatus": "proposal_only_no_orders",
+        "stageVersions": {
+          "signalValidation": "joint-signal-eligibility-1.0.0",
+          "search": "exact-joint-hold-or-lot-grid-1.0.0",
+          "constraints": "joint-covariance-cash-limits-1.0.0",
+          "costs": "exact-tier-quadratic-costs-1.0.0"
+        },
+        "profile": "one_to_three_assets_exact_tier_quadratic_full_covariance_hold_or_lot_grid",
+        "certificateScope": "declared_finite_grid_only_not_continuous_or_larger_universe",
+        "signalEligibility": [
+          {
+            "assetId": "A",
+            "status": "eligible",
+            "excludedPositionPolicy": null
+          }
+        ],
+        "grossBudget": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "tieBreak": "highest_net_objective_then_lowest_turnover_then_lexicographic_shares_in_sorted_asset_order",
+        "riskModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "scope": "riskAversion_times_annualised_full_covariance_variance_all_positions"
+        },
+        "limitations": [
+          "Supplied scores, risk, costs and source rights are not authenticated or calibrated.",
+          "Excluded positions are frozen and still consume risk, cash and exposure limits.",
+          "TargetGross is a hard ceiling together with maxGross; no full-investment requirement is inferred.",
+          "Post-cost cash reserves exactly one fee charge; no execution, financing or future outcomes simulated.",
+          "Complete-workload proof unsupported; shared experiment and authorized service acceptance not established."
+        ],
+        "computationStatus": "infeasible",
+        "reason": "NO_FEASIBLE_DECLARED_GRID_POINT",
+        "search": {
+          "version": "exact-joint-hold-or-lot-grid-1.0.0",
+          "candidateCount": "1",
+          "maxJointCandidates": 20000,
+          "enumeratedCandidates": 1,
+          "feasibleCandidates": 0,
+          "domainByAsset": [
+            {
+              "assetId": "A",
+              "firstLot": "4",
+              "lastLot": "4",
+              "includeHeld": false,
+              "count": "1"
+            }
+          ],
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rejections": {
+            "gross": 0,
+            "net": 0,
+            "turnover": 0,
+            "post_cost_cash": 1
+          },
+          "rejectionCountRule": "exclusive_first_failed_constraint_in_declared_order"
+        },
+        "targets": null,
+        "objective": null,
+        "constraints": {
+          "version": "joint-covariance-cash-limits-1.0.0",
+          "certificate": "finite_domain_exhausted",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "residuals": null
+        },
+        "costs": {
+          "version": "exact-tier-quadratic-costs-1.0.0",
+          "status": "not_run",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "assets": null
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "turnover_too_large",
+      "input": {
+        "construction": {
+          "decisionDate": "2026-06-30",
+          "signalPolicy": {
+            "horizonDays": 30,
+            "maxSignalAgeDays": 5
+          },
+          "signals": [
+            {
+              "assetId": "A",
+              "score": "1",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            }
+          ],
+          "portfolio": {
+            "currency": "USD",
+            "navMinor": "1000000",
+            "positions": [
+              {
+                "assetId": "A",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              }
+            ]
+          },
+          "riskModel": {
+            "modelId": "example-volatility",
+            "version": "1",
+            "annualisedVol": {
+              "A": "0.2"
+            }
+          },
+          "targetGross": "1",
+          "constraints": {
+            "lower": {
+              "A": "0.4"
+            },
+            "upper": {
+              "A": "0.4"
+            },
+            "maxGross": "1",
+            "minNet": "-1",
+            "maxNet": "1"
+          },
+          "costModel": {
+            "modelId": "example-volume",
+            "version": "1",
+            "proportionalRate": "0",
+            "impactCoefficient": "0",
+            "advShares": {
+              "A": "1000"
+            }
+          },
+          "objective": {
+            "alphaScale": "0.1",
+            "riskAversion": "1"
+          },
+          "requestedAssurance": "none"
+        },
+        "convexCostModel": {
+          "modelId": "example-cost",
+          "version": "1",
+          "tiers": [
+            {
+              "upToParticipation": null,
+              "marginalRate": "0"
+            }
+          ],
+          "impactCoefficient": "0",
+          "impactExponent": "2"
+        },
+        "covarianceModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "asOf": "2026-06-29",
+          "assetIds": [
+            "A"
+          ],
+          "covariance": [
+            [
+              "0.04"
+            ]
+          ]
+        },
+        "jointPolicy": {
+          "maxJointCandidates": 20000,
+          "maxOneWayTurnover": "0.19",
+          "maxTradeShares": {
+            "A": "1000"
+          },
+          "minPostCostCashMinor": "0"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Buying 0.4 is a one-way turnover of 0.2.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "infeasible"
+        },
+        {
+          "path": "search.rejections.turnover",
+          "expected": 1
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-joint-lots-1.0.0",
+        "configurationSha256": "82414eaa70b72573169ace997bd691b032e16dc2fd6eb38ebb62c69ccecfa5de",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "executionStatus": "proposal_only_no_orders",
+        "stageVersions": {
+          "signalValidation": "joint-signal-eligibility-1.0.0",
+          "search": "exact-joint-hold-or-lot-grid-1.0.0",
+          "constraints": "joint-covariance-cash-limits-1.0.0",
+          "costs": "exact-tier-quadratic-costs-1.0.0"
+        },
+        "profile": "one_to_three_assets_exact_tier_quadratic_full_covariance_hold_or_lot_grid",
+        "certificateScope": "declared_finite_grid_only_not_continuous_or_larger_universe",
+        "signalEligibility": [
+          {
+            "assetId": "A",
+            "status": "eligible",
+            "excludedPositionPolicy": null
+          }
+        ],
+        "grossBudget": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "tieBreak": "highest_net_objective_then_lowest_turnover_then_lexicographic_shares_in_sorted_asset_order",
+        "riskModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "scope": "riskAversion_times_annualised_full_covariance_variance_all_positions"
+        },
+        "limitations": [
+          "Supplied scores, risk, costs and source rights are not authenticated or calibrated.",
+          "Excluded positions are frozen and still consume risk, cash and exposure limits.",
+          "TargetGross is a hard ceiling together with maxGross; no full-investment requirement is inferred.",
+          "Post-cost cash reserves exactly one fee charge; no execution, financing or future outcomes simulated.",
+          "Complete-workload proof unsupported; shared experiment and authorized service acceptance not established."
+        ],
+        "computationStatus": "infeasible",
+        "reason": "NO_FEASIBLE_DECLARED_GRID_POINT",
+        "search": {
+          "version": "exact-joint-hold-or-lot-grid-1.0.0",
+          "candidateCount": "1",
+          "maxJointCandidates": 20000,
+          "enumeratedCandidates": 1,
+          "feasibleCandidates": 0,
+          "domainByAsset": [
+            {
+              "assetId": "A",
+              "firstLot": "4",
+              "lastLot": "4",
+              "includeHeld": false,
+              "count": "1"
+            }
+          ],
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rejections": {
+            "gross": 0,
+            "net": 0,
+            "turnover": 1,
+            "post_cost_cash": 0
+          },
+          "rejectionCountRule": "exclusive_first_failed_constraint_in_declared_order"
+        },
+        "targets": null,
+        "objective": null,
+        "constraints": {
+          "version": "joint-covariance-cash-limits-1.0.0",
+          "certificate": "finite_domain_exhausted",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "residuals": null
+        },
+        "costs": {
+          "version": "exact-tier-quadratic-costs-1.0.0",
+          "status": "not_run",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "assets": null
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "too_many_points",
+      "input": {
+        "construction": {
+          "decisionDate": "2026-06-30",
+          "signalPolicy": {
+            "horizonDays": 30,
+            "maxSignalAgeDays": 5
+          },
+          "signals": [
+            {
+              "assetId": "A",
+              "score": "1",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            },
+            {
+              "assetId": "B",
+              "score": "1",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            }
+          ],
+          "portfolio": {
+            "currency": "USD",
+            "navMinor": "1000000",
+            "positions": [
+              {
+                "assetId": "A",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              },
+              {
+                "assetId": "B",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              }
+            ]
+          },
+          "riskModel": {
+            "modelId": "example-volatility",
+            "version": "1",
+            "annualisedVol": {
+              "A": "0.2",
+              "B": "0.2"
+            }
+          },
+          "targetGross": "1",
+          "constraints": {
+            "lower": {
+              "A": "0",
+              "B": "0"
+            },
+            "upper": {
+              "A": "0.4",
+              "B": "0.4"
+            },
+            "maxGross": "1",
+            "minNet": "-1",
+            "maxNet": "1"
+          },
+          "costModel": {
+            "modelId": "example-volume",
+            "version": "1",
+            "proportionalRate": "0",
+            "impactCoefficient": "0",
+            "advShares": {
+              "A": "1000",
+              "B": "1000"
+            }
+          },
+          "objective": {
+            "alphaScale": "0.1",
+            "riskAversion": "1"
+          },
+          "requestedAssurance": "none"
+        },
+        "convexCostModel": {
+          "modelId": "example-cost",
+          "version": "1",
+          "tiers": [
+            {
+              "upToParticipation": null,
+              "marginalRate": "0"
+            }
+          ],
+          "impactCoefficient": "0",
+          "impactExponent": "2"
+        },
+        "covarianceModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "asOf": "2026-06-29",
+          "assetIds": [
+            "A",
+            "B"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.04"
+            ]
+          ]
+        },
+        "jointPolicy": {
+          "maxJointCandidates": 24,
+          "maxOneWayTurnover": "1",
+          "maxTradeShares": {
+            "A": "1000",
+            "B": "1000"
+          },
+          "minPostCostCashMinor": "0"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "Five by five points against a limit of 24.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "unavailable"
+        },
+        {
+          "path": "reason",
+          "expected": "JOINT_CANDIDATE_LIMIT"
+        },
+        {
+          "path": "search.enumeratedCandidates",
+          "expected": 0
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-joint-lots-1.0.0",
+        "configurationSha256": "009cb51458265f83b392334984c83d71cf4ae8540093d9e1f0472c8a58727347",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "executionStatus": "proposal_only_no_orders",
+        "stageVersions": {
+          "signalValidation": "joint-signal-eligibility-1.0.0",
+          "search": "exact-joint-hold-or-lot-grid-1.0.0",
+          "constraints": "joint-covariance-cash-limits-1.0.0",
+          "costs": "exact-tier-quadratic-costs-1.0.0"
+        },
+        "profile": "one_to_three_assets_exact_tier_quadratic_full_covariance_hold_or_lot_grid",
+        "certificateScope": "declared_finite_grid_only_not_continuous_or_larger_universe",
+        "signalEligibility": [
+          {
+            "assetId": "A",
+            "status": "eligible",
+            "excludedPositionPolicy": null
+          },
+          {
+            "assetId": "B",
+            "status": "eligible",
+            "excludedPositionPolicy": null
+          }
+        ],
+        "grossBudget": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "tieBreak": "highest_net_objective_then_lowest_turnover_then_lexicographic_shares_in_sorted_asset_order",
+        "riskModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "scope": "riskAversion_times_annualised_full_covariance_variance_all_positions"
+        },
+        "limitations": [
+          "Supplied scores, risk, costs and source rights are not authenticated or calibrated.",
+          "Excluded positions are frozen and still consume risk, cash and exposure limits.",
+          "TargetGross is a hard ceiling together with maxGross; no full-investment requirement is inferred.",
+          "Post-cost cash reserves exactly one fee charge; no execution, financing or future outcomes simulated.",
+          "Complete-workload proof unsupported; shared experiment and authorized service acceptance not established."
+        ],
+        "computationStatus": "unavailable",
+        "reason": "JOINT_CANDIDATE_LIMIT",
+        "search": {
+          "version": "exact-joint-hold-or-lot-grid-1.0.0",
+          "candidateCount": "25",
+          "maxJointCandidates": 24,
+          "enumeratedCandidates": 0,
+          "feasibleCandidates": 0,
+          "domainByAsset": [
+            {
+              "assetId": "A",
+              "firstLot": "0",
+              "lastLot": "4",
+              "includeHeld": false,
+              "count": "5"
+            },
+            {
+              "assetId": "B",
+              "firstLot": "0",
+              "lastLot": "4",
+              "includeHeld": false,
+              "count": "5"
+            }
+          ],
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rejections": {
+            "gross": 0,
+            "net": 0,
+            "turnover": 0,
+            "post_cost_cash": 0
+          },
+          "rejectionCountRule": "exclusive_first_failed_constraint_in_declared_order"
+        },
+        "targets": null,
+        "objective": null,
+        "constraints": null,
+        "costs": {
+          "version": "exact-tier-quadratic-costs-1.0.0",
+          "status": "not_run",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "assets": null
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "no_usable_signal",
+      "input": {
+        "construction": {
+          "decisionDate": "2026-06-30",
+          "signalPolicy": {
+            "horizonDays": 30,
+            "maxSignalAgeDays": 5
+          },
+          "signals": [],
+          "portfolio": {
+            "currency": "USD",
+            "navMinor": "1000000",
+            "positions": [
+              {
+                "assetId": "A",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              },
+              {
+                "assetId": "B",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              }
+            ]
+          },
+          "riskModel": {
+            "modelId": "example-volatility",
+            "version": "1",
+            "annualisedVol": {
+              "A": "0.2",
+              "B": "0.2"
+            }
+          },
+          "targetGross": "1",
+          "constraints": {
+            "lower": {
+              "A": "0",
+              "B": "0"
+            },
+            "upper": {
+              "A": "0.4",
+              "B": "0.4"
+            },
+            "maxGross": "1",
+            "minNet": "-1",
+            "maxNet": "1"
+          },
+          "costModel": {
+            "modelId": "example-volume",
+            "version": "1",
+            "proportionalRate": "0",
+            "impactCoefficient": "0",
+            "advShares": {
+              "A": "1000",
+              "B": "1000"
+            }
+          },
+          "objective": {
+            "alphaScale": "0.1",
+            "riskAversion": "1"
+          },
+          "requestedAssurance": "none"
+        },
+        "convexCostModel": {
+          "modelId": "example-cost",
+          "version": "1",
+          "tiers": [
+            {
+              "upToParticipation": null,
+              "marginalRate": "0"
+            }
+          ],
+          "impactCoefficient": "0",
+          "impactExponent": "2"
+        },
+        "covarianceModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "asOf": "2026-06-29",
+          "assetIds": [
+            "A",
+            "B"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.04"
+            ]
+          ]
+        },
+        "jointPolicy": {
+          "maxJointCandidates": 20000,
+          "maxOneWayTurnover": "1",
+          "maxTradeShares": {
+            "A": "1000",
+            "B": "1000"
+          },
+          "minPostCostCashMinor": "0"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "No asset has a signal.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "unavailable"
+        },
+        {
+          "path": "reason",
+          "expected": "NO_ELIGIBLE_SIGNAL"
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-joint-lots-1.0.0",
+        "configurationSha256": "295c6c15809b4c137e1df49b9db47c950006cddb264fa514cb46041c4da03f1f",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "currency": "USD",
+        "navMinor": {
+          "numerator": "1000000",
+          "denominator": "1"
+        },
+        "executionStatus": "proposal_only_no_orders",
+        "stageVersions": {
+          "signalValidation": "joint-signal-eligibility-1.0.0",
+          "search": "exact-joint-hold-or-lot-grid-1.0.0",
+          "constraints": "joint-covariance-cash-limits-1.0.0",
+          "costs": "exact-tier-quadratic-costs-1.0.0"
+        },
+        "profile": "one_to_three_assets_exact_tier_quadratic_full_covariance_hold_or_lot_grid",
+        "certificateScope": "declared_finite_grid_only_not_continuous_or_larger_universe",
+        "signalEligibility": [
+          {
+            "assetId": "A",
+            "status": "missing_signal",
+            "excludedPositionPolicy": "freeze_current_no_trade"
+          },
+          {
+            "assetId": "B",
+            "status": "missing_signal",
+            "excludedPositionPolicy": "freeze_current_no_trade"
+          }
+        ],
+        "grossBudget": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "tieBreak": "highest_net_objective_then_lowest_turnover_then_lexicographic_shares_in_sorted_asset_order",
+        "riskModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "scope": "riskAversion_times_annualised_full_covariance_variance_all_positions"
+        },
+        "limitations": [
+          "Supplied scores, risk, costs and source rights are not authenticated or calibrated.",
+          "Excluded positions are frozen and still consume risk, cash and exposure limits.",
+          "TargetGross is a hard ceiling together with maxGross; no full-investment requirement is inferred.",
+          "Post-cost cash reserves exactly one fee charge; no execution, financing or future outcomes simulated.",
+          "Complete-workload proof unsupported; shared experiment and authorized service acceptance not established."
+        ],
+        "computationStatus": "unavailable",
+        "reason": "NO_ELIGIBLE_SIGNAL",
+        "search": {
+          "version": "exact-joint-hold-or-lot-grid-1.0.0",
+          "candidateCount": "1",
+          "maxJointCandidates": 20000,
+          "enumeratedCandidates": 0,
+          "feasibleCandidates": 0,
+          "domainByAsset": [
+            {
+              "assetId": "A",
+              "firstLot": null,
+              "lastLot": null,
+              "includeHeld": true,
+              "count": "1"
+            },
+            {
+              "assetId": "B",
+              "firstLot": null,
+              "lastLot": null,
+              "includeHeld": true,
+              "count": "1"
+            }
+          ],
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rejections": {
+            "gross": 0,
+            "net": 0,
+            "turnover": 0,
+            "post_cost_cash": 0
+          },
+          "rejectionCountRule": "exclusive_first_failed_constraint_in_declared_order"
+        },
+        "targets": null,
+        "objective": null,
+        "constraints": null,
+        "costs": {
+          "version": "exact-tier-quadratic-costs-1.0.0",
+          "status": "not_run",
+          "costChargedMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "assets": null
+        }
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "covariance_that_cannot_exist_rejected",
+      "input": {
+        "construction": {
+          "decisionDate": "2026-06-30",
+          "signalPolicy": {
+            "horizonDays": 30,
+            "maxSignalAgeDays": 5
+          },
+          "signals": [
+            {
+              "assetId": "A",
+              "score": "1",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            },
+            {
+              "assetId": "B",
+              "score": "1",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            }
+          ],
+          "portfolio": {
+            "currency": "USD",
+            "navMinor": "1000000",
+            "positions": [
+              {
+                "assetId": "A",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              },
+              {
+                "assetId": "B",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              }
+            ]
+          },
+          "riskModel": {
+            "modelId": "example-volatility",
+            "version": "1",
+            "annualisedVol": {
+              "A": "0.2",
+              "B": "0.2"
+            }
+          },
+          "targetGross": "1",
+          "constraints": {
+            "lower": {
+              "A": "0",
+              "B": "0"
+            },
+            "upper": {
+              "A": "0.4",
+              "B": "0.4"
+            },
+            "maxGross": "1",
+            "minNet": "-1",
+            "maxNet": "1"
+          },
+          "costModel": {
+            "modelId": "example-volume",
+            "version": "1",
+            "proportionalRate": "0",
+            "impactCoefficient": "0",
+            "advShares": {
+              "A": "1000",
+              "B": "1000"
+            }
+          },
+          "objective": {
+            "alphaScale": "0.1",
+            "riskAversion": "1"
+          },
+          "requestedAssurance": "none"
+        },
+        "convexCostModel": {
+          "modelId": "example-cost",
+          "version": "1",
+          "tiers": [
+            {
+              "upToParticipation": null,
+              "marginalRate": "0"
+            }
+          ],
+          "impactCoefficient": "0",
+          "impactExponent": "2"
+        },
+        "covarianceModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "asOf": "2026-06-29",
+          "assetIds": [
+            "A",
+            "B"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0.05"
+            ],
+            [
+              "0.05",
+              "0.04"
+            ]
+          ]
+        },
+        "jointPolicy": {
+          "maxJointCandidates": 20000,
+          "maxOneWayTurnover": "1",
+          "maxTradeShares": {
+            "A": "1000",
+            "B": "1000"
+          },
+          "minPostCostCashMinor": "0"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "A correlation of 1.25 is impossible.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "COVARIANCE_NOT_PSD"
+        }
+      ],
+      "observed": {
+        "errorCode": "COVARIANCE_NOT_PSD",
+        "field": "covarianceModel.covariance"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "signal_from_the_future_rejected",
+      "input": {
+        "construction": {
+          "decisionDate": "2026-06-30",
+          "signalPolicy": {
+            "horizonDays": 30,
+            "maxSignalAgeDays": 5
+          },
+          "signals": [
+            {
+              "assetId": "A",
+              "score": "1",
+              "asOf": "2026-07-01",
+              "horizonDays": 30
+            },
+            {
+              "assetId": "B",
+              "score": "1",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            }
+          ],
+          "portfolio": {
+            "currency": "USD",
+            "navMinor": "1000000",
+            "positions": [
+              {
+                "assetId": "A",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              },
+              {
+                "assetId": "B",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              }
+            ]
+          },
+          "riskModel": {
+            "modelId": "example-volatility",
+            "version": "1",
+            "annualisedVol": {
+              "A": "0.2",
+              "B": "0.2"
+            }
+          },
+          "targetGross": "1",
+          "constraints": {
+            "lower": {
+              "A": "0",
+              "B": "0"
+            },
+            "upper": {
+              "A": "0.4",
+              "B": "0.4"
+            },
+            "maxGross": "1",
+            "minNet": "-1",
+            "maxNet": "1"
+          },
+          "costModel": {
+            "modelId": "example-volume",
+            "version": "1",
+            "proportionalRate": "0",
+            "impactCoefficient": "0",
+            "advShares": {
+              "A": "1000",
+              "B": "1000"
+            }
+          },
+          "objective": {
+            "alphaScale": "0.1",
+            "riskAversion": "1"
+          },
+          "requestedAssurance": "none"
+        },
+        "convexCostModel": {
+          "modelId": "example-cost",
+          "version": "1",
+          "tiers": [
+            {
+              "upToParticipation": null,
+              "marginalRate": "0"
+            }
+          ],
+          "impactCoefficient": "0",
+          "impactExponent": "2"
+        },
+        "covarianceModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "asOf": "2026-06-29",
+          "assetIds": [
+            "A",
+            "B"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.04"
+            ]
+          ]
+        },
+        "jointPolicy": {
+          "maxJointCandidates": 20000,
+          "maxOneWayTurnover": "1",
+          "maxTradeShares": {
+            "A": "1000",
+            "B": "1000"
+          },
+          "minPostCostCashMinor": "0"
+        },
+        "requestedAssurance": "none"
+      },
+      "reference": "The signal is dated after the decision.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "LOOK_AHEAD"
+        }
+      ],
+      "observed": {
+        "errorCode": "LOOK_AHEAD",
+        "field": "signals.asOf"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "proof_required_blocked",
+      "input": {
+        "construction": {
+          "decisionDate": "2026-06-30",
+          "signalPolicy": {
+            "horizonDays": 30,
+            "maxSignalAgeDays": 5
+          },
+          "signals": [
+            {
+              "assetId": "A",
+              "score": "1",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            },
+            {
+              "assetId": "B",
+              "score": "0.5",
+              "asOf": "2026-06-29",
+              "horizonDays": 30
+            }
+          ],
+          "portfolio": {
+            "currency": "USD",
+            "navMinor": "1000000",
+            "positions": [
+              {
+                "assetId": "A",
+                "priceMinor": "10000",
+                "lotSize": 10,
+                "currentShares": "0"
+              },
+              {
+                "assetId": "B",
+                "priceMinor": "5000",
+                "lotSize": 20,
+                "currentShares": "0"
+              }
+            ]
+          },
+          "riskModel": {
+            "modelId": "example-volatility",
+            "version": "1",
+            "annualisedVol": {
+              "A": "0.2",
+              "B": "0.2"
+            }
+          },
+          "targetGross": "0.6",
+          "constraints": {
+            "lower": {
+              "A": "0",
+              "B": "0"
+            },
+            "upper": {
+              "A": "0.4",
+              "B": "0.4"
+            },
+            "maxGross": "0.6",
+            "minNet": "-1",
+            "maxNet": "1"
+          },
+          "costModel": {
+            "modelId": "example-volume",
+            "version": "1",
+            "proportionalRate": "0",
+            "impactCoefficient": "0",
+            "advShares": {
+              "A": "1000",
+              "B": "1000"
+            }
+          },
+          "objective": {
+            "alphaScale": "0.1",
+            "riskAversion": "1"
+          },
+          "requestedAssurance": "none"
+        },
+        "convexCostModel": {
+          "modelId": "example-cost",
+          "version": "1",
+          "tiers": [
+            {
+              "upToParticipation": null,
+              "marginalRate": "0.01"
+            }
+          ],
+          "impactCoefficient": "0",
+          "impactExponent": "2"
+        },
+        "covarianceModel": {
+          "modelId": "example-covariance",
+          "version": "1",
+          "asOf": "2026-06-29",
+          "assetIds": [
+            "A",
+            "B"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.04"
+            ]
+          ]
+        },
+        "jointPolicy": {
+          "maxJointCandidates": 20000,
+          "maxOneWayTurnover": "1",
+          "maxTradeShares": {
+            "A": "1000",
+            "B": "1000"
+          },
+          "minPostCostCashMinor": "0"
+        },
+        "requestedAssurance": "proof_required"
+      },
+      "reference": "No proof exists for this calculation.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "observed": {
+        "model": "GF-M75",
+        "modelVersion": "strategy-joint-lots-1.0.0",
+        "configurationSha256": "7c431d171a23ce94a6d60294a8d7c2e45a913a4370ba7007f65f0374b8eed58b",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}
