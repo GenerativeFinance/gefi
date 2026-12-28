@@ -335,7 +335,24 @@ and #85 criterion 4 stays open until that UI exists.
 | Create a dataset with its first terms | `POST …/dataset-setup/datasets` | a named sender with `datasets:write` |
 | Change the terms | `POST …/dataset-setup/datasets/:datasetId/terms` | a named sender with `datasets:write` |
 | End the permission | the same route with `terms: null` | a named sender, or an owner or admin with a grant on the project |
+| Ask what may be done with a file | `GET …/dataset-setup/datasets/:datasetId/uses` | `datasets:read` |
 
 Being named as a sender adds to `datasets:write` and never replaces it. When a change of access takes `datasets:write` away, being named ends too, and does not come back with the access (`docs/canonical-authorization.md`). Terms wider than the source register allows are refused before anything is stored. They last at most five years.
 
 A result names the exact version of the terms it was made under. Any new version, also a longer expiry, withholds the results made under the earlier one. The page says so before the change.
+
+### What may be done with a file
+
+For each accepted file the page says whether the terms allow four things now, and what stops the rest (`dataset-uses.ts`).
+
+| Purpose | Decisions it asks for |
+|---|---|
+| Calculate and show results in the project | `derived_artifact` / `derived_artifact` |
+| Test models and show totals | `evaluation` / `aggregate_metrics` |
+| Send figures to someone else, in a report copy or a funder's file | the first one, and `marketplace_redistribution` / `aggregate_metrics` |
+| Give it to an AI service | none. No term names this use and no service is approved, so the answer is always no |
+
+- The calculation, the report copy and the funder's file ask the same function. `withheld-figures.test.ts` compares the answer with real attempts while the terms are in force and after they were withdrawn.
+- The answer names the terms version, the time and the reason. If the source itself excludes a use, it says that new terms would not help.
+- It is about the data only. A model, a review or a role can still stop somebody. Asking records nothing.
+- Figures for someone outside are covered as a whole. The terms cannot name a recipient, a territory or a kind of total. `source-permissions.ts` has rules for those, and no route uses them.

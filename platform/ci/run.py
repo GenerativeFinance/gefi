@@ -398,6 +398,7 @@ POSTGRES_LIVE_CASES = {
         "withholds earlier results as soon as the terms change, and stops new files when they end",
         "stops a person from sending as soon as they are no longer named, or may no longer write",
         "ends the right to send with the access it rests on, and does not bring it back",
+        "follows new terms and a withdrawn file at once when it says what may be done",
         "answers nobody outside the project, writes nothing in another institution, and names every step",
     )),
     "postgres-institutional-journey": tuple("one institution's case on stored records " + case for case in (

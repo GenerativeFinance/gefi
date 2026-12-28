@@ -29,6 +29,9 @@ describe.skipIf(!url)("an institution's own dataset on PostgreSQL", () => {
     const asked = await call("finance", "POST", `${root}/cash-data/requests`, { modelId: journey.model, modelVersion: 1, scenarioIds: [journey.scenarios.base.id], currency: "USD", snapshotIds: [file], reason: "Plan" }), [request] = asked.body.requests;
     return call("risk", "POST", `${root}/cash-data/requests/${request.id}/decisions`, { decision: "approve", subjectDigest: request.subjectDigest, reason: "Checked" });
   };
+  /** The page's answer for one file: what is allowed, and what stops the rest. */
+  const answered = async (file = snapshot) => Object.fromEntries((await call("reader", "GET", `${setup}/datasets/${datasetId}/uses`)).body.files.find((row: any) => row.snapshotId === file).uses.map((row: any) => [row.purpose, row.allowed || row.reasons])); // eslint-disable-line @typescript-eslint/no-explicit-any -- a test reads arbitrary response fields
+  const NO_AI = ["no_term_for_ai", "no_ai_service_approved"];
   const figures = async (runId: string) => (await call("finance", "GET", `/v1/financial/cash-runs/${runId}/artifact`)).status;
 
   beforeAll(async () => {
@@ -95,6 +98,11 @@ describe.skipIf(!url)("an institution's own dataset on PostgreSQL", () => {
     run = await approvedRun(call, "base", "own-dataset", true, INTERNAL, month(1));
     expect(await figures(run.runId)).toBe(200);
     expect(own((await call("finance", "GET", setup)).body)).toMatchObject({ files: 1 });
+    // What the page says about this file is what each attempt does. The source lets nobody pass these figures on, so new terms would not help.
+    expect(await answered()).toEqual({ calculate: true, test_models: ["not_in_terms"], send_outside: ["source_forbids"], ai_service: NO_AI });
+    const report = (await call("finance", "POST", `${root}/reports`, { audience: "board", runId: run.runId, cashReviewId: run.cashReviewId, reviewerIds: [id("chair"), id("risk")], approvalsRequired: 2, dissent: "blocks" })).body, path = `${root}/reports/${report.reportId}`;
+    for (const person of ["chair", "risk"] as const) await call(person, "POST", `${path}/decisions`, { kind: "decide", subjectDigest: report.subjectDigest, decision: "approve", rationale: "Agrees", conditions: [] });
+    expect(await call("finance", "POST", `${path}/copies`, { recipientId: id("board"), purpose: "board-meeting", expiresAt: "2028-01-01T00:00:00Z", allowedFigureIds: ["closing"], minimumContributors: 5 })).toEqual(refused(409, "report_redistribution_not_permitted"));
   });
 
   it("withholds earlier results as soon as the terms change, and stops new files when they end", async () => {
@@ -111,6 +119,7 @@ describe.skipIf(!url)("an institution's own dataset on PostgreSQL", () => {
     expect(own(ended.body).terms).toMatchObject({ version: 3, status: "ended" });
     expect(await change("finance", 3, null)).toEqual(refused(409, "dataset_setup_already_ended"));
     expect(await figures(again.runId)).toBe(403);
+    expect(await answered()).toEqual({ calculate: ["terms_ended"], test_models: ["terms_ended", "not_in_terms"], send_outside: ["terms_ended", "source_forbids"], ai_service: NO_AI });
     expect((await call("finance", "POST", uploads, grantFor(ledger("After"), { datasetId }))).status).toBe(409);
     // New terms allow new work. They do not bring back a result made before the end.
     expect((await change("finance", 3, terms())).status).toBe(201);
@@ -168,6 +177,21 @@ describe.skipIf(!url)("an institution's own dataset on PostgreSQL", () => {
     for (const alter of [{ revokedAt: null }, { expiresAt: null, revokedAt: new Date(), projectId: PROJECT }]) await expect(repository.administer!(ORG, async state => {
       Object.assign(state.datasetProviderGrants.find(row => row.userId === id("risk"))!, alter);
     })).rejects.toThrow("project_authority_requires_operator_repository");
+  });
+
+  it("follows new terms and a withdrawn file at once when it says what may be done", async () => {
+    const latest = () => call("finance", "GET", setup).then(answer => own(answer.body).terms.version as number);
+    const wider = terms({ permittedUses: ["derived_artifact", "evaluation"], permittedOutputs: ["derived_artifact", "aggregate_metrics"] });
+    await sender("finance", "finance");
+    expect((await change("finance", await latest(), wider)).status).toBe(201);
+    expect(await answered()).toEqual({ calculate: true, test_models: true, send_outside: ["source_forbids"], ai_service: NO_AI });
+    const upload = `${uploads}/${snapshot.replace("upload-", "")}`;
+    expect((await call("finance", "POST", `${upload}/withdrawal`, { reason: "Wrong month" })).status).toBeLessThan(300);
+    expect(await answered()).toMatchObject({ calculate: ["file_withdrawn"], test_models: ["file_withdrawn"], ai_service: NO_AI });
+    // Nothing was recorded by asking, and nobody outside learns that the dataset exists.
+    const uses = `${setup}/datasets/${datasetId}/uses`;
+    expect(await call("board", "GET", uses)).toEqual(refused(404, "not_found")); expect((await elsewhere("finance", "GET", uses)).status).toBe(404);
+    expect(await call("finance", "GET", `${setup}/datasets/unknown/uses`)).toEqual(refused(404, "not_found"));
   });
 
   it("answers nobody outside the project, writes nothing in another institution, and names every step", async () => {

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { endOfDay, endsReading, explain, lastDay, outputWords, wordsForUse } from "./dataset-setup.ts";
+import { stops, endOfDay, endsReading, explain, lastDay, outputWords, wordsForUse } from "./dataset-setup.ts";
 
 test("a last day covers that whole day in UTC and reads back as the same day", () => {
   assert.equal(endOfDay("2027-02-28"), "2027-03-01T00:00:00.000Z");
@@ -16,6 +16,13 @@ test("everything the source register allows is said in words", () => {
   for (const output of entry.permittedOutputs) assert.match(outputWords(output), /^[A-Z]/, output);
   assert.notEqual(wordsForUse("derived_artifact"), outputWords("derived_artifact"));
   assert.equal(entry.redistribution, false); // The form says that results cannot be passed on.
+});
+
+test("every reason why a file may not be used is worded", () => {
+  const source = readFileSync(new URL("../../../../api/src/dataset-uses.ts", import.meta.url), "utf8"), reasons = [...source.match(/type UseReason = ([^;]+);/)[1].matchAll(/"([a-z_]+)"/g)].map((match) => match[1]);
+  assert.ok(reasons.length > 10);
+  for (const reason of reasons.filter((name) => name !== "refused")) assert.doesNotMatch(stops([reason]), /The service refuses it/, reason);
+  assert.equal(stops(["terms_ended", "not_in_terms"]), "The permission was ended. The terms do not include it.");
 });
 
 test("every refusal of the owner is worded, and a lost right clears the page", () => {

@@ -65,6 +65,7 @@ Not measured: cost for each workflow (#1523), a real person's time, and wrong de
   - "asks for the right again at every step, so a revoked or expired right stops later access"
   - "lets the project's manager say who may send files, and nobody else"
   - "ends the right to send with the access it rests on, and does not bring it back"
+  - "follows new terms and a withdrawn file at once when it says what may be done"
 - **Owner decides:** retention periods, after counsel's review (#1257). Who carries out a deletion (#85).
 - **Missing:** workbooks, a timer that expires files, a scanner in an isolated job (#1521).
 

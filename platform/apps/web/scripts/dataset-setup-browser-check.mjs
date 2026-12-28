@@ -35,6 +35,15 @@ try {
   await create(finance, "cash ledger"); await alert(finance, "A dataset with this name already exists"); await finance.screenshot({ path: `${output}/setup.png`, fullPage: true });
   await finance.getByText("Another provider supplies this dataset, so an operator sets its terms.").waitFor();
 
+  // What may be done with an accepted file of the other provider, before anybody tries. Reading it needs no right to change anything.
+  for (const page of [finance, reader]) {
+    const provider = page.getByTestId("dataset").filter({ hasText: "Another provider supplies this dataset" }); await provider.getByText(/^What may be done with a file of/).press("Enter");
+    const uses = provider.getByLabel(/^What may be done with a file of/); await uses.getByText(/^Allowed until the end of/).first().waitFor();
+    const said = await uses.innerText(); assert.match(said, /Calculate results and show them in this project\s+Allowed until/); assert.match(said, /in a copy of a report or a funder's file\s+Not allowed\. The terms do not include it\./); assert.match(said, /AI service\s+Not allowed\./);
+    await provider.getByText(/An operator sets the terms\. This is about the data only/).waitFor(); await provider.scrollIntoViewIfNeeded(); await provider.screenshot({ path: `${output}/uses-${page === reader ? 390 : 1280}.png` });
+  }
+  assert.ok(await reader.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "the answer fits 390 px");
+
   // Two open pages: the second change is refused, because the first one replaced the terms it was looking at.
   const stale = await as("finance"), change = async (page, last) => { await card(page).getByText("Change the terms of Cash ledger").click(); await card(page).getByText(/^Every result made under the current terms is withheld/).waitFor(); await card(page).getByLabel(/^Last day it may be used/).fill(last); await card(page).getByRole("button", { name: "Record new terms" }).click(); };
   await change(finance, day(200)); await said(finance, "The new terms are in force."); await card(finance).getByText(new RegExp(`version 2, until the end of ${day(200)} UTC`)).waitFor();
