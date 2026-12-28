@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { FIXTURE, at, build, exactMoney, outputs } from "../../../scripts/venture-round-pack-board.mjs";
+import { refusalOf } from "./round-pack-results.ts";
 import { VC_REFUSALS } from "./vc-valuation-refusals.ts";
 
 const read = (path) => readFileSync(new URL(`../../../../../${path}`, import.meta.url), "utf8");
@@ -58,6 +59,14 @@ test("every refusal case in the fixture has a state, and shared messages are reu
     const state = refusals.find((s) => s.code === known.code);
     assert.equal(state.message, known.message);
     assert.equal(state.runStatus, known.runStatus);
+  }
+  const view = readFileSync(new URL("../../components/m8/venture-round-pack/round-pack-view.tsx", import.meta.url), "utf8");
+  for (const s of refusals) {
+    if (s.runStatus === "passed") assert.ok(view.includes(`data-state="${s.id}">${s.message}<`), s.id);
+    else {
+      const page = refusalOf({ status: s.runStatus, reason: s.code, input: {} });
+      assert.deepEqual([page.state, page.message], [s.id, s.message]);
+    }
   }
   assert.match(refusals.find((s) => s.case === "ownership-above-100").shown, /Pre-money USD [−-]/);
   assert.equal(new Set(data.states.map((s) => s.id)).size, data.states.length);

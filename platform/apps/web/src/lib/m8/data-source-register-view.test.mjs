@@ -45,16 +45,16 @@ test("the generator validates through the register schema and refuses a bad entr
   }
 });
 
-test("six sources are read, none reviewed, none answered, none withdrawn", () => {
+test("six sources are read, none reviewed, every owner decision answered, none withdrawn", () => {
   const view = decodeDataSourceRegister(raw);
   assert.deepEqual(view.rows.map((row) => row.id), [
     "ecb-yield-curve-aaa-svensson", "eng28-synthetic-cashflow-generator", "noaa-marinecadastre-ais",
     "operator-cash-fixture", "tenant-supplied", "usda-fgis-grain-inspections",
   ]);
-  assert.deepEqual(view.summary, { total: 6, notReviewed: 6, permitNothing: 3, unanswered: 6 });
+  assert.deepEqual(view.summary, { total: 6, notReviewed: 6, permitNothing: 3, unanswered: 0 });
   for (const row of view.rows) {
     assert.equal(row.review, "Not reviewed");
-    assert.equal(row.decision, "Owner decision: not answered");
+    assert.equal(row.decision, "Owner decision: recorded as answered");
     assert.equal(row.decisionIssue, 1257);
     assert.equal(row.withdrawal, "Not withdrawn");
     assert.equal(row.redistribution, "Redistribution not allowed");
@@ -154,7 +154,7 @@ test("a recorded review, answer or withdrawal is reported as recorded, not as a 
   assert.equal(row.decision, "Owner decision: default applied, not decided");
   assert.equal(row.withdrawal, "Withdrawal recorded for 2027-02-04T00:00:00Z");
   assert.deepEqual([row.permits.headline, row.permits.basis], ["Permits nothing", "The legal review is recorded as refused."]);
-  assert.deepEqual(view.summary, { total: 6, notReviewed: 5, permitNothing: 3, unanswered: 6 });
+  assert.deepEqual(view.summary, { total: 6, notReviewed: 5, permitNothing: 3, unanswered: 1 });
 });
 
 test("dates read as written and no control is offered", () => {

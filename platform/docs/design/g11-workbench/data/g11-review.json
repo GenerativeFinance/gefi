@@ -1,0 +1,723 @@
+{
+ "meta": {
+  "g": "G11",
+  "generatedBy": "apps/web/scripts/review-export-boards.mjs",
+  "route": "/reviews/bundle?project=<project id>&kind=<kind>&id=<result id>",
+  "title": "Evidence-bound review",
+  "issues": [
+   "#98",
+   "#1295",
+   "#1264"
+  ]
+ },
+ "scopes": [
+  {
+   "scope": "numerical_validation",
+   "label": "Numbers",
+   "meaning": "The arithmetic follows from the recorded inputs and method."
+  },
+  {
+   "scope": "scientific_evaluation",
+   "label": "Scientific evaluation",
+   "meaning": "The method and evidence support the stated finding."
+  },
+  {
+   "scope": "research_use",
+   "label": "Research use",
+   "meaning": "The result may be used in research, within its limits."
+  },
+  {
+   "scope": "paper_use",
+   "label": "Paper use",
+   "meaning": "The result may be used in a paper portfolio or exercise, with no real money."
+  }
+ ],
+ "states": [
+  {
+   "id": "G11-S31.loading",
+   "name": "Loading",
+   "when": "requests in flight",
+   "title": "Loading the evidence and its reviews…",
+   "message": "",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/review/bundle-review-view.tsx",
+     "find": "Loading the evidence and its reviews…"
+    }
+   ]
+  },
+  {
+   "id": "G11-S31.none",
+   "name": "Not requested",
+   "when": "`states[scope]` is `none`",
+   "title": "Not sent for review",
+   "message": "No review has been requested for this use of the result.",
+   "action": "Ask for a review",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "every derived state prints text; an unknown state is never mapped to a known one"
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "scopeState(reader.page, \"none\")"
+    }
+   ]
+  },
+  {
+   "id": "G11-S31.pending",
+   "name": "Pending",
+   "when": "`states[scope]` is `pending`",
+   "title": "Review pending",
+   "message": "An assigned reviewer has not decided, or a reviewer who approved may no longer review. Nothing can be exported yet.",
+   "action": "Decide, if you are assigned",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "every derived state prints text; an unknown state is never mapped to a known one"
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "scopeState(analyst.page, \"pending\")"
+    }
+   ]
+  },
+  {
+   "id": "G11-S31.approved",
+   "name": "Approved for one use",
+   "when": "`states[scope]` is `approved`",
+   "title": "Approved for this use",
+   "message": "Every assigned reviewer approved exactly this evidence. Export is allowed.",
+   "action": "Export the pack",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "every derived state prints text; an unknown state is never mapped to a known one"
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "scopeState(second.page, \"approved\")"
+    }
+   ]
+  },
+  {
+   "id": "G11-S31.rejected",
+   "name": "Rejected",
+   "when": "`states[scope]` is `rejected`",
+   "title": "Rejected",
+   "message": "A reviewer rejected exactly this evidence, with the reason shown. Nothing can be exported.",
+   "action": "none for this evidence",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "every derived state prints text; an unknown state is never mapped to a known one"
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "scopeState(partner.page, \"rejected\")"
+    }
+   ]
+  },
+  {
+   "id": "G11-S31.stale",
+   "name": "Stale",
+   "when": "`states[scope]` is `stale`",
+   "title": "Stale · a new review is required",
+   "message": "A record the review covered has changed since. Export is blocked.",
+   "action": "Ask for a review",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "every derived state prints text; an unknown state is never mapped to a known one"
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "scopeState(partner.page, \"stale\")"
+    }
+   ]
+  },
+  {
+   "id": "G11-S31.unrecognised",
+   "name": "Unknown answer",
+   "when": "a state this page does not know",
+   "title": "Unrecognised answer",
+   "message": "The API returned \"<state>\", which this page does not know. Nothing is assumed.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "every derived state prints text; an unknown state is never mapped to a known one"
+    }
+   ]
+  },
+  {
+   "id": "G11-S31.invalid",
+   "name": "Invalid link",
+   "when": "project, kind or id missing",
+   "title": "This link does not name a project and a run.",
+   "message": "",
+   "action": "Go to your projects",
+   "evidence": [
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/run-record/run-record-view.tsx",
+     "find": "This link does not name a project and a run."
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "\"invalid\""
+    }
+   ]
+  },
+  {
+   "id": "G11-S31.noaccess",
+   "name": "No current access",
+   "when": "the project is not in the reader's grants",
+   "title": "You do not have access to this project now.",
+   "message": "The service does not say whether access was removed, expired or never given. Ask a project owner.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/run-record/run-record-view.tsx",
+     "find": "You do not have access to this project now."
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "\"no_current_access\""
+    }
+   ]
+  },
+  {
+   "id": "G11-S31.notfound",
+   "name": "Not found",
+   "when": "404",
+   "title": "Not found or not shared with you.",
+   "message": "Check the link with the person who sent it.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/run-record/run-record-view.tsx",
+     "find": "Not found or not shared with you."
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "\"not_found\""
+    }
+   ]
+  },
+  {
+   "id": "G11-S31.signin",
+   "name": "Session ended",
+   "when": "401",
+   "title": "Your session has ended. Nothing from the record is shown.",
+   "message": "",
+   "action": "Sign in again",
+   "evidence": [
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/run-record/run-record-view.tsx",
+     "find": "Your session has ended. Nothing from the record is shown."
+    }
+   ]
+  },
+  {
+   "id": "G11-S31.unavailable",
+   "name": "Service unavailable",
+   "when": "no usable answer",
+   "title": "The run service did not answer. Nothing is shown in its place.",
+   "message": "Prints the code.",
+   "action": "Try again",
+   "evidence": [
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/run-record/run-record-view.tsx",
+     "find": "The run service did not answer. Nothing is shown in its place."
+    }
+   ]
+  },
+  {
+   "id": "G11-S33.absent",
+   "name": "Item missing",
+   "when": "a bundle item is absent",
+   "title": "Not recorded for this run",
+   "message": "Followed by the contract's reason for that item.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/review/bundle-review-view.tsx",
+     "find": "<EvidenceItems bundle={bundle} />"
+    }
+   ]
+  },
+  {
+   "id": "G11-S34.incomplete",
+   "name": "No reason given",
+   "when": "a decision is pressed without a reason",
+   "title": "Give your reason",
+   "message": "Nothing was recorded.",
+   "action": "Write a reason",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "a decision needs the reviewer's reason and the digest they read"
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "data-state=\"decision-incomplete\""
+    }
+   ]
+  },
+  {
+   "id": "G11-S34.recorded",
+   "name": "Decision recorded",
+   "when": "the API returned the stored review",
+   "title": "Your approval is recorded.",
+   "message": "It cannot be changed.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/review/bundle-review-view.tsx",
+     "find": "Your approval is recorded."
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "data-state=\"decision-recorded\""
+    }
+   ]
+  },
+  {
+   "id": "G11-S34.unconfirmed",
+   "name": "Decision not confirmed",
+   "when": "no answer, 499 or 5xx",
+   "title": "Decision not confirmed",
+   "message": "No usable answer came back (<code>). The decision may have been recorded. Reload the review before you decide again.",
+   "action": "Reload the review",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "a lost or failed answer never says that no decision was recorded"
+    }
+   ]
+  },
+  {
+   "id": "G11-S34.requester",
+   "name": "You requested this review",
+   "when": "`reviewer_is_requester`",
+   "title": "You requested this review",
+   "message": "The person who requested a review cannot decide it. An assigned reviewer must.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "each #1264 refusal of a decision prints its own state"
+    }
+   ]
+  },
+  {
+   "id": "G11-S34.creator",
+   "name": "You created this run",
+   "when": "`reviewer_is_run_creator`",
+   "title": "You created this run",
+   "message": "The person who created the run, or adopted the experiment, cannot review its result. An assigned reviewer must.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "each #1264 refusal of a decision prints its own state"
+    }
+   ]
+  },
+  {
+   "id": "G11-S34.notperson",
+   "name": "Decisions need a signed-in person",
+   "when": "`reviewer_not_a_person`",
+   "title": "Decisions need a signed-in person",
+   "message": "An AI tool, job or service principal cannot record a review decision.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "each #1264 refusal of a decision prints its own state"
+    }
+   ]
+  },
+  {
+   "id": "G11-S34.notauthorized",
+   "name": "You may not review in this project",
+   "when": "`reviewer_not_authorized`",
+   "title": "You may not review in this project",
+   "message": "Your current role or project permissions do not include reviewing this result.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "each #1264 refusal of a decision prints its own state"
+    }
+   ]
+  },
+  {
+   "id": "G11-S34.notassigned",
+   "name": "This review is not assigned to you",
+   "when": "`reviewer_not_assigned`",
+   "title": "This review is not assigned to you",
+   "message": "Only the reviewers named when the review was requested can decide it.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "each #1264 refusal of a decision prints its own state"
+    }
+   ]
+  },
+  {
+   "id": "G11-S34.changed",
+   "name": "The evidence changed before your decision",
+   "when": "`evidence_review_stale`",
+   "title": "The evidence changed before your decision",
+   "message": "Your decision named a digest that is no longer current, so it was not recorded. A new review is required.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "each #1264 refusal of a decision prints its own state"
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "data-state=\"refused-stale\""
+    }
+   ]
+  },
+  {
+   "id": "G11-S34.decided",
+   "name": "You already decided this review",
+   "when": "`evidence_review_decision_recorded`",
+   "title": "You already decided this review",
+   "message": "Your first decision stands and cannot be replaced. Reload to read it.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "each #1264 refusal of a decision prints its own state"
+    }
+   ]
+  },
+  {
+   "id": "G11-S34.notshared",
+   "name": "Not found or not shared with you",
+   "when": "`not_found`",
+   "title": "Not found or not shared with you",
+   "message": "The review does not exist in this project, or your access does not cover its evidence.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "each #1264 refusal of a decision prints its own state"
+    }
+   ]
+  },
+  {
+   "id": "G11-S34.refused",
+   "name": "Other refusal",
+   "when": "a code this page does not know",
+   "title": "Decision refused",
+   "message": "The API refused the decision with \"<code>\". No decision was recorded.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "unit test",
+     "file": "apps/web/src/lib/m8/bundle-review.test.mjs",
+     "find": "each #1264 refusal of a decision prints its own state"
+    }
+   ]
+  },
+  {
+   "id": "G11-S35.uncounted",
+   "name": "Approval no longer counts",
+   "when": "`decisions[].counted` is `false`",
+   "title": "This approval no longer counts, because the reviewer may not review now.",
+   "message": "The decision stays in the list.",
+   "action": "Ask for a review",
+   "evidence": [
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/review/bundle-review-view.tsx",
+     "find": "This approval no longer counts, because the reviewer may not review now."
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "This approval no longer counts"
+    }
+   ]
+  },
+  {
+   "id": "G11-S35.empty",
+   "name": "No request yet",
+   "when": "`reviews` is empty",
+   "title": "No review has been requested.",
+   "message": "",
+   "action": "Ask for a review",
+   "evidence": [
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/review/bundle-review-view.tsx",
+     "find": "No review has been requested."
+    }
+   ]
+  },
+  {
+   "id": "G11-S36.incomplete",
+   "name": "Request incomplete",
+   "when": "no reviewer, or nothing to check",
+   "title": "Choose at least one reviewer",
+   "message": "Nothing was sent.",
+   "action": "Complete the form",
+   "evidence": [
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/review/request-review.tsx",
+     "find": "Choose at least one reviewer"
+    },
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "data-state=\"request-incomplete\""
+    }
+   ]
+  },
+  {
+   "id": "G11-S36.unconfirmed",
+   "name": "Request not confirmed",
+   "when": "no answer, 499 or 5xx",
+   "title": "Request not confirmed",
+   "message": "No usable answer came back (<code>). It may have been recorded. Send it again unchanged; that cannot create a second request.",
+   "action": "Ask for a review, unchanged",
+   "evidence": [
+    {
+     "how": "browser check",
+     "file": "apps/web/scripts/evidence-review-browser-check.mjs",
+     "find": "data-state=\"request-unconfirmed\""
+    }
+   ]
+  },
+  {
+   "id": "G11-S36.refused",
+   "name": "Request refused",
+   "when": "any other refusal",
+   "title": "Request refused",
+   "message": "The API refused the request with \"<code>\".",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/review/request-review.tsx",
+     "find": "printedRequestRefusal(answer.status, answer.error)"
+    }
+   ]
+  },
+  {
+   "id": "G11-S36.nopermission",
+   "name": "May not ask",
+   "when": "`eligibleReviewers` is `null`",
+   "title": "You need permission to write evidence in this project before you can ask for a review.",
+   "message": "",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/review/request-review.tsx",
+     "find": "You need permission to write evidence in this project before you can ask for a review."
+    }
+   ]
+  },
+  {
+   "id": "G11-S36.nobody",
+   "name": "Nobody to ask",
+   "when": "`eligibleReviewers` is empty",
+   "title": "Nobody else in this project may review now.",
+   "message": "The person who made the run cannot review it. Ask a project owner to add a reviewer.",
+   "action": "none",
+   "evidence": [
+    {
+     "how": "wording only",
+     "file": "apps/web/src/components/m8/review/request-review.tsx",
+     "find": "Nobody else in this project may review now."
+    }
+   ]
+  }
+ ],
+ "missing": [
+  {
+   "id": "G11-S30.queue",
+   "name": "Reviewer queue, with its loading and empty states",
+   "brief": "Screen 1",
+   "gap": "No route lists a project's reviews. `GET …/evidence-reviews` needs the kind and id of one result."
+  },
+  {
+   "id": "G11-S32.account",
+   "name": "Reviewer account in seven parts",
+   "brief": "Screen 3",
+   "gap": "No single field holds the information boundary or the intended use. The page lists the twelve evidence items instead."
+  },
+  {
+   "id": "G11-S33.withheld",
+   "name": "Account shown, evidence withheld",
+   "brief": "Reviewer without data access",
+   "gap": "The API answers 404 when the reader may not read the evidence, so the page shows `G11-S31.notfound`."
+  },
+  {
+   "id": "G11-S35.changesrequested",
+   "name": "Changes requested",
+   "brief": "Screen 6",
+   "gap": "#1264 records approve or reject only; no changes-requested decision exists."
+  },
+  {
+   "id": "G11-S35.voided",
+   "name": "Voided by a correction, with the cause",
+   "brief": "Banner naming the corrected dataset",
+   "gap": "A review keeps one digest of the evidence, so the API cannot name which record changed. The page shows `G11-S31.stale`."
+  },
+  {
+   "id": "G11-S35.ai",
+   "name": "AI review provider not connected",
+   "brief": "AI state",
+   "gap": "No AI review or finding is recorded for a bundle (#1295 out of scope)."
+  },
+  {
+   "id": "G11-S36.reassign",
+   "name": "Change the reviewers of a request",
+   "brief": "Not in the brief; listed by the page",
+   "gap": "Reviewers are named when the review is requested; no route reassigns them."
+  }
+ ],
+ "fields": [
+  {
+   "screen": "G11-S31",
+   "label": "Kind and result id",
+   "source": "`subject.kind`, `subject.id`"
+  },
+  {
+   "screen": "G11-S31",
+   "label": "Model and version",
+   "source": "`bundle.subject.modelDefinitionId`, `bundle.subject.modelVersionId`"
+  },
+  {
+   "screen": "G11-S31",
+   "label": "Project",
+   "source": "the link, checked against `bundle.subject.scope.projectId`"
+  },
+  {
+   "screen": "G11-S31",
+   "label": "Outcome",
+   "source": "`bundle.subject.status`"
+  },
+  {
+   "screen": "G11-S31",
+   "label": "Evidence reviewed",
+   "source": "`subjectDigest`"
+  },
+  {
+   "screen": "G11-S31",
+   "label": "Whole bundle",
+   "source": "`bundle.bundleDigest`"
+  },
+  {
+   "screen": "G11-S31",
+   "label": "State of each use",
+   "source": "`states[scope]`"
+  },
+  {
+   "screen": "G11-S31",
+   "label": "Limitations",
+   "source": "`limitations[]`"
+  },
+  {
+   "screen": "G11-S33",
+   "label": "Twelve evidence items",
+   "source": "`bundle.items`, as board G11-S12 lists them"
+  },
+  {
+   "screen": "G11-S34",
+   "label": "What a decision binds",
+   "source": "`reviewId` in the route; `decision`, `reason` and `subjectDigest` in the body"
+  },
+  {
+   "screen": "G11-S35",
+   "label": "Asked by, date, what to check",
+   "source": "`reviews[].requestedBy`, `.createdAt`, `.reason`"
+  },
+  {
+   "screen": "G11-S35",
+   "label": "Reviewers",
+   "source": "`reviews[].reviewerIds`; names from `eligibleReviewers[].displayName`, or the member id"
+  },
+  {
+   "screen": "G11-S35",
+   "label": "Decision, reason, date",
+   "source": "`reviews[].decisions[].decision`, `.reason`, `.createdAt`"
+  },
+  {
+   "screen": "G11-S35",
+   "label": "Whether an approval counts",
+   "source": "`reviews[].decisions[].counted`"
+  },
+  {
+   "screen": "G11-S35",
+   "label": "Earlier reviews without a use",
+   "source": "`unscopedReviews[]`"
+  },
+  {
+   "screen": "G11-S36",
+   "label": "Who can be asked",
+   "source": "`eligibleReviewers[]`"
+  },
+  {
+   "screen": "G11-S36",
+   "label": "Your role",
+   "source": "`viewer.role`"
+  },
+  {
+   "screen": "G11-S30",
+   "label": "Age of a request",
+   "source": "Not recorded: no list route"
+  },
+  {
+   "screen": "G11-S32",
+   "label": "Information boundary; intended use",
+   "source": "Not recorded as single fields"
+  }
+ ]
+}

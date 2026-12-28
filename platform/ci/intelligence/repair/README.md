@@ -70,7 +70,8 @@ chooses a correction only from an independently reproduced recipe. The result ca
 unsuccessful repair as negative evidence without recommending it. Revoking a digest that a
 repair rests on (either replay, its evidence, fixture or environment, the merge record or the
 reviewed cause) withholds the lesson. A correction is listed under `contested` and not chosen
-when another admitted lesson records the same fix revision failing, and `omitted` counts the
+when another admitted lesson records the same fix revision failing: a failed attempt, a follow-up
+repair that starts from it, or an observed CI failure of the same target. In the result, `omitted` counts the
 lessons past the limit. Missing authorization
 or symbol evidence yields an empty, explicitly blocked response. Document digests provide
 integrity. Catalog admission and revocation remain external controls.

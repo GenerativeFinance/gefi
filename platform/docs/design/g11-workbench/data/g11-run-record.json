@@ -524,7 +524,7 @@
    "message": "<n> of 12 items recorded. Each missing item says why.",
    "action": "Go to the first missing item",
    "focus": "page heading",
-   "support": "blocked: no route returns the evidence bundle (#1264)"
+   "support": "ready"
   },
   {
    "id": "G11-S10.unsaved",
@@ -560,7 +560,7 @@
    "message": "The evidence changed after the review. A new review is needed.",
    "action": "Ask for a new review",
    "focus": "review item heading",
-   "support": "blocked: no route returns the evidence bundle or a review (#1264)"
+   "support": "ready"
   },
   {
    "id": "G11-S10.invalid",
@@ -659,7 +659,7 @@
    "message": "A new attempt of this run, listed under the attempt it repeats, with its own outcome.",
    "action": "Compare output digests",
    "focus": "run-again result",
-   "support": "blocked: valuation replay route (#1265)"
+   "support": "ready for valuation runs"
   },
   {
    "id": "G11-S14.refused",
@@ -686,7 +686,7 @@
    "message": "<n> items differ. Each row says same, changed, or recorded in one run only.",
    "action": "Open the other run",
    "focus": "comparison heading",
-   "support": "blocked: no route returns the evidence bundle (#1264)"
+   "support": "ready"
   }
  ]
 }

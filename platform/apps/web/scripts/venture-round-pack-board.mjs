@@ -85,8 +85,8 @@ const FIGURES = [
   ["G11-S24", "Age of the cash balance", "Calculated", `${RUNWAY}.dataFreshness.ageDays`, (v) => `${v} days`, "Start date less the date you observed it"],
 ];
 
-/** Proposed messages for reasons that vc-valuation-refusals.ts does not cover yet. #1294 owns the module. */
-const PROPOSED = {
+/** The page's own messages for reasons outside vc-valuation-refusals.ts. The board test compares them with the page. */
+const PAGE_MESSAGES = {
   no_exit_equity: ["inconclusive", "Net debt at exit is at least the exit enterprise value, so nothing is left for shareholders. Valuation and ownership are undefined."],
   WHOLE_365_DAY_YEARS_REQUIRED: ["failed", "An annual target needs a whole number of 365-day years between the valuation and exit dates. This case produced no valuation."],
   DILUTION_LIMIT: ["failed", "There are more future rounds than the model accepts. This case produced no valuation."],
@@ -104,13 +104,13 @@ function refusal(group, index, item) {
   const output = item.output;
   const code = output.errorCode ?? output.reason ?? (output.feasibility === "infeasible_ownership_above_one" ? output.feasibility : null) ?? output.warnings?.[0];
   if (!code) throw new Error(`${item.id} has no refusal reason`);
-  const known = vcRefusal(code), proposed = PROPOSED[code];
-  if (!known && !proposed) throw new Error(`${code} has no message`);
+  const known = vcRefusal(code), onPage = PAGE_MESSAGES[code];
+  if (!known && !onPage) throw new Error(`${code} has no message`);
   const kept = output.impliedPreMoneyMinor ? `Pre-money ${money(output.impliedPreMoneyMinor)}; ownership needed now ${share(output.requiredCurrentOwnership)}` : "No value is shown";
   return {
     id: `G11-S2${group === "runway" ? 4 : 2}.${item.id.replaceAll("-", "")}`, case: item.id, code, fileState: item.state,
-    runStatus: known?.runStatus ?? proposed[0], rule: item.rule, message: known?.message ?? proposed[1],
-    messageSource: known ? "vc-valuation-refusals.ts" : "proposed here", shown: item.id === "stale-input-warned" ? "The runway panel, with the warning first" : kept,
+    runStatus: known?.runStatus ?? onPage[0], rule: item.rule, message: known?.message ?? onPage[1],
+    messageSource: known ? "vc-valuation-refusals.ts" : code === "stale_source_observation" ? "round-pack-view.tsx" : "round-pack-results.ts", shown: item.id === "stale-input-warned" ? "The runway panel, with the warning first" : kept,
     focus: FIELD[item.id], path: `results.${group}.cases[${index}]`,
   };
 }

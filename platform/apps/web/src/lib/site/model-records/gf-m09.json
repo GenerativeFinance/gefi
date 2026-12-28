@@ -9,9 +9,11 @@
   "file": "vendor-risk-1.0.0.json",
   "source": 2,
   "chosenBy": "hand",
-  "reason": "Four versions were declared when this record was built. The recorded incident study measured this one, which scores vendors. The newer version, vendor-risk-1.1.0, also scores vendors, and it treats a missing list of incidents as a gap. Its file says that it was not studied. The other two only review vendor identities and count shared dependencies.",
+  "reason": "Six versions were declared when this record was built. The recorded incident study measured this one, which scores vendors. The newer version, vendor-risk-1.1.0, also scores vendors, and it treats a missing list of incidents as a gap. Its file says that it was not studied. Two others review vendor identities and count shared dependencies. The last two check the matching of vendor names against labels and show which incidents a missed match hides.",
   "others": [
    {"file":"vendor-dependencies-1.0.0.json","example":"vendor-dependencies-1.0.0-example.json"},
+   {"file":"vendor-identity-eval-alias-replay-1.0.0.json","example":"vendor-identity-eval-alias-replay-1.0.0-example.json"},
+   {"file":"vendor-identity-eval-merges-1.0.0.json","example":"vendor-identity-eval-merges-1.0.0-example.json"},
    {"file":"vendor-identity-review-1.0.0.json","example":"vendor-identity-review-1.0.0-example.json"},
    {"file":"vendor-risk-1.1.0.json","example":"vendor-risk-1.1.0-example.json"}
   ],
@@ -69,8 +71,8 @@
   "get": "You get a score for each vendor with the lowest and highest value it could have, and a list of vendors that a person should review, with the reason.",
   "rules": [
    {"text":"sum(w_i*s_i over current components) / sum(w_i over current); null if none current","source":3,"place":"output.rules.composite"},
-   {"text":"Operational: min(1, material*points.material + minor*points.minor), counting incidents with occurredOn in (asOf - lookback, asOf] and reportedOn <= asOf.","source":6,"place":"Decision rules (also returned in rules)"},
-   {"text":"Concentration: vendor spend / approved total spend, as an exact ratio.","source":6,"place":"Decision rules (also returned in rules)"}
+   {"text":"Operational: min(1, material*points.material + minor*points.minor), counting incidents with occurredOn in (asOf - lookback, asOf] and reportedOn <= asOf.","source":8,"place":"Decision rules (also returned in rules)"},
+   {"text":"Concentration: vendor spend / approved total spend, as an exact ratio.","source":8,"place":"Decision rules (also returned in rules)"}
   ]
  },
  "example": {
@@ -145,11 +147,30 @@
    ]
   },
   {
+   "versions": ["vendor-identity-eval-1.0.0"],
+   "items": [
+    {"text":"Merging vendor records, combining spend, or changing an approval on the result.","source":5,"place":"prohibitedUses[0]"},
+    {"text":"Reporting the rates as identity-resolution accuracy on real vendor files.","source":5,"place":"prohibitedUses[1]"},
+    {"text":"Accepting the rule for use because it beats the baseline here. No acceptance threshold is registered.","source":5,"place":"prohibitedUses[2]"},
+    {"text":"Use on real vendor records without separate authorization.","source":5,"place":"prohibitedUses[3]"},
+    {"text":"Reading the merge scenarios as a point-in-time backtest or as incident-prediction performance.","source":5,"place":"prohibitedUses[4]"}
+   ]
+  },
+  {
+   "versions": ["vendor-identity-eval-1.0.0"],
+   "items": [
+    {"text":"Merging vendor records, combining spend, or changing an approval on the result.","source":6,"place":"prohibitedUses[0]"},
+    {"text":"Reporting the rates as identity-resolution accuracy on real vendor files.","source":6,"place":"prohibitedUses[1]"},
+    {"text":"Accepting the rule for use because it beats the baseline here. No acceptance threshold is registered.","source":6,"place":"prohibitedUses[2]"},
+    {"text":"Use on real vendor records without separate authorization.","source":6,"place":"prohibitedUses[3]"}
+   ]
+  },
+  {
    "versions": ["vendor-risk-1.1.0"],
    "items": [
-    {"text":"Approving, rejecting or terminating a vendor without a human reviewer's decision.","source":5,"place":"prohibitedUses[0]"},
-    {"text":"Presenting a score as an assurance, certification or probability of failure.","source":5,"place":"prohibitedUses[1]"},
-    {"text":"Use on real vendor records, or in a production or automated workflow, without separate authorization.","source":5,"place":"prohibitedUses[2]"}
+    {"text":"Approving, rejecting or terminating a vendor without a human reviewer's decision.","source":7,"place":"prohibitedUses[0]"},
+    {"text":"Presenting a score as an assurance, certification or probability of failure.","source":7,"place":"prohibitedUses[1]"},
+    {"text":"Use on real vendor records, or in a production or automated workflow, without separate authorization.","source":7,"place":"prohibitedUses[2]"}
    ]
   }
  ],
@@ -177,6 +198,8 @@
   {"path":"platform/services/quant-engine/declarations/vendor-risk-1.0.0.json","sha256":"f63e40ca46f164b728c83d5bf929b4a76c4cea07bcf9728ef325f95834bab6d7"},
   {"path":"platform/services/quant-engine/declarations/vendor-risk-1.0.0-example.json","sha256":"0e003b68c8664808dff1aeb2d56f3208a7d5615d7a40fb4461cb853702b6344c"},
   {"path":"platform/services/quant-engine/declarations/vendor-dependencies-1.0.0.json","sha256":"eb2a2bdc60ce6b129dc0e8b92a87ecf091c9d64c31e2bc18ae1fefdf03d006f5"},
+  {"path":"platform/services/quant-engine/declarations/vendor-identity-eval-alias-replay-1.0.0.json","sha256":"21602f59b876c9dc81fd51f6b33dc60ebc8d079f97dca298c5ee512b164f6c31"},
+  {"path":"platform/services/quant-engine/declarations/vendor-identity-eval-merges-1.0.0.json","sha256":"d5533243ecaec9d41f9b8d3c736191b16bbb48c3c75b23db7328ac3ce72b9492"},
   {"path":"platform/services/quant-engine/declarations/vendor-risk-1.1.0.json","sha256":"b231b556ac8a9caeeae57c92c803f667cbeec5d701279f08d2b833be9b275213"},
   {"path":"platform/services/quant-engine/VENDOR-RISK-HANDOFF.md","sha256":"7591ae4239e9f18f0f86abecbe188c2e611ff18af75ad783e0219fbf2311159e"}
  ]

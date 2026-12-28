@@ -1,0 +1,465 @@
+{
+  "input": {
+    "cases": [
+      {
+        "caseId": "c1",
+        "analysis": {
+          "asOfDate": "2026-03-01",
+          "freshnessPolicy": [
+            {
+              "registry": "REG",
+              "maxAgeDays": 90
+            },
+            {
+              "registry": null,
+              "maxAgeDays": 30
+            }
+          ],
+          "informationCutoff": "2026-02-15",
+          "matchRules": {
+            "mergeThreshold": "0.9",
+            "reviewThreshold": "0.8",
+            "legalFormTokens": [
+              "ltd"
+            ]
+          },
+          "records": [
+            {
+              "id": "S",
+              "type": "organisation",
+              "name": "Synthetic S",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "R-1",
+              "sourceId": "source-1",
+              "observedDate": "2026-02-01"
+            },
+            {
+              "id": "P1",
+              "type": "person",
+              "name": "Synthetic P1",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "R-2",
+              "sourceId": "source-1",
+              "observedDate": "2026-01-30"
+            },
+            {
+              "id": "P2",
+              "type": "person",
+              "name": "Synthetic P2",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "R-3",
+              "sourceId": "source-1",
+              "observedDate": "2025-11-01"
+            },
+            {
+              "id": "Z",
+              "type": "organisation",
+              "name": "Synthetic Z",
+              "jurisdiction": "SYN",
+              "registry": null,
+              "registryId": null,
+              "sourceId": "source-1",
+              "observedDate": "2026-02-20"
+            }
+          ],
+          "ownershipEdges": [
+            {
+              "id": "e1",
+              "owner": "P1",
+              "owned": "S",
+              "kind": "shareholding",
+              "share": "0.6",
+              "sourceId": "source-1",
+              "observedDate": "2026-01-15"
+            },
+            {
+              "id": "e2",
+              "owner": "P2",
+              "owned": "S",
+              "kind": "shareholding",
+              "share": "0.4",
+              "sourceId": "source-1",
+              "observedDate": "2026-01-15"
+            }
+          ],
+          "subject": "S",
+          "beneficialOwnerPolicy": {
+            "policyId": "bo-policy",
+            "jurisdiction": "SYN",
+            "threshold": "0.25",
+            "effectiveFrom": "2026-01-01"
+          },
+          "requestedAssurance": "none"
+        },
+        "label": {
+          "cleanCoverage": false,
+          "labelledDate": "2026-03-01",
+          "reviewerId": "reviewer-1"
+        }
+      },
+      {
+        "caseId": "c2",
+        "analysis": {
+          "asOfDate": "2026-03-01",
+          "freshnessPolicy": [
+            {
+              "registry": "REG",
+              "maxAgeDays": 90
+            },
+            {
+              "registry": null,
+              "maxAgeDays": 30
+            }
+          ],
+          "informationCutoff": "2026-02-15",
+          "matchRules": {
+            "mergeThreshold": "0.9",
+            "reviewThreshold": "0.8",
+            "legalFormTokens": [
+              "ltd"
+            ]
+          },
+          "records": [
+            {
+              "id": "S",
+              "type": "organisation",
+              "name": "Synthetic S",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "R-1",
+              "sourceId": "source-1",
+              "observedDate": "2026-02-01"
+            },
+            {
+              "id": "P1",
+              "type": "person",
+              "name": "Synthetic P1",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "R-2",
+              "sourceId": "source-1",
+              "observedDate": "2026-01-30"
+            }
+          ],
+          "ownershipEdges": [
+            {
+              "id": "e1",
+              "owner": "P1",
+              "owned": "S",
+              "kind": "shareholding",
+              "share": "1",
+              "sourceId": "source-1",
+              "observedDate": "2026-01-15"
+            }
+          ],
+          "subject": "S",
+          "beneficialOwnerPolicy": {
+            "policyId": "bo-policy",
+            "jurisdiction": "SYN",
+            "threshold": "0.25",
+            "effectiveFrom": "2026-01-01"
+          },
+          "requestedAssurance": "none"
+        },
+        "label": {
+          "cleanCoverage": true,
+          "labelledDate": "2026-03-01",
+          "reviewerId": "reviewer-1"
+        }
+      },
+      {
+        "caseId": "c3",
+        "analysis": {
+          "asOfDate": "2026-03-01",
+          "freshnessPolicy": [
+            {
+              "registry": "REG",
+              "maxAgeDays": 90
+            },
+            {
+              "registry": null,
+              "maxAgeDays": 30
+            }
+          ],
+          "informationCutoff": "2026-02-15",
+          "matchRules": {
+            "mergeThreshold": "0.9",
+            "reviewThreshold": "0.8",
+            "legalFormTokens": [
+              "ltd"
+            ]
+          },
+          "records": [
+            {
+              "id": "S",
+              "type": "organisation",
+              "name": "Synthetic S",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "R-1",
+              "sourceId": "source-1",
+              "observedDate": "2026-02-01"
+            },
+            {
+              "id": "P1",
+              "type": "person",
+              "name": "Synthetic P1",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "R-2",
+              "sourceId": "source-1",
+              "observedDate": "2026-01-30"
+            },
+            {
+              "id": "P2",
+              "type": "person",
+              "name": "Synthetic P2",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "R-3",
+              "sourceId": "source-1",
+              "observedDate": "2025-11-01"
+            },
+            {
+              "id": "Z",
+              "type": "organisation",
+              "name": "Synthetic Z",
+              "jurisdiction": "SYN",
+              "registry": null,
+              "registryId": null,
+              "sourceId": "source-1",
+              "observedDate": "2026-02-20"
+            }
+          ],
+          "ownershipEdges": [
+            {
+              "id": "e1",
+              "owner": "P1",
+              "owned": "S",
+              "kind": "shareholding",
+              "share": "0.6",
+              "sourceId": "source-1",
+              "observedDate": "2026-01-15"
+            },
+            {
+              "id": "e2",
+              "owner": "P2",
+              "owned": "S",
+              "kind": "shareholding",
+              "share": "0.4",
+              "sourceId": "source-1",
+              "observedDate": "2026-01-15"
+            }
+          ],
+          "subject": "S",
+          "beneficialOwnerPolicy": {
+            "policyId": "bo-policy",
+            "jurisdiction": "SYN",
+            "threshold": "0.25",
+            "effectiveFrom": "2026-01-01"
+          },
+          "requestedAssurance": "none"
+        },
+        "label": {
+          "cleanCoverage": true,
+          "labelledDate": "2026-03-01",
+          "reviewerId": "reviewer-1"
+        }
+      },
+      {
+        "caseId": "c4",
+        "analysis": {
+          "asOfDate": "2026-03-01",
+          "freshnessPolicy": [
+            {
+              "registry": "REG",
+              "maxAgeDays": 90
+            },
+            {
+              "registry": null,
+              "maxAgeDays": 30
+            }
+          ],
+          "informationCutoff": "2026-02-15",
+          "matchRules": {
+            "mergeThreshold": "0.9",
+            "reviewThreshold": "0.8",
+            "legalFormTokens": [
+              "ltd"
+            ]
+          },
+          "records": [
+            {
+              "id": "S",
+              "type": "organisation",
+              "name": "Synthetic S",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "R-1",
+              "sourceId": "source-1",
+              "observedDate": "2026-02-01"
+            },
+            {
+              "id": "P1",
+              "type": "person",
+              "name": "Synthetic P1",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "R-2",
+              "sourceId": "source-1",
+              "observedDate": "2026-01-30"
+            }
+          ],
+          "ownershipEdges": [
+            {
+              "id": "e1",
+              "owner": "P1",
+              "owned": "S",
+              "kind": "shareholding",
+              "share": "1",
+              "sourceId": "source-1",
+              "observedDate": "2026-01-15"
+            }
+          ],
+          "subject": "S",
+          "beneficialOwnerPolicy": {
+            "policyId": "bo-policy",
+            "jurisdiction": "SYN",
+            "threshold": "0.25",
+            "effectiveFrom": "2026-01-01"
+          },
+          "requestedAssurance": "none"
+        },
+        "label": {
+          "cleanCoverage": true,
+          "labelledDate": "2026-03-02",
+          "reviewerId": "reviewer-1"
+        }
+      }
+    ],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": {
+      "agreement": 2,
+      "agreementRate": {
+        "numerator": "2",
+        "denominator": "3"
+      },
+      "falseClean": 0,
+      "falseCleanRateOnLabelledNotClean": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "predictedClean": 1
+    },
+    "modelVersion": "kyb-source-freshness-1.0.0",
+    "configurationSha256": "81da4bfda332a2360ac89a9ac20ce0f4beca2bdbd712cddff4d9ecfe28591882",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "share": "fraction of the owned entity in [0,1] (exact ratio)",
+      "effectiveOwnership": "fraction of the subject (exact ratio)",
+      "matchScore": "token-set Jaccard similarity in [0,1] (exact ratio)",
+      "precisionRecall": "pairwise fraction (exact ratio); null when the denominator is 0",
+      "dates": "ISO calendar dates",
+      "ageDays": "integer calendar days from observedDate to asOfDate",
+      "maxAgeDays": "integer calendar days, caller-declared per registry",
+      "freshShare": "fresh records / (fresh + stale) records (exact ratio); null when the denominator is 0",
+      "rates": "fraction of scored cases (exact ratio); null when the denominator is 0"
+    },
+    "rules": {
+      "graphReuse": "kyb-graph-1.0.0 unchanged: the baseline run uses every record; the fresh run uses fresh records and edges not touching a stale record",
+      "asOf": "asOfDate >= informationCutoff, else AS_OF_BEFORE_CUTOFF",
+      "freshnessPolicy": "one maxAgeDays per registry (registry null = records without a registry); every registry present among the records must have a policy, else MISSING_FRESHNESS_POLICY",
+      "recordStatus": "observedDate > informationCutoff -> withheld_after_cutoff (slice-1 point in time, no age); else ageDays = asOfDate - observedDate; ageDays > maxAgeDays -> stale; else fresh (age equal to the maximum is fresh)",
+      "staleExclusion": "stale records are removed from the fresh run; every ownership or control edge with a stale owner or owned record is excluded and listed (references_stale_record); stale evidence is never treated as current",
+      "subjectStale": "a stale subject record -> no fresh analysis; coverage undetermined_subject_stale, exposure null, beneficial-owner outcome undetermined",
+      "unresolvedExposure": "recomputed by kyb-graph-1.0.0 on the fresh run; freshMinusBaseline when both are computed",
+      "staleGuard": "an excluded shareholding edge is relevant when its owned record maps (baseline resolution) to the subject or a baseline owner of it. Any relevant exclusion: coverage complete -> incomplete_stale_evidence_excluded; outcome none_at_threshold_coverage_complete -> undetermined; identified -> identified_coverage_incomplete. Unknown evidence never becomes a clean result",
+      "byRegistry": "per declared registry: record counts by status, fresh share, oldest/newest age, excluded edges, and coverage = fresh records among baseline subject-chain records",
+      "cleanCall": "clean = coverageStatus complete (fresh run after the stale guard); baseline clean = slice-1 coverageStatus complete ignoring freshness",
+      "evaluationPointInTime": "a label with labelledDate after its case asOfDate is withheld and counted",
+      "falseClean": "predicted clean while the label says not clean"
+    },
+    "limitations": "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Maximum ages are caller-declared synthetic policy, not any registry's or jurisdiction's requirement. Freshness is judged per registry record only; edges have no separate age policy beyond their slice-1 cutoff. Labels are caller-supplied and describe those fixtures only.",
+    "slice1Version": "kyb-graph-1.0.0",
+    "scoredCases": 3,
+    "withheldLabelCaseIds": [
+      "c4"
+    ],
+    "withheldLabelCount": 1,
+    "cases": [
+      {
+        "caseId": "c1",
+        "label": false,
+        "predictedClean": false,
+        "baselineClean": true,
+        "coverageStatus": "incomplete_unattributed",
+        "baselineCoverageStatus": "complete",
+        "staleRecords": 1,
+        "staleGuardApplied": true
+      },
+      {
+        "caseId": "c2",
+        "label": true,
+        "predictedClean": true,
+        "baselineClean": true,
+        "coverageStatus": "complete",
+        "baselineCoverageStatus": "complete",
+        "staleRecords": 0,
+        "staleGuardApplied": false
+      },
+      {
+        "caseId": "c3",
+        "label": true,
+        "predictedClean": false,
+        "baselineClean": true,
+        "coverageStatus": "incomplete_unattributed",
+        "baselineCoverageStatus": "complete",
+        "staleRecords": 1,
+        "staleGuardApplied": true
+      }
+    ],
+    "baseline": {
+      "rule": "clean = coverageStatus complete (fresh run after the stale guard); baseline clean = slice-1 coverageStatus complete ignoring freshness",
+      "agreement": 2,
+      "agreementRate": {
+        "numerator": "2",
+        "denominator": "3"
+      },
+      "falseClean": 1,
+      "falseCleanRateOnLabelledNotClean": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "predictedClean": 3
+    },
+    "freshnessByRegistryPooled": [
+      {
+        "registry": null,
+        "fresh": 0,
+        "stale": 0,
+        "withheldAfterCutoff": 2,
+        "freshShare": null
+      },
+      {
+        "registry": "REG",
+        "fresh": 8,
+        "stale": 2,
+        "withheldAfterCutoff": 0,
+        "freshShare": {
+          "numerator": "4",
+          "denominator": "5"
+        }
+      }
+    ],
+    "thresholds": "none declared; no pass/fail is inferred",
+    "notClaimed": "agreement with caller labels on synthetic fixtures; not evidence of production coverage"
+  }
+}
