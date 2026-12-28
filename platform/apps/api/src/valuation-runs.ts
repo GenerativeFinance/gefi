@@ -100,6 +100,16 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M53 may name only days that were in use, and must mark an old last price.
+const breakoutInput = z.looseObject({ bars: z.array(z.looseObject({ date: z.string() })), asOfIndex: z.number().nullable(), decisionDate: z.string(), maxAgeDays: z.number() });
+const breakoutOutput = z.looseObject({ model: z.literal("GF-M53"), modelVersion: z.string(), computationStatus: z.literal("computed"), output: z.literal("research_event_replay_no_orders"), asOf: z.string(),
+  events: z.array(z.looseObject({ eventDate: z.string(), stateObservedAt: z.string().nullable(), outcome: z.looseObject({ availableAt: z.string() }).nullable() })), metrics: z.looseObject({ all: z.looseObject({ events: z.number() }) }),
+  dataFreshness: z.looseObject({ status: z.enum(["fresh", "stale"]), newestBar: z.string(), decisionDate: z.string(), ageDays: z.number().min(0), maxAgeDays: z.number() }), warnings: z.array(z.literal("stale_source_observation")) });
+// GF-M04 lists one row for each term of the last supplied curve.
+const curveForecastInput = z.looseObject({ curves: z.array(z.looseObject({ curveId: z.string(), geography: z.string(), asOf: z.string(), period: z.string(), constructionVersion: z.string(), compounding: z.string(),
+  points: z.array(z.looseObject({ tenorMonths: z.number() })) })).min(1), horizonMonths: z.number() });
+const curveForecastOutput = z.looseObject({ model: z.literal("GF-M04"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), geography: z.string(), constructionVersion: z.string(), compounding: z.string(),
+  originCurveId: z.string(), originPeriod: z.string(), originPublishedAt: z.string(), targetPeriod: z.string(), horizonMonths: z.number(), historyCurves: z.number(), points: z.array(z.looseObject({ tenorMonths: z.number() })) });
 // GF-M08 lists one row for each month of the supplied path.
 const mortgagePathInput = z.looseObject({ loan: z.looseObject({ id: z.string(), servicerId: z.string(), vintage: z.string(), currency: z.string(), remainingTermMonths: z.number(), loanAgeMonths: z.number() }),
   scenario: z.looseObject({ id: z.string(), sourceId: z.string(), asOfDate: z.string(), months: z.array(z.looseObject({ month: z.string() })) }), horizonMonths: z.number() });
@@ -239,6 +249,33 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "breakout-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = breakoutOutput.parse(output), request = breakoutInput.parse(input), { dataFreshness: mark, events, metrics } = result;
+    const last = request.bars[request.asOfIndex ?? request.bars.length - 1]?.date;
+    const known = new Set(request.bars.map(({ date }) => date).filter(date => last !== undefined && date <= last));
+    if (result.modelVersion !== tag || result.asOf !== last || mark.newestBar !== last || mark.decisionDate !== request.decisionDate || mark.maxAgeDays !== request.maxAgeDays
+        || mark.status !== (mark.ageDays > mark.maxAgeDays ? "stale" : "fresh") || (result.warnings.length > 0) !== (mark.status === "stale") || metrics.all.events !== events.length
+        || events.some(row => !known.has(row.eventDate) || row.stateObservedAt !== null && !known.has(row.stateObservedAt) || row.outcome !== null && !known.has(row.outcome.availableAt))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "yield-curve-forecast-1_0_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = curveForecastOutput.parse(output), { curves, horizonMonths } = curveForecastInput.parse(input), last = curves.at(-1)!;
+    const month = Number(last.period.slice(0, 4)) * 12 + Number(last.period.slice(5)) - 1 + horizonMonths;
+    const target = `${String(Math.floor(month / 12)).padStart(4, "0")}-${String(month % 12 + 1).padStart(2, "0")}`;
+    if (result.modelVersion !== tag || result.historyCurves !== curves.length || result.horizonMonths !== horizonMonths || result.targetPeriod !== target
+        || canonical([result.originCurveId, result.originPeriod, result.originPublishedAt, result.geography, result.constructionVersion, result.compounding])
+          !== canonical([last.curveId, last.period, last.asOf, last.geography, last.constructionVersion, last.compounding])
+        || canonical(result.points.map(({ tenorMonths }) => tenorMonths)) !== canonical(last.points.map(({ tenorMonths }) => tenorMonths))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "mortgage-hazard-1_1_0") {
     const refusal = proofRefusal.safeParse(output);

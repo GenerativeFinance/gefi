@@ -111,49 +111,133 @@
   },
   "GF-M04": {
    "version": {
-    "file": "yield-curve-1.0.0.json",
-    "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded study of made-up curves used the way this one reads a curve and works out implied rates, and the written plan of a check on made-up curves names it. The other version, yield-curve-forecast-1.0.0, forecasts a later curve from earlier ones. Its file says that no study was run on it.",
-    "measuredIn": ["platform/evaluation/protocols/gfm04-publication-qualification-v1.json"],
-    "others": ["yield-curve-forecast-1.0.0.json"]
+    "file": "yield-curve-forecast-1.0.0.json",
+    "chosenBy": "admitted",
+    "others": [
+     "yield-curve-1.0.0.json"
+    ]
    },
    "question": [
-    {"kind":"research","file":"_research/yield-curve-forecasting-evidence.md","quote":"The target for GF-M04 is the future zero-coupon spot yield at a fixed residual maturity, with a timestamped geography and curve-construction methodology."}
+    {
+     "kind": "study",
+     "file": "platform/evaluation/gfm_protocols/GF-M04.json",
+     "at": "researchQuestion.question"
+    },
+    {
+     "kind": "research",
+     "file": "_research/yield-curve-forecasting-evidence.md",
+     "quote": "The target for GF-M04 is the future zero-coupon spot yield at a fixed residual maturity, with a timestamped geography and curve-construction methodology."
+    }
    ],
    "outputs": [
-    {"path":"forwardImplied.ratesPercent{12}","label":"Rate the curve implies for a later start","kind":"percent","unit":"units.rates","words":"outputs report ratePercent, Nelson-Siegel level/slope/curvature and forward-implied rates in percent.","exampleLabel":"Implied rate for the first term, starting later"},
-    {"path":"points[0].discountFactor","label":"Discount factor for each term","kind":"ratio","unit":"units.discountFactors","exampleLabel":"Discount factor for the first term"},
-    {"path":"nelsonSiegel.fitRmseBp","label":"Typical miss of the fitted curve","kind":"basis_points","unit":"units.fit","words":"fitRmseBp is the root mean square Nelson-Siegel fit residual across the input knots in basis points"}
+    {
+     "path": "points",
+     "label": "Forecast rate, band and discount factor for each term",
+     "kind": "rows"
+    },
+    {
+     "path": "factors.level.forecastPercent",
+     "label": "Forecast level of the curve",
+     "kind": "percent",
+     "unit": "units.rates",
+     "words": "Output rates and factors are in percent."
+    },
+    {
+     "path": "interval.maturedErrors",
+     "label": "Number of earlier forecasts behind the band",
+     "kind": "number"
+    }
    ],
    "inputs": [
-    {"path":"curve.points[0].rate","label":"Zero rate for each term","kind":"rate","unit":"units.rates","words":"Input zero rates are decimal strings in percent or basis points (curve.unit)","exampleLabel":"Zero rate for the first term"},
-    {"path":"curve.points[0].tenorMonths","label":"Term of the rate","kind":"duration","unit":"units.tenors","exampleLabel":"First term"},
-    {"path":"curve.compounding","label":"How interest is compounded","kind":"status"},
-    {"path":"horizonMonths","label":"Months until the later start","kind":"duration","unit":"inputSchema.required[1]","words":"Months"}
+    {
+     "path": "curves",
+     "label": "Monthly curves, from the oldest to the newest",
+     "kind": "rows"
+    },
+    {
+     "path": "curves[0].compounding",
+     "label": "How interest is compounded",
+     "kind": "status"
+    },
+    {
+     "path": "horizonMonths",
+     "label": "Months to look ahead",
+     "kind": "duration",
+     "unit": "inputSchema.required[2]",
+     "words": "Months"
+    },
+    {
+     "path": "minHistory",
+     "label": "Curves needed before an earlier forecast counts",
+     "kind": "number"
+    },
+    {
+     "path": "intervalLevel",
+     "label": "Share of earlier misses that the band covers",
+     "kind": "number"
+    }
    ],
    "method": {
-    "give": "You give one curve of zero rates by term, how interest is compounded, and a number of months to look ahead.",
-    "does": "The calculation turns each rate into a discount factor, joins the terms without going beyond the last one, and reads off the rates that the curve implies for a later start. It also fits a smooth curve with a level, a slope and a curvature.",
-    "get": "You get discount factors, implied rates and the fitted curve. An implied rate is a comparison, not a forecast.",
+    "give": "You give at least three monthly curves of zero rates with the day each was published, the day after which nothing may be used, and the number of months to look ahead.",
+    "does": "The calculation fits a level, a slope and a curvature to every curve. For each of the three it draws a line from one month to a later one and reads off the next value. It then makes every earlier forecast again and measures how far each one missed.",
+    "get": "You get a rate, a discount factor and a band for each term. Next to them stand the rates of the last curve and the rates that it implies, for comparison.",
     "rules": [
-     {"file":"platform/services/quant-engine/declarations/yield-curve-1.0.0.json","quote":"Log-discount-factor interpolation between knots; before the first knot its zero rate is held flat; no extrapolation beyond the last knot.","at":"horizon.interpolation"},
-     {"file":"platform/services/quant-engine/declarations/yield-curve-1.0.0.json","quote":"forwardImplied gives, for each input tenor m, the zero rate from horizonMonths to horizonMonths + m implied by today's curve (horizonMonths 0..120). It is labelled forward_implied_comparison_not_a_forecast; a tenor needing a maturity beyond the last knot is null.","at":"horizon.forwardImplied"},
-     {"file":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","quote":"Factor model: Nelson–Siegel with a fixed lambda, fitted by exact OLS on at least 4 tenors."}
+     {
+      "file": "platform/services/quant-engine/declarations/yield-curve-forecast-1.0.0.json",
+      "quote": "An AR(1) estimated from few pairs can be explosive. Only the input rate domain bounds it.",
+      "at": "limitations[2]"
+     },
+     {
+      "file": "platform/services/quant-engine/declarations/yield-curve-forecast-1.0.0.json",
+      "quote": "The band is null when too few earlier forecasts have matured.",
+      "at": "missingValues"
+     },
+     {
+      "file": "platform/services/quant-engine/declarations/yield-curve-forecast-1.0.0.json",
+      "quote": "Each factor is forecast on its own; joint movements and arbitrage limits are not modelled.",
+      "at": "limitations[1]"
+     }
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/yield-curve-1.0.0-example.json",
+    "file": "platform/services/quant-engine/tests/reference_studies/yield-curve-forecast-hand-2026-12-27-observed.json",
+    "input": "cases[a_level_that_rises_by_one].input",
+    "output": "cases[a_level_that_rises_by_one].observed",
+    "working": [
+     "cases[a_level_that_rises_by_one].reference"
+    ],
     "inputs": [
-     {"path":"curve.points[1].rate","label":"Zero rate for the second term","kind":"rate"},
-     {"path":"curve.points[1].tenorMonths","label":"Second term","kind":"duration"},
-     {"path":"curve.unit","label":"Unit of the rates you give","kind":"status"}
+     {
+      "path": "curves[3].points[0].rate",
+      "label": "Rate in the fourth month, in percent",
+      "kind": "number"
+     },
+     {
+      "path": "curves[4].points[0].rate",
+      "label": "Rate in the fifth and last month, in percent",
+      "kind": "number"
+     }
     ],
     "outputs": [
-     {"path":"points[1].discountFactor","label":"Discount factor for the second term","kind":"ratio"},
-     {"path":"nelsonSiegel.level","label":"Level of the fitted curve","kind":"percent"},
-     {"path":"nelsonSiegel.slope","label":"Slope of the fitted curve (below zero means that long terms have higher rates than short ones)","kind":"percent"}
+     {
+      "path": "points[0].forecastRatePercent",
+      "label": "Forecast rate for the first term",
+      "kind": "percent"
+     },
+     {
+      "path": "points[0].intervalLowPercent",
+      "label": "Lower end of the band for the first term",
+      "kind": "percent"
+     },
+     {
+      "path": "points[0].intervalHighPercent",
+      "label": "Upper end of the band for the first term",
+      "kind": "percent"
+     }
     ],
-    "origin": {"at":"scope"}
+    "origin": {
+     "at": "scope"
+    }
    }
   },
   "GF-M05": {
@@ -2242,45 +2326,130 @@
   },
   "GF-M53": {
    "version": {
-    "file": "breakout-1.0.0.json",
-    "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded study of this model measured this one. The newer version finds the same events and marks the result when the newest price is too old, as a recorded decision of 24 December 2026 asks. Its file says that no experiment was run on it.",
-    "measuredIn": ["platform/evaluation/protocols/gfm53-event-replay-v1.json"],
-    "others": ["breakout-1.1.0.json"]
+    "file": "breakout-1.1.0.json",
+    "chosenBy": "admitted",
+    "others": [
+     "breakout-1.0.0.json"
+    ]
    },
-   "decision": {"file":"platform/services/quant-engine/gefi_quant/breakout_freshness.py","quote":"GF-M53 breakout-1.1.0: breakout events that say when the newest bar is old (#1238, owner decision of 24 December 2026)."},
    "outputs": [
-    {"path":"events[0].signalState","label":"Was the breakout confirmed?","kind":"status","exampleLabel":"State of the first breakout"},
-    {"path":"events[0].outcome.costAdjustedReturn","label":"Return after the breakout, after costs","kind":"ratio","unit":"units.returns","words":"directionalReturn and costAdjustedReturn are dimensionless fractions signed by breakout direction","exampleLabel":"Return after the first breakout, after costs"},
-    {"path":"metrics.all.falseBreakoutRate","label":"Part of breakouts that failed","kind":"ratio","unit":"units.rates","words":"precision and falseBreakoutRate are fractions of resolved events"}
+    {
+     "path": "events[0].signalState",
+     "label": "Was the breakout confirmed?",
+     "kind": "status",
+     "exampleLabel": "State of the first breakout"
+    },
+    {
+     "path": "events[0].outcome.costAdjustedReturn",
+     "label": "Return after the breakout, after costs",
+     "kind": "ratio",
+     "unit": "units.returns",
+     "words": "directionalReturn and costAdjustedReturn are dimensionless fractions signed by breakout direction",
+     "exampleLabel": "Return after the first breakout, after costs"
+    },
+    {
+     "path": "metrics.all.falseBreakoutRate",
+     "label": "Part of breakouts that failed",
+     "kind": "ratio",
+     "unit": "units.rates",
+     "words": "precision and falseBreakoutRate are fractions of resolved events"
+    }
    ],
    "inputs": [
-    {"path":"bars","label":"Daily high, low, close and volume","kind":"rows"},
-    {"path":"lookbackBars","label":"Days used for the price level","kind":"duration","unit":"horizon.levels","words":"the high and low of the lookbackBars bars strictly before the event bar"},
-    {"path":"confirmationBars","label":"Closes needed to confirm","kind":"duration","unit":"horizon.confirmation","words":"each of the next confirmationBars closes stays beyond the level"},
-    {"path":"minimumVolumeRatio","label":"Volume needed, compared with the average","kind":"ratio","unit":"units.volume","words":"volumeRatio is event-bar volume over the mean volume of the lookback bars (dimensionless)."},
-    {"path":"costBpsRoundTrip","label":"Cost of buying and selling","kind":"basis_points","unit":"units.costs"}
+    {
+     "path": "bars",
+     "label": "Daily high, low, close and volume",
+     "kind": "rows"
+    },
+    {
+     "path": "lookbackBars",
+     "label": "Days used for the price level",
+     "kind": "duration",
+     "unit": "horizon.levels",
+     "words": "the high and low of the lookbackBars bars strictly before the event bar"
+    },
+    {
+     "path": "confirmationBars",
+     "label": "Closes needed to confirm",
+     "kind": "duration",
+     "unit": "horizon.confirmation",
+     "words": "each of the next confirmationBars closes stays beyond the level"
+    },
+    {
+     "path": "costBpsRoundTrip",
+     "label": "Cost of buying and selling",
+     "kind": "basis_points",
+     "unit": "units.costs"
+    },
+    {
+     "path": "maxAgeDays",
+     "label": "Oldest last price that is not marked",
+     "kind": "duration",
+     "unit": "units.ages"
+    }
    ],
    "method": {
-    "give": "You give daily high, low, close and volume, the number of days for the price level, the number of closes that confirm a breakout, and the trading cost.",
+    "give": "You give daily high, low, close and volume, the number of days for the price level, the number of closes that confirm a breakout, the trading cost, the day of your decision and the oldest price you accept.",
     "does": "The calculation takes the highest and lowest price of the days before. A close beyond one of them is a breakout, and the level stays fixed. The breakout is confirmed if the next closes stay beyond the level, and failed if one comes back.",
-    "get": "You get every breakout with its level, its state and the day the state was known, the later return after costs, and the part of breakouts that failed.",
+    "get": "You get every breakout with its level, its state and the day the state was known, the later return after costs, and the part of breakouts that failed. A last price that is too old is marked.",
     "rules": [
-     {"file":"platform/services/quant-engine/BREAKOUT-HANDOFF.md","quote":"At bar t, resistance/support are the max high / min low of the prior lookbackBars bars, excluding t, and are frozen in the event. An up event is a close above resistance; a down event a close below support."},
-     {"file":"platform/services/quant-engine/BREAKOUT-HANDOFF.md","quote":"Confirmation needs confirmationBars consecutive later closes beyond the frozen level; a close back inside first marks failed."},
-     {"file":"platform/services/quant-engine/BREAKOUT-HANDOFF.md","quote":"Precision = confirmed / resolved; false-breakout rate = failed / resolved"}
+     {
+      "file": "platform/services/quant-engine/BREAKOUT-HANDOFF.md",
+      "quote": "At bar t, resistance/support are the max high / min low of the prior lookbackBars bars, excluding t, and are frozen in the event. An up event is a close above resistance; a down event a close below support."
+     },
+     {
+      "file": "platform/services/quant-engine/BREAKOUT-HANDOFF.md",
+      "quote": "Confirmation needs confirmationBars consecutive later closes beyond the frozen level; a close back inside first marks failed."
+     },
+     {
+      "file": "platform/services/quant-engine/declarations/breakout-1.1.0.json",
+      "quote": "Weekends and holidays count towards it.",
+      "at": "horizon.freshness"
+     }
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/breakout-1.0.0-example.json",
-    "outputs": [
-     {"path":"events[0].eventDate","label":"Day of the first breakout","kind":"date"},
-     {"path":"events[0].levelPrice","label":"Price level of the first breakout","kind":"money","unit":"units.prices","words":"high, low and close are caller-supplied prices of one instrument (or caller-adjusted series) in its price units; levelPrice and closePrice are reported in the same units."},
-     {"path":"events[0].closePrice","label":"Closing price on the day of the first breakout","kind":"money","unit":"units.prices","words":"high, low and close are caller-supplied prices of one instrument (or caller-adjusted series) in its price units; levelPrice and closePrice are reported in the same units."},
-     {"path":"events[1].signalState","label":"State of the second breakout","kind":"status"}
+    "file": "platform/services/quant-engine/tests/reference_studies/breakout-freshness-2026-12-28-observed.json",
+    "input": "cases[an_old_last_price].input",
+    "output": "cases[an_old_last_price].observed",
+    "working": [
+     "cases[an_old_last_price].reference"
     ],
-    "origin": {"at":"scope"}
-   }
+    "inputs": [
+     {
+      "path": "bars[3].close",
+      "label": "Closing price on the day of the breakout",
+      "kind": "number"
+     }
+    ],
+    "outputs": [
+     {
+      "path": "events[0].eventDate",
+      "label": "Day of the breakout",
+      "kind": "date"
+     },
+     {
+      "path": "events[0].levelPrice",
+      "label": "Price level that was broken",
+      "kind": "number"
+     },
+     {
+      "path": "dataFreshness.status",
+      "label": "Is the last price fresh or too old?",
+      "kind": "status"
+     }
+    ],
+    "origin": {
+     "at": "scope"
+    }
+   },
+   "question": [
+    {
+     "kind": "study",
+     "file": "platform/evaluation/gfm_protocols/GF-M53.json",
+     "at": "researchQuestion.question"
+    }
+   ]
   },
   "GF-M54": {
    "version": {"file":"reversal-detector-1.0.0.json","chosenBy":"only"},

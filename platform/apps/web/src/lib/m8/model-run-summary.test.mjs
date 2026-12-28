@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { figureRows, figuresOf, mainFields, mainResults, mainText, orderedTables, readRunSummary } from "./model-run-summary.ts";
+import { figureRows, figuresOf, firstField, mainFields, mainResults, mainText, orderedTables, readRunSummary } from "./model-run-summary.ts";
 import { readable } from "./model-run.ts";
 
 const load = path => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
@@ -97,4 +97,18 @@ test("sets the figures of several runs side by side, and leaves out what is the 
 test("states basis points once, whether or not the field's name holds the unit", () => {
   assert.equal(mainText({ name: "entrySpreadBps", kind: "basis_points", value: 10 }, null), "10 basis points");
   assert.equal(mainText({ name: "spread", kind: "basis_points", value: 10 }, null), "10 basis points");
+});
+
+test("a table first draws a value that moves: a main result, then a closing balance, then the first column", () => {
+  const drawn = (field, ...plots) => ({ field, points: plots.map(plot => ({ plot })) });
+  const flat = drawn("reserve", 0, 0, 0), rate = drawn("rate", 1, 2), closing = drawn("pool.closingMinor", 9, 5);
+  assert.equal(firstField([flat, rate, closing], null), "pool.closingMinor");
+  assert.equal(firstField([flat, rate], null), "rate", "a line of zeros is not the first one");
+  assert.equal(firstField([rate, closing], "rate"), "rate");
+  assert.equal(firstField([flat, rate], "reserve"), "rate", "a main result that never moves is not drawn first");
+  assert.equal(firstField([flat, drawn("other", 3, null, 3)], null), "reserve", "without any movement the first one stays");
+  assert.equal(firstField([drawn("part", 1, 1), drawn("part", 2, 3)], null), "part", "one moving part is enough");
+  assert.equal(firstField([drawn("ageMonths", 4, 5, 6), rate], null), "rate", "a value that only counts up repeats the axis");
+  assert.equal(firstField([flat, drawn("ageMonths", 4, 5, 6)], null), "ageMonths", "it still says more than a line that never moves");
+  assert.equal(firstField([], null), undefined);
 });
