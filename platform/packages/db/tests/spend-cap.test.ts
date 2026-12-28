@@ -13,6 +13,7 @@ import type { RateCard } from "../../schemas/src/domain/compute-quote.js";
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import { verifyAuditChains } from "../src/audit-chain.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
+import { applicationUrl, setUpApplicationRole } from "./application-role.js";
 
 const url = process.env.TEST_SPEND_CAP_DATABASE_URL;
 const ORG = "15230000-0000-4000-8000-000000000001", OTHER = "15230000-0000-4000-8000-000000000002";
@@ -54,6 +55,7 @@ describe.skipIf(!url)("spend cap against PostgreSQL", () => {
     if (!new URL(url!).pathname.endsWith("_test")) throw new Error("dedicated *_test database required");
     sql = postgres(url!, { max: 2, onnotice: () => undefined });
     await migrate(drizzle(sql), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
+    await setUpApplicationRole(sql);
     for (const [org, slug] of [[ORG, "spend"], [OTHER, "other"]]) {
       await sql`insert into organizations(id, name, slug) values (${org!}, ${slug!}, ${slug!})`;
       await sql`insert into domain_projects(organization_id, id) values (${org!}, 'spend')`;
@@ -64,7 +66,7 @@ describe.skipIf(!url)("spend cap against PostgreSQL", () => {
       await sql`insert into memberships(organization_id, user_id, role) values (${who.organizationId}, ${id}, 'owner')`;
       await sql`insert into domain_project_grants(organization_id, project_id, user_id, permissions) values (${who.organizationId}, 'spend', ${id}, ${permissions as unknown as string[]})`;
     }
-    repo = postgresRepository(url!);
+    repo = postgresRepository(applicationUrl(url!));
     const engine = { id: "engine", mediaType: "application/json", bytes: 1, sha256: "e".repeat(64) };
     manifestId = (await runs().admit(await buildManifest({ schemaVersion: "gefi.domain.v1", scope, modelDefinitionId: "synthetic", modelVersionId: "v1", sourceRevision: "a".repeat(40), sourceDigest: "b".repeat(64),
       environmentDigest: "c".repeat(64), engine, datasets: [], transforms: [], numericalSemanticsId: "exact", parameters: {}, policies: ["d".repeat(64)], ceilings, requestedAssurance: "none" }))).manifestId;

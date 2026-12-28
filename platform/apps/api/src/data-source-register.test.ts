@@ -25,11 +25,12 @@ describe("source-terms register (#1252)", () => {
     for (const entry of register) for (const path of entry.committedRecords) expect(existsSync(join(platform, path)), path).toBe(true);
   });
 
-  it("records no legal review and no owner answer that has not happened", () => {
+  it("links the owner's answer and records no legal review, which has not happened", () => {
     for (const entry of register) {
       expect(entry.legalReview).toEqual({ status: "not_reviewed", reference: null, reviewedAt: null });
       expect(entry.decision.issue).toBe(1257);
-      expect(entry.decision.status).toBe("not_answered");
+      expect(entry.decision.status).toBe("answered");
+      expect(entry.decision.note).toMatch(/issues\/1257#issuecomment-\d+\).*Counsel has not reviewed/);
       expect(entry.redistribution).toBe(false);
     }
   });

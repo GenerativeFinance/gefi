@@ -2,7 +2,7 @@
 
 Continues ``test_provider_integrity_conformance.py`` (slice 1) with its families, vocabulary, cell format and rule: a
 changed decision fails here until this table changes with it. This file holds the five families slice 1 left pending on
-the GF-M01 and GF-M68 routes, and all seven columns for the eleven other #1237 entry points. Inputs come from the
+the GF-M01 and GF-M68 routes, and all seven columns for the twenty other #1237 entry points. Inputs come from the
 #1237 adapters (``test_leakage_conformance.py``), so both tables judge the same call. Test code only; every row is
 synthetic and no provider is called.
 
@@ -14,11 +14,17 @@ means the output moved without the entry point saying a row was absent.
 age, a coverage count, a named exclusion or a partition) and the output shows it, so ``flagged`` or ``ignored`` meets
 it. Whether flagging is enough for a product surface is still #1238's Q3.
 """
+from contextlib import contextmanager, nullcontext
 from copy import deepcopy
+from dataclasses import asdict
 from datetime import date, timedelta
+import importlib
 import json
+from pathlib import Path
 import sys
+from types import ModuleType
 import unittest
+from unittest import mock
 
 import test_leakage_conformance as leakage
 import test_provider_integrity_conformance as slice1
@@ -81,10 +87,11 @@ class GFM01(Route):
         return out
 
     def is_flagged(self, raw, reference_raw):
-        return raw['computationStatus'] == 'unavailable'
+        return raw['computationStatus'] == 'unavailable' != reference_raw['computationStatus']
 
     def stale(self, base):
-        # Nowcast of 2025Q1 a year later on the same tape: March 2024 is the newest indicator.
+        # Nowcast of 2025Q1 a year later on the same tape: March 2024 is the newest indicator. The estimate is
+        # unavailable with or without that row (no month of the target quarter), so the status does not flag its age.
         late = {**deepcopy(base), 'origin': '2025-03-15T00:00:00Z', 'targetPeriod': '2025Q1'}
         return {'reference': leakage.m01_without(late, leakage.m01_find(late, '2024-03', 1)), 'mutated': late}
 
@@ -344,6 +351,11 @@ class GFM63(Route):
                 'identity': 'substitute-feed', 'marker': at}
 
 
+class GFM63PointInTime(GFM63):
+    # The same questions, put to the replay that chooses its quotes by availability first.
+    inner_class = leakage.GFM63PointInTime
+
+
 # GF-M54 ---------------------------------------------------------------------------------------------------------
 class GFM54(Route):
     inner_class = leakage.GFM54
@@ -379,11 +391,18 @@ class GFM52(Route):
     not_applicable = {'currency_geography': 'snapshots hold unitless returns: no currency or region field', 'altered_history': SINGLE}
 
     def stale(self, base):
-        # The last projected snapshot is a year old, relabelled as that date's row.
+        # Every snapshot before the inner run is 730 days older, still in order. The first formation (lookback 2) reads
+        # the last one before the hole; the reference holds another return there, which no other step reads.
+        start, holed = self.inner.window['innerStart'], deepcopy(base)
+        for row in holed['rows'][:start]:
+            for holder, key in ((row, 'publishedAt'), (row, 'availableAt'), (row['snapshot'], 'date')):
+                day = date.fromisoformat(holder[key][:10]) - timedelta(days=730)
+                holder[key] = day.isoformat() + holder[key][10:]
+            self.inner.replay.rehash(row)
+
         def change(row):
-            row['snapshot']['date'] = year_before(row['snapshot']['date'])
-            row['publishedAt'] = row['snapshot']['date'] + 'T16:00:00Z'
-        return {'reference': base, 'mutated': self.inner.edited(base, self.inner.last, change)}
+            row['snapshot']['assets'][0]['returnSincePrior'] = '0.050000'
+        return {'reference': self.inner.edited(holed, start - 1, change), 'mutated': holed}
 
     def conflicting_providers(self, base):
         out = deepcopy(base)
@@ -570,8 +589,273 @@ class GFM61(Route):
                 'marker': '2027-01-30'}
 
 
-ADAPTERS = (GFM01Direct, GFM01Calendar, GFM01Factor, GFM68Prepared, GFM68Direct, GFM67, GFM04, GFM05, GFM63, GFM54, GFM52, GFM53,
-            GFM55, GFM51, GFM02, GFM61)
+# Entry points added to the #1237 table after slice 2 -----------------------------------------------------------------
+class GFM01NamedReplay(Route):
+    inner_class = leakage.GFM01NamedReplay
+    not_applicable = {'altered_history': SINGLE}
+
+    def last(self, base, **change):
+        """The visible 2023Q4 release, changed. The later revision is left out."""
+        return [base[0], {**base[1], **change}]
+
+    def stale(self, base):
+        # The newest release is for the quarter a year earlier.
+        return {'reference': base, 'mutated': [leakage.m01_rel('gdp', '2022Q4', 7, '2023-01-30T00:00:00Z')]}
+
+    def currency_geography(self, base):
+        return {'reference': base[:1], 'mutated': self.last(base, geography='EA'), 'probe': self.last(base)}
+
+    def conflicting_providers(self, base):
+        return {'reference': base, 'mutated': base + [{**base[1], 'value': '12'}]}
+
+    def missing_observation(self, base):
+        # The quarter before it is returned instead. Its period is in the output; nothing says that one is absent.
+        return {'reference': base, 'mutated': base[:1] + base[2:]}
+
+    def provider_fallback(self, base):
+        at = '2024-02-02T00:00:00Z'
+        return {'reference': self.last(base), 'mutated': self.last(base, value='10', publishedAt=at), 'marker': at}
+
+
+class GFM04CurveInputs(GFM04):
+    inner_class = leakage.GFM04CurveInputs
+
+    def is_flagged(self, raw, reference_raw):
+        return len(raw['unavailableMonths']) > len(reference_raw['unavailableMonths'])
+
+
+class GFM09(Route):
+    inner_class = leakage.GFM09
+    not_applicable = {'currency_geography': 'evidence and incidents carry no currency or region field',
+                      'altered_history': 'the replay passes no earlier assessment to compare against'}
+
+    def raw(self, population):
+        part = self.inner.study.partition(population, False, self.inner.TRAINING_CUTOFF)
+        return self.inner.study.assess(self.inner.protocol, part, self.inner.rules, date.fromisoformat(self.inner.AS_OF))
+
+    def is_flagged(self, raw, reference_raw):
+        def current(out):
+            return sum(c['status'] == 'current' for v in out['vendors'] for c in v['evidenceFreshness'].values())
+        return current(raw) < current(reference_raw)
+
+    def first(self, base, **change):
+        return {**base, 'evidence': [{**base['evidence'][0], **change}, *base['evidence'][1:]]}
+
+    def stale(self, base):
+        # Declared rule: evidenceMaxAgeDays 400. The score is reported as expired and left out of the composite.
+        return {'reference': base, 'mutated': self.first(base, observedOn='2025-03-01')}
+
+    def conflicting_providers(self, base):
+        second = {**base['evidence'][0], 'id': 'second-source', 'riskScore': '0.9', 'source': 'second-registry'}
+        return {'reference': base, 'mutated': {**base, 'evidence': [*base['evidence'], second]}}
+
+    def missing_observation(self, base):
+        return {'reference': base, 'mutated': {**base, 'evidence': base['evidence'][1:]}}
+
+    def provider_fallback(self, base):
+        return {'reference': base, 'mutated': self.first(base, riskScore='0.5', source='substitute-registry', observedOn='2026-02-20'),
+                'identity': 'substitute-registry', 'marker': '2026-02-20'}
+
+
+class Int08Regression(Route):
+    inner_class = leakage.Int08Regression
+    not_applicable = {'currency_geography': 'series are named, not located: no currency or region field',
+                      'altered_history': SINGLE}
+
+    def raw(self, request):
+        return json.loads(json.dumps(asdict(self.inner.run(request)), default=str))
+
+    def is_flagged(self, raw, reference_raw):
+        return len(raw['missing_periods']) > len(reference_raw['missing_periods'])
+
+    def stale(self, base):
+        # The same tape at a cutoff a year later: the newest outcome is still April 2024.
+        self.inner.CUTOFF = '2025-06-30T12:00:00Z'
+        late = {**base, 'rows': base['rows'][:8]}
+        return {'reference': self.inner.without_last(late), 'mutated': late}
+
+    def conflicting_providers(self, base):
+        return {'reference': base, 'mutated': {**base, 'rows': base['rows'] + [{**base['rows'][7], 'value': 12, 'revision': 'second-source'}]}}
+
+    def missing_observation(self, base):
+        return {'reference': base, 'mutated': self.inner.without_last(base)}
+
+    def provider_fallback(self, base):
+        at = '2024-05-12T00:00:00Z'
+        return {'reference': base, 'mutated': self.inner.last(value=10, revision='substitute-feed', available_at=at),
+                'identity': 'substitute-feed', 'marker': at}
+
+
+class CreditVintages(Route):
+    inner_class = leakage.CreditVintages
+    WITHHELD = ('duplicate_facility', 'outcome_unavailable_at_cutoff')
+    not_applicable = {'currency_geography': 'loan rows carry no amount, currency or region field', 'altered_history': SINGLE}
+
+    def is_flagged(self, raw, reference_raw):
+        return sum(r['status'] in self.WITHHELD for r in raw['records']) > sum(r['status'] in self.WITHHELD for r in reference_raw['records'])
+
+    def one(self, default=None, healthy=None, features=None):
+        return self.inner.loan('T', 'train', '2025-01-31', default=default, healthy=healthy, features=features)
+
+    def stale(self, base):
+        # The borrower's features were last observed a year before the loan was made.
+        return {'reference': self.inner.training(base),
+                'mutated': self.inner.training(base, self.one(healthy=('2025-04-30', '2025-05-02'), features='2024-01-31'))}
+
+    def conflicting_providers(self, base):
+        # A second source says that the same loan defaulted. Declared rule: every copy is withheld as a duplicate.
+        second = self.one(default=('2025-03-01', '2025-03-02'))
+        return {'reference': base, 'mutated': self.inner.training(base, base['facilities'][0], second)}
+
+    def missing_observation(self, base):
+        return {'reference': base, 'mutated': self.inner.training(base, self.one())}
+
+    def provider_fallback(self, base):
+        return {'reference': base, 'mutated': self.inner.training(base, self.one(healthy=('2025-05-31', '2025-06-02'))),
+                'marker': '2025-06-02'}
+
+
+class MarketReplayWindows(Route):
+    inner_class = leakage.MarketReplayWindows
+    not_applicable = {'currency_geography': 'account values carry no currency or region field'}
+
+    def is_flagged(self, raw, reference_raw):
+        flags = ('missing', 'carried_equity_unexplained', 'incomplete')
+        return raw['status'] in flags and reference_raw['status'] not in flags
+
+    def stale(self, base):
+        # The replay starts a year after the calibration window ended, instead of directly after it.
+        year = YEAR // timedelta(milliseconds=1)
+        late = deepcopy(base)
+        for window in late['plan']['replay']:
+            window['startMs'] += year
+            window['endMs'] += year
+        fresh = deepcopy(late)
+        for key in ('startMs', 'endMs'):
+            fresh['plan']['calibration'][0][key] += year
+        return {'reference': fresh, 'mutated': late}
+
+    def conflicting_providers(self, base):
+        second = {**base['results'][0], 'recordingReceiptId': 'second-source', 'closingEquityMinor': '12000'}
+        return {'reference': base, 'mutated': {**base, 'results': base['results'] + [second]}}
+
+    def altered_history(self, base):
+        # The second window opened with the 11000 that the first closed with; the first now says 10500.
+        base = deepcopy(base)
+        base['plan']['replay'][1]['openingMode'] = 'carry_confirmed_positions'
+        base['results'][1]['openingPositionReceiptId'] = 'positions-1'
+        changed = deepcopy(base)
+        changed['results'][0]['closingEquityMinor'] = '10500'
+        return {'reference': base, 'mutated': changed}
+
+    def missing_observation(self, base):
+        return {'reference': base, 'mutated': {**base, 'results': base['results'][1:]}}
+
+    def provider_fallback(self, base):
+        row = {**base['results'][0], 'recordingReceiptId': 'substitute-recording', 'closingEquityMinor': '10900'}
+        return {'reference': base, 'mutated': {**base, 'results': [row, base['results'][1]]},
+                'identity': 'substitute-recording', 'marker': None}
+
+
+class OptionFrames(Route):
+    inner_class = leakage.OptionFrames
+    not_applicable = {'altered_history': SINGLE}
+
+    def is_flagged(self, raw, reference_raw):
+        return 'duplicate_contract_quote' in raw['frames'][1]['ivStatuses'].values()
+
+    def holdout(self, base, **change):
+        out = deepcopy(base)
+        out[1]['quoteInput'].update(change)
+        return out
+
+    def quote(self, base, **change):
+        return self.holdout(base, quotes=[{**base[1]['quoteInput']['quotes'][0], **change}])
+
+    def stale(self, base):
+        # Quotes valued a year before the frame they are filed under.
+        return {'reference': base, 'mutated': self.holdout(base, valuationDate='2025-01-01')}
+
+    def currency_geography(self, base):
+        # One frame of the same underlying and contract terms is in euros; the others are in dollars.
+        return {'reference': base[:1] + base[2:], 'mutated': self.holdout(base, currency='EUR'), 'probe': base}
+
+    def conflicting_providers(self, base):
+        first = base[1]['quoteInput']['quotes'][0]
+        out = self.holdout(base, quotes=[first, {**first, 'id': 'd', 'sourceId': 'second-book', 'bid': '7', 'ask': '8'}])
+        out[1]['displayedContracts'] = {key: {'bid': 1, 'ask': 1} for key in ('c', 'd')}
+        return {'reference': base, 'mutated': out}
+
+    def missing_observation(self, base):
+        # The 2026 frame. The 2027 frame moves up; nothing says that a year is absent.
+        return {'reference': base, 'mutated': base[:1] + base[2:]}
+
+    def provider_fallback(self, base):
+        return {'reference': base, 'mutated': self.quote(base, sourceId='substitute-book', bid='5.2'),
+                'identity': 'substitute-book', 'marker': None}
+
+
+class FundedPaper(Route):
+    inner_class = leakage.FundedPaper
+    not_applicable = {
+        'stale': 'time buckets carry no date: an old book cannot be told from a new one',
+        'conflicting_providers': 'one book per bucket: a second book for the same bucket cannot be expressed',
+        'altered_history': SINGLE,
+    }
+
+    def sale(self, base, change):
+        out = deepcopy(base)
+        change(out['orders'][0]['bookReplay'])
+        return out
+
+    def currency_geography(self, base):
+        return {'reference': base, 'mutated': self.sale(base, lambda replay: replay['order'].update(currency='EUR'))}
+
+    def missing_observation(self, base):
+        return {'reference': base, 'mutated': self.sale(base, lambda replay: replay.update(book=replay['book'][:3]))}
+
+    def provider_fallback(self, base):
+        return {'reference': base, 'mutated': self.inner.base(sale_bid='97'), 'marker': None}
+
+
+class PaperPortfolio(Route):
+    inner_class = leakage.PaperPortfolio
+    not_applicable = {'altered_history': 'every valuation is computed from its own snapshot: no earlier reading in the input'}
+
+    def is_flagged(self, raw, reference_raw):
+        return bool(raw['valuations'][1]['reasons'])
+
+    def second(self, base, marks=None, **change):
+        out = deepcopy(base)
+        value = out['valuations'][1]
+        value.update(change)
+        if marks is not None:
+            value['marks'] = marks(value['marks'][0])
+        return out
+
+    def stale(self, base):
+        # Declared rule: maxMarkAgeDays 0. The valuation is withheld with its reason.
+        return {'reference': base, 'mutated': self.second(base, lambda m: [{**m, 'observedOn': '2025-02-03', 'availableOn': '2025-02-03'}])}
+
+    def currency_geography(self, base):
+        euros = self.inner.deposit(700)
+        euros['currency'] = 'EUR'
+        return {'reference': base, 'mutated': self.inner.adding(base, euros), 'probe': self.inner.adding(base, self.inner.deposit(700))}
+
+    def conflicting_providers(self, base):
+        return {'reference': base, 'mutated': self.second(base, lambda m: [m, {**m, 'unitPriceMinor': '12000'}])}
+
+    def missing_observation(self, base):
+        return {'reference': base, 'mutated': self.second(base, lambda m: [])}
+
+    def provider_fallback(self, base):
+        return {'reference': base, 'mutated': self.second(base, lambda m: [{**m, 'unitPriceMinor': '11100'}], snapshotId='substitute-snapshot'),
+                'identity': 'substitute-snapshot', 'marker': None}
+
+
+ADAPTERS = (GFM01Direct, GFM01Calendar, GFM01Factor, GFM68Prepared, GFM68Direct, GFM67, GFM04, GFM05, GFM63, GFM63PointInTime, GFM54, GFM52,
+            GFM53, GFM55, GFM51, GFM02, GFM61, GFM01NamedReplay, GFM04CurveInputs, GFM09, Int08Regression, CreditVintages,
+            MarketReplayWindows, OptionFrames, FundedPaper, PaperPortfolio)
 
 
 # Table ----------------------------------------------------------------------------------------------------------
@@ -586,9 +870,9 @@ M68 = {'stale': FLAGGED, 'currency_geography': NA, 'altered_history': NA, 'missi
        'provider_fallback': SOURCE}
 
 TABLE = {
-    # The bridge has no indicator month inside the target quarter and says the estimate is unavailable.
-    'GF-M01 direct nowcast': {'stale': FLAGGED, **M01},
-    'GF-M01 release calendar': {'stale': FLAGGED, **M01},
+    # The estimate is unavailable with or without the old month; informationSet.observationsUsed counts it, no field names its age.
+    'GF-M01 direct nowcast': {'stale': AGE, **M01},
+    'GF-M01 release calendar': {'stale': AGE, **M01},
     # The factor model extrapolates four quarters and completes; only currentQuarterObservedMonths shows zero.
     'GF-M01 factor bridge': {'stale': AGE, **M01},
     'GF-M68 prepared (point-in-time) route': M68,
@@ -610,13 +894,18 @@ TABLE = {
         # The later row replaces the earlier one in the quote book.
         'conflicting_providers': owner(U, 'Q1'),
         'altered_history': NA, 'missing_observation': FLAGGED, 'provider_fallback': SOURCE},
+    'GF-M63 point-in-time replay': {
+        # A year-old quote precedes its own trading date, and two quotes available at the same time have no order.
+        'control': CONTROL, 'stale': refused('quote_available_before_its_trading_date'), 'currency_geography': NA,
+        'conflicting_providers': refused('two_quotes_for_one_contract_became_available_together'),
+        'altered_history': NA, 'missing_observation': FLAGGED, 'provider_fallback': SOURCE},
     'GF-M54 purged replay': {
         'control': CONTROL, 'stale': refused('shifted_source'), 'currency_geography': NA,
         # Rows are read by position: the first of two rows for one bar wins without a word.
         'conflicting_providers': owner('ignored', 'Q1'),
         'altered_history': NA, 'missing_observation': refused('shifted_source'), 'provider_fallback': SOURCE},
     'GF-M52 nested replay': {
-        'control': CONTROL, 'stale': refused('source_clock_or_order'), 'currency_geography': NA,
+        'control': CONTROL, 'stale': AGE, 'currency_geography': NA,
         'conflicting_providers': refused('source_clock_or_order'), 'altered_history': NA,
         'missing_observation': refused('HELD_RETURN_MISSING'), 'provider_fallback': SOURCE},
     'GF-M53 event replay': {
@@ -635,6 +924,39 @@ TABLE = {
     'GF-M61 merger availability': {
         'control': CONTROL, 'stale': FLAGGED, 'currency_geography': NA, 'conflicting_providers': refused('DUPLICATE_ID'),
         'altered_history': NA, 'missing_observation': refused('no_public_announcement'), 'provider_fallback': SOURCE},
+    'GF-M01 named replay baseline': {
+        # The baseline reads series and period only. A euro-area row counts as the US one (#1244 owns the direct route's case).
+        'control': CONTROL, 'stale': AGE, 'currency_geography': SILENT,
+        # Two values under one vintage: the first in the file wins without a word.
+        'conflicting_providers': owner('ignored', 'Q1'),
+        'altered_history': NA, 'missing_observation': SILENT, 'provider_fallback': SOURCE},
+    'GF-M04 curve inputs': {
+        'control': CONTROL, 'stale': FLAGGED, 'currency_geography': NA, 'conflicting_providers': refused('Overlapping_ECB_vintages'),
+        'altered_history': NA, 'missing_observation': SILENT, 'provider_fallback': SOURCE},
+    'GF-M09 vendor incident replay': {
+        'control': CONTROL, 'stale': FLAGGED, 'currency_geography': NA, 'conflicting_providers': refused('EVIDENCE_DATE_CONFLICT'),
+        'altered_history': NA, 'missing_observation': FLAGGED, 'provider_fallback': SOURCE},
+    'INT-08 as-of regression': {
+        'control': CONTROL, 'stale': AGE, 'currency_geography': NA, 'conflicting_providers': refused('ambiguous_visible_vintage'),
+        'altered_history': NA, 'missing_observation': FLAGGED, 'provider_fallback': SOURCE},
+    'Credit vintage admission': {
+        # Features must not be later than the loan; nothing limits how old they are.
+        'control': CONTROL, 'stale': AGE, 'currency_geography': NA, 'conflicting_providers': FLAGGED,
+        'altered_history': NA, 'missing_observation': FLAGGED, 'provider_fallback': SOURCE},
+    'Market replay windows': {
+        # A year between calibration and replay is accepted, and the output does not mention it.
+        'control': CONTROL, 'stale': owner('ignored', 'Q1'), 'currency_geography': NA,
+        'conflicting_providers': refused('REPLAY_OBSERVATION_CONFLICT'), 'altered_history': FLAGGED,
+        'missing_observation': FLAGGED, 'provider_fallback': SOURCE},
+    'Option replay frames': {
+        'control': CONTROL, 'stale': refused('OPTION_REPLAY_CLOCK'), 'currency_geography': SILENT, 'conflicting_providers': FLAGGED,
+        'altered_history': NA, 'missing_observation': SILENT, 'provider_fallback': SOURCE},
+    'Funded paper replay': {
+        'control': CONTROL, 'stale': NA, 'currency_geography': refused('PAPER_CURRENCY_CONTEXT'), 'conflicting_providers': NA,
+        'altered_history': NA, 'missing_observation': refused('PAPER_CLOCK_MISMATCH'), 'provider_fallback': SOURCE},
+    'Paper portfolio valuations': {
+        'control': CONTROL, 'stale': FLAGGED, 'currency_geography': refused('UNKNOWN_CURRENCY'), 'conflicting_providers': refused('DUPLICATE_ROW'),
+        'altered_history': NA, 'missing_observation': FLAGGED, 'provider_fallback': SOURCE},
 }
 
 # Does the output name the substitute, and show its clock? None: the input has no such field to carry.
@@ -642,9 +964,13 @@ EXPOSURE = {
     'GF-M01 direct nowcast': (None, False), 'GF-M01 release calendar': (None, False), 'GF-M01 factor bridge': (None, False),
     'GF-M68 prepared (point-in-time) route': (False, False), 'GF-M68 direct screen': (None, None),
     'GF-M67 ranking walk-forward': (True, False), 'GF-M04 ECB vintages': (None, True), 'GF-M05 source vintage': (True, True),
-    'GF-M63 calendar rule replay': (False, False), 'GF-M54 purged replay': (True, None), 'GF-M52 nested replay': (False, False),
+    'GF-M63 calendar rule replay': (False, False), 'GF-M63 point-in-time replay': (False, False),
+    'GF-M54 purged replay': (True, None), 'GF-M52 nested replay': (False, False),
     'GF-M53 event replay': (False, False), 'GF-M55 release replay': (False, False), 'GF-M51 trend experiment': (None, None),
     'GF-M02 portfolio experiment': (None, None), 'GF-M61 merger availability': (None, False),
+    'GF-M01 named replay baseline': (None, True), 'GF-M04 curve inputs': (None, True), 'GF-M09 vendor incident replay': (True, True),
+    'INT-08 as-of regression': (True, False), 'Credit vintage admission': (None, True), 'Market replay windows': (True, None),
+    'Option replay frames': (False, None), 'Funded paper replay': (None, None), 'Paper portfolio valuations': (True, None),
 }
 
 # TypeScript twins -------------------------------------------------------------------------------------------------
@@ -730,10 +1056,59 @@ class RouteTableTests(unittest.TestCase):
                          'regenerate with: python3 test_provider_integrity_routes.py --write-twins')
 
 
-class SeededFaultTests(unittest.TestCase):
-    """A changed treatment moves the cell. Applied to a scratch adapter; no producer is edited."""
+@contextmanager
+def changed_producer(name, old, new):
+    """The module ``name`` with one passage replaced, in memory only, for imports made inside the block."""
+    real = importlib.import_module(name)
+    source = Path(real.__file__).read_text()
+    if source.count(old) != 1:
+        raise AssertionError(f'{name}: the seeded passage occurs {source.count(old)} times')
+    copy = ModuleType(name)
+    copy.__dict__.update(__file__=real.__file__, __package__=real.__package__)
+    with mock.patch.dict(sys.modules, {name: copy}):
+        exec(compile(source.replace(old, new), real.__file__, 'exec'), copy.__dict__)
+        yield copy
 
-    def test_seeded_change_per_family(self):
+
+class SeededFaultTests(unittest.TestCase):
+    """A changed input and a changed producer each move the cell. The producer change is a copy in memory; no file is edited."""
+
+    def test_seeded_producer_fault_per_family(self):
+        nowcast, repeated = 'gefi_quant.macro_nowcast', "raise NumericalError('DUPLICATE_VINTAGE', f'releases.{i}')"
+        seeds = {
+            # The maximum quote age is not checked: the old mark has the fresh mark's price, so nothing shows its age.
+            'stale': (GFM61, 'gefi_quant.merger_arbitrage', '(cutoff - quote_date).days > max_quote_age', 'False', 'ignored'),
+            # The discharge port is taken from the request, not from the report, so another port's cargo counts here.
+            'currency_geography': (GFM05, 'gfm05_source_vintage', 'record = vintage["observation"]\n        arrival',
+                                   'vintage = {**vintage, "observation": {**vintage["observation"], '
+                                   '"dischargePort": partition["dischargePort"]}}\n'
+                                   '        record = vintage["observation"]\n        arrival', 'used'),
+            # The first of two values for one vintage wins without a word.
+            'conflicting_providers': (GFM01Direct, nowcast, repeated, 'continue', 'ignored'),
+            # The quarter average reads its last month only, so a rewritten January is not seen.
+            'altered_history': (GFM01Direct, nowcast, 'sum(values, F(0)) / len(values), len(values)', 'values[-1], len(values)', 'ignored'),
+            # A held asset without a return counts as zero.
+            'missing_observation': (GFM52, 'gefi_quant.cross_sectional_reversion',
+                                    'raise NumericalError("HELD_RETURN_MISSING", f"{a}@{when[t + 1]}")', 'continue', 'used'),
+            # The first vintage is read instead of the latest one, so the substitute is not seen.
+            'provider_fallback': (GFM01Direct, nowcast, 'frozen[key] = visible[-1]', 'frozen[key] = visible[0]', 'ignored'),
+        }
+        self.assertEqual(set(seeds), set(FAMILIES) - {'control'})
+        for family, (cls, name, old, new, expected) in seeds.items():
+            route = cls()
+            spec = getattr(route, family)(route.base())
+            with self.subTest(family=family, entry=route.name):
+                recorded = TABLE[route.name][family][0]
+                self.assertEqual(route.outcome(spec['mutated'], spec['reference'])[0], recorded)
+                with changed_producer(name, old, new) as copy:
+                    # The merger replay binds its producer when it is imported; the other routes import theirs per call.
+                    with (mock.patch.object(route.inner.replay, 'merger_arbitrage', copy.merger_arbitrage)
+                          if cls is GFM61 else nullcontext()):
+                        found = route.outcome(spec['mutated'], spec['reference'])[0]
+                self.assertNotEqual(found, recorded)
+                self.assertEqual(found, expected)
+
+    def test_seeded_input_change_per_family(self):
         def without(kind, key):
             def edit(route, request):
                 out = deepcopy(request)

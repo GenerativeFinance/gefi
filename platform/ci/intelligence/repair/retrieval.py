@@ -2,7 +2,8 @@
 
 from collections import Counter
 
-from intelligence.repair.history import DIGEST, OBSERVATION, REPAIR, SHA, Target, _matches, verify_observation, verify_repair
+from intelligence.repair.history import (DIGEST, OBSERVATION, REPAIR, SHA, Target, _matches, failing_revisions,
+                                         verify_observation, verify_repair)
 from intelligence.repo_index import index
 
 RANK = {"independently_reproduced_correction": 0, "unsuccessful_repair": 1, "merged_fix": 2, "proposed_fix": 3,
@@ -58,13 +59,13 @@ def retrieve(lessons, *, target: Target, revision, admitted, revoked, locate, li
                     excluded["revoked_evidence"] += 1
                     continue
                 observed_revision = body["before"]["revision"]
-                if body["state"] == "unsuccessful_repair" and body["target"] == vars(target):
-                    failed.add(body["after"]["revision"])
             elif receipt.get("schema") == OBSERVATION:
                 body = verify_observation(receipt)
                 observed_revision = body["attribution"]["sha"]
             else:
                 raise ValueError("receipt_invalid")
+            if body["target"] == vars(target):
+                failed |= failing_revisions(body)
             if observed_revision != revision or lesson["locator"] != current or body["target"] != vars(target):
                 excluded["context_mismatch"] += 1
                 continue

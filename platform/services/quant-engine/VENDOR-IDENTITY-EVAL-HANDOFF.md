@@ -58,3 +58,14 @@ Gates for integrated acceptance:
 - #67: CI tiers and collected-test enforcement.
 
 No TypeScript/UI integration is included.
+
+## Declarations (#122)
+
+`declarations/vendor-identity-eval-merges-1.0.0.json` declares `evaluate_identity_merges`. `declarations/vendor-identity-eval-alias-replay-1.0.0.json` declares `replay_alias_incidents`. Both entries belong to version `vendor-identity-eval-1.0.0`, and the producer is unchanged. `evaluation/tests/test_evaluator_declarations_a.py` replays the examples, checks the hand-worked values and every refusal code, and sends seeded random inputs through the schemas.
+
+Known defects, listed in the declarations:
+- `replay_alias_incidents` raises an untyped `OverflowError` for a checkpoint near year 1 or year 9999. The input schema admits checkpoint years 0012 to 9988 only.
+- A tax id with no letters or digits, such as `-`, becomes an empty key. Unrelated vendors with such tax ids are then paired as merge candidates. The cause is in `vendor-risk-1.0.0`.
+- The replay's run time grows with the square of the number of labelled pairs. One run took 32 seconds for the maximum of 20,000 pairs.
+
+No study has measured either entry. The registered incident replay is inconclusive and measured `vendor-risk-1.0.0`.
