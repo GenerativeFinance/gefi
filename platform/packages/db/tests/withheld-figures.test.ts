@@ -81,6 +81,13 @@ describe.skipIf(!url)("every request that shows a figure of one result", () => {
   }, 180_000);
   afterAll(async () => { vi.useRealTimers(); await repository?.close(); await admin?.end(); });
 
+  /** What `/data/setup` says about the ledger behind the result, beside what using it does (#1537). */
+  async function agrees(answers: Record<string, Answer>, calculate: true | string[], outside: true | string[]) {
+    const { files } = (await call("finance", "GET", `${root}/dataset-setup/datasets/ledger/uses`)).body, said = Object.fromEntries(files[0].uses.map((row: { purpose: string; allowed: boolean; reasons: string[] }) => [row.purpose, row.allowed || row.reasons]));
+    expect(said).toMatchObject({ calculate, send_outside: outside });
+    for (const name of ["the result", "the same calculation again", "the report", "the funding need"]) expect([name, answers[name]!.shows.length > 0]).toEqual([name, calculate === true]);
+    for (const name of ["the copy, for its reader", "the application's export"]) expect([name, answers[name]!.shows.length > 0]).toEqual([name, outside === true]);
+  }
   /** Try every request again while `end` holds, put things back, and check that they answer as before. */
   async function during(end: () => Promise<unknown>, lift: () => Promise<unknown>) {
     await end();
@@ -97,7 +104,8 @@ describe.skipIf(!url)("every request that shows a figure of one result", () => {
     expect(Object.entries(answers).filter(([, answer]) => ![200, 403, 409].includes(answer.status)).map(([name, answer]) => `${name}: ${answer.status}`)).toEqual([]);
   }
 
-  it("answers every request while the permission holds, and names the ones that show a figure", () => {
+  it("answers every request while the permission holds, and names the ones that show a figure", async () => {
+    await agrees(before, true, true);
     expect(figures.length).toBeGreaterThan(30);
     expect(Object.entries(before).filter(([, answer]) => answer.status !== 200).map(([name]) => name)).toEqual([]);
     expect(showing(before)).toEqual(["the run", "the result", "the result, for a reader", "the explanation", "one review", "the reviewed export", "the same calculation again", "the report", "the report, for its reviewer", "the report's files",
@@ -109,7 +117,9 @@ describe.skipIf(!url)("every request that shows a figure of one result", () => {
   }, 60_000);
 
   it("withholds every figure once the permission has expired", async () => {
-    withheld(await during(async () => vi.useFakeTimers({ toFake: ["Date"], now: new Date("2099-01-02T00:00:00Z") }), async () => vi.useRealTimers()));
+    let expired: unknown;
+    withheld(await during(async () => vi.useFakeTimers({ toFake: ["Date"], now: new Date("2099-01-02T00:00:00Z") }), async () => { expired = (await call("finance", "GET", `${root}/dataset-setup/datasets/ledger/uses`)).body.files[0].uses; vi.useRealTimers(); }));
+    expect(expired).toMatchObject([{ purpose: "calculate", allowed: false, reasons: ["terms_expired"] }, {}, { purpose: "send_outside", allowed: false, reasons: ["terms_expired"] }, { allowed: false }]);
   }, 60_000);
 
   async function lost(end: string, lift: string) {
@@ -134,6 +144,7 @@ describe.skipIf(!url)("every request that shows a figure of one result", () => {
   // Last, because nothing brings these figures back.
   it("withholds every figure for good when the provider withdraws the data", async () => {
     await withdrawLedger(repository);
-    withheld(await ask());
+    const answers = await ask();
+    withheld(answers); await agrees(answers, ["terms_ended"], ["terms_ended"]);
   }, 60_000);
 });

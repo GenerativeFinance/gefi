@@ -14,14 +14,15 @@ import { LEDGER_FIELDS } from "@gefi/schemas/domain/ledger-upload";
 import { z } from "zod";
 import type { AppEnv } from "./index.js";
 import { AccessError, type Principal } from "./authorization.js";
-import { currentDatasetPolicy, sourceRegister, storeDataset, storePolicy, type DatasetServices } from "./dataset-rights.js";
+import { currentDatasetPolicy, snapshotSource, sourceRegister, storeDataset, storePolicy, type DatasetServices } from "./dataset-rights.js";
+import { usesOf } from "./dataset-uses.js";
 import { createDomainAccess, scopedDomainId, type VerifiedDomainPrincipal } from "./domain-access.js";
 import { datasetAuthority, resolveProjectGrants } from "./project-admission.js";
 import { mayWriteData } from "./sender-rights.js";
 
 /** The institution itself, as the provider of what it knows about its own business. */
 export const OWN_DATA = "own-data";
-const SOURCE = "tenant-supplied", MAX_DATASETS = 100, MAX_DAYS = 5 * 366, DAY = 86_400_000;
+const SOURCE = "tenant-supplied", MAX_DATASETS = 100, MAX_FILES = 50, MAX_DAYS = 5 * 366, DAY = 86_400_000;
 const KINDS = { ledger: LEDGER_FIELDS.map(name => ({ name, type: name === "amount" ? "number" as const : "string" as const, unit: "none" })), dated: DATED_FIELDS.map(name => ({ name, type: "string" as const, unit: "none" })) };
 const Uuid = z.uuid().transform(value => value.toLowerCase());
 const Terms = z.strictObject({ permittedUses: z.array(DataPolicy.shape.permittedUses.element).min(1).max(5), permittedOutputs: z.array(DataPolicy.shape.permittedOutputs.element).min(1).max(5),
@@ -85,6 +86,18 @@ export function createDatasetSetup(repository: Repository, principal: VerifiedDo
 
   return {
     read: (projectId: string) => run(projectId, overview),
+    /** What the terms allow for each accepted file of a dataset at this moment, newest first. */
+    uses: (projectId: string, datasetId: string) => run(projectId, tx => {
+      const { state, scope, now } = tx, dataset = datasetsOf(tx).find(row => row.id === datasetId);
+      if (!dataset) throw new AccessError(404, "not_found");
+      const { policy } = currentDatasetPolicy(state, scope, dataset.id), sources = sourceRegister(services.sources);
+      const files = state.datasetSnapshots.filter(row => row.organizationId === organizationId && row.projectId === projectId && row.datasetId === scopedDomainId(projectId, dataset.id)).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || (a.id < b.id ? -1 : 1));
+      return { projectId, datasetId, decidedAt: now.toISOString(), terms: policy && { version: policy.body.version, sha256: policy.policyDigest, expiresAt: policy.body.expiresAt },
+        askedOf: dataset.providerId === OWN_DATA ? "sender" as const : "operator" as const, files: files.slice(0, MAX_FILES).map(row => {
+          const { id, asOf } = row.body as { id: string; asOf: string }, from = snapshotSource(state, scope, id);
+          return { snapshotId: id, snapshotSha256: row.snapshotDigest, asOf, acceptedAt: row.createdAt.toISOString(), uses: usesOf(state, scope, id, policy?.body ?? null, from.status === "recorded" ? sources.get(from.sourceId) ?? null : null, now) };
+        }), more: files.length > MAX_FILES };
+    }),
     sender: (projectId: string, raw: unknown) => run(projectId, tx => {
       if (!manages(tx)) throw new AccessError(403, "dataset_setup_manager_required");
       const { userId, may, until } = SenderInput.parse(raw), rows = senderRows(tx), row = rows.find(entry => entry.userId === userId), expiresAt = until ? new Date(until) : null;
@@ -162,6 +175,7 @@ export function registerDatasetSetupRoutes(app: Hono<AppEnv>, repository: Reposi
   };
   const key = (c: Context<AppEnv>) => { const given = c.req.header("idempotency-key") ?? ""; if (!/^[A-Za-z0-9:_-]{1,128}$/.test(given)) throw new Error("idempotency_key_required"); return given; };
   app.get(base, c => serve(c, (service, project) => service.read(project)));
+  app.get(`${base}/datasets/:datasetId/uses`, c => serve(c, (service, project) => service.uses(project, c.req.param("datasetId"))));
   app.post(`${base}/senders`, limit, c => serve(c, async (service, project) => service.sender(project, await c.req.json())));
   app.post(`${base}/datasets`, limit, c => serve(c, async (service, project) => service.create(project, key(c), await c.req.json()), 201));
   app.post(`${base}/datasets/:datasetId/terms`, limit, c => serve(c, async (service, project) => service.terms(project, c.req.param("datasetId"), key(c), await c.req.json()), 201));

@@ -121,7 +121,7 @@ export function isDatasetUploadRoute(method: string, path: string) {
 
 /** An institution's own datasets, their terms and who may send files (#1536). The service checks project grants and who manages the project. */
 export function isDatasetSetupRoute(method: string, path: string) {
-  return method === "GET" && /^\/v1\/projects\/[^/]+\/dataset-setup$/.test(path) ||
+  return method === "GET" && /^\/v1\/projects\/[^/]+\/dataset-setup(?:\/datasets\/[^/]+\/uses)?$/.test(path) ||
     method === "POST" && /^\/v1\/projects\/[^/]+\/dataset-setup\/(?:senders|datasets(?:\/[^/]+\/terms)?)$/.test(path);
 }
 
