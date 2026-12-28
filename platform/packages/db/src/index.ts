@@ -1,6 +1,8 @@
 export * from "./schema";
 export * from "./repository";
+export * from "./operator-report";
 export * from "./tenant-client";
+export { databaseBusy } from "./connection-limits";
 export * from "./migration-state";
 export * from "./personal-store";
 
