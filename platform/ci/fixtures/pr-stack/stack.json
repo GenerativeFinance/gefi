@@ -1,0 +1,641 @@
+{
+ "schema": "gefi.pr-stack-snapshot.v1",
+ "repository": "acme/app",
+ "default_branch": "main",
+ "required": "Platform / Required",
+ "captured_at": "2026-01-02T00:00:00Z",
+ "main": {
+  "start": "m2",
+  "end": "m2"
+ },
+ "branches": {
+  "old-name": null,
+  "solo": "s1"
+ },
+ "commits": {
+  "m0": [],
+  "m1": [
+   "m0"
+  ],
+  "m2": [
+   "m1"
+  ],
+  "a1": [
+   "m1"
+  ],
+  "a2": [
+   "a1"
+  ],
+  "b1": [
+   "m1"
+  ],
+  "j1": [
+   "m2",
+   "a1"
+  ],
+  "j2": [
+   "j1",
+   "b1"
+  ],
+  "d1": [
+   "a1"
+  ],
+  "e1": [
+   "b1"
+  ],
+  "f1": [
+   "b1"
+  ],
+  "s1": [
+   "m1"
+  ],
+  "s2": [
+   "s1"
+  ],
+  "g1": [
+   "m2"
+  ],
+  "r1": [
+   "m1"
+  ],
+  "r2": [
+   "m1"
+  ],
+  "h1": [
+   "m1"
+  ],
+  "k1": [
+   "m1"
+  ],
+  "z2": [
+   "z1"
+  ],
+  "n1": [
+   "m1",
+   "a2"
+  ],
+  "n2": [
+   "n1",
+   "b1"
+  ]
+ },
+ "gaps": [],
+ "conflicts": [],
+ "holds": [
+  {
+   "pr": 11,
+   "kind": "security",
+   "reason": "independent review is open",
+   "source": "https://example.test/11"
+  }
+ ],
+ "prs": [
+  {
+   "number": 1,
+   "title": "Already merged by another branch",
+   "state": "open",
+   "merged": false,
+   "draft": false,
+   "base": {
+    "ref": "main",
+    "sha": "m0"
+   },
+   "head": {
+    "repo": "acme/app",
+    "ref": "one",
+    "sha": "m1"
+   },
+   "merge_commit_sha": null,
+   "mergeable_state": "clean",
+   "labels": [],
+   "mentions": [],
+   "checks": [],
+   "reviews": [],
+   "files": []
+  },
+  {
+   "number": 10,
+   "title": "Child that moved on after the join",
+   "state": "open",
+   "merged": false,
+   "draft": false,
+   "base": {
+    "ref": "main",
+    "sha": "m1"
+   },
+   "head": {
+    "repo": "acme/app",
+    "ref": "a",
+    "sha": "a2"
+   },
+   "merge_commit_sha": null,
+   "mergeable_state": "clean",
+   "labels": [],
+   "mentions": [],
+   "checks": [
+    {
+     "name": "Platform / Required",
+     "app": "github-actions",
+     "workflow": "CI",
+     "event": "pull_request",
+     "status": "completed",
+     "conclusion": "failure",
+     "head_sha": "a2",
+     "run_id": 100,
+     "job_id": 10,
+     "attempt": 1,
+     "started_at": "2026-01-01T10:00:00Z",
+     "url": "https://example.test/100/10"
+    }
+   ],
+   "reviews": [],
+   "files": [
+    "app/a.py"
+   ]
+  },
+  {
+   "number": 11,
+   "title": "Child held in full",
+   "state": "open",
+   "merged": false,
+   "draft": false,
+   "base": {
+    "ref": "main",
+    "sha": "m1"
+   },
+   "head": {
+    "repo": "acme/app",
+    "ref": "b",
+    "sha": "b1"
+   },
+   "merge_commit_sha": null,
+   "mergeable_state": "clean",
+   "labels": [],
+   "mentions": [],
+   "checks": [
+    {
+     "name": "Platform / Required",
+     "app": "github-actions",
+     "workflow": "CI",
+     "event": "pull_request",
+     "status": "completed",
+     "conclusion": "success",
+     "head_sha": "b1",
+     "run_id": 100,
+     "job_id": 11,
+     "attempt": 1,
+     "started_at": "2026-01-01T10:00:00Z",
+     "url": "https://example.test/100/11"
+    },
+    {
+     "name": "Platform / Required",
+     "app": "github-actions",
+     "workflow": "CI",
+     "event": "pull_request",
+     "status": "queued",
+     "conclusion": null,
+     "head_sha": "b1",
+     "run_id": 100,
+     "job_id": 12,
+     "attempt": 2,
+     "started_at": "2026-01-01T12:00:00Z",
+     "url": "https://example.test/100/12"
+    }
+   ],
+   "reviews": [],
+   "files": [
+    "packages/db/drizzle/0075_b.sql",
+    "app/b.py"
+   ],
+   "patch_id": "p-b"
+  },
+  {
+   "number": 20,
+   "title": "Green join",
+   "state": "open",
+   "merged": false,
+   "draft": false,
+   "base": {
+    "ref": "main",
+    "sha": "m2"
+   },
+   "head": {
+    "repo": "acme/app",
+    "ref": "join",
+    "sha": "j2"
+   },
+   "merge_commit_sha": null,
+   "mergeable_state": "clean",
+   "labels": [],
+   "mentions": [
+    10,
+    11,
+    25
+   ],
+   "checks": [
+    {
+     "name": "Platform / Required",
+     "app": "github-actions",
+     "workflow": "CI",
+     "event": "pull_request",
+     "status": "completed",
+     "conclusion": "success",
+     "head_sha": "j2",
+     "run_id": 100,
+     "job_id": 20,
+     "attempt": 1,
+     "started_at": "2026-01-01T10:00:00Z",
+     "url": "https://example.test/100/20"
+    }
+   ],
+   "reviews": [],
+   "files": [
+    "app/a.py",
+    "app/b.py",
+    "packages/db/drizzle/0075_b.sql"
+   ]
+  },
+  {
+   "number": 21,
+   "title": "Built on the older child",
+   "state": "open",
+   "merged": false,
+   "draft": false,
+   "base": {
+    "ref": "a",
+    "sha": "a1"
+   },
+   "head": {
+    "repo": "acme/app",
+    "ref": "d",
+    "sha": "d1"
+   },
+   "merge_commit_sha": null,
+   "mergeable_state": "clean",
+   "labels": [],
+   "mentions": [],
+   "checks": [
+    {
+     "name": "Platform / Required",
+     "app": "github-actions",
+     "workflow": "CI",
+     "event": "pull_request",
+     "status": "completed",
+     "conclusion": "success",
+     "head_sha": "d1",
+     "run_id": 100,
+     "job_id": 21,
+     "attempt": 1,
+     "started_at": "2026-01-01T10:00:00Z",
+     "url": "https://example.test/100/21"
+    }
+   ],
+   "reviews": [],
+   "files": []
+  },
+  {
+   "number": 22,
+   "title": "Built on the current child",
+   "state": "open",
+   "merged": false,
+   "draft": false,
+   "base": {
+    "ref": "b",
+    "sha": "b1"
+   },
+   "head": {
+    "repo": "acme/app",
+    "ref": "e",
+    "sha": "e1"
+   },
+   "merge_commit_sha": null,
+   "mergeable_state": "clean",
+   "labels": [],
+   "mentions": [],
+   "checks": [
+    {
+     "name": "Other",
+     "app": "github-actions",
+     "workflow": "CI",
+     "event": "pull_request",
+     "status": "completed",
+     "conclusion": "success",
+     "head_sha": "e1",
+     "run_id": 100,
+     "job_id": 22,
+     "attempt": 1,
+     "started_at": "2026-01-01T10:00:00Z",
+     "url": "https://example.test/100/22"
+    }
+   ],
+   "reviews": [],
+   "files": []
+  },
+  {
+   "number": 23,
+   "title": "Its base branch was renamed",
+   "state": "open",
+   "merged": false,
+   "draft": false,
+   "base": {
+    "ref": "old-name",
+    "sha": "b1"
+   },
+   "head": {
+    "repo": "acme/app",
+    "ref": "f",
+    "sha": "f1"
+   },
+   "merge_commit_sha": null,
+   "mergeable_state": "clean",
+   "labels": [],
+   "mentions": [],
+   "checks": [
+    {
+     "name": "Platform / Required",
+     "app": "github-actions",
+     "workflow": "CI",
+     "event": "pull_request",
+     "status": "completed",
+     "conclusion": "success",
+     "head_sha": "f1",
+     "run_id": 100,
+     "job_id": 23,
+     "attempt": 1,
+     "started_at": "2026-01-01T10:00:00Z",
+     "url": "https://example.test/100/23"
+    }
+   ],
+   "reviews": [],
+   "files": []
+  },
+  {
+   "number": 24,
+   "title": "Its base has no pull request",
+   "state": "open",
+   "merged": false,
+   "draft": false,
+   "base": {
+    "ref": "solo",
+    "sha": "s1"
+   },
+   "head": {
+    "repo": "acme/app",
+    "ref": "s",
+    "sha": "s2"
+   },
+   "merge_commit_sha": null,
+   "mergeable_state": "clean",
+   "labels": [],
+   "mentions": [],
+   "checks": null,
+   "reviews": [],
+   "files": []
+  },
+  {
+   "number": 25,
+   "title": "child held in full",
+   "state": "open",
+   "merged": false,
+   "draft": false,
+   "base": {
+    "ref": "main",
+    "sha": "m2"
+   },
+   "head": {
+    "repo": "acme/app",
+    "ref": "g",
+    "sha": "g1"
+   },
+   "merge_commit_sha": null,
+   "mergeable_state": "clean",
+   "labels": [],
+   "mentions": [],
+   "checks": [
+    {
+     "name": "Platform / Required",
+     "app": "look-alike",
+     "workflow": null,
+     "event": "pull_request",
+     "status": "completed",
+     "conclusion": "success",
+     "head_sha": "g1",
+     "run_id": 100,
+     "job_id": 25,
+     "attempt": 1,
+     "started_at": "2026-01-01T10:00:00Z",
+     "url": "https://example.test/100/25"
+    }
+   ],
+   "reviews": [],
+   "files": [
+    "app/b.py"
+   ],
+   "patch_id": "p-b"
+  },
+  {
+   "number": 26,
+   "title": "Cycle, first half",
+   "state": "open",
+   "merged": false,
+   "draft": false,
+   "base": {
+    "ref": "y",
+    "sha": "r2"
+   },
+   "head": {
+    "repo": "acme/app",
+    "ref": "x",
+    "sha": "r1"
+   },
+   "merge_commit_sha": null,
+   "mergeable_state": "clean",
+   "labels": [],
+   "mentions": [],
+   "checks": [],
+   "reviews": [],
+   "files": []
+  },
+  {
+   "number": 27,
+   "title": "Cycle, second half",
+   "state": "open",
+   "merged": false,
+   "draft": false,
+   "base": {
+    "ref": "x",
+    "sha": "r1"
+   },
+   "head": {
+    "repo": "acme/app",
+    "ref": "y",
+    "sha": "r2"
+   },
+   "merge_commit_sha": null,
+   "mergeable_state": "clean",
+   "labels": [],
+   "mentions": [],
+   "checks": [],
+   "reviews": [],
+   "files": []
+  },
+  {
+   "number": 28,
+   "title": "A fork that uses a branch name of this repository",
+   "state": "open",
+   "merged": false,
+   "draft": true,
+   "base": {
+    "ref": "main",
+    "sha": "m1"
+   },
+   "head": {
+    "repo": "someone/app",
+    "ref": "a",
+    "sha": "h1"
+   },
+   "merge_commit_sha": null,
+   "mergeable_state": "clean",
+   "labels": [],
+   "mentions": [],
+   "checks": [],
+   "reviews": [],
+   "files": []
+  },
+  {
+   "number": 29,
+   "title": "Shares nothing with its base",
+   "state": "open",
+   "merged": false,
+   "draft": false,
+   "base": {
+    "ref": "b",
+    "sha": "b1"
+   },
+   "head": {
+    "repo": "acme/app",
+    "ref": "k",
+    "sha": "k1"
+   },
+   "merge_commit_sha": null,
+   "mergeable_state": "clean",
+   "labels": [],
+   "mentions": [],
+   "checks": [
+    {
+     "name": "Platform / Required",
+     "app": "github-actions",
+     "workflow": "CI",
+     "event": "pull_request",
+     "status": "completed",
+     "conclusion": "success",
+     "head_sha": "k0",
+     "run_id": 100,
+     "job_id": 29,
+     "attempt": 1,
+     "started_at": "2026-01-01T10:00:00Z",
+     "url": "https://example.test/100/29"
+    }
+   ],
+   "reviews": [],
+   "files": [
+    "packages/db/drizzle/0075_k.sql"
+   ]
+  },
+  {
+   "number": 30,
+   "title": "Only part of its history was fetched",
+   "state": "open",
+   "merged": false,
+   "draft": false,
+   "base": {
+    "ref": "main",
+    "sha": "m1"
+   },
+   "head": {
+    "repo": "acme/app",
+    "ref": "z",
+    "sha": "z2"
+   },
+   "merge_commit_sha": null,
+   "mergeable_state": "clean",
+   "labels": [],
+   "mentions": [],
+   "checks": [
+    {
+     "name": "Platform / Required",
+     "app": "github-actions",
+     "workflow": "CI",
+     "event": "pull_request",
+     "status": "completed",
+     "conclusion": "cancelled",
+     "head_sha": "z2",
+     "run_id": 100,
+     "job_id": 30,
+     "attempt": 1,
+     "started_at": "2026-01-01T10:00:00Z",
+     "url": "https://example.test/100/30"
+    }
+   ],
+   "reviews": [],
+   "files": []
+  },
+  {
+   "number": 31,
+   "title": "Two parents: holds two children itself",
+   "state": "open",
+   "merged": false,
+   "draft": true,
+   "base": {
+    "ref": "main",
+    "sha": "m1"
+   },
+   "head": {
+    "repo": "acme/app",
+    "ref": "n",
+    "sha": "n2"
+   },
+   "merge_commit_sha": null,
+   "mergeable_state": "clean",
+   "labels": [],
+   "mentions": [],
+   "checks": [
+    {
+     "name": "Platform / Required",
+     "app": "github-actions",
+     "workflow": "CI",
+     "event": "pull_request",
+     "status": "completed",
+     "conclusion": "success",
+     "head_sha": "n2",
+     "run_id": 100,
+     "job_id": 31,
+     "attempt": 1,
+     "started_at": "2026-01-01T10:00:00Z",
+     "url": "https://example.test/100/31"
+    }
+   ],
+   "reviews": [
+    {
+     "user": "rev",
+     "state": "CHANGES_REQUESTED",
+     "commit_id": "n1",
+     "submitted_at": "2026-01-01T09:00:00Z"
+    },
+    {
+     "user": "rev",
+     "state": "APPROVED",
+     "commit_id": "n1",
+     "submitted_at": "2026-01-01T10:00:00Z"
+    },
+    {
+     "user": "rev",
+     "state": "COMMENTED",
+     "commit_id": "n2",
+     "submitted_at": "2026-01-01T11:00:00Z"
+    }
+   ],
+   "files": []
+  }
+ ]
+}
