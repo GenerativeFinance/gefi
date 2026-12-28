@@ -12,6 +12,8 @@
   "reason": "When this record was built, this was the version whose experiment result is admitted.",
   "others": [
    {"file":"vendor-dependencies-1.0.0.json","example":"vendor-dependencies-1.0.0-example.json"},
+   {"file":"vendor-identity-eval-alias-replay-1.0.0.json","example":"vendor-identity-eval-alias-replay-1.0.0-example.json"},
+   {"file":"vendor-identity-eval-merges-1.0.0.json","example":"vendor-identity-eval-merges-1.0.0-example.json"},
    {"file":"vendor-identity-review-1.0.0.json","example":"vendor-identity-review-1.0.0-example.json"},
    {"file":"vendor-risk-1.0.0.json","example":"vendor-risk-1.0.0-example.json"},
    {"file":"vendor-risk-1.1.0.json","example":"vendor-risk-1.1.0-example.json"}
@@ -130,11 +132,30 @@
    ]
   },
   {
+   "versions": ["vendor-identity-eval-1.0.0"],
+   "items": [
+    {"text":"Merging vendor records, combining spend, or changing an approval on the result.","source":5,"place":"prohibitedUses[0]"},
+    {"text":"Reporting the rates as identity-resolution accuracy on real vendor files.","source":5,"place":"prohibitedUses[1]"},
+    {"text":"Accepting the rule for use because it beats the baseline here. No acceptance threshold is registered.","source":5,"place":"prohibitedUses[2]"},
+    {"text":"Use on real vendor records without separate authorization.","source":5,"place":"prohibitedUses[3]"},
+    {"text":"Reading the merge scenarios as a point-in-time backtest or as incident-prediction performance.","source":5,"place":"prohibitedUses[4]"}
+   ]
+  },
+  {
+   "versions": ["vendor-identity-eval-1.0.0"],
+   "items": [
+    {"text":"Merging vendor records, combining spend, or changing an approval on the result.","source":6,"place":"prohibitedUses[0]"},
+    {"text":"Reporting the rates as identity-resolution accuracy on real vendor files.","source":6,"place":"prohibitedUses[1]"},
+    {"text":"Accepting the rule for use because it beats the baseline here. No acceptance threshold is registered.","source":6,"place":"prohibitedUses[2]"},
+    {"text":"Use on real vendor records without separate authorization.","source":6,"place":"prohibitedUses[3]"}
+   ]
+  },
+  {
    "versions": ["vendor-risk-1.1.0"],
    "items": [
-    {"text":"Approving, rejecting or terminating a vendor without a human reviewer's decision.","source":5,"place":"prohibitedUses[0]"},
-    {"text":"Presenting a score as an assurance, certification or probability of failure.","source":5,"place":"prohibitedUses[1]"},
-    {"text":"Use on real vendor records, or in a production or automated workflow, without separate authorization.","source":5,"place":"prohibitedUses[2]"}
+    {"text":"Approving, rejecting or terminating a vendor without a human reviewer's decision.","source":7,"place":"prohibitedUses[0]"},
+    {"text":"Presenting a score as an assurance, certification or probability of failure.","source":7,"place":"prohibitedUses[1]"},
+    {"text":"Use on real vendor records, or in a production or automated workflow, without separate authorization.","source":7,"place":"prohibitedUses[2]"}
    ]
   }
  ],
@@ -154,6 +175,8 @@
   {"path":"platform/services/quant-engine/declarations/vendor-risk-1.2.0.json","sha256":"ee0ce315fdb588232f7b7f2b5b7aed1ef48853b65aa10de24b81a8167aa32398"},
   {"path":"platform/services/quant-engine/declarations/vendor-risk-1.2.0-example.json","sha256":"6c0a7c0a402df275da2dd8e858db16323c4c8cddb10f77d93dcad791562b8b99"},
   {"path":"platform/services/quant-engine/declarations/vendor-dependencies-1.0.0.json","sha256":"eb2a2bdc60ce6b129dc0e8b92a87ecf091c9d64c31e2bc18ae1fefdf03d006f5"},
+  {"path":"platform/services/quant-engine/declarations/vendor-identity-eval-alias-replay-1.0.0.json","sha256":"21602f59b876c9dc81fd51f6b33dc60ebc8d079f97dca298c5ee512b164f6c31"},
+  {"path":"platform/services/quant-engine/declarations/vendor-identity-eval-merges-1.0.0.json","sha256":"d5533243ecaec9d41f9b8d3c736191b16bbb48c3c75b23db7328ac3ce72b9492"},
   {"path":"platform/services/quant-engine/declarations/vendor-risk-1.1.0.json","sha256":"b231b556ac8a9caeeae57c92c803f667cbeec5d701279f08d2b833be9b275213"}
  ]
 }

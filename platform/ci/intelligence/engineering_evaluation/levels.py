@@ -96,6 +96,9 @@ def _score(plan, rows):
         actual[case] = row
     if set(actual) != set(expected):
         raise Denied("qualification_observations_missing")
+    # Row order means nothing, so a second order must not give the same results a second evidence digest.
+    if list(actual) != list(expected):
+        raise Denied("qualification_observation_order_invalid")
     # A case that checks nothing would otherwise be hidden by the aggregate denominators.
     if any(not limit for case in plan.cases for limit in
            (case.regressions_to_check, case.claims_to_check, case.evidence_to_check)):

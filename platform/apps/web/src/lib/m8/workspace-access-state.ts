@@ -5,11 +5,33 @@
  */
 import { signInHref } from "./organization-sign-in.ts";
 
-export type AccessOutcome = "current" | "signed_out" | "expired" | "denied" | "unavailable" | "offline";
+export type AccessOutcome = "current" | "signed_out" | "expired" | "denied" | "unavailable" | "offline" | AccessReason;
+
+/** Refusals the service names itself, by the code it returns. Any other code is dropped and only the status is used. */
+export type AccessReason = "mfa_required" | "session_revoked" | "identity_unavailable";
+const REASONS: Record<string, { status: number; reason: AccessReason }> = {
+  mfa_required: { status: 401, reason: "mfa_required" },
+  session_revoked: { status: 401, reason: "session_revoked" },
+  identity_verifier_unavailable: { status: 503, reason: "identity_unavailable" },
+};
+
+/** The reason for a service code, only where the code arrives with its own status. */
+export function accessReason(status: number | null, code: unknown): AccessReason | null {
+  const known = typeof code === "string" && Object.hasOwn(REASONS, code) ? REASONS[code] : null;
+  return known && known.status === status ? known.reason : null;
+}
+
+/** The `error` code of a refused answer, or null. Never throws: an unreadable body leaves the status to decide. */
+export async function refusalCode(response: Response): Promise<string | null> {
+  const body = (await response.json().catch(() => null)) as { error?: unknown } | null;
+  return typeof body?.error === "string" ? body.error : null;
+}
 
 /** status null means no answer arrived (a network error or an unreadable answer). */
-export function accessOutcome(status: number | null, { online, hadSession }: { online: boolean; hadSession: boolean }): AccessOutcome {
+export function accessOutcome(status: number | null, { online, hadSession }: { online: boolean; hadSession: boolean }, code: string | null = null): AccessOutcome {
   if (!online) return "offline";
+  const reason = accessReason(status, code);
+  if (reason) return reason;
   if (status !== null && status >= 200 && status < 300) return "current";
   if (status === 401) return hadSession ? "expired" : "signed_out";
   if (status === 403) return "denied";
@@ -22,6 +44,7 @@ export function formatCheckedAt(date: Date): string {
   return `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())} UTC`;
 }
 
+const kept = (hint: string | null) => (hint ? ` The address keeps ${hint} for your return.` : "");
 const projects = (count: number) => `${count} ${count === 1 ? "project" : "projects"}`;
 
 export type AccessMessage =
@@ -29,6 +52,7 @@ export type AccessMessage =
   | { kind: "signed_out" }
   | { kind: "expired"; hint: string | null }
   | { kind: "denied" }
+  | { kind: AccessReason; hint: string | null }
   | { kind: "unavailable"; hint: string | null }
   | { kind: "offline"; hint: string | null; checkedAt: Date | null }
   | { kind: "invalid"; projectCount: number }
@@ -52,6 +76,12 @@ export function accessMessage(state: AccessMessage): string {
         : "Your session has ended. You were signed in earlier. For your protection nothing from that session is shown. Sign in through your organization to continue.";
     case "denied":
       return "This session does not have workspace access. You are signed in, but your organization has not given you a GeFi workspace membership. Ask your organization administrator to confirm your GeFi profile and workspace membership, then check access again.";
+    case "mfa_required":
+      return `Your organization requires multi-factor sign-in. This sign-in did not show that a second factor was used, so no project is shown.${kept(state.hint)} Turn on multi-factor sign-in with your identity provider, then sign in again. If you already use it, ask your organization administrator to check the requirement.`;
+    case "session_revoked":
+      return `This session is no longer open. You may have signed out elsewhere, an administrator may have ended it, your membership may have changed, or it may have expired; the service does not say which.${kept(state.hint)} Sign in again. If that is refused, ask your organization administrator.`;
+    case "identity_unavailable":
+      return `Your sign-in could not be checked. The identity service did not answer, so nothing was decided about your access.${kept(state.hint)} No demo user or demo data is shown in its place. Check access again in a few minutes.`;
     case "unavailable":
       return state.hint
         ? `The workspace access service is unavailable. The service did not answer, so your projects are unknown: not zero, and not refused. The address keeps ${state.hint}; no project, role or next step is shown.`
@@ -126,12 +156,17 @@ export function serviceHeader(view: ServiceSessionView, path: string): ServiceHe
       return { ...plain, identity: "Signed out", action: signIn, announce: "Header: signed out." };
     case "expired":
       return { ...plain, identity: "Signed out", action: signIn, announce: "Header: session ended, signed out, no project selected." };
+    case "session_revoked":
+      return { ...plain, identity: "Signed out", action: signIn, announce: "Header: session closed, signed out, no project selected." };
+    case "mfa_required":
+      return { ...plain, identity: "Multi-factor sign-in needed", action: signIn, announce: "Header: multi-factor sign-in needed." };
     case "offline":
       return { ...plain, identity: "Offline", action: onAccessPage ? null : { label: "Check project access", href: ACCESS },
         announce: "Header: offline, session not checked." };
     case "denied":
       return { ...plain, identity: "No workspace membership", action: onAccessPage ? null : { label: "See project access", href: ACCESS },
         announce: "Header: no workspace membership." };
+    case "identity_unavailable":
     case "unavailable":
       return { ...plain, identity: "Session not confirmed", action: onAccessPage ? null : { label: "See project access", href: ACCESS },
         announce: "Header: session not confirmed." };

@@ -10,6 +10,7 @@ import type { MeasureKind, OwnerRole, RecordedDate, RecordedReason } from "../mo
 export const MEASURE_FILES: Readonly<Record<string, () => Promise<{ default: unknown }>>> = Object.freeze({
   "GF-M01": () => import("./gf-m01.json"),
   "GF-M02": () => import("./gf-m02.json"),
+  "GF-M03": () => import("./gf-m03.json"),
   "GF-M04": () => import("./gf-m04.json"),
   "GF-M05": () => import("./gf-m05.json"),
   "GF-M06": () => import("./gf-m06.json"),

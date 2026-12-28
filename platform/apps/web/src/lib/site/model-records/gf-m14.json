@@ -11,6 +11,11 @@
   "chosenBy": "admitted",
   "reason": "When this record was built, this was the version whose experiment result is admitted.",
   "others": [
+   {"file":"payment-arrivals-1.1.0.json","example":"payment-arrivals-1.1.0-example.json"},
+   {"file":"payment-calendar-arrivals-1.0.0.json","example":"payment-calendar-arrivals-1.0.0-example.json"},
+   {"file":"payment-calendar-schedule-1.0.0.json","example":"payment-calendar-schedule-1.0.0-example.json"},
+   {"file":"payment-route-eval-availability-1.0.0.json","example":"payment-route-eval-availability-1.0.0-example.json"},
+   {"file":"payment-route-eval-settlement-1.0.0.json","example":"payment-route-eval-settlement-1.0.0-example.json"},
    {"file":"payment-router-fee-tiers-1.0.0.json","example":"payment-router-fee-tiers-1.0.0-example.json"},
    {"file":"payment-tier-route-eval-1.0.0.json","example":"payment-tier-route-eval-1.0.0-example.json"}
   ],
@@ -135,11 +140,44 @@
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
  "otherProhibitedUse": [
   {
+   "versions": ["payment-arrivals-1.1.0","payment-calendar-1.0.0"],
+   "items": [
+    {"text":"Authorising, starting or sending a payment.","source":4,"place":"prohibitedUses[0]"},
+    {"text":"Quoting a settlement date to a customer as a guarantee.","source":4,"place":"prohibitedUses[1]"},
+    {"text":"Reading the schedule as a delay prediction.","source":4,"place":"prohibitedUses[2]"},
+    {"text":"Reporting the on-time rate as expected performance on real payments.","source":4,"place":"prohibitedUses[3]"}
+   ]
+  },
+  {
+   "versions": ["payment-calendar-1.0.0"],
+   "items": [
+    {"text":"Authorising, starting or sending a payment.","source":6,"place":"prohibitedUses[0]"},
+    {"text":"Quoting a settlement date to a customer as a guarantee.","source":6,"place":"prohibitedUses[1]"},
+    {"text":"Reading the schedule as a delay prediction.","source":6,"place":"prohibitedUses[2]"}
+   ]
+  },
+  {
+   "versions": ["payment-route-eval-1.0.0"],
+   "items": [
+    {"text":"Authorising, starting or sending a payment.","source":7,"place":"prohibitedUses[0]"},
+    {"text":"Reporting the shares as the uptime of a real provider.","source":7,"place":"prohibitedUses[1]"},
+    {"text":"Treating sanctionsCleared as a sanctions screening result.","source":7,"place":"prohibitedUses[2]"}
+   ]
+  },
+  {
+   "versions": ["payment-route-eval-1.0.0"],
+   "items": [
+    {"text":"Authorising, starting or sending a payment.","source":8,"place":"prohibitedUses[0]"},
+    {"text":"Reporting the coverage rate as a calibrated probability for future payments.","source":8,"place":"prohibitedUses[1]"},
+    {"text":"Reading a positive or negative difference from nominal coverage as a pass or a fail. No threshold is registered.","source":8,"place":"prohibitedUses[2]"}
+   ]
+  },
+  {
    "versions": ["payment-router-fee-tiers-1.0.0","payment-tier-route-eval-1.0.0"],
    "items": [
-    {"text":"Authorising, initiating, transmitting or settling a payment.","source":4,"place":"prohibitedUses[0]"},
-    {"text":"Treating the eligibility flags as a sanctions or compliance screen, or a result as a quote, savings or settlement guarantee.","source":4,"place":"prohibitedUses[1]"},
-    {"text":"Production or automated use, or use on real provider terms, without separate authorization.","source":4,"place":"prohibitedUses[2]"}
+    {"text":"Authorising, initiating, transmitting or settling a payment.","source":9,"place":"prohibitedUses[0]"},
+    {"text":"Treating the eligibility flags as a sanctions or compliance screen, or a result as a quote, savings or settlement guarantee.","source":9,"place":"prohibitedUses[1]"},
+    {"text":"Production or automated use, or use on real provider terms, without separate authorization.","source":9,"place":"prohibitedUses[2]"}
    ]
   }
  ],
@@ -167,6 +205,11 @@
   {"path":"platform/services/quant-engine/declarations/payment-router-1.0.0.json","sha256":"83825020dd12c52bbfb6d742a7084280cc0b1bb9add55d1ac8d64836cf14a518"},
   {"path":"platform/services/quant-engine/declarations/payment-router-1.0.0-example.json","sha256":"656c89c799b8c142980ae81730d0a4c987ecac1f831e59eb099d42c6d596c8f3"},
   {"path":"platform/services/quant-engine/tests/test_payment_quote_identity.py","sha256":"e593a3d46de0af487f134b7c038ee9859c98def12db8bdb7a9ee52a73efa470f"},
+  {"path":"platform/services/quant-engine/declarations/payment-arrivals-1.1.0.json","sha256":"0fd1df0d9fae4b2e77e7659441497068739a82566b276f5428b2be063dc270f3"},
+  {"path":"platform/services/quant-engine/declarations/payment-calendar-arrivals-1.0.0.json","sha256":"c28eea0e2bcc0f7ad23638433fb3aa5ebc4a519aa831e18ffef9906450f57399"},
+  {"path":"platform/services/quant-engine/declarations/payment-calendar-schedule-1.0.0.json","sha256":"755ee96a7f8b6f55a0457e7d10951679d5b4acb3fe131f2015665a462b16b673"},
+  {"path":"platform/services/quant-engine/declarations/payment-route-eval-availability-1.0.0.json","sha256":"b006063ba3e5bb71f3c7d5e4bc34fbbdc93c1c94ecd4f5bcbf9d6aee134ecbed"},
+  {"path":"platform/services/quant-engine/declarations/payment-route-eval-settlement-1.0.0.json","sha256":"bd80441230e453f7f7a9e1bacb76670581b7615074f52f0fdbfd75d794f50aa4"},
   {"path":"platform/services/quant-engine/declarations/payment-router-fee-tiers-1.0.0.json","sha256":"7d9ac613e9164463c49b41c11df97e2b87c9347139b59be080ca7680cafa324c"},
   {"path":"platform/services/quant-engine/declarations/payment-tier-route-eval-1.0.0.json","sha256":"b91d674e731e50f72f263350d7c4e5733284b1de99f85b267a10646b6ba8178c"}
  ]

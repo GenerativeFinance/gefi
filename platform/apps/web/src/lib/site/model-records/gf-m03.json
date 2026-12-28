@@ -10,7 +10,10 @@
   "source": 0,
   "chosenBy": "admitted",
   "reason": "When this record was built, this was the version whose experiment result is admitted.",
-  "others": [{"file":"filing-sentiment-1.0.0.json","example":"filing-sentiment-1.0.0-example.json"}],
+  "others": [
+   {"file":"filing-sentiment-1.0.0.json","example":"filing-sentiment-1.0.0-example.json"},
+   {"file":"sentiment-calibration-1.0.0.json","example":"sentiment-calibration-1.0.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/filing_sentiment_110.py","entry":"gefi_quant.filing_sentiment_110.analyse_filing"}
  },
  "question": {"state":"absent","sentence":"No research question is recorded for this model yet."},
@@ -108,6 +111,15 @@
    {"text":"Using a word list or a filing without the right to do so.","source":0,"place":"prohibitedUses[2]"}
   ]
  },
+ "otherProhibitedUse": [
+  {
+   "versions": ["sentiment-calibration-1.0.0"],
+   "items": [
+    {"text":"Evidence that a sentiment score predicts returns or has investment value.","source":2,"place":"prohibitedUses[0]"},
+    {"text":"Release or approval of a classifier without a registered experiment on a permitted corpus.","source":2,"place":"prohibitedUses[1]"}
+   ]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -126,6 +138,7 @@
  "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
  "sources": [
   {"path":"platform/services/quant-engine/declarations/filing-sentiment-1.1.0.json","sha256":"14decd3fdce61f44da543f68393a6ae05414002ca29456fb8ded0efbac256977"},
-  {"path":"platform/services/quant-engine/declarations/filing-sentiment-1.1.0-example.json","sha256":"29d50b659f8420e647c5782721438d0ef471cba6eae6254f6061c6990e12af52"}
+  {"path":"platform/services/quant-engine/declarations/filing-sentiment-1.1.0-example.json","sha256":"29d50b659f8420e647c5782721438d0ef471cba6eae6254f6061c6990e12af52"},
+  {"path":"platform/services/quant-engine/declarations/sentiment-calibration-1.0.0.json","sha256":"03a5660d6e9136278192d07069ed4b3683dd84afd7adc1fedf4424d19cb00374"}
  ]
 }

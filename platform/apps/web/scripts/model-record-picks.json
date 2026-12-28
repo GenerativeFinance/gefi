@@ -2,7 +2,13 @@
  "schemaVersion": 1,
  "models": {
   "GF-M01": {
-   "version": {"file":"macro-factor-bridge-1.0.0.json","chosenBy":"only"},
+   "version": {
+    "file": "macro-factor-bridge-1.0.0.json",
+    "chosenBy": "hand",
+    "reason": "Seven versions were declared when this record was built. The recorded test of made-up quarters measured this one, the newest calculation that has such a test. The versions numbered 1.1.0 give the same estimates and also say how old the input is. The versions numbered 2.0.0 take published figures of a real place and refuse those of another place. The others use a simpler calculation or build the calendar of publications.",
+    "measuredIn": ["platform/evaluation/protocols/gfm01-factor-walk-forward-v1.json"],
+    "others": ["macro-factor-bridge-1.1.0.json", "macro-factor-bridge-2.0.0.json", "macro-nowcast-1.1.0.json", "macro-nowcast-2.0.0.json", "macro-release-calendar-1.1.0.json", "macro-release-calendar-2.0.0.json"]
+   },
    "question": [{"kind":"study","file":"platform/evaluation/protocols/gfm01-factor-walk-forward-v1.json"}],
    "outputs": [
     {"path":"estimate","label":"Estimate for the target quarter","kind":"percent","unit":"units.target"},
@@ -76,7 +82,7 @@
    }
   },
   "GF-M03": {
-   "version": {"file":"filing-sentiment-1.1.0.json","chosenBy":"admitted","others":["filing-sentiment-1.0.0.json"]},
+   "version": {"file":"filing-sentiment-1.1.0.json","chosenBy":"admitted","others": ["filing-sentiment-1.0.0.json", "sentiment-calibration-1.0.0.json"]},
    "outputs": [
     {"path":"aggregates.netTone","label":"Net tone of the text","kind":"number","unit":"units.netTone"},
     {"path":"spans","label":"Sentences marked, each with its evidence words","kind":"rows"},
@@ -279,9 +285,9 @@
    "version": {
     "file": "credit-oracle-1.0.0.json",
     "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded credit studies measured this one. The other version changes only how an empty optional answer is treated.",
-    "measuredIn": ["platform/evaluation/protocols/gfm06-credit-calibration-v1.json","platform/evaluation/protocols/gfm06-policy-threshold-sensitivity-v1.json"],
-    "others": ["credit-oracle-missing-1.0.0.json"]
+    "reason": "Three versions were declared when this record was built. The recorded credit studies measured this one. The version credit-oracle-missing-1.0.0 changes only how an empty optional answer is treated, and credit-oracle-bounded-1.0.0 refuses inputs that are too large to calculate.",
+    "measuredIn": ["platform/evaluation/protocols/gfm06-credit-calibration-v1.json", "platform/evaluation/protocols/gfm06-policy-threshold-sensitivity-v1.json"],
+    "others": ["credit-oracle-bounded-1.0.0.json", "credit-oracle-missing-1.0.0.json"]
    },
    "question": [
     {"kind":"readers"},
@@ -503,7 +509,7 @@
    }
   },
   "GF-M09": {
-   "version": {"file": "vendor-risk-1.2.0.json", "chosenBy": "admitted", "others": ["vendor-dependencies-1.0.0.json", "vendor-identity-review-1.0.0.json", "vendor-risk-1.0.0.json", "vendor-risk-1.1.0.json"]},
+   "version": {"file": "vendor-risk-1.2.0.json", "chosenBy": "admitted", "others": ["vendor-dependencies-1.0.0.json", "vendor-identity-eval-alias-replay-1.0.0.json", "vendor-identity-eval-merges-1.0.0.json", "vendor-identity-review-1.0.0.json", "vendor-risk-1.0.0.json", "vendor-risk-1.1.0.json"]},
    "question": [{"kind":"readers"},{"kind":"study","file":"platform/evaluation/gfm_protocols/GF-M09.json","at":"researchQuestion.question"}],
    "outputs": [
     {"path":"vendors[1].compositeScore","label":"Risk score of each vendor","kind":"ratio","unit":"units.scores","exampleLabel":"Risk score of the second vendor"},
@@ -543,9 +549,9 @@
    "version": {
     "file": "fraud-graph-1.0.0.json",
     "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded fraud study measured this one, which scores accounts. The other version scores one payment with the same rule.",
+    "reason": "Three versions were declared when this record was built. The recorded fraud study measured this one, which scores accounts. The version fraud-graph-transaction-1.0.0 scores one payment with the same rule, and fraud-graph-escalation-1.0.0 says which payments a chosen policy sends to a person.",
     "measuredIn": ["platform/evaluation/protocols/gfm10-fraud-graph-v1.json"],
-    "others": ["fraud-graph-transaction-1.0.0.json"]
+    "others": ["fraud-graph-escalation-1.0.0.json", "fraud-graph-transaction-1.0.0.json"]
    },
    "question": [{"kind":"study","file":"platform/evaluation/protocols/gfm10-fraud-graph-v1.json"},{"kind":"use_case","at":"triage-fraud-alerts","model":"fraud-graph"}],
    "outputs": [
@@ -586,9 +592,9 @@
    "version": {
     "file": "tm-explainer-claim-review-1.0.0.json",
     "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built, and no recorded study measured either of them. This one is described because a recorded check of its input and output was run on it. The newer version keeps the same findings and also checks the name of the other party in a draft.",
+    "reason": "Seven versions were declared when this record was built. No recorded study measured tm-explainer-claim-review-1.1.0 or this one. This one is described because a recorded check of its input and output was run on it. The newer version keeps the same findings and also checks the name of the other party in a draft. The other versions do not explain an alert. They test the checker, or compare it with the work of analysts.",
     "measuredIn": ["platform/evaluation/results/s06-tm-claim-declaration/observed.json"],
-    "others": ["tm-explainer-claim-review-1.1.0.json"]
+    "others": ["tm-explainer-claim-review-1.1.0.json", "tm-grounding-eval-1.0.0.json", "tm-grounding-eval-1.1.0.json", "tm-review-metrics-checker-robustness-1.0.0.json", "tm-review-metrics-review-log-1.0.0.json", "tm-review-metrics-typology-1.0.0.json"]
    },
    "question": [
     {"kind":"research","file":"research/transaction-monitoring-explainer/RESEARCH.md","quote":"Its highest-value job is to reduce the work required to reconstruct why an existing monitoring rule or alert fired."},
@@ -630,9 +636,9 @@
    "version": {
     "file": "claim-anomaly-1.0.0.json",
     "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded photo reuse study measured this one. The other version only adds a field that names who decides.",
+    "reason": "Eight versions were declared when this record was built. The recorded photo reuse study measured this one. The version claim-anomaly-1.1.0 only adds a field that names who decides. The other versions do not screen claims. They test the marked regions, photo fingerprints and scores that another program supplies.",
     "measuredIn": ["platform/evaluation/protocols/gfm12-claim-image-reuse-v1.json"],
-    "others": ["claim-anomaly-1.1.0.json"]
+    "others": ["claim-anomaly-1.1.0.json", "claim-image-eval-hash-robustness-1.0.0.json", "claim-image-eval-localisation-1.0.0.json", "claim-image-eval-hash-robustness-1.1.0.json", "claim-image-eval-localisation-1.1.0.json", "claim-score-eval-1.0.0.json", "claim-score-eval-1.1.0.json"]
    },
    "question": [
     {"kind":"study","file":"platform/evaluation/GFM12-CLAIM-IMAGE-REUSE.md","quote":"On a declared synthetic population of insurance claims with rendered photos, does the claim-anomaly screen find more reused photos across claims with a perceptual-hash near-duplicate threshold than with the exact-hash baseline?"},
@@ -711,7 +717,7 @@
    }
   },
   "GF-M14": {
-   "version": {"file": "payment-router-1.0.0.json", "chosenBy": "admitted", "others": ["payment-router-fee-tiers-1.0.0.json", "payment-tier-route-eval-1.0.0.json"]},
+   "version": {"file": "payment-router-1.0.0.json", "chosenBy": "admitted", "others": ["payment-arrivals-1.1.0.json", "payment-calendar-arrivals-1.0.0.json", "payment-calendar-schedule-1.0.0.json", "payment-route-eval-availability-1.0.0.json", "payment-route-eval-settlement-1.0.0.json", "payment-router-fee-tiers-1.0.0.json", "payment-tier-route-eval-1.0.0.json"]},
    "question": [{"kind":"study","file":"platform/evaluation/protocols/gfm14-payment-routing-v1.json"}],
    "outputs": [
     {"path":"recommendedRoute.landedAmountMinor","label":"Amount that arrives","kind":"minor_units","unit":"units.amounts"},
@@ -750,9 +756,9 @@
    "version": {
     "file": "kyb-graph-1.0.0.json",
     "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded name matching study measured this one. The other version only changes how equal match scores are treated.",
+    "reason": "Nine versions were declared when this record was built. The recorded name matching study measured this one. The version kyb-graph-1.1.0 only changes how equal match scores are treated. The other versions list control links, compare the answers of reviewers, or show what changes when old registry records are left out.",
     "measuredIn": ["platform/evaluation/protocols/gfm15-kyb-entity-resolution-v1.json"],
-    "others": ["kyb-graph-1.1.0.json"]
+    "others": ["kyb-graph-1.1.0.json", "kyb-review-metrics-control-1.0.0.json", "kyb-review-metrics-paths-1.0.0.json", "kyb-review-metrics-reviewers-1.0.0.json", "kyb-source-freshness-assessment-1.0.0.json", "kyb-source-freshness-cases-1.0.0.json", "kyb-source-freshness-assessment-1.1.0.json", "kyb-source-freshness-cases-1.1.0.json"]
    },
    "question": [{"kind":"study","file":"platform/evaluation/protocols/gfm15-kyb-entity-resolution-v1.json"}],
    "outputs": [
@@ -790,7 +796,13 @@
    }
   },
   "GF-M16": {
-   "version": {"file":"tax-residency-1.0.0.json","chosenBy":"only"},
+   "version": {
+    "file": "tax-residency-1.0.0.json",
+    "chosenBy": "hand",
+    "reason": "Two versions were declared when this record was built. The recorded tests of days and limits measured this one. The newer version also lists the days spent outside the supplied countries, and changes no other result.",
+    "measuredIn": ["platform/evaluation/protocols/gfm16-boundary-matrix-v1.json"],
+    "others": ["tax-residency-1.1.0.json"]
+   },
    "outputs": [
     {"path":"outcome","label":"Result","kind":"status"},
     {"path":"residentJurisdiction","label":"Country of residence under the supplied rules","kind":"text"},
@@ -1758,7 +1770,11 @@
    }
   },
   "GF-M39": {
-   "version": {"file":"fund-cash-model-1.0.0.json","chosenBy":"routed","others":["fund-cash-1.0.0.json", "fund-cash-dispersion-1.0.0.json", "fund-cash-dispersion-1.1.0.json", "fund-cash-scenarios-1.0.0.json", "fund-cash-stress-1.0.0.json"]},
+   "version": {
+    "file": "fund-cash-model-1.0.0.json",
+    "chosenBy": "routed",
+    "others": ["fund-cash-1.0.0.json", "fund-cash-dispersion-1.0.0.json", "fund-cash-dispersion-1.1.0.json", "fund-cash-forecast-error-1.1.0.json", "fund-cash-reconciliation-1.1.0.json", "fund-cash-scenarios-1.0.0.json", "fund-cash-scenarios-forecast-error-1.0.0.json", "fund-cash-stress-1.0.0.json", "fund-cash-stress-reconciliation-1.0.0.json"]
+   },
    "question": [{"kind":"readers"},{"kind":"use_case","at":"fund-liquidity-planning","model":"fund-cash-flow-modeler"}],
    "outputs": [
     {"path":"cashFlowTable","label":"Cash flow of each period","kind":"rows"},
@@ -1958,9 +1974,9 @@
    "version": {
     "file": "renewable-1.1.0.json",
     "chosenBy": "hand",
-    "reason": "Two versions were declared when this record was built. The recorded study of a wind farm measured this one. The other version is a separate calculation for a power purchase contract.",
+    "reason": "Three versions were declared when this record was built. The recorded study of a wind farm measured this one. Of the other versions, renewable-ppa-project-1.0.0 is a separate calculation for a power purchase contract, and renewable-energy-ledger-1.0.0 shows where energy is lost.",
     "measuredIn": ["platform/evaluation/protocols/gfm44-renewable-v1-1-v1.json"],
-    "others": ["renewable-ppa-project-1.0.0.json"]
+    "others": ["renewable-energy-ledger-1.0.0.json", "renewable-ppa-project-1.0.0.json"]
    },
    "outputs": [
     {"path":"generation[0].generationMwh","label":"Energy made in each period","kind":"quantity","unit":"units","words":"energy is exact rational MWh","exampleLabel":"Energy made in the first year"},
@@ -3025,7 +3041,13 @@
    }
   },
   "GF-M67": {
-   "version": {"file":"multifactor-ranking-1.0.0.json","chosenBy":"only"},
+   "version": {
+    "file": "multifactor-ranking-1.0.0.json",
+    "chosenBy": "hand",
+    "reason": "Two versions were declared when this record was built. The recorded test over time measured this one. The newer version changes only how equal values are treated. Its file says that it was not studied.",
+    "measuredIn": ["platform/evaluation/protocols/gfm67-ranking-walk-forward-v1.json"],
+    "others": ["multifactor-ranking-1.1.0.json"]
+   },
    "question": [{"kind":"study","file":"platform/evaluation/protocols/gfm67-ranking-walk-forward-v1.json"}],
    "outputs": [
     {"path":"ranking[0].rank","label":"Place in the ranking","kind":"number","unit":"units.ranks","words":"rank is an ordinal competition rank, 1 for the highest score","exampleLabel":"Place of the first security"},

@@ -6,6 +6,7 @@
   {"path":"platform/services/quant-engine/tests/follow-on-observed.json","sha256":"9cebe889c72173dfabd6abf38ff79418fb2a86a876381b63d2db29b79fb12002"},
   {"path":"platform/services/quant-engine/tests/reference_studies/follow-on-portfolio-2026-12-04-observed.json","sha256":"1280d860e139eb2706ab576fbadf5541f14d41ebbb206ad1b520625e0925b8af"},
   {"path":"platform/services/quant-engine/tests/reference_studies/follow-on-preferred-2026-12-04-observed.json","sha256":"c80474e2e19622c7697c3f62b137a4578b9737f8566475d73f281696afe80ae1"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/follow-on-s04-2026-12-04-observed.json","sha256":"67444d9c2d32f11089c0420852111912b21bd6584770c546c89faab8e8edd73c"},
   {"path":"platform/services/quant-engine/tests/record_model_evidence.py","sha256":"b808da9edbef14be66e9b6aac5fc0d81fb06b990c813a6344e44c38ea6d2d35d"}
  ],
  "measures": [
@@ -60,10 +61,10 @@
    "basis": "example",
    "covers": {
     "text": "The clock ran from the call of the model's calculation until its result was ready. Reading the input and checking the result are not included.",
-    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":3,"place":"line 43"}
+    "stated": {"text":"started = time.perf_counter() observed = function(case[\"input\"]) elapsed = time.perf_counter() - started","source":4,"place":"line 43"}
    },
    "machine": {"state":"absent","sentence":"The computer is not recorded. The file records only the Python version."},
-   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":3,"place":"line 42"}]}
+   "runs": {"state":"recorded","text":"Each example was timed once.","facts":[{"label":"In the script","text":"for case in fixtures[\"cases\"]:","source":4,"place":"line 42"}]}
   }
  ],
  "unread": [],
@@ -71,7 +72,8 @@
  "testFiles": [
   {"id":"follow-on","name":null,"text":"passed","source":0,"place":"status","note":null,"stated":null},
   {"id":"follow-on-portfolio-2026-12-04","name":null,"text":"passed","source":1,"place":"status","note":null,"stated":null},
-  {"id":"follow-on-preferred-2026-12-04","name":null,"text":"passed","source":2,"place":"status","note":null,"stated":null}
+  {"id":"follow-on-preferred-2026-12-04","name":null,"text":"passed","source":2,"place":"status","note":null,"stated":null},
+  {"id":"follow-on-s04-2026-12-04","name":null,"text":"passed","source":3,"place":"status","note":null,"stated":null}
  ],
  "explained": [],
  "leftOut": []
