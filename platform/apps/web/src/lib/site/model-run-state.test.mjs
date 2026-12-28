@@ -290,7 +290,11 @@ test("the words are plain, offer nothing and make no claim that the platform can
   const own = [...words].filter((text) => !recordedIn(facts).some((item) => item.text === text));
   assert.ok(own.length > 20);
   const offer = /\b(?:request|contact|buy|price|cost|fee|sign up|book|order|soon|ready|approved)\b|[$€£]/i;
-  for (const text of own) assert.doesNotMatch(text, offer, text);
+  // A recorded version name is quoted as it is: "lease-buy-1.0.0" is not an offer. The words around it still count.
+  const versions = facts.api.flatMap((row) => [row.id.text, row.version.text]);
+  const unquoted = (text) => versions.reduce((rest, version) => rest.replaceAll(version, ""), text);
+  for (const text of own) assert.doesNotMatch(unquoted(text), offer, text);
+  assert.match(unquoted("Buy lease-buy-1.0.0 today"), offer);
   // Controls: the same scan finds a claim, and the word list finds an offer.
   assert.notEqual(scanText("Live in production", "visible.json", phrases).length, 0);
   assert.match("Request an environment", offer);

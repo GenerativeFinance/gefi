@@ -12,22 +12,35 @@ import { createApp } from "../../../apps/api/src/index.js";
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
 import { postgresRepository } from "../src/repository.js";
 
-// Models whose registered experiment passed, run in one project on their recorded synthetic study (#142, #154). Each needs
+// Models whose registered experiment passed, run in one project on their recorded synthetic study (#142, #143, #154, #155, #157, #158, #159). Each needs
 // its adopted evidence, its version and an activation, in that order. scripts/test-project-evidence.sh starts the database.
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (path: string) => readFileSync(join(root, path));
 const hash = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
 type Input = Record<string, unknown>;
 type Case = { id: string; input: Input; observed: Record<string, unknown> };
-type Model = { experiment: string; versionId: string; tag: string; study: string; blocked: { input: (cases: Case[]) => Input; reason: string } };
+type Model = { experiment: string; versionId: string; tag: string; study: string; passes?: string;
+  blocked?: { input: (cases: Case[]) => Input; reason: string } };
 const MODELS: Model[] = [
   { experiment: "GF-M29", versionId: "growth-equity-1_0_0", tag: "growth-equity-1.0.0", study: "growth-equity-2026-12-04",
     // Fees above the new money leave the company short of cash. The study holds this case.
     blocked: { input: cases => cases.find(entry => entry.id === "issuer-fees-exceed-cash")!.input, reason: "blocked_issuer_funding" } },
+  { experiment: "GF-M30", versionId: "ipo-1_0_0", tag: "ipo-1.0.0", study: "ipo-2026-12-04",
+    // The study's fee gap exists at the lower of two prices. With that price alone, no price pays the fees.
+    blocked: { input: cases => { const { input } = cases.find(entry => entry.id === "issuer-fixed-fee-gap")!;
+      return { ...input, pricePointsMinor: (input.pricePointsMinor as string[]).slice(0, 1) }; }, reason: "blocked_fee_funding" } },
   { experiment: "GF-M42", versionId: "project-finance-1_0_0", tag: "project-finance-1.0.0", study: "project-finance-2026-12-04",
     // Without revenue the loan payment due in 2027 is missed, and the terms do not say what follows. Not a study case.
     blocked: { input: cases => ({ ...cases[0]!.input, periods: (cases[0]!.input.periods as Input[]).map(period => ({ ...period, revenueMinor: "0" })) }),
       reason: "blocked_default_terms_required" } },
+  { experiment: "GF-M43", versionId: "infrastructure-1_0_0", tag: "infrastructure-1.0.0", study: "infrastructure-2026-12-04",
+    blocked: { input: cases => cases.find(entry => entry.id === "final-year-zero-utilisation")!.input, reason: "blocked_terminal_debt" } },
+  { experiment: "GF-M45", versionId: "re-development-1_0_0", tag: "re-development-1.0.0", study: "re-development-2026-12-04",
+    // A cash reserve that the project never reaches. Not a study case.
+    blocked: { input: cases => ({ ...cases[0]!.input, debt: { ...(cases[0]!.input.debt as Input), reserveCashMinor: "999999999" } }), reason: "blocked_funding" } },
+  { experiment: "GF-M46", versionId: "re-underwriting-1_0_0", tag: "re-underwriting-1.0.0", study: "real-estate-2026-12-04", passes: "funded_scenario",
+    blocked: { input: cases => cases.find(entry => entry.id === "exit-below-payoff")!.input, reason: "unfunded_scenario" } },
+  { experiment: "GF-M47", versionId: "lease-buy-1_0_0", tag: "lease-buy-1.0.0", study: "lease-buy-2026-12-04" },
 ];
 const casesOf = ({ study }: Model): Case[] => JSON.parse(read(`services/quant-engine/tests/reference_studies/${study}-observed.json`).toString()).cases;
 
@@ -117,12 +130,15 @@ if (!database) {
         }
         const { wire, output } = await outputOf(response);
         expect(output, id).toEqual(observed);
-        expect(wire, id).toMatchObject(observed.computationStatus === "computed" ? { status: "passed" } : { status: "blocked", reason: observed.computationStatus });
+        expect(wire, id).toMatchObject((observed.computationStatus ?? "computed") === (member.passes ?? "computed") ? { status: "passed" } : { status: "blocked", reason: observed.computationStatus });
         seen[wire.status as "passed" | "blocked"]++;
       }
       // A result that stops for missing funds or terms is kept, and never reads as passed.
-      const stopped = await outputOf(await run(member.blocked.input(cases)));
-      expect(stopped).toMatchObject({ wire: { status: "blocked", reason: member.blocked.reason }, output: { computationStatus: member.blocked.reason } });
+      if (member.blocked) {
+        const { wire, output } = await outputOf(await run(member.blocked.input(cases))), { reason } = member.blocked;
+        expect(wire).toMatchObject({ status: "blocked", reason });
+        expect(output).toMatchObject(member.experiment === "GF-M30" ? { priceSensitivity: [{ computationStatus: reason }] } : { computationStatus: reason });
+      }
       expect(await (await run(cases[0]!.input, true)).json()).toMatchObject({ result: { wire: { status: "blocked", reason: "UNSUPPORTED_CAPABILITY" } }, receipt: null });
       return seen;
     }
@@ -130,8 +146,23 @@ if (!database) {
     it("GF-M29 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[0]!)).toEqual({ passed: 4, blocked: 1, refused: 2 });
     }, 120_000);
+    it("GF-M30 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[1]!)).toEqual({ passed: 4, blocked: 0, refused: 3 });
+    }, 120_000);
     it("GF-M42 returns its recorded study's results", async () => {
-      expect(await runStudy(MODELS[1]!)).toEqual({ passed: 5, blocked: 0, refused: 2 });
+      expect(await runStudy(MODELS[2]!)).toEqual({ passed: 5, blocked: 0, refused: 2 });
+    }, 120_000);
+    it("GF-M43 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[3]!)).toEqual({ passed: 4, blocked: 1, refused: 2 });
+    }, 120_000);
+    it("GF-M45 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[4]!)).toEqual({ passed: 5, blocked: 0, refused: 2 });
+    }, 120_000);
+    it("GF-M46 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[5]!)).toEqual({ passed: 3, blocked: 2, refused: 2 });
+    }, 120_000);
+    it("GF-M47 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[6]!)).toEqual({ passed: 4, blocked: 0, refused: 2 });
     }, 120_000);
   });
 }

@@ -10,7 +10,12 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M25 Spin-off | `spin-off-1_0_0` | `spin-off-1.0.0.json` |
 | GF-M26 Carve-out | `carve-out-1_0_0` | `carve-out-1.0.0.json` |
 | GF-M29 Growth equity | `growth-equity-1_0_0` | `growth-equity-1.0.0.json` |
+| GF-M30 IPO | `ipo-1_0_0` | `ipo-1.0.0.json` |
 | GF-M42 Project finance | `project-finance-1_0_0` | `project-finance-1.0.0.json` |
+| GF-M43 Infrastructure | `infrastructure-1_0_0` | `infrastructure-1.0.0.json` |
+| GF-M45 Property development | `re-development-1_0_0` | `re-development-1.0.0.json` |
+| GF-M46 Property acquisition | `re-underwriting-1_0_0` | `re-underwriting-1.0.0.json` |
+| GF-M47 Lease or buy | `lease-buy-1_0_0` | `lease-buy-1.0.0.json` |
 | GF-M48 Debt schedule | `debt-1_0_0` | `debt-1.0.0.json` |
 
 ## Operator setup
@@ -45,6 +50,16 @@ For GF-M29, a round whose fees leave the company short of cash is `blocked` with
 
 For GF-M42, `passed` means that every period was calculated. A covenant breach does not change that: read `breachDates` and
 each period's `covenantStatus`. A missed payment without default terms is `blocked` with `blocked_default_terms_required`.
+
+For GF-M30, each price in `priceSensitivity` has its own status. A run is `blocked` with `blocked_fee_funding` only when the
+fees cannot be paid at any price. Otherwise it is `passed`, and prices marked `blocked_fee_funding` are not usable.
+
+| Model | `blocked` when | What `passed` does not say |
+| --- | --- | --- |
+| GF-M43 | Debt is left at handback (`blocked_terminal_debt`), or a payment is missed without default terms (`blocked_default_terms_required`) | Its scenarios are not calibrated |
+| GF-M45 | The debt or the cash reserve is not covered (`blocked_funding`) | Homes may be unsold or money uncollected: read `realizationStatus`. Profit is then null |
+| GF-M46 | The sources do not cover the acquisition or exit (`unfunded_scenario`), or a payment is missed without default terms (`blocked_default_terms_required`) | No comparable sales were checked |
+| GF-M47 | Never | It compares present costs under the supplied terms only |
 
 For GF-M32, `passed` reports a computed result with a feasible required ownership. The `reference-two-round-dilution` case returns pre-money `500`, investment `100`, and post-money `600` in USD minor units. Dilution retention is `3/5`, implied current ownership is `1/6`, and exit ownership is `1/10`.
 
