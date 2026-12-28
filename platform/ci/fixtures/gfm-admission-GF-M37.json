@@ -1,0 +1,734 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M37",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-follow-on-advisor",
+    "modelVersionId": "follow-on-1_0_0",
+    "module": "gefi_quant.follow_on",
+    "path": "services/quant-engine/gefi_quant/follow_on.py",
+    "version": "follow-on-1.0.0",
+    "entry": "gefi_quant.follow_on.follow_on",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-follow_on",
+      "sha256": "5b194c403e469336d5f4e8a7add7b683c4fa55e88a9dd0d4df0ae452687fefb2",
+      "mediaType": "text/x-python",
+      "bytes": 8227
+    }
+  },
+  "source": {
+    "revision": "82dbf422e9b97d979b214e944a7f1a143a24aebe",
+    "digest": "4e000b5c8e66c5197719a6dc05cd92473579fdb0978c28bbc6aff59ce9ee0572"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "4d88696c2e7174fa639d189889f63893a2792004a713d7caa6cc50bbe5bc8d95",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-follow-on-advisor",
+      "modelVersionId": "follow-on-1_0_0",
+      "sourceRevision": "82dbf422e9b97d979b214e944a7f1a143a24aebe",
+      "sourceDigest": "4e000b5c8e66c5197719a6dc05cd92473579fdb0978c28bbc6aff59ce9ee0572",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-follow_on",
+        "sha256": "5b194c403e469336d5f4e8a7add7b683c4fa55e88a9dd0d4df0ae452687fefb2",
+        "mediaType": "text/x-python",
+        "bytes": 8227
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M37",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M37",
+        "experimentVersion": "v1",
+        "protocolSha256": "0da5dbaa610fe4ea8439cc8a21ea1bcdcd1c40b0c5f59709dfb0d94d6f33b93d",
+        "populationInputSha256": "ee3b5695361dd7e1a34d7edd564a3d655b22bad806a13f486fcd43068bc34f2c",
+        "population": [
+          "full-common-base",
+          "concentration-binds-half",
+          "reserve-excludes-full",
+          "weighted-two-scenario-regret",
+          "downside-pass",
+          "invalid-preferred-policy",
+          "invalid-weights-sum"
+        ],
+        "referencePlanId": "follow-on-s04-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.follow_on",
+          "path": "services/quant-engine/gefi_quant/follow_on.py",
+          "version": "follow-on-1.0.0",
+          "entry": "gefi_quant.follow_on.follow_on",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m37.py",
+          "sha256": "54e9004fd7f37327ee0d211579ec72bbb7ab0bbdb2a82745e15eabe51cdd40ca",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M37",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "4d88696c2e7174fa639d189889f63893a2792004a713d7caa6cc50bbe5bc8d95",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 27,
+        "description": "Every hand-derived check of the frozen follow-on-s04-2026-12-04 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "option-mismatch-count",
+        "metricId": "option-mismatch-count",
+        "unit": "options",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per option of each computed execution: spendMinor, ownership, concentration or eligible differing from the recomputation, or a case of the grid outside the refusal list that returns an error"
+      },
+      {
+        "id": "scenario-gain-mismatch-count",
+        "metricId": "scenario-gain-mismatch-count",
+        "unit": "scenario results",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per option and scenario: totalProceedsExactMinor, incrementalNetExactMinor or incrementalMoic differing from the recomputation"
+      },
+      {
+        "id": "return-mismatch-count",
+        "metricId": "return-mismatch-count",
+        "unit": "scenario results",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per option and scenario: a yearly return that is missing where money was spent and came back, or present where not, an interval wider than 1e-12, or an interval whose ends do not lie on both sides of the exact growth"
+      },
+      {
+        "id": "selection-mismatch-count",
+        "metricId": "selection-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per computed execution: the choice of a company, objectiveExactMinor, committedReserveMinor, remainingReserveMinor or feasibleAllocations differing from the recursion"
+      },
+      {
+        "id": "regret-mismatch-count",
+        "metricId": "regret-mismatch-count",
+        "unit": "scenarios",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per scenario: scenarioRegretExactMinor not equal to the best possible gain in that scenario less the gain of the chosen set"
+      },
+      {
+        "id": "reserve-residual-max",
+        "metricId": "reserve-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions of |reserves - committed - remaining| and |committed - the sum spent on the chosen options|"
+      },
+      {
+        "id": "constraint-violation-count",
+        "metricId": "constraint-violation-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Computed executions whose chosen set spends more than the reserves or adds money to a company above the limit"
+      },
+      {
+        "id": "scenario-order-dependence-count",
+        "metricId": "scenario-order-dependence-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions whose choices, objective or regrets change when the scenarios are listed in reverse order"
+      },
+      {
+        "id": "money-homogeneity-mismatch-count",
+        "metricId": "money-homogeneity-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions whose rights are all even, in which multiplying every money amount by k changes a choice or an ownership or does not multiply the objective by k"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "541af6a3ac8f2ba436693fb1cb980597160a1aeec870c864e625c3bddfa2e3ea",
+  "attempt": {
+    "id": "GF-M37-attempt-1",
+    "runId": "GF-M37",
+    "manifestId": "4d88696c2e7174fa639d189889f63893a2792004a713d7caa6cc50bbe5bc8d95",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-27T14:29:00.025Z"
+  },
+  "receipt": {
+    "id": "GF-M37-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M37",
+    "attemptId": "GF-M37-attempt-1",
+    "manifestId": "4d88696c2e7174fa639d189889f63893a2792004a713d7caa6cc50bbe5bc8d95",
+    "modelVersionId": "follow-on-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M37",
+      "sha256": "808b9fb3cc27d8a1312e59fa18f91982f0b9fc9a1c3f199ae96e9d87c90fa5b5",
+      "mediaType": "application/json",
+      "bytes": 11305
+    },
+    "createdAt": "2026-12-27T14:29:27.870Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M37-result-1",
+    "experimentId": "GF-M37",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M37",
+      "status": "passed",
+      "sourceRevision": "82dbf422e9b97d979b214e944a7f1a143a24aebe"
+    },
+    "attemptId": "GF-M37-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "4d88696c2e7174fa639d189889f63893a2792004a713d7caa6cc50bbe5bc8d95",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "fb5274d937d63d31e8848f386f891a13a50424a3608545234eb8f3262d24885f",
+    "criteriaDigest": "541af6a3ac8f2ba436693fb1cb980597160a1aeec870c864e625c3bddfa2e3ea",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 27,
+        "unit": "checks",
+        "denominator": 27,
+        "interval": null
+      },
+      {
+        "id": "option-mismatch-count",
+        "value": 0,
+        "unit": "options",
+        "denominator": 1011,
+        "interval": null
+      },
+      {
+        "id": "scenario-gain-mismatch-count",
+        "value": 0,
+        "unit": "scenario results",
+        "denominator": 2046,
+        "interval": null
+      },
+      {
+        "id": "return-mismatch-count",
+        "value": 0,
+        "unit": "scenario results",
+        "denominator": 2046,
+        "interval": null
+      },
+      {
+        "id": "selection-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 741,
+        "interval": null
+      },
+      {
+        "id": "regret-mismatch-count",
+        "value": 0,
+        "unit": "scenarios",
+        "denominator": 190,
+        "interval": null
+      },
+      {
+        "id": "reserve-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 101,
+        "interval": null
+      },
+      {
+        "id": "constraint-violation-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 101,
+        "interval": null
+      },
+      {
+        "id": "scenario-order-dependence-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 42,
+        "interval": null
+      },
+      {
+        "id": "money-homogeneity-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 12,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 16,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 101,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "pass-share",
+        "value": 0.6795252225519288,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "limit-excluded-count",
+        "value": 255,
+        "unit": "options",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "largest-regret",
+        "value": 261,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "realised-outcome-agreement",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "scenario-calibration",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 119,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M37-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-27T14:29:00.025Z",
+    "completedAt": "2026-12-27T14:29:27.870Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric realised-outcome-agreement has no value (protocol): unavailable: no real follow-on round with a completed exit is permitted here; every company is hand-built",
+      "metric scenario-calibration has no value (protocol): unavailable: the exit values and weights are supplied and the engine calls no weight a probability; calibration needs approved data and a named reviewer"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M37",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M37-attempt-1",
+    "status": "passed",
+    "sourceRevision": "82dbf422e9b97d979b214e944a7f1a143a24aebe",
+    "manifestId": "4d88696c2e7174fa639d189889f63893a2792004a713d7caa6cc50bbe5bc8d95",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "fb5274d937d63d31e8848f386f891a13a50424a3608545234eb8f3262d24885f",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 27,
+        "description": "Every hand-derived check of the frozen follow-on-s04-2026-12-04 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "option-mismatch-count",
+        "metricId": "option-mismatch-count",
+        "unit": "options",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per option of each computed execution: spendMinor, ownership, concentration or eligible differing from the recomputation, or a case of the grid outside the refusal list that returns an error"
+      },
+      {
+        "id": "scenario-gain-mismatch-count",
+        "metricId": "scenario-gain-mismatch-count",
+        "unit": "scenario results",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per option and scenario: totalProceedsExactMinor, incrementalNetExactMinor or incrementalMoic differing from the recomputation"
+      },
+      {
+        "id": "return-mismatch-count",
+        "metricId": "return-mismatch-count",
+        "unit": "scenario results",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per option and scenario: a yearly return that is missing where money was spent and came back, or present where not, an interval wider than 1e-12, or an interval whose ends do not lie on both sides of the exact growth"
+      },
+      {
+        "id": "selection-mismatch-count",
+        "metricId": "selection-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per computed execution: the choice of a company, objectiveExactMinor, committedReserveMinor, remainingReserveMinor or feasibleAllocations differing from the recursion"
+      },
+      {
+        "id": "regret-mismatch-count",
+        "metricId": "regret-mismatch-count",
+        "unit": "scenarios",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per scenario: scenarioRegretExactMinor not equal to the best possible gain in that scenario less the gain of the chosen set"
+      },
+      {
+        "id": "reserve-residual-max",
+        "metricId": "reserve-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions of |reserves - committed - remaining| and |committed - the sum spent on the chosen options|"
+      },
+      {
+        "id": "constraint-violation-count",
+        "metricId": "constraint-violation-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Computed executions whose chosen set spends more than the reserves or adds money to a company above the limit"
+      },
+      {
+        "id": "scenario-order-dependence-count",
+        "metricId": "scenario-order-dependence-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions whose choices, objective or regrets change when the scenarios are listed in reverse order"
+      },
+      {
+        "id": "money-homogeneity-mismatch-count",
+        "metricId": "money-homogeneity-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions whose rights are all even, in which multiplying every money amount by k changes a choice or an ownership or does not multiply the objective by k"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 27,
+        "unit": "checks",
+        "denominator": 27,
+        "interval": null
+      },
+      {
+        "id": "option-mismatch-count",
+        "value": 0,
+        "unit": "options",
+        "denominator": 1011,
+        "interval": null
+      },
+      {
+        "id": "scenario-gain-mismatch-count",
+        "value": 0,
+        "unit": "scenario results",
+        "denominator": 2046,
+        "interval": null
+      },
+      {
+        "id": "return-mismatch-count",
+        "value": 0,
+        "unit": "scenario results",
+        "denominator": 2046,
+        "interval": null
+      },
+      {
+        "id": "selection-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 741,
+        "interval": null
+      },
+      {
+        "id": "regret-mismatch-count",
+        "value": 0,
+        "unit": "scenarios",
+        "denominator": 190,
+        "interval": null
+      },
+      {
+        "id": "reserve-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 101,
+        "interval": null
+      },
+      {
+        "id": "constraint-violation-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 101,
+        "interval": null
+      },
+      {
+        "id": "scenario-order-dependence-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 42,
+        "interval": null
+      },
+      {
+        "id": "money-homogeneity-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 12,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 16,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 101,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "pass-share",
+        "value": 0.6795252225519288,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "limit-excluded-count",
+        "value": 255,
+        "unit": "options",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "largest-regret",
+        "value": 261,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "realised-outcome-agreement",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "scenario-calibration",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 119,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric realised-outcome-agreement has no value (protocol): unavailable: no real follow-on round with a completed exit is permitted here; every company is hand-built",
+      "metric scenario-calibration has no value (protocol): unavailable: the exit values and weights are supplied and the engine calls no weight a probability; calibration needs approved data and a named reviewer"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "808b9fb3cc27d8a1312e59fa18f91982f0b9fc9a1c3f199ae96e9d87c90fa5b5"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M37.json",
+    "sha256": "808b9fb3cc27d8a1312e59fa18f91982f0b9fc9a1c3f199ae96e9d87c90fa5b5",
+    "bytes": 11305,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M37\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 150,\n  \"modelDefinitionId\": \"model-follow-on-advisor\",\n  \"protocolSha256\": \"0da5dbaa610fe4ea8439cc8a21ea1bcdcd1c40b0c5f59709dfb0d94d6f33b93d\",\n  \"population\": {\n    \"study\": \"follow-on-s04-2026-12-04\",\n    \"inputSha256\": \"ee3b5695361dd7e1a34d7edd564a3d655b22bad806a13f486fcd43068bc34f2c\",\n    \"referenceCases\": 7,\n    \"modelExecutions\": 119\n  },\n  \"baseline\": {\n    \"kind\": \"independent exact-rational recomputation from the inputs\",\n    \"source\": \"recomputation in gfm_measures/gf_m37.py from the declared conventions of follow-on-1.0.0: post-money value = pre-money value + round; ownership = held share before the round x pre-money / post-money + amount spent / post-money; gain of a choice = amount spent x (exit value / post-money - 1); multiple = exit value / post-money; half of a right rounds half to even; concentration = (current mark + amount spent) / fund value, and a choice that spends money is allowed only up to the limit; the best set maximises the weighted gain within the reserves, and of equal sets takes the first in the order none, half, full, company by company; both this and the best gain of each scenario come from a recursion over companies and money spent; yearly return r solves (1 + r)^(days / 365) = posted proceeds / amount spent; the reference study's own hand-derived checks\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 27,\n      \"description\": \"Every hand-derived check of the frozen follow-on-s04-2026-12-04 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"option-mismatch-count\",\n      \"metricId\": \"option-mismatch-count\",\n      \"unit\": \"options\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per option of each computed execution: spendMinor, ownership, concentration or eligible differing from the recomputation, or a case of the grid outside the refusal list that returns an error\"\n    },\n    {\n      \"id\": \"scenario-gain-mismatch-count\",\n      \"metricId\": \"scenario-gain-mismatch-count\",\n      \"unit\": \"scenario results\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per option and scenario: totalProceedsExactMinor, incrementalNetExactMinor or incrementalMoic differing from the recomputation\"\n    },\n    {\n      \"id\": \"return-mismatch-count\",\n      \"metricId\": \"return-mismatch-count\",\n      \"unit\": \"scenario results\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per option and scenario: a yearly return that is missing where money was spent and came back, or present where not, an interval wider than 1e-12, or an interval whose ends do not lie on both sides of the exact growth\"\n    },\n    {\n      \"id\": \"selection-mismatch-count\",\n      \"metricId\": \"selection-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per computed execution: the choice of a company, objectiveExactMinor, committedReserveMinor, remainingReserveMinor or feasibleAllocations differing from the recursion\"\n    },\n    {\n      \"id\": \"regret-mismatch-count\",\n      \"metricId\": \"regret-mismatch-count\",\n      \"unit\": \"scenarios\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Per scenario: scenarioRegretExactMinor not equal to the best possible gain in that scenario less the gain of the chosen set\"\n    },\n    {\n      \"id\": \"reserve-residual-max\",\n      \"metricId\": \"reserve-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over computed executions of |reserves - committed - remaining| and |committed - the sum spent on the chosen options|\"\n    },\n    {\n      \"id\": \"constraint-violation-count\",\n      \"metricId\": \"constraint-violation-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Computed executions whose chosen set spends more than the reserves or adds money to a company above the limit\"\n    },\n    {\n      \"id\": \"scenario-order-dependence-count\",\n      \"metricId\": \"scenario-order-dependence-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions whose choices, objective or regrets change when the scenarios are listed in reverse order\"\n    },\n    {\n      \"id\": \"money-homogeneity-mismatch-count\",\n      \"metricId\": \"money-homogeneity-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions whose rights are all even, in which multiplying every money amount by k changes a choice or an ownership or does not multiply the objective by k\"\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"metricId\": \"controlled-refusal-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Refusal changes to the base case that do not return their registered error code\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose canonical output differs on re-execution, or whose input was mutated\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"option-mismatch-count\": \"passed\",\n    \"scenario-gain-mismatch-count\": \"passed\",\n    \"return-mismatch-count\": \"passed\",\n    \"selection-mismatch-count\": \"passed\",\n    \"regret-mismatch-count\": \"passed\",\n    \"reserve-residual-max\": \"passed\",\n    \"constraint-violation-count\": \"passed\",\n    \"scenario-order-dependence-count\": \"passed\",\n    \"money-homogeneity-mismatch-count\": \"passed\",\n    \"controlled-refusal-mismatch-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m37.py\",\n    \"sha256\": \"54e9004fd7f37327ee0d211579ec72bbb7ab0bbdb2a82745e15eabe51cdd40ca\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 27.0,\n      \"unit\": \"checks\",\n      \"denominator\": 27,\n      \"interval\": null\n    },\n    {\n      \"id\": \"option-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"options\",\n      \"denominator\": 1011,\n      \"interval\": null\n    },\n    {\n      \"id\": \"scenario-gain-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"scenario results\",\n      \"denominator\": 2046,\n      \"interval\": null\n    },\n    {\n      \"id\": \"return-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"scenario results\",\n      \"denominator\": 2046,\n      \"interval\": null\n    },\n    {\n      \"id\": \"selection-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 741,\n      \"interval\": null\n    },\n    {\n      \"id\": \"regret-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"scenarios\",\n      \"denominator\": 190,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reserve-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 101,\n      \"interval\": null\n    },\n    {\n      \"id\": \"constraint-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 101,\n      \"interval\": null\n    },\n    {\n      \"id\": \"scenario-order-dependence-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 42,\n      \"interval\": null\n    },\n    {\n      \"id\": \"money-homogeneity-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 12,\n      \"interval\": null\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 16,\n      \"interval\": null\n    },\n    {\n      \"id\": \"computed-executions\",\n      \"value\": 101.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"pass-share\",\n      \"value\": 0.6795252225519288,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"limit-excluded-count\",\n      \"value\": 255.0,\n      \"unit\": \"options\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"largest-regret\",\n      \"value\": 261.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"realised-outcome-agreement\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"scenario-calibration\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 119,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"realised-outcome-agreement\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no real follow-on round with a completed exit is permitted here; every company is hand-built\"\n    },\n    \"scenario-calibration\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: the exit values and weights are supplied and the engine calls no weight a probability; calibration needs approved data and a named reviewer\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

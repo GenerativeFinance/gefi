@@ -41,6 +41,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/follow-on-portfolio-2026-12-04-observed.json",
           "sha256": "1280d860e139eb2706ab576fbadf5541f14d41ebbb206ad1b520625e0925b8af"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/follow-on-1.0.0.json",
+          "sha256": "50bf18b07869be47fc25a41340ac72907dc455a290b19da9cd337563e7dd7c7b"
         }
       ],
       "lists": [
@@ -103,8 +108,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "follow-on-portfolio-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "follow-on-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -164,6 +180,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/follow-on-portfolio-2026-12-04-observed.json",
           "sha256": "1280d860e139eb2706ab576fbadf5541f14d41ebbb206ad1b520625e0925b8af"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/follow-on-1.0.0.json",
+          "sha256": "50bf18b07869be47fc25a41340ac72907dc455a290b19da9cd337563e7dd7c7b"
         }
       ],
       "lists": [
@@ -197,8 +218,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "follow-on-portfolio-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "follow-on-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -262,6 +294,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/follow-on-portfolio-2026-12-04-observed.json",
           "sha256": "1280d860e139eb2706ab576fbadf5541f14d41ebbb206ad1b520625e0925b8af"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/follow-on-1.0.0.json",
+          "sha256": "50bf18b07869be47fc25a41340ac72907dc455a290b19da9cd337563e7dd7c7b"
         }
       ],
       "lists": [
@@ -305,8 +342,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "follow-on-portfolio-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "follow-on-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",

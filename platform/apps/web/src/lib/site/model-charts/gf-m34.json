@@ -30,6 +30,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/cap-table-retirement-2026-12-04-observed.json",
           "sha256": "be1aa2d29d36a327a59eca21021893ef997726bb6f85ace1bc0732bee041ed51"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/cap-table-1.0.0.json",
+          "sha256": "85be67ab4775d598ca827abc9a957704588146f44b3b931ba8b5d835992efb77"
         }
       ],
       "lists": [
@@ -83,8 +88,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "cap-table-retirement-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "cap-table-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -129,6 +145,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/cap-table-retirement-2026-12-04-observed.json",
           "sha256": "be1aa2d29d36a327a59eca21021893ef997726bb6f85ace1bc0732bee041ed51"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/cap-table-1.0.0.json",
+          "sha256": "85be67ab4775d598ca827abc9a957704588146f44b3b931ba8b5d835992efb77"
         }
       ],
       "lists": [
@@ -172,8 +193,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "cap-table-retirement-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "cap-table-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -218,6 +250,11 @@
           "id": "reference",
           "path": "platform/services/quant-engine/tests/reference_studies/cap-table-retirement-2026-12-04-observed.json",
           "sha256": "be1aa2d29d36a327a59eca21021893ef997726bb6f85ace1bc0732bee041ed51"
+        },
+        {
+          "id": "declared",
+          "path": "platform/services/quant-engine/declarations/cap-table-1.0.0.json",
+          "sha256": "85be67ab4775d598ca827abc9a957704588146f44b3b931ba8b5d835992efb77"
         }
       ],
       "lists": [
@@ -261,8 +298,19 @@
         "outcome": "passed",
         "source": "reference",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "These cases were calculated with another version than the one that is declared today.",
+        "because": [
+          {
+            "text": "cap-table-retirement-1.0.0",
+            "source": "reference",
+            "place": "cases[0].observed.modelVersion"
+          },
+          {
+            "text": "cap-table-1.0.0",
+            "source": "declared",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",

@@ -1,0 +1,1085 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-cap-table-manager",
+  "experimentId": "GF-M34",
+  "issue": 147,
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "producer": {
+    "version": "cap-table-1.0.0",
+    "modelVersionId": "cap-table-1_0_0",
+    "module": "gefi_quant.cap_table",
+    "entry": "gefi_quant.cap_table.cap_table",
+    "path": "services/quant-engine/gefi_quant/cap_table.py",
+    "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "version": "v1",
+      "profile": "cap-table-s04-2026-12-04",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M34.json",
+        "sha256": "064cc1697f06a0c28408b98ccd524c4ac6e1d7274314b86270f03c3186742d91"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/cap-table-s04-2026-12-04-inputs.json",
+        "sha256": "a730fbc7d82e13e5763541f74b36390b52fdf502d2eaaed812eb2640111b1cd7"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/cap-table-s04-2026-12-04-observed.json",
+        "sha256": "9aec0d796b34718375ce9f1c2e792bb3c332774be1204f2740daa8e349731c43"
+      },
+      "outcome": "passed",
+      "outcomeMeaning": "The registered experiment recomputed made-up share ledgers by another exact method and got the same holdings, totals and ownership. It did not compare a result with a real share register.",
+      "execution": "Retained registered result is separate from per-call experimentStatus:not_run; replays do not register new attempts."
+    }
+  },
+  "capability": "deterministic",
+  "dataRequirement": "none",
+  "units": {
+    "money": "Money is a whole number of minor units of one currency, written as text. minorDigits is 2 for dollars and cents.",
+    "shares": "Shares and options are whole numbers, written as text. An option counts as one share.",
+    "sharePrice": "exercisePriceMinorPerShare is a whole number of minor units per share. The price of a round is an exact fraction of minor units per share.",
+    "ownership": "Ownership is an exact fraction from 0 to 1.",
+    "counts": "unresolvedInstrumentCount, numerator and denominator of a split are whole numbers."
+  },
+  "horizon": "From openingDate to asOfDate. Events apply in the order of the list, and their dates may not go back.",
+  "rounding": "Nothing is rounded. A split, a strike or a round that would leave a part of a share or of a minor unit is refused.",
+  "missingValues": "Every field is required. Contracts that are not converted yet go into unresolvedInstruments. The fully diluted total then leaves them out and says so, and a priced round is refused.",
+  "permittedUse": [
+    "Work out who holds which shares and options after supplied events, for planning and review."
+  ],
+  "prohibitedUses": [
+    "Issuing, moving or cancelling shares, or keeping the legal share register, from this result.",
+    "Reading the result as proof that an event is valid or approved."
+  ],
+  "limitations": [
+    "The holders and events are typed in. Nobody checked them against a share register or an approval.",
+    "One class of common shares only. Preferred rights, warrants and contracts that convert are not supported.",
+    "A round is priced on all known shares, options and the pool.",
+    "Tax, voting, dividends and share buybacks are not modelled.",
+    "The ids of holders are stored with the run. Use codes and not the names of people."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "sharedCodes": [
+      "AMOUNT_RANGE",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "NEGATIVE_DOMAIN"
+    ],
+    "modelCodes": [
+      "DATE_ORDER",
+      "DUPLICATE_AWARD",
+      "DUPLICATE_HOLDER",
+      "DUPLICATE_INSTRUMENT",
+      "EMPTY_PRICING_DENOMINATOR",
+      "EVENT_DATE_ORDER",
+      "EVENT_ID_CONFLICT",
+      "FRACTIONAL_SHARE_OR_STRIKE_UNSUPPORTED",
+      "INSUFFICIENT_SHARES",
+      "INVALID_CANCELLATION",
+      "LEDGER_ID",
+      "LEDGER_LIMIT",
+      "POOL_EXHAUSTED",
+      "ROUND_TERMS_REQUIRED",
+      "UNKNOWN_AWARD",
+      "UNSUPPORTED_LEDGER_EVENT",
+      "UNSUPPORTED_SECURITY_RIGHTS",
+      "UNVESTED_EXERCISE",
+      "VESTING_EXCEEDS_AWARD"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "currency",
+      "minorDigits",
+      "openingDate",
+      "asOfDate",
+      "securityPolicy",
+      "positions",
+      "awards",
+      "unallocatedPoolShares",
+      "unresolvedInstruments",
+      "events"
+    ],
+    "properties": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "openingDate": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "asOfDate": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "securityPolicy": {
+        "const": "single_common_class_whole_shares_no_treasury"
+      },
+      "positions": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 1000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "holder",
+            "shares"
+          ],
+          "properties": {
+            "holder": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "shares": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            }
+          }
+        }
+      },
+      "awards": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 1000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "holder",
+            "shares",
+            "vestedShares",
+            "exercisePriceMinorPerShare"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "holder": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "shares": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "vestedShares": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "exercisePriceMinorPerShare": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            }
+          }
+        }
+      },
+      "unallocatedPoolShares": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "unresolvedInstruments": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 1000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "kind": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            }
+          }
+        }
+      },
+      "events": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 1000,
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "date",
+                "type",
+                "payload"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "type": {
+                  "const": "transfer"
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "from",
+                    "to",
+                    "shares"
+                  ],
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "to": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "shares": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "date",
+                "type",
+                "payload"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "type": {
+                  "const": "grant"
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "holder",
+                    "shares",
+                    "vestedShares",
+                    "exercisePriceMinorPerShare"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "holder": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "shares": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "vestedShares": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "exercisePriceMinorPerShare": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "date",
+                "type",
+                "payload"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "type": {
+                  "const": "vest"
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "awardId",
+                    "shares"
+                  ],
+                  "properties": {
+                    "awardId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "shares": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "date",
+                "type",
+                "payload"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "type": {
+                  "const": "exercise"
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "awardId",
+                    "shares"
+                  ],
+                  "properties": {
+                    "awardId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "shares": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "date",
+                "type",
+                "payload"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "type": {
+                  "const": "cancel"
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "awardId",
+                    "shares",
+                    "vestedShares",
+                    "returnToPool"
+                  ],
+                  "properties": {
+                    "awardId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "shares": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "vestedShares": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "returnToPool": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "date",
+                "type",
+                "payload"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "type": {
+                  "const": "split"
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "properties": {
+                    "numerator": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    "denominator": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "date",
+                "type",
+                "payload"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "type": {
+                  "const": "round"
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "investor",
+                    "preMoneyMinor",
+                    "investmentMinor",
+                    "poolTopupShares",
+                    "poolTiming",
+                    "pricingBasis"
+                  ],
+                  "properties": {
+                    "investor": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "preMoneyMinor": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    },
+                    "investmentMinor": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    },
+                    "poolTopupShares": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "poolTiming": {
+                      "enum": [
+                        "pre_money",
+                        "post_money"
+                      ]
+                    },
+                    "pricingBasis": {
+                      "const": "known_fully_diluted_including_unallocated"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "modelVersion",
+      "experimentStatus",
+      "assurance",
+      "currency",
+      "minorDigits",
+      "positions",
+      "awards",
+      "unallocatedPoolShares",
+      "outstandingShares",
+      "issuedShares",
+      "knownFullyDilutedShares",
+      "fullyDilutedStatus",
+      "unresolvedInstrumentCount",
+      "ownership",
+      "unallocatedPoolOwnership",
+      "ownershipResidualShares",
+      "cashRaisedAndExerciseMinor",
+      "trace",
+      "openingOutstandingShares",
+      "openingKnownFullyDilutedShares"
+    ],
+    "properties": {
+      "model": {
+        "const": "GF-M34"
+      },
+      "modelVersion": {
+        "const": "cap-table-1.0.0"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "assurance": {
+        "const": "unsupported_complete_workload"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "positions": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+        },
+        "additionalProperties": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,18})$"
+        }
+      },
+      "awards": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 2000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "holder",
+            "shares",
+            "vestedShares",
+            "exercisePriceMinorPerShare"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "holder": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "shares": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "vestedShares": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "exercisePriceMinorPerShare": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            }
+          }
+        }
+      },
+      "unallocatedPoolShares": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "outstandingShares": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "issuedShares": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "knownFullyDilutedShares": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "fullyDilutedStatus": {
+        "enum": [
+          "complete_for_supported_policy",
+          "unavailable_unresolved_instruments"
+        ]
+      },
+      "unresolvedInstrumentCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000
+      },
+      "ownership": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "holder",
+            "outstandingShares",
+            "optionShares",
+            "outstandingOwnership",
+            "knownFullyDilutedOwnership"
+          ],
+          "properties": {
+            "holder": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "outstandingShares": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "optionShares": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "outstandingOwnership": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "properties": {
+                    "numerator": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]*)$"
+                    },
+                    "denominator": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  }
+                }
+              ]
+            },
+            "knownFullyDilutedOwnership": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "properties": {
+                    "numerator": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]*)$"
+                    },
+                    "denominator": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "unallocatedPoolOwnership": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "numerator",
+              "denominator"
+            ],
+            "properties": {
+              "numerator": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              "denominator": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            }
+          }
+        ]
+      },
+      "ownershipResidualShares": {
+        "const": "0"
+      },
+      "cashRaisedAndExerciseMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "trace": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 1000,
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "status"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "status": {
+                  "const": "duplicate_ignored"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "date",
+                "type",
+                "status",
+                "outstandingBefore",
+                "outstandingAfter",
+                "knownFullyDilutedBefore",
+                "knownFullyDilutedAfter",
+                "outstandingResidualShares",
+                "fullyDilutedResidualShares"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "type": {
+                  "enum": [
+                    "transfer",
+                    "grant",
+                    "vest",
+                    "cancel",
+                    "split"
+                  ]
+                },
+                "status": {
+                  "const": "applied"
+                },
+                "outstandingBefore": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "outstandingAfter": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "knownFullyDilutedBefore": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "knownFullyDilutedAfter": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "outstandingResidualShares": {
+                  "const": "0"
+                },
+                "fullyDilutedResidualShares": {
+                  "const": "0"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "date",
+                "type",
+                "status",
+                "outstandingBefore",
+                "outstandingAfter",
+                "knownFullyDilutedBefore",
+                "knownFullyDilutedAfter",
+                "outstandingResidualShares",
+                "fullyDilutedResidualShares",
+                "exerciseCashMinor"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "type": {
+                  "enum": [
+                    "exercise"
+                  ]
+                },
+                "status": {
+                  "const": "applied"
+                },
+                "outstandingBefore": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "outstandingAfter": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "knownFullyDilutedBefore": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "knownFullyDilutedAfter": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "outstandingResidualShares": {
+                  "const": "0"
+                },
+                "fullyDilutedResidualShares": {
+                  "const": "0"
+                },
+                "exerciseCashMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "date",
+                "type",
+                "status",
+                "outstandingBefore",
+                "outstandingAfter",
+                "knownFullyDilutedBefore",
+                "knownFullyDilutedAfter",
+                "outstandingResidualShares",
+                "fullyDilutedResidualShares",
+                "priceExactMinorPerShare",
+                "newShares",
+                "postMoneyMinor",
+                "poolTiming"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "type": {
+                  "enum": [
+                    "round"
+                  ]
+                },
+                "status": {
+                  "const": "applied"
+                },
+                "outstandingBefore": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "outstandingAfter": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "knownFullyDilutedBefore": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "knownFullyDilutedAfter": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "outstandingResidualShares": {
+                  "const": "0"
+                },
+                "fullyDilutedResidualShares": {
+                  "const": "0"
+                },
+                "priceExactMinorPerShare": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "properties": {
+                    "numerator": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    },
+                    "denominator": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  }
+                },
+                "newShares": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "postMoneyMinor": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,18}$"
+                },
+                "poolTiming": {
+                  "enum": [
+                    "pre_money",
+                    "post_money"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "openingOutstandingShares": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "openingKnownFullyDilutedShares": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      }
+    }
+  }
+}

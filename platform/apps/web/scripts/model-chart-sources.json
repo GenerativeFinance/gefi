@@ -3877,10 +3877,11 @@
         "reference": {
           "path": "platform/services/quant-engine/tests/reference_studies/cap-table-retirement-2026-12-04-observed.json",
           "names": "cases[0].observed.model"
-        }
+        },
+        "declared": {"path": "platform/services/quant-engine/declarations/cap-table-1.0.0.json", "names": "experimentId"}
       },
       "units": {"shares": [], "share of the company, from 0 to 1": []},
-      "test": {"name": "Small cases with known answers", "outcome": "reference:status"},
+      "test": {"name": "Small cases with known answers", "outcome": "reference:status", "note": "These cases were calculated with another version than the one that is declared today.", "because": ["reference:cases[id=convert_safe_and_note_lapse_warrant].observed.modelVersion", "declared:producer.version"]},
       "data": {"label": "Made-up (synthetic) data", "stated": "reference:scope"},
       "views": [
         {
@@ -4189,7 +4190,8 @@
         "reference": {
           "path": "platform/services/quant-engine/tests/reference_studies/follow-on-portfolio-2026-12-04-observed.json",
           "names": "cases[0].observed.model"
-        }
+        },
+        "declared": {"path": "platform/services/quant-engine/declarations/follow-on-1.0.0.json", "names": "experimentId"}
       },
       "units": {
         "US cents": [
@@ -4198,7 +4200,7 @@
         ],
         "possible splits": []
       },
-      "test": {"name": "Small cases with known answers", "outcome": "reference:status"},
+      "test": {"name": "Small cases with known answers", "outcome": "reference:status", "note": "These cases were calculated with another version than the one that is declared today.", "because": ["reference:cases[id=two-company-reference-ranking].observed.modelVersion", "declared:producer.version"]},
       "data": {"label": "Made-up (synthetic) data", "stated": "reference:scope"},
       "views": [
         {
@@ -4599,7 +4601,8 @@
         "reference": {
           "path": "platform/services/quant-engine/tests/reference_studies/capital-budgeting-dates-2026-12-04-observed.json",
           "names": "cases[0].observed.model"
-        }
+        },
+        "declared": {"path": "platform/services/quant-engine/declarations/capital-budgeting-1.0.1.json", "names": "experimentId"}
       },
       "units": {
         "US cents": [
@@ -4607,7 +4610,7 @@
           "reference:cases[id=delayed-start-netting-known-npv].observed.minorDigits"
         ]
       },
-      "test": {"name": "Small cases with known answers", "outcome": "reference:status"},
+      "test": {"name": "Small cases with known answers", "outcome": "reference:status", "note": "These cases were calculated with an earlier version of the model than the one that is declared today.", "because": ["reference:cases[id=delayed-start-netting-known-npv].observed.slice1ModelVersion", "declared:producer.version"]},
       "data": {"label": "Made-up (synthetic) data", "stated": "reference:scope"},
       "views": [
         {

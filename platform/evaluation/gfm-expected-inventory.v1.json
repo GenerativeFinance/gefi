@@ -113,6 +113,13 @@
       "basis": "registered_text",
       "derivation": "24 checks on the 7 frozen reference cases. 7 reference executions plus 8: 2 dilution rounds by 2 exit multiples, and 2 exit dates on each of 2 cases."
     },
+    "GF-M34": {
+      "protocolSha256": "064cc1697f06a0c28408b98ccd524c4ac6e1d7274314b86270f03c3186742d91",
+      "referenceChecks": 35,
+      "modelExecutions": 73,
+      "basis": "registered_text_and_measurement_code",
+      "derivation": "35 checks on the 8 frozen reference cases. 8 reference executions plus 65: every start of 5 ledgers, from no event to all of them, 11 + 6 + 3 + 1 + 1 = 22, each whole ledger with doubled events and with its opening lists in reverse order = 10, 2 money scales on the 5 ledgers = 10, and 23 refusals."
+    },
     "GF-M35": {
       "protocolSha256": "99018cbd1d187a98bdefc207cd9cb6fb02577463f2dddacaebabf0433d26794d",
       "referenceChecks": 23,
@@ -127,12 +134,26 @@
       "basis": "registered_text_and_measurement_code",
       "derivation": "21 checks on the 7 frozen reference cases. 7 reference executions plus 361: 3 kinds x 5 round prices x 3 discounts x 6 caps = 270, 5 instrument sets at 3 round prices = 15 and the same 15 in reverse order, 9 interest cases, 7 pairs of post-money SAFEs, 2 money scales on the 3 study cases and 12 set cases without interest = 30, and 15 refusals."
     },
+    "GF-M37": {
+      "protocolSha256": "0da5dbaa610fe4ea8439cc8a21ea1bcdcd1c40b0c5f59709dfb0d94d6f33b93d",
+      "referenceChecks": 27,
+      "modelExecutions": 119,
+      "basis": "registered_text_and_measurement_code",
+      "derivation": "27 checks on the 7 frozen reference cases. 7 reference executions plus 112: 9 reserves x 4 limits + 3 + 1 + 2 = 42 comparisons, the same 42 with the scenarios in reverse order, 2 money scales on the 6 comparisons with even rights = 12, and 16 refusals."
+    },
     "GF-M38": {
       "protocolSha256": "cb5bed4661843a3e166e74e7eaff12f29a9a488bcd932a0b73752f1da72882f1",
       "referenceChecks": 24,
       "modelExecutions": 12,
       "basis": "registered_text",
       "derivation": "24 checks on the 7 frozen reference cases. 7 reference executions plus 5: 2 growth rates, 2 collection delays and 1 zero-burn point."
+    },
+    "GF-M41": {
+      "protocolSha256": "1b3c7945cdd78f78ba54e95457a820e5c38ece82a8aae54594c7714bbbbd6345",
+      "referenceChecks": 31,
+      "modelExecutions": 143,
+      "basis": "registered_text_and_measurement_code",
+      "derivation": "31 checks on the 7 frozen reference cases. 7 reference executions plus 136: 6 cash flow rows x 6 rates = 36, 12 return cases, 13 + 3 + 1 + 1 = 18 selection cases, the same 18 with the projects in reverse order, 2 money scales on them = 36, and 16 refusals."
     },
     "GF-M42": {
       "protocolSha256": "4b9d86100164cec3540e3747eac71c5a5ff5b68099d0e50f0d1688d8625cb137",

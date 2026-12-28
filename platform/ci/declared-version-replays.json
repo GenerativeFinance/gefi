@@ -66,6 +66,20 @@
    "test": "evaluation/tests/test_breakout_freshness.py::BreakoutFreshness.test_declaration_example_pins_and_hidden_mark"
   },
   {
+   "version": "cap-table-1.0.0",
+   "entry": "gefi_quant.cap_table.cap_table",
+   "evidence": "services/quant-engine/tests/reference_studies/cap-table-s04-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_venture_declarations.py::CapTableDeclaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
+   "version": "capital-budgeting-1.0.1",
+   "entry": "gefi_quant.capital_budgeting_101.capital_budget",
+   "evidence": "services/quant-engine/tests/reference_studies/capital-budgeting-101-2026-12-15-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_venture_declarations.py::CapitalBudgetingDeclaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "carry-trade-1.0.0",
    "entry": "gefi_quant.carry_trade.carry_trade",
    "evidence": "services/quant-engine/tests/reference_studies/carry-trade-2026-12-04-observed.json",
@@ -246,6 +260,13 @@
    "evidence": "services/quant-engine/tests/reference_studies/fixed-income-arb-2026-12-04-observed.json",
    "kind": "retained-output",
    "test": "services/quant-engine/tests/test_fixed_income_arb.py::FixedIncomeArbTests.test_independent_versioned_reference_outputs"
+  },
+  {
+   "version": "follow-on-1.0.0",
+   "entry": "gefi_quant.follow_on.follow_on",
+   "evidence": "services/quant-engine/tests/reference_studies/follow-on-s04-2026-12-04-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_venture_declarations.py::FollowOnDeclaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
   },
   {
    "version": "fraud-graph-1.0.0",

@@ -1366,17 +1366,19 @@
    ]
   },
   "GF-M34": {
+   "version": {"file":"cap-table-1.0.0.json","chosenBy":"admitted"},
    "question": [
-    {"kind":"research","file":"platform/docs/financial/cap-table-manager-research.md","quote":"A useful cap table is not one table of percentages. It is an as-of-dated, evidence-backed securities event ledger capable of returning several explicitly defined views"}
+    {"kind":"research","file":"platform/docs/financial/cap-table-manager-research.md","quote":"A useful cap table is not one table of percentages. It is an as-of-dated, evidence-backed securities event ledger capable of returning several explicitly defined views"},
+    {"kind":"study","file":"platform/evaluation/gfm_protocols/GF-M34.json","at":"researchQuestion.question"}
    ],
    "outputs": [
     {"path":"ownership","label":"Each holder with shares and ownership","kind":"rows"},
-    {"path":"ownership[0].knownFullyDilutedOwnership","label":"Share owned when all options and the pool are counted","kind":"number","exampleLabel":"Share the founder owns when all options and the pool are counted"},
-    {"path":"knownFullyDilutedShares","label":"Shares when all options and the pool are counted","kind":"number"}
+    {"path":"ownership[0].knownFullyDilutedOwnership","label":"Share owned when all options and the pool are counted","kind":"ratio","unit":"units.ownership","exampleLabel":"Share the founder owns when all options and the pool are counted"},
+    {"path":"knownFullyDilutedShares","label":"Shares when all options and the pool are counted","kind":"shares","unit":"units.shares"}
    ],
    "inputs": [
     {"path":"positions","label":"Holders and their shares at the start","kind":"rows"},
-    {"path":"unallocatedPoolShares","label":"Shares kept for employees, not yet given out","kind":"number"},
+    {"path":"unallocatedPoolShares","label":"Shares kept for employees, not yet given out","kind":"shares","unit":"units.shares"},
     {"path":"awards","label":"Options already given out","kind":"rows"},
     {"path":"events","label":"Events in order: transfers, grants, rounds and splits","kind":"rows"},
     {"path":"unresolvedInstruments","label":"Contracts that are not settled yet","kind":"rows"}
@@ -1397,13 +1399,13 @@
     "output": "cases[round_post_money_topup].observed",
     "working": ["cases[round_post_money_topup].reference"],
     "inputs": [
-     {"path":"events[0].payload.preMoneyMinor","label":"Value before the money","kind":"number"},
-     {"path":"events[0].payload.investmentMinor","label":"New money","kind":"number"},
-     {"path":"events[0].payload.poolTopupShares","label":"Shares added to the pool","kind":"number"}
+     {"path":"events[0].payload.preMoneyMinor","label":"Value before the money","kind":"minor_units","unit":"units.money"},
+     {"path":"events[0].payload.investmentMinor","label":"New money","kind":"minor_units","unit":"units.money"},
+     {"path":"events[0].payload.poolTopupShares","label":"Shares added to the pool","kind":"shares","unit":"units.shares"}
     ],
     "outputs": [
-     {"path":"ownership[1].knownFullyDilutedOwnership","label":"Share the new investor owns when all options and the pool are counted","kind":"number"},
-     {"path":"positions{inv}","label":"New shares of the investor","kind":"number"}
+     {"path":"ownership[1].knownFullyDilutedOwnership","label":"Share the new investor owns when all options and the pool are counted","kind":"ratio","unit":"units.ownership"},
+     {"path":"positions{inv}","label":"New shares of the investor","kind":"shares","unit":"units.shares"}
     ],
     "origin": {"at":"scope"}
    },
@@ -1414,9 +1416,6 @@
    "rounding": [{"file":"platform/services/quant-engine/CAP-TABLE-HANDOFF.md","quote":"Fractional issuance blocks rather than rounding away ownership."}],
    "missingValues": [
     {"file":"platform/services/quant-engine/CAP-TABLE-HANDOFF.md","quote":"Unresolved instrument IDs/kinds are retained and prevent a complete fully diluted claim or a priced financing."}
-   ],
-   "units": [
-    {"file":"platform/services/quant-engine/CAP-TABLE-HANDOFF.md","quote":"dates, currency, precision and minor-unit money follow #65. Shares are canonical nonnegative int64 integer strings."}
    ]
   },
   "GF-M35": {
@@ -1517,17 +1516,19 @@
    "units": [{"file":"platform/services/quant-engine/CONVERSION-HANDOFF.md","quote":"exact round price in minor units per share"}]
   },
   "GF-M37": {
+   "version": {"file":"follow-on-1.0.0.json","chosenBy":"admitted"},
+   "question": [{"kind":"study","file":"platform/evaluation/gfm_protocols/GF-M37.json","at":"researchQuestion.question"}],
    "outputs": [
     {"path":"selectedChoices[0].choice","label":"Choice for each company","kind":"status","exampleLabel":"Choice for company A"},
-    {"path":"objectiveExactMinor","label":"Weighted gain of the choice, after its cost","kind":"number"},
-    {"path":"remainingReserveMinor","label":"Reserve that is left","kind":"number"},
+    {"path":"objectiveExactMinor","label":"Weighted gain of the choice, after its cost","kind":"minor_units","unit":"units.exactMoney"},
+    {"path":"remainingReserveMinor","label":"Reserve that is left","kind":"minor_units","unit":"units.money"},
     {"path":"comparisons[0].options","label":"Every choice side by side","kind":"rows"}
    ],
    "inputs": [
-    {"path":"reservesMinor","label":"Reserve of the fund","kind":"number"},
-    {"path":"companies[0].preMoneyMinor","label":"Value of each company before the round","kind":"number","exampleLabel":"Value of company A before the round"},
-    {"path":"companies[0].maxParticipationMinor","label":"Largest amount the fund may invest","kind":"number"},
-    {"path":"maxPositionNavPpm","label":"Largest share of the fund in one company, in millionths","kind":"number"},
+    {"path":"reservesMinor","label":"Reserve of the fund","kind":"minor_units","unit":"units.money"},
+    {"path":"companies[0].preMoneyMinor","label":"Value of each company before the round","kind":"minor_units","unit":"units.money","exampleLabel":"Value of company A before the round"},
+    {"path":"companies[0].maxParticipationMinor","label":"Largest amount the fund may invest","kind":"minor_units","unit":"units.money"},
+    {"path":"maxPositionNavPpm","label":"Largest share of the fund in one company","kind":"parts_per_million","unit":"units.weights"},
     {"path":"scenarios","label":"Exit cases with their weights","kind":"rows"}
    ],
    "method": {
@@ -1546,9 +1547,9 @@
     "output": "cases[full-common-base].observed",
     "working": ["cases[full-common-base].reference"],
     "outputs": [
-     {"path":"comparisons[0].options[2].spendMinor","label":"Cost of the full choice","kind":"number"},
-     {"path":"comparisons[0].options[2].ownership","label":"Ownership after the full choice","kind":"number"},
-     {"path":"comparisons[0].options[0].ownership","label":"Ownership after investing nothing","kind":"number"}
+     {"path":"comparisons[0].options[2].spendMinor","label":"Cost of the full choice","kind":"minor_units","unit":"units.money"},
+     {"path":"comparisons[0].options[2].ownership","label":"Ownership after the full choice","kind":"ratio","unit":"units.ratios"},
+     {"path":"comparisons[0].options[0].ownership","label":"Ownership after investing nothing","kind":"ratio","unit":"units.ratios"}
     ],
     "origin": {"at":"scope"}
    },
@@ -1561,8 +1562,7 @@
    ],
    "missingValues": [
     {"file":"platform/services/quant-engine/FOLLOW-ON-HANDOFF.md","quote":"Zero incremental spend gives unavailable incremental MOIC/IRR rather than invented return."}
-   ],
-   "units": [{"file":"platform/services/quant-engine/FOLLOW-ON-HANDOFF.md","quote":"money is canonical int64 minor-unit strings, ratios/shares exact Fraction."}]
+   ]
   },
   "GF-M38": {
    "version": {"file":"runway-1.0.0.json","chosenBy":"admitted"},
@@ -1679,19 +1679,23 @@
    }
   },
   "GF-M41": {
-   "question": [{"kind":"use_case","at":"evaluate-capital-projects","model":"capital-budgeting-engine"}],
+   "version": {"file":"capital-budgeting-1.0.1.json","chosenBy":"admitted"},
+   "question": [
+    {"kind":"use_case","at":"evaluate-capital-projects","model":"capital-budgeting-engine"},
+    {"kind":"study","file":"platform/evaluation/gfm_protocols/GF-M41.json","at":"researchQuestion.question"}
+   ],
    "outputs": [
     {"path":"selectedProjectIds","label":"Projects that are chosen","kind":"text"},
-    {"path":"projects[0].npvMinor","label":"Value today of each project","kind":"number","exampleLabel":"Value today of project A"},
-    {"path":"projects[0].payback.periodIndex","label":"Period in which the money is back","kind":"number"},
-    {"path":"projects[0].profitabilityIndex","label":"Value of the money in for each unit of money out","kind":"number"}
+    {"path":"projects[0].npvMinor","label":"Value today of each project","kind":"minor_units","unit":"units.money","exampleLabel":"Value today of project A"},
+    {"path":"projects[0].payback.periodIndex","label":"Period in which the money is back","kind":"count","unit":"units.counts"},
+    {"path":"projects[0].profitabilityIndex","label":"Value of the money in for each unit of money out","kind":"ratio","unit":"units.ratios"}
    ],
    "inputs": [
-    {"path":"capitalBudgetMinor","label":"Budget","kind":"number"},
-    {"path":"discountRatePpmPerPeriod","label":"Discount rate for one period, in millionths","kind":"number"},
+    {"path":"capitalBudgetMinor","label":"Budget","kind":"minor_units","unit":"units.money"},
+    {"path":"discountRatePpmPerPeriod","label":"Discount rate for one period","kind":"parts_per_million","unit":"units.rates"},
     {"path":"projects","label":"Projects with their cash flows","kind":"rows"},
-    {"path":"projects[0].capitalCommitmentMinor","label":"Budget each project needs","kind":"number","exampleLabel":"Budget project A needs"},
-    {"path":"periodDays","label":"Days in one period","kind":"number"}
+    {"path":"projects[0].capitalCommitmentMinor","label":"Budget each project needs","kind":"minor_units","unit":"units.money","exampleLabel":"Budget project A needs"},
+    {"path":"periodDays","label":"Days in one period","kind":"count","unit":"units.counts"}
    ],
    "method": {
     "give": "You give a budget, a discount rate for one period, and projects with their cash flows, the budget they need, and which projects need or exclude each other.",
@@ -1709,10 +1713,10 @@
     "output": "cases[two-period-exact-npv].observed",
     "working": ["cases[two-period-exact-npv].reference"],
     "inputs": [
-     {"path":"projects[0].cashFlows[0].amountMinor","label":"Cash flow today","kind":"number"},
-     {"path":"projects[0].cashFlows[2].amountMinor","label":"Cash flow after two periods","kind":"number"}
+     {"path":"projects[0].cashFlows[0].amountMinor","label":"Cash flow today","kind":"minor_units","unit":"units.money"},
+     {"path":"projects[0].cashFlows[2].amountMinor","label":"Cash flow after two periods","kind":"minor_units","unit":"units.money"}
     ],
-    "outputs": [{"path":"projects[0].npvExactMinor","label":"Value today before rounding","kind":"number"}],
+    "outputs": [{"path":"projects[0].npvExactMinor","label":"Value today before rounding","kind":"minor_units","unit":"units.exactMoney"}],
     "origin": {"at":"scope"}
    },
    "limits": [
@@ -1722,11 +1726,7 @@
    "rounding": [
     {"file":"platform/services/quant-engine/CAPITAL-BUDGETING-HANDOFF.md","quote":"Reported money rounds half to even only at output; selection uses unrounded exact values."}
    ],
-   "missingValues": [{"file":"platform/services/quant-engine/CAPITAL-BUDGETING-HANDOFF.md","quote":"Never recovered capital returns not_reached; no investment returns undefined."}],
-   "units": [
-    {"file":"platform/services/quant-engine/CAPITAL-BUDGETING-HANDOFF.md","quote":"Money is canonical int64 minor-unit strings in an explicit currency/precision."},
-    {"file":"platform/services/quant-engine/CAPITAL-BUDGETING-HANDOFF.md","quote":"The explicit rate is PPM per period, greater than -100% and at most 1000%; it is not implicitly annualized."}
-   ]
+   "missingValues": [{"file":"platform/services/quant-engine/CAPITAL-BUDGETING-HANDOFF.md","quote":"Never recovered capital returns not_reached; no investment returns undefined."}]
   },
   "GF-M42": {
    "version": {"file":"project-finance-1.0.0.json","chosenBy":"admitted","others":["project-finance-joint-stress-1.0.0.json","project-finance-sensitivity-1.0.0.json"]},

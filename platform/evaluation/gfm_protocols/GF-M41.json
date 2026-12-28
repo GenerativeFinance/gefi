@@ -1,0 +1,309 @@
+{
+  "schemaVersion": "gefi.research-protocol.v1",
+  "experimentId": "GF-M41",
+  "version": "v1",
+  "title": "Project appraisal against known returns and a recursive selection",
+  "registeredAt": "2026-12-27T13:46:35Z",
+  "registeredBy": "Session 03 (Claude)",
+  "declaredBeforeExecution": true,
+  "researchQuestion": {
+    "question": "Do the net present values, returns and selected projects of the capital budgeting engine equal nested discounting, returns fixed in advance and a recursive search?",
+    "rationale": "A missed return or a missed set of projects would show a company the wrong use of its capital."
+  },
+  "hypothesis": {
+    "statement": "Every registered criterion holds: reference-check-agreement, present-value-mismatch-count, index-mismatch-count, return-mismatch-count, selection-mismatch-count, capital-residual-max, constraint-violation-count, order-dependence-count, money-homogeneity-mismatch-count, controlled-refusal-mismatch-count, reexecution-mismatch-count.",
+    "null": "At least one value, index, return, selection or refusal differs from the recomputation."
+  },
+  "use": {
+    "intended": "Checking the numerical engine against an independent recomputation on public synthetic projects.",
+    "prohibited": [
+      "Approving or funding a project",
+      "Evidence that a supplied cash flow or discount rate is realistic"
+    ]
+  },
+  "modelClass": "financial_reconciliation",
+  "data": {
+    "sources": [
+      {
+        "name": "capital-budgeting-101-2026-12-15",
+        "origin": "synthetic",
+        "rights": "public synthetic hand-constructed projects, cash flows and budgets; no company, project or personal data",
+        "snapshotSha256": "d3d6462d7bb6aeda594907e7abb8950f98f0fe6467c63c81290763dc4c40a6ef"
+      }
+    ],
+    "informationCutoff": {
+      "kind": "not_applicable",
+      "reason": "Every input is hand-constructed or generated from the plan, so no observation date applies."
+    },
+    "priorAccess": {
+      "kind": "previously_viewed",
+      "designation": "exploratory",
+      "statement": "Written before any measuring code existed and before any grid case was run. The 31 checks of the reference study were known to pass, and the source of the engine had been read. Version 1.0.1 was chosen before this protocol because 1.0.0 reports a capital residual that is always zero and returns lists that are shared with its input. Studies of other engines on the same subject (capital-budgeting-dates and capital-budgeting-sensitivity) existed, and their results were not consulted."
+    }
+  },
+  "split": {
+    "kind": "no_fitting",
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Exact appraisal of supplied cash flows: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse.",
+    "leakageControls": [
+      "The population, grid and criteria are those of the pinned plan, and this document cannot change them",
+      "The frozen study inputs are refused if their SHA-256 differs from the registered one"
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "unit": "checks",
+      "description": "Every hand-derived check of the frozen capital-budgeting-101-2026-12-15 reference study matches (count registered when the study was frozen)",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "present-value-mismatch-count",
+      "unit": "projects",
+      "description": "Per project of each computed execution: npvExactMinor or npvMinor differing from nested discounting, or a case of the grid outside the refusal list that returns an error",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "index-mismatch-count",
+      "unit": "projects",
+      "description": "Per project of each computed execution: profitabilityIndex or payback differing from the recomputation",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "return-mismatch-count",
+      "unit": "cash flow rows",
+      "description": "Per return case: another number of returns than was chosen, another status, a chosen return outside its reported interval, or an interval wider than 1e-12",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "selection-mismatch-count",
+      "unit": "fields",
+      "description": "Per computed execution: selectedProjectIds, selectedNpvExactMinor, committedCapitalMinor, unusedCapitalMinor or feasibleSubsetsEvaluated differing from the recursion",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "capital-residual-max",
+      "unit": "USD minor units",
+      "description": "max over computed executions of |budget - committed - unused|, |committed - the commitments of the selected projects| and the reported capitalResidualMinor",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "constraint-violation-count",
+      "unit": "executions",
+      "description": "Computed executions whose selected set passes the budget, holds two projects of one exclusion group, or lacks a required project",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "order-dependence-count",
+      "unit": "executions",
+      "description": "Selection cases whose selected set or value changes when the projects are listed in reverse order",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "money-homogeneity-mismatch-count",
+      "unit": "executions",
+      "description": "Selection cases in which multiplying every money amount by k changes the selected set, an index or a payback, or does not multiply every present value by k",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "computed-executions",
+      "unit": "executions",
+      "description": "executions of the study and grid that return an appraisal",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "several-returns-count",
+      "unit": "cash flow rows",
+      "description": "return cases with more than one return",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "no-return-count",
+      "unit": "cash flow rows",
+      "description": "return cases without a return",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "selected-share",
+      "unit": "ratio",
+      "description": "selected projects over all projects in the selection cases",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "realised-project-agreement",
+      "unit": "ratio",
+      "description": "unavailable: no completed real project is permitted here; every project is hand-built",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    },
+    {
+      "id": "discount-rate-support",
+      "unit": "ratio",
+      "description": "unavailable: the rate is supplied; its choice needs approved data and a named reviewer",
+      "uncertaintyMethod": "none: computed once from a population fixed before execution"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "independent-recomputation",
+      "kind": "independent exact-rational recomputation from the inputs",
+      "source": "recomputation in gfm_measures/gf_m41.py from the declared conventions of capital-budgeting-1.0.1: present value by nesting, value = flow + later value / (1 + rate), from the last period to the first, rounded half to even for display; profitability index = present value of the inflows over that of the outflows; payback = the first period at which the running total is not negative after it has been negative; the flows of the return cases are the product of one factor (1 + r) x - 1 for each chosen return r, so their returns are known before the run; the best set maximises the exact total present value within the budget, takes at most one project of an exclusion group and only sets that hold every required project, and of equal sets takes the first list of names in alphabetical order; it is found by a recursion that decides one group at a time; the reference study's own hand-derived checks"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 31,
+      "description": "Every hand-derived check of the frozen capital-budgeting-101-2026-12-15 reference study matches (count registered when the study was frozen)",
+      "basis": "exact_invariant",
+      "rationale": "The count of hand-derived checks fixed when the study was frozen. Every one must match."
+    },
+    {
+      "id": "present-value-mismatch-count",
+      "metricId": "present-value-mismatch-count",
+      "unit": "projects",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per project of each computed execution: npvExactMinor or npvMinor differing from nested discounting, or a case of the grid outside the refusal list that returns an error",
+      "basis": "exact_invariant",
+      "rationale": "A present value is an exact fraction with one stated rounding for display."
+    },
+    {
+      "id": "index-mismatch-count",
+      "metricId": "index-mismatch-count",
+      "unit": "projects",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per project of each computed execution: profitabilityIndex or payback differing from the recomputation",
+      "basis": "exact_invariant",
+      "rationale": "Both are defined exactly."
+    },
+    {
+      "id": "return-mismatch-count",
+      "metricId": "return-mismatch-count",
+      "unit": "cash flow rows",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per return case: another number of returns than was chosen, another status, a chosen return outside its reported interval, or an interval wider than 1e-12",
+      "basis": "exact_invariant",
+      "rationale": "The returns were chosen before the flows, so each must be found."
+    },
+    {
+      "id": "selection-mismatch-count",
+      "metricId": "selection-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per computed execution: selectedProjectIds, selectedNpvExactMinor, committedCapitalMinor, unusedCapitalMinor or feasibleSubsetsEvaluated differing from the recursion",
+      "basis": "exact_invariant",
+      "rationale": "The rule for the best set, with its tie, is stated exactly."
+    },
+    {
+      "id": "capital-residual-max",
+      "metricId": "capital-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions of |budget - committed - unused|, |committed - the commitments of the selected projects| and the reported capitalResidualMinor",
+      "basis": "exact_invariant",
+      "rationale": "Every unit of the budget is either committed or unused."
+    },
+    {
+      "id": "constraint-violation-count",
+      "metricId": "constraint-violation-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed executions whose selected set passes the budget, holds two projects of one exclusion group, or lacks a required project",
+      "basis": "exact_invariant",
+      "rationale": "The stated limits may never be passed."
+    },
+    {
+      "id": "order-dependence-count",
+      "metricId": "order-dependence-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Selection cases whose selected set or value changes when the projects are listed in reverse order",
+      "basis": "exact_invariant",
+      "rationale": "The order of the list has no meaning."
+    },
+    {
+      "id": "money-homogeneity-mismatch-count",
+      "metricId": "money-homogeneity-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Selection cases in which multiplying every money amount by k changes the selected set, an index or a payback, or does not multiply every present value by k",
+      "basis": "exact_invariant",
+      "rationale": "Counting money in another unit cannot change the choice."
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal changes to the base case that do not return their registered error code",
+      "basis": "exact_invariant",
+      "rationale": "Terms that are missing or not supported must stop the calculation with their own code."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated",
+      "basis": "exact_invariant",
+      "rationale": "The calculation has no random element."
+    }
+  ],
+  "selection": {
+    "experimentCount": 1,
+    "process": "One configuration is run: the one in the plan. No variant was tried and discarded."
+  },
+  "environment": {
+    "runtime": "CPython 3.12",
+    "command": "python evaluation/gfm_protocol_versions.py OUTPUT_DIR GF-M41@v1",
+    "dependencies": {
+      "kind": "lockfile",
+      "path": "ci/requirements.lock",
+      "sha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+    },
+    "randomness": {
+      "kind": "deterministic"
+    }
+  },
+  "limitations": [
+    "Public synthetic projects only: a passed criterion says nothing about whether a cash flow or rate is realistic",
+    "Periods of equal length only: other dates are refused",
+    "The complete workload is not proved (unsupported_complete_workload)"
+  ],
+  "deploymentConditions": [
+    "None: this study does not support a deployment"
+  ],
+  "reviewRequirement": "A separate person who neither ran the study nor requested the review checks the recomputation and this protocol against the plan.",
+  "stoppingRule": {
+    "rule": "Stop after the single registered run. failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+    "onEarlyStop": "inconclusive"
+  },
+  "cataloguePlan": {
+    "path": "evaluation/gfm_protocols/plans/GF-M41.json",
+    "sha256": "fa0406386ad5f556bbb6122e3446d22f1c23e9bf96b8becd98813fbf01ab6c67"
+  }
+}
