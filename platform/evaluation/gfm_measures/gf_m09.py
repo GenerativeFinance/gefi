@@ -44,7 +44,7 @@ def plain_number(text):
 
 
 def same_company(data):
-    """every group of vendors with one tax number, or with one name in one country"""
+    """every group of vendors with one tax number, or with one name in one country, by rule and then by what they share"""
     vendors, found = sorted(data['vendors'], key=lambda v: v['id']), []
     total = sum(int(v['annualSpendMinor']) for v in vendors if v['approvalStatus'] == 'approved')
     for basis, key in (('nameCountry', lambda v: plain_name(v['legalName']) and plain_name(v['legalName']) + '|' + v['country']), ('taxId', lambda v: plain_number(v['taxId']))):
@@ -59,7 +59,7 @@ def same_company(data):
             spend = sum(int(v['annualSpendMinor']) for v in group if v['approvalStatus'] == 'approved')
             found.append({'vendorIds': [v['id'] for v in group], 'matchedOn': basis, 'normalizedKey': key(first), 'conflict': conflict, 'action': 'manual_review_no_auto_merge',
                           'approvalStatuses': {v['id']: 'approved' if v['approvalStatus'] == 'approved' else 'not_approved' for v in group}, 'approvedSpendShareIfMerged': share(spend, total) if total else None})
-    return found
+    return sorted(found, key=lambda g: (g['matchedOn'], g['normalizedKey']))
 
 
 def feed_of(data, vendor, today):
