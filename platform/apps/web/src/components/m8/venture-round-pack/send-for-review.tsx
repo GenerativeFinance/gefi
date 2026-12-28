@@ -6,7 +6,7 @@ import { printedReviewState, readSubjectReviews, type SubjectReviews } from "@/l
 import { strongestReview } from "@/lib/m8/run-bundle";
 import { ExportPanel } from "../export/export-panel";
 import { RequestReview } from "../review/request-review";
-import { reviewHref } from "../run-record/run-record-view";
+import { reviewHref } from "@/lib/m8/run-record";
 import { tall } from "./fields";
 
 type Result = { name: string; runId: string };

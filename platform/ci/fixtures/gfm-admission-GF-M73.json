@@ -1,0 +1,802 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M73",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-rl-execution-agent",
+    "modelVersionId": "paper-book-execution-1_0_0",
+    "module": "gefi_quant.paper_book_execution",
+    "path": "services/quant-engine/gefi_quant/paper_book_execution.py",
+    "version": "paper-book-execution-1.0.0",
+    "entry": "gefi_quant.paper_book_execution.replay_paper_execution",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-paper_book_execution",
+      "sha256": "eb4dc8aa7348b379bb727bab89337ba1b5e873723639d27b9f8fa717c89e9be1",
+      "mediaType": "text/x-python",
+      "bytes": 8879
+    }
+  },
+  "source": {
+    "revision": "96337bf69c4fcd81fa55b474bb2ea8c2ffeb849b",
+    "digest": "8b8aa8afa7823f6101f640b63be5d513e219b3b75d43c0ef0759810f294aab60"
+  },
+  "environment": {
+    "digest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.12.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "79aabe89cf7a10eebdf426b1188d884aa8febf22a12de6f0ec186ea57ed72001",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-rl-execution-agent",
+      "modelVersionId": "paper-book-execution-1_0_0",
+      "sourceRevision": "96337bf69c4fcd81fa55b474bb2ea8c2ffeb849b",
+      "sourceDigest": "8b8aa8afa7823f6101f640b63be5d513e219b3b75d43c0ef0759810f294aab60",
+      "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+      "engine": {
+        "id": "gefi_quant-paper_book_execution",
+        "sha256": "eb4dc8aa7348b379bb727bab89337ba1b5e873723639d27b9f8fa717c89e9be1",
+        "mediaType": "text/x-python",
+        "bytes": 8879
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M73",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M73",
+        "experimentVersion": "v1",
+        "protocolSha256": "3d755db93ce30efca5d47fa220a5791f4c016a770e14af886ec29da2e983df10",
+        "populationInputSha256": "c10ad593972e822c568a701aae56f48a1c26b2ec2c7eed5b842f065ff43bea91",
+        "population": [
+          "buy_in_a_rising_market_at_two_delays",
+          "sell_in_a_rising_market",
+          "little_on_offer",
+          "share_of_volume_is_rounded_down",
+          "no_quote_and_no_volume",
+          "nothing_on_offer_is_a_known_zero",
+          "position_limit",
+          "everything_arrives_too_late",
+          "a_plan_for_part_of_the_order",
+          "falling_price_favours_the_buyer",
+          "whole_shares_by_forecast",
+          "equal_remainders_take_the_earliest",
+          "crossed_quote_rejected",
+          "plan_larger_than_the_order_rejected",
+          "proof_required_blocked"
+        ],
+        "referencePlanId": "paper-book-execution-2026-12-27",
+        "producer": {
+          "module": "gefi_quant.paper_book_execution",
+          "path": "services/quant-engine/gefi_quant/paper_book_execution.py",
+          "version": "paper-book-execution-1.0.0",
+          "entry": "gefi_quant.paper_book_execution.replay_paper_execution",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_measures/gf_m73.py",
+          "sha256": "348ca72be50f8c5aed6bf3c6a699c3fdcb11b98e1f16a652bed4429d317c03c3",
+          "dependencies": [
+            {
+              "module": "gfm_experiments.py",
+              "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f"
+            },
+            {
+              "module": "gfm_measures/__init__.py",
+              "sha256": "d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf"
+            },
+            {
+              "module": "gfm_s03.py",
+              "sha256": "3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a"
+            },
+            {
+              "module": "gfm_s03_banking.py",
+              "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8"
+            },
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            },
+            {
+              "module": "gfm_s03_grounding.py",
+              "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306"
+            },
+            {
+              "module": "gfm_s03_project.py",
+              "sha256": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9"
+            },
+            {
+              "module": "gfm_s03_transactions.py",
+              "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9"
+            },
+            {
+              "module": "gfm_s03_venture.py",
+              "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M73",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "79aabe89cf7a10eebdf426b1188d884aa8febf22a12de6f0ec186ea57ed72001",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 77,
+        "description": "Every hand-derived check of the frozen paper-book-execution-2026-12-27 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "status-mismatch-count",
+        "metricId": "status-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions of the study and grid that return no result, or whose described order, prices, limits, delays or plan statuses differ from the input and the replay"
+      },
+      {
+        "id": "plan-mismatch-count",
+        "metricId": "plan-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Shares of the supplied, even or forecast plan that differ from the replay, or a plan that asks for more than the order"
+      },
+      {
+        "id": "fill-mismatch-count",
+        "metricId": "fill-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Requested, filled, cancelled, late, missing or held shares that differ from the replay"
+      },
+      {
+        "id": "limit-mismatch-count",
+        "metricId": "limit-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Reasons for a smaller fill that differ from the replay, or fills above the size on offer, the share of volume, the order or the position limit"
+      },
+      {
+        "id": "cash-mismatch-count",
+        "metricId": "cash-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Prices, fees or cash of a bucket or plan that differ from the replay"
+      },
+      {
+        "id": "shortfall-mismatch-count",
+        "metricId": "shortfall-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Shortfall, its parts, the charge for missing shares or the reward that differ from the replay, or parts that do not add up"
+      },
+      {
+        "id": "currency-scale-mismatch-count",
+        "metricId": "currency-scale-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which seven times every price does not give the same shares, seven times every amount and the same fractions"
+      },
+      {
+        "id": "delay-shift-mismatch-count",
+        "metricId": "delay-shift-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which a delay of two buckets differs from the same plan written two buckets later without delay"
+      },
+      {
+        "id": "single-delay-mismatch-count",
+        "metricId": "single-delay-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which a delay gives another result when it is asked for alone"
+      },
+      {
+        "id": "mirror-mismatch-count",
+        "metricId": "mirror-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which the opposite order in the mirrored market does not fill the same shares at the same costs before fees"
+      },
+      {
+        "id": "more-room-loss-count",
+        "metricId": "more-room-loss-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which twice the size on offer and twice the volume leave fewer shares filled at the end of any bucket"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "06f9c818a4764e414e72e155564f5d9a7341e94f9f2daa9bcf8b553e9c0c2b9c",
+  "attempt": {
+    "id": "GF-M73-attempt-1",
+    "runId": "GF-M73",
+    "manifestId": "79aabe89cf7a10eebdf426b1188d884aa8febf22a12de6f0ec186ea57ed72001",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-27T21:33:46.049Z"
+  },
+  "receipt": {
+    "id": "GF-M73-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M73",
+    "attemptId": "GF-M73-attempt-1",
+    "manifestId": "79aabe89cf7a10eebdf426b1188d884aa8febf22a12de6f0ec186ea57ed72001",
+    "modelVersionId": "paper-book-execution-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M73",
+      "sha256": "17828b5d797893bf06137dd34ad990a1178a9f0a252a28efebce963a9f03900b",
+      "mediaType": "application/json",
+      "bytes": 11250
+    },
+    "createdAt": "2026-12-27T21:35:35.873Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M73-result-1",
+    "experimentId": "GF-M73",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M73",
+      "status": "passed",
+      "sourceRevision": "96337bf69c4fcd81fa55b474bb2ea8c2ffeb849b"
+    },
+    "attemptId": "GF-M73-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "79aabe89cf7a10eebdf426b1188d884aa8febf22a12de6f0ec186ea57ed72001",
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "c63fc11eb8ca47e8a476360080a36e797354efdef96e5d9b7629ed230b00463d",
+    "criteriaDigest": "06f9c818a4764e414e72e155564f5d9a7341e94f9f2daa9bcf8b553e9c0c2b9c",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 77,
+        "unit": "checks",
+        "denominator": 77,
+        "interval": null
+      },
+      {
+        "id": "status-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 84,
+        "interval": null
+      },
+      {
+        "id": "plan-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 5418,
+        "interval": null
+      },
+      {
+        "id": "fill-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 24342,
+        "interval": null
+      },
+      {
+        "id": "limit-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 12132,
+        "interval": null
+      },
+      {
+        "id": "cash-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 10836,
+        "interval": null
+      },
+      {
+        "id": "shortfall-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 6870,
+        "interval": null
+      },
+      {
+        "id": "currency-scale-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 72,
+        "interval": null
+      },
+      {
+        "id": "delay-shift-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 72,
+        "interval": null
+      },
+      {
+        "id": "single-delay-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 72,
+        "interval": null
+      },
+      {
+        "id": "mirror-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 72,
+        "interval": null
+      },
+      {
+        "id": "more-room-loss-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 72,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 32,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 84,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "compared-plan-count",
+        "value": 687,
+        "unit": "plans",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "incomplete-plan-count",
+        "value": 635,
+        "unit": "plans",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "late-share-count",
+        "value": 6348,
+        "unit": "shares",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "live-shortfall-forecast-error",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "trained-policy-saving",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 695,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M73-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-27T21:33:46.049Z",
+    "completedAt": "2026-12-27T21:35:35.873Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric live-shortfall-forecast-error has no value (protocol): unavailable: no permitted record of real orders is part of this study",
+      "metric trained-policy-saving has no value (protocol): unavailable: no policy is trained or measured in this study"
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M73",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M73-attempt-1",
+    "status": "passed",
+    "sourceRevision": "96337bf69c4fcd81fa55b474bb2ea8c2ffeb849b",
+    "manifestId": "79aabe89cf7a10eebdf426b1188d884aa8febf22a12de6f0ec186ea57ed72001",
+    "parentAttemptId": null,
+    "environmentDigest": "c318ede6820e44a3a39f5789abe9d5c922fecf2443974226f4987e0ecd9e2542",
+    "dataVersions": [],
+    "configurationDigest": "c63fc11eb8ca47e8a476360080a36e797354efdef96e5d9b7629ed230b00463d",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 77,
+        "description": "Every hand-derived check of the frozen paper-book-execution-2026-12-27 reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "status-mismatch-count",
+        "metricId": "status-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions of the study and grid that return no result, or whose described order, prices, limits, delays or plan statuses differ from the input and the replay"
+      },
+      {
+        "id": "plan-mismatch-count",
+        "metricId": "plan-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Shares of the supplied, even or forecast plan that differ from the replay, or a plan that asks for more than the order"
+      },
+      {
+        "id": "fill-mismatch-count",
+        "metricId": "fill-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Requested, filled, cancelled, late, missing or held shares that differ from the replay"
+      },
+      {
+        "id": "limit-mismatch-count",
+        "metricId": "limit-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Reasons for a smaller fill that differ from the replay, or fills above the size on offer, the share of volume, the order or the position limit"
+      },
+      {
+        "id": "cash-mismatch-count",
+        "metricId": "cash-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Prices, fees or cash of a bucket or plan that differ from the replay"
+      },
+      {
+        "id": "shortfall-mismatch-count",
+        "metricId": "shortfall-mismatch-count",
+        "unit": "fields",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Shortfall, its parts, the charge for missing shares or the reward that differ from the replay, or parts that do not add up"
+      },
+      {
+        "id": "currency-scale-mismatch-count",
+        "metricId": "currency-scale-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which seven times every price does not give the same shares, seven times every amount and the same fractions"
+      },
+      {
+        "id": "delay-shift-mismatch-count",
+        "metricId": "delay-shift-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which a delay of two buckets differs from the same plan written two buckets later without delay"
+      },
+      {
+        "id": "single-delay-mismatch-count",
+        "metricId": "single-delay-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which a delay gives another result when it is asked for alone"
+      },
+      {
+        "id": "mirror-mismatch-count",
+        "metricId": "mirror-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which the opposite order in the mirrored market does not fill the same shares at the same costs before fees"
+      },
+      {
+        "id": "more-room-loss-count",
+        "metricId": "more-room-loss-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Grid executions in which twice the size on offer and twice the volume leave fewer shares filled at the end of any bucket"
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "metricId": "controlled-refusal-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Refusal changes to the base case that do not return their registered error code"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 77,
+        "unit": "checks",
+        "denominator": 77,
+        "interval": null
+      },
+      {
+        "id": "status-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 84,
+        "interval": null
+      },
+      {
+        "id": "plan-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 5418,
+        "interval": null
+      },
+      {
+        "id": "fill-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 24342,
+        "interval": null
+      },
+      {
+        "id": "limit-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 12132,
+        "interval": null
+      },
+      {
+        "id": "cash-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 10836,
+        "interval": null
+      },
+      {
+        "id": "shortfall-mismatch-count",
+        "value": 0,
+        "unit": "fields",
+        "denominator": 6870,
+        "interval": null
+      },
+      {
+        "id": "currency-scale-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 72,
+        "interval": null
+      },
+      {
+        "id": "delay-shift-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 72,
+        "interval": null
+      },
+      {
+        "id": "single-delay-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 72,
+        "interval": null
+      },
+      {
+        "id": "mirror-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 72,
+        "interval": null
+      },
+      {
+        "id": "more-room-loss-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 72,
+        "interval": null
+      },
+      {
+        "id": "controlled-refusal-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 32,
+        "interval": null
+      },
+      {
+        "id": "computed-executions",
+        "value": 84,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "compared-plan-count",
+        "value": 687,
+        "unit": "plans",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "incomplete-plan-count",
+        "value": 635,
+        "unit": "plans",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "late-share-count",
+        "value": 6348,
+        "unit": "shares",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "live-shortfall-forecast-error",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "trained-policy-saving",
+        "value": null,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 695,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility.",
+      "metric live-shortfall-forecast-error has no value (protocol): unavailable: no permitted record of real orders is part of this study",
+      "metric trained-policy-saving has no value (protocol): unavailable: no policy is trained or measured in this study"
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "17828b5d797893bf06137dd34ad990a1178a9f0a252a28efebce963a9f03900b"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M73.json",
+    "sha256": "17828b5d797893bf06137dd34ad990a1178a9f0a252a28efebce963a9f03900b",
+    "bytes": 11250,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M73\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 185,\n  \"modelDefinitionId\": \"model-rl-execution-agent\",\n  \"protocolSha256\": \"3d755db93ce30efca5d47fa220a5791f4c016a770e14af886ec29da2e983df10\",\n  \"population\": {\n    \"study\": \"paper-book-execution-2026-12-27\",\n    \"inputSha256\": \"c10ad593972e822c568a701aae56f48a1c26b2ec2c7eed5b842f065ff43bea91\",\n    \"referenceCases\": 15,\n    \"modelExecutions\": 695\n  },\n  \"baseline\": {\n    \"kind\": \"independent exact-rational recomputation from the inputs\",\n    \"source\": \"replay in gfm_measures/gf_m73.py from the declared rules of paper-book-execution-1.0.0: every share is offered alone and filled only when each limit still has room for one more; the shortfall is the gain of a paper order filled at arrival less the gain of the cash and shares really held, both valued at the closing reference; the study's own hand-derived checks\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 77,\n      \"description\": \"Every hand-derived check of the frozen paper-book-execution-2026-12-27 reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"status-mismatch-count\",\n      \"metricId\": \"status-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions of the study and grid that return no result, or whose described order, prices, limits, delays or plan statuses differ from the input and the replay\"\n    },\n    {\n      \"id\": \"plan-mismatch-count\",\n      \"metricId\": \"plan-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Shares of the supplied, even or forecast plan that differ from the replay, or a plan that asks for more than the order\"\n    },\n    {\n      \"id\": \"fill-mismatch-count\",\n      \"metricId\": \"fill-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Requested, filled, cancelled, late, missing or held shares that differ from the replay\"\n    },\n    {\n      \"id\": \"limit-mismatch-count\",\n      \"metricId\": \"limit-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Reasons for a smaller fill that differ from the replay, or fills above the size on offer, the share of volume, the order or the position limit\"\n    },\n    {\n      \"id\": \"cash-mismatch-count\",\n      \"metricId\": \"cash-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Prices, fees or cash of a bucket or plan that differ from the replay\"\n    },\n    {\n      \"id\": \"shortfall-mismatch-count\",\n      \"metricId\": \"shortfall-mismatch-count\",\n      \"unit\": \"fields\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Shortfall, its parts, the charge for missing shares or the reward that differ from the replay, or parts that do not add up\"\n    },\n    {\n      \"id\": \"currency-scale-mismatch-count\",\n      \"metricId\": \"currency-scale-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which seven times every price does not give the same shares, seven times every amount and the same fractions\"\n    },\n    {\n      \"id\": \"delay-shift-mismatch-count\",\n      \"metricId\": \"delay-shift-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which a delay of two buckets differs from the same plan written two buckets later without delay\"\n    },\n    {\n      \"id\": \"single-delay-mismatch-count\",\n      \"metricId\": \"single-delay-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which a delay gives another result when it is asked for alone\"\n    },\n    {\n      \"id\": \"mirror-mismatch-count\",\n      \"metricId\": \"mirror-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which the opposite order in the mirrored market does not fill the same shares at the same costs before fees\"\n    },\n    {\n      \"id\": \"more-room-loss-count\",\n      \"metricId\": \"more-room-loss-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Grid executions in which twice the size on offer and twice the volume leave fewer shares filled at the end of any bucket\"\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"metricId\": \"controlled-refusal-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Refusal changes to the base case that do not return their registered error code\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"Executions whose canonical output differs on re-execution, or whose input was mutated\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"status-mismatch-count\": \"passed\",\n    \"plan-mismatch-count\": \"passed\",\n    \"fill-mismatch-count\": \"passed\",\n    \"limit-mismatch-count\": \"passed\",\n    \"cash-mismatch-count\": \"passed\",\n    \"shortfall-mismatch-count\": \"passed\",\n    \"currency-scale-mismatch-count\": \"passed\",\n    \"delay-shift-mismatch-count\": \"passed\",\n    \"single-delay-mismatch-count\": \"passed\",\n    \"mirror-mismatch-count\": \"passed\",\n    \"more-room-loss-count\": \"passed\",\n    \"controlled-refusal-mismatch-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_measures/gf_m73.py\",\n    \"sha256\": \"348ca72be50f8c5aed6bf3c6a699c3fdcb11b98e1f16a652bed4429d317c03c3\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_experiments.py\",\n        \"sha256\": \"ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f\"\n      },\n      {\n        \"module\": \"gfm_measures/__init__.py\",\n        \"sha256\": \"d68f3875736530007b86a11dcad66d1cbd1f1f468b5a2b14193fa8336f5832bf\"\n      },\n      {\n        \"module\": \"gfm_s03.py\",\n        \"sha256\": \"3863b7919ccdf10cf0679aeabfd6d7c217cddae841042682c26ccf314817bb6a\"\n      },\n      {\n        \"module\": \"gfm_s03_banking.py\",\n        \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\"\n      },\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      },\n      {\n        \"module\": \"gfm_s03_grounding.py\",\n        \"sha256\": \"1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306\"\n      },\n      {\n        \"module\": \"gfm_s03_project.py\",\n        \"sha256\": \"9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9\"\n      },\n      {\n        \"module\": \"gfm_s03_transactions.py\",\n        \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\"\n      },\n      {\n        \"module\": \"gfm_s03_venture.py\",\n        \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 77.0,\n      \"unit\": \"checks\",\n      \"denominator\": 77,\n      \"interval\": null\n    },\n    {\n      \"id\": \"status-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 84,\n      \"interval\": null\n    },\n    {\n      \"id\": \"plan-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 5418,\n      \"interval\": null\n    },\n    {\n      \"id\": \"fill-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 24342,\n      \"interval\": null\n    },\n    {\n      \"id\": \"limit-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 12132,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cash-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 10836,\n      \"interval\": null\n    },\n    {\n      \"id\": \"shortfall-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"fields\",\n      \"denominator\": 6870,\n      \"interval\": null\n    },\n    {\n      \"id\": \"currency-scale-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 72,\n      \"interval\": null\n    },\n    {\n      \"id\": \"delay-shift-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 72,\n      \"interval\": null\n    },\n    {\n      \"id\": \"single-delay-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 72,\n      \"interval\": null\n    },\n    {\n      \"id\": \"mirror-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 72,\n      \"interval\": null\n    },\n    {\n      \"id\": \"more-room-loss-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 72,\n      \"interval\": null\n    },\n    {\n      \"id\": \"controlled-refusal-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 32,\n      \"interval\": null\n    },\n    {\n      \"id\": \"computed-executions\",\n      \"value\": 84.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"compared-plan-count\",\n      \"value\": 687.0,\n      \"unit\": \"plans\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"incomplete-plan-count\",\n      \"value\": 635.0,\n      \"unit\": \"plans\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"late-share-count\",\n      \"value\": 6348.0,\n      \"unit\": \"shares\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"live-shortfall-forecast-error\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"trained-policy-saving\",\n      \"value\": null,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 695,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {\n    \"live-shortfall-forecast-error\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no permitted record of real orders is part of this study\"\n    },\n    \"trained-policy-saving\": {\n      \"source\": \"protocol\",\n      \"reason\": \"unavailable: no policy is trained or measured in this study\"\n    }\n  },\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.12.3\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

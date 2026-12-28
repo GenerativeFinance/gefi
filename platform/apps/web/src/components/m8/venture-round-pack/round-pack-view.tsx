@@ -13,7 +13,8 @@ import { calculate, cashAnswer, nextRoundOf, openProject, openStoredRun, printMo
   type StoredRun, type Workbench } from "@/lib/m8/round-pack-results";
 import { currentAccess, savedRuns, type SavedRun } from "@/lib/m8/run-record";
 import { DATASET_STATEMENT, planVersionId, runwayVersionId, vcVersionId, type PackVersion } from "@/lib/m8/venture-round-pack";
-import { ClosedState, Message, recordHref, type Closed } from "../run-record/run-record-view";
+import { recordHref } from "@/lib/m8/run-record";
+import { ClosedState, Message, type Closed } from "../run-record/run-record-view";
 import { Choice, ErrorSummary, Field, Figure, focusField, tall } from "./fields";
 import { RangeTable } from "./range-table";
 import { setupHref } from "./pack-setup";

@@ -88,6 +88,12 @@ const MODELS: Model[] = [
     blocked: { input: cases => cases.find(entry => entry.id === "clustered")!.input, reason: "truncated_first_unmet_obligation" } },
   // Its amounts are binary numbers of up to ten million, so they are compared to the sixth decimal.
   { experiment: "GF-M60", versionId: "fixed-income-arb-1_0_1", tag: "fixed-income-arb-1.0.1", study: "fixed-income-arb-101-2026-12-27", passes: "computed_provisional", rounded: 6 },
+  { experiment: "GF-M75", versionId: "strategy-joint-lots-1_0_0", tag: "strategy-joint-lots-1.0.0", study: "strategy-joint-lots-2026-12-27", passes: "computed",
+    blocked: { input: cases => cases.find(entry => entry.id === "turnover_too_large")!.input, reason: "NO_FEASIBLE_DECLARED_GRID_POINT" } },
+  { experiment: "GF-M73", versionId: "paper-book-execution-1_0_0", tag: "paper-book-execution-1.0.0", study: "paper-book-execution-2026-12-27", passes: "computed_provisional" },
+  { experiment: "GF-M58", versionId: "pairs-financing-ledger-1_1_0", tag: "pairs-financing-ledger-1.1.0", study: "pairs-financing-110-2026-12-27", passes: "computed_provisional" },
+  // Its amounts are binary fractions of the first capital.
+  { experiment: "GF-M57", versionId: "stat-arb-causal-1_0_0", tag: "stat-arb-causal-1.0.0", study: "stat-arb-hand-2026-12-27", passes: "computed_provisional", rounded: 6 },
 ];
 /** Every number to so many decimals, so that two computers agree on it. */
 const rounded = (value: unknown, digits: number): unknown => typeof value === "number" ? Math.round(value * 10 ** digits) / 10 ** digits + 0 : Array.isArray(value) ? value.map(item => rounded(item, digits))
@@ -183,9 +189,9 @@ if (!database) {
         }
         const { wire, output } = await outputOf(response);
         if (member.rounded) expect(rounded(output, member.rounded), id).toEqual(rounded(observed, member.rounded)); else expect(output, id).toEqual(observed);
-        // GF-M61 states no computation status. It says whether its signal is suspended.
+        // GF-M61 states no computation status. It says whether its signal is suspended. GF-M75 names the reason itself.
         const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.computationStatus ?? "computed";
-        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : state === "solver_failed" ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? state });
+        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : state === "solver_failed" ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? (member.experiment === "GF-M75" ? observed.reason : state) });
         seen[wire.status === "passed" ? "passed" : "blocked"]++;
       }
       // A result that stops for missing funds or terms is kept, and never reads as passed.
@@ -193,7 +199,7 @@ if (!database) {
         const { wire, output } = await outputOf(await run(member.blocked.input(cases))), { reason } = member.blocked;
         expect(wire).toMatchObject({ status: member.stops ?? "blocked", reason });
         expect(output).toMatchObject(member.experiment === "GF-M30" ? { priceSensitivity: [{ computationStatus: reason }] }
-          : member.experiment === "GF-M33" ? { fundingStatus: reason } : member.experiment === "GF-M61" ? { signalStatus: "suspended", spread: null } : { computationStatus: reason });
+          : member.experiment === "GF-M33" ? { fundingStatus: reason } : member.experiment === "GF-M61" ? { signalStatus: "suspended", spread: null } : member.experiment === "GF-M75" ? { computationStatus: "infeasible", reason } : { computationStatus: reason });
       }
       expect(await (await run(cases[0]!.input, true)).json()).toMatchObject({ result: { wire: { status: "blocked", reason: "UNSUPPORTED_CAPABILITY" } }, receipt: null });
       return seen;
@@ -285,6 +291,18 @@ if (!database) {
     }, 120_000);
     it("GF-M60 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[28]!)).toEqual({ passed: 5, blocked: 1, refused: 1 });
+    }, 120_000);
+    it("GF-M75 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[29]!)).toEqual({ passed: 8, blocked: 5, refused: 2 });
+    }, 120_000);
+    it("GF-M73 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[30]!)).toEqual({ passed: 12, blocked: 1, refused: 2 });
+    }, 120_000);
+    it("GF-M58 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[31]!)).toEqual({ passed: 14, blocked: 1, refused: 2 });
+    }, 120_000);
+    it("GF-M57 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[32]!)).toEqual({ passed: 9, blocked: 1, refused: 2 });
     }, 120_000);
   });
 }

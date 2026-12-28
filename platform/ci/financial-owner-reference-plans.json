@@ -9203,5 +9203,792 @@
         }
       }
     }
+  },
+  {
+    "id": "strategy-joint-lots-2026-12-27",
+    "modelDefinitionId": "model-strategy-construction-engine",
+    "producer": "gefi_quant.strategy_joint_lots.construct_joint_lots",
+    "fixtureSha256": "02c8a07a2bc3719fbb0072f04290ee58a61c7db5f04129ae13e638660b6e0bc9",
+    "protocolDigest": "7bffd050f1f038c2f37fceb52a0eed4f4ca4e35bede6be2a11c4849d5fdf63cd",
+    "population": [
+      "cost_leaves_too_little_cash",
+      "covariance_that_cannot_exist_rejected",
+      "equal_assets_take_the_first_in_order",
+      "no_reason_to_trade_keeps_the_holding",
+      "no_usable_signal",
+      "odd_holding_may_stay",
+      "old_signal_freezes_the_position",
+      "perfect_hedge_with_a_short_position",
+      "proof_required_blocked",
+      "signal_from_the_future_rejected",
+      "tiers_and_impact",
+      "too_many_points",
+      "trade_limit_in_shares",
+      "turnover_too_large",
+      "two_assets_and_a_gross_limit"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "portfolio search outcome",
+        "denominator": 13
+      },
+      "reason": {
+        "unit": "portfolio search reason",
+        "denominator": 2
+      },
+      "targets": {
+        "unit": "absent proposal",
+        "denominator": 1
+      },
+      "targets.0.targetShares": {
+        "unit": "shares",
+        "denominator": 8
+      },
+      "targets.0.tradeShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "targets.1.targetShares": {
+        "unit": "shares",
+        "denominator": 5
+      },
+      "constraints.residuals.byAsset.0.liquiditySlackShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "objective.net": {
+        "unit": "rational fraction of the portfolio",
+        "denominator": 6
+      },
+      "objective.expectedAlpha": {
+        "unit": "rational fraction of the portfolio",
+        "denominator": 2
+      },
+      "objective.oneWayTurnover": {
+        "unit": "rational fraction of the portfolio",
+        "denominator": 2
+      },
+      "objective.annualisedVariance": {
+        "unit": "rational variance per year",
+        "denominator": 2
+      },
+      "costs.costChargedMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 2
+      },
+      "objective.postCostCashMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 2
+      },
+      "objective.preCostCashMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "costs.assets.0.tierCostMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "costs.assets.0.impactCostMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "search.candidateCount": {
+        "unit": "count of position sets",
+        "denominator": 3
+      },
+      "search.feasibleCandidates": {
+        "unit": "count of position sets",
+        "denominator": 1
+      },
+      "search.enumeratedCandidates": {
+        "unit": "count of position sets",
+        "denominator": 1
+      },
+      "search.rejections.gross": {
+        "unit": "count of position sets",
+        "denominator": 1
+      },
+      "search.rejections.turnover": {
+        "unit": "count of position sets",
+        "denominator": 1
+      },
+      "search.rejections.post_cost_cash": {
+        "unit": "count of position sets",
+        "denominator": 1
+      },
+      "search.domainByAsset.0.includeHeld": {
+        "unit": "whether an odd holding may stay",
+        "denominator": 1
+      },
+      "signalEligibility.0.status": {
+        "unit": "signal status tag",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "d55c43cb9319a555548d28a19a5a499c7e6c04920679f15bf84ad95f7dc340fe",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M75",
+      "algorithmVersion": "strategy-joint-lots-1.0.0",
+      "unitlessOutcomes": {
+        "covariance_that_cannot_exist_rejected": {
+          "errorCode": "COVARIANCE_NOT_PSD",
+          "field": "covarianceModel.covariance"
+        },
+        "signal_from_the_future_rejected": {
+          "errorCode": "LOOK_AHEAD",
+          "field": "signals.asOf"
+        }
+      }
+    }
+  },
+  {
+    "id": "paper-book-execution-2026-12-27",
+    "modelDefinitionId": "model-rl-execution-agent",
+    "producer": "gefi_quant.paper_book_execution.replay_paper_execution",
+    "fixtureSha256": "c10ad593972e822c568a701aae56f48a1c26b2ec2c7eed5b842f065ff43bea91",
+    "protocolDigest": "15e012b320df19259ec54e6276d865a6c269a5b2acefacc929dcbd56699df648",
+    "population": [
+      "a_plan_for_part_of_the_order",
+      "buy_in_a_rising_market_at_two_delays",
+      "crossed_quote_rejected",
+      "equal_remainders_take_the_earliest",
+      "everything_arrives_too_late",
+      "falling_price_favours_the_buyer",
+      "little_on_offer",
+      "no_quote_and_no_volume",
+      "nothing_on_offer_is_a_known_zero",
+      "plan_larger_than_the_order_rejected",
+      "position_limit",
+      "proof_required_blocked",
+      "sell_in_a_rising_market",
+      "share_of_volume_is_rounded_down",
+      "whole_shares_by_forecast"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "replay outcome",
+        "denominator": 1
+      },
+      "runs.0.latencyMs": {
+        "unit": "milliseconds",
+        "denominator": 1
+      },
+      "runs.1.latencyMs": {
+        "unit": "milliseconds",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.averageFillPriceMinor": {
+        "unit": "rational minor units of currency per share",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.buckets.0.bindingLimits": {
+        "unit": "names of the limits that stopped a fill",
+        "denominator": 4
+      },
+      "runs.0.schedules.supplied.buckets.1.bindingLimits": {
+        "unit": "names of the limits that stopped a fill",
+        "denominator": 3
+      },
+      "runs.0.schedules.supplied.buckets.0.cancelledIocShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.buckets.0.displayedShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.buckets.0.filledShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.buckets.1.filledShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.closingPositionShares": {
+        "unit": "shares",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.expiredInTransitShares": {
+        "unit": "shares",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.filledShares": {
+        "unit": "shares",
+        "denominator": 9
+      },
+      "runs.0.schedules.supplied.unfilledShares": {
+        "unit": "shares",
+        "denominator": 2
+      },
+      "runs.0.schedules.twap.schedule": {
+        "unit": "shares",
+        "denominator": 2
+      },
+      "runs.0.schedules.vwap.schedule": {
+        "unit": "shares",
+        "denominator": 2
+      },
+      "runs.1.schedules.supplied.expiredInTransitShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "runs.1.schedules.twap.expiredInTransitShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "runs.1.schedules.twap.filledShares": {
+        "unit": "shares",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.buckets.0.participation": {
+        "unit": "rational fraction",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.completion": {
+        "unit": "rational fraction",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.completionPenaltyMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.executionShortfallMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.feesMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.grossNotionalMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.marketMovementMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.netCashMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 3
+      },
+      "runs.0.schedules.supplied.opportunityCostMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 4
+      },
+      "runs.0.schedules.supplied.quotedSpreadCostMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.totalShortfallMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 4
+      },
+      "runs.0.schedules.twap.totalShortfallMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "runs.1.schedules.supplied.totalShortfallMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "runs.1.schedules.twap.completionPenaltyMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "runs.1.schedules.twap.opportunityCostMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "runs.1.schedules.twap.totalShortfallMinor": {
+        "unit": "rational minor units of currency",
+        "denominator": 1
+      },
+      "runs.0.schedules.supplied.rewardBps": {
+        "unit": "rational basis points of the order at arrival",
+        "denominator": 2
+      },
+      "runs.0.schedules.supplied.totalShortfallBps": {
+        "unit": "rational basis points of the order at arrival",
+        "denominator": 2
+      },
+      "runs.1.schedules.twap.penalizedCostBps": {
+        "unit": "rational basis points of the order at arrival",
+        "denominator": 1
+      },
+      "runs.1.schedules.twap.rewardBps": {
+        "unit": "rational basis points of the order at arrival",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "3d21a6b299122fcabbe1ad43ea407c3f84f233fd57ddab0fb35190f821f66fd8",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M73",
+      "algorithmVersion": "paper-book-execution-1.0.0",
+      "unitlessOutcomes": {
+        "crossed_quote_rejected": {
+          "errorCode": "CROSSED_BOOK",
+          "field": "book.quote"
+        },
+        "plan_larger_than_the_order_rejected": {
+          "errorCode": "SCHEDULE_EXCEEDS_ORDER",
+          "field": "schedule"
+        }
+      }
+    }
+  },
+  {
+    "id": "pairs-financing-110-2026-12-27",
+    "modelDefinitionId": "model-pairs-trading-engine",
+    "producer": "gefi_quant.pairs_financing_110.pairs_financing",
+    "fixtureSha256": "86c211c42e7199940ba1fd60f748077ca7c531728faf1e828baaeb69eab76245",
+    "protocolDigest": "60911f83eee840ed232654fe06d615041d27b65be5f37c05c661e69e9a08b7a5",
+    "population": [
+      "a_perfect_line",
+      "a_price_that_never_moves",
+      "above_the_size_limit",
+      "at_the_stop_limit_no_entry",
+      "buy_the_spread_when_it_is_too_narrow",
+      "exactly_at_the_entry_limit",
+      "exactly_at_the_size_limit",
+      "hedge_with_the_same_sign",
+      "just_below_the_entry_limit",
+      "no_loan_at_the_entry",
+      "no_loan_for_the_bought_leg_is_no_problem",
+      "proof_required_blocked",
+      "sell_the_spread_when_it_is_too_wide",
+      "the_loan_is_called_back",
+      "too_little_history_rejected",
+      "unit_root_diagnostic",
+      "zero_price_rejected"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "replay outcome",
+        "denominator": 1
+      },
+      "decisions.0.action": {
+        "unit": "name of a decision or an outcome",
+        "denominator": 7
+      },
+      "trades.0.direction": {
+        "unit": "name of a decision or an outcome",
+        "denominator": 1
+      },
+      "trades.0.exitReason": {
+        "unit": "name of a decision or an outcome",
+        "denominator": 1
+      },
+      "trades.0.status": {
+        "unit": "name of a decision or an outcome",
+        "denominator": 4
+      },
+      "decisions.0.hedgeRatio": {
+        "unit": "units of a leg for one unit of y",
+        "denominator": 2
+      },
+      "formation.hedgeRatio": {
+        "unit": "units of a leg for one unit of y",
+        "denominator": 1
+      },
+      "relationshipStability.meanHedgeRatio": {
+        "unit": "units of a leg for one unit of y",
+        "denominator": 1
+      },
+      "trades.0.quantities.x": {
+        "unit": "units of a leg for one unit of y",
+        "denominator": 3
+      },
+      "trades.0.quantities.y": {
+        "unit": "units of a leg for one unit of y",
+        "denominator": 1
+      },
+      "decisions.0.zScore": {
+        "unit": "standard deviations of the earlier residuals",
+        "denominator": 6
+      },
+      "falseDiscovery.controlRejectionRate": {
+        "unit": "fraction of the control pairs",
+        "denominator": 1
+      },
+      "falseDiscovery.controls.0.adfStatistic": {
+        "unit": "t value of the residual",
+        "denominator": 1
+      },
+      "formation.adfStatistic": {
+        "unit": "t value of the residual",
+        "denominator": 2
+      },
+      "formation.intercept": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "rows.2.netPnl": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "rows.3.netPnl": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "summary.maxDrawdown": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "summary.netPnl": {
+        "unit": "whole units of currency",
+        "denominator": 7
+      },
+      "summary.transactionCost": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "summary.turnover": {
+        "unit": "whole units of currency",
+        "denominator": 2
+      },
+      "trades.0.borrowCost": {
+        "unit": "whole units of currency",
+        "denominator": 4
+      },
+      "trades.0.entryCost": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "trades.0.entryGrossNotional": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "trades.0.exitGrossNotional": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "trades.0.exitSlippage": {
+        "unit": "whole units of currency",
+        "denominator": 1
+      },
+      "trades.0.fundingCost": {
+        "unit": "whole units of currency",
+        "denominator": 4
+      },
+      "trades.0.grossPnl": {
+        "unit": "whole units of currency",
+        "denominator": 4
+      },
+      "formation.rejectsUnitRoot": {
+        "unit": "whether the t value is below the supplied limit",
+        "denominator": 2
+      },
+      "relationshipStability.decisions": {
+        "unit": "count of bars",
+        "denominator": 1
+      },
+      "relationshipStability.decisionsWithoutFit": {
+        "unit": "count of bars",
+        "denominator": 1
+      },
+      "trades.0.barsHeld": {
+        "unit": "count of bars",
+        "denominator": 1
+      },
+      "summary.refusedTrades": {
+        "unit": "count of trades",
+        "denominator": 2
+      },
+      "summary.scheduledTrades": {
+        "unit": "count of trades",
+        "denominator": 4
+      },
+      "trades.0.entryBar": {
+        "unit": "bar index",
+        "denominator": 1
+      },
+      "trades.0.exitBar": {
+        "unit": "bar index",
+        "denominator": 2
+      },
+      "trades.0.scheduledExitBar": {
+        "unit": "bar index",
+        "denominator": 1
+      },
+      "trades.0.recalledLegs": {
+        "unit": "names of the legs without a loan",
+        "denominator": 1
+      },
+      "trades.0.unavailableBorrowLegs": {
+        "unit": "names of the legs without a loan",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "5eca0cccefdf12116d70afbd5bbdcdeda8e2b1e5433135f6a3975df95b093439",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M58",
+      "algorithmVersion": "pairs-financing-ledger-1.1.0",
+      "unitlessOutcomes": {
+        "zero_price_rejected": {
+          "errorCode": "NONPOSITIVE_PRICE",
+          "field": "signal.x"
+        },
+        "too_little_history_rejected": {
+          "errorCode": "INSUFFICIENT_HISTORY",
+          "field": "signal.evaluation.start"
+        }
+      }
+    }
+  },
+  {
+    "id": "stat-arb-hand-2026-12-27",
+    "modelDefinitionId": "model-statistical-arbitrage-engine",
+    "producer": "gefi_quant.stat_arb_causal.stat_arb_causal",
+    "fixtureSha256": "18f6502e03090cd996437deb46e14754fbd1e520426da1a11c1f67ac88218bb2",
+    "protocolDigest": "71a1f52fa5573dc37289e2f179e6e41af09613cd8f3411d749780c74aff5ecce",
+    "population": [
+      "a_name_ends_while_it_is_held",
+      "a_name_that_does_not_swing_back",
+      "a_name_that_ends_in_training",
+      "missing_settlement_return_rejected",
+      "no_loan_for_the_bought_name_is_no_problem",
+      "no_loan_for_the_sold_name",
+      "no_signal_above_the_limit",
+      "one_bar_later_the_swing_is_over",
+      "proof_required_blocked",
+      "test_inside_the_training_range_rejected",
+      "two_names_that_swing_back",
+      "weight_above_its_limit"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "replay outcome",
+        "denominator": 1
+      },
+      "folds.0.candidateScores.0.validationNetPnl": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.candidateScores.1.validationNetPnl": {
+        "unit": "fraction of the first capital",
+        "denominator": 2
+      },
+      "folds.0.rows.1.grossPnl": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.rows.1.weights.a": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.rows.2.closingExposuresBeforeUnwind.b": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.rows.2.grossPnl": {
+        "unit": "fraction of the first capital",
+        "denominator": 2
+      },
+      "folds.0.rows.2.weights.a": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.rows.2.weights.b": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.rows.3.grossPnl": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.rows.3.rebalanceTurnover": {
+        "unit": "fraction of the first capital",
+        "denominator": 2
+      },
+      "folds.0.rows.3.weights.a": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.rows.4.rebalanceTurnover": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "folds.0.rows.4.terminalTurnover": {
+        "unit": "fraction of the first capital",
+        "denominator": 2
+      },
+      "summary.borrowCost": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "summary.fundingCost": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "summary.grossPnl": {
+        "unit": "fraction of the first capital",
+        "denominator": 4
+      },
+      "summary.maxDrawdownFractionOfInitialCapital": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "summary.netPnlFractionOfInitialCapital": {
+        "unit": "fraction of the first capital",
+        "denominator": 9
+      },
+      "summary.transactionCost": {
+        "unit": "fraction of the first capital",
+        "denominator": 1
+      },
+      "summary.turnover": {
+        "unit": "fraction of the first capital",
+        "denominator": 5
+      },
+      "folds.0.fits.a.alpha": {
+        "unit": "return of one bar",
+        "denominator": 1
+      },
+      "folds.0.fits.b.residualStd": {
+        "unit": "return of one bar",
+        "denominator": 1
+      },
+      "folds.0.fits.a.beta": {
+        "unit": "return of the asset for one unit of market return",
+        "denominator": 1
+      },
+      "folds.0.fits.a.lag1Autocorrelation": {
+        "unit": "correlation",
+        "denominator": 1
+      },
+      "folds.0.fits.slow.lag1Autocorrelation": {
+        "unit": "correlation",
+        "denominator": 1
+      },
+      "folds.0.fits.a.pValueMeanReversion": {
+        "unit": "approximate probability",
+        "denominator": 1
+      },
+      "folds.0.fits.slow.pValueMeanReversion": {
+        "unit": "approximate probability",
+        "denominator": 1
+      },
+      "folds.0.innerFormationNames": {
+        "unit": "names of assets",
+        "denominator": 1
+      },
+      "folds.0.outerFormationNames": {
+        "unit": "names of assets",
+        "denominator": 3
+      },
+      "folds.0.rows.2.unavailableBorrowIds": {
+        "unit": "names of assets",
+        "denominator": 1
+      },
+      "folds.0.rows.3.delistedIds": {
+        "unit": "names of assets",
+        "denominator": 1
+      },
+      "folds.0.rows.4.unavailablePriceIds": {
+        "unit": "names of assets",
+        "denominator": 1
+      },
+      "folds.0.multipleTestingSensitivity.benjamini_hochberg.candidateCount": {
+        "unit": "count of names",
+        "denominator": 1
+      },
+      "folds.0.multipleTestingSensitivity.bonferroni.candidateCount": {
+        "unit": "count of names",
+        "denominator": 1
+      },
+      "folds.0.multipleTestingSensitivity.none.candidateCount": {
+        "unit": "count of names",
+        "denominator": 2
+      },
+      "folds.0.rows.0.reason": {
+        "unit": "reason for an empty basket, or none",
+        "denominator": 1
+      },
+      "folds.0.rows.1.reason": {
+        "unit": "reason for an empty basket, or none",
+        "denominator": 1
+      },
+      "folds.0.rows.2.reason": {
+        "unit": "reason for an empty basket, or none",
+        "denominator": 4
+      },
+      "folds.0.rows.4.reason": {
+        "unit": "reason for an empty basket, or none",
+        "denominator": 1
+      },
+      "folds.0.rows.2.decisionBar": {
+        "unit": "bar index",
+        "denominator": 1
+      },
+      "folds.0.rows.2.fillBar": {
+        "unit": "bar index",
+        "denominator": 1
+      },
+      "folds.0.selectedThreshold": {
+        "unit": "standard deviations of the residual",
+        "denominator": 2
+      },
+      "summary.annualizedSharpeToZeroIIDDiagnostic": {
+        "unit": "ratio of mean to deviation for one year",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "7bc3360522f1568c913c492d62f38bccd095740b475d4435b2fd7a0627144a7a",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M57",
+      "algorithmVersion": "stat-arb-causal-1.0.0",
+      "unitlessOutcomes": {
+        "test_inside_the_training_range_rejected": {
+          "errorCode": "TRAIN_TEST_OVERLAP",
+          "field": "folds"
+        },
+        "missing_settlement_return_rejected": {
+          "errorCode": "DELISTING_RETURN_REQUIRED",
+          "field": "assets.delistingReturn"
+        }
+      }
+    }
   }
 ]

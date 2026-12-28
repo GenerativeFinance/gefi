@@ -10,13 +10,15 @@ type Schema = Record<string, unknown>;
 
 export type FormNode =
   | { kind: "object"; fields: { name: string; node: FormNode; required: boolean }[] }
-  | { kind: "list"; item: FormNode; min: number; max: number | null }
+  /** With `names`, the rows stand for an object whose field names the person chooses, such as one weight for each asset. Each row holds a `name` and a `value`. */
+  | { kind: "list"; item: FormNode; min: number; max: number | null; names?: { pattern: string | null } }
   | { kind: "choice"; options: { label: string; node: FormNode }[] }
   | { kind: "fixed"; value: Json }
   | { kind: "enum"; values: (string | number | null)[] }
   | { kind: "boolean" }
   | { kind: "number"; integer: boolean }
-  | { kind: "text"; format: "amount" | "date" | "text" }
+  /** `decimal` is there when an amount may have decimals. */
+  | { kind: "text"; format: "amount" | "date" | "text"; decimal?: true }
   /** A shape this form cannot draw. It is typed as JSON, and still checked. */
   | { kind: "json" };
 
@@ -91,6 +93,16 @@ function fieldSchema(owner: Schema, name: string, child: unknown): unknown {
   return allowed.every(item => Object.hasOwn(item, "const")) ? { enum: allowed.map(item => item.const) } : { anyOf: allowed };
 }
 
+/** The one schema that every value of a table shares, and the pattern of its names. Null when the object is not such a table. */
+function tableOf(own: Schema): { values: Schema; pattern: string | null } | null {
+  if (own.type !== "object" || own.properties !== undefined || own.required !== undefined) return null;
+  const named = isObject(own.patternProperties) ? Object.entries(own.patternProperties) : [];
+  if (named.length === 1 && own.additionalProperties === false && own.propertyNames === undefined && isObject(named[0]![1])) return { values: named[0]![1], pattern: named[0]![0] };
+  if (named.length || !isObject(own.additionalProperties)) return null;
+  const names = isObject(own.propertyNames) ? own.propertyNames.pattern : undefined;
+  return { values: own.additionalProperties, pattern: typeof names === "string" ? names : null };
+}
+
 export function formNode(schema: unknown, defs: Schema = definitionsOf(schema), depth = 0): FormNode {
   if (depth > MAX_DEPTH) return { kind: "json" };
   let own: Schema;
@@ -112,6 +124,10 @@ export function formNode(schema: unknown, defs: Schema = definitionsOf(schema), 
     return { kind: "object", fields: Object.entries(own.properties)
       .map(([name, child]) => ({ name, node: formNode(fieldSchema(own, name, child), defs, depth + 1), required: required.has(name) })) };
   }
+  const table = tableOf(own);
+  if (table) return { kind: "list", names: { pattern: table.pattern }, min: typeof own.minProperties === "number" ? own.minProperties : 0,
+    max: typeof own.maxProperties === "number" ? own.maxProperties : null,
+    item: { kind: "object", fields: [{ name: "name", node: { kind: "text", format: "text" }, required: true }, { name: "value", node: formNode(table.values, defs, depth + 1), required: true }] } };
   if (own.type === "array" && isObject(own.items)) {
     return { kind: "list", item: formNode(own.items, defs, depth + 1), min: typeof own.minItems === "number" ? own.minItems : 0,
       max: typeof own.maxItems === "number" ? own.maxItems : null };
@@ -120,7 +136,9 @@ export function formNode(schema: unknown, defs: Schema = definitionsOf(schema), 
   if (own.type === "integer" || own.type === "number") return { kind: "number", integer: own.type === "integer" };
   if (own.type === "string") {
     const date = own.format === "date" || accepts(own.pattern, "2028-02-01") && !accepts(own.pattern, "1") && !accepts(own.pattern, "a");
-    return { kind: "text", format: date ? "date" : accepts(own.pattern, "1") && !accepts(own.pattern, "a") ? "amount" : "text" };
+    if (date) return { kind: "text", format: "date" };
+    if (!accepts(own.pattern, "1") || accepts(own.pattern, "a")) return { kind: "text", format: "text" };
+    return { kind: "text", format: "amount", ...(accepts(own.pattern, "1.5") && { decimal: true as const }) };
   }
   return { kind: "json" };
 }
@@ -140,6 +158,10 @@ export function draftOf(node: FormNode, value: Json): Draft {
     if (Object.keys(value).some(key => !node.fields.some(field => field.name === key))) throw new Error("input_shape_mismatch");
     return { fields: Object.fromEntries(node.fields.flatMap(({ name, node: child, required }) =>
       Object.hasOwn(value, name) ? [[name, draftOf(child, value[name] as Json)]] : required ? [[name, emptyDraft(child)]] : [])) };
+  }
+  if (node.kind === "list" && node.names) {
+    if (!isObject(value)) throw new Error("input_shape_mismatch");
+    return { items: Object.entries(value).map(([name, item]) => draftOf(node.item, { name, value: item as Json })) };
   }
   if (node.kind === "list") {
     if (!Array.isArray(value)) throw new Error("input_shape_mismatch");
@@ -182,6 +204,16 @@ export function valueOf(node: FormNode, draft: Draft | undefined, path = ""): { 
   if (node.kind === "list") {
     const items = isObject(draft) && "items" in draft ? draft.items as Draft[] : [];
     const read = items.map((item, index) => valueOf(node.item, item, join(path, index)));
+    if (node.names) {
+      const rows = read.map(result => result.value as { name: Json; value: Json }), pattern = node.names.pattern, seen = new Set<Json>();
+      const names = rows.flatMap(({ name }, index) => {
+        if (typeof name !== "string") return [];
+        const text = seen.has(name) ? "Do not repeat a name." : pattern !== null && !new RegExp(pattern, "u").test(name) ? patternText(pattern) : null;
+        seen.add(name);
+        return text === null ? [] : [{ path: join(join(path, index), "name"), text }];
+      });
+      return { value: Object.fromEntries(rows.map(row => [String(row.name), row.value])), problems: [...read.flatMap(result => result.problems), ...names] };
+    }
     return { value: read.map(result => result.value), problems: read.flatMap(result => result.problems) };
   }
   if (node.kind === "choice") {
@@ -219,7 +251,7 @@ function isDay(text: string) {
 
 const KNOWN = new Set(["$schema", "$comment", "$defs", "$ref", "type", "const", "enum", "properties", "required", "additionalProperties", "items", "minItems", "maxItems",
   "uniqueItems", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "pattern", "format", "oneOf", "anyOf", "allOf", "not",
-  "if", "then", "else", "title", "description", "default"]);
+  "if", "then", "else", "title", "description", "default", "propertyNames", "patternProperties", "minProperties", "maxProperties"]);
 const same = (a: unknown, b: unknown) => sorted(a) === sorted(b);
 const sorted = (value: unknown): string => JSON.stringify(value, (_, item) => isObject(item)
   ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a < b ? -1 : 1)) : item);
@@ -260,11 +292,17 @@ export function schemaProblems(schema: unknown, value: unknown, defs: Schema = d
     if (schema.items !== undefined) value.forEach((item, index) => found.push(...check(schema.items, join(path, index), item)));
   }
   if (isObject(value)) {
+    const count = Object.keys(value).length;
+    if (typeof schema.minProperties === "number" && count < schema.minProperties) add(`Add at least ${schema.minProperties}.`);
+    if (typeof schema.maxProperties === "number" && count > schema.maxProperties) add(`Use at most ${schema.maxProperties}.`);
     const properties = isObject(schema.properties) ? schema.properties : {};
     for (const name of Array.isArray(schema.required) ? schema.required.map(String) : []) if (!Object.hasOwn(value, name)) add("This field is required.", join(path, name));
     for (const [name, item] of Object.entries(value)) {
+      const matching = Object.entries(isObject(schema.patternProperties) ? schema.patternProperties : {}).filter(([pattern]) => new RegExp(pattern, "u").test(name));
+      if (schema.propertyNames !== undefined) found.push(...check(schema.propertyNames, join(path, name), name));
       if (Object.hasOwn(properties, name)) found.push(...check(properties[name], join(path, name), item));
-      else if (schema.additionalProperties !== undefined) found.push(...check(schema.additionalProperties, join(path, name), item));
+      for (const [, part] of matching) found.push(...check(part, join(path, name), item));
+      if (!Object.hasOwn(properties, name) && !matching.length && schema.additionalProperties !== undefined) found.push(...check(schema.additionalProperties, join(path, name), item));
     }
   }
   if (Array.isArray(schema.allOf)) for (const part of schema.allOf) found.push(...check(part));
@@ -288,10 +326,66 @@ function patternText(pattern: string) {
   return `Use the form ${pattern}.`;
 }
 
+const NONE = /^(none|null)$/i;
+const simple = (node: FormNode) => ["text", "number", "boolean", "enum"].includes(node.kind);
+/** Whether the values of a list can be written one per line: single values, or single values that may be missing. */
+export const isColumn = (item: FormNode): boolean => simple(item)
+  || item.kind === "choice" && item.options.filter(option => simple(option.node)).length === 1 && item.options.every(option => simple(option.node) || option.node.kind === "fixed" && option.node.value === null);
+
+/** The entries of such a list as text, one per line. A missing value reads "none". */
+export const columnText = (item: FormNode, entries: Draft[]): string => entries.map(entry => {
+  if (item.kind !== "choice") return typeof entry === "string" ? entry : "";
+  const chosen = entry as { option: number; value: Draft };
+  return item.options[chosen.option]?.node.kind === "fixed" ? "none" : typeof chosen.value === "string" ? chosen.value : "";
+}).join("\n");
+
+/** The entries for a pasted column or row of a spreadsheet. A line that could be read in two ways is refused with its number, never guessed. */
+export function readColumn(list: Extract<FormNode, { kind: "list" }>, text: string): { items: Draft[] } | { error: string } {
+  const lines = text.replace(/\s+$/, "").split(/\r\n|\n|\r|\t/).map(line => line.trim());
+  if (lines.length === 1 && lines[0] === "") return { error: "There is nothing to read." };
+  if (list.max !== null && lines.length > list.max) return { error: `These are ${lines.length} values. Use at most ${list.max}.` };
+  const missing = list.item.kind === "choice" ? list.item.options.findIndex(option => option.node.kind === "fixed") : -1;
+  const single = list.item.kind === "choice" ? list.item.options.findIndex(option => simple(option.node)) : -1;
+  const node = list.item.kind === "choice" ? list.item.options[single]!.node : list.item, items: Draft[] = [];
+  for (const [index, line] of lines.entries()) {
+    const at = `Value ${index + 1}`;
+    if (line === "") return { error: `${at} is empty. ${missing < 0 ? "Every value is needed." : 'Write "none" where there is no value.'}` };
+    if (missing >= 0 && NONE.test(line)) { items.push({ option: missing, value: "" }); continue; }
+    if (line.includes(",") && (node.kind === "number" || node.kind === "text" && node.format === "amount")) {
+      return { error: `${at} has a comma. Write one value per line, with a point for decimals and no other separators.` };
+    }
+    const entry = node.kind === "boolean" ? ({ yes: "true", no: "false" } as Record<string, string>)[line.toLowerCase()] ?? line.toLowerCase() : line;
+    const [problem] = valueOf(node, entry).problems;
+    if (problem) return { error: `${at} is "${line.slice(0, 40)}". ${problem.text}` };
+    items.push(single < 0 ? entry : { option: single, value: entry });
+  }
+  return { items };
+}
+
+/** The place in the form that holds a place of the input. They differ in a table, whose rows the form counts and the input names. A name may hold points. */
+function placeIn(node: FormNode, draft: Draft | undefined, path: string): string {
+  if (path === "") return "";
+  if (node.kind === "choice") {
+    const chosen = isObject(draft) && "option" in draft ? draft as { option: number; value: Draft } : null, option = chosen && node.options[chosen.option];
+    return option ? placeIn(option.node, chosen.value, path) : path;
+  }
+  const inside = (part: string | number, child: FormNode | undefined, entry: Draft | undefined, rest: string) => join(String(part), child ? placeIn(child, entry, rest) : rest).replace(/\.$/, "");
+  if (node.kind === "list" && node.names) {
+    const items = isObject(draft) && "items" in draft ? draft.items as { fields: Record<string, Draft> }[] : [], value = node.item.kind === "object" ? node.item.fields[1]!.node : undefined;
+    const names = items.map(item => String(item.fields?.name ?? "").trim());
+    const index = names.reduce((best, name, at) => (path === name || path.startsWith(`${name}.`)) && name.length > (names[best]?.length ?? -1) ? at : best, -1);
+    return index < 0 ? path : inside(`${index}.value`, value, items[index]!.fields.value, path.slice(names[index]!.length + 1));
+  }
+  const [part, ...rest] = path.split("."), inner = rest.join(".");
+  if (node.kind === "object") return inside(part!, node.fields.find(field => field.name === part)?.node, isObject(draft) && "fields" in draft ? (draft.fields as Record<string, Draft>)[part!] : undefined, inner);
+  if (node.kind === "list") return inside(part!, node.item, isObject(draft) && "items" in draft ? (draft.items as Draft[])[Number(part)] : undefined, inner);
+  return path;
+}
+
 /** The input to send, or what has to be corrected first. */
 export function readForm(schema: unknown, node: FormNode, draft: Draft): { input: Record<string, Json>; problems: [] } | { input: null; problems: Problem[] } {
   const { value, problems } = valueOf(node, draft);
-  const found = problems.length ? problems : schemaProblems(schema, value);
+  const found = problems.length ? problems : schemaProblems(schema, value).map(item => ({ ...item, path: placeIn(node, draft, item.path) }));
   return found.length || !isObject(value) ? { input: null, problems: found.length ? found : [{ path: "", text: "The input must be an object." }] }
     : { input: value as Record<string, Json>, problems: [] };
 }
@@ -328,12 +422,13 @@ export function withDraft(draft: Draft, path: string, next: Draft | undefined): 
 }
 
 /** Short forms that finance writes in capitals. A model's field names hold them in lower case. */
-const CAPITALS = new Set(["irr", "npv", "dscr", "llcr", "cfads", "nav", "fx", "moic", "tvpi", "dpi", "rvpi", "ebitda", "ebit", "eve", "nii", "nmd", "ecl", "rwa", "var", "dv01", "ipo", "id", "lp", "gp", "roe", "roic", "wacc", "pd", "lgd", "ead"]);
+const CAPITALS = new Set(["irr", "npv", "dscr", "llcr", "cfads", "nav", "fx", "moic", "tvpi", "dpi", "rvpi", "ebitda", "ebit", "eve", "nii", "nmd", "ecl", "rwa", "var", "dv01", "ipo", "id", "lp", "gp", "roe", "roic", "wacc", "pd", "lgd", "ead", "twap", "vwap", "adf", "adv", "ioc"]);
+const WRITTEN: Record<string, string> = { ids: "IDs", pnl: "P&L" };
 /** "openingCashMinor" reads "Opening cash". The unit is shown beside the field, from `unitText`. */
 export function humanize(name: string): string {
   const words = name.replace(/(Minor|Ppm|Bps)(?=$|[A-Z])/g, "").replace(/[_-]+/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").trim();
   if (!words) return name;
-  const lower = words.split(" ").map(word => /^[A-Z0-9]{2,}$/.test(word) ? word : CAPITALS.has(word.toLowerCase()) ? word.toUpperCase() : word.toLowerCase())
+  const lower = words.split(" ").map(word => /^[A-Z0-9]{2,}$/.test(word) ? word : (Object.hasOwn(WRITTEN, word.toLowerCase()) ? WRITTEN[word.toLowerCase()] : CAPITALS.has(word.toLowerCase()) ? word.toUpperCase() : word.toLowerCase()))
     .join(" ").replace(/\bexclusive$/, "(not included)");
   return lower.charAt(0).toUpperCase() + lower.slice(1);
 }
@@ -361,9 +456,10 @@ export function moneyOf(value: unknown): { currency: string; minorDigits: number
   return found.size === 1 && codes.size === 1 ? [...found.values()][0]! : null;
 }
 
-/** Every number in the form that a sensitivity can change, with the place where it stands. */
-export function changeable(node: FormNode, draft: Draft | undefined, path = "", limit = 200): string[] {
-  const found: string[] = [];
+type Place = { path: string; name: string; node: FormNode; entry: string };
+/** Every single value that the form holds, in its order, with the field it stands in. */
+export function filledPlaces(node: FormNode, draft: Draft | undefined, limit = 200): Place[] {
+  const found: Place[] = [];
   const visit = (current: FormNode, entry: Draft | undefined, at: string, name: string) => {
     if (found.length >= limit || entry === undefined) return;
     if (current.kind === "object" && isObject(entry) && "fields" in entry) for (const field of current.fields) visit(field.node, (entry.fields as Record<string, Draft>)[field.name], join(at, field.name), field.name);
@@ -371,16 +467,29 @@ export function changeable(node: FormNode, draft: Draft | undefined, path = "", 
     else if (current.kind === "choice" && isObject(entry) && "option" in entry) {
       const chosen = entry as { option: number; value: Draft }, option = current.options[chosen.option];
       if (option) visit(option.node, chosen.value, at, name);
-    } else if ((current.kind === "number" || current.kind === "text" && current.format === "amount") && name !== "minorDigits" && typeof entry === "string" && /^-?\d+$/.test(entry.trim())) found.push(at);
+    } else if (current.kind !== "fixed" && current.kind !== "json" && typeof entry === "string" && entry.trim() !== "" && name !== "minorDigits") found.push({ path: at, name, node: current, entry });
   };
-  visit(node, draft, path, "");
+  visit(node, draft, "", "");
   return found;
 }
 
-/** A whole number changed by whole percent. The remainder is dropped toward zero, and the caller shows the value used. */
-export function shifted(text: string, percent: number): string {
-  if (!/^-?\d+$/.test(text.trim()) || !Number.isInteger(percent)) throw new Error("not_a_whole_number");
-  return (BigInt(text.trim()) * BigInt(100 + percent) / 100n).toString();
+/** Every number in the form that a sensitivity can change. `decimal` says whether the field takes decimals. */
+export const changeable = (node: FormNode, draft: Draft | undefined) => filledPlaces(node, draft, 1000)
+  .filter(({ node: field, entry }) => (field.kind === "number" || field.kind === "text" && field.format === "amount") && /^-?\d+(\.\d+)?$/.test(entry.trim()))
+  .map(({ path, node: field }) => ({ path, decimal: field.kind === "number" ? !field.integer : "decimal" in field })).slice(0, 200);
+
+/**
+ * A number changed by whole percent. With decimals the new value is exact. Without them the remainder is dropped toward
+ * zero, and the caller shows the value used.
+ */
+export function shifted(text: string, percent: number, decimal = false): string {
+  const [, sign, whole, part = ""] = /^(-?)(\d+)(?:\.(\d+))?$/.exec(text.trim()) ?? [];
+  if (whole === undefined || part && !decimal || !Number.isInteger(percent)) throw new Error("not_a_number_to_change");
+  const product = BigInt(whole + part) * BigInt(100 + percent);
+  if (!decimal) { const value = product / 100n; return value === 0n ? "0" : `${sign}${value}`; }
+  const digits = product.toString().padStart(part.length + 3, "0"), cut = digits.length - part.length - 2;
+  const rest = digits.slice(cut).replace(/0+$/, "");
+  return product === 0n ? "0" : `${sign}${digits.slice(0, cut)}${rest && `.${rest}`}`;
 }
 
 /** Each single value that differs between two inputs. */

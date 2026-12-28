@@ -55,6 +55,10 @@ const EXAMPLES = [
   { id: "conversion-1_0_0", experiment: "GF-M36", declaration: "conversion-1.0.0" },
   { id: "working-capital-1_0_0", experiment: "GF-M49", declaration: "working-capital-accounting-1.0.0" },
   { id: "fixed-income-arb-1_0_1", experiment: "GF-M60", declaration: "fixed-income-arb-1.0.1" },
+  { id: "strategy-joint-lots-1_0_0", experiment: "GF-M75", declaration: "strategy-joint-lots-1.0.0" },
+  { id: "paper-book-execution-1_0_0", experiment: "GF-M73", declaration: "paper-book-execution-1.0.0" },
+  { id: "pairs-financing-ledger-1_1_0", experiment: "GF-M58", declaration: "pairs-financing-ledger-1.1.0" },
+  { id: "stat-arb-causal-1_0_0", experiment: "GF-M57", declaration: "stat-arb-causal-1.0.0", rounded: true },
   { id: "merger-arbitrage-spread-1_0_0", experiment: "GF-M61", declaration: "merger-arbitrage-spread-1.0.0" },
   { id: "avellaneda-stoikov-replay-1_0_0", experiment: "GF-M65", declaration: "avellaneda-stoikov-replay-1.0.0" },
   { id: "deposit-behavior-1_0_0", experiment: "GF-M83", study: "deposit-behavior-2026-12-04" },
@@ -62,7 +66,7 @@ const EXAMPLES = [
   { id: "quote-iv-black76-1_0_0", experiment: "GF-M89", declaration: "quote-iv-black76-1.0.0", rounded: true },
   { id: "lp-treasury-1_0_0", experiment: "GF-M90", study: "treasury-2026-12-03" },
 ];
-/** Numbers to 11 decimals and no digest of them: the last digits of GF-M89 differ between computers. */
+/** Numbers to 11 decimals and no digest of them: the last digits of GF-M89 differ between computers, and those of GF-M57 between Python 3.11 and 3.12. */
 const near = value => JSON.parse(JSON.stringify(value, (key, item) => key === "artifactSha256" ? undefined : typeof item === "number" ? Math.round(item * 1e11) / 1e11 : item));
 const report = [], writes = [];
 let next, browser, server;
@@ -222,6 +226,50 @@ try {
     await noOverflow();
     await shot("model-run-sensitivity");
 
+    // Two scenarios. A mistake in one stops all of them before anything is sent.
+    const scenarios = page.getByTestId("model-run-scenarios");
+    await scenarios.locator("summary").first().click();
+    await scenarios.getByRole("button", { name: "Add a scenario" }).click();
+    await scenarios.getByRole("textbox", { name: "Name", exact: true }).fill("More cash, less revenue");
+    await scenarios.getByLabel("Input, change 1 of scenario 1").selectOption("openingCashMinor");
+    await scenarios.getByLabel("New value, change 1 of scenario 1").fill("many");
+    before = writes.length;
+    await scenarios.getByRole("button", { name: "Run the base and 1 scenario" }).click();
+    await scenarios.getByText("is not allowed. Opening cash:", { exact: false }).waitFor();
+    const more = "5000", revenue = (BigInt(recorded.input.periods[1].revenueMinor) * 9n / 10n).toString();
+    await scenarios.getByLabel("New value, change 1 of scenario 1").fill(more);
+    await scenarios.getByRole("button", { name: "Change another input" }).click();
+    await scenarios.getByLabel("Input, change 2 of scenario 1").selectOption("openingCashMinor");
+    await scenarios.getByRole("button", { name: "Run the base and 1 scenario" }).click();
+    await scenarios.getByText("changes the same input twice", { exact: false }).waitFor();
+    await scenarios.getByLabel("Input, change 2 of scenario 1").selectOption("periods.1.revenueMinor");
+    await scenarios.getByLabel("New value, change 2 of scenario 1").fill(revenue);
+    await scenarios.getByRole("button", { name: "Add a scenario" }).click();
+    await scenarios.getByLabel("Input, change 1 of scenario 2").selectOption("openingCashMinor");
+    await scenarios.getByRole("button", { name: "Run the base and 2 scenarios" }).click();
+    await scenarios.getByText("Scenario 2 changes nothing", { exact: false }).waitFor();
+    assert.equal(writes.length, before);
+    await scenarios.getByLabel("New value, change 1 of scenario 2").fill(more);
+    await scenarios.getByRole("button", { name: "Run the base and 2 scenarios" }).click();
+    await scenarios.getByText("3 of 3 runs stored.").waitFor();
+    const sent = writes.slice(before).map(item => JSON.parse(item.body).input), both = structuredClone(recorded.input);
+    both.openingCashMinor = more;
+    both.periods[1].revenueMinor = revenue;
+    assert.deepEqual(sent, [recorded.input, both, { ...recorded.input, openingCashMinor: more }]);
+    const figures = page.waitForEvent("download");
+    await scenarios.getByRole("button", { name: "Save this table (CSV)" }).click();
+    const lines = (await readFile(await (await figures).path(), "utf8")).split("\r\n");
+    assert.equal(lines[0], 'Figure,Base,"More cash, less revenue",Scenario 2');
+    assert.ok(lines.length > 5);
+    // The base has the same inputs as a run above and still counts as its own run.
+    assert.equal(new Set(lines[1].split(",")).size, 4);
+    await noOverflow();
+    await shot("model-run-scenarios");
+    // A stored result leads to its record and to its review, where an approved evidence file is offered.
+    const openRun = lines[1].split(",").at(-1), query = await result.getByRole("link", { name: "Open the full record and its evidence" }).getAttribute("href");
+    assert.equal(query, `/workspace/runs?project=${projectId}&run=${openRun}`);
+    assert.equal(await result.getByRole("link", { name: "Ask for a review of this run" }).getAttribute("href"), `/reviews/bundle?project=${projectId}&kind=valuation_run&id=${openRun}`);
+
     // A reload holds nothing. A saved run opens again with its input.
     await page.reload();
     const saved = page.getByRole("list", { name: "Runs that can be opened here" });
@@ -236,12 +284,33 @@ try {
       await run.waitFor();
       await files.setInputFiles(asFile(example.input));
       await message.getByText("Nothing was run", { exact: false }).waitFor();
+      if (id === "pairs-financing-ledger-1_1_0") {
+        // A column of a spreadsheet goes in at once. One line that cannot be read changes nothing.
+        const { y } = example.input.signal, list = page.locator("#run-input-signal-y"), first = page.locator("#run-input-signal-y-0");
+        const paste = async values => {
+          await list.getByRole("button", { name: "Paste or edit y as text" }).click();
+          assert.equal(await list.getByLabel("Y, one value per line").inputValue(), y.join("\n"));
+          await list.getByLabel("Y, one value per line").fill(values.join("\r\n"));
+          await list.getByRole("button", { name: "Use these values" }).click();
+        };
+        await paste([...y.slice(0, -1), "1,234"]);
+        await list.getByText(`Value ${y.length} has a comma.`, { exact: false }).waitFor();
+        await noOverflow();
+        if (evidence) await list.screenshot({ path: join(evidence, `model-run-paste-${width}.png`) });
+        await list.getByRole("button", { name: "Cancel" }).click();
+        await paste(["999", ...y]);
+        await list.getByText(`The list now has ${y.length + 1} values.`).waitFor();
+        assert.equal(await first.inputValue(), "999");
+        await list.getByRole("button", { name: "Remove Y 1", exact: true }).click();
+        assert.equal(await first.inputValue(), y[0]);
+      }
       await run.click();
       await page.getByTestId("model-run-status").getByText("Calculated.").waitFor();
       const kept = page.waitForEvent("download");
       await result.getByRole("button", { name: "Save the stored result (JSON)" }).click();
       const { output } = JSON.parse(await readFile(await (await kept).path()));
-      assert.deepEqual(rounded ? near(output) : output, rounded ? near(example.output) : example.output, id);
+      const expected = example.output ?? example.observedOutput; // the first declarations use the second name
+      assert.deepEqual(rounded ? near(output) : output, rounded ? near(expected) : expected, id);
       if (id === "liquidity-stress-1_0_0") {
         // Free and restricted cash are groups of values in each day's row. The table shows them, and the free balance is drawn first.
         const days = result.getByRole("region", { name: "Periods, exact values" });

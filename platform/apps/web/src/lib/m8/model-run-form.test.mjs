@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { changeable, draftAt, draftOf, emptyDraft, formNode, humanize, inputChanges, moneyOf, readForm, schemaProblems, shifted, unitText, valueOf, withDraft } from "./model-run-form.ts";
+import { changeable, columnText, draftAt, draftOf, emptyDraft, filledPlaces, formNode, humanize, inputChanges, isColumn, moneyOf, readColumn, readForm, schemaProblems, shifted, unitText, valueOf, withDraft } from "./model-run-form.ts";
 
 const quant = new URL("../../../../../services/quant-engine/", import.meta.url);
 const read = path => JSON.parse(readFileSync(new URL(path, quant), "utf8"));
@@ -81,9 +81,13 @@ test("applies the conditions between fields and refuses a rule it does not know"
 
 test("changes one number by whole percent, and lists what differs", () => {
   assert.deepEqual([shifted("1000", -20), shifted("-999", 10), shifted("9223372036854775807", 0), shifted("3", 10)], ["800", "-1098", "9223372036854775807", "3"]);
+  // A field that takes decimals keeps the exact product; one that does not refuses them.
+  assert.deepEqual([["0.05", 10], ["-1.25", -20], ["100", 5], ["0.0", 5], ["99.5", -100], ["7", 5]].map(([text, percent]) => shifted(text, percent, true)), ["0.055", "-1", "105", "0", "0", "7.35"]);
+  assert.throws(() => shifted("1.5", 10), /not_a_number_to_change/);
+  assert.equal(shifted("-1", -100), "0");
   const schema = schemaOf("project-finance-1.0.0"), node = formNode(schema);
   const { input } = read("tests/reference_studies/project-finance-2026-12-04-observed.json").cases[0], draft = draftOf(node, input);
-  const paths = changeable(node, draft);
+  const paths = changeable(node, draft).map(item => item.path);
   assert.ok(paths.includes("openingCashMinor") && paths.includes("facilities.0.commitmentMinor") && !paths.includes("minorDigits") && !paths.includes("currency"));
   assert.deepEqual(inputChanges(input, readForm(schema, node, withDraft(draft, "openingCashMinor", "5")).input), [{ path: "openingCashMinor", before: input.openingCashMinor, after: "5" }]);
 });
@@ -93,9 +97,94 @@ test("gives an amount a currency only when the value states exactly one", () => 
   assert.equal(moneyOf({ currency: "EUR", minorDigits: 2, assetCurrency: "USD" }), null);
   assert.equal(moneyOf({ currency: "EUR" }), null);
   assert.deepEqual([humanize("openingCashMinor"), humanize("sponsorIrr"), humanize("endExclusive"), unitText("spreadPpm"), unitText("periods")], ["Opening cash", "Sponsor IRR", "End (not included)", "parts per million", null]);
+  assert.deepEqual(["assetIds", "netPnl", "vwap", "pnl", "idsOther"].map(humanize), ["Asset IDs", "Net P&L", "VWAP", "P&L", "IDs other"]);
 });
 
 test("reads past a comment in a schema, which states no rule", () => {
   const rule = { type: "string", pattern: "^[A-Z]{3}$" };
   for (const value of ["USD", "usd", 3]) assert.deepEqual(schemaProblems({ ...rule, $comment: "The model checks more." }, value), schemaProblems(rule, value));
+});
+
+test("lists the filled values that a scenario can change, choices and dates included", () => {
+  const node = formNode({ type: "object", required: ["currency", "rate", "on", "day", "kind", "fixed", "rows", "minorDigits"], properties: { currency: { type: "string", pattern: "^[A-Z]{3}$" },
+    rate: { type: "string", pattern: "^-?\\d+(\\.\\d+)?$" }, on: { type: "boolean" }, day: { type: "string", format: "date" }, kind: { enum: ["a", "b"] }, fixed: { const: 1 },
+    rows: { type: "array", items: { type: "integer" } }, minorDigits: { type: "integer" } } });
+  const draft = draftOf(node, { currency: "EUR", rate: "0.05", on: true, day: "2028-02-01", kind: "b", fixed: 1, rows: [4, 5], minorDigits: 2 });
+  assert.deepEqual(filledPlaces(node, draft).map(item => [item.path, item.entry]), [["currency", "EUR"], ["rate", "0.05"], ["on", "true"], ["day", "2028-02-01"], ["kind", "b"], ["rows.0", "4"], ["rows.1", "5"]]);
+  assert.deepEqual(changeable(node, draft), [{ path: "rate", decimal: true }, { path: "rows.0", decimal: false }, { path: "rows.1", decimal: false }]);
+  assert.deepEqual(filledPlaces(node, emptyDraft(node)), []);
+});
+
+test("draws a table of named values as rows, and says which row is wrong", () => {
+  const schema = schemaOf("strategy-joint-lots-1.0.0"), node = formNode(schema);
+  const { input } = read("tests/reference_studies/strategy-joint-lots-2026-12-27-observed.json").cases[0], draft = draftOf(node, structuredClone(input));
+  const upper = "construction.constraints.upper", names = Object.keys(input.construction.constraints.upper);
+  const paths = change => readForm(schema, node, change).problems.map(item => item.path);
+  assert.deepEqual(draftAt(draft, upper).items.map(item => item.fields.name), names);
+  assert.deepEqual(readForm(schema, node, draft).input, input);
+  assert.deepEqual(readForm(schema, node, withDraft(draft, `${upper}.0.name`, "other")).input.construction.constraints.upper, { other: input.construction.constraints.upper[names[0]], ...Object.fromEntries(Object.entries(input.construction.constraints.upper).slice(1)) });
+  assert.deepEqual(paths(withDraft(draft, `${upper}.0.name`, "")), [`${upper}.0.name`]);
+  assert.deepEqual(paths(withDraft(draft, `${upper}.0.name`, "two words")), [`${upper}.0.name`]);
+  assert.deepEqual(paths(withDraft(draft, `${upper}.0.value`, "007")), [`${upper}.0.value`]);
+  assert.deepEqual(paths(withDraft(draft, `${upper}.1.name`, names[0])), [`${upper}.1.name`]);
+  // Each trade limit is named, and at least one is required.
+  assert.deepEqual(paths(withDraft(draft, "jointPolicy.maxTradeShares", { items: [] })), ["jointPolicy.maxTradeShares"]);
+  // A name with a point in it, and one that starts another name.
+  const odd = { type: "object", additionalProperties: { type: "object", required: ["b"], properties: { b: { type: "integer", minimum: 1 } } } }, form = formNode(odd);
+  const wrong = draftOf(form, { a: { b: 1 }, "a.b": { b: 0 } });
+  assert.deepEqual(readForm(odd, form, wrong).problems.map(item => item.path), ["1.value.b"]);
+  // A name that JavaScript treats in its own way stays an ordinary name.
+  const plain = { type: "object", additionalProperties: { type: "integer" } }, own = JSON.parse('{"__proto__":3,"b":4}');
+  assert.deepEqual(Object.entries(readForm(plain, formNode(plain), draftOf(formNode(plain), own)).input), [["__proto__", 3], ["b", 4]]);
+});
+
+test("checks the rules of a table of named values", () => {
+  const schema = { type: "object", patternProperties: { "^[a-z]$": { type: "integer" } }, additionalProperties: false, minProperties: 1, maxProperties: 2 };
+  const texts = value => schemaProblems(schema, value).map(item => [item.path, item.text]);
+  assert.deepEqual(texts({ a: 1 }), []);
+  assert.deepEqual(texts({}), [["", "Add at least 1."]]);
+  assert.deepEqual(texts({ a: 1, b: 2, c: 3 }), [["", "Use at most 2."]]);
+  assert.deepEqual(texts({ a: "1" }), [["a", "This has the wrong type."]]);
+  assert.deepEqual(texts({ A: 1 }), [["A", "This field is not allowed here."]]);
+  assert.deepEqual(schemaProblems({ type: "object", propertyNames: { pattern: "^[a-z]$" }, additionalProperties: true }, { A: 1 }).map(item => item.path), ["A"]);
+});
+
+test("reads a pasted column of a spreadsheet, and refuses a line that it would have to guess", () => {
+  const amounts = formNode({ type: "array", maxItems: 4, items: { type: "string", pattern: "^-?[0-9]+(\\.[0-9]+)?$" } });
+  assert.deepEqual(readColumn(amounts, "1.5\r\n 2 \n-3\n\n"), { items: ["1.5", "2", "-3"] });
+  assert.deepEqual(readColumn(amounts, "1\t2\t3"), { items: ["1", "2", "3"] });
+  assert.match(readColumn(amounts, "1\n\n3").error, /^Value 2 is empty\. Every value is needed/);
+  assert.match(readColumn(amounts, "1\n1,234").error, /^Value 2 has a comma/);
+  assert.match(readColumn(amounts, "1\n$5").error, /^Value 2 is "\$5"\. Enter digits only/);
+  assert.match(readColumn(amounts, "1\n2\n3\n4\n5").error, /5 values\. Use at most 4/);
+  assert.match(readColumn(amounts, " \n").error, /nothing to read/);
+  const gaps = formNode({ type: "array", items: { anyOf: [{ type: "string", pattern: "^[0-9]+$" }, { type: "null" }] } });
+  const { items } = readColumn(gaps, "10\nnone\nNULL\n0");
+  assert.deepEqual(valueOf(gaps, { items }).value, ["10", null, null, "0"]);
+  assert.equal(columnText(gaps.item, items), "10\nnone\nnone\n0");
+  assert.match(readColumn(gaps, "10\n\n0").error, /Write "none" where there is no value/);
+  const flags = formNode({ type: "array", items: { type: "boolean" } });
+  assert.deepEqual(valueOf(flags, readColumn(flags, "Yes\nno\nTRUE\nfalse")).value, [true, false, true, false]);
+  assert.match(readColumn(flags, "yes\n1").error, /^Value 2 is "1"\. Choose yes or no/);
+  // Names may hold a comma.
+  const names = formNode({ type: "array", items: { type: "string" } });
+  assert.deepEqual(readColumn(names, "Smith, Ltd"), { items: ["Smith, Ltd"] });
+});
+
+test("every list of single values in the recorded inputs reads back from its own text", () => {
+  let lists = 0;
+  const walk = (node, draft, where) => {
+    if (node.kind === "object") for (const field of node.fields) if (draft.fields[field.name] !== undefined) walk(field.node, draft.fields[field.name], `${where}.${field.name}`);
+    if (node.kind === "choice" && node.options[draft.option]) walk(node.options[draft.option].node, draft.value, where);
+    if (node.kind !== "list") return;
+    if (!isColumn(node.item)) return draft.items.forEach((item, index) => walk(node.item, item, `${where}.${index}`));
+    if (!draft.items.length) return;
+    lists += 1;
+    assert.deepEqual(readColumn(node, columnText(node.item, draft.items)), { items: draft.items }, where);
+  };
+  for (const tag of runnable.filter(item => existsSync(new URL(`declarations/${item}-example.json`, quant)))) {
+    const node = formNode(schemaOf(tag)), { input } = read(`declarations/${tag}-example.json`);
+    if (input) walk(node, draftOf(node, input), tag);
+  }
+  assert.ok(lists >= 30, `${lists} lists`);
 });

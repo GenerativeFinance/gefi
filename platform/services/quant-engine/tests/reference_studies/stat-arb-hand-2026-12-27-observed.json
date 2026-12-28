@@ -1,0 +1,6591 @@
+{
+  "profile": "stat-arb-hand-2026-12-27",
+  "scope": "public_synthetic_numerical_reference",
+  "status": "passed",
+  "sourceRevision": "a9445cc7d0cced668cc64dad848473d824bda4ed",
+  "sourceTreeSha256": "be4c7d27d1495919a40c5d5ea8b6bd844b4d47c8a5c262d628ebb03a18a3c34c",
+  "experimentStatus": "not_run",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "os": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "inputSha256": "18f6502e03090cd996437deb46e14754fbd1e520426da1a11c1f67ac88218bb2",
+  "moduleSha256": "9418e10416921aaa12977bf314b627c9cc2ee2735f3f1a556fb9ece5b057e397",
+  "command": [
+    "/tmp/claude-0/s/554534159807/scratchpad/venv/ci/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/home/user/wt-sa/platform/services/quant-engine/tests",
+    "-p",
+    "test_stat_arb_hand_study.py",
+    "-v"
+  ],
+  "exitCode": 0,
+  "collectedMethods": 2,
+  "logSha256": "90a12b173d0529f8960f333e9232a377cf639fdc0433cddd244eeaaca57691a1",
+  "cases": [
+    {
+      "id": "two_names_that_swing_back",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "market": [
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125"
+        ],
+        "assets": [
+          {
+            "id": "a",
+            "prices": [
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "b",
+            "prices": [
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "index-fund",
+            "prices": [
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "folds": [
+          {
+            "train": {
+              "start": 1,
+              "end": 21
+            },
+            "test": {
+              "start": 21,
+              "end": 27
+            }
+          }
+        ],
+        "signalBars": 1,
+        "thresholdCandidates": [
+          "0.5",
+          "0.93"
+        ],
+        "innerValidationBars": 8,
+        "fillDelayBars": 2,
+        "costPerTurnover": "0.001",
+        "borrowPerBar": "0.0001",
+        "fundingPerBar": "0.0002",
+        "multipleTesting": {
+          "alpha": "0.05",
+          "control": "none"
+        },
+        "maxAbsWeight": "0.5",
+        "maxAbsBetaExposure": "0.1",
+        "annualizationPeriods": 252,
+        "requestedAssurance": "none"
+      },
+      "reference": "The market moves +25%, +25%, -20%, -20% and again. a moves +25%, -20% in turn and b the other way round, so both have beta 0, a mean of 2.5% and residuals of 22.5% with changing sign. The index fund has no residual and is not fitted. Over 20 bars the deviation is 0.225 * sqrt(20/18). Neighbouring residuals have opposite signs, so their correlation is -19/20. With 12 bars of inner training a z is sqrt(10/12) = 0.913, below the limit 0.93, so only the limit 0.5 trades in the validation bars: 5 bars * 0.225, turnover 1 + 4 * 2.025 + 1.025. In the test each trade is filled two bars after its signal and gains 0.5 * 0.25 + 0.5 * 0.2 = 0.225. The first basket costs a turnover of 1. The price moves it to -0.4 and 0.625, so turning it round is 0.9 + 1.125 = 2.025, and the last one is closed for 1.025.",
+      "checks": [
+        {
+          "path": "folds.0.outerFormationNames",
+          "expected": [
+            "a",
+            "b",
+            "index-fund"
+          ]
+        },
+        {
+          "path": "folds.0.fits.a.beta",
+          "expected": 0.0,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.fits.a.alpha",
+          "expected": 0.025,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.fits.b.residualStd",
+          "expected": 0.23717082451262847,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.fits.a.lag1Autocorrelation",
+          "expected": -0.95,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.fits.a.pValueMeanReversion",
+          "expected": 1.075893218906008e-05,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.candidateScores.0.validationNetPnl",
+          "expected": 1.114125,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.candidateScores.1.validationNetPnl",
+          "expected": 0.0,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.selectedThreshold",
+          "expected": 0.5,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.multipleTestingSensitivity.none.candidateCount",
+          "expected": 2
+        },
+        {
+          "path": "folds.0.rows.0.reason",
+          "expected": "awaiting_delayed_signal"
+        },
+        {
+          "path": "folds.0.rows.1.reason",
+          "expected": "awaiting_delayed_signal"
+        },
+        {
+          "path": "folds.0.rows.2.decisionBar",
+          "expected": 21
+        },
+        {
+          "path": "folds.0.rows.2.fillBar",
+          "expected": 23
+        },
+        {
+          "path": "folds.0.rows.2.weights.a",
+          "expected": -0.5,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.rows.2.weights.b",
+          "expected": 0.5,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.rows.2.grossPnl",
+          "expected": 0.225,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.rows.2.closingExposuresBeforeUnwind.b",
+          "expected": 0.625,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.rows.3.weights.a",
+          "expected": 0.5,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.rows.3.rebalanceTurnover",
+          "expected": 2.025,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.rows.4.terminalTurnover",
+          "expected": 1.025,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.grossPnl",
+          "expected": 0.675,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.turnover",
+          "expected": 6.075,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.transactionCost",
+          "expected": 0.006075,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.borrowCost",
+          "expected": 0.00015,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.fundingCost",
+          "expected": 0.0003,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.netPnlFractionOfInitialCapital",
+          "expected": 0.668475,
+          "absoluteTolerance": 1e-12
+        }
+      ],
+      "observed": {
+        "model": "GF-M57",
+        "modelVersion": "stat-arb-causal-1.0.0",
+        "configurationSha256": "a942bdbe74b0baa95efddfee0fdb8f028286ce274e6e94d48ba62249b5d8e154",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "method": "frozen_formation_delayed_residual_reversal",
+        "currency": "USD",
+        "separation": {
+          "universeAndFits": "each_training_prefix_only",
+          "thresholdSelection": "inner_validation_inside_train",
+          "fillDelayBars": 2,
+          "annualizationPeriods": 252
+        },
+        "units": {
+          "prices": "common_currency_per_asset_unit",
+          "exposures": "fraction_of_fixed_initial_gross_capital",
+          "pnlAndCosts": "fraction_of_fixed_initial_gross_capital",
+          "turnover": "traded_notional_over_fixed_initial_gross_capital"
+        },
+        "folds": [
+          {
+            "train": [
+              1,
+              21
+            ],
+            "innerTrain": [
+              1,
+              13
+            ],
+            "innerValidation": [
+              13,
+              21
+            ],
+            "test": [
+              21,
+              27
+            ],
+            "innerFormationNames": [
+              "a",
+              "b",
+              "index-fund"
+            ],
+            "outerFormationNames": [
+              "a",
+              "b",
+              "index-fund"
+            ],
+            "innerFits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              }
+            },
+            "fits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              }
+            },
+            "candidateScores": [
+              {
+                "threshold": 0.5,
+                "validationNetPnl": 1.114125
+              },
+              {
+                "threshold": 0.93,
+                "validationNetPnl": 0.0
+              }
+            ],
+            "selectedThreshold": 0.5,
+            "multipleTestingSensitivity": {
+              "none": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.6684749999999999,
+                  "sampleMeanPerBar": 0.13369499999999998,
+                  "sampleStdPerBar": 0.122048430960828,
+                  "annualizedVolatilityIIDDiagnostic": 1.9374587773679213,
+                  "annualizedSharpeToZeroIIDDiagnostic": 17.38934546301425,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 6.074999999999999
+              },
+              "bonferroni": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.6684749999999999,
+                  "sampleMeanPerBar": 0.13369499999999998,
+                  "sampleStdPerBar": 0.122048430960828,
+                  "annualizedVolatilityIIDDiagnostic": 1.9374587773679213,
+                  "annualizedSharpeToZeroIIDDiagnostic": 17.38934546301425,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 6.074999999999999
+              },
+              "benjamini_hochberg": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.6684749999999999,
+                  "sampleMeanPerBar": 0.13369499999999998,
+                  "sampleStdPerBar": 0.122048430960828,
+                  "annualizedVolatilityIIDDiagnostic": 1.9374587773679213,
+                  "annualizedSharpeToZeroIIDDiagnostic": 17.38934546301425,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 6.074999999999999
+              }
+            },
+            "rows": [
+              {
+                "fillBar": 21,
+                "decisionBar": null,
+                "returnEndBar": 22,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 22,
+                "decisionBar": null,
+                "returnEndBar": 23,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 23,
+                "decisionBar": 21,
+                "returnEndBar": 24,
+                "weights": {
+                  "a": -0.5,
+                  "b": 0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": -0.4,
+                  "b": 0.625
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.22499999999999998,
+                "rebalanceTurnover": 1.0,
+                "terminalTurnover": 0.0,
+                "turnover": 1.0,
+                "transactionCost": 0.001,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": 0.22385,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 24,
+                "decisionBar": 22,
+                "returnEndBar": 25,
+                "weights": {
+                  "a": 0.5,
+                  "b": -0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": 0.625,
+                  "b": -0.4
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.22499999999999998,
+                "rebalanceTurnover": 2.025,
+                "terminalTurnover": 0.0,
+                "turnover": 2.025,
+                "transactionCost": 0.002025,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": 0.222825,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 25,
+                "decisionBar": 23,
+                "returnEndBar": 26,
+                "weights": {
+                  "a": -0.5,
+                  "b": 0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": -0.4,
+                  "b": 0.625
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.22499999999999998,
+                "rebalanceTurnover": 2.025,
+                "terminalTurnover": 1.025,
+                "turnover": 3.05,
+                "transactionCost": 0.0030499999999999998,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": 0.2218,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "observations": 5,
+          "netPnlFractionOfInitialCapital": 0.6684749999999999,
+          "sampleMeanPerBar": 0.13369499999999998,
+          "sampleStdPerBar": 0.122048430960828,
+          "annualizedVolatilityIIDDiagnostic": 1.9374587773679213,
+          "annualizedSharpeToZeroIIDDiagnostic": 17.38934546301425,
+          "maxDrawdownFractionOfInitialCapital": 0.0,
+          "grossPnl": 0.6749999999999999,
+          "transactionCost": 0.006075,
+          "borrowCost": 0.00015000000000000001,
+          "fundingCost": 0.00030000000000000003,
+          "turnover": 6.074999999999999
+        },
+        "permittedUse": "research_simulation_only",
+        "crowding": {
+          "status": "unavailable",
+          "reason": "no_observed_crowding_source"
+        },
+        "limitations": [
+          "Caller-supplied price adjustments, bar ordering, borrow and fees; no rights or point-in-time source verification.",
+          "Residual reversal baseline, not cointegration or demonstrated arbitrage; estimated beta need not be zero.",
+          "Full basket fills at supplied closes after a fixed delay; no queue, partial-fill, impact or margin model.",
+          "Declared constant long funding and short borrow fees per bar; no short-proceeds rebate, dynamic rates or financing availability model.",
+          "Fixed-initial-capital additive PnL, not a compounded equity return; delisting settlement has no additional fee.",
+          "Normal-approximation residual p-values are diagnostics; BH assumptions and false-discovery calibration are unverified.",
+          "Annualized IID diagnostics assume zero serial correlation and zero reference return; no significance or profitability claim.",
+          "GF-M57 empirical experiment not_run; complete-workload proof unsupported."
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "one_bar_later_the_swing_is_over",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "market": [
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125"
+        ],
+        "assets": [
+          {
+            "id": "a",
+            "prices": [
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "b",
+            "prices": [
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "index-fund",
+            "prices": [
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "folds": [
+          {
+            "train": {
+              "start": 1,
+              "end": 21
+            },
+            "test": {
+              "start": 21,
+              "end": 27
+            }
+          }
+        ],
+        "signalBars": 1,
+        "thresholdCandidates": [
+          "0.5",
+          "0.93"
+        ],
+        "innerValidationBars": 8,
+        "fillDelayBars": 1,
+        "costPerTurnover": "0.001",
+        "borrowPerBar": "0.0001",
+        "fundingPerBar": "0.0002",
+        "multipleTesting": {
+          "alpha": "0.05",
+          "control": "none"
+        },
+        "maxAbsWeight": "0.5",
+        "maxAbsBetaExposure": "0.1",
+        "annualizationPeriods": 252,
+        "requestedAssurance": "none"
+      },
+      "reference": "With a delay of one bar the trade is held while the prices go on swinging the wrong way: each bar loses 0.225. In the validation bars the limit 0.5 loses, so the limit 0.93, which never trades there, is chosen. In the test z is sqrt(18/20) = 0.949, above 0.93, so it trades in 4 bars. Turnover 1 + 3 * 2.025 + 1.025 = 8.1.",
+      "checks": [
+        {
+          "path": "folds.0.selectedThreshold",
+          "expected": 0.93,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.candidateScores.1.validationNetPnl",
+          "expected": 0.0,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.rows.1.weights.a",
+          "expected": -0.5,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.rows.1.grossPnl",
+          "expected": -0.225,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.grossPnl",
+          "expected": -0.9,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.turnover",
+          "expected": 8.1,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.netPnlFractionOfInitialCapital",
+          "expected": -0.9087,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.maxDrawdownFractionOfInitialCapital",
+          "expected": 0.9087,
+          "absoluteTolerance": 1e-12
+        }
+      ],
+      "observed": {
+        "model": "GF-M57",
+        "modelVersion": "stat-arb-causal-1.0.0",
+        "configurationSha256": "612032077cf156d77793353dd46d173a28d769dafacd1fdd6dc7d394f7f74fe6",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "method": "frozen_formation_delayed_residual_reversal",
+        "currency": "USD",
+        "separation": {
+          "universeAndFits": "each_training_prefix_only",
+          "thresholdSelection": "inner_validation_inside_train",
+          "fillDelayBars": 1,
+          "annualizationPeriods": 252
+        },
+        "units": {
+          "prices": "common_currency_per_asset_unit",
+          "exposures": "fraction_of_fixed_initial_gross_capital",
+          "pnlAndCosts": "fraction_of_fixed_initial_gross_capital",
+          "turnover": "traded_notional_over_fixed_initial_gross_capital"
+        },
+        "folds": [
+          {
+            "train": [
+              1,
+              21
+            ],
+            "innerTrain": [
+              1,
+              13
+            ],
+            "innerValidation": [
+              13,
+              21
+            ],
+            "test": [
+              21,
+              27
+            ],
+            "innerFormationNames": [
+              "a",
+              "b",
+              "index-fund"
+            ],
+            "outerFormationNames": [
+              "a",
+              "b",
+              "index-fund"
+            ],
+            "innerFits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              }
+            },
+            "fits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              }
+            },
+            "candidateScores": [
+              {
+                "threshold": 0.5,
+                "validationNetPnl": -1.3630499999999999
+              },
+              {
+                "threshold": 0.93,
+                "validationNetPnl": 0.0
+              }
+            ],
+            "selectedThreshold": 0.93,
+            "multipleTestingSensitivity": {
+              "none": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": -0.9086999999999998,
+                  "sampleMeanPerBar": -0.18173999999999996,
+                  "sampleStdPerBar": 0.10159833383230257,
+                  "annualizedVolatilityIIDDiagnostic": 1.612823549632755,
+                  "annualizedSharpeToZeroIIDDiagnostic": -28.396460363211123,
+                  "maxDrawdownFractionOfInitialCapital": 0.9086999999999998
+                },
+                "turnover": 8.1
+              },
+              "bonferroni": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": -0.9086999999999998,
+                  "sampleMeanPerBar": -0.18173999999999996,
+                  "sampleStdPerBar": 0.10159833383230257,
+                  "annualizedVolatilityIIDDiagnostic": 1.612823549632755,
+                  "annualizedSharpeToZeroIIDDiagnostic": -28.396460363211123,
+                  "maxDrawdownFractionOfInitialCapital": 0.9086999999999998
+                },
+                "turnover": 8.1
+              },
+              "benjamini_hochberg": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": -0.9086999999999998,
+                  "sampleMeanPerBar": -0.18173999999999996,
+                  "sampleStdPerBar": 0.10159833383230257,
+                  "annualizedVolatilityIIDDiagnostic": 1.612823549632755,
+                  "annualizedSharpeToZeroIIDDiagnostic": -28.396460363211123,
+                  "maxDrawdownFractionOfInitialCapital": 0.9086999999999998
+                },
+                "turnover": 8.1
+              }
+            },
+            "rows": [
+              {
+                "fillBar": 21,
+                "decisionBar": null,
+                "returnEndBar": 22,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 22,
+                "decisionBar": 21,
+                "returnEndBar": 23,
+                "weights": {
+                  "a": -0.5,
+                  "b": 0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": -0.625,
+                  "b": 0.4
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": -0.22499999999999998,
+                "rebalanceTurnover": 1.0,
+                "terminalTurnover": 0.0,
+                "turnover": 1.0,
+                "transactionCost": 0.001,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": -0.22614999999999996,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 23,
+                "decisionBar": 22,
+                "returnEndBar": 24,
+                "weights": {
+                  "a": 0.5,
+                  "b": -0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": 0.4,
+                  "b": -0.625
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": -0.22499999999999998,
+                "rebalanceTurnover": 2.025,
+                "terminalTurnover": 0.0,
+                "turnover": 2.025,
+                "transactionCost": 0.002025,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": -0.22717499999999996,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 24,
+                "decisionBar": 23,
+                "returnEndBar": 25,
+                "weights": {
+                  "a": -0.5,
+                  "b": 0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": -0.625,
+                  "b": 0.4
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": -0.22499999999999998,
+                "rebalanceTurnover": 2.025,
+                "terminalTurnover": 0.0,
+                "turnover": 2.025,
+                "transactionCost": 0.002025,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": -0.22717499999999996,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 25,
+                "decisionBar": 24,
+                "returnEndBar": 26,
+                "weights": {
+                  "a": 0.5,
+                  "b": -0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": 0.4,
+                  "b": -0.625
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": -0.22499999999999998,
+                "rebalanceTurnover": 2.025,
+                "terminalTurnover": 1.025,
+                "turnover": 3.05,
+                "transactionCost": 0.0030499999999999998,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": -0.22819999999999996,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "observations": 5,
+          "netPnlFractionOfInitialCapital": -0.9086999999999998,
+          "sampleMeanPerBar": -0.18173999999999996,
+          "sampleStdPerBar": 0.10159833383230257,
+          "annualizedVolatilityIIDDiagnostic": 1.612823549632755,
+          "annualizedSharpeToZeroIIDDiagnostic": -28.396460363211123,
+          "maxDrawdownFractionOfInitialCapital": 0.9086999999999998,
+          "grossPnl": -0.8999999999999999,
+          "transactionCost": 0.0081,
+          "borrowCost": 0.0002,
+          "fundingCost": 0.0004,
+          "turnover": 8.1
+        },
+        "permittedUse": "research_simulation_only",
+        "crowding": {
+          "status": "unavailable",
+          "reason": "no_observed_crowding_source"
+        },
+        "limitations": [
+          "Caller-supplied price adjustments, bar ordering, borrow and fees; no rights or point-in-time source verification.",
+          "Residual reversal baseline, not cointegration or demonstrated arbitrage; estimated beta need not be zero.",
+          "Full basket fills at supplied closes after a fixed delay; no queue, partial-fill, impact or margin model.",
+          "Declared constant long funding and short borrow fees per bar; no short-proceeds rebate, dynamic rates or financing availability model.",
+          "Fixed-initial-capital additive PnL, not a compounded equity return; delisting settlement has no additional fee.",
+          "Normal-approximation residual p-values are diagnostics; BH assumptions and false-discovery calibration are unverified.",
+          "Annualized IID diagnostics assume zero serial correlation and zero reference return; no significance or profitability claim.",
+          "GF-M57 empirical experiment not_run; complete-workload proof unsupported."
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "no_signal_above_the_limit",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "market": [
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125"
+        ],
+        "assets": [
+          {
+            "id": "a",
+            "prices": [
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "b",
+            "prices": [
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "index-fund",
+            "prices": [
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "folds": [
+          {
+            "train": {
+              "start": 1,
+              "end": 21
+            },
+            "test": {
+              "start": 21,
+              "end": 27
+            }
+          }
+        ],
+        "signalBars": 1,
+        "thresholdCandidates": [
+          "0.95"
+        ],
+        "innerValidationBars": 8,
+        "fillDelayBars": 2,
+        "costPerTurnover": "0.001",
+        "borrowPerBar": "0.0001",
+        "fundingPerBar": "0.0002",
+        "multipleTesting": {
+          "alpha": "0.05",
+          "control": "none"
+        },
+        "maxAbsWeight": "0.5",
+        "maxAbsBetaExposure": "0.1",
+        "annualizationPeriods": 252,
+        "requestedAssurance": "none"
+      },
+      "reference": "z is 0.949 in every bar, just below the only limit. Nothing is traded. Without any spread of results there is no Sharpe ratio.",
+      "checks": [
+        {
+          "path": "folds.0.rows.2.reason",
+          "expected": "no_two_sided_signal"
+        },
+        {
+          "path": "summary.turnover",
+          "expected": 0.0,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.netPnlFractionOfInitialCapital",
+          "expected": 0.0,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.annualizedSharpeToZeroIIDDiagnostic",
+          "expected": null
+        }
+      ],
+      "observed": {
+        "model": "GF-M57",
+        "modelVersion": "stat-arb-causal-1.0.0",
+        "configurationSha256": "ee25daa35cda02d45037013c780f2d92047d5a2aaa0041feebd857dd5d30fd1a",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "method": "frozen_formation_delayed_residual_reversal",
+        "currency": "USD",
+        "separation": {
+          "universeAndFits": "each_training_prefix_only",
+          "thresholdSelection": "inner_validation_inside_train",
+          "fillDelayBars": 2,
+          "annualizationPeriods": 252
+        },
+        "units": {
+          "prices": "common_currency_per_asset_unit",
+          "exposures": "fraction_of_fixed_initial_gross_capital",
+          "pnlAndCosts": "fraction_of_fixed_initial_gross_capital",
+          "turnover": "traded_notional_over_fixed_initial_gross_capital"
+        },
+        "folds": [
+          {
+            "train": [
+              1,
+              21
+            ],
+            "innerTrain": [
+              1,
+              13
+            ],
+            "innerValidation": [
+              13,
+              21
+            ],
+            "test": [
+              21,
+              27
+            ],
+            "innerFormationNames": [
+              "a",
+              "b",
+              "index-fund"
+            ],
+            "outerFormationNames": [
+              "a",
+              "b",
+              "index-fund"
+            ],
+            "innerFits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              }
+            },
+            "fits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              }
+            },
+            "candidateScores": [
+              {
+                "threshold": 0.95,
+                "validationNetPnl": 0.0
+              }
+            ],
+            "selectedThreshold": 0.95,
+            "multipleTestingSensitivity": {
+              "none": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.0,
+                  "sampleMeanPerBar": 0.0,
+                  "sampleStdPerBar": 0.0,
+                  "annualizedVolatilityIIDDiagnostic": 0.0,
+                  "annualizedSharpeToZeroIIDDiagnostic": null,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 0.0
+              },
+              "bonferroni": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.0,
+                  "sampleMeanPerBar": 0.0,
+                  "sampleStdPerBar": 0.0,
+                  "annualizedVolatilityIIDDiagnostic": 0.0,
+                  "annualizedSharpeToZeroIIDDiagnostic": null,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 0.0
+              },
+              "benjamini_hochberg": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.0,
+                  "sampleMeanPerBar": 0.0,
+                  "sampleStdPerBar": 0.0,
+                  "annualizedVolatilityIIDDiagnostic": 0.0,
+                  "annualizedSharpeToZeroIIDDiagnostic": null,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 0.0
+              }
+            },
+            "rows": [
+              {
+                "fillBar": 21,
+                "decisionBar": null,
+                "returnEndBar": 22,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 22,
+                "decisionBar": null,
+                "returnEndBar": 23,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 23,
+                "decisionBar": 21,
+                "returnEndBar": 24,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "no_two_sided_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 24,
+                "decisionBar": 22,
+                "returnEndBar": 25,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "no_two_sided_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 25,
+                "decisionBar": 23,
+                "returnEndBar": 26,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "no_two_sided_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0,
+                "turnover": 0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "observations": 5,
+          "netPnlFractionOfInitialCapital": 0.0,
+          "sampleMeanPerBar": 0.0,
+          "sampleStdPerBar": 0.0,
+          "annualizedVolatilityIIDDiagnostic": 0.0,
+          "annualizedSharpeToZeroIIDDiagnostic": null,
+          "maxDrawdownFractionOfInitialCapital": 0.0,
+          "grossPnl": 0.0,
+          "transactionCost": 0.0,
+          "borrowCost": 0.0,
+          "fundingCost": 0.0,
+          "turnover": 0.0
+        },
+        "permittedUse": "research_simulation_only",
+        "crowding": {
+          "status": "unavailable",
+          "reason": "no_observed_crowding_source"
+        },
+        "limitations": [
+          "Caller-supplied price adjustments, bar ordering, borrow and fees; no rights or point-in-time source verification.",
+          "Residual reversal baseline, not cointegration or demonstrated arbitrage; estimated beta need not be zero.",
+          "Full basket fills at supplied closes after a fixed delay; no queue, partial-fill, impact or margin model.",
+          "Declared constant long funding and short borrow fees per bar; no short-proceeds rebate, dynamic rates or financing availability model.",
+          "Fixed-initial-capital additive PnL, not a compounded equity return; delisting settlement has no additional fee.",
+          "Normal-approximation residual p-values are diagnostics; BH assumptions and false-discovery calibration are unverified.",
+          "Annualized IID diagnostics assume zero serial correlation and zero reference return; no significance or profitability claim.",
+          "GF-M57 empirical experiment not_run; complete-workload proof unsupported."
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "no_loan_for_the_sold_name",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "market": [
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125"
+        ],
+        "assets": [
+          {
+            "id": "a",
+            "prices": [
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "b",
+            "prices": [
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "index-fund",
+            "prices": [
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "folds": [
+          {
+            "train": {
+              "start": 1,
+              "end": 21
+            },
+            "test": {
+              "start": 21,
+              "end": 27
+            }
+          }
+        ],
+        "signalBars": 1,
+        "thresholdCandidates": [
+          "0.5",
+          "0.93"
+        ],
+        "innerValidationBars": 8,
+        "fillDelayBars": 2,
+        "costPerTurnover": "0.001",
+        "borrowPerBar": "0.0001",
+        "fundingPerBar": "0.0002",
+        "multipleTesting": {
+          "alpha": "0.05",
+          "control": "none"
+        },
+        "maxAbsWeight": "0.5",
+        "maxAbsBetaExposure": "0.1",
+        "annualizationPeriods": 252,
+        "requestedAssurance": "none"
+      },
+      "reference": "a cannot be borrowed at bar 23, when it has to be sold, so the whole basket of that bar is left out. The other two bars gain 0.45, with a turnover of 1 + 2.025 + 1.025 = 4.05.",
+      "checks": [
+        {
+          "path": "folds.0.rows.2.reason",
+          "expected": "short_borrow_unavailable"
+        },
+        {
+          "path": "folds.0.rows.2.unavailableBorrowIds",
+          "expected": [
+            "a"
+          ]
+        },
+        {
+          "path": "folds.0.rows.2.grossPnl",
+          "expected": 0.0,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.rows.3.rebalanceTurnover",
+          "expected": 1.0,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.grossPnl",
+          "expected": 0.45,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.turnover",
+          "expected": 4.05,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.netPnlFractionOfInitialCapital",
+          "expected": 0.44565,
+          "absoluteTolerance": 1e-12
+        }
+      ],
+      "observed": {
+        "model": "GF-M57",
+        "modelVersion": "stat-arb-causal-1.0.0",
+        "configurationSha256": "5ade1ff50cfd7edec96ea5d57f8d9330aa652085540f2e3c4686be41a8257f85",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "method": "frozen_formation_delayed_residual_reversal",
+        "currency": "USD",
+        "separation": {
+          "universeAndFits": "each_training_prefix_only",
+          "thresholdSelection": "inner_validation_inside_train",
+          "fillDelayBars": 2,
+          "annualizationPeriods": 252
+        },
+        "units": {
+          "prices": "common_currency_per_asset_unit",
+          "exposures": "fraction_of_fixed_initial_gross_capital",
+          "pnlAndCosts": "fraction_of_fixed_initial_gross_capital",
+          "turnover": "traded_notional_over_fixed_initial_gross_capital"
+        },
+        "folds": [
+          {
+            "train": [
+              1,
+              21
+            ],
+            "innerTrain": [
+              1,
+              13
+            ],
+            "innerValidation": [
+              13,
+              21
+            ],
+            "test": [
+              21,
+              27
+            ],
+            "innerFormationNames": [
+              "a",
+              "b",
+              "index-fund"
+            ],
+            "outerFormationNames": [
+              "a",
+              "b",
+              "index-fund"
+            ],
+            "innerFits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              }
+            },
+            "fits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              }
+            },
+            "candidateScores": [
+              {
+                "threshold": 0.5,
+                "validationNetPnl": 1.114125
+              },
+              {
+                "threshold": 0.93,
+                "validationNetPnl": 0.0
+              }
+            ],
+            "selectedThreshold": 0.5,
+            "multipleTestingSensitivity": {
+              "none": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.44565,
+                  "sampleMeanPerBar": 0.08913,
+                  "sampleStdPerBar": 0.12204843096082801,
+                  "annualizedVolatilityIIDDiagnostic": 1.9374587773679215,
+                  "annualizedSharpeToZeroIIDDiagnostic": 11.592896975342834,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 4.05
+              },
+              "bonferroni": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.44565,
+                  "sampleMeanPerBar": 0.08913,
+                  "sampleStdPerBar": 0.12204843096082801,
+                  "annualizedVolatilityIIDDiagnostic": 1.9374587773679215,
+                  "annualizedSharpeToZeroIIDDiagnostic": 11.592896975342834,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 4.05
+              },
+              "benjamini_hochberg": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.44565,
+                  "sampleMeanPerBar": 0.08913,
+                  "sampleStdPerBar": 0.12204843096082801,
+                  "annualizedVolatilityIIDDiagnostic": 1.9374587773679215,
+                  "annualizedSharpeToZeroIIDDiagnostic": 11.592896975342834,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 4.05
+              }
+            },
+            "rows": [
+              {
+                "fillBar": 21,
+                "decisionBar": null,
+                "returnEndBar": 22,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 22,
+                "decisionBar": null,
+                "returnEndBar": 23,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 23,
+                "decisionBar": 21,
+                "returnEndBar": 24,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "short_borrow_unavailable",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [
+                  "a"
+                ],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 24,
+                "decisionBar": 22,
+                "returnEndBar": 25,
+                "weights": {
+                  "a": 0.5,
+                  "b": -0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": 0.625,
+                  "b": -0.4
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.22499999999999998,
+                "rebalanceTurnover": 1.0,
+                "terminalTurnover": 0.0,
+                "turnover": 1.0,
+                "transactionCost": 0.001,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": 0.22385,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 25,
+                "decisionBar": 23,
+                "returnEndBar": 26,
+                "weights": {
+                  "a": -0.5,
+                  "b": 0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": -0.4,
+                  "b": 0.625
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.22499999999999998,
+                "rebalanceTurnover": 2.025,
+                "terminalTurnover": 1.025,
+                "turnover": 3.05,
+                "transactionCost": 0.0030499999999999998,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": 0.2218,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "observations": 5,
+          "netPnlFractionOfInitialCapital": 0.44565,
+          "sampleMeanPerBar": 0.08913,
+          "sampleStdPerBar": 0.12204843096082801,
+          "annualizedVolatilityIIDDiagnostic": 1.9374587773679215,
+          "annualizedSharpeToZeroIIDDiagnostic": 11.592896975342834,
+          "maxDrawdownFractionOfInitialCapital": 0.0,
+          "grossPnl": 0.44999999999999996,
+          "transactionCost": 0.00405,
+          "borrowCost": 0.0001,
+          "fundingCost": 0.0002,
+          "turnover": 4.05
+        },
+        "permittedUse": "research_simulation_only",
+        "crowding": {
+          "status": "unavailable",
+          "reason": "no_observed_crowding_source"
+        },
+        "limitations": [
+          "Caller-supplied price adjustments, bar ordering, borrow and fees; no rights or point-in-time source verification.",
+          "Residual reversal baseline, not cointegration or demonstrated arbitrage; estimated beta need not be zero.",
+          "Full basket fills at supplied closes after a fixed delay; no queue, partial-fill, impact or margin model.",
+          "Declared constant long funding and short borrow fees per bar; no short-proceeds rebate, dynamic rates or financing availability model.",
+          "Fixed-initial-capital additive PnL, not a compounded equity return; delisting settlement has no additional fee.",
+          "Normal-approximation residual p-values are diagnostics; BH assumptions and false-discovery calibration are unverified.",
+          "Annualized IID diagnostics assume zero serial correlation and zero reference return; no significance or profitability claim.",
+          "GF-M57 empirical experiment not_run; complete-workload proof unsupported."
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "no_loan_for_the_bought_name_is_no_problem",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "market": [
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125"
+        ],
+        "assets": [
+          {
+            "id": "a",
+            "prices": [
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "b",
+            "prices": [
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "index-fund",
+            "prices": [
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "folds": [
+          {
+            "train": {
+              "start": 1,
+              "end": 21
+            },
+            "test": {
+              "start": 21,
+              "end": 27
+            }
+          }
+        ],
+        "signalBars": 1,
+        "thresholdCandidates": [
+          "0.5",
+          "0.93"
+        ],
+        "innerValidationBars": 8,
+        "fillDelayBars": 2,
+        "costPerTurnover": "0.001",
+        "borrowPerBar": "0.0001",
+        "fundingPerBar": "0.0002",
+        "multipleTesting": {
+          "alpha": "0.05",
+          "control": "none"
+        },
+        "maxAbsWeight": "0.5",
+        "maxAbsBetaExposure": "0.1",
+        "annualizationPeriods": 252,
+        "requestedAssurance": "none"
+      },
+      "reference": "b is bought at bar 23, so its loan does not matter.",
+      "checks": [
+        {
+          "path": "folds.0.rows.2.reason",
+          "expected": null
+        },
+        {
+          "path": "summary.netPnlFractionOfInitialCapital",
+          "expected": 0.668475,
+          "absoluteTolerance": 1e-12
+        }
+      ],
+      "observed": {
+        "model": "GF-M57",
+        "modelVersion": "stat-arb-causal-1.0.0",
+        "configurationSha256": "8ede6e7636f4c13e0fd044fa939b006dc7f5a3939da252e4588aae58ad163354",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "method": "frozen_formation_delayed_residual_reversal",
+        "currency": "USD",
+        "separation": {
+          "universeAndFits": "each_training_prefix_only",
+          "thresholdSelection": "inner_validation_inside_train",
+          "fillDelayBars": 2,
+          "annualizationPeriods": 252
+        },
+        "units": {
+          "prices": "common_currency_per_asset_unit",
+          "exposures": "fraction_of_fixed_initial_gross_capital",
+          "pnlAndCosts": "fraction_of_fixed_initial_gross_capital",
+          "turnover": "traded_notional_over_fixed_initial_gross_capital"
+        },
+        "folds": [
+          {
+            "train": [
+              1,
+              21
+            ],
+            "innerTrain": [
+              1,
+              13
+            ],
+            "innerValidation": [
+              13,
+              21
+            ],
+            "test": [
+              21,
+              27
+            ],
+            "innerFormationNames": [
+              "a",
+              "b",
+              "index-fund"
+            ],
+            "outerFormationNames": [
+              "a",
+              "b",
+              "index-fund"
+            ],
+            "innerFits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              }
+            },
+            "fits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              }
+            },
+            "candidateScores": [
+              {
+                "threshold": 0.5,
+                "validationNetPnl": 1.114125
+              },
+              {
+                "threshold": 0.93,
+                "validationNetPnl": 0.0
+              }
+            ],
+            "selectedThreshold": 0.5,
+            "multipleTestingSensitivity": {
+              "none": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.6684749999999999,
+                  "sampleMeanPerBar": 0.13369499999999998,
+                  "sampleStdPerBar": 0.122048430960828,
+                  "annualizedVolatilityIIDDiagnostic": 1.9374587773679213,
+                  "annualizedSharpeToZeroIIDDiagnostic": 17.38934546301425,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 6.074999999999999
+              },
+              "bonferroni": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.6684749999999999,
+                  "sampleMeanPerBar": 0.13369499999999998,
+                  "sampleStdPerBar": 0.122048430960828,
+                  "annualizedVolatilityIIDDiagnostic": 1.9374587773679213,
+                  "annualizedSharpeToZeroIIDDiagnostic": 17.38934546301425,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 6.074999999999999
+              },
+              "benjamini_hochberg": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.6684749999999999,
+                  "sampleMeanPerBar": 0.13369499999999998,
+                  "sampleStdPerBar": 0.122048430960828,
+                  "annualizedVolatilityIIDDiagnostic": 1.9374587773679213,
+                  "annualizedSharpeToZeroIIDDiagnostic": 17.38934546301425,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 6.074999999999999
+              }
+            },
+            "rows": [
+              {
+                "fillBar": 21,
+                "decisionBar": null,
+                "returnEndBar": 22,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 22,
+                "decisionBar": null,
+                "returnEndBar": 23,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 23,
+                "decisionBar": 21,
+                "returnEndBar": 24,
+                "weights": {
+                  "a": -0.5,
+                  "b": 0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": -0.4,
+                  "b": 0.625
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.22499999999999998,
+                "rebalanceTurnover": 1.0,
+                "terminalTurnover": 0.0,
+                "turnover": 1.0,
+                "transactionCost": 0.001,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": 0.22385,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 24,
+                "decisionBar": 22,
+                "returnEndBar": 25,
+                "weights": {
+                  "a": 0.5,
+                  "b": -0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": 0.625,
+                  "b": -0.4
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.22499999999999998,
+                "rebalanceTurnover": 2.025,
+                "terminalTurnover": 0.0,
+                "turnover": 2.025,
+                "transactionCost": 0.002025,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": 0.222825,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 25,
+                "decisionBar": 23,
+                "returnEndBar": 26,
+                "weights": {
+                  "a": -0.5,
+                  "b": 0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": -0.4,
+                  "b": 0.625
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.22499999999999998,
+                "rebalanceTurnover": 2.025,
+                "terminalTurnover": 1.025,
+                "turnover": 3.05,
+                "transactionCost": 0.0030499999999999998,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": 0.2218,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "observations": 5,
+          "netPnlFractionOfInitialCapital": 0.6684749999999999,
+          "sampleMeanPerBar": 0.13369499999999998,
+          "sampleStdPerBar": 0.122048430960828,
+          "annualizedVolatilityIIDDiagnostic": 1.9374587773679213,
+          "annualizedSharpeToZeroIIDDiagnostic": 17.38934546301425,
+          "maxDrawdownFractionOfInitialCapital": 0.0,
+          "grossPnl": 0.6749999999999999,
+          "transactionCost": 0.006075,
+          "borrowCost": 0.00015000000000000001,
+          "fundingCost": 0.00030000000000000003,
+          "turnover": 6.074999999999999
+        },
+        "permittedUse": "research_simulation_only",
+        "crowding": {
+          "status": "unavailable",
+          "reason": "no_observed_crowding_source"
+        },
+        "limitations": [
+          "Caller-supplied price adjustments, bar ordering, borrow and fees; no rights or point-in-time source verification.",
+          "Residual reversal baseline, not cointegration or demonstrated arbitrage; estimated beta need not be zero.",
+          "Full basket fills at supplied closes after a fixed delay; no queue, partial-fill, impact or margin model.",
+          "Declared constant long funding and short borrow fees per bar; no short-proceeds rebate, dynamic rates or financing availability model.",
+          "Fixed-initial-capital additive PnL, not a compounded equity return; delisting settlement has no additional fee.",
+          "Normal-approximation residual p-values are diagnostics; BH assumptions and false-discovery calibration are unverified.",
+          "Annualized IID diagnostics assume zero serial correlation and zero reference return; no significance or profitability claim.",
+          "GF-M57 empirical experiment not_run; complete-workload proof unsupported."
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "weight_above_its_limit",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "market": [
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125"
+        ],
+        "assets": [
+          {
+            "id": "a",
+            "prices": [
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "b",
+            "prices": [
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "index-fund",
+            "prices": [
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "folds": [
+          {
+            "train": {
+              "start": 1,
+              "end": 21
+            },
+            "test": {
+              "start": 21,
+              "end": 27
+            }
+          }
+        ],
+        "signalBars": 1,
+        "thresholdCandidates": [
+          "0.5",
+          "0.93"
+        ],
+        "innerValidationBars": 8,
+        "fillDelayBars": 2,
+        "costPerTurnover": "0.001",
+        "borrowPerBar": "0.0001",
+        "fundingPerBar": "0.0002",
+        "multipleTesting": {
+          "alpha": "0.05",
+          "control": "none"
+        },
+        "maxAbsWeight": "0.49",
+        "maxAbsBetaExposure": "0.1",
+        "annualizationPeriods": 252,
+        "requestedAssurance": "none"
+      },
+      "reference": "Each name has a weight of 0.5, above the limit of 0.49.",
+      "checks": [
+        {
+          "path": "folds.0.rows.2.reason",
+          "expected": "name_exposure_limit"
+        },
+        {
+          "path": "summary.netPnlFractionOfInitialCapital",
+          "expected": 0.0,
+          "absoluteTolerance": 1e-12
+        }
+      ],
+      "observed": {
+        "model": "GF-M57",
+        "modelVersion": "stat-arb-causal-1.0.0",
+        "configurationSha256": "f2d8fa34d15f5f95fd9073a363b37764c2e37e0edab96d1537dac6143aff1c11",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "method": "frozen_formation_delayed_residual_reversal",
+        "currency": "USD",
+        "separation": {
+          "universeAndFits": "each_training_prefix_only",
+          "thresholdSelection": "inner_validation_inside_train",
+          "fillDelayBars": 2,
+          "annualizationPeriods": 252
+        },
+        "units": {
+          "prices": "common_currency_per_asset_unit",
+          "exposures": "fraction_of_fixed_initial_gross_capital",
+          "pnlAndCosts": "fraction_of_fixed_initial_gross_capital",
+          "turnover": "traded_notional_over_fixed_initial_gross_capital"
+        },
+        "folds": [
+          {
+            "train": [
+              1,
+              21
+            ],
+            "innerTrain": [
+              1,
+              13
+            ],
+            "innerValidation": [
+              13,
+              21
+            ],
+            "test": [
+              21,
+              27
+            ],
+            "innerFormationNames": [
+              "a",
+              "b",
+              "index-fund"
+            ],
+            "outerFormationNames": [
+              "a",
+              "b",
+              "index-fund"
+            ],
+            "innerFits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              }
+            },
+            "fits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              }
+            },
+            "candidateScores": [
+              {
+                "threshold": 0.5,
+                "validationNetPnl": 0.0
+              },
+              {
+                "threshold": 0.93,
+                "validationNetPnl": 0.0
+              }
+            ],
+            "selectedThreshold": 0.5,
+            "multipleTestingSensitivity": {
+              "none": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.0,
+                  "sampleMeanPerBar": 0.0,
+                  "sampleStdPerBar": 0.0,
+                  "annualizedVolatilityIIDDiagnostic": 0.0,
+                  "annualizedSharpeToZeroIIDDiagnostic": null,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 0.0
+              },
+              "bonferroni": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.0,
+                  "sampleMeanPerBar": 0.0,
+                  "sampleStdPerBar": 0.0,
+                  "annualizedVolatilityIIDDiagnostic": 0.0,
+                  "annualizedSharpeToZeroIIDDiagnostic": null,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 0.0
+              },
+              "benjamini_hochberg": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.0,
+                  "sampleMeanPerBar": 0.0,
+                  "sampleStdPerBar": 0.0,
+                  "annualizedVolatilityIIDDiagnostic": 0.0,
+                  "annualizedSharpeToZeroIIDDiagnostic": null,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 0.0
+              }
+            },
+            "rows": [
+              {
+                "fillBar": 21,
+                "decisionBar": null,
+                "returnEndBar": 22,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 22,
+                "decisionBar": null,
+                "returnEndBar": 23,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 23,
+                "decisionBar": 21,
+                "returnEndBar": 24,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "name_exposure_limit",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 24,
+                "decisionBar": 22,
+                "returnEndBar": 25,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "name_exposure_limit",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 25,
+                "decisionBar": 23,
+                "returnEndBar": 26,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "name_exposure_limit",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0,
+                "turnover": 0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "observations": 5,
+          "netPnlFractionOfInitialCapital": 0.0,
+          "sampleMeanPerBar": 0.0,
+          "sampleStdPerBar": 0.0,
+          "annualizedVolatilityIIDDiagnostic": 0.0,
+          "annualizedSharpeToZeroIIDDiagnostic": null,
+          "maxDrawdownFractionOfInitialCapital": 0.0,
+          "grossPnl": 0.0,
+          "transactionCost": 0.0,
+          "borrowCost": 0.0,
+          "fundingCost": 0.0,
+          "turnover": 0.0
+        },
+        "permittedUse": "research_simulation_only",
+        "crowding": {
+          "status": "unavailable",
+          "reason": "no_observed_crowding_source"
+        },
+        "limitations": [
+          "Caller-supplied price adjustments, bar ordering, borrow and fees; no rights or point-in-time source verification.",
+          "Residual reversal baseline, not cointegration or demonstrated arbitrage; estimated beta need not be zero.",
+          "Full basket fills at supplied closes after a fixed delay; no queue, partial-fill, impact or margin model.",
+          "Declared constant long funding and short borrow fees per bar; no short-proceeds rebate, dynamic rates or financing availability model.",
+          "Fixed-initial-capital additive PnL, not a compounded equity return; delisting settlement has no additional fee.",
+          "Normal-approximation residual p-values are diagnostics; BH assumptions and false-discovery calibration are unverified.",
+          "Annualized IID diagnostics assume zero serial correlation and zero reference return; no significance or profitability claim.",
+          "GF-M57 empirical experiment not_run; complete-workload proof unsupported."
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "a_name_ends_while_it_is_held",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "market": [
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125"
+        ],
+        "assets": [
+          {
+            "id": "a",
+            "prices": [
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "b",
+            "prices": [
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "delistingReturn": "-0.5",
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "index-fund",
+            "prices": [
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "folds": [
+          {
+            "train": {
+              "start": 1,
+              "end": 21
+            },
+            "test": {
+              "start": 21,
+              "end": 27
+            }
+          }
+        ],
+        "signalBars": 1,
+        "thresholdCandidates": [
+          "0.5",
+          "0.93"
+        ],
+        "innerValidationBars": 8,
+        "fillDelayBars": 2,
+        "costPerTurnover": "0.001",
+        "borrowPerBar": "0.0001",
+        "fundingPerBar": "0.0002",
+        "multipleTesting": {
+          "alpha": "0.05",
+          "control": "none"
+        },
+        "maxAbsWeight": "0.5",
+        "maxAbsBetaExposure": "0.1",
+        "annualizationPeriods": 252,
+        "requestedAssurance": "none"
+      },
+      "reference": "b has its last price at bar 24, where it is sold at 0.5, and settles with -50%: that gains 0.25, and a gains 0.125. At bar 25 b has no price to buy at, so nothing is held any more. Closing a costs a turnover of 0.625, and b costs none. In all 1 + 2.025 + 0.625 = 3.65, and two bars of loans and interest.",
+      "checks": [
+        {
+          "path": "folds.0.outerFormationNames",
+          "expected": [
+            "a",
+            "b",
+            "index-fund"
+          ]
+        },
+        {
+          "path": "folds.0.rows.3.delistedIds",
+          "expected": [
+            "b"
+          ]
+        },
+        {
+          "path": "folds.0.rows.3.grossPnl",
+          "expected": 0.375,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.rows.4.reason",
+          "expected": "fill_price_unavailable"
+        },
+        {
+          "path": "folds.0.rows.4.unavailablePriceIds",
+          "expected": [
+            "b"
+          ]
+        },
+        {
+          "path": "folds.0.rows.4.rebalanceTurnover",
+          "expected": 0.625,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.rows.4.terminalTurnover",
+          "expected": 0.0,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.grossPnl",
+          "expected": 0.6,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.turnover",
+          "expected": 3.65,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "summary.netPnlFractionOfInitialCapital",
+          "expected": 0.59605,
+          "absoluteTolerance": 1e-12
+        }
+      ],
+      "observed": {
+        "model": "GF-M57",
+        "modelVersion": "stat-arb-causal-1.0.0",
+        "configurationSha256": "98509aabd4604f721485a51f749ee7333256558a1fb2245dc7bd2a9a47fb91de",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "method": "frozen_formation_delayed_residual_reversal",
+        "currency": "USD",
+        "separation": {
+          "universeAndFits": "each_training_prefix_only",
+          "thresholdSelection": "inner_validation_inside_train",
+          "fillDelayBars": 2,
+          "annualizationPeriods": 252
+        },
+        "units": {
+          "prices": "common_currency_per_asset_unit",
+          "exposures": "fraction_of_fixed_initial_gross_capital",
+          "pnlAndCosts": "fraction_of_fixed_initial_gross_capital",
+          "turnover": "traded_notional_over_fixed_initial_gross_capital"
+        },
+        "folds": [
+          {
+            "train": [
+              1,
+              21
+            ],
+            "innerTrain": [
+              1,
+              13
+            ],
+            "innerValidation": [
+              13,
+              21
+            ],
+            "test": [
+              21,
+              27
+            ],
+            "innerFormationNames": [
+              "a",
+              "b",
+              "index-fund"
+            ],
+            "outerFormationNames": [
+              "a",
+              "b",
+              "index-fund"
+            ],
+            "innerFits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              }
+            },
+            "fits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              }
+            },
+            "candidateScores": [
+              {
+                "threshold": 0.5,
+                "validationNetPnl": 1.114125
+              },
+              {
+                "threshold": 0.93,
+                "validationNetPnl": 0.0
+              }
+            ],
+            "selectedThreshold": 0.5,
+            "multipleTestingSensitivity": {
+              "none": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.59605,
+                  "sampleMeanPerBar": 0.11921,
+                  "sampleStdPerBar": 0.1717938977743389,
+                  "annualizedVolatilityIIDDiagnostic": 2.7271435816161205,
+                  "annualizedSharpeToZeroIIDDiagnostic": 11.015525622672783,
+                  "maxDrawdownFractionOfInitialCapital": 0.0006249999999999867
+                },
+                "turnover": 3.65
+              },
+              "bonferroni": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.59605,
+                  "sampleMeanPerBar": 0.11921,
+                  "sampleStdPerBar": 0.1717938977743389,
+                  "annualizedVolatilityIIDDiagnostic": 2.7271435816161205,
+                  "annualizedSharpeToZeroIIDDiagnostic": 11.015525622672783,
+                  "maxDrawdownFractionOfInitialCapital": 0.0006249999999999867
+                },
+                "turnover": 3.65
+              },
+              "benjamini_hochberg": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.59605,
+                  "sampleMeanPerBar": 0.11921,
+                  "sampleStdPerBar": 0.1717938977743389,
+                  "annualizedVolatilityIIDDiagnostic": 2.7271435816161205,
+                  "annualizedSharpeToZeroIIDDiagnostic": 11.015525622672783,
+                  "maxDrawdownFractionOfInitialCapital": 0.0006249999999999867
+                },
+                "turnover": 3.65
+              }
+            },
+            "rows": [
+              {
+                "fillBar": 21,
+                "decisionBar": null,
+                "returnEndBar": 22,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 22,
+                "decisionBar": null,
+                "returnEndBar": 23,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 23,
+                "decisionBar": 21,
+                "returnEndBar": 24,
+                "weights": {
+                  "a": -0.5,
+                  "b": 0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": -0.4,
+                  "b": 0.625
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.22499999999999998,
+                "rebalanceTurnover": 1.0,
+                "terminalTurnover": 0.0,
+                "turnover": 1.0,
+                "transactionCost": 0.001,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": 0.22385,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 24,
+                "decisionBar": 22,
+                "returnEndBar": 25,
+                "weights": {
+                  "a": 0.5,
+                  "b": -0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": 0.625
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.375,
+                "rebalanceTurnover": 2.025,
+                "terminalTurnover": 0.0,
+                "turnover": 2.025,
+                "transactionCost": 0.002025,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": 0.372825,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": [
+                  "b"
+                ]
+              },
+              {
+                "fillBar": 25,
+                "decisionBar": 23,
+                "returnEndBar": 26,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "fill_price_unavailable",
+                "unavailablePriceIds": [
+                  "b"
+                ],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0.625,
+                "terminalTurnover": 0,
+                "turnover": 0.625,
+                "transactionCost": 0.000625,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": -0.000625,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "observations": 5,
+          "netPnlFractionOfInitialCapital": 0.59605,
+          "sampleMeanPerBar": 0.11921,
+          "sampleStdPerBar": 0.1717938977743389,
+          "annualizedVolatilityIIDDiagnostic": 2.7271435816161205,
+          "annualizedSharpeToZeroIIDDiagnostic": 11.015525622672783,
+          "maxDrawdownFractionOfInitialCapital": 0.0006249999999999867,
+          "grossPnl": 0.6,
+          "transactionCost": 0.00365,
+          "borrowCost": 0.0001,
+          "fundingCost": 0.0002,
+          "turnover": 3.65
+        },
+        "permittedUse": "research_simulation_only",
+        "crowding": {
+          "status": "unavailable",
+          "reason": "no_observed_crowding_source"
+        },
+        "limitations": [
+          "Caller-supplied price adjustments, bar ordering, borrow and fees; no rights or point-in-time source verification.",
+          "Residual reversal baseline, not cointegration or demonstrated arbitrage; estimated beta need not be zero.",
+          "Full basket fills at supplied closes after a fixed delay; no queue, partial-fill, impact or margin model.",
+          "Declared constant long funding and short borrow fees per bar; no short-proceeds rebate, dynamic rates or financing availability model.",
+          "Fixed-initial-capital additive PnL, not a compounded equity return; delisting settlement has no additional fee.",
+          "Normal-approximation residual p-values are diagnostics; BH assumptions and false-discovery calibration are unverified.",
+          "Annualized IID diagnostics assume zero serial correlation and zero reference return; no significance or profitability claim.",
+          "GF-M57 empirical experiment not_run; complete-workload proof unsupported."
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "a_name_that_ends_in_training",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "market": [
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125"
+        ],
+        "assets": [
+          {
+            "id": "a",
+            "prices": [
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "b",
+            "prices": [
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "slow",
+            "prices": [
+              "100",
+              "125",
+              "100",
+              "80",
+              "100",
+              "125",
+              "100",
+              "80",
+              "100",
+              "125",
+              "100",
+              "80",
+              "100",
+              "125",
+              "100",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "delistingReturn": "-0.5",
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "index-fund",
+            "prices": [
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "folds": [
+          {
+            "train": {
+              "start": 1,
+              "end": 21
+            },
+            "test": {
+              "start": 21,
+              "end": 27
+            }
+          }
+        ],
+        "signalBars": 1,
+        "thresholdCandidates": [
+          "0.5",
+          "0.93"
+        ],
+        "innerValidationBars": 8,
+        "fillDelayBars": 2,
+        "costPerTurnover": "0.001",
+        "borrowPerBar": "0.0001",
+        "fundingPerBar": "0.0002",
+        "multipleTesting": {
+          "alpha": "0.05",
+          "control": "none"
+        },
+        "maxAbsWeight": "0.5",
+        "maxAbsBetaExposure": "0.1",
+        "annualizationPeriods": 252,
+        "requestedAssurance": "none"
+      },
+      "reference": "slow has its last price at bar 14. It is part of the inner training up to bar 12, and not of the whole training range.",
+      "checks": [
+        {
+          "path": "folds.0.innerFormationNames",
+          "expected": [
+            "a",
+            "b",
+            "index-fund",
+            "slow"
+          ]
+        },
+        {
+          "path": "folds.0.outerFormationNames",
+          "expected": [
+            "a",
+            "b",
+            "index-fund"
+          ]
+        },
+        {
+          "path": "summary.netPnlFractionOfInitialCapital",
+          "expected": 0.668475,
+          "absoluteTolerance": 1e-12
+        }
+      ],
+      "observed": {
+        "model": "GF-M57",
+        "modelVersion": "stat-arb-causal-1.0.0",
+        "configurationSha256": "57dbf7adb8e9e42ade1ff6b759c0fc38a382096ed890143db00026abf7ea0699",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "method": "frozen_formation_delayed_residual_reversal",
+        "currency": "USD",
+        "separation": {
+          "universeAndFits": "each_training_prefix_only",
+          "thresholdSelection": "inner_validation_inside_train",
+          "fillDelayBars": 2,
+          "annualizationPeriods": 252
+        },
+        "units": {
+          "prices": "common_currency_per_asset_unit",
+          "exposures": "fraction_of_fixed_initial_gross_capital",
+          "pnlAndCosts": "fraction_of_fixed_initial_gross_capital",
+          "turnover": "traded_notional_over_fixed_initial_gross_capital"
+        },
+        "folds": [
+          {
+            "train": [
+              1,
+              21
+            ],
+            "innerTrain": [
+              1,
+              13
+            ],
+            "innerValidation": [
+              13,
+              21
+            ],
+            "test": [
+              21,
+              27
+            ],
+            "innerFormationNames": [
+              "a",
+              "b",
+              "index-fund",
+              "slow"
+            ],
+            "outerFormationNames": [
+              "a",
+              "b",
+              "index-fund"
+            ],
+            "innerFits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              },
+              "slow": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.08333333333333333,
+                "pValueMeanReversion": 0.38641499634222376,
+                "observations": 12
+              }
+            },
+            "fits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              }
+            },
+            "candidateScores": [
+              {
+                "threshold": 0.5,
+                "validationNetPnl": 0.6684749999999999
+              },
+              {
+                "threshold": 0.93,
+                "validationNetPnl": 0.0
+              }
+            ],
+            "selectedThreshold": 0.5,
+            "multipleTestingSensitivity": {
+              "none": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.6684749999999999,
+                  "sampleMeanPerBar": 0.13369499999999998,
+                  "sampleStdPerBar": 0.122048430960828,
+                  "annualizedVolatilityIIDDiagnostic": 1.9374587773679213,
+                  "annualizedSharpeToZeroIIDDiagnostic": 17.38934546301425,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 6.074999999999999
+              },
+              "bonferroni": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.6684749999999999,
+                  "sampleMeanPerBar": 0.13369499999999998,
+                  "sampleStdPerBar": 0.122048430960828,
+                  "annualizedVolatilityIIDDiagnostic": 1.9374587773679213,
+                  "annualizedSharpeToZeroIIDDiagnostic": 17.38934546301425,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 6.074999999999999
+              },
+              "benjamini_hochberg": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.6684749999999999,
+                  "sampleMeanPerBar": 0.13369499999999998,
+                  "sampleStdPerBar": 0.122048430960828,
+                  "annualizedVolatilityIIDDiagnostic": 1.9374587773679213,
+                  "annualizedSharpeToZeroIIDDiagnostic": 17.38934546301425,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 6.074999999999999
+              }
+            },
+            "rows": [
+              {
+                "fillBar": 21,
+                "decisionBar": null,
+                "returnEndBar": 22,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 22,
+                "decisionBar": null,
+                "returnEndBar": 23,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 23,
+                "decisionBar": 21,
+                "returnEndBar": 24,
+                "weights": {
+                  "a": -0.5,
+                  "b": 0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": -0.4,
+                  "b": 0.625
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.22499999999999998,
+                "rebalanceTurnover": 1.0,
+                "terminalTurnover": 0.0,
+                "turnover": 1.0,
+                "transactionCost": 0.001,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": 0.22385,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 24,
+                "decisionBar": 22,
+                "returnEndBar": 25,
+                "weights": {
+                  "a": 0.5,
+                  "b": -0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": 0.625,
+                  "b": -0.4
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.22499999999999998,
+                "rebalanceTurnover": 2.025,
+                "terminalTurnover": 0.0,
+                "turnover": 2.025,
+                "transactionCost": 0.002025,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": 0.222825,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 25,
+                "decisionBar": 23,
+                "returnEndBar": 26,
+                "weights": {
+                  "a": -0.5,
+                  "b": 0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": -0.4,
+                  "b": 0.625
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.22499999999999998,
+                "rebalanceTurnover": 2.025,
+                "terminalTurnover": 1.025,
+                "turnover": 3.05,
+                "transactionCost": 0.0030499999999999998,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": 0.2218,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "observations": 5,
+          "netPnlFractionOfInitialCapital": 0.6684749999999999,
+          "sampleMeanPerBar": 0.13369499999999998,
+          "sampleStdPerBar": 0.122048430960828,
+          "annualizedVolatilityIIDDiagnostic": 1.9374587773679213,
+          "annualizedSharpeToZeroIIDDiagnostic": 17.38934546301425,
+          "maxDrawdownFractionOfInitialCapital": 0.0,
+          "grossPnl": 0.6749999999999999,
+          "transactionCost": 0.006075,
+          "borrowCost": 0.00015000000000000001,
+          "fundingCost": 0.00030000000000000003,
+          "turnover": 6.074999999999999
+        },
+        "permittedUse": "research_simulation_only",
+        "crowding": {
+          "status": "unavailable",
+          "reason": "no_observed_crowding_source"
+        },
+        "limitations": [
+          "Caller-supplied price adjustments, bar ordering, borrow and fees; no rights or point-in-time source verification.",
+          "Residual reversal baseline, not cointegration or demonstrated arbitrage; estimated beta need not be zero.",
+          "Full basket fills at supplied closes after a fixed delay; no queue, partial-fill, impact or margin model.",
+          "Declared constant long funding and short borrow fees per bar; no short-proceeds rebate, dynamic rates or financing availability model.",
+          "Fixed-initial-capital additive PnL, not a compounded equity return; delisting settlement has no additional fee.",
+          "Normal-approximation residual p-values are diagnostics; BH assumptions and false-discovery calibration are unverified.",
+          "Annualized IID diagnostics assume zero serial correlation and zero reference return; no significance or profitability claim.",
+          "GF-M57 empirical experiment not_run; complete-workload proof unsupported."
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "a_name_that_does_not_swing_back",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "market": [
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125"
+        ],
+        "assets": [
+          {
+            "id": "a",
+            "prices": [
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "b",
+            "prices": [
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "slow",
+            "prices": [
+              "100",
+              "125",
+              "100",
+              "80",
+              "100",
+              "125",
+              "100",
+              "80",
+              "100",
+              "125",
+              "100",
+              "80",
+              "100",
+              "125",
+              "100",
+              "80",
+              "100",
+              "125",
+              "100",
+              "80",
+              "100",
+              "125",
+              "100",
+              "80",
+              "100",
+              "125",
+              "100",
+              "80",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "index-fund",
+            "prices": [
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "folds": [
+          {
+            "train": {
+              "start": 1,
+              "end": 21
+            },
+            "test": {
+              "start": 21,
+              "end": 27
+            }
+          }
+        ],
+        "signalBars": 1,
+        "thresholdCandidates": [
+          "0.5",
+          "0.93"
+        ],
+        "innerValidationBars": 8,
+        "fillDelayBars": 2,
+        "costPerTurnover": "0.001",
+        "borrowPerBar": "0.0001",
+        "fundingPerBar": "0.0002",
+        "multipleTesting": {
+          "alpha": "0.05",
+          "control": "bonferroni"
+        },
+        "maxAbsWeight": "0.5",
+        "maxAbsBetaExposure": "0.1",
+        "annualizationPeriods": 252,
+        "requestedAssurance": "none"
+      },
+      "reference": "slow moves +25%, -20%, -20%, +25%. Its residuals have the same size as those of a and b, but only a correlation of -1/20, so its p value is 0.41 against 0.05/3. With the control it is left out. Without it, all three names are traded.",
+      "checks": [
+        {
+          "path": "folds.0.fits.slow.lag1Autocorrelation",
+          "expected": -0.05,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.fits.slow.pValueMeanReversion",
+          "expected": 0.4115316368790607,
+          "absoluteTolerance": 1e-12
+        },
+        {
+          "path": "folds.0.multipleTestingSensitivity.none.candidateCount",
+          "expected": 3
+        },
+        {
+          "path": "folds.0.multipleTestingSensitivity.bonferroni.candidateCount",
+          "expected": 2
+        },
+        {
+          "path": "folds.0.multipleTestingSensitivity.benjamini_hochberg.candidateCount",
+          "expected": 2
+        },
+        {
+          "path": "summary.netPnlFractionOfInitialCapital",
+          "expected": 0.668475,
+          "absoluteTolerance": 1e-12
+        }
+      ],
+      "observed": {
+        "model": "GF-M57",
+        "modelVersion": "stat-arb-causal-1.0.0",
+        "configurationSha256": "66f44224f96a3c51ab26816eb60520d53864a2ac94a7b81e049fb3eef7452665",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "executionStatus": "simulated_only",
+        "method": "frozen_formation_delayed_residual_reversal",
+        "currency": "USD",
+        "separation": {
+          "universeAndFits": "each_training_prefix_only",
+          "thresholdSelection": "inner_validation_inside_train",
+          "fillDelayBars": 2,
+          "annualizationPeriods": 252
+        },
+        "units": {
+          "prices": "common_currency_per_asset_unit",
+          "exposures": "fraction_of_fixed_initial_gross_capital",
+          "pnlAndCosts": "fraction_of_fixed_initial_gross_capital",
+          "turnover": "traded_notional_over_fixed_initial_gross_capital"
+        },
+        "folds": [
+          {
+            "train": [
+              1,
+              21
+            ],
+            "innerTrain": [
+              1,
+              13
+            ],
+            "innerValidation": [
+              13,
+              21
+            ],
+            "test": [
+              21,
+              27
+            ],
+            "innerFormationNames": [
+              "a",
+              "b",
+              "index-fund",
+              "slow"
+            ],
+            "outerFormationNames": [
+              "a",
+              "b",
+              "index-fund",
+              "slow"
+            ],
+            "innerFits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.9166666666666666,
+                "pValueMeanReversion": 0.0007480821448727637,
+                "observations": 12
+              },
+              "slow": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.24647515087732474,
+                "lag1Autocorrelation": -0.08333333333333333,
+                "pValueMeanReversion": 0.38641499634222376,
+                "observations": 12
+              }
+            },
+            "fits": {
+              "a": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              },
+              "b": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.9500000000000001,
+                "pValueMeanReversion": 1.0758932189047776e-05,
+                "observations": 20
+              },
+              "slow": {
+                "alpha": 0.025000000000000022,
+                "beta": 0.0,
+                "residualStd": 0.23717082451262841,
+                "lag1Autocorrelation": -0.05,
+                "pValueMeanReversion": 0.41153163687906075,
+                "observations": 20
+              }
+            },
+            "candidateScores": [
+              {
+                "threshold": 0.5,
+                "validationNetPnl": 0.7774124999999998
+              },
+              {
+                "threshold": 0.93,
+                "validationNetPnl": 0.0
+              }
+            ],
+            "selectedThreshold": 0.5,
+            "multipleTestingSensitivity": {
+              "none": {
+                "candidateCount": 3,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.4439749999999999,
+                  "sampleMeanPerBar": 0.08879499999999999,
+                  "sampleStdPerBar": 0.09308286320196107,
+                  "annualizedVolatilityIIDDiagnostic": 1.4776446441254067,
+                  "annualizedSharpeToZeroIIDDiagnostic": 15.143248472466249,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 5.574999999999999
+              },
+              "bonferroni": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.6684749999999999,
+                  "sampleMeanPerBar": 0.13369499999999998,
+                  "sampleStdPerBar": 0.122048430960828,
+                  "annualizedVolatilityIIDDiagnostic": 1.9374587773679213,
+                  "annualizedSharpeToZeroIIDDiagnostic": 17.38934546301425,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 6.074999999999999
+              },
+              "benjamini_hochberg": {
+                "candidateCount": 2,
+                "metrics": {
+                  "observations": 5,
+                  "netPnlFractionOfInitialCapital": 0.6684749999999999,
+                  "sampleMeanPerBar": 0.13369499999999998,
+                  "sampleStdPerBar": 0.122048430960828,
+                  "annualizedVolatilityIIDDiagnostic": 1.9374587773679213,
+                  "annualizedSharpeToZeroIIDDiagnostic": 17.38934546301425,
+                  "maxDrawdownFractionOfInitialCapital": 0.0
+                },
+                "turnover": 6.074999999999999
+              }
+            },
+            "rows": [
+              {
+                "fillBar": 21,
+                "decisionBar": null,
+                "returnEndBar": 22,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 22,
+                "decisionBar": null,
+                "returnEndBar": 23,
+                "weights": {},
+                "closingExposuresBeforeUnwind": {},
+                "reason": "awaiting_delayed_signal",
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.0,
+                "rebalanceTurnover": 0,
+                "terminalTurnover": 0.0,
+                "turnover": 0.0,
+                "transactionCost": 0.0,
+                "borrowCost": 0.0,
+                "fundingCost": 0.0,
+                "netPnl": 0.0,
+                "betaExposure": 0,
+                "netExposure": 0,
+                "grossExposure": 0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 23,
+                "decisionBar": 21,
+                "returnEndBar": 24,
+                "weights": {
+                  "a": -0.5,
+                  "b": 0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": -0.4,
+                  "b": 0.625
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.22499999999999998,
+                "rebalanceTurnover": 1.0,
+                "terminalTurnover": 0.0,
+                "turnover": 1.0,
+                "transactionCost": 0.001,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": 0.22385,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 24,
+                "decisionBar": 22,
+                "returnEndBar": 25,
+                "weights": {
+                  "a": 0.5,
+                  "b": -0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": 0.625,
+                  "b": -0.4
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.22499999999999998,
+                "rebalanceTurnover": 2.025,
+                "terminalTurnover": 0.0,
+                "turnover": 2.025,
+                "transactionCost": 0.002025,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": 0.222825,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              },
+              {
+                "fillBar": 25,
+                "decisionBar": 23,
+                "returnEndBar": 26,
+                "weights": {
+                  "a": -0.5,
+                  "b": 0.5
+                },
+                "closingExposuresBeforeUnwind": {
+                  "a": -0.4,
+                  "b": 0.625
+                },
+                "reason": null,
+                "unavailablePriceIds": [],
+                "unavailableBorrowIds": [],
+                "grossPnl": 0.22499999999999998,
+                "rebalanceTurnover": 2.025,
+                "terminalTurnover": 1.025,
+                "turnover": 3.05,
+                "transactionCost": 0.0030499999999999998,
+                "borrowCost": 5e-05,
+                "fundingCost": 0.0001,
+                "netPnl": 0.2218,
+                "betaExposure": 0.0,
+                "netExposure": 0.0,
+                "grossExposure": 1.0,
+                "delistedIds": []
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "observations": 5,
+          "netPnlFractionOfInitialCapital": 0.6684749999999999,
+          "sampleMeanPerBar": 0.13369499999999998,
+          "sampleStdPerBar": 0.122048430960828,
+          "annualizedVolatilityIIDDiagnostic": 1.9374587773679213,
+          "annualizedSharpeToZeroIIDDiagnostic": 17.38934546301425,
+          "maxDrawdownFractionOfInitialCapital": 0.0,
+          "grossPnl": 0.6749999999999999,
+          "transactionCost": 0.006075,
+          "borrowCost": 0.00015000000000000001,
+          "fundingCost": 0.00030000000000000003,
+          "turnover": 6.074999999999999
+        },
+        "permittedUse": "research_simulation_only",
+        "crowding": {
+          "status": "unavailable",
+          "reason": "no_observed_crowding_source"
+        },
+        "limitations": [
+          "Caller-supplied price adjustments, bar ordering, borrow and fees; no rights or point-in-time source verification.",
+          "Residual reversal baseline, not cointegration or demonstrated arbitrage; estimated beta need not be zero.",
+          "Full basket fills at supplied closes after a fixed delay; no queue, partial-fill, impact or margin model.",
+          "Declared constant long funding and short borrow fees per bar; no short-proceeds rebate, dynamic rates or financing availability model.",
+          "Fixed-initial-capital additive PnL, not a compounded equity return; delisting settlement has no additional fee.",
+          "Normal-approximation residual p-values are diagnostics; BH assumptions and false-discovery calibration are unverified.",
+          "Annualized IID diagnostics assume zero serial correlation and zero reference return; no significance or profitability claim.",
+          "GF-M57 empirical experiment not_run; complete-workload proof unsupported."
+        ]
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "test_inside_the_training_range_rejected",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "market": [
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125"
+        ],
+        "assets": [
+          {
+            "id": "a",
+            "prices": [
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "b",
+            "prices": [
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "index-fund",
+            "prices": [
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "folds": [
+          {
+            "train": {
+              "start": 1,
+              "end": 21
+            },
+            "test": {
+              "start": 20,
+              "end": 27
+            }
+          }
+        ],
+        "signalBars": 1,
+        "thresholdCandidates": [
+          "0.5",
+          "0.93"
+        ],
+        "innerValidationBars": 8,
+        "fillDelayBars": 2,
+        "costPerTurnover": "0.001",
+        "borrowPerBar": "0.0001",
+        "fundingPerBar": "0.0002",
+        "multipleTesting": {
+          "alpha": "0.05",
+          "control": "none"
+        },
+        "maxAbsWeight": "0.5",
+        "maxAbsBetaExposure": "0.1",
+        "annualizationPeriods": 252,
+        "requestedAssurance": "none"
+      },
+      "reference": "Bar 20 belongs to the training range.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "TRAIN_TEST_OVERLAP"
+        }
+      ],
+      "observed": {
+        "errorCode": "TRAIN_TEST_OVERLAP",
+        "field": "folds"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "missing_settlement_return_rejected",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "market": [
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125"
+        ],
+        "assets": [
+          {
+            "id": "a",
+            "prices": [
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "b",
+            "prices": [
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "index-fund",
+            "prices": [
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "folds": [
+          {
+            "train": {
+              "start": 1,
+              "end": 21
+            },
+            "test": {
+              "start": 21,
+              "end": 27
+            }
+          }
+        ],
+        "signalBars": 1,
+        "thresholdCandidates": [
+          "0.5",
+          "0.93"
+        ],
+        "innerValidationBars": 8,
+        "fillDelayBars": 2,
+        "costPerTurnover": "0.001",
+        "borrowPerBar": "0.0001",
+        "fundingPerBar": "0.0002",
+        "multipleTesting": {
+          "alpha": "0.05",
+          "control": "none"
+        },
+        "maxAbsWeight": "0.5",
+        "maxAbsBetaExposure": "0.1",
+        "annualizationPeriods": 252,
+        "requestedAssurance": "none"
+      },
+      "reference": "A name that ends needs its last return.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "DELISTING_RETURN_REQUIRED"
+        }
+      ],
+      "observed": {
+        "errorCode": "DELISTING_RETURN_REQUIRED",
+        "field": "assets.delistingReturn"
+      },
+      "inputUnchanged": true
+    },
+    {
+      "id": "proof_required_blocked",
+      "input": {
+        "currency": "USD",
+        "priceConvention": "caller_supplied_adjusted_prices_same_currency",
+        "market": [
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125",
+          "156.25",
+          "125",
+          "100",
+          "125"
+        ],
+        "assets": [
+          {
+            "id": "a",
+            "prices": [
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "b",
+            "prices": [
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80",
+              "100",
+              "80"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "index-fund",
+            "prices": [
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125",
+              "156.25",
+              "125",
+              "100",
+              "125"
+            ],
+            "delistingReturn": null,
+            "borrowAvailable": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "folds": [
+          {
+            "train": {
+              "start": 1,
+              "end": 21
+            },
+            "test": {
+              "start": 21,
+              "end": 27
+            }
+          }
+        ],
+        "signalBars": 1,
+        "thresholdCandidates": [
+          "0.5",
+          "0.93"
+        ],
+        "innerValidationBars": 8,
+        "fillDelayBars": 2,
+        "costPerTurnover": "0.001",
+        "borrowPerBar": "0.0001",
+        "fundingPerBar": "0.0002",
+        "multipleTesting": {
+          "alpha": "0.05",
+          "control": "none"
+        },
+        "maxAbsWeight": "0.5",
+        "maxAbsBetaExposure": "0.1",
+        "annualizationPeriods": 252,
+        "requestedAssurance": "proof_required"
+      },
+      "reference": "No proof exists for this calculation.",
+      "checks": [
+        {
+          "path": "computationStatus",
+          "expected": "blocked"
+        },
+        {
+          "path": "code",
+          "expected": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "observed": {
+        "model": "GF-M57",
+        "modelVersion": "stat-arb-causal-1.0.0",
+        "configurationSha256": "0ff07b69c283993509d3318f1bf085e85f1ea02e9d47abcf0b15455da71cc1da",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Numerical reference only; full GF-M experiment not_run",
+    "No regulatory, API availability or complete-workload proof acceptance"
+  ]
+}

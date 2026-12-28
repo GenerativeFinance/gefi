@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { draftAt, emptyDraft, humanize, unitText, withDraft, type Draft, type FormNode, type Problem } from "@/lib/m8/model-run-form";
+import { columnText, draftAt, emptyDraft, humanize, isColumn, readColumn, unitText, withDraft, type Draft, type FormNode, type Problem } from "@/lib/m8/model-run-form";
 import { readable, type Money } from "@/lib/m8/model-run";
 
 export const fieldId = (path: string) => `run-input-${path.replace(/[^A-Za-z0-9]+/g, "-") || "all"}`;
@@ -112,7 +112,8 @@ function ListField({ node, path, name, ...shared }: Shared & { node: Extract<For
   return <fieldset id={id} tabIndex={-1} className="min-w-0 space-y-2 rounded-md border border-slate-700 p-3" aria-describedby={shared.problems.some(item => item.path === path) ? `${id}-error` : undefined}>
     <legend className="px-1 text-sm font-semibold">{humanize(name)} <span className="font-normal text-slate-400">({items.length}{unitText(name) ? `, ${unitText(name)}` : ""})</span></legend>
     <Errors path={path} problems={shared.problems} />
-    {items.slice(0, visible).map((item, index) => {
+    {isColumn(node.item) && <ColumnText node={node} name={name} id={`${id}-column`} items={items} onItems={put} />}
+    <div className={isRow ? "min-w-0 space-y-2" : "grid min-w-0 gap-2 sm:grid-cols-2"}>{items.slice(0, visible).map((item, index) => {
       const at = `${path}.${index}`, wrong = under(shared.problems, at).length > 0;
       const remove = <button type="button" className={`${action} shrink-0`} disabled={items.length <= node.min} aria-label={`Remove ${humanize(name)} ${index + 1}`}
         onClick={() => put(items.filter((_, other) => other !== index))}>Remove</button>;
@@ -128,11 +129,32 @@ function ListField({ node, path, name, ...shared }: Shared & { node: Extract<For
           </div>
         </div>
       </details>;
-    })}
+    })}</div>
     <div className="flex flex-wrap gap-2">
       {items.length > visible && <button type="button" className={action} onClick={() => setShown(visible + PAGE)}>Show {Math.min(PAGE, items.length - visible)} more of {items.length}</button>}
       <button type="button" className={action} disabled={full} onClick={() => { put([...items, emptyDraft(node.item)]); setOpen(state => ({ ...state, [items.length]: true })); setShown(Math.max(visible, items.length + 1)); }}>
         Add to {humanize(name).toLowerCase()}</button>
     </div>
   </fieldset>;
+}
+
+/** All values of a list as text, so that a column of a spreadsheet can be pasted. The list changes only on request, and only when every line can be read. */
+function ColumnText({ node, name, id, items, onItems }: { node: Extract<FormNode, { kind: "list" }>; name: string; id: string; items: Draft[]; onItems: (next: Draft[]) => void }) {
+  const [text, setText] = useState<string | null>(null), [answer, setAnswer] = useState<{ text: string; wrong: boolean } | null>(null);
+  const use = () => {
+    const read = readColumn(node, text ?? "");
+    if ("error" in read) return setAnswer({ text: `${read.error} The list was not changed.`, wrong: true });
+    onItems(read.items);
+    setText(null);
+    setAnswer({ text: `The list now has ${read.items.length} value${read.items.length === 1 ? "" : "s"}.`, wrong: false });
+  };
+  return <div className="min-w-0 space-y-2">
+    {text === null ? <button type="button" className={action} aria-label={`Paste or edit ${humanize(name).toLowerCase()} as text`} onClick={() => { setText(columnText(node.item, items)); setAnswer(null); }}>Paste or edit as text</button>
+      : <><label htmlFor={id} className="block text-sm font-semibold">{humanize(name)}, one value per line</label>
+        <textarea id={id} rows={8} spellCheck={false} autoComplete="off" className={`${control} ${answer?.wrong ? "border-amber-400" : "border-slate-500"} font-mono text-sm`} value={text}
+          aria-invalid={answer?.wrong || undefined} aria-describedby={answer ? `${id}-answer` : undefined} onChange={event => setText(event.currentTarget.value)} />
+        <div className="flex flex-wrap gap-2"><button type="button" className={action} onClick={use}>Use these values</button>
+          <button type="button" className={action} onClick={() => { setText(null); setAnswer(null); }}>Cancel</button></div></>}
+    <p id={`${id}-answer`} role="status" className={`text-sm ${answer?.wrong ? "text-amber-300" : ""}`}>{answer?.text}</p>
+  </div>;
 }
