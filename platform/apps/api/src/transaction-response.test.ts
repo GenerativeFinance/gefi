@@ -1,4 +1,4 @@
-import {describe,it,expect} from 'vitest';
+import {describe,it,expect,vi} from 'vitest';
 import {randomUUID} from 'node:crypto';
 import {createMemoryStore,memoryRepository,type Repository,type MemoryStore} from '@gefi/db';
 import {createApp} from './index';
@@ -13,5 +13,14 @@ describe('transaction commit failure HTTP response',()=>{
   }};
   const response=await createApp(repository).request('/v1/models',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({organizationId,name:'Must not return 201'})});
   expect(response.status).toBe(409);expect(state.models).toEqual([]);expect(state.privacyBudgets).toEqual([]);
+ });
+ // An ordinary route and one that runs its own transactions both ask the caller to come back.
+ for(const [code,status] of [['55P03',503],['57014',503],['XX000',500]] as const) for(const path of ['/v1/models','/v1/entitlements']) it(`answers ${status} on ${path} after ${code}`,async()=>{
+  const log=vi.spyOn(console,'error').mockImplementation(()=>{});
+  const base=memoryRepository(createMemoryStore()),fail=async()=>{throw Object.assign(new Error('injected database failure'),{code});};
+  const response=await createApp({...base,transaction:fail} as Repository).request(path);
+  expect([response.status,response.headers.get('Retry-After')]).toEqual([status,status===503?'5':null]);
+  const body=await response.text();expect(body).toBe(status===503?'{"error":"database_busy"}':'Internal Server Error');
+  log.mockRestore();
  });
 });
