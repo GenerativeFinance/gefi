@@ -73,8 +73,9 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
         const review = reviews().get(id);
         return !!review && (review.requestedBy === actor.userId || review.reviewerIds.includes(actor.userId) || admin);
       }
+      case "token_usage":
       case "billing_operation":
-        // Billing readers are owner and admin only.
+        // Billing and token readers are owner and admin only.
         return admin;
       case "project":
         // Creation, archiving and grants name members and their permissions: the administrators' view (#1276).

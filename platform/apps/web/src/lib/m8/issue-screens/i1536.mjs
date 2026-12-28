@@ -1792,7 +1792,7 @@ export class Screen extends ScreenLogic {
         ["Legal entity", "Northwind Field Services Ltd (demo)"],
         ["Payroll", "One total, without names"],
         ["Storage place", "Not decided, see #1520"],
-        ["Keeping time", "Not decided, see #1253"],
+        ["Keeping time", "The life of the project plus 90 days, or until a deletion request. Decided by the owner on 23 Dec 2026 (#1257), not built, not reviewed by counsel"],
         ["Deleting", "Removes the content, the parts and the read rows. This history stays"],
       ]);
 
