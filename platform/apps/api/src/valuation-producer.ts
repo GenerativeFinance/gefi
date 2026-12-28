@@ -204,6 +204,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
+  "vendor-risk-1_2_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-vendor-risk-aiops", module: "vendor_risk_120", entry: "assess_vendors", tag: "vendor-risk-1.2.0",
+    declarationDigest: "ee0ce315fdb588232f7b7f2b5b7aed1ef48853b65aa10de24b81a8167aa32398",
+    dependencies: ["reference_common", "vendor_risk", "vendor_risk_coverage"],
+  },
   "payment-router-1_0_0": {
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
     definitionId: "model-cross-border-payment-router", module: "payment_router", entry: "recommend_route", tag: "payment-router-1.0.0",
@@ -415,6 +421,9 @@ const moduleHashes: Record<string, string> = {
   macro_signal_110: "234cdaaf65adba07d8c7ae34feb21ef58ed332889b533e01755bbdf4ccd952ba",
   macro_signal_120: "f8a6cbf73216b270bd1ae0dbe469c3ea40ffd6e7471a1a14a9c088423eb25baa",
   payment_router: "25f16a81bbee2a38e1565ae79fa9951532c67e1eb1645b1bb7697b2d92b58a19",
+  vendor_risk: "a5129619eb0de15ab01e0bd5ef99acff9aed728abc2dd80c45ff37692ce7257b",
+  vendor_risk_coverage: "063353176d911e5ec7f0d2e176a9c67538a1374de25aeed3e7ca941cc7322e1a",
+  vendor_risk_120: "de09da1b3404feb2e64b0b1d921a6b9bc88d3493b23494c41f4fec2dcb90a35f",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

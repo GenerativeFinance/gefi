@@ -503,49 +503,40 @@
    }
   },
   "GF-M09": {
-   "version": {
-    "file": "vendor-risk-1.0.0.json",
-    "chosenBy": "hand",
-    "reason": "Four versions were declared when this record was built. The recorded incident study measured this one, which scores vendors. The newer version, vendor-risk-1.1.0, also scores vendors, and it treats a missing list of incidents as a gap. Its file says that it was not studied. The other two only review vendor identities and count shared dependencies.",
-    "measuredIn": ["platform/evaluation/protocols/gfm09-vendor-incident-replay-v1.json"],
-    "others": ["vendor-dependencies-1.0.0.json", "vendor-identity-review-1.0.0.json", "vendor-risk-1.1.0.json"]
-   },
-   "question": [{"kind":"readers"},{"kind":"study","file":"platform/evaluation/protocols/gfm09-vendor-incident-replay-v1.json"}],
+   "version": {"file": "vendor-risk-1.2.0.json", "chosenBy": "admitted", "others": ["vendor-dependencies-1.0.0.json", "vendor-identity-review-1.0.0.json", "vendor-risk-1.0.0.json", "vendor-risk-1.1.0.json"]},
+   "question": [{"kind":"readers"},{"kind":"study","file":"platform/evaluation/gfm_protocols/GF-M09.json","at":"researchQuestion.question"}],
    "outputs": [
-    {"path":"vendors[0].compositeScore","label":"Risk score of each vendor","kind":"ratio","unit":"units.compositeScore","exampleLabel":"Risk score of vendor A"},
+    {"path":"vendors[1].compositeScore","label":"Risk score of each vendor","kind":"ratio","unit":"units.scores","exampleLabel":"Risk score of the second vendor"},
     {"path":"reviewQueue","label":"Vendors a person should look at","kind":"text"},
-    {"path":"spendConcentrationHhi","label":"How concentrated the spending is","kind":"ratio","unit":"units.rates"}
+    {"path":"spendConcentrationHhi","label":"How concentrated the spending is","kind":"ratio","unit":"units.shares"}
    ],
    "inputs": [
     {"path":"vendors","label":"Vendors with their yearly spending","kind":"rows"},
     {"path":"evidence","label":"Dated risk findings","kind":"rows"},
-    {"path":"incidents","label":"Reported incidents","kind":"rows"},
-    {"path":"ruleSet.weights.cyber","label":"Weight of each part of the score","kind":"number","unit":"units.inputScores","words":"riskScore, weights, incidentPoints, reviewThreshold and materialChangeDelta are decimal strings in [0,1]","exampleLabel":"Weight of the cyber part of the score"},
-    {"path":"ruleSet.reviewThreshold","label":"Score from which a review is asked for","kind":"number","unit":"units.inputScores","words":"riskScore, weights, incidentPoints, reviewThreshold and materialChangeDelta are decimal strings in [0,1]"}
+    {"path":"incidentCoverage","label":"Days that each list of incidents covers","kind":"rows"},
+    {"path":"ruleSet.weights.cyber","label":"Weight of each part of the score","kind":"number","unit":"units.weights","exampleLabel":"Weight of the cyber part of the score"},
+    {"path":"ruleSet.reviewThreshold","label":"Score from which a review is asked for","kind":"number","unit":"units.scores"}
    ],
    "method": {
-    "give": "You give vendors with their spending, dated risk findings, reported incidents, and a set of rules with weights and age limits.",
-    "does": "The calculation scores each vendor in four parts: finance, operations, cyber and share of spending. It leaves out findings that are missing or too old, and weighs the rest into one score.",
-    "get": "You get a score for each vendor with the lowest and highest value it could have, and a list of vendors that a person should review, with the reason.",
+    "give": "You give vendors with their spending, dated risk findings, reported incidents, the days that each list of incidents covers, and a set of rules with weights and age limits.",
+    "does": "The calculation scores each vendor in four parts: finance, operations, cyber and share of spending. It leaves out findings that are missing or too old, and weighs the rest into one score. A missing list of incidents counts as a gap.",
+    "get": "You get a score for each vendor with the lowest and highest value it could have, vendors that may be the same company, and a list of vendors that a person should review, with the reason.",
     "rules": [
-     {"file":"platform/services/quant-engine/declarations/vendor-risk-1.0.0-example.json","quote":"sum(w_i*s_i over current components) / sum(w_i over current); null if none current","at":"output.rules.composite"},
-     {"file":"platform/services/quant-engine/VENDOR-RISK-HANDOFF.md","quote":"Operational: min(1, material*points.material + minor*points.minor), counting incidents with occurredOn in (asOf - lookback, asOf] and reportedOn <= asOf."},
-     {"file":"platform/services/quant-engine/VENDOR-RISK-HANDOFF.md","quote":"Concentration: vendor spend / approved total spend, as an exact ratio."}
+     {"file":"platform/services/quant-engine/declarations/vendor-risk-1.2.0-example.json","quote":"sum(w_i*s_i over current components) / sum(w_i over current); null if none current or if that mean is below compositeBounds.lower","at":"output.rules.composite"},
+     {"file":"platform/services/quant-engine/declarations/vendor-risk-1.2.0-example.json","quote":"vendor annual spend / sum of approved annual spend; missing when that sum is 0","at":"output.rules.concentration"},
+     {"file":"platform/services/quant-engine/declarations/vendor-risk-1.2.0.json","quote":"Without a complete and recent feed, no incidents does not mean no risk.","at":"missingValues"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/vendor-risk-1.0.0-example.json",
-    "working": ["description"],
+    "file": "platform/services/quant-engine/declarations/vendor-risk-1.2.0-example.json",
     "inputs": [
-     {"path":"vendors[0].annualSpendMinor","label":"Yearly spending with vendor A","kind":"minor_units","unit":"units.spend"},
-     {"path":"evidence[0].riskScore","label":"Finance finding for vendor A","kind":"score","unit":"units.inputScores","words":"riskScore, weights, incidentPoints, reviewThreshold and materialChangeDelta are decimal strings in [0,1]"}
+     {"path":"vendors[1].annualSpendMinor","label":"Yearly spending with the second vendor","kind":"minor_units","unit":"units.money"},
+     {"path":"evidence[2].riskScore","label":"Finance finding for the second vendor","kind":"score","unit":"units.scores"}
     ],
     "outputs": [
-     {"path":"vendors[0].compositeBounds.lower","label":"Lowest score vendor A could have","kind":"ratio"},
-     {"path":"vendors[0].compositeBounds.upper","label":"Highest score vendor A could have","kind":"ratio"},
-     {"path":"vendors[0].publishedScore","label":"Score published for vendor A until the case is closed","kind":"ratio"}
-    ],
-    "origin": {"at":"description","quote":"Hand-derived vendor-risk-1.0.0 example"}
+     {"path":"vendors[1].compositeBounds.lower","label":"Lowest score the second vendor could have","kind":"ratio"},
+     {"path":"vendors[1].compositeBounds.upper","label":"Highest score the second vendor could have","kind":"ratio"}
+    ]
    }
   },
   "GF-M10": {

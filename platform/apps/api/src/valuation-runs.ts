@@ -101,6 +101,16 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M09 scores vendors for a person. Without a current list of incidents there is no incident score, and a large change is not published.
+const vendorRiskRequest = z.looseObject({ asOf: z.string(), currency: z.string(), minorDigits: z.number(), ruleSet: z.looseObject({ version: z.string() }),
+  vendors: z.array(z.looseObject({ id: z.string(), approvalStatus: z.string() })), incidentCoverage: z.array(z.looseObject({ vendorId: z.string() })) });
+const exactShare = z.strictObject({ numerator: z.string().regex(/^[0-9]+$/), denominator: z.string().regex(/^[1-9][0-9]*$/) });
+const atMost = (a: z.infer<typeof exactShare>, b: z.infer<typeof exactShare>) => BigInt(a.numerator) * BigInt(b.denominator) <= BigInt(b.numerator) * BigInt(a.denominator);
+const vendorRisk = z.looseObject({ model: z.literal("GF-M09"), modelVersion: z.string(), computationStatus: z.literal("computed_provisional"), asOf: z.string(), currency: z.string(), minorDigits: z.number(), ruleVersion: z.string(),
+  assuranceStatements: z.string().startsWith("none_generated"), excludedNotApprovedVendors: z.array(z.string()), reviewQueue: z.array(z.string()), materialChangeCases: z.array(z.looseObject({ vendorId: z.string() })),
+  vendors: z.array(z.looseObject({ vendorId: z.string(), actions: z.array(z.string()), caseOpened: z.boolean(), incidentCoverage: z.looseObject({ status: z.string() }),
+    components: z.looseObject({ operational: z.looseObject({ score: exactShare.nullable() }) }), compositeBounds: z.looseObject({ lower: exactShare, upper: exactShare }),
+    compositeScore: exactShare.nullable(), publishedScore: exactShare.nullable(), priorScore: exactShare.nullable() })) });
 // GF-M14 recommends a route for a person. It may never say that a payment was started, and it may use only steps that are open and allowed.
 const paymentRequest = z.looseObject({ objective: z.string(), search: z.looseObject({ maxHops: z.number(), maxPaths: z.number() }),
   payment: z.looseObject({ paymentId: z.string(), sourceCurrency: z.string(), destinationCurrency: z.string(), amountMinor: z.string(), requestTime: z.string(), deadline: z.string().nullable() }),
@@ -264,6 +274,24 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "vendor-risk-1_2_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = vendorRisk.parse(output), request = vendorRiskRequest.parse(input);
+    const ids = (approved: boolean) => request.vendors.filter(vendor => (vendor.approvalStatus === "approved") === approved).map(({ id }) => id).sort();
+    const listed = (rows: typeof result.vendors) => rows.map(({ vendorId }) => vendorId), feeds = new Set(request.incidentCoverage.map(({ vendorId }) => vendorId));
+    if (result.modelVersion !== tag || (["asOf", "currency", "minorDigits"] as const).some(key => result[key] !== request[key]) || result.ruleVersion !== request.ruleSet.version
+        || !isDeepStrictEqual(listed(result.vendors), ids(true)) || !isDeepStrictEqual(result.excludedNotApprovedVendors, ids(false))
+        || !isDeepStrictEqual(result.reviewQueue, listed(result.vendors.filter(({ actions }) => actions.join() !== "monitor")))
+        || !isDeepStrictEqual(listed(result.vendors.filter(({ caseOpened }) => caseOpened)), result.materialChangeCases.map(({ vendorId }) => vendorId))
+        || result.vendors.some(({ vendorId, components, incidentCoverage, compositeScore, compositeBounds, publishedScore, priorScore, caseOpened }) =>
+          (incidentCoverage.status === "missing") === feeds.has(vendorId) || (components.operational.score !== null) !== (incidentCoverage.status === "current")
+          || (compositeScore !== null && !(atMost(compositeBounds.lower, compositeScore) && atMost(compositeScore, compositeBounds.upper)))
+          || !isDeepStrictEqual(publishedScore, caseOpened ? priorScore : compositeScore))) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "payment-router-1_0_0") {
     const refusal = proofRefusal.safeParse(output);

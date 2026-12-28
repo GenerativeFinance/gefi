@@ -101,6 +101,7 @@ const MODELS: Model[] = [
   { experiment: "GF-M53", versionId: "breakout-1_1_0", tag: "breakout-1.1.0", study: "breakout-freshness-2026-12-28", passes: "computed" },
   { experiment: "GF-M55", versionId: "macro-signal-1_2_0", tag: "macro-signal-1.2.0", study: "macro-signal-120-2026-12-28", passes: "computed_provisional" },
   { experiment: "GF-M14", versionId: "payment-router-1_0_0", tag: "payment-router-1.0.0", study: "payment-router-hand-2026-12-28", passes: "computed_provisional" },
+  { experiment: "GF-M09", versionId: "vendor-risk-1_2_0", tag: "vendor-risk-1.2.0", study: "vendor-risk-120-2026-12-28", passes: "computed_provisional" },
 ];
 /** Every number to so many decimals, so that two computers agree on it. */
 const rounded = (value: unknown, digits: number): unknown => typeof value === "number" ? Math.round(value * 10 ** digits) / 10 ** digits + 0 : Array.isArray(value) ? value.map(item => rounded(item, digits))
@@ -328,6 +329,9 @@ if (!database) {
     }, 120_000);
     it("GF-M14 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[38]!)).toEqual({ passed: 12, blocked: 2, refused: 2 });
+    }, 120_000);
+    it("GF-M09 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[39]!)).toEqual({ passed: 17, blocked: 1, refused: 2 });
     }, 120_000);
   });
 }

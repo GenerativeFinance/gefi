@@ -11285,5 +11285,409 @@
         }
       }
     }
+  },
+  {
+    "id": "vendor-risk-120-2026-12-28",
+    "modelDefinitionId": "model-vendor-risk-aiops",
+    "producer": "gefi_quant.vendor_risk_120.assess_vendors",
+    "fixtureSha256": "c688ecd7c16b78402800a917f83b4e8272dd69c550d34ad702b0ae0c7b615f0e",
+    "protocolDigest": "29ecbaafde5bc4aa3f0b9e1fed212fc66fa748b8449bc8392982f9e7e2d41d27",
+    "population": [
+      "a_feed_from_the_future_rejected",
+      "a_feed_that_begins_too_late",
+      "a_feed_that_is_too_old",
+      "a_large_change",
+      "a_report_before_its_date_rejected",
+      "a_report_that_came_later",
+      "a_report_that_is_too_old",
+      "a_small_change",
+      "known_incidents_above_the_mean",
+      "names_without_letters",
+      "no_list_of_incidents",
+      "no_score_after_an_earlier_one",
+      "no_spend_at_all",
+      "one_name_twice",
+      "one_tax_number_twice",
+      "other_rules_than_before",
+      "proof_required_blocked",
+      "straight_and_curly_apostrophe",
+      "the_first_day_of_the_window",
+      "three_vendors"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "approvedSpendMinor": {
+        "unit": "minor units of the stated currency",
+        "denominator": 1
+      },
+      "excludedNotApprovedVendors.0": {
+        "unit": "named vendor or report",
+        "denominator": 1
+      },
+      "materialChangeCases.0.vendorId": {
+        "unit": "named vendor or report",
+        "denominator": 1
+      },
+      "mergeCandidates": {
+        "unit": "named vendor or report",
+        "denominator": 1
+      },
+      "mergeCandidates.0.normalizedKey": {
+        "unit": "named vendor or report",
+        "denominator": 3
+      },
+      "mergeCandidates.0.vendorIds.0": {
+        "unit": "named vendor or report",
+        "denominator": 2
+      },
+      "mergeCandidates.0.vendorIds.1": {
+        "unit": "named vendor or report",
+        "denominator": 3
+      },
+      "vendors.0.evidenceFreshness.financial.evidenceId": {
+        "unit": "named vendor or report",
+        "denominator": 1
+      },
+      "materialChangeCases.0.delta.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 2
+      },
+      "materialChangeCases.0.delta.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 2
+      },
+      "materialChangeCases.0.proposedScore": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "mergeCandidates.0.approvedSpendShareIfMerged.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 3
+      },
+      "mergeCandidates.0.approvedSpendShareIfMerged.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 3
+      },
+      "spendConcentrationHhi": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "spendConcentrationHhi.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "spendConcentrationHhi.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.components.concentration.contribution.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.components.concentration.contribution.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.components.concentration.score": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.components.financial.score": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.components.financial.score.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.components.financial.score.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.components.operational.score": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.components.operational.score.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.components.operational.score.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.compositeBounds.lower.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 2
+      },
+      "vendors.0.compositeBounds.lower.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 2
+      },
+      "vendors.0.compositeBounds.upper.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.compositeBounds.upper.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.compositeScore.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 4
+      },
+      "vendors.0.compositeScore.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 4
+      },
+      "vendors.0.evidenceFreshness.financial.lastObservedRiskScore.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.evidenceFreshness.financial.lastObservedRiskScore.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.knownIncidentScore.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.knownIncidentScore.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.priorScore.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.priorScore.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.0.publishedScore.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 2
+      },
+      "vendors.0.publishedScore.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 2
+      },
+      "vendors.1.compositeBounds.lower.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.1.compositeBounds.lower.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.1.compositeBounds.upper.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.1.compositeBounds.upper.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.1.compositeScore.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.1.compositeScore.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.1.publishedScore.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.1.publishedScore.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.1.weightCoverage.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.1.weightCoverage.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.2.components.concentration.contribution": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.2.compositeBounds.lower.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 2
+      },
+      "vendors.2.compositeBounds.lower.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 2
+      },
+      "vendors.2.compositeBounds.upper.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.2.compositeBounds.upper.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.2.compositeScore": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.2.compositeScore.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.2.compositeScore.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.2.knownIncidentScore.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.2.knownIncidentScore.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.2.publishedScore": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.2.publishedScore.denominator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "vendors.2.publishedScore.numerator": {
+        "unit": "fraction from 0 to 1",
+        "denominator": 1
+      },
+      "materialChangeCases.0.reasons.0": {
+        "unit": "calculation outcome",
+        "denominator": 3
+      },
+      "mergeCandidates.0.conflict": {
+        "unit": "calculation outcome",
+        "denominator": 3
+      },
+      "mergeCandidates.0.matchedOn": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "vendors.0.actions.0": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "vendors.0.actions.1": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "vendors.0.caseOpened": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "vendors.0.components.financial.status": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "vendors.0.incidentCoverage.status": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "vendors.0.nonCurrentComponents.0": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "vendors.0.scoreState": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "vendors.1.actions.0": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "vendors.1.actions.1": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "vendors.1.incidentCoverage.status": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "vendors.1.scoreState": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "vendors.2.actions.0": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "vendors.2.incidentCoverage.status": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "vendors.0.evidenceFreshness.financial.ageDays": {
+        "unit": "days",
+        "denominator": 1
+      },
+      "vendors.0.incidentCoverage.ageDays": {
+        "unit": "days",
+        "denominator": 1
+      },
+      "vendors.1.incidentCoverage.ageDays": {
+        "unit": "days",
+        "denominator": 1
+      },
+      "vendors.0.incidentCounts.material": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "vendors.0.incidentCounts.minor": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "withheld.evidenceReceivedAfterAsOf": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "withheld.incidentsReportedAfterAsOf": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "vendors.0.incidentCoverage.requiredFrom": {
+        "unit": "date",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "028597e1ad5d4ba98e15cf952eb02751701414b210a0f03d34061144225ec096",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M09",
+      "algorithmVersion": "vendor-risk-1.2.0",
+      "unitlessOutcomes": {
+        "a_report_before_its_date_rejected": {
+          "errorCode": "RECEIVED_BEFORE_OBSERVED",
+          "field": "evidence.receivedOn"
+        },
+        "a_feed_from_the_future_rejected": {
+          "errorCode": "COVERAGE_AFTER_ASOF",
+          "field": "incidentCoverage.coveredThrough"
+        }
+      }
+    }
   }
 ]

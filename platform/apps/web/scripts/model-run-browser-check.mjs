@@ -65,6 +65,7 @@ const EXAMPLES = [
   { id: "breakout-1_1_0", experiment: "GF-M53", declaration: "breakout-1.1.0" },
   { id: "macro-signal-1_2_0", experiment: "GF-M55", declaration: "macro-signal-1.2.0" },
   { id: "payment-router-1_0_0", experiment: "GF-M14", declaration: "payment-router-1.0.0" },
+  { id: "vendor-risk-1_2_0", experiment: "GF-M09", declaration: "vendor-risk-1.2.0" },
   { id: "merger-arbitrage-spread-1_0_0", experiment: "GF-M61", declaration: "merger-arbitrage-spread-1.0.0" },
   { id: "avellaneda-stoikov-replay-1_0_0", experiment: "GF-M65", declaration: "avellaneda-stoikov-replay-1.0.0" },
   { id: "deposit-behavior-1_0_0", experiment: "GF-M83", study: "deposit-behavior-2026-12-04" },
