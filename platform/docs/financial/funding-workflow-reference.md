@@ -62,7 +62,7 @@ The code is `funding-workflow.ts` and `funding-lifecycle.ts` in `platform/packag
 - **What stops counting.** A corrected invoice, a document that may no longer be used, a day or a kind of cost outside the terms, another currency. The page names each one.
 - **Reports.** A report keeps the figures of its last day. A reviewer with no entry of their own in it approves or returns it. If an entry behind it changes, the report is out of date and gets no more files; the old version and the list of known recipients stay.
 - **Files.** A file is made for one fictional recipient and names what was left out. It never names people of the project. Making it sends nothing.
-- **Cash.** The page never adds an award to available cash. Money that arrived and is not spent has to be entered by hand as restricted cash in a funding gap.
+- **Cash.** The page never adds an award to available cash. A funding need reads what was left of each award before the day its cash result starts (`GET …/funding/awards/unspent/:day`) and fills it in as cash that may not be spent, with the digest of the award books as its source. A person can change it, because the money may be in an account outside the cash result. An award whose figures do not count now is named, never taken as zero. The service does not check the entered amount against the books.
 - One document is one cost, so an invoice with several kinds of cost needs one document for each.
 
 ## Stored sponsorships and bounties (#1570)

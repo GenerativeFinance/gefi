@@ -7,12 +7,16 @@ const Subject = z.string().min(1).max(200);
 export const ChainedEvent = z.strictObject({
   sequence: z.number().int().positive(), previousHash: Digest, hash: Digest, organizationId: Id, actorId: Subject, actorRole: Id,
   kind: Subject, subjectType: Subject, subjectId: Subject, result: Id, createdAt: Timestamp, payload: z.record(z.string(), z.unknown()),
+  /** The project it is about, or null when it is about none or that is not known. */
+  projectId: Id.nullable().optional(),
 });
 export type ChainedEvent = z.infer<typeof ChainedEvent>;
 export const AuditFilter = z.strictObject({ from: Timestamp.nullable(), until: Timestamp.nullable(), actorRoles: z.array(Id).nullable(), kinds: z.array(Subject).nullable(),
   subjectTypes: z.array(Subject).nullable(), results: z.array(Id).nullable() });
 export const AuditGrant = z.strictObject({ grantId: Id, auditorId: Id, organizationId: Id, policyRevision: Id, from: Timestamp, until: Timestamp, revokedAt: Timestamp.nullable(),
-  subjectTypes: z.array(Subject).min(1), pageLimit: z.number().int().min(1).max(500) });
+  subjectTypes: z.array(Subject).min(1), pageLimit: z.number().int().min(1).max(500),
+  /** Only events about this project. Left out for the whole organization. */
+  projectId: Id.optional() });
 export type AuditGrant = z.infer<typeof AuditGrant>;
 
 /** The exported row. Payloads never leave, and an actor appears as a role. */
@@ -23,7 +27,10 @@ const Manifest = z.strictObject({
   coverage: z.enum(["full_history", "authorized_subset"]),
   /** Source checkpoints appear only for full history. In a subset they would show how much was left out. */
   source: z.strictObject({ firstSequence: z.number().int(), lastSequence: z.number().int(), startHash: Digest, endHash: Digest }).nullable(),
-  exclusions: z.array(z.enum(["filtered", "outside_grant", "protected_record"])), rows: z.number().int().nonnegative(), start: Digest, end: Digest,
+  exclusions: z.array(z.enum(["filtered", "outside_grant", "protected_record"])),
+  /** Only for an export of one project: the reference that rows use for that project, so that the file has no identifier. */
+  projectRef: Digest.optional(),
+  rows: z.number().int().nonnegative(), start: Digest, end: Digest,
 });
 export type AuditManifest = z.infer<typeof Manifest>;
 export type FrozenExport = { manifest: AuditManifest; manifestDigest: string; rows: Row[] };
@@ -46,24 +53,25 @@ export async function freezeExport(eventInput: unknown, input: { exportId: strin
   const keep = (list: readonly string[] | null, value: string) => list === null || list.includes(value);
   const chosen = events.filter(e => {
     const at = Date.parse(e.createdAt);
-    const reason = !grant.subjectTypes.includes(e.subjectType) ? "outside_grant" as const : input.protectedSubjectIds.includes(e.subjectId) ? "protected_record" as const
+    const reason = !grant.subjectTypes.includes(e.subjectType) || grant.projectId !== undefined && e.projectId !== grant.projectId ? "outside_grant" as const : input.protectedSubjectIds.includes(e.subjectId) ? "protected_record" as const
       : (filter.from !== null && at < Date.parse(filter.from)) || (filter.until !== null && at >= Date.parse(filter.until)) || !keep(filter.actorRoles, e.actorRole)
         || !keep(filter.kinds, e.kind) || !keep(filter.subjectTypes, e.subjectType) || !keep(filter.results, e.result) ? "filtered" as const : null;
     if (reason) exclusions.add(reason);
     return reason === null;
   });
+  const reference = (type: string, id: string) => digest("audit-subject", { exportId: input.exportId, type, id });
   const start = await digest("audit-export-start", { exportId: Id.parse(input.exportId), organizationId: input.organizationId });
   const rows: Row[] = [];
   let previous = start;
   for (const [i, e] of chosen.entries()) {
-    const body = { position: i + 1, kind: e.kind, subjectType: e.subjectType, subjectRef: await digest("audit-subject", { exportId: input.exportId, type: e.subjectType, id: e.subjectId }),
+    const body = { position: i + 1, kind: e.kind, subjectType: e.subjectType, subjectRef: await reference(e.subjectType, e.subjectId),
       actorRole: e.actorRole, result: e.result, createdAt: e.createdAt, previous };
     previous = await digest("audit-export-row", body);
     rows.push({ ...body, digest: previous });
   }
   const full = chosen.length === events.length && events.length > 0;
   const manifest = Manifest.parse({ schema: "gefi-audit-export-v1", exportId: input.exportId, organizationId: input.organizationId, policyRevision: grant.policyRevision, timeBasis: "event createdAt, UTC", frozenAt: input.now, filter,
-    coverage: full ? "full_history" : "authorized_subset", exclusions: [...exclusions].sort(), rows: rows.length, start, end: previous,
+    coverage: full ? "full_history" : "authorized_subset", exclusions: [...exclusions].sort(), ...(grant.projectId === undefined ? {} : { projectRef: await reference("project", grant.projectId) }), rows: rows.length, start, end: previous,
     source: full ? { firstSequence: 1, lastSequence: events.length, startHash: events[0]!.previousHash, endHash: events.at(-1)!.hash } : null });
   return immutable({ manifest, rows, manifestDigest: await digest("audit-export-manifest", manifest) }) as FrozenExport;
 }

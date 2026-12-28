@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { cashAmountText, cashCall, formatMinor } from "@/lib/m8/authorized-cash";
-import { accountsResponse, copyResponse, HIDDEN, HIDE, NOT_COUNTED, REPORT_KIND, REPORT_STATE, verifyCopy, type Accounts, type AwardView, type ExpenseView, type ReportView } from "@/lib/m8/award-accounts";
+import { accountsResponse, copyResponse, HIDDEN, HIDE, problemText, REPORT_KIND, REPORT_STATE, verifyCopy, type Accounts, type AwardView, type ExpenseView, type ReportView } from "@/lib/m8/award-accounts";
 import { DUTY, explainFunding, toUnits } from "@/lib/m8/funding-records";
 import { listProjects, type ProjectRow } from "@/lib/m8/projects";
 import { Table } from "./dataset-parts";
@@ -12,7 +12,6 @@ import { StatePanel } from "./state-panel";
 type Part = "terms" | "receipts" | "expenses" | "charges" | "reports" | "reviews";
 type Shared = { data: Accounts; busy: boolean; save: (part: Part, body: unknown, done: string) => Promise<boolean> };
 const name = { maxLength: 128, pattern: "[A-Za-z0-9_\\-]+", placeholder: "Letters, digits and dashes" };
-const problemText = (code: string) => NOT_COUNTED[code as keyof typeof NOT_COUNTED] ?? explainFunding(code);
 const Input = ({ label, name: key, ...rest }: { label: string; name: string } & React.InputHTMLAttributes<HTMLInputElement>) => <label className="col sm">{label}<input className="btn" name={key} required maxLength={200} {...rest} /></label>;
 
 /** #1573: the money side of an award. It pays nobody, sends nothing and never adds to cash. */
@@ -70,7 +69,7 @@ function Award({ award, ...shared }: { award: AwardView } & Shared) {
     {award.problem && <StatePanel title="No figures now" tone="warning" headingLevel={3}>{problemText(award.problem)}</StatePanel>}
     {figures && <><dl className="kvs sm"><dt>Promised</dt><dd>{money(figures.award.documentedAwardMinor)}</dd><dt>Arrived</dt><dd>{money(figures.award.settledReceiptsMinor)}</dd><dt>Still to come</dt><dd>{money(figures.award.outstandingMinor)}{figures.holdbackMinor !== "0" && `, of which ${money(figures.holdbackMinor)} only at the end`}</dd>
       <dt>Spent under the award</dt><dd>{money(figures.award.eligibleSpendMinor)}</dd><dt>Arrived and not spent</dt><dd>{money(figures.award.unspentReceiptsMinor)}</dd>{figures.award.eligibleSpendAheadOfReceiptsMinor !== "0" && <><dt>Spent before it arrived</dt><dd>{money(figures.award.eligibleSpendAheadOfReceiptsMinor)}</dd></>}</dl>
-      <p className="sm">{figures.award.unspentReceiptsMinor === "0" ? "No money from this award is left." : `The ${money(figures.award.unspentReceiptsMinor)} left may only be spent on this award, not on other salaries or bills. When you calculate a funding need, enter it as cash that may not be spent.`}</p>
+      <p className="sm">{figures.award.unspentReceiptsMinor === "0" ? "No money from this award is left." : `The ${money(figures.award.unspentReceiptsMinor)} left may only be spent on this award, not on other salaries or bills. A funding need keeps apart what was left when its cash result starts.`}</p>
       <Table label={`Budget of ${award.applicationId}`} head={["Kind of cost", "Budget", "Spent", "Left"]} rows={figures.budget.map(row => [row.category, money(row.budgetMinor), money(row.spentMinor), money(row.leftMinor)])} />
       {figures.open.length > 0 && <StatePanel title="Not counted" tone="warning" headingLevel={3}><ul>{figures.open.map(row => <li key={row.expenseId}>{row.expenseId}, {money(row.amountMinor)}: {problemText(row.reason)}</li>)}</ul></StatePanel>}</>}
     {award.obligations.length > 0 && <><h3 className="b sm">What the award requires</h3><ul className="sm" aria-label={`Requirements of ${award.applicationId}`}>{award.obligations.map(row => <li key={row.obligationId}>{row.obligationId}, due {row.dueOn}: {DUTY[row.state]}{row.missing.length > 0 && `. Missing: ${row.missing.join(", ")}`}</li>)}</ul></>}

@@ -56,6 +56,7 @@ export function registerFundingRoutes(app: Hono<AppEnv>, repository: Repository,
   app.post(`${funding}/grants/decisions`, limit, c => run(c, async (service, key) => service.grants.decide(p(c, "projectId"), keyed(key), await body(c)), 201));
   app.post(`${funding}/grants/searches`, limit, c => run(c, async (service, key) => service.grants.saveSearch(p(c, "projectId"), keyed(key), await body(c)), 201));
   app.get(`${funding}/awards`, c => run(c, service => service.awards.read(p(c, "projectId"))));
+  app.get(`${funding}/awards/unspent/:day`, c => run(c, service => service.awards.unspentBefore(p(c, "projectId"), p(c, "day"))));
   app.post(`${funding}/awards/terms`, limit, c => run(c, async (service, key) => service.awards.saveTerms(p(c, "projectId"), keyed(key), await body(c)), 201));
   app.post(`${funding}/awards/receipts`, limit, c => run(c, async (service, key) => service.awards.saveReceipt(p(c, "projectId"), keyed(key), await body(c)), 201));
   app.post(`${funding}/awards/expenses`, limit, c => run(c, async (service, key) => service.awards.saveExpense(p(c, "projectId"), keyed(key), await body(c)), 201));

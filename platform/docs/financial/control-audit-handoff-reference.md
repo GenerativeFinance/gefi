@@ -67,6 +67,7 @@ pnpm exec vitest run src/domain/control-register.test.ts src/domain/audit-export
 | `GET /v1/audit-exports` | administrators see everything; an auditor sees their own |
 
 - No exported row is stored. Each page is computed again from the audit chain and must give the frozen manifest digest. A missing, changed or reordered source event returns `audit_export_source_changed` instead of a different page.
+- A grant can be limited to one project. An event belongs to it when the event says so, when its subject is the project, or when its subject is stored with it. If these disagree, the event is left out. The matching events are fixed with the export, because a subject can be deleted later. The manifest names the project by the same reference as the rows, not by its identifier.
 - Protecting a record closes the exports that already contain it, until it is released.
 - Every page and refused attempt is an audit event with its outcome. It holds no content.
 - An auditor continues from the last `next` value they confirmed. The same page can be read again.
@@ -74,7 +75,7 @@ pnpm exec vitest run src/domain/control-register.test.ts src/domain/audit-export
 Limits:
 
 - Stored events have no role or result. The role is the actor's membership when the export was frozen, not when the event happened. The result is the event's own `outcome` or `decision`, otherwise `recorded`.
-- A grant covers record types across the whole organization. It cannot be limited to one project.
+- An export of one project leaves out members, sign-ins, billing and every other event that belongs to no single project.
 - Events from before the audit chain are not exported. The chain's seal counts them, and only `gefi.audit-chain/v1` checks that count.
 - Removing events from the end of the chain is found for an existing export, not when a new one is made.
 - There is no read-only auditor role. Any member can hold a grant.
