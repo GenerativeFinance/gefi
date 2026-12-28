@@ -8,9 +8,16 @@
   "version": "macro-factor-bridge-1.0.0",
   "file": "macro-factor-bridge-1.0.0.json",
   "source": 1,
-  "chosenBy": "only",
-  "reason": "When this record was built, this was the only declared version of this model.",
-  "others": [],
+  "chosenBy": "hand",
+  "reason": "Seven versions were declared when this record was built. The recorded test of made-up quarters measured this one, the newest calculation that has such a test. The versions numbered 1.1.0 give the same estimates and also say how old the input is. The versions numbered 2.0.0 take published figures of a real place and refuse those of another place. The others use a simpler calculation or build the calendar of publications.",
+  "others": [
+   {"file":"macro-factor-bridge-1.1.0.json","example":"macro-factor-bridge-1.1.0-example.json"},
+   {"file":"macro-factor-bridge-2.0.0.json","example":"macro-factor-bridge-2.0.0-example.json"},
+   {"file":"macro-nowcast-1.1.0.json","example":"macro-nowcast-1.1.0-example.json"},
+   {"file":"macro-nowcast-2.0.0.json","example":"macro-nowcast-2.0.0-example.json"},
+   {"file":"macro-release-calendar-1.1.0.json","example":"macro-release-calendar-1.1.0-example.json"},
+   {"file":"macro-release-calendar-2.0.0.json","example":"macro-release-calendar-2.0.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/macro_factor_bridge.py","entry":"gefi_quant.macro_factor_bridge.factor_nowcast"}
  },
  "question": {
@@ -106,6 +113,23 @@
   "items": [{"text":"Caller-authorized research comparison only, no official forecast, investment or downstream approval.","source":1,"place":"permittedUse[0]"}]
  },
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "versions": ["macro-factor-bridge-1.1.0","macro-nowcast-1.1.0","macro-release-calendar-1.1.0"],
+   "items": [
+    {"text":"Official forecasts or investment recommendations.","source":4,"place":"prohibitedUses[0]"},
+    {"text":"Showing the estimate without its stale mark.","source":4,"place":"prohibitedUses[1]"},
+    {"text":"Any claim of calibrated coverage or forecast skill.","source":4,"place":"prohibitedUses[2]"}
+   ]
+  },
+  {
+   "versions": ["macro-factor-bridge-2.0.0","macro-nowcast-2.0.0","macro-release-calendar-2.0.0"],
+   "items": [
+    {"text":"Official forecasts, investment recommendations or claims of calibrated coverage.","source":5,"place":"prohibitedUses[0]"},
+    {"text":"Pre-reference observations and forward-looking surveys.","source":5,"place":"prohibitedUses[1]"}
+   ]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -127,6 +151,12 @@
   {"path":"platform/evaluation/protocols/gfm01-factor-walk-forward-v1.json","sha256":"26e864654d4e1c691a766250046c2ea5c7b3292d594415c1307106f3417d0292"},
   {"path":"platform/services/quant-engine/declarations/macro-factor-bridge-1.0.0.json","sha256":"02199f3c07854c20d568373da37d2efe56a3b0d1bade3becf996592199a2b900"},
   {"path":"platform/services/quant-engine/declarations/macro-factor-bridge-1.0.0-example.json","sha256":"800146e75c406348e3320b9b4c6525fdcd083f9576656000eb283194a7761cc3"},
-  {"path":"platform/services/quant-engine/MACRO-FACTOR-BRIDGE-HANDOFF.md","sha256":"8df05a084bb9e4a37df71e9a17bcab54462635d8d5c169d5e09c3e17fe654c7f"}
+  {"path":"platform/services/quant-engine/MACRO-FACTOR-BRIDGE-HANDOFF.md","sha256":"8df05a084bb9e4a37df71e9a17bcab54462635d8d5c169d5e09c3e17fe654c7f"},
+  {"path":"platform/services/quant-engine/declarations/macro-factor-bridge-1.1.0.json","sha256":"dd5d3241a24bf7a10f3d67aac7a52634a36994fe072e9184163a19f87575c50c"},
+  {"path":"platform/services/quant-engine/declarations/macro-factor-bridge-2.0.0.json","sha256":"bda80442f3151dd9497e332ed60f12ab452f9fcdd2bfbf0c486c5b80b99ce19a"},
+  {"path":"platform/services/quant-engine/declarations/macro-nowcast-1.1.0.json","sha256":"e0c5d1e35ad5c6d086ba212e78853e69523929cd1749a5ff2afc0d6e4681b702"},
+  {"path":"platform/services/quant-engine/declarations/macro-nowcast-2.0.0.json","sha256":"053e5677a7cf0ba05c363dac0859c003e171766a83b8876a4b99c48186e9fe75"},
+  {"path":"platform/services/quant-engine/declarations/macro-release-calendar-1.1.0.json","sha256":"24cc639672872303e2f8d754de08cb7305af05905789790851b5669934b89429"},
+  {"path":"platform/services/quant-engine/declarations/macro-release-calendar-2.0.0.json","sha256":"02ce9ffc59b5329e86903bb3bd0eb20e494e783fd4f31d735700603ff2b14c8f"}
  ]
 }

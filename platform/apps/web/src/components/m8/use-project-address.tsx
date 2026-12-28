@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { recordIn } from "@/lib/m8/open-work";
 
-const RECORDS = ["report", "application"] as const;
+const RECORDS = ["report", "application", "file"] as const;
 /** The one record that the address names inside its project. The service decides whether the person may read it. */
 export function addressedRecord(name: (typeof RECORDS)[number]): string {
   return recordIn(window.location.search, name);

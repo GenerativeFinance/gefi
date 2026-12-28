@@ -118,6 +118,7 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   near("(public)/resources/model-guides/[version]/page.tsx", "/resources", 111, 2023, 1533),
   near("(services)/workspace/personal/page.tsx", "/workspace", 97, 2111, 1256), // My workspace: proposed personal scope, not offered by any deployment
   near("(services)/workspace/access/settings/page.tsx", "/workspace/access", 95, 2111, 1276),
+  named("(workspace)/admin/ai-tokens/page.tsx", 112, 2276, 1255),
 ];
 
 /**

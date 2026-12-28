@@ -1,6 +1,6 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { decisionHref, readOpenWork, recordIn, workItems } from "./open-work.ts";
+import { decisionHref, readOpenWork, recordIn, unfinishedItems, workItems } from "./open-work.ts";
 
 const id = (n) => `00000000-0000-4000-8000-00000000000${n}`, project = "atlas";
 const real = globalThis.fetch;
@@ -29,10 +29,20 @@ test("overdue questions come first, and a copy that was opened or has ended does
   assert.deepEqual(items.map((item) => item.key), [`question ${id(3)} t3`, `question ${id(2)} t2`, `notice ${id(7)}`, `report ${id(1)}`, `copy ${id(4)}`]);
 });
 
+test("what the person started opens exactly that record, and what was sent back comes first", () => {
+  const items = unfinishedItems([{ kind: "file", id: id(1), projectId: project, reason: "not_sent" }, { kind: "application", id: "pilot", projectId: project, reason: "not_submitted" }, { kind: "report", id: id(2), projectId: project, reason: "sent_back" }]);
+  assert.deepEqual(items.map((item) => [item.text, item.href]), [
+    ["Revise a report that a reviewer sent back", `/reports/institutional?project=atlas&report=${id(2)}`],
+    ["Finish sending a file", `/data/uploads?project=atlas&file=${id(1)}`],
+    ["Finish a funding application", "/funding/applications?project=atlas&application=pilot"]]);
+});
+
 test("a list that failed is named, and nobody signed in means no list", async () => {
-  const fine = { "/open-work": [200, { decisions: [] }], "/report-questions": [200, { unread: 0, items: [] }], "/report-copies": [200, { copies: [] }] };
-  serve(fine); assert.deepEqual(await readOpenWork(), { kind: "ready", items: [], unread: [] });
-  serve({ ...fine, "/report-questions": [500, { error: "x" }] }); assert.deepEqual(await readOpenWork(), { kind: "ready", items: [], unread: ["questions"] });
+  const fine = { "/open-work": [200, { decisions: [], unfinished: [{ kind: "application", id: "pilot", projectId: project, reason: "not_submitted" }] }], "/report-questions": [200, { unread: 0, items: [] }], "/report-copies": [200, { copies: [] }] };
+  const started = unfinishedItems([{ kind: "application", id: "pilot", projectId: project, reason: "not_submitted" }]);
+  serve(fine); assert.deepEqual(await readOpenWork(), { kind: "ready", items: [], started, unread: [] });
+  serve({ ...fine, "/open-work": [500, {}] }); assert.deepEqual(await readOpenWork(), { kind: "ready", items: [], started: [], unread: ["decisions and unfinished work"] });
+  serve({ ...fine, "/report-questions": [500, { error: "x" }] }); assert.deepEqual(await readOpenWork(), { kind: "ready", items: [], started, unread: ["questions"] });
   serve({ ...fine, "/report-copies": [401, { error: "unauthorized" }] }); assert.deepEqual(await readOpenWork(), { kind: "none" });
   serve({ ...fine, "/open-work": [403, { error: "membership_required" }] }); assert.deepEqual(await readOpenWork(), { kind: "none" });
   serve({ "/open-work": [503, {}], "/report-questions": [503, {}], "/report-copies": [503, {}] }); assert.deepEqual(await readOpenWork(), { kind: "failed" });

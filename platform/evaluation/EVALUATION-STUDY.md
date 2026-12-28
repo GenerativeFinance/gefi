@@ -15,6 +15,8 @@
 
 Every result counts planned, distinct, observed, excluded and missing units. A missing unit makes it `incomplete`. No result promotes a model.
 
+[`BIAS-CONTROL.md`](BIAS-CONTROL.md) adds the layer that keeps a producer from choosing these settings, or seeing outcomes, itself.
+
 ## Limits
 
 - The caller keeps the attempt list; it is not stored in the database.

@@ -1,0 +1,535 @@
+{
+  "input": {
+    "cases": [
+      {
+        "caseId": "A",
+        "corridorId": "K1",
+        "router": {
+          "payment": {
+            "paymentId": "pay-A",
+            "sourceNode": "SRC",
+            "destinationNode": "DST",
+            "sourceCurrency": "USD",
+            "destinationCurrency": "USD",
+            "amountMinor": "10000",
+            "referenceRate": "1",
+            "requestTime": "2026-03-04T09:00:00Z",
+            "deadline": null
+          },
+          "currencies": {
+            "USD": 2
+          },
+          "hops": [
+            {
+              "hopId": "D",
+              "provider": "prov-direct",
+              "fromNode": "SRC",
+              "toNode": "DST",
+              "fromCurrency": "USD",
+              "toCurrency": "USD",
+              "fixedFeeMinor": "100",
+              "percentageFee": "0",
+              "fxQuote": null,
+              "cutoffTime": "17:00",
+              "settlementMinutes": 30,
+              "complianceEligible": true,
+              "sanctionsCleared": true,
+              "available": true,
+              "maxAmountMinor": null
+            },
+            {
+              "hopId": "H1",
+              "provider": "prov-one",
+              "fromNode": "SRC",
+              "toNode": "HUB",
+              "fromCurrency": "USD",
+              "toCurrency": "USD",
+              "fixedFeeMinor": "20",
+              "percentageFee": "0",
+              "fxQuote": null,
+              "cutoffTime": "17:00",
+              "settlementMinutes": 10,
+              "complianceEligible": true,
+              "sanctionsCleared": true,
+              "available": true,
+              "maxAmountMinor": null
+            },
+            {
+              "hopId": "H2",
+              "provider": "prov-two",
+              "fromNode": "HUB",
+              "toNode": "DST",
+              "fromCurrency": "USD",
+              "toCurrency": "USD",
+              "fixedFeeMinor": "30",
+              "percentageFee": "0",
+              "fxQuote": null,
+              "cutoffTime": "17:00",
+              "settlementMinutes": 20,
+              "complianceEligible": true,
+              "sanctionsCleared": true,
+              "available": true,
+              "maxAmountMinor": null
+            }
+          ],
+          "search": {
+            "maxHops": 2,
+            "maxPaths": 10
+          },
+          "objective": "min_cost",
+          "requestedAssurance": "none"
+        }
+      },
+      {
+        "caseId": "B",
+        "corridorId": "K1",
+        "router": {
+          "payment": {
+            "paymentId": "pay-B",
+            "sourceNode": "SRC",
+            "destinationNode": "DST",
+            "sourceCurrency": "USD",
+            "destinationCurrency": "USD",
+            "amountMinor": "10000",
+            "referenceRate": "1",
+            "requestTime": "2026-03-04T09:00:00Z",
+            "deadline": null
+          },
+          "currencies": {
+            "USD": 2
+          },
+          "hops": [
+            {
+              "hopId": "E",
+              "provider": "prov-direct",
+              "fromNode": "SRC",
+              "toNode": "DST",
+              "fromCurrency": "USD",
+              "toCurrency": "USD",
+              "fixedFeeMinor": "100",
+              "percentageFee": "0",
+              "fxQuote": null,
+              "cutoffTime": "17:00",
+              "settlementMinutes": 30,
+              "complianceEligible": true,
+              "sanctionsCleared": true,
+              "available": true,
+              "maxAmountMinor": null
+            }
+          ],
+          "search": {
+            "maxHops": 2,
+            "maxPaths": 10
+          },
+          "objective": "min_cost",
+          "requestedAssurance": "none"
+        }
+      },
+      {
+        "caseId": "C",
+        "corridorId": "K2",
+        "router": {
+          "payment": {
+            "paymentId": "pay-C",
+            "sourceNode": "SRC",
+            "destinationNode": "DST",
+            "sourceCurrency": "USD",
+            "destinationCurrency": "USD",
+            "amountMinor": "10000",
+            "referenceRate": "1",
+            "requestTime": "2026-03-04T09:00:00Z",
+            "deadline": null
+          },
+          "currencies": {
+            "USD": 2
+          },
+          "hops": [
+            {
+              "hopId": "F",
+              "provider": "prov-late",
+              "fromNode": "SRC",
+              "toNode": "DST",
+              "fromCurrency": "USD",
+              "toCurrency": "USD",
+              "fixedFeeMinor": "100",
+              "percentageFee": "0",
+              "fxQuote": null,
+              "cutoffTime": "17:00",
+              "settlementMinutes": 30,
+              "complianceEligible": true,
+              "sanctionsCleared": true,
+              "available": true,
+              "maxAmountMinor": null
+            }
+          ],
+          "search": {
+            "maxHops": 2,
+            "maxPaths": 10
+          },
+          "objective": "min_cost",
+          "requestedAssurance": "none"
+        }
+      },
+      {
+        "caseId": "T",
+        "corridorId": "K2",
+        "router": {
+          "payment": {
+            "paymentId": "pay-T",
+            "sourceNode": "SRC",
+            "destinationNode": "DST",
+            "sourceCurrency": "USD",
+            "destinationCurrency": "USD",
+            "amountMinor": "10000",
+            "referenceRate": "1",
+            "requestTime": "2026-03-04T09:00:00Z",
+            "deadline": null
+          },
+          "currencies": {
+            "USD": 2
+          },
+          "hops": [
+            {
+              "hopId": "G1",
+              "provider": "prov-g",
+              "fromNode": "SRC",
+              "toNode": "DST",
+              "fromCurrency": "USD",
+              "toCurrency": "USD",
+              "fixedFeeMinor": "100",
+              "percentageFee": "0",
+              "fxQuote": null,
+              "cutoffTime": "17:00",
+              "settlementMinutes": 30,
+              "complianceEligible": true,
+              "sanctionsCleared": true,
+              "available": true,
+              "maxAmountMinor": null
+            },
+            {
+              "hopId": "G2",
+              "provider": "prov-direct",
+              "fromNode": "SRC",
+              "toNode": "DST",
+              "fromCurrency": "USD",
+              "toCurrency": "USD",
+              "fixedFeeMinor": "100",
+              "percentageFee": "0",
+              "fxQuote": null,
+              "cutoffTime": "17:00",
+              "settlementMinutes": 30,
+              "complianceEligible": true,
+              "sanctionsCleared": true,
+              "available": true,
+              "maxAmountMinor": null
+            }
+          ],
+          "search": {
+            "maxHops": 2,
+            "maxPaths": 1
+          },
+          "objective": "min_cost",
+          "requestedAssurance": "none"
+        }
+      }
+    ],
+    "outages": [
+      {
+        "outageId": "O1",
+        "targetKind": "provider",
+        "target": "prov-two",
+        "startsAt": "2026-03-04T09:00:00Z",
+        "endsAt": "2026-03-04T10:00:00Z"
+      },
+      {
+        "outageId": "O2",
+        "targetKind": "hop",
+        "target": "E",
+        "startsAt": "2026-03-04T08:00:00Z",
+        "endsAt": "2026-03-04T09:00:00Z"
+      },
+      {
+        "outageId": "O3",
+        "targetKind": "provider",
+        "target": "prov-late",
+        "startsAt": "2026-03-04T09:30:00Z",
+        "endsAt": "2026-03-04T10:00:00Z"
+      },
+      {
+        "outageId": "O4",
+        "targetKind": "hop",
+        "target": "G1",
+        "startsAt": "2026-03-04T08:00:00Z",
+        "endsAt": "2026-03-04T12:00:00Z"
+      }
+    ],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M14",
+    "modelVersion": "payment-route-eval-1.0.0",
+    "configurationSha256": "17d942a1cc5abf583c2ecdedbaa780878a0d301f716da3ec87ff559bf47f9843",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "paymentInitiation": "not_supported_recommendation_only",
+    "units": {
+      "instants": "UTC instants YYYY-MM-DDTHH:MM:SSZ",
+      "shares": "exact {numerator, denominator} ratios of requests",
+      "rates": "exact {numerator, denominator} ratios of scored payments",
+      "lateness": "integer seconds beyond the declared latestSettlement (0 when not late)",
+      "earliness": "integer seconds before the declared earliestSettlement (0 when not early)",
+      "width": "integer seconds latestSettlement - earliestSettlement",
+      "latency": "integer nanoseconds of wall-clock time (time.perf_counter_ns)",
+      "percentile": "nearest-rank: the ceil(p/100 * n)-th smallest sample"
+    },
+    "rules": {
+      "routing": "each availability case is routed by payment-router-1.0.0 unchanged (enumeration, fees, FX, quote validity, cut-offs, eligibility, liquidity and deadline rules as declared there)",
+      "outageTarget": "targetKind 'hop' matches hopId; 'provider' matches the hop provider",
+      "outageWindow": "outage active on [startsAt, endsAt) UTC; endsAt > startsAt",
+      "outageHit": "a leg of a feasible route is affected when legStart < endsAt and legArrival >= startsAt (its activity interval [legStart, legArrival] meets the window); a feasible route with any affected leg becomes infeasible (declared_outage); routes already infeasible stay infeasible; outages never make a route feasible",
+      "chosenRoute": "first remaining feasible route in the slice-1 ranking order of the case objective (ranking keys do not depend on outages, so the order is unchanged)",
+      "caseStatus": "available if at least one feasible route; otherwise undetermined_search_truncated when the slice-1 search was not exhaustive; otherwise unavailable",
+      "availabilityShare": "available cases / cases, per corridor and pooled; undetermined cases are counted in the denominator and never counted as available",
+      "availabilityBaseline": "no_outage: the same cases routed with no outage applied",
+      "outageUnknownTarget": "an outage whose target matches no hop in any case -> OUTAGE_UNKNOWN_TARGET",
+      "intervalPointInTime": "an interval declared after its requestTime is withheld (declared_after_request), counted and not scored",
+      "intervalPosition": "inside when earliest <= settledAt <= latest (both ends inclusive); early when settledAt < earliest; late when settledAt > latest",
+      "coverageRate": "inside / scored; scored = current intervals with an observation",
+      "latenessBeyondInterval": "settledAt - latestSettlement in seconds for late payments, else 0",
+      "nominalCoverage": "optional caller-declared nominal coverage; coverageMinusNominal = coverageRate - nominal; no threshold or pass/fail is inferred",
+      "settlementBaseline": "upper_bound_only: covered when settledAt <= latestSettlement (one-sided, the slice-1 on-or-before rule); modelMinusBaseline = coverageRate - baselineCoverageRate",
+      "selectionLatency": "latency_probe.measure over payment_router.recommend_route on the declared routers, after validating every router; reported as environment_dependent, never asserted",
+      "ordering": "cases, corridors, outages and payments by id; lateness lists ascending"
+    },
+    "routerVersion": "payment-router-1.0.0",
+    "outages": [
+      {
+        "outageId": "O1",
+        "targetKind": "provider",
+        "target": "prov-two",
+        "startsAt": "2026-03-04T09:00:00Z",
+        "endsAt": "2026-03-04T10:00:00Z"
+      },
+      {
+        "outageId": "O2",
+        "targetKind": "hop",
+        "target": "E",
+        "startsAt": "2026-03-04T08:00:00Z",
+        "endsAt": "2026-03-04T09:00:00Z"
+      },
+      {
+        "outageId": "O3",
+        "targetKind": "provider",
+        "target": "prov-late",
+        "startsAt": "2026-03-04T09:30:00Z",
+        "endsAt": "2026-03-04T10:00:00Z"
+      },
+      {
+        "outageId": "O4",
+        "targetKind": "hop",
+        "target": "G1",
+        "startsAt": "2026-03-04T08:00:00Z",
+        "endsAt": "2026-03-04T12:00:00Z"
+      }
+    ],
+    "cases": [
+      {
+        "caseId": "A",
+        "corridorId": "K1",
+        "paymentId": "pay-A",
+        "objective": "min_cost",
+        "candidatesEvaluated": 2,
+        "searchExhaustive": true,
+        "feasibleWithoutOutages": 2,
+        "feasibleUnderOutages": 1,
+        "statusWithoutOutages": "available",
+        "statusUnderOutages": "available",
+        "chosenRouteWithoutOutages": "H1>H2",
+        "chosenRouteUnderOutages": "D",
+        "rerouted": true,
+        "routesRemovedByOutages": [
+          {
+            "routeId": "H1>H2",
+            "rejectionReason": "declared_outage",
+            "affectedHops": [
+              {
+                "hopId": "H2",
+                "outageId": "O1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caseId": "B",
+        "corridorId": "K1",
+        "paymentId": "pay-B",
+        "objective": "min_cost",
+        "candidatesEvaluated": 1,
+        "searchExhaustive": true,
+        "feasibleWithoutOutages": 1,
+        "feasibleUnderOutages": 1,
+        "statusWithoutOutages": "available",
+        "statusUnderOutages": "available",
+        "chosenRouteWithoutOutages": "E",
+        "chosenRouteUnderOutages": "E",
+        "rerouted": false,
+        "routesRemovedByOutages": []
+      },
+      {
+        "caseId": "C",
+        "corridorId": "K2",
+        "paymentId": "pay-C",
+        "objective": "min_cost",
+        "candidatesEvaluated": 1,
+        "searchExhaustive": true,
+        "feasibleWithoutOutages": 1,
+        "feasibleUnderOutages": 0,
+        "statusWithoutOutages": "available",
+        "statusUnderOutages": "unavailable",
+        "chosenRouteWithoutOutages": "F",
+        "chosenRouteUnderOutages": null,
+        "rerouted": false,
+        "routesRemovedByOutages": [
+          {
+            "routeId": "F",
+            "rejectionReason": "declared_outage",
+            "affectedHops": [
+              {
+                "hopId": "F",
+                "outageId": "O3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caseId": "T",
+        "corridorId": "K2",
+        "paymentId": "pay-T",
+        "objective": "min_cost",
+        "candidatesEvaluated": 1,
+        "searchExhaustive": false,
+        "feasibleWithoutOutages": 1,
+        "feasibleUnderOutages": 0,
+        "statusWithoutOutages": "available",
+        "statusUnderOutages": "undetermined_search_truncated",
+        "chosenRouteWithoutOutages": "G1",
+        "chosenRouteUnderOutages": null,
+        "rerouted": false,
+        "routesRemovedByOutages": [
+          {
+            "routeId": "G1",
+            "rejectionReason": "declared_outage",
+            "affectedHops": [
+              {
+                "hopId": "G1",
+                "outageId": "O4"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "byCorridor": {
+      "K1": {
+        "requests": 2,
+        "underOutages": {
+          "available": 2,
+          "unavailable": 0,
+          "undetermined": 0,
+          "availabilityShare": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        "noOutageBaseline": {
+          "available": 2,
+          "unavailable": 0,
+          "undetermined": 0,
+          "availabilityShare": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        "modelMinusBaselineShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "casesLosingAllRoutes": 0,
+        "casesRerouted": 1,
+        "routesRemovedByOutages": 1
+      },
+      "K2": {
+        "requests": 2,
+        "underOutages": {
+          "available": 0,
+          "unavailable": 1,
+          "undetermined": 1,
+          "availabilityShare": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "noOutageBaseline": {
+          "available": 2,
+          "unavailable": 0,
+          "undetermined": 0,
+          "availabilityShare": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        "modelMinusBaselineShare": {
+          "numerator": "-1",
+          "denominator": "1"
+        },
+        "casesLosingAllRoutes": 2,
+        "casesRerouted": 0,
+        "routesRemovedByOutages": 2
+      }
+    },
+    "pooled": {
+      "requests": 4,
+      "underOutages": {
+        "available": 2,
+        "unavailable": 1,
+        "undetermined": 1,
+        "availabilityShare": {
+          "numerator": "1",
+          "denominator": "2"
+        }
+      },
+      "noOutageBaseline": {
+        "available": 4,
+        "unavailable": 0,
+        "undetermined": 0,
+        "availabilityShare": {
+          "numerator": "1",
+          "denominator": "1"
+        }
+      },
+      "modelMinusBaselineShare": {
+        "numerator": "-1",
+        "denominator": "2"
+      },
+      "casesLosingAllRoutes": 2,
+      "casesRerouted": 1,
+      "routesRemovedByOutages": 3
+    },
+    "baselineRule": "no_outage: no_outage: the same cases routed with no outage applied",
+    "thresholds": "none_declared: metrics are descriptive only",
+    "limitations": [
+      "Recommendation only: no payment is authorised, initiated or transmitted.",
+      "Quotes, fees, liquidity, cut-offs and eligibility flags are caller-declared and not verified.",
+      "No sanctions screening is performed; sanctionsCleared is an input flag.",
+      "Missed cut-offs are rejected, not rolled to the next business day; no holiday calendars.",
+      "Settlement latency is a declared constant per hop; no delay prediction or guarantee.",
+      "Outages are caller-declared scenario inputs (hop or provider, UTC window); no live availability is observed.",
+      "Settlement intervals and observed settlements are caller-supplied replay fixtures; coverage describes those fixtures only and is not a settlement guarantee, a calibrated probability or a delay model.",
+      "Selection latency is a single-environment wall-clock measurement; it depends on machine, load and Python build and is not a service-level objective or a cross-machine comparison."
+    ]
+  }
+}
