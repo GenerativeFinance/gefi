@@ -12,6 +12,7 @@ import { attemptTree, inputOrigin, NOT_RECORDED, parseRecordLink, readArtifact, 
   savedRuns, statusText, type RecordLink, type RunRecordState, type SavedRun } from "@/lib/m8/run-record";
 import { compareBundles, printedItems, runStages, strongestReview } from "@/lib/m8/run-bundle";
 import { ExportPanel } from "../export/export-panel";
+import { useFocusAfterAction } from "../focus-on-mount";
 import { EvidenceItems } from "./evidence-items";
 
 type RecordState = Extract<RunRecordState, { kind: "record" }>;
@@ -38,10 +39,10 @@ export const reviewHref = (projectId: string, kind: string, id: string) => `/rev
 const tall = { minHeight: 44 };
 const pathNow = () => window.location.pathname + window.location.search;
 
-/** A state without record content. It takes focus, so a keyboard or screen-reader user lands on the message; `quiet` leaves focus alone. */
-export function Message({ id, title, quiet = false, children }: { id: string; title: string; quiet?: boolean; children: ReactNode }) {
+/** A state without record content. After "Try again" or a link it takes the focus, so a keyboard user lands on the message. */
+export function Message({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (!quiet) heading.current?.focus(); }, [id, quiet]);
+  useFocusAfterAction(heading, id);
   return (
     <section className="st" data-state={id} role="alert">
       <h2 ref={heading} tabIndex={-1} className="h3s">{title}</h2>
@@ -53,16 +54,16 @@ export function Message({ id, title, quiet = false, children }: { id: string; ti
 export type Closed = Exclude<RunRecordState, { kind: "record" }>;
 
 /** The states in which no record content may be shown, shared with the other pages that open one stored result. */
-export function ClosedState({ state, retry, quiet }: { state: Closed; retry: () => void; quiet?: boolean }) {
+export function ClosedState({ state, retry }: { state: Closed; retry: () => void }) {
   switch (state.kind) {
     case "invalid_link": return <Message id="G11-S10.invalid" title="This link does not name a project and a run."><Link className="btn" style={tall} href="/workspace/access">Go to your projects</Link></Message>;
     case "no_current_access": return <Message id="G11-S10.noaccess" title="You do not have access to this project now.">
       <p>The service does not say whether access was removed, expired or never given. Ask a project owner.</p></Message>;
     case "not_found": return <Message id="G11-S10.notfound" title="Not found or not shared with you."><p>Check the link with the person who sent it.</p></Message>;
     case "unavailable": return state.status === 401
-      ? <Message id="G11-S10.signin" quiet={quiet} title="Your session has ended. Nothing from the record is shown.">
+      ? <Message id="G11-S10.signin" title="Your session has ended. Nothing from the record is shown.">
           <Link className="btn" style={tall} href={`/workspace/access/sign-in?${new URLSearchParams({ return: pathNow() })}`}>Sign in again</Link></Message>
-      : <Message id="G11-S10.unavailable" quiet={quiet} title="The run service did not answer. Nothing is shown in its place.">
+      : <Message id="G11-S10.unavailable" title="The run service did not answer. Nothing is shown in its place.">
           <p>Code: <code>{state.code}</code></p><button type="button" className="btn" style={tall} onClick={retry}>Try again</button></Message>;
   }
 }
@@ -92,7 +93,7 @@ export function RunRecordView({ projectId, runId, compareId }: { projectId: stri
 function RecordBody({ record, evidence, readAt, compareId, reload }: { record: RecordState; evidence: Evidence; readAt: string; compareId: string | null; reload: () => void }) {
   const { run, link, attempts } = record;
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
+  useFocusAfterAction(heading);
   const first = attempts.find((read) => read.attempt.parentAttemptId === null) ?? attempts[0]!;
   const outcome = statusText(first.evidence?.status);
   const view = evidence.ok ? evidence.view : null;
