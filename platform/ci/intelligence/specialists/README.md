@@ -110,3 +110,30 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=platform/ci python3 -m unittest discover -s
 
 This standalone package has no service registration. Reverting its change
 removes the offline reference and tests.
+
+## Where the arguments come from
+
+`application.py` does not check where the numbers in `arguments` came from. `field_mapping.py` does, for one pilot: the
+explanation of a stored GF-M38 run (`runway-1.0.0`). A caller names a field and states its value, scale, unit, currency,
+basis and period. The value is read from the admitted run, and any difference refuses, so an equal amount from another
+month, currency or forecast does not pass.
+
+| Input | Comes from |
+| --- | --- |
+| Request: run identifier, field names, stated values | The caller. An extra key, such as an origin or a qualification, refuses |
+| Session: organization, project, model versions, accepted evidence states, age limit, withdrawals | The application's own session |
+| Admitted run: engine digest, data revision, purposes, state, inputs, results | The store that admitted it, sealed with a digest |
+
+- **Basis.** `supplied` was typed in or imported, `calculated` follows from supplied values only, `projected` is a forecast.
+- **Amounts** are text in minor units. Runway is the exact ratio that the engine reports, such as `1200000/100000`.
+- **Evidence state** is `unverified`, `simulated` or `human_reviewed`. The mapping repeats it and never raises it.
+- **Two checks.** `run` checks when the fields are selected and again just before the tool. A refusal never calls the tool.
+- **One reason.** A refusal gives the first failed check. A run of another project reads the same as a run that does not exist.
+
+`packages/schemas/src/domain/specialist-field-mapping.ts` is a separate implementation for the application. Both are held to
+`fixtures/field-mapping-v1.json`, where the GF-M38 engine calculated the run. After changing the run, rebuild the expected
+mapping with `python3 ci/tests/test_intelligence_specialists_field_mapping.py --write`.
+
+Limits: the caller must build the session and read the records from a store that a request cannot reach. A profitable company
+has no finite runway, so its explanation is refused (`value_absent:static_runway`). No route, tool or language model uses
+this, and a mapping says nothing about whether the supplied amounts are true.
