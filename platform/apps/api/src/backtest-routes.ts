@@ -22,6 +22,7 @@ export function registerBacktestRoutes(app: Hono<AppEnv>, repository: Repository
     try {
       return c.json(await work(createBacktestStudies(options.client, principal, options.producer), c.req.param("projectId")!, c) as object, status);
     } catch (error) {
+      if ((error as { code?: string }).code === "GF001") return c.json({ error: "organization_frozen" }, 409); // #1518: migration 0079
       if (!(error instanceof DefinitionError)) return c.json({ error: "backtests_unavailable" }, 503);
       const { code, detail } = error;
       if (code === "not_found") return c.json({ error: code }, 404);

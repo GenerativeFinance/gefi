@@ -129,7 +129,7 @@ export const CAPABILITIES: Capability[] = [
     endpoint: "GET /api/workspace/access → owner /v1/auth/me + /v1/projects · /api/control/v1/projects/:projectId/backtests/**",
     evidence: "scripts/project-backtests-browser-check.mjs",
     environment: "local Next.js + synthetic owner upstream",
-    operatorAction: "Set GEFI_BACKTEST_PYTHON on an owner API with migration 0076 and provision browser sign-in (#61); until then the API answers that backtests are unavailable.",
+    operatorAction: "Set GEFI_BACKTEST_PYTHON on an owner API with migration 0088 and provision browser sign-in (#61); until then the API answers that backtests are unavailable.",
   },
   {
     id: "run-record",

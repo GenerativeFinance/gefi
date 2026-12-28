@@ -5,6 +5,8 @@ import { cashOptionsFromEnvironment } from "./project-admission.js";
 import { admissionBundleOptionsFromEnvironment } from "./admission-bundle-runtime.js";
 import { valuationOptionsFromEnvironment } from "./valuation-producer.js";
 import { backtestProducerFromEnvironment } from "./backtest-producer.js";
+import { calculationOptionsFromEnvironment } from "./calculation-jobs.js";
+import { recoveryReportFromEnvironment } from "./recovery-checkpoint.js";
 import { createRuntime } from "./runtime.js";
 import { bindHostname } from "./runtime-config.js";
 
@@ -13,10 +15,13 @@ const cash = await cashOptionsFromEnvironment(process.env);
 const bundles = await admissionBundleOptionsFromEnvironment(process.env);
 const valuations = await valuationOptionsFromEnvironment(process.env);
 const backtests = await backtestProducerFromEnvironment(process.env);
-const { app, closeBacktests, config, readiness, repository, tenantId } = createRuntime(
-  process.env, identity, undefined, undefined, undefined, undefined, undefined, cash, undefined, bundles, valuations, undefined, backtests,
+const recovery = recoveryReportFromEnvironment(process.env);
+const calculations = calculationOptionsFromEnvironment(process.env);
+if (calculations) calculations.recovery = recovery;
+const { app, config, readiness, repository, tenantId, calculationJobs, closeBacktests } = createRuntime(
+  process.env, identity, undefined, undefined, undefined, undefined, undefined, cash, undefined, bundles, valuations, undefined, calculations, backtests,
 );
-const closeResources = () => Promise.allSettled([readiness.close(), repository.close(), closeBacktests()]);
+const closeResources = () => Promise.allSettled([readiness.close(), repository.close(), calculationJobs?.close(), closeBacktests()]);
 
 try {
   await identity?.checkAvailability?.();

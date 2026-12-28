@@ -187,6 +187,23 @@ if (url) describe("saved runs on approved definitions", () => {
     expect(await insert(62, { attempt: 2 })).toBe("23514");
   }, 60_000);
 
+  it("a leaving organisation starts no new run after its cutoff, and one that began before it is still recorded (#1518)", async () => {
+    await approved("leaving");
+    let release = () => {}, started = () => {};
+    const held = new Promise<void>(done => { release = done; }), began = new Promise<void>(done => { started = done; });
+    const { producer } = counted(async request => { started(); await held; return { output: echo(request) }; });
+    const running = runs(ANALYST, producer).run("p1", ask("before-cutoff", "leaving"));
+    await began;
+    const freeze = (at: string | null) => admin`update organizations set frozen_at = ${at} where id = ${A}`;
+    await freeze("2026-12-28T00:00:00Z");
+    try {
+      expect(await code(runs(ANALYST, producer).run("p1", ask("after-cutoff", "leaving")))).toBe("GF001");
+      expect(await attempts("after-cutoff")).toBe(0);
+      release();
+      expect(await running).toMatchObject({ status: "succeeded" });
+    } finally { release(); await freeze(null); }
+  });
+
   it("after a crash the lost attempt stays, and its retry needs an approval that still stands", async () => {
     await approved("crash");
     const { seen, producer } = counted();

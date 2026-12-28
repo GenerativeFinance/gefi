@@ -34,8 +34,10 @@ export type RegisterRecord = Readonly<{
   versions: readonly DeclaredVersion[];
   routedApiVersions: readonly string[];
   issue: Readonly<{ number: number; href: string }> | null;
-  /** Null when nobody is assigned. */
+  /** The accountable owner that every declared version names, else null. An owner is not a reviewer or an approval. */
   owner: string | null;
+  /** Without one owner for the model: the versions that have their own. */
+  ownedVersions: readonly Readonly<{ version: string; owner: string }>[];
 }>;
 
 /**
@@ -67,7 +69,7 @@ export const UNRECORDED_FIELDS: readonly string[] = ["The decision the model is 
 export function registerRecordFor(slug: string, source: RegisterFile | null = MODEL_EVIDENCE_REGISTER): RegisterRecord {
   const row = source?.models.find((model) => model.slug === slug) ?? null;
   const evidence = modelEvidenceFor(slug, source);
-  if (!row) return { slug, loaded: false, evidence, stateLabel: null, versions: [], routedApiVersions: [], issue: null, owner: null };
+  if (!row) return { slug, loaded: false, evidence, stateLabel: null, versions: [], routedApiVersions: [], issue: null, owner: null, ownedVersions: [] };
   const facts = row as typeof row & { routedApiVersions: string[]; issue: number | null; owner: string };
   const stateLabel = evidenceStateLabel(row.evidenceState);
   return {
@@ -82,6 +84,7 @@ export function registerRecordFor(slug: string, source: RegisterFile | null = MO
     routedApiVersions: facts.routedApiVersions,
     issue: facts.issue === null ? null : { number: facts.issue, href: `${REPOSITORY}/issues/${facts.issue}` },
     owner: facts.owner === "unassigned" ? null : facts.owner,
+    ownedVersions: facts.owner === "unassigned" ? row.declaredVersions.flatMap(({ version, owner }) => owner === null ? [] : [{ version, owner }]) : [],
   };
 }
 
@@ -120,5 +123,6 @@ export function registerCoverage(source: RegisterFile = MODEL_EVIDENCE_REGISTER)
     withDeclaredVersion: records.filter((record) => record.versions.length > 0).length,
     withRoutedApiVersion: records.filter((record) => record.routedApiVersions.length > 0).length,
     withOwner: records.filter((record) => record.owner !== null).length,
+    withOwnerForSomeVersions: records.filter((record) => record.ownedVersions.length > 0).length,
   };
 }

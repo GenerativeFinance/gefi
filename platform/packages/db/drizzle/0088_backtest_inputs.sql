@@ -21,3 +21,6 @@ CREATE TRIGGER gefi_backtest_input_append_only BEFORE UPDATE OR DELETE ON "domai
 ALTER TABLE "domain_backtest_inputs" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "domain_backtest_inputs" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 CREATE POLICY gefi_tenant_isolation ON "domain_backtest_inputs" USING (organization_id = nullif(current_setting('gefi.organization_id', true), '')::uuid) WITH CHECK (organization_id = nullif(current_setting('gefi.organization_id', true), '')::uuid);
+--> statement-breakpoint
+-- #1518: a leaving organisation prepares no new backtest after its cutoff (0079).
+CREATE TRIGGER gefi_refuse_new_work AFTER INSERT ON "domain_backtest_inputs" FOR EACH ROW EXECUTE FUNCTION gefi_refuse_new_work();

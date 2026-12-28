@@ -87,3 +87,6 @@ DO $$ DECLARE t text; BEGIN
   EXECUTE format('CREATE POLICY gefi_tenant_isolation ON %I USING (organization_id = nullif(current_setting(''gefi.organization_id'', true), '''')::uuid) WITH CHECK (organization_id = nullif(current_setting(''gefi.organization_id'', true), '''')::uuid)', t);
  END LOOP;
 END $$;
+--> statement-breakpoint
+-- #1518: a leaving organisation starts no new run after its cutoff (0079). The outcome of a run that began before it is still recorded.
+CREATE TRIGGER gefi_refuse_new_work AFTER INSERT ON "domain_approved_runs" FOR EACH ROW EXECUTE FUNCTION gefi_refuse_new_work();

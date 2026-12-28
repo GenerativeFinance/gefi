@@ -466,9 +466,9 @@
       "old": "project = deepcopy(c[\"project\"])",
       "new": "project = c[\"project\"]",
       "expectedFailingTests": [
-        "test_infrastructure.InfraTests.test_maintenance_spike_and_terminal_debt_visible",
         "test_infrastructure.InfraTests.test_versioned_reference_study_replays"
-      ]
+      ],
+      "note": "test_infrastructure.InfraTests.test_maintenance_spike_and_terminal_debt_visible also fails when an earlier test in the same process has changed the shared input, so it is not listed"
     }
   ],
   "escapedBefore": {
