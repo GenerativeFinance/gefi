@@ -482,7 +482,7 @@
    "runStatus": "failed",
    "rule": "An annual target needs whole 365-day years between valuation and exit.",
    "message": "An annual target needs a whole number of 365-day years between the valuation and exit dates. This case produced no valuation.",
-   "messageSource": "proposed here",
+   "messageSource": "round-pack-results.ts",
    "shown": "No value is shown",
    "focus": "exit date",
    "path": "results.valuation.cases[4]"
@@ -495,7 +495,7 @@
    "runStatus": "inconclusive",
    "rule": "Zero exit equity: net debt at exit is at least the exit enterprise value.",
    "message": "Net debt at exit is at least the exit enterprise value, so nothing is left for shareholders. Valuation and ownership are undefined.",
-   "messageSource": "proposed here",
+   "messageSource": "round-pack-results.ts",
    "shown": "No value is shown",
    "focus": "net debt at exit",
    "path": "results.valuation.cases[5]"
@@ -508,7 +508,7 @@
    "runStatus": "failed",
    "rule": "Too many rounds: at most 50 future rounds.",
    "message": "There are more future rounds than the model accepts. This case produced no valuation.",
-   "messageSource": "proposed here",
+   "messageSource": "round-pack-results.ts",
    "shown": "No value is shown",
    "focus": "the last round added",
    "path": "results.valuation.cases[6]"
@@ -521,7 +521,7 @@
    "runStatus": "failed",
    "rule": "Future-dated runway input: the source observation is after the start date.",
    "message": "The cash balance is dated after the start date. This case produced no runway.",
-   "messageSource": "proposed here",
+   "messageSource": "round-pack-results.ts",
    "shown": "No value is shown",
    "focus": "observation date",
    "path": "results.runway.cases[0]"
@@ -534,7 +534,7 @@
    "runStatus": "failed",
    "rule": "Stale runway input, block policy: the observation is older than the permitted age.",
    "message": "The cash balance is older than the age you allow. This case produced no runway.",
-   "messageSource": "proposed here",
+   "messageSource": "round-pack-results.ts",
    "shown": "No value is shown",
    "focus": "observation date",
    "path": "results.runway.cases[1]"
@@ -547,7 +547,7 @@
    "runStatus": "passed",
    "rule": "Stale runway input, warn policy: the run is kept with a stale-observation warning.",
    "message": "The cash balance is older than the age you allow. The runway is shown with this warning because you chose to continue.",
-   "messageSource": "proposed here",
+   "messageSource": "round-pack-view.tsx",
    "shown": "The runway panel, with the warning first",
    "focus": "observation date",
    "path": "results.runway.cases[2]"

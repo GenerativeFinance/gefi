@@ -30,6 +30,7 @@ export const NAV: NavGroup[] = [
     { key: "access-changes", icon: "gavel", label: "Access changes and reviews", href: "/admin/access", aliases: ["temporary", "elevation", "permission", "revoke", "review"] },
     { key: "activity", icon: "doc", label: "Activity", href: "/admin/activity", aliases: ["audit", "log", "history", "activity"] },
     { key: "audit-exports", icon: "shield", label: "Audit exports", href: "/admin/activity/exports", aliases: ["auditor", "download", "protected", "history"] },
+    { key: "ai-tokens", icon: "pulse", label: "AI token usage", href: "/admin/ai-tokens", aliases: ["credits", "allowance", "consumption", "quota"] },
   ] },
   { group: "Data", items: [
     { key: "data", icon: "db", label: "Datasets", href: "/data", aliases: ["data", "inputs", "snapshots", "files"] },

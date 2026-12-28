@@ -59,6 +59,10 @@ EOF
 chmod +x "$restore_bin/pg_dump" "$restore_bin/pg_restore"
 export GEFI_RESTORE_CONTAINER="$container" TEST_RECOVERY_PG_BIN="$restore_bin"
 run_suite postgres-persistence src/repository.test.ts
+# #1524 a stopped transaction or an endless statement cannot hold an institution's lock.
+docker exec "$container" createdb -U gefi gefi_connection_limits_test
+TEST_CONNECTION_LIMITS_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_connection_limits_test" \
+  run_suite postgres-connection-limits src/connection-limits.test.ts
 # Separate database for the canonical two-tenant authorization matrix.
 pnpm --filter @gefi/db exec tsc --noEmit -p tsconfig.integration.json
 docker exec "$container" createdb -U gefi gefi_auth_test
@@ -171,6 +175,10 @@ BILLING_SCENARIO_STATE="$artifacts/billing-scenarios.json" \
 docker exec "$container" createdb -U gefi gefi_spend_cap_test
 TEST_SPEND_CAP_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_spend_cap_test" \
   run_suite postgres-spend-cap tests/spend-cap.test.ts
+# AI token allowances, bought credits and usage history, through the restricted roles. No price and no payment.
+docker exec "$container" createdb -U gefi gefi_token_allowance_test
+TEST_TOKEN_ALLOWANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_token_allowance_test" \
+  run_suite postgres-token-allowance tests/token-allowance.test.ts
 # #1527 internal service report: 100 operations, 120 attempts, lost responses read again and lost outcome records.
 docker exec "$container" createdb -U gefi gefi_service_report_test
 TEST_SERVICE_REPORT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_service_report_test" \

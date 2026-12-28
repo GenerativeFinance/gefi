@@ -4,6 +4,10 @@ Refs #160. Checked main `30a57b04b3b7045d7fe30e714bc4148eb21fdf20`;
 tested source `52de8329651fa1718206dbe01b136d9a642075e3`.
 [Evidence index](evidence/debt-runtime-boundary-2026-12-08/index.json).
 
+> **Update, 27 December 2026.** The text below describes 8 December. `debt-1.0.0` now has a declaration, and a project can
+> run it once the project holds its evidence and an activation (see [valuation-api.md](valuation-api.md)). The separate
+> construction version is still not admitted and still cannot run.
+
 ## Outcome
 
 The separate construction producer from merged [#692](https://github.com/GenerativeFinance/gefi/pull/692)

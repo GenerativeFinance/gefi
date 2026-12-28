@@ -73,8 +73,12 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
         const review = reviews().get(id);
         return !!review && (review.requestedBy === actor.userId || review.reviewerIds.includes(actor.userId) || admin);
       }
+      case "token_usage":
       case "billing_operation":
-        // Billing readers are owner and admin only.
+        // Billing and token readers are owner and admin only.
+        return admin;
+      case "spending_budget":
+        // The same readers as GET /v1/spending-budgets.
         return admin;
       case "project":
         // Creation, archiving and grants name members and their permissions: the administrators' view (#1276).
@@ -117,7 +121,10 @@ export function auditVisibility(state: MemoryStore, actor: Principal): (event: A
       case "job": {
         // Same rule as GET /v1/projects/:projectId/jobs/:jobId.
         const job = jobs().get(id);
-        return !!job && projectGrants(job.projectId, "jobs:read");
+        if (!job) return false;
+        // Spending has readers of its own (spend-cap.ts): the summary, and the one who enters each provider cost.
+        if (["spend.cost_recorded", "spend.adjusted"].includes(event.kind)) return projectGrants(job.projectId, "jobs:recover");
+        return projectGrants(job.projectId, event.kind.startsWith("spend.") ? "runs:read" : "jobs:read");
       }
       case "evidence_review": {
         // Same project permissions as GET /v1/projects/:projectId/evidence-reviews/:reviewId.

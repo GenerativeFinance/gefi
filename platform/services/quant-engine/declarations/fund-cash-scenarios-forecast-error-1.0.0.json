@@ -1,0 +1,935 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-fund-cash-flow-modeler",
+  "experimentId": "GF-M39",
+  "issue": 151,
+  "producer": {
+    "version": "fund-cash-scenarios-1.0.0",
+    "modelVersionId": "fund-cash-scenarios-1_0_0",
+    "module": "gefi_quant.fund_cash_scenarios",
+    "entry": "gefi_quant.fund_cash_scenarios.fund_cash_forecast_error",
+    "path": "services/quant-engine/gefi_quant/fund_cash_scenarios.py",
+    "sha256": "44241e88dee691541094288b557fe1308e09501eeed1163de6245a8eacdcc36e",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cap_table.py",
+        "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/fund_cash.py",
+        "sha256": "dd58d15e266c19f26274e6a43425ad33ecd885799683a32f5cf0f5e7829c53a8"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/waterfall.py",
+        "sha256": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+      }
+    ]
+  },
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "dataRequirement": "none",
+  "capability": "deterministic",
+  "units": {
+    "money": "integer minor units as decimal strings",
+    "error": "realised minus forecast",
+    "mae": "exact ratio of minor units per matched period"
+  },
+  "horizon": "One plan of 1 to 120 periods with 1 to 100 LPs, and 0 to 240 observations before one cutoff.",
+  "rounding": "Errors are exact integers and mean errors are exact ratios. fund-cash-1.0.0 allocates calls to LPs by largest remainder.",
+  "refusals": {
+    "typed": "Input that inputSchema accepts gives a result or one of the codes listed in errors. Check inputSchema first: some values it rejects, such as a list in place of an id, stop the producer with an untyped Python error.",
+    "assurance": "requestedAssurance proof_required returns a blocked result."
+  },
+  "missingValues": {
+    "observation": "A forecast period with no observation is listed and not scored. Nothing is imputed.",
+    "noMatch": "With no matched period the status is unavailable_no_matched_periods and every error is null.",
+    "lookAhead": "An observation at or after the cutoff, or for a forecast period that ends after it, is refused with LOOK_AHEAD."
+  },
+  "permittedUse": [
+    "Compare a fund-cash-1.0.0 plan with caller-supplied realised calls and distributions, on synthetic or permitted records."
+  ],
+  "prohibitedUses": [
+    "Issuing capital calls or distribution notices.",
+    "Reporting the error as expected accuracy for another fund or period.",
+    "Use on real fund or LP records without separate authorization."
+  ],
+  "limitations": [
+    "Forecast calls are requested calls, not cash received. An LP that pays late or defaults changes the error only through the observation supplied.",
+    "No baseline forecast is scored, so the error does not show skill.",
+    "A plan_output forecast is not recomputed. Its periods are not checked for order, gaps or repeated start dates.",
+    "If a plan_output repeats a start date, one observation is scored once per repeat, and LOOK_AHEAD checks only the end date of the last repeat. Use plan_config, which refuses such periods.",
+    "The issue date of the forecast is not an input. The call cannot show that the plan was made before the observations.",
+    "The version string fund-cash-scenarios-1.0.0 also covers fund_cash_scenarios. This declaration covers fund_cash_forecast_error only."
+  ],
+  "errors": {
+    "representation": "Raised NumericalError(code, field). It is a refusal, not a computed result. requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY instead of a result.",
+    "modelCodes": [
+      "CURRENCY_MISMATCH",
+      "DUPLICATE_OBSERVATION",
+      "FORECAST_SOURCE",
+      "LOOK_AHEAD",
+      "OBSERVATION_LIMIT"
+    ],
+    "innerProducerCodes": [
+      "ALLOCATION_CONSERVATION",
+      "AMOUNT_RANGE",
+      "ASSURANCE_POLICY",
+      "CALL_CAPACITY_EXCEEDED",
+      "DATE_ORDER",
+      "DUPLICATE_LP",
+      "FUND_POLICY",
+      "FX_REQUIRED",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_DENOMINATOR",
+      "INVALID_ID",
+      "INVALID_INTEGER",
+      "INVALID_JSON_INPUT",
+      "INVESTMENT_PERIOD_EXCEEDED",
+      "LEDGER_ID",
+      "LP_LIMIT",
+      "NEGATIVE_DOMAIN",
+      "NO_ALLOCATION_CAPACITY",
+      "PERIOD_BOUNDARY",
+      "PERIOD_LIMIT",
+      "POSITIVE_COMMITMENT_REQUIRED",
+      "RECALLABLE_EXCEEDS_DISTRIBUTION",
+      "RECYCLING_DOUBLE_COUNT",
+      "RECYCLING_LIMIT",
+      "RECYCLING_PERIOD_EXCEEDED",
+      "RECYCLING_SOURCE_EXHAUSTED"
+    ]
+  },
+  "errorNotes": {
+    "FX_REQUIRED": "Raised by the shared money formatter only when a display currency is passed. This entry passes none.",
+    "NO_ALLOCATION_CAPACITY": "Defensive check. Earlier checks refuse a call above capacity and a zero total commitment.",
+    "ALLOCATION_CONSERVATION": "Defensive check on largest-remainder allocation. No input is known to reach it.",
+    "INVALID_DENOMINATOR": "Defensive check in the shared rounding helper. The denominator here is always 1000000.",
+    "INVALID_JSON_INPUT": "Raised only for a value JSON cannot represent, such as NaN. inputSchema excludes it."
+  },
+  "evidence": {
+    "experimentStatus": "not_run",
+    "tests": [
+      "services/quant-engine/tests/test_fund_cash_scenarios.py",
+      "evaluation/tests/test_evaluator_declarations_b.py"
+    ],
+    "retainedStudies": [
+      {
+        "protocol": {
+          "path": "evaluation/protocols/gfm39-fund-cash-conformance-v1.json",
+          "sha256": "4e9ac8317fef55e36b2db8db3203b17805448dc6b4bc78946ba9567db6ee7989"
+        },
+        "result": {
+          "path": "evaluation/results/gfm39-fund-cash-conformance/final-attempt-1.json",
+          "sha256": "d66928597599e4cfb0553e0f49509c2e489643ff5478463c0937dabf720b7742"
+        },
+        "recordedStatus": "passed",
+        "scope": "22 fixed synthetic cases for the stress, scenario and dispersion entries.",
+        "relation": "The study did not run this entry. Its record lists forecast-error as unavailable: no permitted realized fund or LP cash-flow observations matched to these synthetic plans."
+      }
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "date": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "format": "date"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "lpId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+      },
+      "nonnegativeMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "planConfig": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "currency",
+          "minorDigits",
+          "startDate",
+          "investmentPeriodEndExclusive",
+          "recyclingEndExclusive",
+          "recyclingLimitMinor",
+          "allocationPolicy",
+          "openingPolicy",
+          "lps",
+          "periods"
+        ],
+        "properties": {
+          "currency": {
+            "$ref": "#/$defs/currency"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "startDate": {
+            "$ref": "#/$defs/date"
+          },
+          "investmentPeriodEndExclusive": {
+            "$ref": "#/$defs/date"
+          },
+          "recyclingEndExclusive": {
+            "$ref": "#/$defs/date"
+          },
+          "recyclingLimitMinor": {
+            "$ref": "#/$defs/nonnegativeMinor"
+          },
+          "allocationPolicy": {
+            "const": "remaining_uncalled_commitment_and_original_commitment_distributions"
+          },
+          "openingPolicy": {
+            "const": "new_fund_zero_prior_activity"
+          },
+          "lps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "commitmentMinor",
+                "callFulfillmentPpm"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/lpId"
+                },
+                "commitmentMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "callFulfillmentPpm": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                }
+              }
+            }
+          },
+          "periods": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 120,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "startDate",
+                "endExclusive",
+                "ordinaryCallMinor",
+                "recallCallMinor",
+                "investmentsMinor",
+                "recycledInvestmentMinor",
+                "feesMinor",
+                "expensesMinor",
+                "portfolioDistributionsMinor",
+                "lpDistributionsMinor",
+                "recallableLpDistributionsMinor",
+                "retainedForRecyclingMinor"
+              ],
+              "properties": {
+                "startDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "endExclusive": {
+                  "$ref": "#/$defs/date"
+                },
+                "ordinaryCallMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "recallCallMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "investmentsMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "recycledInvestmentMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "feesMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "expensesMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "portfolioDistributionsMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "lpDistributionsMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "recallableLpDistributionsMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "retainedForRecyclingMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                }
+              }
+            }
+          }
+        }
+      },
+      "planOutput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "experimentStatus",
+          "assurance",
+          "currency",
+          "minorDigits",
+          "periods",
+          "computationStatus",
+          "endingUnfundedOriginalCommitmentMinor",
+          "endingRecallableUncalledMinor",
+          "forecastError",
+          "noticeStatus"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M39"
+          },
+          "modelVersion": {
+            "const": "fund-cash-1.0.0"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "currency": {
+            "$ref": "#/$defs/currency"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "periods": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 120,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "startDate",
+                "endExclusive",
+                "openingCashMinor",
+                "actualContributionsMinor",
+                "closingCashMinor",
+                "closingRecyclingReserveMinor",
+                "fundingGapMinor",
+                "lps",
+                "cumulativeRecycledInvestmentMinor",
+                "cashResidualMinor",
+                "recyclingResidualMinor"
+              ],
+              "properties": {
+                "startDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "endExclusive": {
+                  "$ref": "#/$defs/date"
+                },
+                "openingCashMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                },
+                "actualContributionsMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "closingCashMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                },
+                "closingRecyclingReserveMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "fundingGapMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "lps": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "lpId",
+                      "ordinaryCallMinor",
+                      "recallCallMinor",
+                      "actualContributionMinor",
+                      "distributionMinor",
+                      "unfundedOriginalCommitmentMinor",
+                      "uncalledOriginalCommitmentMinor",
+                      "unpaidCallsMinor",
+                      "recallableUncalledMinor",
+                      "commitmentResidualMinor"
+                    ],
+                    "properties": {
+                      "lpId": {
+                        "$ref": "#/$defs/lpId"
+                      },
+                      "ordinaryCallMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "recallCallMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "actualContributionMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "distributionMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "unfundedOriginalCommitmentMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "uncalledOriginalCommitmentMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "unpaidCallsMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "recallableUncalledMinor": {
+                        "$ref": "#/$defs/nonnegativeMinor"
+                      },
+                      "commitmentResidualMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                      }
+                    }
+                  }
+                },
+                "cumulativeRecycledInvestmentMinor": {
+                  "$ref": "#/$defs/nonnegativeMinor"
+                },
+                "cashResidualMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                },
+                "recyclingResidualMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                }
+              }
+            }
+          },
+          "computationStatus": {
+            "enum": [
+              "unfunded_plan",
+              "funded_plan"
+            ]
+          },
+          "endingUnfundedOriginalCommitmentMinor": {
+            "$ref": "#/$defs/nonnegativeMinor"
+          },
+          "endingRecallableUncalledMinor": {
+            "$ref": "#/$defs/nonnegativeMinor"
+          },
+          "forecastError": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "reason"
+            ],
+            "properties": {
+              "status": {
+                "const": "unavailable"
+              },
+              "reason": {
+                "const": "no_realised_observations"
+              }
+            }
+          },
+          "noticeStatus": {
+            "const": "simulation_only_not_issued"
+          }
+        }
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "requestedAssurance",
+      "forecast",
+      "currency",
+      "minorDigits",
+      "observationCutoffExclusive",
+      "observations"
+    ],
+    "properties": {
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "forecast": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "value"
+            ],
+            "properties": {
+              "kind": {
+                "const": "plan_config"
+              },
+              "value": {
+                "$ref": "#/$defs/planConfig"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "value"
+            ],
+            "properties": {
+              "kind": {
+                "const": "plan_output"
+              },
+              "value": {
+                "$ref": "#/$defs/planOutput"
+              }
+            }
+          }
+        ]
+      },
+      "currency": {
+        "$ref": "#/$defs/currency"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "observationCutoffExclusive": {
+        "$ref": "#/$defs/date"
+      },
+      "observations": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 240,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "period",
+            "calledMinor",
+            "distributedMinor",
+            "sourceRef"
+          ],
+          "properties": {
+            "period": {
+              "$ref": "#/$defs/date"
+            },
+            "calledMinor": {
+              "$ref": "#/$defs/nonnegativeMinor"
+            },
+            "distributedMinor": {
+              "$ref": "#/$defs/nonnegativeMinor"
+            },
+            "sourceRef": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "date": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "format": "date"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "minor": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]*)$"
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "unsignedMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)$"
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "forecastSource",
+          "forecastModelVersion",
+          "callNotices",
+          "currency",
+          "minorDigits",
+          "units",
+          "matchingRule",
+          "observationCutoffExclusive",
+          "matchedPeriodCount",
+          "periods",
+          "meanAbsoluteError",
+          "cumulativeError",
+          "unmatchedForecastPeriods",
+          "unmatchedRealisedPeriods"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M39"
+          },
+          "modelVersion": {
+            "const": "fund-cash-scenarios-1.0.0"
+          },
+          "configurationSha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "enum": [
+              "computed_provisional",
+              "unavailable_no_matched_periods"
+            ]
+          },
+          "forecastSource": {
+            "enum": [
+              "recomputed_from_plan_config",
+              "caller_supplied_plan_output_not_recomputed"
+            ]
+          },
+          "forecastModelVersion": {
+            "const": "fund-cash-1.0.0"
+          },
+          "callNotices": {
+            "const": "not_issued_forecast_only"
+          },
+          "currency": {
+            "$ref": "#/$defs/currency"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "units": {
+            "const": {
+              "money": "integer minor units as decimal strings",
+              "mae": "exact ratio of minor units per matched period",
+              "error": "realised minus forecast"
+            }
+          },
+          "matchingRule": {
+            "const": "observation.period equals forecast period startDate; forecast called = ordinary + recall requested calls; forecast distributed = LP distributions"
+          },
+          "observationCutoffExclusive": {
+            "$ref": "#/$defs/date"
+          },
+          "matchedPeriodCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 120
+          },
+          "periods": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 120,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "period",
+                "endExclusive",
+                "sourceRef",
+                "forecastCalledMinor",
+                "realisedCalledMinor",
+                "calledErrorMinor",
+                "cumulativeCalledErrorMinor",
+                "forecastDistributedMinor",
+                "realisedDistributedMinor",
+                "distributedErrorMinor",
+                "cumulativeDistributedErrorMinor"
+              ],
+              "properties": {
+                "period": {
+                  "$ref": "#/$defs/date"
+                },
+                "endExclusive": {
+                  "$ref": "#/$defs/date"
+                },
+                "sourceRef": {
+                  "$ref": "#/$defs/id"
+                },
+                "forecastCalledMinor": {
+                  "$ref": "#/$defs/unsignedMinor"
+                },
+                "realisedCalledMinor": {
+                  "$ref": "#/$defs/unsignedMinor"
+                },
+                "calledErrorMinor": {
+                  "$ref": "#/$defs/minor"
+                },
+                "cumulativeCalledErrorMinor": {
+                  "$ref": "#/$defs/minor"
+                },
+                "forecastDistributedMinor": {
+                  "$ref": "#/$defs/unsignedMinor"
+                },
+                "realisedDistributedMinor": {
+                  "$ref": "#/$defs/unsignedMinor"
+                },
+                "distributedErrorMinor": {
+                  "$ref": "#/$defs/minor"
+                },
+                "cumulativeDistributedErrorMinor": {
+                  "$ref": "#/$defs/minor"
+                }
+              }
+            }
+          },
+          "meanAbsoluteError": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "calledMinor",
+              "distributedMinor"
+            ],
+            "properties": {
+              "calledMinor": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ratio"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "distributedMinor": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ratio"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "cumulativeError": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "calledMinor",
+              "distributedMinor"
+            ],
+            "properties": {
+              "calledMinor": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/minor"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "distributedMinor": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/minor"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "unmatchedForecastPeriods": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 120,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "period",
+                "reason"
+              ],
+              "properties": {
+                "period": {
+                  "$ref": "#/$defs/date"
+                },
+                "reason": {
+                  "enum": [
+                    "no_realised_observation",
+                    "not_observable_before_cutoff"
+                  ]
+                }
+              }
+            }
+          },
+          "unmatchedRealisedPeriods": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 240,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "period",
+                "sourceRef",
+                "reason"
+              ],
+              "properties": {
+                "period": {
+                  "$ref": "#/$defs/date"
+                },
+                "sourceRef": {
+                  "$ref": "#/$defs/id"
+                },
+                "reason": {
+                  "const": "no_forecast_period_start"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M39"
+          },
+          "modelVersion": {
+            "const": "fund-cash-scenarios-1.0.0"
+          },
+          "configurationSha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -20,6 +20,9 @@ Prepared 24 December 2026 for the owner to give to a tester. **No tester is chos
 | **Internal worker routes** | Reach them from outside. Use one worker's token, lease or job for another. Publish after a cancellation or an expired lease. |
 | **Database roles** | With the application role only: read across organisations, disable row-level security, edit or remove audit events. |
 | **Calculation container** (#1521) | Reach the network, the host, another attempt's files or the supervisor from inside. Exceed a limit and still publish. |
+| **Uploads, exports and shared reports** | Read another project's file or export by its id. Download after the grant, the report or the file was withdrawn. Resend a part with other bytes. |
+| **Audit feed** | As each role and with each single project permission, look for an event that shows more than the route for the same record. The internal reviews found this kind of fault twice. |
+| **AI tools, and the agent interface if it is enabled** (#2196) | Use a tool on another project or with fewer rights. Apply a change that the same person proposed. Put instructions in names, notes and documents. Reuse a key for another request. |
 | **Limits** | Request and spending limits avoided by many accounts, organisations or parallel requests. Agree the request rate first. |
 
 `packages/db/tests/route-authorization.test.ts` lists every API route and how it is protected. Give it to the tester as the inventory.

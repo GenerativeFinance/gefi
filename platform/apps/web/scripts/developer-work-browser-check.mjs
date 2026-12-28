@@ -150,6 +150,20 @@ try {
     await frame(page, "/evaluation/data-coverage?state=preset");
     assert.equal(await page.getByLabel("Training start", { exact: true }).inputValue(), "Jul 2023");
     assert.equal(await page.getByLabel("Window preset", { exact: true }).inputValue(), "Last 36 months · Jul 2023 – Jun 2026");
+    // Looking at that example does not cost the person their own window: Back and the other examples show it again.
+    const form = () => page.locator("main form").last().locator("select, input").evaluateAll((fields) => fields.map((field) => field.value));
+    await frame(page, "/evaluation/data-coverage");
+    const own = await form();
+    await page.getByRole("link", { name: /^Preset applied/ }).click();
+    await page.waitForURL("**/evaluation/data-coverage?state=preset");
+    await page.waitForFunction(() => [...document.querySelectorAll("main form select, main form input")].some((field) => field.value === "Jul 2023"));
+    assert.notDeepEqual(await form(), own);
+    await page.goBack();
+    await page.waitForURL("**/evaluation/data-coverage");
+    await page.waitForFunction((values) => [...document.querySelectorAll("main form")].at(-1) && JSON.stringify([...[...document.querySelectorAll("main form")].at(-1).querySelectorAll("select, input")].map((field) => field.value)) === JSON.stringify(values), own);
+    await page.goForward();
+    await page.waitForFunction(() => [...document.querySelectorAll("main form select, main form input")].some((field) => field.value === "Jul 2023"));
+    await page.goBack();
     ok(`${width}: coverage tiles are worked out from the checked window (35 months, held-out 5 of 5); the preset state shows Jul 2023`);
 
     // Ledgers follow the state.
