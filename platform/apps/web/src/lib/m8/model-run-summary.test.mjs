@@ -108,5 +108,7 @@ test("a table first draws a value that moves: a main result, then a closing bala
   assert.equal(firstField([flat, rate], "reserve"), "rate", "a main result that never moves is not drawn first");
   assert.equal(firstField([flat, drawn("other", 3, null, 3)], null), "reserve", "without any movement the first one stays");
   assert.equal(firstField([drawn("part", 1, 1), drawn("part", 2, 3)], null), "part", "one moving part is enough");
+  assert.equal(firstField([drawn("ageMonths", 4, 5, 6), rate], null), "rate", "a value that only counts up repeats the axis");
+  assert.equal(firstField([flat, drawn("ageMonths", 4, 5, 6)], null), "ageMonths", "it still says more than a line that never moves");
   assert.equal(firstField([], null), undefined);
 });
