@@ -473,14 +473,14 @@ class RunnerTests(unittest.TestCase):
             for name in ("test_big_1.py", "test_big_2.py", "test_other.py"):
                 (folder / name).write_text(case % "pass")
             log = []
-            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), "test_big_*.py", log=log), (0, run.counts(6, 6)))
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",), log=log), (0, run.counts(6, 6)))
             self.assertEqual("".join(log).count("test_a ("), 3)
-            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), ("test_other.py",), "test_big_1.py"), (0, run.counts(4, 4)))
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), ("test_other.py",), ("test_big_1.py",)), (0, run.counts(4, 4)))
             (folder / "test_big_2.py").write_text(case % "self.fail()")
-            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), "test_big_*.py"), (1, run.counts(6, 5, 1)))
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",)), (1, run.counts(6, 5, 1)))
             # A file that defines no test may not disappear among the others.
             (folder / "test_big_2.py").write_text("")
-            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), "test_big_*.py")[1], run.counts(0, 0))
+            self.assertEqual(run.run_python_suite(folder, "test_*.py", (), (), ("test_big_*.py",))[1], run.counts(0, 0))
 
     def test_output_of_suites_running_together_is_not_interleaved(self):
         lines = []
