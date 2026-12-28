@@ -99,7 +99,7 @@ test("facts of another shape are refused with the model or the part and the reas
   assert.doesNotThrow(broken(() => {}));
   assert.throws(broken((value) => { value.price = "none"; }), /model_run_facts_shape:.*price/i);
   assert.throws(broken((value) => { value.api[0].owner = "x"; }), /model_run_facts_shape:GF-M02:api\.0/);
-  assert.throws(broken((value) => { delete value.api[1].version.place; }), /model_run_facts_shape:GF-M19:api\.1\.version\.place/);
+  assert.throws(broken((value) => { delete value.api[1].version.place; }), /model_run_facts_shape:GF-M07:api\.1\.version\.place/);
   assert.throws(broken((value) => { value.sources[0].sha256 = "abc"; }), /model_run_facts_shape:sources\.0\.sha256/);
   assert.throws(broken((value) => { value.environments.staging.text = " "; }), /model_run_facts_shape:environments\.staging\.text/);
   assert.throws(broken((value) => { value.environments.staging.source = 99; }), /model_run_facts_rule:source 99:source_unknown/);

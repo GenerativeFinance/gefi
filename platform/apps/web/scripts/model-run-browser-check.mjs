@@ -50,6 +50,7 @@ const EXAMPLES = [
   { id: "capital-budgeting-1_0_1", experiment: "GF-M41", declaration: "capital-budgeting-1.0.1" },
   { id: "fund-performance-1_0_1", experiment: "GF-M40", declaration: "fund-performance-1.0.1" },
   { id: "portfolio-optimiser-1_0_0", experiment: "GF-M02", declaration: "portfolio-optimiser-1.0.0" },
+  { id: "liquidity-stress-1_0_0", experiment: "GF-M07", declaration: "liquidity-stress-1.0.0" },
   { id: "risk-parity-1_0_1", experiment: "GF-M70", declaration: "risk-parity-1.0.1" },
   { id: "conversion-1_0_0", experiment: "GF-M36", declaration: "conversion-1.0.0" },
   { id: "working-capital-1_0_0", experiment: "GF-M49", declaration: "working-capital-accounting-1.0.0" },

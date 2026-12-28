@@ -11,21 +11,21 @@
   "regenerate": "python ci/run.py financial (from platform/), then copy ci-results/financial-conformance/model-evidence-register.json here",
   "totals": {
     "models": 92,
-    "withExperiment": 56,
-    "experimentPassed": 55,
+    "withExperiment": 57,
+    "experimentPassed": 56,
     "experimentFailed": 1,
     "experimentInconclusive": 0,
     "experimentNotRun": 0,
     "experimentBlocked": 0,
-    "referenceStudiesOnly": 11,
+    "referenceStudiesOnly": 10,
     "noAdmittedEvidence": 25,
     "declaredVersions": 163,
     "registeredStudiesOfCatalogueModels": 72,
     "studiesResultsUnread": 19,
     "studiesNoResults": 2,
-    "studyOutcomeDisagreementModels": 5,
-    "studyOutcomeDisagreementPairs": 6,
-    "modelsWithRoutedApiVersion": 38,
+    "studyOutcomeDisagreementModels": 6,
+    "studyOutcomeDisagreementPairs": 7,
+    "modelsWithRoutedApiVersion": 39,
     "ownersAssigned": 0
   },
   "models": [
@@ -410,8 +410,17 @@
         "catalogue": "planned",
         "catalogueExperimentStatus": "not_run"
       },
-      "evidenceState": "reference_studies_only",
-      "experiment": null,
+      "evidenceState": "experiment_passed",
+      "experiment": {
+        "protocolVersion": "v1",
+        "protocolSha256": "c37373b07685c47624f52205a2190a39244d2764f660bab77b3120ad6fa8b45b",
+        "registeredAt": "2026-12-27",
+        "status": "passed",
+        "replay": "exact_reproduction",
+        "attemptStatuses": [
+          "passed"
+        ]
+      },
       "referenceStudies": [
         {
           "studyId": "liquidity-2026-12-03",
@@ -426,14 +435,14 @@
           "version": "liquidity-stress-1.0.0",
           "file": "liquidity-stress-1.0.0.json",
           "sha256": "bc79063873347c0a5d406cf90c921c6b88e624c1c36dbd9cf811c7c54a52982f",
-          "relation": "no_registered_experiment",
+          "relation": "admitted_version",
           "importClosure": "incomplete"
         },
         {
           "version": "liquidity-stress-1.1.0",
           "file": "liquidity-stress-1.1.0.json",
           "sha256": "f10d8dc539f27a7194e4fd083b001b6a4f0acdb7b5153701e1d2824868abe355",
-          "relation": "no_registered_experiment",
+          "relation": "separate_producer",
           "importClosure": "complete"
         }
       ],
@@ -451,8 +460,20 @@
           }
         }
       ],
-      "disagreements": [],
-      "routedApiVersions": [],
+      "disagreements": [
+        {
+          "studyId": "gfm07-liquidity-early-warning",
+          "studyExperimentId": "GF-M07",
+          "studyProtocolSha256": "8a0a38e080c02e4fecc61314e57ad7815ca652acd7613acd2120ac7937aae882",
+          "studyStatus": "inconclusive",
+          "experimentStatus": "passed",
+          "experimentProtocolSha256": "c37373b07685c47624f52205a2190a39244d2764f660bab77b3120ad6fa8b45b",
+          "direction": "experiment_passed_study_inconclusive"
+        }
+      ],
+      "routedApiVersions": [
+        "liquidity-stress-1_0_0"
+      ],
       "issue": 120,
       "owner": "unassigned"
     },

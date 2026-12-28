@@ -8,6 +8,13 @@
       "basis": "registered_text_and_measurement_code",
       "derivation": "15 checks on the 10 frozen reference cases. 10 reference executions plus 178: 13 markets x 3 objectives = 39, the same 39 with the assets in reverse order, with 1000 times the capital, and with another unit of risk, and 22 refusals."
     },
+    "GF-M07": {
+      "protocolSha256": "c37373b07685c47624f52205a2190a39244d2764f660bab77b3120ad6fa8b45b",
+      "referenceChecks": 17,
+      "modelExecutions": 532,
+      "basis": "registered_text_and_measurement_code",
+      "derivation": "17 checks on the 10 frozen reference cases. 10 reference executions plus 522: 10 structures x 6 scenarios x 2 settlement orders = 120, the same 120 with every list reversed and with a longer horizon, 2 for each of the 71 grid runs that stop at a payment (with exactly the missing amount, and with one minor unit less), and 20 refusals."
+    },
     "GF-M17": {
       "protocolSha256": "4a6a02c8bb685a36d7bfda26cd47cd3a8fcf073d9826869e4684916cde51a8b0",
       "referenceChecks": 23,

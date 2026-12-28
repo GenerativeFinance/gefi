@@ -15,6 +15,7 @@ The canonical API executes the reviewed liquidation, real-options, VC method val
 | GF-M33 Venture portfolio | `vc-portfolio-1_0_0` | `vc-portfolio-1.0.0.json` |
 | GF-M40 Fund performance | `fund-performance-1_0_1` | `fund-performance-1.0.1.json` |
 | GF-M02 Portfolio weights | `portfolio-optimiser-1_0_0` | `portfolio-optimiser-1.0.0.json` |
+| GF-M07 Liquidity stress | `liquidity-stress-1_0_0` | `liquidity-stress-1.0.0.json` |
 | GF-M70 Risk shares | `risk-parity-1_0_1` | `risk-parity-1.0.1.json` |
 | GF-M34 Cap table | `cap-table-1_0_0` | `cap-table-1.0.0.json` |
 | GF-M37 Follow-on comparison | `follow-on-1_0_0` | `follow-on-1.0.0.json` |
@@ -80,6 +81,7 @@ fees cannot be paid at any price. Otherwise it is `passed`, and prices marked `b
 | GF-M33 | The records spend money that the fund does not have on some day (`unfunded`). The result then shows every balance | It is before fund fees, and nobody has checked the marks. Read `stale` for old marks. A return can have several values or none: read `irr.status` |
 | GF-M40 | Never. Records that do not fit are refused, for example `STALE_MARK` or `FX_REQUIRED` | A yearly return may be missing: read `irr.status`. Nobody has checked that the net payments are really after all fees, and nothing is compared with a benchmark |
 | GF-M02 | No weights meet all limits (`infeasible`) | The weights are only as good as the returns and the covariance that were supplied. Several mixes can be equally good: the result gives the first by a fixed rule |
+| GF-M07 | A payment cannot be met in full (`truncated_first_unmet_obligation`). The result holds the days up to it, the amount missing and the events that were not played | The payments, dates and stress factors are supplied, so it is no forecast. It gives no regulatory ratio (LCR, NSFR). The separate GF-M07 early warning study was inconclusive |
 | GF-M70 | The weights that match the risk shares break a limit or need too much borrowing, or the covariance allows no answer (`infeasible_…`, `unavailable_…`). A search that ends too early is `inconclusive` (`solver_failed`) | Final weights can add up to more than 1, which means borrowing. Its cost is not included |
 | GF-M34 | Never. An event that cannot happen is refused, for example `INSUFFICIENT_SHARES`, `POOL_EXHAUSTED` or `FRACTIONAL_SHARE_OR_STRIKE_UNSUPPORTED`. With an open contract the result says that its fully diluted total is not complete | It is no share register. Nobody has checked the events against an approval, and holder ids are stored with the run, so use codes instead of names |
 | GF-M37 | Never. Terms that it does not support are refused, for example `UNSUPPORTED_PREFERENCE_OR_OBJECTIVE` or `OBJECTIVE_WEIGHTS_SUM` | The weights are the user's and are no probabilities. Nobody has checked the exit values, and the result is no investment decision |

@@ -67,9 +67,9 @@ test("refused, missing or damaged storage still keeps the key while the page is 
 test("each refusal says what to do, and only an unknown outcome offers both choices", () => {
   for (const status of [0, 499, 502, 503, 504]) assert.equal(runwaySubmitProblem(status, "control_api_unavailable").retry, "same_or_new");
   assert.equal(runwaySubmitProblem(409, "idempotency_conflict").retry, "new");
-  const texts = ["idempotency_conflict", "valuation_model_revision_changed", "valuation_activation_unavailable", "dataset_input_mismatch"]
+  const texts = ["idempotency_conflict", "valuation_model_revision_changed", "valuation_activation_unavailable", "dataset_input_mismatch", "model_version_suspended", "model_use_not_current"]
     .map((code) => runwaySubmitProblem(409, code).text);
-  assert.equal(new Set(texts).size, 4);
+  assert.equal(new Set(texts).size, 6);
   for (const status of [400, 401, 403, 404, 413]) assert.equal(runwaySubmitProblem(status, "").retry, null);
   assert.notEqual(runwayReadProblem(403), runwayReadProblem(502));
 });

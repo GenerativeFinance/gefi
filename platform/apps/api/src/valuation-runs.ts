@@ -12,6 +12,7 @@ import type { Principal } from "./authorization.js";
 import { bindFinancialSnapshotInput, snapshotAsOf } from "./dataset-rights.js";
 import { createDomainAccess, scopedDomainId } from "./domain-access.js";
 import { versionActivations } from "./model-activations.js";
+import { versionUseStop } from "./model-use.js";
 import { resolveProjectGrants } from "./project-admission.js";
 import { fundCashObservations } from "./fund-cash-contract.js";
 import { checkLeaseBuyOutput } from "./lease-buy-candidate.js";
@@ -87,6 +88,11 @@ const portfolioOutput = moneyContext.extend({ model: z.enum(["GF-M02", "GF-M70"]
   computationStatus: z.enum(["optimal", "infeasible", "computed_provisional", "infeasible_exact_risk_budgets_under_limits", "infeasible_target_volatility_leverage",
     "unavailable_zero_target_risk_budget", "unavailable_original_zero_risk", "unavailable_zero_risk", "unavailable_singular_covariance", "solver_failed"]) });
 const portfolioInput = moneyContext.extend({ period: z.json(), assetIds: z.array(z.string()) });
+
+// GF-M07 names each day it played and each asset it was given. It stops on the day of the first payment that cannot be met.
+const liquidityOutput = moneyContext.extend({ model: z.literal("GF-M07"), modelVersion: z.string(), scenario: z.json(), settlementOrder: z.string(),
+  daysCovered: z.number(), periods: z.array(z.looseObject({ date: z.string() })).min(1), collateral: z.unknown(),
+  computationStatus: z.enum(["computed_provisional", "truncated_first_unmet_obligation"]), firstUnmetObligation: z.looseObject({ date: z.string() }).nullable() });
 
 // GF-M61 and GF-M65 return the input they used, and no currency exponent or no currency at all.
 const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.string(), z.json()),
@@ -170,6 +176,22 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     // A search that ends before it is close enough says nothing about the portfolio. Limits that cannot be met do.
     return found ? { status: "passed", reason: "valuation_output_recorded" } as const
       : { status: result.computationStatus === "solver_failed" ? "inconclusive" : "blocked", reason: result.computationStatus } as const;
+  }
+  if (versionId === "liquidity-stress-1_0_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = liquidityOutput.parse(output), expected = moneyContext.parse(input), unmet = result.firstUnmetObligation;
+    const horizon = (Date.parse(String(input.horizonEndExclusive)) - Date.parse(String(input.asOfDate))) / 86_400_000;
+    if (result.modelVersion !== tag || result.currency !== expected.currency || result.minorDigits !== expected.minorDigits
+        || canonical(result.scenario) !== canonical(input.scenario) || result.settlementOrder !== input.settlementOrder
+        || canonical(idsOf(result.collateral, "id")) !== canonical(idsOf(input.collateral, "id"))
+        || (unmet === null) !== (result.computationStatus === "computed_provisional") || result.periods[0]!.date !== input.asOfDate
+        || (unmet ? result.periods.at(-1)!.date !== unmet.date || result.periods.length !== result.daysCovered + 1 || result.daysCovered >= horizon
+          : result.periods.length !== horizon || result.daysCovered !== horizon)) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
+    return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
   }
   if (versionId === "depeg-monitor-1_0_0") {
     const refusal = proofRefusal.safeParse(output), summary = refusal.success ? refusal.data : depegOutput.parse(output);
@@ -287,7 +309,7 @@ export function isValuationArtifact(state: MemoryStore, artifactId: string) {
 }
 
 export async function valuationAvailability(state: MemoryStore, scope: Scope, version: ModelVersion,
-  definition: ModelDefinition | undefined, producers?: ValuationProducers) {
+  definition: ModelDefinition | undefined, producers?: ValuationProducers, now = new Date()) {
   if (!supportsValuationVersion(version.id)) return { status: "blocked", reason: "valuation_version_unsupported" } as const;
   const producer = producers?.get(version.id);
   if (!producer) return { status: "blocked", reason: "valuation_runtime_unavailable" } as const;
@@ -298,6 +320,9 @@ export async function valuationAvailability(state: MemoryStore, scope: Scope, ve
   const activations = await versionActivations(state, scope, definition, version);
   const active = activations.find(row => row.status === "active" && row.capability === "deterministic");
   if (!active) return { status: "blocked", reason: "valuation_activation_unavailable" } as const;
+  // The register of model uses (#1543) can stop a version that is still activated. Stored runs stay readable.
+  const stop = versionUseStop(state, scope, version.id, "deterministic", now);
+  if (stop) return { status: "blocked", reason: stop } as const;
   return { status: "available", activationId: active.activationId, activationDigest: active.recordDigest,
     configuration: producer.configuration, runtimeEnvironmentDigest: producer.environmentDigest } as const;
 }

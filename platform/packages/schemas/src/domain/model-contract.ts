@@ -213,6 +213,8 @@ export const MODEL_RUN_ERRORS = {
   dataset_after_valuation_date: 409,
   dataset_binding_required: 409,
   valuation_activation_unavailable: 409,
+  model_version_suspended: 409,
+  model_use_not_current: 409,
   valuation_version_unsupported: 409,
   valuation_version_binding_mismatch: 409,
   valuation_model_revision_changed: 409,
