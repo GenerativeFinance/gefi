@@ -112,3 +112,9 @@ test("exports every row of a table, with its parent, and no formula", () => {
   assert.deepEqual(resultFacts(output).map(fact => [fact.path, fact.value]), [["total", "7"], ["codes", "p, q"]]);
   assert.deepEqual(factDifferences({ total: "9223372036854775807", same: 1 }, { total: "9223372036854775806", same: 1 }).map(row => row.change), ["-1"]);
 });
+
+test("a list of ratios is one single value and shows in a comparison", () => {
+  const ratios = (...tops) => ({ coverage: tops.map(top => ({ numerator: top, denominator: "2" })), rows: [{ a: "1" }] });
+  assert.deepEqual(resultFacts(ratios("1", "3")), [{ path: "coverage", name: "coverage", value: "1/2, 3/2" }]);
+  assert.deepEqual(factDifferences(ratios("1"), ratios("5")).map(row => [row.before, row.after]), [["1/2", "5/2"]]);
+});
