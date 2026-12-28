@@ -62,7 +62,7 @@ type DrawnSeries = { field: string; points: { plot: number | null }[] };
 export function firstField(series: DrawnSeries[], main: string | null): string | undefined {
   const fields = [...new Set(series.map(({ field }) => field))];
   const moves = (field: string) => series.some(item => item.field === field && new Set(item.points.flatMap(({ plot }) => plot === null ? [] : [plot])).size > 1);
-  const counts = (field: string) => series.filter(item => item.field === field).every(({ points }) => points.every(({ plot }, place) => plot !== null && (place === 0 || plot - (points[place - 1]!.plot ?? NaN) === 1)));
+  const counts = (field: string) => series.filter(item => item.field === field).every(({ points }) => points.length > 2 && points.every(({ plot }, place) => plot !== null && (place === 0 || plot - (points[place - 1]!.plot ?? NaN) === 1)));
   const closing = fields.filter(field => /(^|\.)closing[A-Z]/.test(field)), wanted = [...fields.filter(field => field === main), ...closing, ...fields];
   return wanted.find(field => moves(field) && !counts(field)) ?? wanted.find(moves) ?? wanted[0];
 }
