@@ -9,7 +9,7 @@ const one = (value: string | string[] | undefined) => (typeof value === "string"
 export default async function BundleReviewPage({ searchParams }: { searchParams: Promise<Query> }) {
   const query = await searchParams;
   return (
-    <Shell active="review" crumbs={["Reviews", "Evidence review"]} role="Project member" serviceScope axes={[
+    <Shell active="evidence-review" crumbs={["Reviews", "Evidence review"]} role="Project member" serviceScope axes={[
       { icon: "db", label: "Data", value: "Owner-authorized records" },
       { icon: "cpu", label: "Compute", value: "None on this page" },
       { icon: "shield", label: "Verification", value: "Digests checked in this browser" },

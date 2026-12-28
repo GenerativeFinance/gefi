@@ -141,12 +141,17 @@ const G07_PR = 1591;
 
 /** Templates proposed by open PRs (9–10 December 2026). Each may or may not exist on a given revision. */
 export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
+  near("(workspace)/admin/access/page.tsx", "/admin", 112, 2212, 1517),
+  near("(workspace)/funding/applications/page.tsx", "/funding", 110, 2214, 1571),
+  near("(workspace)/governance/controls/page.tsx", "/governance", 104, 2215, 1555),
+  near("(workspace)/admin/activity/exports/page.tsx", "/admin", 112, 2218, 1557),
   near("(workspace)/data/uploads/page.tsx", "/data", 100, 2205, 1536),
   near("(workspace)/reports/institutional/page.tsx", "/reports", 108, 2048, 1551),
   near("(public)/sign-in/page.tsx", "/", 328, 1205),
   near("(services)/workspace/access/sign-in/page.tsx", "/workspace/access", 95, 1416),
   near("(services)/workspace/access/project/page.tsx", "/workspace/access", 95, 2134, 1276),
   near("(services)/workspace/access/people/page.tsx", "/workspace/access", 95, 2144, 1276),
+  near("(services)/workspace/model-uses/page.tsx", "/workspace", 97, 2146, 1543),
   named("(workspace)/(evidence-missing)/evidence/[...missing]/page.tsx", 101, 1416),
   named("(services)/workspace/invitation/page.tsx", 95, 1884, 1276), // G11-S35 invitation, board only
   named("(workspace)/models/[slug]/[...view]/page.tsx", 97, 2152),

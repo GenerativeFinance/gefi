@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { NAV, DESTINATIONS, SEARCH_PAGES, SEARCH_ONLY, searchDestinations, pagesFound, breadcrumbHref } from './navigation.ts';
 
 test('local page search supports case, whitespace, multiple terms and recovery', () => {
@@ -57,16 +57,49 @@ test('G01-S10: name and address matches come before synonym matches, in page ord
   assert.ok(models.slice(0, firstSynonym === -1 ? undefined : firstSynonym).every(item => item.matchedBy === null));
 });
 test('G01-S10: search lists every sidebar destination plus the search-only pages', () => {
-  assert.equal(NAV.length, 8);
-  assert.equal(DESTINATIONS.length, 21);
-  assert.equal(SEARCH_ONLY.length, 10);
+  assert.equal(NAV.length, 10);
+  assert.equal(DESTINATIONS.length, 37);
+  assert.equal(SEARCH_ONLY.length, 4);
   assert.equal(SEARCH_PAGES.length, DESTINATIONS.length + SEARCH_ONLY.length);
-  assert.equal(SEARCH_PAGES.filter(page => page.shownIn === 'search').length, 10);
+  assert.equal(SEARCH_PAGES.filter(page => page.shownIn === 'search').length, 4);
   assert.equal(new Set(SEARCH_PAGES.map(page => page.key)).size, SEARCH_PAGES.length);
   // Search-only pages are not sidebar destinations, and every page names one of the sidebar sections.
   for (const page of SEARCH_ONLY) assert.ok(!DESTINATIONS.some(item => item.href === page.href), page.href);
   for (const page of SEARCH_PAGES) assert.ok(NAV.some(group => group.group === page.section), page.label);
-  assert.deepEqual(SEARCH_PAGES.slice(3, 7).map(page => page.label), ['Connections', 'Provider proposals', 'Dataset rights', 'Connector recovery']);
+  assert.deepEqual(SEARCH_PAGES.slice(19, 23).map(page => page.label), ['Connections', 'Provider proposals', 'Dataset rights', 'Connector recovery']);
   assert.equal(pagesFound(1), '1 page found');
   assert.equal(pagesFound(3), '3 pages found');
+});
+test('every page that keeps records through the owner API is in the sidebar, once, and marks its own entry', () => {
+  const pages = { '/workspace/models': 'authorized-models', '/workspace/model-uses': 'model-uses', '/data/uploads': 'dataset-uploads', '/workspace/datasets': 'dataset-runs',
+    '/workspace/runs': 'run-record', '/venture-round-pack': 'round-pack', '/reviews/cash': 'authorized-cash', '/reviews/bundle': 'evidence-review', '/workspace/jobs': 'project-jobs',
+    '/reports/institutional': 'institutional-reports', '/funding/applications': 'funding-applications', '/governance/controls': 'controls',
+    '/workspace/access/people': 'organisation-people', '/admin/access': 'access-changes', '/admin/activity': 'activity', '/admin/activity/exports': 'audit-exports' };
+  for (const [href, key] of Object.entries(pages)) {
+    assert.deepEqual(DESTINATIONS.filter(item => item.href === href).map(item => item.key), [key], href);
+    const own = new URL(`../../app/(workspace)${href}/page.tsx`, import.meta.url);
+    // The other pages take their entry from the address (service-frame.tsx).
+    if (existsSync(own)) assert.match(readFileSync(own, 'utf8'), new RegExp(`<Shell[^>]*active="${key}"`), href);
+  }
+});
+test('a page never marks an entry that the sidebar does not have', () => {
+  const keys = new Set(DESTINATIONS.map(item => item.key)), root = new URL('../../app/', import.meta.url);
+  for (const file of readdirSync(root, { recursive: true }).filter(name => name.endsWith('.tsx'))) {
+    for (const [, key] of readFileSync(new URL(file, root), 'utf8').matchAll(/<Shell[^>]* active="([^"]+)"/g)) assert.ok(keys.has(key), `${file}: ${key}`);
+  }
+});
+test('a workspace page that calls a service shows who is signed in, never the demo organisation', () => {
+  // These two are demo pages with one small service panel, which says so itself.
+  const mixed = ['/home', '/admin'];
+  const { pages } = JSON.parse(readFileSync(new URL('./ui-connections.json', import.meta.url), 'utf8'));
+  let checked = 0;
+  for (const { route } of pages) {
+    const file = new URL(`../../app/(workspace)${route}/page.tsx`, import.meta.url);
+    if (mixed.includes(route) || !existsSync(file)) continue;
+    const shell = readFileSync(file, 'utf8').match(/<Shell [\s\S]*?axes=/)?.[0] ?? '';
+    assert.match(shell, / serviceScope /, route);
+    assert.doesNotMatch(shell, /Northwind/, route);
+    checked += 1;
+  }
+  assert.ok(checked >= 13, String(checked));
 });

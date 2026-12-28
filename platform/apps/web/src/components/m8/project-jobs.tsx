@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { cancelJob, cancelOutcome, capacityText, eventText, isSettled, JOB_FAILURES, readJob, readJobs, STATUS_TEXT,
   type JobList, type JobRecord } from "@/lib/m8/project-jobs";
 import { isId, type Outcome } from "@/lib/m8/project-model-registry";
+import { ProjectChoice } from "./project-choice";
 import { useProjectLabels } from "./use-project-names";
 
 const POLL_MS = 5_000;
@@ -121,7 +122,7 @@ export function ProjectJobs() {
   const projects = params.getAll("project"), jobs = params.getAll("job");
   const only = projects.length === 1 && isId(projects[0]) ? projects[0] : null;
   const label = useProjectLabels(only === null ? null : [only]).label(only ?? "");
-  if (!projects.length) return <p>Choose a project first. <Link className={link} href="/workspace/access">Open your projects</Link></p>;
+  if (!projects.length) return <ProjectChoice href={href} />;
   if (projects.length > 1 || jobs.length > 1 || !isId(projects[0]) || (jobs.length > 0 && !isId(jobs[0]))) return <Problem kind="invalid_identity" />;
   const [projectId] = projects, [jobId] = jobs;
   return jobId ? <>

@@ -174,7 +174,7 @@ try {
     assert.match(await page.getByTestId("personal-draft").innerText(), /4% a month/);
     assert.equal(await page.evaluate(() => document.activeElement === document.body), true, "a page load moves no focus");
     await page.keyboard.press("Tab");
-    assert.equal(await page.evaluate(() => document.activeElement?.textContent.trim()), "Skip to content");
+    assert.equal(await page.evaluate(() => document.activeElement?.textContent.trim()), "Skip to workspace content");
     // The home view, signed out: nothing private, no list. It does not say that nothing has been saved: it cannot know.
     await page.goto(`${base}/workspace/personal`);
     await page.getByTestId("personal-signed-out").waitFor();

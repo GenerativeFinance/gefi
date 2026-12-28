@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { postgresRepository } from '../../../packages/db/src/index.ts';
-import { approvedRun, id, openApp, PROJECT, provision } from '../../../packages/db/tests/institutional-reports-fixture.ts';
+import { approvedRun, id, openApp, PROJECT, provision, withdrawLedger } from '../../../packages/db/tests/institutional-reports-fixture.ts';
 
 const fromDb = createRequire(new URL('../../../packages/db/package.json', import.meta.url));
 const postgres = fromDb('postgres') as typeof import('postgres').default;
@@ -28,6 +28,7 @@ const facts = { recent: await approvedRun(call, 'base', 'browser-recent', true, 
   people: { finance: id('finance'), chair: id('chair'), risk: id('risk'), board: id('board') } };
 
 createServer(async (request, response) => {
+  if (request.url === '/__fixture/withdraw-data') { await withdrawLedger(repository); response.writeHead(204).end(); return; }
   if (request.url === '/__fixture/facts') { response.writeHead(200, { 'content-type': 'application/json' }); response.end(JSON.stringify(facts)); return; }
   const chunks: Buffer[] = []; for await (const chunk of request) chunks.push(chunk as Buffer);
   const headers = Object.fromEntries(['authorization', 'accept', 'content-type', 'idempotency-key'].flatMap(name => typeof request.headers[name] === 'string' ? [[name, request.headers[name] as string]] : []));

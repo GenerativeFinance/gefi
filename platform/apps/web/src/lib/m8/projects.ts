@@ -1,7 +1,7 @@
 /** Projects the signed-in person can open, and creating one (#1276 part 1, `POST /v1/projects`), for the round pack's start page. */
 import { Id } from "@gefi/schemas/domain/common";
 import { z } from "zod";
-import { cashCall } from "./authorized-cash.ts";
+import { cashCall, projectsResponse, type CashCallResult } from "./authorized-cash.ts";
 
 const Listed = z.object({ organizationId: Id, projectIds: z.array(Id) });
 const Named = z.object({ projectId: Id, name: z.string().nullable() });
@@ -23,7 +23,9 @@ export async function readProjectNames(ids: readonly string[], signal?: AbortSig
 export const projectLabel = (id: string, name: string | null | undefined) => (name ? `${name} · ${id}` : id);
 
 export async function listProjects(signal?: AbortSignal): Promise<{ ok: true; projects: ProjectRow[] } | { ok: false; status: number; error: string }> {
-  const listed = await cashCall("/v1/projects", Listed, { signal });
+  let listed: CashCallResult<{ projectIds: string[] }> = await cashCall("/v1/projects", Listed, { signal });
+  // The reviewer role may not list projects, but may list those whose cash results it can read. It is never told their names.
+  if (!listed.ok && listed.status === 403) listed = await cashCall("/v1/financial/cash-projects", projectsResponse, { signal });
   if (!listed.ok) return { ok: false, status: listed.status, error: listed.error };
   const names = await readProjectNames(listed.data.projectIds, signal);
   return { ok: true, projects: listed.data.projectIds.map((id) => ({ id, name: names.get(id) ?? null })) };
