@@ -35,6 +35,7 @@ test("in-progress, blocked, failed, mismatched and re-run receipts never read as
 });
 
 test("unknown reasons are shown verbatim rather than guessed", () => {
+  assert.match(reasonText("documents_need_review"), /A person must read them first/);
   assert.match(reasonText("route_search_stopped_early"), /a better route may exist/);
   assert.equal(reasonText("something_new"), "The owner reported “something_new”.");
 });

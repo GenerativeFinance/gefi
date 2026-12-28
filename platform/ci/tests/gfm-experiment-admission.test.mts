@@ -60,9 +60,9 @@ function fixture(experimentId = "GF-M19") {
 
 test("loads exactly the registered Session 02, 03 and 04 protocols, each from its own file, with test-only splits", () => {
   const groups = [SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, SESSION04_EXPERIMENTS, VENTURE_EXPERIMENTS, PORTFOLIO_EXPERIMENTS];
-  // Every branch's additions are kept: 6 + 8 + 27 + 6 + 7 + 15, no id in two groups, and the folder holds exactly these.
-  assert.deepEqual(groups.map(g => g.length), [6, 8, 27, 6, 7, 15]);
-  assert.equal(new Set(groups.flat()).size, 69);
+  // Every branch's additions are kept: 6 + 8 + 27 + 6 + 7 + 16, no id in two groups, and the folder holds exactly these.
+  assert.deepEqual(groups.map(g => g.length), [6, 8, 27, 6, 7, 16]);
+  assert.equal(new Set(groups.flat()).size, 70);
   assert.deepEqual(REGISTERED_EXPERIMENTS, groups.flat().sort());
   assert.deepEqual(protocols.map(p => p.protocol.experimentId), REGISTERED_EXPERIMENTS);
   const raw = (id: string) => JSON.parse(readFileSync(`${folder}${id}.json`, "utf8"));
@@ -86,7 +86,7 @@ test("loads exactly the registered Session 02, 03 and 04 protocols, each from it
   // must name that file), and no two protocols share a criteria list for the same model and study.
   const criteriaKeys = protocols.map(({ protocol }) =>
     JSON.stringify([protocol.modelDefinitionId, protocol.population.inputSha256, protocol.criteria]));
-  assert.equal(new Set(criteriaKeys).size, 69);
+  assert.equal(new Set(criteriaKeys).size, 70);
 });
 
 test("recomputes the outcome from the plan instead of trusting the producer", () => {
@@ -123,7 +123,7 @@ function protocolCopy(edit: (dir: string) => void) {
 }
 
 test("fails when a required protocol is omitted or an unregistered one appears", () => {
-  assert.equal(loadProtocols(protocolCopy(() => {})).length, 69);
+  assert.equal(loadProtocols(protocolCopy(() => {})).length, 70);
   for (const id of ["GF-M19", "GF-M85", "GF-M38"]) {
     const removed = protocolCopy(d => rmSync(join(d, `${id}.json`)));
     assert.throws(() => loadProtocols(removed), new RegExp(`gfm_protocol_missing:${id}$`));
@@ -397,7 +397,7 @@ test("finds no inconsistency in a correctly recorded failure or an explained inc
   assert.equal(validateReport(report as never, protocol, sha, plan), "failed");
 });
 
-// The real producer's reports (evaluation/gfm_experiments.py) for all 69. A real report's own inconsistency
+// The real producer's reports (evaluation/gfm_experiments.py) for all 70. A real report's own inconsistency
 // is shown, like summary.json gfmReportDetail, never failed here: until an owner enforces the check, the lane must fail
 // only where it did before (conformance refuses an inadmissible report itself). Consistent reports are the base for
 // every single-field edit, which must be reported while validateReport still admits it with the same status.

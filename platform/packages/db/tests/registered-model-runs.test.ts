@@ -104,6 +104,7 @@ const MODELS: Model[] = [
   { experiment: "GF-M55", versionId: "macro-signal-1_2_0", tag: "macro-signal-1.2.0", study: "macro-signal-120-2026-12-28", passes: "computed_provisional" },
   { experiment: "GF-M14", versionId: "payment-router-1_0_0", tag: "payment-router-1.0.0", study: "payment-router-hand-2026-12-28", passes: "computed_provisional" },
   { experiment: "GF-M09", versionId: "vendor-risk-1_2_0", tag: "vendor-risk-1.2.0", study: "vendor-risk-120-2026-12-28", passes: "computed_provisional" },
+  { experiment: "GF-M13", versionId: "trade-doc-recon-1_2_0", tag: "trade-doc-recon-1.2.0", study: "trade-doc-recon-120-2026-12-28", passes: "computed_provisional" },
 ];
 /** Every number to so many decimals, so that two computers agree on it. */
 const rounded = (value: unknown, digits: number): unknown => typeof value === "number" ? Math.round(value * 10 ** digits) / 10 ** digits + 0 : Array.isArray(value) ? value.map(item => rounded(item, digits))
@@ -208,9 +209,9 @@ if (!database) {
         }
         const { wire, output } = await outputOf(response);
         if (member.rounded) expect(rounded(output, member.rounded), id).toEqual(rounded(observed, member.rounded)); else expect(output, id).toEqual(observed);
-        // GF-M61 states no computation status. It says whether its signal is suspended. GF-M75 names the reason itself. GF-M14 says whether its search stopped early.
-        const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.search?.searchExhaustive === false ? "route_search_stopped_early" : observed.computationStatus ?? "computed";
-        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : state === "solver_failed" || state === "route_search_stopped_early" ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? (member.experiment === "GF-M75" ? observed.reason : state) });
+        // GF-M61 states no computation status. It says whether its signal is suspended. GF-M75 names the reason itself. GF-M14 says whether its search stopped early, and GF-M13 whether a person must read a text first.
+        const state = observed.signalStatus === "suspended" ? "signal_suspended" : observed.search?.searchExhaustive === false ? "route_search_stopped_early" : observed.bundleStatus === "review_required" ? "documents_need_review" : observed.computationStatus ?? "computed";
+        expect(wire, id).toMatchObject(state === (member.passes ?? "computed") ? { status: "passed" } : { status: observed.code ? "blocked" : ["solver_failed", "route_search_stopped_early", "documents_need_review"].includes(state) ? "inconclusive" : member.stops ?? "blocked", reason: observed.code ?? (member.experiment === "GF-M75" ? observed.reason : state) });
         seen[wire.status === "passed" ? "passed" : "blocked"]++;
       }
       // A result that stops for missing funds or terms is kept, and never reads as passed.
@@ -343,6 +344,9 @@ if (!database) {
     }, 120_000);
     it("GF-M09 returns its recorded study's results", async () => {
       expect(await runStudy(MODELS[39]!)).toEqual({ passed: 17, blocked: 1, refused: 2 });
+    }, 120_000);
+    it("GF-M13 returns its recorded study's results", async () => {
+      expect(await runStudy(MODELS[40]!)).toEqual({ passed: 14, blocked: 9, refused: 2 });
     }, 120_000);
   });
 }
