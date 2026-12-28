@@ -87,7 +87,10 @@ wherever a permission such as `runs:read` is named.
 | `/workspace/personal` | Save a run or a new version | `POST /v1/personal/runs` | own identity only | personal_runs | `personal-workspace-browser-check.mjs` | connected, off by default |
 | `/workspace/personal` | Reopen saved runs | `GET /v1/personal/runs` | own identity only | personal_runs | `personal-workspace-browser-check.mjs` | connected, off by default |
 | `/workspace/personal` | Erase a run's figures | `POST /v1/personal/runs/:runId/erasure` | own identity only | personal_runs | `personal-workspace-browser-check.mjs` | connected, off by default |
-| `/workspace/personal` | Make, check and export a private report | `POST /v1/personal/reports` | own identity only | personal_reports, personal_report_checks | `personal-workspace-browser-check.mjs` | connected, off by default |
+| `/workspace/personal` | List your report drafts | `GET /v1/personal/reports` | own identity only | personal_reports, personal_report_checks | `personal-workspace-browser-check.mjs` | connected, off by default |
+| `/workspace/personal` | See your own activity | `GET /v1/personal/activity` | own identity only | personal_workspaces, personal_runs, personal_reports, personal_report_checks | `personal-workspace-browser-check.mjs` | connected, off by default |
+| `/workspace/personal` | Open the files, jobs or reports of your projects | `GET /v1/projects` | own grants | domain_project_grants | `personal-workspace-browser-check.mjs` | connected, off by default |
+| `/workspace/personal` | Keep a private report draft | `POST /v1/personal/reports` | own identity only | personal_reports, personal_report_checks | `personal-workspace-browser-check.mjs` | connected, off by default |
 | `/data/uploads` | List the projects the person can open | `GET /v1/projects` | own grants | domain_project_grants | `dataset-uploads-browser-check.mjs` | connected |
 | `/data/uploads` | List the project's datasets | `GET /v1/projects/:projectId/datasets/:datasetId?` | datasets:read | domain_datasets, domain_dataset_policies | `dataset-uploads-browser-check.mjs` | connected |
 | `/data/uploads` | List files; without write or review permission, only accepted ones | `GET /v1/projects/:projectId/dataset-uploads` | datasets:read | domain_dataset_upload_records | `dataset-uploads-browser-check.mjs` | connected |

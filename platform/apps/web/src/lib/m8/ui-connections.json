@@ -776,7 +776,31 @@
   },
   {
    "route": "/workspace/personal",
-   "action": "Make, check and export a private report",
+   "action": "List your report drafts",
+   "call": "GET /v1/personal/reports",
+   "permission": "own identity only",
+   "source": "personal_reports, personal_report_checks",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/personal",
+   "action": "See your own activity",
+   "call": "GET /v1/personal/activity",
+   "permission": "own identity only",
+   "source": "personal_workspaces, personal_runs, personal_reports, personal_report_checks",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/personal",
+   "action": "Open the files, jobs or reports of your projects",
+   "call": "GET /v1/projects",
+   "permission": "own grants",
+   "source": "domain_project_grants",
+   "test": "personal-workspace-browser-check.mjs"
+  },
+  {
+   "route": "/workspace/personal",
+   "action": "Keep a private report draft",
    "call": "POST /v1/personal/reports",
    "permission": "own identity only",
    "source": "personal_reports, personal_report_checks",

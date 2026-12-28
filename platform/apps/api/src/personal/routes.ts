@@ -16,7 +16,7 @@ import type { AppEnv } from "../index.js";
 import { isQuotaRoute } from "../request-quota.js";
 import { checkPersonalSession, createWorkspace, listRuns, personalWorkspacesOffered, readRun, readRunVersion, readWorkspace, saveRun, visitorMark, type Answer } from "./workspace.js";
 import { PERSONAL_SESSIONS_PATH, PERSONAL_SESSION_REVOCATION_PATH, isPersonalSessionCreateRoute, openPersonalSession, revokePersonalSession } from "./sessions.js";
-import { createReport, eraseRun, exportReport, listReports, readReport, saveReportVersion, selfCheckReport, type ReportAnswer } from "./reports.js";
+import { createReport, eraseRun, exportReport, listActivity, listReports, readReport, saveReportVersion, selfCheckReport, type ReportAnswer } from "./reports.js";
 
 export const PERSONAL_PREFIX = "/v1/personal";
 /** The same header as the organisation routes (browser-sessions.ts). */
@@ -171,5 +171,6 @@ export function registerPersonalRoutes(app: Hono<AppEnv>, { repository, tenantId
     return c.body(answer.file.text, 200, { "Content-Type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="${answer.file.name}"`,
       "X-Content-SHA256": answer.file.sha256, ETag: `"sha256-${answer.file.sha256}"`, "X-Content-Type-Options": "nosniff" });
   });
+  app.get(`${PERSONAL_PREFIX}/activity`, c => answered(c, listActivity(stateOf(c))));
   app.post(`${PERSONAL_PREFIX}/runs/:runId/erasure`, c => answered(c, eraseRun(stateOf(c), c.req.param("runId"), { body: body(c) })));
 }

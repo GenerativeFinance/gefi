@@ -105,6 +105,20 @@ export const RunErasure = z.strictObject({
 });
 export type RunErasure = z.infer<typeof RunErasure>;
 
+/** What the owner did in My workspace, newest first. Ids, numbers and times only: no figure, digest or choice. */
+export const PERSONAL_ACTIVITY_LIMIT = 100;
+const ActivityOf = <K extends string>(kind: K, id: typeof RunId | typeof ReportId) => z.strictObject({ kind: z.literal(kind), at: Timestamp, displayId: id, version: Version });
+export const PersonalActivityEvent = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("workspace_created"), at: Timestamp }),
+  ActivityOf("run_saved", RunId), ActivityOf("run_erased", RunId),
+  ActivityOf("report_saved", ReportId), ActivityOf("report_self_checked", ReportId),
+]);
+export type PersonalActivityEvent = z.infer<typeof PersonalActivityEvent>;
+/** `total` counts every event, also those before the listed ones. */
+export const PersonalActivity = z.strictObject({ total: z.number().int().min(0), events: z.array(PersonalActivityEvent).max(PERSONAL_ACTIVITY_LIMIT) })
+  .refine(list => list.events.length === Math.min(list.total, PERSONAL_ACTIVITY_LIMIT), "events_do_not_match_total");
+export type PersonalActivity = z.infer<typeof PersonalActivity>;
+
 /** The refusals of the report and erasure routes that the workspace contract does not already list. The body is `{ error: code }`. */
 export const REPORT_ERRORS = {
   /** No self-check is recorded for this exact report version. */
