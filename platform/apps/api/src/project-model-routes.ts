@@ -71,7 +71,8 @@ export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Reposi
       const component = service && model.source && model.evidenceStatus === "bound" &&
         model.source.sourceRevision === cash!.producer.sourceRevision && model.source.sourceDigest === cash!.producer.engineDigest &&
         (await service.discover(principal, projectId)).contexts.some(context => context.registryVersionId === view);
-      return c.json({ ...model, activations: modelActivations, ...(valuation && { execution: valuation }), exactCash: component ? { status: "available", profile: "deterministic_calendar_cash" } :
+      const stop = component ? await service.executionStop(principal, projectId, view) : null;
+      return c.json({ ...model, activations: modelActivations, ...(valuation && { execution: valuation }), exactCash: stop ? { status: "blocked", reason: stop } : component ? { status: "available", profile: "deterministic_calendar_cash" } :
         { status: "blocked", reason: model.source ? "cash_context_unavailable" : "accepted_implementation_evidence_unavailable" } });
     } catch (error) {
       if (error instanceof Error && error.message === "not_found") return c.json({ error: "not_found" }, 404);

@@ -27,7 +27,7 @@ export const PEOPLE = ["admin", "developer", "owner", "validator", "risk", "moni
 export type Person = typeof PEOPLE[number];
 export const personId = (organizationId: string, person: Person) =>
   `15430000-0000-4000-8000-0000000${organizationId.at(-1)}00${(PEOPLE.indexOf(person) + 1).toString(16).padStart(2, "0")}`;
-const subject = (organizationId: string, person: Person) => `synthetic|${organizationId.at(-1)}|${person}`;
+const subject = (organizationId: string, person: Person) => `github|1543${organizationId === LENDER ? 1 : 2}${PEOPLE.indexOf(person) + 1}`;
 const PERMISSIONS: Record<Person, string[]> = {
   admin: ["models:read", "models:write", "models:activate", "runs:read", "runs:write", "evidence:read", "evidence:write", "evidence:publish"],
   developer: ["models:read", "models:write", "evidence:read", "results:review"], owner: ["models:read", "evidence:read", "results:review"],
@@ -50,7 +50,7 @@ export async function provision(admin: postgres.Sql) {
 }
 
 export const principal = (organizationId: string, person: Person) => ({ organizationId, subject: subject(organizationId, person) });
-export const scopeOf = (organizationId: string) => ({ tenantId: organizationId, projectId: PROJECT });
+export const scopeOf = (organizationId: string, projectId = PROJECT) => ({ tenantId: organizationId, projectId });
 
 /** The test's clock runs ahead of the database's by what the test has advanced, so nothing waits. */
 export function testClock(aheadMs = 0) {
@@ -70,15 +70,22 @@ export const usesAs = (repository: Repository, clock: TestClock, organizationId:
 export const activationsAs = (repository: Repository, organizationId: string) =>
   createModelActivations(repository, principal(organizationId, "admin"), { resolveGrants: resolveProjectGrants, resolveDefinition });
 
+type Identity = { id: string; sha256: string; bytes: number; mediaType: string };
+export type Build = { environmentDigest: string; sourceRevision: string; sourceDigest: string; engine: Identity; configuration: Identity };
+const syntheticBuild: Build = {
+  environmentDigest: hash("synthetic environment"), sourceRevision: "a".repeat(40), sourceDigest: hash("synthetic source"),
+  engine: { id: "synthetic-engine", sha256: hash("synthetic build"), bytes: 15, mediaType: "application/x-python" },
+  configuration: { id: "synthetic-configuration", sha256: hash("synthetic configuration"), bytes: 0, mediaType: "application/json" },
+};
+
 /** One admitted and activated version. The build (engine, environment, source) is the same for every caller. */
 export async function admitVersion(repository: Repository, organizationId: string, versionId: string, permittedUse: string[],
-  capability: "prediction" | "deterministic" = "prediction") {
-  const scope = scopeOf(organizationId), who = principal(organizationId, "admin"), stamp = new Date().toISOString();
-  const environmentDigest = hash("synthetic environment"), sourceRevision = "a".repeat(40);
-  const engine = { id: "synthetic-engine", sha256: hash("synthetic build"), bytes: 15, mediaType: "application/x-python" };
+  capability: "prediction" | "deterministic" = "prediction", { projectId, build }: { projectId?: string; build?: Build } = {}) {
+  const scope = scopeOf(organizationId, projectId), who = principal(organizationId, "admin"), stamp = new Date().toISOString();
+  const { environmentDigest, sourceRevision, sourceDigest, engine, configuration } = build ?? syntheticBuild;
   const parameters = { fixture: "model-use", version: versionId };
   const manifest = await buildManifest({ schemaVersion: "gefi.domain.v1", scope, modelDefinitionId: definition.id, modelVersionId: versionId,
-    sourceRevision, sourceDigest: hash("synthetic source"), environmentDigest, engine, datasets: [], transforms: [], numericalSemanticsId: definition.experimentId,
+    sourceRevision, sourceDigest, environmentDigest, engine, datasets: [], transforms: [], numericalSemanticsId: definition.experimentId,
     parameters, policies: ["d".repeat(64)], requestedAssurance: "none",
     ceilings: { cpuSeconds: 10, wallSeconds: 10, memoryBytes: 1_048_576, artifactBytes: 1_048_576, gpuCount: 0, spendingMicros: "0" } });
   const report = canonical({ versionId, fixture: "synthetic report" });
@@ -101,12 +108,12 @@ export async function admitVersion(repository: Repository, organizationId: strin
     states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" }, limitations: ["Synthetic fixture; measures nothing."] });
   await createRegistryModelVersions(repository, who, { resolveGrants: resolveProjectGrants, resolveDefinition, approveImplementation: () => false })
     .append(scope, { schemaVersion: "gefi.domain.v1", id: versionId, definitionId: definition.id, version: versionId, engine,
-      configuration: { id: "synthetic-configuration", sha256: hash("synthetic configuration"), bytes: 0, mediaType: "application/json" },
+      configuration,
       environment: { id: "synthetic-environment", sha256: environmentDigest, bytes: 0, mediaType: "application/json" },
       capabilities: [capability], acceptedEvidenceIds: [result.id] });
   const activate = (key: string) => activationsAs(repository, organizationId).activate(scope, versionId, key,
     { capability, experimentResultId: result.id, permittedUse, limitations: [], reason: "Synthetic activation" });
-  return { versionId, receiptId: receipt.id, activate, activation: await activate(`${versionId}-activation`) };
+  return { versionId, receiptId: receipt.id, activate, activation: await activate(`${scope.projectId}-${versionId}-activation`) };
 }
 
 const criterion = (metricId: string, dimension: string, operator: string, limit: string, unit = "ratio") => ({ metricId, dimension, operator, limit, unit });

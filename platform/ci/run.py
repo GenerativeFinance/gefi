@@ -150,6 +150,9 @@ POSTGRES_FIXTURES = {
     "test-model-use.sh": {
         "postgres-model-use": "tests/model-use.test.ts",
         "postgres-model-use-restart": "tests/model-use-restart.test.ts",
+        # #2308: cash runs of a version that the register has stopped.
+        "postgres-cash-model-use": "tests/cash-model-use.test.ts",
+        "postgres-cash-model-use-restart": "tests/cash-model-use-restart.test.ts",
     },
     # #1547: the durable final-holdout register, through the restricted role and across a server crash.
     "test-holdout-studies.sh": {

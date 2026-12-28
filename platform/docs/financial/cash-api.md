@@ -186,6 +186,26 @@ separate from review status: a review stays `approved` and its export still
 returns the recorded bytes, because the review binds the exact result, not
 the current model. See the [stale revision example](examples/cash-journey-stale-run.json).
 
+## Versions stopped by the model-use register (#2308)
+
+Both POST routes ask the [model-use register](../model-use-register.md) about the run's exact registry version, before the
+calculation and again in the transaction that stores the result. The second check uses the time of that transaction.
+
+| Answer | When |
+|---|---|
+| `409 model_version_suspended` | The version has an open case about the version itself, or a manual suspension |
+| `409 model_use_not_current` | A use of the version was validated, and none is current any more |
+
+- A refused request stores no run, manifest, attempt, result, output or audit event. If the calculation had already finished, its
+  bytes are dropped.
+- Missing permissions, a revoked cash policy and lapsed data rights are checked first and answer as before.
+- The same idempotency key still returns a recorded run. Recorded runs, their bytes and their reviews stay readable.
+- An `approximate_rerun` is a new calculation and is refused in the same way. If the version is stopped while the rerun is
+  running, the started replay is kept as `blocked` with the reason and without an output.
+- An `exact_replay` stays possible. It only checks that the recorded bytes can be reproduced.
+- The version's page (`GET /v1/projects/:projectId/model-registry/:versionId`) shows `exactCash` as `blocked` with the same reason.
+- A version without a validated use is not stopped.
+
 ## Grounded first-shortfall explanation
 
 `GET /v1/financial/cash-runs/:id/explanations/first-shortfall` needs the same
