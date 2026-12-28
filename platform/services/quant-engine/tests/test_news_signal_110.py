@@ -48,6 +48,10 @@ class NewsSignal110(unittest.TestCase):
         data["labels"][4].update(label="positive", score="1")
         self.assertEqual(sentiment_signal(data)["signals"], sentiment_signal(BASE)["signals"])
 
+    def test_the_day_of_the_decision_comes_back_as_it_was_given(self):
+        for day in ("0001-01-01T00:00:00Z", "0999-12-31T23:59:59Z", "2026-03-10T12:00:00Z", "9999-12-31T23:59:59Z"):
+            self.assertEqual(sentiment_signal({**BASE, "decisionTime": day})["decisionTime"], day)
+
 
 if __name__ == "__main__":
     unittest.main()

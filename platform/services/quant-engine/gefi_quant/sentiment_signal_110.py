@@ -10,10 +10,14 @@ from hashlib import sha256
 import re
 import unicodedata
 from .reference_common import fields, metadata, blocked, ratio
-from .sentiment_signal import LABELS, MODEL, SIGNAL_FIELDS, UNITS, parse, stamp
+from .sentiment_signal import LABELS, MODEL, SIGNAL_FIELDS, UNITS, parse
 
 VERSION = 'sentiment-signal-1.1.0'
 FIRST = datetime.min.replace(tzinfo=timezone.utc)
+
+
+def stamp(moment):
+    return moment.replace(tzinfo=None).isoformat() + 'Z'  # strftime drops the leading zeros of a year before 1000
 
 
 def comparable(text):

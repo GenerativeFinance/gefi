@@ -157,6 +157,7 @@ Records of one voyage are still not added up. If a ship's cargo is declared in s
 | Words that differ in a vowel sign, as in Hindi | One text | Two texts |
 | The same letter with an accent, stored in two ways | Two texts | One text |
 | The window starts before the year 1 | Stops without an error code | The window starts with the first day |
+| A date before the year 1000 | Comes back without its leading zeros | Comes back as it was given |
 
 Version 1.1.0 compares texts in lower case, with one space between words and without punctuation. It keeps percent signs, all other symbols, and a point, comma, bracket, slash, colon or minus directly before a digit. All dashes count as a minus. When in doubt two texts stay apart: "covid-19" and "covid 19" are two texts.
 
