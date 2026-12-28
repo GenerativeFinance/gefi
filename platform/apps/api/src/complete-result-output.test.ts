@@ -657,3 +657,40 @@ describe("output rule of filing-sentiment-1.1.0 (#116)", () => {
     expect(() => check(usual, { classProbabilities: { positive: 0.9 } })).toThrow();
   });
 });
+
+describe("output rule of commodity-flow-interface-1.1.0 (#118)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/commodity-flow-110-2026-12-28-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("commodity-flow-interface-1_1_0", "commodity-flow-interface-1.1.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "two_records_of_one_ship", { cells, voyages, counts } = recorded(usual).observed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["one_ship_whose_record_changes_twice", "passed", "valuation_output_recorded"],
+    ["between_the_two_changes", "passed", "valuation_output_recorded"],
+    ["a_port_outside_every_corridor", "passed", "valuation_output_recorded"],
+    ["a_week_that_begins_in_the_old_year", "inconclusive", "no_week_with_enough_coverage"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "commodity-flow-interface-1.0.0" }],
+    ["another moment", { asOf: "2026-02-01T00:00:00Z" }],
+    ["a week that is left out", { cells: cells.slice(1) }],
+    ["another unit", { cells: [{ ...cells[0], unit: "barrels" }, ...cells.slice(1)] }],
+    ["an estimate above what was seen", { cells: [{ ...cells[0], estimate: "2000.000000000000" }, ...cells.slice(1)] }],
+    ["an estimate for a week that was hardly observed", { cells: cells.map((cell: Record<string, unknown>) => ({ ...cell, estimate: cell.observedQuantity })) }],
+    ["a voyage that is left out", { voyages: voyages.slice(1) }],
+    ["a record in two voyages", { voyages: [...voyages, voyages[0]] }],
+    ["a record that is counted nowhere", { counts: { ...counts, mergedDuplicates: 0 } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses a voyage from a record that came later, and a price", () => {
+    expect(() => check(usual, { asOf: "2026-01-10T00:00:00Z" }, { asOf: "2026-01-10T00:00:00Z" })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, { priceImpact: { status: "available" } })).toThrow();
+  });
+});

@@ -241,38 +241,38 @@
    }
   },
   "GF-M05": {
-   "version": {"file":"commodity-flow-interface-1.0.0.json","chosenBy":"only"},
+   "version": {"file":"commodity-flow-interface-1.1.0.json","chosenBy":"admitted","others":["commodity-flow-interface-1.0.0.json"]},
    "outputs": [
-    {"path":"cells[0].estimate","label":"Estimated cargo for a lane, week and cargo type","kind":"quantity","unit":"units.canonicalQuantity"},
-    {"path":"cells[0].interval.lower","label":"Lower end from the declared source errors","kind":"quantity","unit":"units.canonicalQuantity"},
-    {"path":"cells[0].interval.upper","label":"Upper end from the declared source errors","kind":"quantity","unit":"units.canonicalQuantity"}
+    {"path":"cells[0].estimate","label":"Estimated cargo for a lane, week and cargo type","kind":"quantity","unit":"units.quantity"},
+    {"path":"cells[0].interval.lower","label":"Lower end from the declared source errors","kind":"quantity","unit":"units.quantity"},
+    {"path":"cells[0].interval.upper","label":"Upper end from the declared source errors","kind":"quantity","unit":"units.quantity"}
    ],
    "inputs": [
     {"path":"observations","label":"Ship and customs records","kind":"rows"},
     {"path":"observations[0].quantity","label":"Quantity in each record, in the unit that the record names","kind":"number","exampleLabel":"Quantity in the first record"},
     {"path":"coverage[0].fraction","label":"Share of ships the source can see","kind":"ratio","unit":"inputSchema.properties.coverage.items.required[2]","words":"fraction"},
     {"path":"weeks","label":"Weeks to report","kind":"text"},
-    {"path":"asOf","label":"Information cut-off","kind":"timestamp","unit":"units.timestamps"}
+    {"path":"asOf","label":"Information cut-off","kind":"timestamp","unit":"horizon"}
    ],
    "method": {
     "give": "You give ship tracking, customs and satellite records, the lanes and weeks to report, and how much of each lane the source can see.",
     "does": "The calculation keeps only records received by the cut-off, converts them to one unit, joins records of the same voyage, and adds the voyages up by week of arrival. A cell below the coverage floor gets no estimate.",
     "get": "You get the observed quantity, an estimate with a lower and an upper end, and the voyages behind them.",
     "rules": [
-     {"file":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","quote":"Deduplication: records for the same vessel, corridor and cargo whose windows overlap within the tolerance are one voyage. Source priority is customs > AIS > satellite, then the latest receipt."},
-     {"file":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","quote":"Aggregation: by ISO week of arrival, per corridor and cargo. A cell below the AIS coverage floor reports insufficient_coverage, a null estimate and the observed quantity."},
-     {"file":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","quote":"Interval: a linear sum of source-declared relative errors."}
+     {"file":"platform/services/quant-engine/declarations/commodity-flow-interface-1.1.0.json","quote":"Of a record and its revisions, only the last one received by asOf counts.","at":"limitations[0]"},
+     {"file":"platform/services/quant-engine/declarations/commodity-flow-interface-1.1.0.json","quote":"Records of one ship, corridor and cargo class whose times at sea overlap are one voyage. Customs speak before AIS, and AIS before satellites.","at":"limitations[1]"},
+     {"file":"platform/services/quant-engine/declarations/commodity-flow-interface-1.1.0.json","quote":"A week without a share of ships seen, or with a share below minCoverage, has no estimate.","at":"missingValues"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/commodity-flow-interface-1.0.0-example.json",
+    "file": "platform/services/quant-engine/declarations/commodity-flow-interface-1.1.0-example.json",
     "inputs": [
      {"path":"observations[0].unit","label":"Unit of the first record","kind":"text"},
      {"path":"observations[1].quantity","label":"Quantity in the second record","kind":"number"},
      {"path":"observations[1].unit","label":"Unit of the second record","kind":"text"}
     ],
     "outputs": [{"path":"cells[0].unit","label":"Unit of the estimate","kind":"text"},{"path":"cells[0].voyages","label":"Voyages counted","kind":"number"}],
-    "origin": {"file":"platform/evaluation/results/s06-commodity-flow-interface/observed.json","at":"scope","input":"checks[0].input"}
+    "origin": {"at":"input.observations[0].vesselId"}
    }
   },
   "GF-M06": {

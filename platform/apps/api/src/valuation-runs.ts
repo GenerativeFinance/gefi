@@ -101,6 +101,14 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M05 adds up ship records by week. It adds nothing for ships that were not seen, and gives no price.
+const weeklyFlowsRequest = z.looseObject({ asOf: z.string(), canonicalUnits: z.record(z.string(), z.string()), weeks: z.array(z.string()), corridors: z.array(z.looseObject({ id: z.string() })),
+  observations: z.array(z.looseObject({ recordId: z.string(), receivedAt: z.string() })) });
+const weeklyFlows = z.looseObject({ model: z.literal("GF-M05"), modelVersion: z.string(), computationStatus: z.literal("completed"), asOf: z.string(), priceImpact: z.looseObject({ status: z.literal("unavailable") }),
+  cells: z.array(z.looseObject({ corridorId: z.string(), week: z.string(), cargoClass: z.string(), unit: z.string(), coverageFlag: z.enum(["sufficient", "insufficient_coverage", "coverage_unavailable"]),
+    observedQuantity: z.string(), estimate: z.string().nullable(), interval: z.looseObject({}).nullable() })),
+  voyages: z.array(z.looseObject({ voyageId: z.string(), mergedRecordIds: z.array(z.string()) })),
+  counts: z.object({ notYetReceived: z.number(), supersededRevisions: z.number(), provisionalArrival: z.number(), unmappedLane: z.number(), mergedDuplicates: z.number() }) });
 // GF-M03 counts the words of a supplied list in filing texts. It gives no probability and no forecast.
 const filingWordsRequest = z.looseObject({ filing: z.looseObject({ issuerId: z.string(), publishedAt: z.string(), sections: z.array(z.looseObject({ id: z.string(), text: z.string() })) }),
   lexicon: z.looseObject({ id: z.string(), version: z.string() }), previousFilings: z.array(z.looseObject({ id: z.string(), issuerId: z.string(), version: z.number(), publishedAt: z.string() })) });
@@ -289,6 +297,22 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "commodity-flow-interface-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = weeklyFlows.parse(output), request = weeklyFlowsRequest.parse(input), { cells, voyages, counts } = result;
+    const received = new Set(request.observations.filter(({ receivedAt }) => receivedAt <= request.asOf).map(({ recordId }) => recordId)), merged = voyages.flatMap(({ mergedRecordIds }) => mergedRecordIds);
+    const places = request.corridors.flatMap(({ id }) => request.weeks.flatMap(week => Object.keys(request.canonicalUnits).sort().map(cargo => [id, week, cargo, request.canonicalUnits[cargo]])));
+    if (result.modelVersion !== tag || result.asOf !== request.asOf || !isDeepStrictEqual(cells.map(cell => [cell.corridorId, cell.week, cell.cargoClass, cell.unit]), places)
+        || cells.some(({ coverageFlag, estimate, interval, observedQuantity }) => estimate !== (coverageFlag === "sufficient" ? observedQuantity : null) || (interval === null) !== (estimate === null))
+        || new Set(merged).size !== merged.length || merged.some(id => !received.has(id)) || voyages.some(({ voyageId, mergedRecordIds }) => !mergedRecordIds.includes(voyageId))
+        || counts.notYetReceived !== request.observations.length - received.size || counts.mergedDuplicates !== merged.length - voyages.length
+        // Every record is somewhere: in a voyage, or counted as left out.
+        || counts.notYetReceived + counts.supersededRevisions + counts.provisionalArrival + counts.unmappedLane + merged.length !== request.observations.length) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return cells.some(({ estimate }) => estimate !== null) ? { status: "passed", reason: "valuation_output_recorded" } as const : { status: "inconclusive", reason: "no_week_with_enough_coverage" } as const;
   }
   if (versionId === "filing-sentiment-1_1_0") {
     const refusal = proofRefusal.safeParse(output);
