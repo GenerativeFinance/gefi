@@ -204,6 +204,13 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
+  "fixed-income-arb-1_0_1": {
+    // GF-M60 1.0.1 takes its spread and label from the exact yields. It is not fixed-income-arb-1.0.0, and it sends no order.
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-fixed-income-arbitrage-engine", module: "fixed_income_arb_101", entry: "fixed_income_arb", tag: "fixed-income-arb-1.0.1",
+    declarationDigest: "c8e020a8a83de07c18f4246e1e4753b3a7c550f3bd27f6a450fa7ef012a61924",
+    dependencies: ["fixed_income_arb", "reference_common", "strategy_common"],
+  },
   "depeg-monitor-1_0_0": {
     // GF-M86 compares supplied quotes with a reference value. It reads no market and sends no alert.
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
@@ -325,6 +332,9 @@ const moduleHashes: Record<string, string> = {
   merger_arbitrage: "a96cb754061c74bc4c28a9cd22bb14271a2b27e35de4ea4e84a4ef66d8891b34",
   market_making: "a22e489e1b8b76232d9cc239a8cb2c8510e523d9703b4e037e689dac7983e77d",
   conversion: "1b13872c453abd506ca30e48e2914b6ffb308f7e03e2a9e6def8ebc1a5752f9b",
+  strategy_common: "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4",
+  fixed_income_arb: "be96cc8151ebf5951fb79c577fcbaa2d5cc1973e2d56fb809138e3c39e479f03",
+  fixed_income_arb_101: "2aa852f4c639335b1a9f967a8b67efbd42295fea959d19d15f284b17572e90ff",
   depeg_monitor: "6f37a6cbf1c047f72a7695a35c088298e963440b99643c0e16040b64c66173c5",
   quote_iv: "3a65656b655dafc16584633dcc8e3b5f64811e8643d40fb5eb25f7d2e022b877",
   deposit_behavior: "420918ba557ae8975e4991c8756c6e1a416a1aeffc8cdb4f497cd15ff26cb51a",
@@ -461,7 +471,8 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
             return { reason: "valuation_producer_response_invalid", exitCode: 0 };
           }
           try {
-            const output: unknown = JSON.parse(result.stdout);
+            // Python writes a zero amount with a minus sign as -0.0. It is the same number, and a stored record holds only one zero.
+            const output: unknown = JSON.parse(result.stdout, (_, value: unknown) => Object.is(value, -0) ? 0 : value);
             await contract?.output(output, input);
             if (outputSchema && !outputSchema.safeParse(output).success) return { reason: "valuation_producer_response_invalid", exitCode: 0 };
             return { output, exitCode: 0 };

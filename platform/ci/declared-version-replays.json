@@ -262,6 +262,13 @@
    "test": "services/quant-engine/tests/test_fixed_income_arb.py::FixedIncomeArbTests.test_independent_versioned_reference_outputs"
   },
   {
+   "version": "fixed-income-arb-1.0.1",
+   "entry": "gefi_quant.fixed_income_arb_101.fixed_income_arb",
+   "evidence": "services/quant-engine/tests/reference_studies/fixed-income-arb-101-2026-12-27-observed.json",
+   "kind": "retained-output",
+   "test": "evaluation/tests/test_fixed_income_101_declaration.py::FixedIncomeDeclaration.test_every_frozen_case_conforms_or_is_a_declared_refusal"
+  },
+  {
    "version": "follow-on-1.0.0",
    "entry": "gefi_quant.follow_on.follow_on",
    "evidence": "services/quant-engine/tests/reference_studies/follow-on-s04-2026-12-04-observed.json",

@@ -5,63 +5,70 @@
  "name": "Fixed Income Arbitrage Engine",
  "version": {
   "state": "described",
-  "version": "fixed-income-arb-1.0.0",
-  "file": "fixed-income-arb-1.0.0.json",
-  "source": 0,
-  "chosenBy": "only",
-  "reason": "When this record was built, this was the only declared version of this model.",
-  "others": [],
-  "calculation": {"path":"platform/services/quant-engine/gefi_quant/fixed_income_arb.py","entry":"gefi_quant.fixed_income_arb.fixed_income_arb"}
+  "version": "fixed-income-arb-1.0.1",
+  "file": "fixed-income-arb-1.0.1.json",
+  "source": 1,
+  "chosenBy": "admitted",
+  "reason": "When this record was built, this was the version whose experiment result is admitted.",
+  "others": [{"file":"fixed-income-arb-1.0.0.json","example":"fixed-income-arb-1.0.0-example.json"}],
+  "calculation": {"path":"platform/services/quant-engine/gefi_quant/fixed_income_arb_101.py","entry":"gefi_quant.fixed_income_arb_101.fixed_income_arb"}
  },
- "question": {"state":"absent","sentence":"No research question is recorded for this model yet."},
+ "question": {
+  "state": "recorded",
+  "main": {"kind":"study","text":"Does the bond pair engine price both bonds, size the hedge, book coupons and financing, and label the end of each path as a separate cash ledger does?","source":0,"place":"researchQuestion.question"},
+  "others": []
+ },
  "outputs": {
   "state": "declared",
   "main": [
-   {"path":"entrySpreadBps","label":"Yield gap at the start","kind":"basis_points","unit":{"text":"Bps","place":"outputSchema.oneOf[1].required[12]"}},
-   {"path":"paths[].netOutcome","label":"Result of each path after costs","kind":"money","unit":{"text":"Binary64 currency PnL/cost/margin/DV01 (currency/bp), not minor-unit postings","place":"units.amounts"}},
-   {"path":"initialMarginDemand","label":"Margin needed at the start","kind":"money","unit":{"text":"Binary64 currency PnL/cost/margin/DV01 (currency/bp), not minor-unit postings","place":"units.amounts"}}
+   {"path":"entrySpreadBps","label":"Yield gap at the start","kind":"basis_points","unit":{"text":"entrySpreadBps, spreadBps and targetSpreadBps are in basis points of yield. One basis point is 0.0001.","place":"units.spread"}},
+   {"path":"paths[].netOutcome","label":"Result of each path after costs","kind":"money","unit":{"text":"Money and face values are in whole units of one currency, such as dollars, with decimals. The input names no currency. Both bonds must be in the same one.","place":"units.amounts"}},
+   {"path":"initialMarginDemand","label":"Margin needed at the start","kind":"money","unit":{"text":"Money and face values are in whole units of one currency, such as dollars, with decimals. The input names no currency. Both bonds must be in the same one.","place":"units.amounts"}}
   ],
   "all": {"entryCost":"number","entrySpreadBps":"number","hedge":"object","initialMarginDemand":"number","legs":"object","paths":"array","targetSpreadBps":"number"},
   "housekeeping": ["assurance","code","computationStatus","configurationSha256","experimentStatus","model","modelVersion","sourceIdentityStatus","limitations","missingValuePolicy","permittedUse","roundingPolicy","units"],
-  "source": 0
+  "source": 1
  },
  "inputs": {
   "state": "declared",
   "main": [
-   {"path":"entry.longYield","label":"Yield of the bond you buy","kind":"rate","unit":{"text":"yields annual street convention with stated frequency.","place":"units.price"}},
-   {"path":"entry.shortYield","label":"Yield of the bond you sell short","kind":"rate","unit":{"text":"yields annual street convention with stated frequency.","place":"units.price"}},
-   {"path":"entry.longFace","label":"Face value of the bond you buy","kind":"money","unit":{"text":"Binary64 currency PnL/cost/margin/DV01 (currency/bp), not minor-unit postings; face/lot input positive decimal <=10^15.","place":"units.amounts"}},
-   {"path":"entry.repoRate","label":"Rate for borrowing against the bond","kind":"rate","unit":{"text":"ACT/360 simple; positive repo is a long cost, reverseRepoRate is short-cash income, including negative caller rates.","place":"units.funding"}},
+   {"path":"entry.longYield","label":"Yield of the bond you buy","kind":"rate","unit":{"text":"Yields, coupon rates, loan rates and haircuts are decimals per year or of the value: 0.045 is 4.5 percent. A yield compounds as often as the bond pays.","place":"units.yields"}},
+   {"path":"entry.shortYield","label":"Yield of the bond you sell short","kind":"rate","unit":{"text":"Yields, coupon rates, loan rates and haircuts are decimals per year or of the value: 0.045 is 4.5 percent. A yield compounds as often as the bond pays.","place":"units.yields"}},
+   {"path":"entry.longFace","label":"Face value of the bond you buy","kind":"money","unit":{"text":"Money and face values are in whole units of one currency, such as dollars, with decimals. The input names no currency. Both bonds must be in the same one.","place":"units.amounts"}},
+   {"path":"entry.repoRate","label":"Rate for borrowing against the bond","kind":"rate","unit":{"text":"Yields, coupon rates, loan rates and haircuts are decimals per year or of the value: 0.045 is 4.5 percent. A yield compounds as often as the bond pays.","place":"units.yields"}},
    {"path":"paths","label":"Later yields, funding rates and margins","kind":"rows","unit":null}
   ],
   "all": {"costs":"object","entry":"object","hedgeLotFace":"string","long":"object","paths":"array","settlement":"string","short":"object"},
   "housekeeping": ["requestedAssurance"],
-  "source": 0
+  "source": 1
  },
  "units": {
   "state": "recorded",
   "items": [
-   {"text":"Exact rational coupon accrued per100 and fraction; 30/360 uses the producer days360 function (including its February handling), or ACT/ACT_ICMA.","source":0,"place":"units.accrual"},
-   {"text":"Binary64 currency PnL/cost/margin/DV01 (currency/bp), not minor-unit postings; face/lot input positive decimal <=10^15.","source":0,"place":"units.amounts"},
-   {"text":"ACT/360 simple; positive repo is a long cost, reverseRepoRate is short-cash income, including negative caller rates.","source":0,"place":"units.funding"},
-   {"text":"Per100face, currency implicit and common across both legs; yields annual street convention with stated frequency.","source":0,"place":"units.price"}
+   {"text":"Money and face values are in whole units of one currency, such as dollars, with decimals. The input names no currency. Both bonds must be in the same one.","source":1,"place":"units.amounts"},
+   {"text":"A price is for 100 of face value. The dirty price includes accrued interest and the clean price does not.","source":1,"place":"units.price"},
+   {"text":"Yields, coupon rates, loan rates and haircuts are decimals per year or of the value: 0.045 is 4.5 percent. A yield compounds as often as the bond pays.","source":1,"place":"units.yields"},
+   {"text":"entrySpreadBps, spreadBps and targetSpreadBps are in basis points of yield. One basis point is 0.0001.","source":1,"place":"units.spread"},
+   {"text":"dv01Per100 is the change in the price of 100 face for one basis point. residualDv01 is the same for the whole position, in currency.","source":1,"place":"units.risk"},
+   {"text":"accruedFraction and accruedPer100 are exact fractions, by 30/360 or ACT/ACT_ICMA as the bond says.","source":1,"place":"units.accrual"},
+   {"text":"Interest on both loans is simple, on ACT/360.","source":1,"place":"units.funding"}
   ]
  },
  "method": {
   "state": "recorded",
   "give": "You give two bonds with their yields, the size of the first one, the funding rates and margins, the costs, and paths of later market values.",
-  "does": "The calculation sizes the second bond so that both move by the same amount when yields change a little. It then replays each path day by day, with interest, funding, price changes and costs.",
+  "does": "The calculation sizes the second bond so that both move by the same amount when yields change a little. It then replays each path date by date, with interest, funding, price changes and costs.",
   "get": "You get the yield gap at the start, the margin that is needed, the result of each path with its parts, and whether the gap closed.",
   "rules": [
-   {"text":"The DV01-neutral hedge face is rounded to the lot, and the residual DV01 is reported.","source":2,"place":"GF-M60 — DV01-hedged bond relative value"},
-   {"text":"The long leg is repo-financed and the short leg uses reverse repo. Margin is set by haircuts.","source":2,"place":"GF-M60 — DV01-hedged bond relative value"},
-   {"text":"Exact accrued fraction; street price/DV01 and cash use binary64.","source":0,"place":"rounding.policy"}
+   {"text":"The DV01-neutral hedge face is rounded to the lot, and the residual DV01 is reported.","source":3,"place":"GF-M60 — DV01-hedged bond relative value"},
+   {"text":"The long leg is repo-financed and the short leg uses reverse repo. Margin is set by haircuts.","source":3,"place":"GF-M60 — DV01-hedged bond relative value"},
+   {"text":"Accrued interest, spreads and the label at the end of a path are exact.","source":1,"place":"rounding"}
   ]
  },
  "example": {
   "state": "recorded",
-  "source": 1,
-  "inputPlace": "input",
+  "source": 2,
+  "inputPlace": "cases[entry_accrual_and_paths].input",
   "inputs": [
    {"field":0,"place":"entry.longYield","value":"0.046"},
    {"field":1,"place":"entry.shortYield","value":"0.045"},
@@ -69,71 +76,66 @@
    {"field":3,"place":"entry.repoRate","value":"0.04"},
    {"field":4,"place":"paths","rows":6}
   ],
-  "outputPlace": "output",
+  "outputPlace": "cases[entry_accrual_and_paths].observed",
   "outputs": [
-   {"field":0,"place":"entrySpreadBps","value":"10.000000000000009"},
-   {"field":1,"label":"Result of the first path after costs","place":"paths[0].netOutcome","value":"63820.17028645794"},
-   {"field":2,"place":"initialMarginDemand","value":"401414.22247145994"},
+   {"field":0,"place":"entrySpreadBps","value":"10.0"},
+   {"field":1,"label":"Result of the first path after costs","place":"paths[0].netOutcome","value":"63820.17028646085"},
+   {"field":2,"place":"initialMarginDemand","value":"401414.2224714599"},
    {"label":"Face value of the bond sold short","kind":"money","place":"legs.short.face","value":"10200000.0"},
    {"label":"Did the gap close?","kind":"status","place":"paths[0].convergence","value":"converged"}
   ],
-  "version": {"state":"recorded","text":"fixed-income-arb-1.0.0","source":1,"place":"output.modelVersion"},
-  "origin": {"state":"recorded","text":"Authored public synthetic observed integration example, not an oracle, historical data, activated API or empirical experiment.","source":1,"place":"scope","madeUp":true},
+  "version": {"state":"recorded","text":"fixed-income-arb-1.0.1","source":2,"place":"cases[entry_accrual_and_paths].observed.modelVersion"},
+  "origin": {"state":"recorded","text":"public_synthetic_numerical_reference","source":2,"place":"scope","madeUp":true},
   "working": []
  },
  "period": {
   "state": "recorded",
   "items": [
-   {"text":"1..20 paths,1..500 strictly increasing marks per path; settlement and every mark strictly before both maturities.","source":0,"place":"horizon.bounds"},
-   {"text":"Initial fixed faces; no rehedging, borrowing renewal, default, forced liquidation or capital-availability decision.","source":0,"place":"horizon.policy"}
+   {"text":"From settlement to the last date of each path. All dates come before both maturities. Up to 20 paths with up to 500 dates each.","source":1,"place":"horizon"}
   ]
  },
  "rounding": {
   "state": "recorded",
   "items": [
-   {"text":"Interval rates are set at prior mark. Long principal=initial dirty cash*(1-initial long haircut); short principal=initial dirty cash. Subsequent haircuts change margin, NOT funding principal.","source":0,"place":"rounding.financing"},
-   {"text":"Exact accrued fraction; street price/DV01 and cash use binary64. Hedge lots Python round-half-even on floating exactHedgeFace/lot; no decimal cash rounding.","source":0,"place":"rounding.policy"}
+   {"text":"Accrued interest, spreads and the label at the end of a path are exact. Prices and amounts are binary numbers and are not rounded to cents. The hedge is rounded to whole lots, half to even.","source":1,"place":"rounding"}
   ]
  },
- "missingValues": {
-  "state": "recorded",
-  "items": [
-   {"text":"All fields explicit; no interpolated marks. Zero lot-rounded short face is permitted. Zero costs/rates are assumptions, not measured real-market absence.","source":0,"place":"missingValues.policy"}
-  ]
- },
+ "missingValues": {"state":"recorded","items":[{"text":"Every field is required, and no yield or rate is filled in between two dates.","source":1,"place":"missingValues"}]},
  "allowedUse": {
   "state": "recorded",
   "items": [
-   {"text":"Caller-authorized research/simulation only; no real order or guarantee of convergence/profit.","source":0,"place":"permittedUse[0]"},
-   {"text":"research_relative_value_analysis_not_execution","source":1,"place":"output.permittedUse"}
+   {"text":"Replay a bought bond against one sold short on supplied yields, loan rates and costs, for research and review.","source":1,"place":"permittedUse[0]"},
+   {"text":"research_relative_value_analysis_not_execution","source":2,"place":"cases[entry_accrual_and_paths].observed.permittedUse"}
   ]
  },
- "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "prohibitedUse": {
+  "state": "recorded",
+  "items": [
+   {"text":"Placing, sizing or financing a real trade from this result.","source":1,"place":"prohibitedUses[0]"},
+   {"text":"Reading a path as a forecast, or its result as an expected return.","source":1,"place":"prohibitedUses[1]"}
+  ]
+ },
  "limits": {
   "state": "recorded",
   "items": [
-   {"text":"Only two fixed-coupon bullets and supplied yield paths; not a general swap/curve, credit, maturity cash-flow or futures-delivery system.","source":0,"place":"limitations[0]"},
-   {"text":"Price change already includes accrued-interest change; coupons add only payments in (previous,current]. MarginCall is demand minus initial margin, not a cash payment.","source":0,"place":"limitations[1]"},
-   {"text":"No repo commitment/availability, collateral reinvestment, margin-funded interest or refinancing is specified. Widening/non-convergence remains possible.","source":0,"place":"limitations[2]"},
-   {"text":"Full GF-M60 experiment not_run; workload proof unsupported. Existing source/version and historical outcomes are unchanged.","source":0,"place":"limitations[3]"}
+   {"text":"The yields, loan rates, haircuts and costs are typed in. Nobody checked that a market offered them.","source":1,"place":"limitations[0]"},
+   {"text":"Two bonds with regular fixed coupons only. A first or last coupon of another length, a settlement calendar and default are not modelled.","source":1,"place":"limitations[1]"},
+   {"text":"The face values stay as they are at the start. The hedge is not adjusted later.","source":1,"place":"limitations[2]"},
+   {"text":"The amounts borrowed stay as they are at the start. A higher haircut raises the margin that is asked for, and its interest cost is not part of the result.","source":1,"place":"limitations[3]"},
+   {"text":"A lender that ends the loan, a recall of the bond sold short and a forced sale are not modelled.","source":1,"place":"limitations[4]"},
+   {"text":"Two paths may have the same name. The result keeps the order in which they were supplied.","source":1,"place":"limitations[5]"}
   ]
  },
  "resultLimits": [
-  {"text":"Two fixed-coupon bullets; no curve model, optionality, inflation linkage or futures delivery","source":1,"place":"output.limitations[0]"},
-  {"text":"Yields per mark are caller-declared; dirty price change already includes accrued interest","source":1,"place":"output.limitations[1]"},
-  {"text":"Full GF-M60 experiment not_run; complete-workload proof unsupported","source":1,"place":"output.limitations[2]"}
+  {"text":"Two fixed-coupon bullets; no curve model, optionality, inflation linkage or futures delivery","source":2,"place":"cases[entry_accrual_and_paths].observed.limitations[0]"},
+  {"text":"Yields per mark are caller-declared; dirty price change already includes accrued interest","source":2,"place":"cases[entry_accrual_and_paths].observed.limitations[1]"},
+  {"text":"Full GF-M60 experiment not_run; complete-workload proof unsupported","source":2,"place":"cases[entry_accrual_and_paths].observed.limitations[2]"}
  ],
- "checks": {
-  "state": "recorded",
-  "items": [
-   {"text":"Closed JSON shape plus source domain/range/date/ordering/identity checks. Schemas do not replace runtime cross-field checks.","source":0,"place":"runtimeValidation[0]"},
-   {"text":"Decimal inputs use the existing parser (abs<=10^6 except explicit positive notional<=10^15); no missing-value defaults.","source":0,"place":"runtimeValidation[1]"},
-   {"text":"No shared API/schema/CI/UI change, model activation, tenant grant or durable result admission is created.","source":0,"place":"runtimeValidation[2]"}
-  ]
- },
+ "checks": {"state":"absent","sentence":"No list of the checks that the calculation makes is declared for this model."},
  "sources": [
-  {"path":"platform/services/quant-engine/declarations/fixed-income-arb-1.0.0.json","sha256":"f825ae3f5d4a53dc0ab6f5e6ea9073db2123a0987277702b61c0067456b0e1a6"},
-  {"path":"platform/services/quant-engine/declarations/fixed-income-arb-1.0.0-example.json","sha256":"9e047fad860b7cd8bb34bef3fb82814bdd6c9d70d83b0830bbb1bc71d130a3bc"},
+  {"path":"platform/evaluation/gfm_protocols/GF-M60.json","sha256":"4d5fd8a57108b0755bc7e7e1a721a1ea2e3314842f2fb49e90586d5442c82c91"},
+  {"path":"platform/services/quant-engine/declarations/fixed-income-arb-1.0.1.json","sha256":"c8e020a8a83de07c18f4246e1e4753b3a7c550f3bd27f6a450fa7ef012a61924"},
+  {"path":"platform/services/quant-engine/tests/reference_studies/fixed-income-arb-101-2026-12-27-observed.json","sha256":"8d3086f69530b7113d7833d6dee27da8a4efa5fb8fcc83efe87d1efd0814f48d"},
   {"path":"platform/services/quant-engine/SESSION07-DIRECTIONAL-ARBITRAGE-HANDOFF.md","sha256":"b41616f4f59a7d2c186bae8c421750b6da1d1093f67bade1c13413ff628bf1db"}
  ]
 }
