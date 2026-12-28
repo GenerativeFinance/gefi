@@ -5485,7 +5485,7 @@
       "test": {
         "name": "Made-up deals under hard times",
         "outcome": "stress:decision.status",
-        "note": "Some practice runs before this test gave no answers, and others failed, because the money did not add up on some payment dates or because another rule of the test was not met, and the test used an earlier version of the model than the newest one that is declared today.",
+        "note": "The test used an earlier version of the model than the newest one that is declared today, and some practice runs before it gave no answers or failed, because the money did not add up on some payment dates or because another rule of the test was not met.",
         "because": [
           "practiceOne:decision.status",
           "practiceTwo:decision.status",
@@ -5554,7 +5554,7 @@
             {"id": "failed", "label": "Loans that failed", "field": "pool.defaultMinor", "role": "result", "unit": "US cents"},
             {"id": "recovered", "label": "Money recovered from failed loans", "field": "pool.recoveryMinor", "role": "result", "unit": "US cents"}
           ],
-          "test": {"name": "Small deals with known answers", "outcome": "small:status"},
+          "test": {"name": "Small deals with known answers", "outcome": "small:status", "note": "The test used an earlier version of the model than the newest one that is declared today.", "because": ["smallPlan:producer.version", "declaration:producer.version"]},
           "data": {"label": "Made-up (synthetic) data", "stated": "smallPlan:dataRights"}
         },
         {
@@ -5647,7 +5647,7 @@
             {"id": "owner", "label": "Left for the owner", "field": "observed.residualTotalMinor", "role": "result", "unit": "US cents", "optional": true}
           ],
           "missing": "One deal has only one group of investors, and a refused input is not calculated.",
-          "test": {"name": "Small deals with known answers", "outcome": "small:status"},
+          "test": {"name": "Small deals with known answers", "outcome": "small:status", "note": "The test used an earlier version of the model than the newest one that is declared today.", "because": ["smallPlan:producer.version", "declaration:producer.version"]},
           "data": {"label": "Made-up (synthetic) data", "stated": "smallPlan:dataRights"}
         }
       ]

@@ -166,7 +166,7 @@
         "outcome": "passed",
         "source": "stress",
         "place": "decision.status",
-        "note": "Some practice runs before this test gave no answers, and others failed, because the money did not add up on some payment dates or because another rule of the test was not met, and the test used an earlier version of the model than the newest one that is declared today.",
+        "note": "The test used an earlier version of the model than the newest one that is declared today, and some practice runs before it gave no answers or failed, because the money did not add up on some payment dates or because another rule of the test was not met.",
         "because": [
           {
             "text": "incomplete",
@@ -290,6 +290,11 @@
           "id": "smallPlan",
           "path": "platform/evaluation/protocols/gfm50-waterfall-v1.json",
           "sha256": "e142f091c69cfc28f4d51fe13a1719e1237ddcd4f9e9d6aeff3249bda2358e2a"
+        },
+        {
+          "id": "declaration",
+          "path": "platform/services/quant-engine/declarations/securitization-1.2.0.json",
+          "sha256": "1ba187e930c3b26679fd754b575a0ddd3eac64fb5451c8feb10499f7344a9c2f"
         }
       ],
       "lists": [
@@ -362,8 +367,19 @@
         "outcome": "passed",
         "source": "small",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "securitization-1.1.0",
+            "source": "smallPlan",
+            "place": "producer.version"
+          },
+          {
+            "text": "securitization-1.2.0",
+            "source": "declaration",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
@@ -484,7 +500,7 @@
         "outcome": "passed",
         "source": "stress",
         "place": "decision.status",
-        "note": "Some practice runs before this test gave no answers, and others failed, because the money did not add up on some payment dates or because another rule of the test was not met, and the test used an earlier version of the model than the newest one that is declared today.",
+        "note": "The test used an earlier version of the model than the newest one that is declared today, and some practice runs before it gave no answers or failed, because the money did not add up on some payment dates or because another rule of the test was not met.",
         "because": [
           {
             "text": "incomplete",
@@ -606,6 +622,11 @@
           "id": "smallPlan",
           "path": "platform/evaluation/protocols/gfm50-waterfall-v1.json",
           "sha256": "e142f091c69cfc28f4d51fe13a1719e1237ddcd4f9e9d6aeff3249bda2358e2a"
+        },
+        {
+          "id": "declaration",
+          "path": "platform/services/quant-engine/declarations/securitization-1.2.0.json",
+          "sha256": "1ba187e930c3b26679fd754b575a0ddd3eac64fb5451c8feb10499f7344a9c2f"
         }
       ],
       "lists": [
@@ -679,8 +700,19 @@
         "outcome": "passed",
         "source": "small",
         "place": "status",
-        "note": null,
-        "because": []
+        "note": "The test used an earlier version of the model than the newest one that is declared today.",
+        "because": [
+          {
+            "text": "securitization-1.1.0",
+            "source": "smallPlan",
+            "place": "producer.version"
+          },
+          {
+            "text": "securitization-1.2.0",
+            "source": "declaration",
+            "place": "producer.version"
+          }
+        ]
       },
       "data": {
         "label": "Made-up (synthetic) data",
