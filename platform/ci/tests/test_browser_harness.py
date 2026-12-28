@@ -133,6 +133,10 @@ const rows = [["a", "one"], ["b", "two"], ["c", "one"], ["d", null]].map(([scrip
 const refused = (names) => { try { batchRows(names, rows); return null; } catch (error) { return error.message; } };
 const batches = { one: [...batchRows(["one"], rows).keys()], both: [...batchRows(["two", "one"], rows).keys()], unknown: refused(["one", "three"]) };
 console.log(JSON.stringify({ cases, batches, leaks, env, exclusions, journeys: JOURNEYS, first: firstFailure("a\\nlocator.click: Timeout 5000ms exceeded"),
+  collected: firstFailure('table\\n{\\n  "combinations": 78,\\n  "failures": [\\n    "100%% /a skip-link: first stop is \\\\"X\\\\"",\\n    "400%% /b order: y"\\n  ]\\n}'),
+  faults: firstFailure('{\\n "result": "failed",\\n "faults": [\\n  { "name": "keeps the model", "actual": "USD 5,098,000.00", "expected": 0 }\\n ]\\n}\\nAssertionError [ERR_ASSERTION]: 1 faults\\n'),
+  placed: firstFailure("AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\\n+ 'USD 5,098,000.00'\\n- ''\\n    at file:///w/scripts/zoom-focus-browser-check.mjs:128:12 {\\n  code: 'X'\\n}"),
+  punctuation: firstFailure('walked 3 pages\\n{\\n  "failures": []\\n}'), onlyPunctuation: firstFailure("{\\n}\\n"), nothing: firstFailure(""),
   event: firstFailure("a\\nbrowserContext.waitForEvent: Timeout 30000ms exceeded\\nNode.js v24.0.0") }));
 """
 
@@ -195,6 +199,11 @@ class JourneyRunnerTests(unittest.TestCase):
         self.assertTrue(all("gho_" not in json.dumps(leak) and "fixture-private" not in json.dumps(leak) for leak in result["leaks"]))
         self.assertEqual(result["journeys"], ["runway-workspace", "workspace-access", "cash-export-scope", "comparison-outcome", "a11y-structure"])
         self.assertEqual(result["first"], "locator.click: Timeout 5000ms exceeded")
+        self.assertEqual(result["collected"], '2 failures, first: 100% /a skip-link: first stop is "X"')
+        # Compared values can be page content, so they stay in the log.
+        self.assertEqual(result["faults"], "1 failure, first: keeps the model")
+        self.assertEqual(result["placed"], "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: at zoom-focus-browser-check.mjs:128")
+        self.assertEqual([result[k] for k in ("punctuation", "onlyPunctuation", "nothing")], ['"failures": []', "failed without a message", "no output"])
         self.assertEqual(result["event"], "browserContext.waitForEvent: Timeout 30000ms exceeded")
 
     def test_forcing_an_excluded_journey_is_refused_before_anything_runs(self):

@@ -25,6 +25,8 @@
 //   node platform/ci/browser/run-journeys.mjs --evidence /tmp/journeys [--journeys a,b] [--api-down]
 //        [--force-failure comparison-outcome] [--require-all] [--revision <sha>]
 //
+// `--journeys` also takes any check that inventory.json has in a batch, by name, to repeat one nightly check alone.
+//
 // `--batch <name>[,<name>]` runs those batches of inventory.json instead (step 3, the nightly run). Each check gets the same
 // treatment as a journey, and its owner from the inventory is in the summary.
 //
@@ -84,11 +86,33 @@ async function freePort() {
   return port;
 }
 
+/** The failures of a check that collects them and prints a JSON summary, without what was compared: that can be page content. */
+function collected(output) {
+  const lines = output.split("\n").map((line) => line.trimEnd());
+  for (let start = lines.length - 1; start >= 0; start--) {
+    if (!lines[start].startsWith("{")) continue;
+    const end = lines[start] === "{" ? lines.indexOf("}", start) : start;
+    try {
+      const summary = JSON.parse(lines.slice(start, end + 1).join("\n")), list = summary.failures ?? summary.faults;
+      if (Array.isArray(list)) return list.map((item) => (typeof item === "string" ? item : item?.name ?? item?.check ?? item?.message)).filter((item) => typeof item === "string" && item);
+    } catch { /* not a summary */ }
+  }
+  return [];
+}
+
+/** One line that says what failed: the first collected failure, the first error with its place, or the last line that has words. */
 export function firstFailure(output) {
+  const found = collected(output);
+  if (found.length) return `${found.length} failure${found.length === 1 ? "" : "s"}, first: ${found[0].replace(/\s+/g, " ")}`.slice(0, 400);
   const lines = output.split("\n").map((line) => line.trim()).filter(Boolean);
   const named = lines.find((line) => /^(AssertionError|Error|TypeError|TimeoutError|(locator|page|browser\w*|frame\w*)\.\w+:)/.test(line)
     || /\bError\b.*:/.test(line));
-  return (named ?? lines.at(-1) ?? "no output").slice(0, 400);
+  if (named?.endsWith(":")) {
+    // The values that follow stay in the log. The line of the check that compared them is enough to find it.
+    const place = lines.slice(lines.indexOf(named)).map((line) => /^at .*?([\w-]+\.mjs:\d+)/.exec(line)?.[1]).find(Boolean);
+    return `${named.slice(0, 340)}${place ? ` at ${place}` : ""}`;
+  }
+  return (named ?? lines.findLast((line) => /[A-Za-z]{2}/.test(line)) ?? (lines.length ? "failed without a message" : "no output")).slice(0, 400);
 }
 
 export function childEnv(parent, name, extra) {
@@ -230,9 +254,10 @@ export async function main(argv = process.argv.slice(2)) {
   if (!values.evidence) throw new Error("--evidence <dir> is required");
   const evidence = resolve(values.evidence);
   if (values.batch && values.journeys) throw new Error("--batch and --journeys cannot be used together");
-  const rows = values.batch ? batchRows(values.batch.split(","), JSON.parse(readFileSync(join(HERE, "inventory.json"), "utf8")).scripts) : new Map();
+  const inventory = JSON.parse(readFileSync(join(HERE, "inventory.json"), "utf8")).scripts;
+  const rows = values.batch ? batchRows(values.batch.split(","), inventory) : new Map();
   const selected = values.batch ? [...rows.keys()] : values.journeys ? values.journeys.split(",") : JOURNEYS;
-  const unknown = values.batch ? [] : selected.filter((name) => !JOURNEYS.includes(name));
+  const unknown = values.batch ? [] : selected.filter((name) => !JOURNEYS.includes(name) && !inventory.some((row) => row.batch && row.script === `${name}-browser-check.mjs`));
   if (unknown.length) throw new Error(`unknown journeys: ${unknown.join(", ")}`);
   const force = values["force-failure"];
   if (force && !selected.includes(force)) throw new Error("--force-failure must name a selected journey");
