@@ -9,8 +9,15 @@
   "file": "tm-explainer-claim-review-1.0.0.json",
   "source": 2,
   "chosenBy": "hand",
-  "reason": "Two versions were declared when this record was built, and no recorded study measured either of them. This one is described because a recorded check of its input and output was run on it. The newer version keeps the same findings and also checks the name of the other party in a draft.",
-  "others": [{"file":"tm-explainer-claim-review-1.1.0.json","example":"tm-explainer-claim-review-1.1.0-example.json"}],
+  "reason": "Seven versions were declared when this record was built. No recorded study measured tm-explainer-claim-review-1.1.0 or this one. This one is described because a recorded check of its input and output was run on it. The newer version keeps the same findings and also checks the name of the other party in a draft. The other versions do not explain an alert. They test the checker, or compare it with the work of analysts.",
+  "others": [
+   {"file":"tm-explainer-claim-review-1.1.0.json","example":"tm-explainer-claim-review-1.1.0-example.json"},
+   {"file":"tm-grounding-eval-1.0.0.json","example":"tm-grounding-eval-1.0.0-example.json"},
+   {"file":"tm-grounding-eval-1.1.0.json","example":"tm-grounding-eval-1.1.0-example.json"},
+   {"file":"tm-review-metrics-checker-robustness-1.0.0.json","example":"tm-review-metrics-checker-robustness-1.0.0-example.json"},
+   {"file":"tm-review-metrics-review-log-1.0.0.json","example":"tm-review-metrics-review-log-1.0.0-example.json"},
+   {"file":"tm-review-metrics-typology-1.0.0.json","example":"tm-review-metrics-typology-1.0.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/tm_claim_review.py","entry":"gefi_quant.tm_claim_review.explain_alert_with_claim_review"}
  },
  "question": {
@@ -124,6 +131,47 @@
     {"text":"Treating an accepted draft as verified: acceptance means no declared pattern matched.","source":5,"place":"prohibitedUses[1]"},
     {"text":"Use on real customer data, or in a production or automated workflow, without separate authorization.","source":5,"place":"prohibitedUses[2]"}
    ]
+  },
+  {
+   "versions": ["tm-grounding-eval-1.0.0","tm-grounding-eval-1.1.0"],
+   "items": [
+    {"text":"Reporting the rates as checker accuracy on real analyst drafts.","source":6,"place":"prohibitedUses[0]"},
+    {"text":"Tuning the checker on a set and then reporting the same set as held out.","source":6,"place":"prohibitedUses[1]"},
+    {"text":"Sharing the result where the case text itself may not be shared.","source":6,"place":"prohibitedUses[2]"},
+    {"text":"Closing, escalating, filing or changing an alert on the result.","source":6,"place":"prohibitedUses[3]"},
+    {"text":"Accepting a checker, mapping or analyst process for use on these rates. No acceptance threshold is registered.","source":6,"place":"prohibitedUses[4]"},
+    {"text":"Use on real alerts, analyst records or personal data without separate authorization.","source":6,"place":"prohibitedUses[5]"}
+   ]
+  },
+  {
+   "versions": ["tm-review-metrics-1.0.0"],
+   "items": [
+    {"text":"Reporting the detection rates as checker recall on real drafts.","source":8,"place":"prohibitedUses[0]"},
+    {"text":"Tuning the checker on these probes and then reporting the same probes as a held-out result.","source":8,"place":"prohibitedUses[1]"},
+    {"text":"Closing, escalating, filing or changing an alert on the result.","source":8,"place":"prohibitedUses[2]"},
+    {"text":"Accepting a checker, mapping or analyst process for use on these rates. No acceptance threshold is registered.","source":8,"place":"prohibitedUses[3]"},
+    {"text":"Use on real alerts, analyst records or personal data without separate authorization.","source":8,"place":"prohibitedUses[4]"}
+   ]
+  },
+  {
+   "versions": ["tm-review-metrics-1.0.0"],
+   "items": [
+    {"text":"Ranking, paying or disciplining analysts on the time or correction figures.","source":9,"place":"prohibitedUses[0]"},
+    {"text":"Using the actions as automatic retraining input.","source":9,"place":"prohibitedUses[1]"},
+    {"text":"Closing, escalating, filing or changing an alert on the result.","source":9,"place":"prohibitedUses[2]"},
+    {"text":"Accepting a checker, mapping or analyst process for use on these rates. No acceptance threshold is registered.","source":9,"place":"prohibitedUses[3]"},
+    {"text":"Use on real alerts, analyst records or personal data without separate authorization.","source":9,"place":"prohibitedUses[4]"}
+   ]
+  },
+  {
+   "versions": ["tm-review-metrics-1.0.0"],
+   "items": [
+    {"text":"Reporting the scores as the accuracy of a trained typology classifier.","source":10,"place":"prohibitedUses[0]"},
+    {"text":"Treating a predicted typology as a legal or criminal finding.","source":10,"place":"prohibitedUses[1]"},
+    {"text":"Closing, escalating, filing or changing an alert on the result.","source":10,"place":"prohibitedUses[2]"},
+    {"text":"Accepting a checker, mapping or analyst process for use on these rates. No acceptance threshold is registered.","source":10,"place":"prohibitedUses[3]"},
+    {"text":"Use on real alerts, analyst records or personal data without separate authorization.","source":10,"place":"prohibitedUses[4]"}
+   ]
   }
  ],
  "limits": {
@@ -150,11 +198,16 @@
   ]
  },
  "sources": [
-  {"path":"research/transaction-monitoring-explainer/RESEARCH.md","sha256":"dc5e021385a2d5307b1ec51bb96dfd31777c2c294a39a2fc858f8b85c5864855"},
+  {"path":"research/transaction-monitoring-explainer/RESEARCH.md","sha256":"be01a94c4646a92e2df8a72939fb637cf5a212745e361766019dbe65b62fa8a4"},
   {"path":"platform/apps/web/src/lib/site/use-cases.ts","sha256":"7817629423aa53c05037a62aaf74754b316da9f42b1cb6a7dddc5f9321988836"},
   {"path":"platform/services/quant-engine/declarations/tm-explainer-claim-review-1.0.0.json","sha256":"6d7aa9225683924b0b35ed3c7f3affd2e412464c3d038d295efd9318707c44ed"},
   {"path":"platform/services/quant-engine/declarations/tm-explainer-claim-review-1.0.0-example.json","sha256":"80df6c4596591b19ea506b85fa59a99eb7c3bcfca9366cff633530469912b3d1"},
   {"path":"platform/services/quant-engine/TM-CLAIM-DECLARATION-HANDOFF.md","sha256":"5f1603d9154f15abd289fe20a3e994f3ba942b322855aa0b060c6d78c0396630"},
-  {"path":"platform/services/quant-engine/declarations/tm-explainer-claim-review-1.1.0.json","sha256":"c3578a9d0e8766666e4adde69e7d10fab66f8de2712debe498e40e103dcc4a2e"}
+  {"path":"platform/services/quant-engine/declarations/tm-explainer-claim-review-1.1.0.json","sha256":"c3578a9d0e8766666e4adde69e7d10fab66f8de2712debe498e40e103dcc4a2e"},
+  {"path":"platform/services/quant-engine/declarations/tm-grounding-eval-1.0.0.json","sha256":"c0deb1664766494d5c6ec2c0747c1b51c40423ac7bcd0af8761fa52738d8b908"},
+  {"path":"platform/services/quant-engine/declarations/tm-grounding-eval-1.1.0.json","sha256":"5412b9ee76b31fb0fe3dc638425722aa4e046e2b25ef4d88f69fc0733b8b1be8"},
+  {"path":"platform/services/quant-engine/declarations/tm-review-metrics-checker-robustness-1.0.0.json","sha256":"c67cfed5a3322bc4d77d249026b7fb06aefda46d3006a592c068801c736134c6"},
+  {"path":"platform/services/quant-engine/declarations/tm-review-metrics-review-log-1.0.0.json","sha256":"b2a335d1c0caaee6e3dfabca13827b0489d99fed1a421cec37518baee32816ec"},
+  {"path":"platform/services/quant-engine/declarations/tm-review-metrics-typology-1.0.0.json","sha256":"4ff62549851e37ccd6896bdab7cddf531ffa9826ce01129e53e8dd1e48135a01"}
  ]
 }

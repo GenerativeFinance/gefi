@@ -1,4 +1,5 @@
 import postgres from "postgres";
+import { CONNECTION_LIMITS, connectionLimits, type ConnectionLimits } from "./connection-limits";
 import { createMemoryStore, type MemoryStore } from "./index";
 import { personalUnitOfWork, type PersonalUnitOfWork } from "./personal-repository";
 
@@ -98,12 +99,40 @@ const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpda
 export const repositoryRules = { tables, appendOnly,
   operatorOnly: new Set<Key>([...projectAuthority, "users", ...memberAuthority, "billingProducts", "modelPrivacyPolicies"]) } as const;
 
-export function postgresRepository(connectionString: string): Repository {
-  const client = postgres(connectionString, { max: 10, transform: { column: postgres.camel.column } });
+/** One turn at a time for each tenant, in the order asked. PostgreSQL lets one transaction of a tenant run at a time anyway, so a
+ * second one would only hold a connection while it waits for the lock, and enough of them would leave none for other tenants.
+ * Waiting here ends after the same time as waiting for the lock, and with the same error, so the caller hears "try again". */
+export function tenantTurns(waitMs = CONNECTION_LIMITS.waitForLock) {
+  const last = new Map<string, Promise<void>>();
+  return async <T>(tenantId: string, work: () => Promise<T>): Promise<T> => {
+    const tenant = tenantId.toLowerCase(), before = last.get(tenant);
+    let done!: () => void;
+    const mine = new Promise<void>(resolve => { done = resolve; });
+    last.set(tenant, mine);
+    try {
+      if (before) await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(Object.assign(new Error("tenant_turn_timeout"), { code: "55P03" })), waitMs);
+        void before.then(() => { clearTimeout(timer); resolve(); });
+      });
+      return await work();
+    } finally {
+      // One that stopped waiting passes the turn on only when it would have had it, so nobody overtakes the one at work.
+      void Promise.resolve(before).then(() => {
+        done();
+        if (last.get(tenant) === mine) last.delete(tenant);
+      });
+    }
+  };
+}
+export type TenantTurns = ReturnType<typeof tenantTurns>;
+
+export function postgresRepository(connectionString: string, limits: ConnectionLimits = CONNECTION_LIMITS): Repository {
+  const client = postgres(connectionString, { max: 10, connection: connectionLimits(limits), transform: { column: postgres.camel.column } });
+  const turn = tenantTurns(limits.waitForLock);
   const unitOfWork = (writable: ReadonlySet<Key>) =>
     async <T>(tenantId: string | null, work: (state: MemoryStore, provision: ProvisionInvitedUser, objects: UploadObjects) => Promise<T>): Promise<T> => {
       if (!tenantId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId)) throw new Error("tenant_required");
-      const result = await client.begin("isolation level read committed", async (sql) => {
+      const result = await turn(tenantId, () => client.begin("isolation level read committed", async (sql) => {
         // All writers for one tenant serialize, including different API processes.
         // READ COMMITTED snapshots are acquired AFTER the lock is held.
         await sql`select pg_advisory_xact_lock(hashtextextended(${tenantId}::uuid::text, 59))`;
@@ -185,7 +214,7 @@ export function postgresRepository(connectionString: string): Repository {
           }
         }
         return value;
-      });
+      }));
       return result as T;
     };
   return {
@@ -194,7 +223,7 @@ export function postgresRepository(connectionString: string): Repository {
     administer: unitOfWork(administered),
     administerMembers: unitOfWork(memberAdministered),
     withUploadObjects: (tenantId, work) => unitOfWork(new Set())(tenantId, (state, _provision, objects) => work(state, objects)),
-    personal: personalUnitOfWork(client),
+    personal: personalUnitOfWork(client, turn),
     async close() { await client.end(); },
   };
 }

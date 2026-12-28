@@ -1321,7 +1321,7 @@ function View({ v }: { v: Values }) {
                           <br />
                           None
                           <br />
-                          <span style={st.muted}>#1257, row 6: a proposal, not decided, checked on 24 Dec 2026.</span>
+                          <span style={st.muted}>Decided by the owner on 25 Dec 2026 (#1257, row 6): it waits for a group of institutions backed by a buyer. Counsel has not reviewed this.</span>
                         </li>
                       </ul>
                     </>

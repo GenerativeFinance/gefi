@@ -14,7 +14,7 @@ const tenant = 'synthetic-disclosure', project = 'lineage-project';
 const modelId = '00000000-0000-4000-8000-000000000080';
 const subjects: Record<string, string> = { author: 'github|1481', reviewer: 'github|1482', recipient: 'github|1483', outsider: 'github|1484' };
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
-async function fixture({ planner = true, backend = true, missingRisk = false } = {}) {
+async function fixture({ planner = true, backend = true, missingRisk = false, contradiction = false } = {}) {
     const state = createMemoryStore(), createdAt = new Date('2026-12-08T00:00:00Z');
     for (const [id, subject] of Object.entries(subjects)) {
         state.users.push({ id, email: `${id}@example.invalid`, displayName: id, identitySubject: subject, disabledAt: null, createdAt });
@@ -35,7 +35,9 @@ async function fixture({ planner = true, backend = true, missingRisk = false } =
     await put('prior_filing', GroundingPayload.parse(worked.expected.priorFilingPayload), 'prior_filing');
     await put('requirements', basic([{ id: 'sections', metric: 'fixture_sections', value: '1', unit: 'requirement_count', currency: null, basis: 'requirement', severity: 'normal', missingReason: null, qualifiers: [] }]), 'requirements');
     if (!missingRisk)
-        await put('risk', basic([{ id: 'risk', metric: 'fixture_risk', value: '1', unit: 'risk_indicator', currency: null, basis: 'historical', severity: 'normal', missingReason: null, qualifiers: [] }]), 'risk');
+        await put('risk', basic([{ id: 'risk', metric: 'fixture_risk', value: '1', unit: 'risk_indicator', currency: null, basis: 'historical', severity: 'normal', missingReason: null, qualifiers: [] },
+            // Same figure, period, unit and quantity as the approved financials, with another value.
+            ...(contradiction ? [{ ...original.facts.find(f => f.id === 'current-net_income')!, value: '1' }] : [])]), 'risk');
     async function put(id: string, payload: GroundingPayload, role: string) {
         sources.set(id, await sourceBundle(tenant, project, id, payload, { evidenceRole: role, reviewed: true, jurisdiction: 'CH', filingType: 'annual', requirementsVersion: 'fixture-v1', effectiveFrom: '2026-01-01', effectiveUntil: '2027-01-01' }));
     }
@@ -189,6 +191,13 @@ it('unreviewed draft export stays DRAFT and author cannot manufacture its review
     expect(r.status).toBe(403);
     const exported = await (await f.exportTo(d.draftId, false)).json();
     expect(exported).toMatchObject({ watermark: 'DRAFT', status: 'draft', distribution: 'not_performed' });
+});
+it('refuses approval while the risk source contradicts the approved financials', async () => {
+    const f = await fixture({ contradiction: true }), { draftId } = await f.generate();
+    const refused = await f.approve(draftId);
+    expect([refused.status, await refused.json()]).toEqual([409, { error: 'contradictory_evidence' }]);
+    expect(f.state.groundedRecords.some(r => r.kind === 'review')).toBe(false);
+    expect((await f.exportTo(draftId)).status).toBe(409);
 });
 it('reads a draft waiting for risk evidence and refuses approval before recording a decision', async () => {
     const f = await fixture({ missingRisk: true });

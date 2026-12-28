@@ -109,7 +109,8 @@ try {
     await home.focus();
     await page.keyboard.press("Enter");
     await page.waitForURL(`${base}/home`);
-    // The failure is gone at once. Home is rendered for each request (its layout reads the deployment's mode, #1293), so its
+    await page.locator('[data-recovery]:not([data-recovery="loading"])').first().waitFor({ state: "detached" }); // The address changes before the page does.
+    // The failure is gone by then. Home is rendered for each request (its layout reads the deployment's mode, #1293), so its
     // loading status may stand there first; it must then make way for the page. The message names what else it saw.
     const seen = await page.locator("[data-recovery]").evaluateAll((list) => list.map((node) => node.dataset.recovery));
     assert.deepEqual(seen.filter((state) => state !== "loading"), []);
