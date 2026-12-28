@@ -11942,5 +11942,268 @@
         }
       }
     }
+  },
+  {
+    "id": "filing-language-110-2026-12-28",
+    "modelDefinitionId": "model-sentiment-from-filings",
+    "producer": "gefi_quant.filing_sentiment_110.analyse_filing",
+    "fixtureSha256": "0fc8e56a158b765e2ce7e1a4a48cd9ef2bcbec8184188203686c0c315f20cad2",
+    "protocolDigest": "07717aee81818133312f92021655f6c7d8c649c0d91c422c15e895f29f1ce1dc",
+    "population": [
+      "a_curly_apostrophe",
+      "a_decimal_point_ends_no_sentence",
+      "a_heading_and_an_empty_line",
+      "a_line_break_ends_no_sentence",
+      "a_negation_of_a_negative_word",
+      "a_report_twice",
+      "a_scan_with_few_letters",
+      "a_section_that_is_damaged",
+      "a_sign_outside_the_basic_plane",
+      "a_term_across_two_sentences",
+      "a_text_without_words",
+      "a_word_in_two_lists",
+      "an_abbreviation",
+      "an_amendment",
+      "an_end_sign_before_a_closing_quote",
+      "an_older_report_that_cannot_be_read",
+      "another_language",
+      "four_words_are_looked_at",
+      "no_older_report",
+      "no_word_of_either_tone",
+      "not_four_words_before",
+      "not_in_the_sentence_before",
+      "proof_required_blocked",
+      "the_latest_older_report",
+      "three_sentences",
+      "two_older_reports_at_the_same_time",
+      "two_terms_that_share_a_word"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "computationStatus": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "aggregates.netTone": {
+        "unit": "tone from -1 to 1",
+        "denominator": 5
+      },
+      "previousComparison.netToneChange": {
+        "unit": "tone from -1 to 1",
+        "denominator": 6
+      },
+      "aggregates.per1000Words": {
+        "unit": "terms per 1,000 words",
+        "denominator": 1
+      },
+      "aggregates.per1000Words.negative": {
+        "unit": "terms per 1,000 words",
+        "denominator": 1
+      },
+      "aggregates.per1000Words.positive": {
+        "unit": "terms per 1,000 words",
+        "denominator": 2
+      },
+      "aggregates.sourceCoverage": {
+        "unit": "fraction of the signs",
+        "denominator": 3
+      },
+      "aggregates.termCounts.forward_looking": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "aggregates.termCounts.litigious": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "aggregates.termCounts.negative": {
+        "unit": "count",
+        "denominator": 11
+      },
+      "aggregates.termCounts.positive": {
+        "unit": "count",
+        "denominator": 9
+      },
+      "aggregates.termCounts.uncertainty": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "aggregates.words": {
+        "unit": "count",
+        "denominator": 4
+      },
+      "previousComparison.termCountChange": {
+        "unit": "count",
+        "denominator": 2
+      },
+      "previousComparison.termCountChange.forward_looking": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "previousComparison.termCountChange.litigious": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "previousComparison.termCountChange.negative": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "previousComparison.termCountChange.positive": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "previousExcluded.futureOrSimultaneous": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "previousExcluded.otherIssuer": {
+        "unit": "count",
+        "denominator": 1
+      },
+      "sections.0.spans": {
+        "unit": "count",
+        "denominator": 5
+      },
+      "measurementStatus": {
+        "unit": "calculation outcome",
+        "denominator": 3
+      },
+      "previousComparison.relation": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "previousComparison.status": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "sections.0.reason": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "sections.1.reason": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "sections.1.status": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "spans.0.evidence.0.negated": {
+        "unit": "calculation outcome",
+        "denominator": 2
+      },
+      "spans.1.evidence.0.negated": {
+        "unit": "calculation outcome",
+        "denominator": 1
+      },
+      "previousComparison": {
+        "unit": "no earlier filing",
+        "denominator": 1
+      },
+      "previousComparison.filingId": {
+        "unit": "named filing",
+        "denominator": 3
+      },
+      "previousComparison.version": {
+        "unit": "named filing",
+        "denominator": 1
+      },
+      "spans.0.end": {
+        "unit": "place in the text",
+        "denominator": 6
+      },
+      "spans.0.evidence.0.end": {
+        "unit": "place in the text",
+        "denominator": 1
+      },
+      "spans.0.evidence.0.start": {
+        "unit": "place in the text",
+        "denominator": 3
+      },
+      "spans.0.start": {
+        "unit": "place in the text",
+        "denominator": 4
+      },
+      "spans.1.end": {
+        "unit": "place in the text",
+        "denominator": 2
+      },
+      "spans.1.evidence.0.end": {
+        "unit": "place in the text",
+        "denominator": 1
+      },
+      "spans.1.evidence.0.start": {
+        "unit": "place in the text",
+        "denominator": 1
+      },
+      "spans.1.start": {
+        "unit": "place in the text",
+        "denominator": 3
+      },
+      "spans.3.end": {
+        "unit": "place in the text",
+        "denominator": 1
+      },
+      "spans.3.start": {
+        "unit": "place in the text",
+        "denominator": 1
+      },
+      "spans.0.evidence.0.term": {
+        "unit": "text",
+        "denominator": 1
+      },
+      "spans.0.quote": {
+        "unit": "text",
+        "denominator": 2
+      },
+      "spans.1.quote": {
+        "unit": "text",
+        "denominator": 1
+      },
+      "spans.3.evidence.0.term": {
+        "unit": "text",
+        "denominator": 1
+      },
+      "spans.0.label": {
+        "unit": "label of the sentence",
+        "denominator": 2
+      },
+      "spans.1.label": {
+        "unit": "label of the sentence",
+        "denominator": 1
+      },
+      "spans.2.label": {
+        "unit": "label of the sentence",
+        "denominator": 1
+      },
+      "spans.3.label": {
+        "unit": "label of the sentence",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "761c6bfb83fa7d9fb303a9d2d479af8da818068ee458a832161bb9a653786b2a",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M03",
+      "algorithmVersion": "filing-sentiment-1.1.0",
+      "unitlessOutcomes": {
+        "a_word_in_two_lists": {
+          "errorCode": "AMBIGUOUS_TERM",
+          "field": "rose"
+        },
+        "a_report_twice": {
+          "errorCode": "DUPLICATE_FILING",
+          "field": "previousFilings.1"
+        }
+      }
+    }
   }
 ]

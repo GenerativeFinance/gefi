@@ -617,3 +617,43 @@ describe("output rule of trade-doc-recon-1.2.0 (#126)", () => {
     expect(() => check(usual, { exportStatus: "approved" })).toThrow();
   });
 });
+
+describe("output rule of filing-sentiment-1.1.0 (#116)", () => {
+  const { cases } = JSON.parse(readFileSync(new URL("../../../services/quant-engine/tests/reference_studies/filing-language-110-2026-12-28-observed.json", import.meta.url), "utf8"));
+  const recorded = (id: string) => cases.find((entry: { id: string }) => entry.id === id);
+  const check = (id: string, change: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => checkedOutput("filing-sentiment-1_1_0", "filing-sentiment-1.1.0", { ...recorded(id).input, ...request }, { ...recorded(id).observed, ...change });
+  const usual = "three_sentences", { filing, spans, previousComparison } = recorded(usual).observed;
+
+  it.each([
+    [usual, "passed", "valuation_output_recorded"],
+    ["a_sign_outside_the_basic_plane", "passed", "valuation_output_recorded"],
+    ["a_section_that_is_damaged", "passed", "valuation_output_recorded"],
+    ["the_latest_older_report", "passed", "valuation_output_recorded"],
+    ["another_language", "inconclusive", "no_section_could_be_read"],
+    ["a_scan_with_few_letters", "inconclusive", "no_section_could_be_read"],
+    ["proof_required_blocked", "blocked", "UNSUPPORTED_CAPABILITY"],
+  ])("reads %s as %s", (id, status, reason) => {
+    expect(check(id)).toEqual({ status, reason });
+  });
+
+  it.each([
+    ["another version", { modelVersion: "filing-sentiment-1.0.0" }],
+    ["another filing", { filing: { ...filing, id: "report-3" } }],
+    ["another word list", { lexicon: { id: "made-up-words", version: "2" } }],
+    ["a section that is left out", { sections: [] }],
+    ["a text without a section that was read", { measurementStatus: "abstained" }],
+    ["a sentence that is not in the text", { spans: [{ ...spans[0], quote: "Revenue fell." }] }],
+    ["a word outside its sentence", { spans: [{ ...spans[0], evidence: spans[1].evidence }] }],
+    ["a comparison with a filing that was not supplied", { previousComparison: { ...previousComparison, version: 2 } }],
+    ["a comparison that is left out", { previousComparison: null }],
+    ["a filing that is not counted", { previousExcluded: { futureOrSimultaneous: 1, otherIssuer: 0 } }],
+  ])("refuses %s", (_label, change) => {
+    expect(() => check(usual, change)).toThrow("valuation_output_identity_mismatch");
+  });
+
+  it("refuses a comparison with a later filing, and a probability", () => {
+    const { previousFilings } = recorded(usual).input;
+    expect(() => check(usual, {}, { previousFilings: [{ ...previousFilings[0], publishedAt: "2027-01-01T00:00:00Z" }] })).toThrow("valuation_output_identity_mismatch");
+    expect(() => check(usual, { classProbabilities: { positive: 0.9 } })).toThrow();
+  });
+});

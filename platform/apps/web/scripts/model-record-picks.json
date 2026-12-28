@@ -76,7 +76,7 @@
    }
   },
   "GF-M03": {
-   "version": {"file":"filing-sentiment-1.0.0.json","chosenBy":"only"},
+   "version": {"file":"filing-sentiment-1.1.0.json","chosenBy":"admitted","others":["filing-sentiment-1.0.0.json"]},
    "outputs": [
     {"path":"aggregates.netTone","label":"Net tone of the text","kind":"number","unit":"units.netTone"},
     {"path":"spans","label":"Sentences marked, each with its evidence words","kind":"rows"},
@@ -91,22 +91,22 @@
    ],
    "method": {
     "give": "You give the text of a filing by section, a word list with categories, and earlier filings of the same company if you have them.",
-    "does": "The calculation marks each sentence that holds a listed word and keeps the exact place of the word. A negation shortly before a positive word turns it into a negative one. Sections that cannot be read are left out with a reason.",
+    "does": "The calculation marks each sentence that holds a listed word and keeps the exact place of the word. A negation shortly before a positive word in the same sentence turns it into a negative one. Sections that cannot be read are left out with a reason.",
     "get": "You get the marked sentences with their evidence words, the counts for each category, the net tone and the share of the text that was measured.",
     "rules": [
-     {"file":"platform/services/quant-engine/declarations/filing-sentiment-1.0.0.json","quote":"(positive-negative)/(positive+negative) in [-1,+1]; null when no tone hit.","at":"units.netTone"},
-     {"file":"platform/services/quant-engine/declarations/filing-sentiment-1.0.0.json","quote":"1000*category hit count/ASCII-token count; null if no token.","at":"units.per1000Words"},
-     {"file":"platform/services/quant-engine/SESSION09-GF-M01-M08-HANDOFF.md","quote":"A negation within negationWindow tokens before a positive term flips it to negative."}
+     {"file":"platform/services/quant-engine/declarations/filing-sentiment-1.1.0.json","quote":"Positive minus negative terms, divided by both together: from -1 to 1.","at":"units.netTone"},
+     {"file":"platform/services/quant-engine/declarations/filing-sentiment-1.1.0.json","quote":"A sentence ends at . ! or ? before a space, and at an empty line.","at":"limitations[1]"},
+     {"file":"platform/services/quant-engine/declarations/filing-sentiment-1.1.0.json","quote":"A negation turns only positive words, and only within the stated number of words before them.","at":"limitations[2]"}
     ]
    },
    "example": {
-    "file": "platform/services/quant-engine/declarations/filing-sentiment-1.0.0-example.json",
+    "file": "platform/services/quant-engine/declarations/filing-sentiment-1.1.0-example.json",
     "inputs": [{"path":"filing.sections[0].text","label":"Text of the section","kind":"text"}],
     "outputs": [
-     {"path":"aggregates.termCounts.positive","label":"Positive words counted","kind":"count","unit":"units.counts","words":"Integer non-overlapping longest-token lexicon hits"},
-     {"path":"aggregates.termCounts.negative","label":"Negative words counted","kind":"count","unit":"units.counts","words":"Integer non-overlapping longest-token lexicon hits"}
+     {"path":"aggregates.termCounts.positive","label":"Positive words counted","kind":"count","unit":"units.counts","words":"Counts are whole numbers of terms."},
+     {"path":"aggregates.termCounts.negative","label":"Negative words counted","kind":"count","unit":"units.counts","words":"Counts are whole numbers of terms."}
     ],
-    "origin": {"at":"scope"}
+    "origin": {"at":"input.lexicon.id"}
    }
   },
   "GF-M04": {

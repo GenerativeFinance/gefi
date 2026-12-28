@@ -72,6 +72,7 @@ function Scalar({ node, id, text, onText, label, describedBy, invalid }: { node:
       : node.values.map(value => <option key={String(value)} value={String(value)}>{optionText(value)}</option>)}
   </select>;
   if (node.kind === "json") return <textarea {...shared} rows={5} spellCheck={false} onChange={event => onText(event.currentTarget.value)} />;
+  if (node.kind === "text" && node.long) return <textarea {...shared} rows={8} onChange={event => onText(event.currentTarget.value)} />;
   const shape = node.kind !== "text" ? undefined : node.format === "date" ? "YYYY-MM-DD" : node.shape;
   return <input {...shared} type="text" autoComplete="off" spellCheck={false} placeholder={shape} onChange={event => onText(event.currentTarget.value)} />;
 }

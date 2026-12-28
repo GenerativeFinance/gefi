@@ -538,8 +538,8 @@ test("codes, types and values are printed in plain words with the recorded digit
   const nameOf = (id, text) => entryName(record(id), record(id).units.items.find((item) => item.text === text));
   assert.equal(nameOf("GF-M72", "hours"), "lookback hours");
   assert.equal(nameOf("GF-M14", "integer minutes"), "latency");
-  const [tone] = record("GF-M03").method.rules;
-  assert.deepEqual([entryName(record("GF-M03"), tone), tone.text.slice(0, 19)], ["net tone", "(positive-negative)"], "a formula that needs its name");
+  const share = record("GF-M09").method.rules.find((rule) => rule.place.endsWith("concentration"));
+  assert.deepEqual([entryName(record("GF-M09"), share), share.text.slice(0, 19)], ["concentration", "vendor annual spend"], "a formula that needs its name");
   assert.deepEqual(record("GF-M31").limits.items.map((item) => entryName(record("GF-M31"), item)).filter(Boolean), [], "a text in a list has no name");
   assert.equal(entryName(record("GF-M76"), record("GF-M76").units.items[0]), null, "a text in a written note has no name");
   assert.equal(entryName(record("GF-M12"), record("GF-M12").resultLimits[0]), "not claimed");

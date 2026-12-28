@@ -204,6 +204,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "95f6aefd8c190877bc88a8ec2ef2d9cf1624b705a3326fed9a153a8ddeaf6f4b",
     dependencies: ["cap_table", "debt", "discounting"],
   },
+  "filing-sentiment-1_1_0": {
+    sourceRevision: "61d787a315a1883012273075efe56de12951be94",
+    definitionId: "model-sentiment-from-filings", module: "filing_sentiment_110", entry: "analyse_filing", tag: "filing-sentiment-1.1.0",
+    declarationDigest: "14decd3fdce61f44da543f68393a6ae05414002ca29456fb8ded0efbac256977",
+    dependencies: ["filing_sentiment", "forecast_common", "reference_common"],
+  },
   "trade-doc-recon-1_2_0": {
     sourceRevision: "61d787a315a1883012273075efe56de12951be94",
     definitionId: "model-trade-finance-doc-ai", module: "trade_doc_120", entry: "reconcile_documents", tag: "trade-doc-recon-1.2.0",
@@ -436,6 +442,8 @@ const moduleHashes: Record<string, string> = {
   trade_doc_presentation: "f44421e3faf3303d5d0492eb8b0fbb6f66a62720db8c08eefa3789a75ba59cb6",
   trade_doc_recon: "246503bb28185a6d2e2162030ac53611960001d1f0d209924c38e3d68f992e45",
   trade_doc_120: "7bb6e7cb34b5f1658e87de499838c8dc996839c770ddfafcebde2411a72bb962",
+  filing_sentiment: "f01d4fe03546bf66e92eec0f997a6f0ee81d4fe34f65ad3d8542b1286d2cc06b",
+  filing_sentiment_110: "b3e336e02d4c81e3925be6de3068f5d51086b5cab65122d6f6430276dacf63f8",
   dated_returns: "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
   securitization: "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e",
   securitization_120: "511db86e3b525dbde82288689d905e93bfd9c9937ac664caa1e01db69d5392a3",

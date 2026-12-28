@@ -101,6 +101,14 @@ const tradingOutput = z.object({ modelVersion: z.string(), input: z.record(z.str
   z.object({ model: z.literal("GF-M61"), signalStatus: z.enum(["computed_provisional", "suspended"]) }),
   z.object({ model: z.literal("GF-M65"), computationStatus: z.literal("computed_provisional"), executionStatus: z.literal("simulated_no_orders_transmitted") })]));
 
+// GF-M03 counts the words of a supplied list in filing texts. It gives no probability and no forecast.
+const filingWordsRequest = z.looseObject({ filing: z.looseObject({ issuerId: z.string(), publishedAt: z.string(), sections: z.array(z.looseObject({ id: z.string(), text: z.string() })) }),
+  lexicon: z.looseObject({ id: z.string(), version: z.string() }), previousFilings: z.array(z.looseObject({ id: z.string(), issuerId: z.string(), version: z.number(), publishedAt: z.string() })) });
+const filingWordsPlace = z.looseObject({ start: z.number(), end: z.number(), quote: z.string() });
+const filingWords = z.looseObject({ model: z.literal("GF-M03"), modelVersion: z.string(), computationStatus: z.literal("completed"), measurementStatus: z.enum(["measured", "abstained"]), classProbabilities: z.null(),
+  filing: z.looseObject({}), lexicon: z.looseObject({ id: z.string(), version: z.string() }), sections: z.array(z.looseObject({ sectionId: z.string(), status: z.enum(["measured", "abstained"]) })),
+  spans: z.array(filingWordsPlace.extend({ sectionId: z.string(), evidence: z.array(filingWordsPlace) })), previousComparison: z.looseObject({ filingId: z.string(), version: z.number() }).nullable(),
+  previousExcluded: z.looseObject({ futureOrSimultaneous: z.number(), otherIssuer: z.number() }) });
 // GF-M13 compares document texts for a person. It never approves an export and makes no statement about compliance.
 const tradeComparisonRequest = z.looseObject({ bundleId: z.string(), informationCutoff: z.string(), ruleSet: z.looseObject({ ruleSetId: z.string(), version: z.string(), checks: z.array(z.looseObject({ ruleId: z.string() })) }),
   documents: z.array(z.looseObject({ documentId: z.string(), receivedDate: z.string() })) });
@@ -281,6 +289,24 @@ export function checkedOutput(versionId: string, tag: string, input: Record<stri
     }
     // The days after a payment that cannot be met are not calculated, so the run did not reach the end of the horizon.
     return unmet ? { status: "blocked", reason: result.computationStatus } as const : { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (versionId === "filing-sentiment-1_1_0") {
+    const refusal = proofRefusal.safeParse(output);
+    if (refusal.success && refusal.data.modelVersion === tag) return { status: "blocked", reason: refusal.data.code } as const;
+    const result = filingWords.parse(output), { filing: { sections, ...filing }, lexicon, previousFilings } = filingWordsRequest.parse(input);
+    // The model counts places in Unicode code points, and a JavaScript text does not.
+    const texts = new Map(sections.map(({ id, text }) => [id, [...text]])), quoted = (id: string, at: { start: number; end: number; quote: string }) => texts.get(id)?.slice(at.start, at.end).join("") === at.quote;
+    const earlier = previousFilings.filter(({ issuerId, publishedAt }) => issuerId === filing.issuerId && publishedAt < filing.publishedAt).map(({ id, version }) => `${id} ${version}`);
+    const compared = result.previousComparison, excluded = result.previousExcluded;
+    if (result.modelVersion !== tag || !isDeepStrictEqual(result.filing, filing) || result.lexicon.id !== lexicon.id || result.lexicon.version !== lexicon.version
+        || !isDeepStrictEqual(result.sections.map(({ sectionId }) => sectionId), sections.map(({ id }) => id))
+        || (result.measurementStatus === "measured") !== result.sections.some(({ status }) => status === "measured")
+        || result.spans.some(span => !quoted(span.sectionId, span) || span.evidence.some(term => term.start < span.start || term.end > span.end || !quoted(span.sectionId, term)))
+        || (compared === null ? earlier.length > 0 : !earlier.includes(`${compared.filingId} ${compared.version}`))
+        || excluded.futureOrSimultaneous + excluded.otherIssuer !== previousFilings.length - earlier.length) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return result.measurementStatus === "measured" ? { status: "passed", reason: "valuation_output_recorded" } as const : { status: "inconclusive", reason: "no_section_could_be_read" } as const;
   }
   if (versionId === "trade-doc-recon-1_2_0") {
     const refusal = proofRefusal.safeParse(output);

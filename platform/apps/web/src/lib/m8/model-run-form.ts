@@ -17,8 +17,8 @@ export type FormNode =
   | { kind: "enum"; values: (string | number | null)[] }
   | { kind: "boolean" }
   | { kind: "number"; integer: boolean }
-  /** `decimal` is there when an amount may have decimals, and `shape` when a text is a moment or a time of day. */
-  | { kind: "text"; format: "amount" | "date" | "text"; decimal?: true; shape?: string }
+  /** `decimal` is there when an amount may have decimals, `shape` when a text is a moment or a time of day, and `long` when a text may have many lines. */
+  | { kind: "text"; format: "amount" | "date" | "text"; decimal?: true; shape?: string; long?: true }
   /** A shape this form cannot draw. It is typed as JSON, and still checked. */
   | { kind: "json" };
 
@@ -143,6 +143,8 @@ export function formNode(schema: unknown, defs: Schema = definitionsOf(schema), 
   if (own.type === "boolean") return { kind: "boolean" };
   if (own.type === "integer" || own.type === "number") return { kind: "number", integer: own.type === "integer" };
   if (own.type === "string") {
+    // Only a text without a pattern keeps its line breaks. Its length says whether it is a passage or a name.
+    if (own.pattern === undefined && typeof own.maxLength === "number" && own.maxLength > 1000) return { kind: "text", format: "text", long: true };
     const date = own.format === "date" || accepts(own.pattern, "2028-02-01") && !accepts(own.pattern, "1") && !accepts(own.pattern, "a");
     if (date) return { kind: "text", format: "date" };
     if (!accepts(own.pattern, "1") || letters(own.pattern)) {
@@ -251,7 +253,8 @@ export function valueOf(node: FormNode, draft: Draft | undefined, path = ""): { 
   }
   if (node.format === "amount" && !/^-?\d+(\.\d+)?$/.test(text)) return problem("Enter digits only, without separators or a currency sign.");
   if (node.format === "date" && !isDay(text)) return problem("Enter a date as YYYY-MM-DD.");
-  return { value: text, problems: [] };
+  // The places in a result count from the first sign of a passage, so a passage is kept as it was entered.
+  return { value: node.kind === "text" && node.long ? draft as string : text, problems: [] };
 }
 
 function isDay(text: string) {

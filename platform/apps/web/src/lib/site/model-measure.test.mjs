@@ -1112,7 +1112,7 @@ test("one model loads alone, by page slug, catalogue slug or id, and nothing is 
   assert.deepEqual(MODELS_WITH_A_FILE, files.map((file) => file.model));
   assert.deepEqual(Object.keys(MEASURE_FILES), files.map((file) => file.model));
   assert.deepEqual(await loadModelMeasures("GF-M12"), fileOf("GF-M12"));
-  assert.equal(await loadModelMeasures("GF-M03"), null);
+  assert.equal(await loadModelMeasures("GF-M11"), null);
   assert.equal(await loadModelMeasures("no-such-model"), null);
   for (const entry of INVENTORY) for (const key of [entry.slug, entry.sourceSlug ?? entry.slug]) assert.ok(rowOf((await measuredModel(key)).model), key);
   assert.equal((await measuredModel("cash-flow-runway")).model, (await measuredModel("startup-runway-tracker")).model);
