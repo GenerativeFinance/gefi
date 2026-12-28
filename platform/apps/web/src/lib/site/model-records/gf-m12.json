@@ -9,8 +9,16 @@
   "file": "claim-anomaly-1.0.0.json",
   "source": 2,
   "chosenBy": "hand",
-  "reason": "Two versions were declared when this record was built. The recorded photo reuse study measured this one. The other version only adds a field that names who decides.",
-  "others": [{"file":"claim-anomaly-1.1.0.json","example":"claim-anomaly-1.1.0-example.json"}],
+  "reason": "Eight versions were declared when this record was built. The recorded photo reuse study measured this one. The version claim-anomaly-1.1.0 only adds a field that names who decides. The other versions do not screen claims. They test the marked regions, photo fingerprints and scores that another program supplies.",
+  "others": [
+   {"file":"claim-anomaly-1.1.0.json","example":"claim-anomaly-1.1.0-example.json"},
+   {"file":"claim-image-eval-hash-robustness-1.0.0.json","example":"claim-image-eval-hash-robustness-1.0.0-example.json"},
+   {"file":"claim-image-eval-localisation-1.0.0.json","example":"claim-image-eval-localisation-1.0.0-example.json"},
+   {"file":"claim-image-eval-hash-robustness-1.1.0.json","example":"claim-image-eval-hash-robustness-1.1.0-example.json"},
+   {"file":"claim-image-eval-localisation-1.1.0.json","example":"claim-image-eval-localisation-1.1.0-example.json"},
+   {"file":"claim-score-eval-1.0.0.json","example":"claim-score-eval-1.0.0-example.json"},
+   {"file":"claim-score-eval-1.1.0.json","example":"claim-score-eval-1.1.0-example.json"}
+  ],
   "calculation": {"path":"platform/services/quant-engine/gefi_quant/claim_anomaly.py","entry":"gefi_quant.claim_anomaly.screen_claims"}
  },
  "question": {
@@ -127,6 +135,34 @@
   ]
  },
  "prohibitedUse": {"state":"absent","sentence":"The file of this version has no separate list of prohibited uses. That does not mean that every use is allowed."},
+ "otherProhibitedUse": [
+  {
+   "versions": ["claim-image-eval-1.0.0","claim-image-eval-1.1.0"],
+   "items": [
+    {"text":"Reporting the retention rate as duplicate-detection precision or recall. Distinct images are not compared.","source":5,"place":"prohibitedUses[0]"},
+    {"text":"Denying a claim, finding fraud or scoring a claimant on the result.","source":5,"place":"prohibitedUses[1]"},
+    {"text":"Choosing an operating threshold, or accepting a model or hash for use, on these figures. No acceptance threshold is registered.","source":5,"place":"prohibitedUses[2]"},
+    {"text":"Use on real claims, images or claimant data without separate authorization.","source":5,"place":"prohibitedUses[3]"}
+   ]
+  },
+  {
+   "versions": ["claim-image-eval-1.0.0","claim-image-eval-1.1.0"],
+   "items": [
+    {"text":"Treating a predicted region as proof of manipulation or as the reason for a model decision.","source":6,"place":"prohibitedUses[0]"},
+    {"text":"Denying a claim, finding fraud or scoring a claimant on the result.","source":6,"place":"prohibitedUses[1]"},
+    {"text":"Choosing an operating threshold, or accepting a model or hash for use, on these figures. No acceptance threshold is registered.","source":6,"place":"prohibitedUses[2]"},
+    {"text":"Use on real claims, images or claimant data without separate authorization.","source":6,"place":"prohibitedUses[3]"}
+   ]
+  },
+  {
+   "versions": ["claim-score-eval-1.0.0","claim-score-eval-1.1.0"],
+   "items": [
+    {"text":"Denying a claim, finding fraud or scoring a claimant on the result.","source":9,"place":"prohibitedUses[0]"},
+    {"text":"Choosing an operating threshold, or accepting a model or hash for use, on these figures. No acceptance threshold is registered.","source":9,"place":"prohibitedUses[1]"},
+    {"text":"Use on real claims, images or claimant data without separate authorization.","source":9,"place":"prohibitedUses[2]"}
+   ]
+  }
+ ],
  "limits": {
   "state": "recorded",
   "items": [
@@ -153,6 +189,12 @@
   {"path":"platform/evaluation/protocols/gfm12-claim-image-reuse-v1.json","sha256":"c220f48df659e25774a07aaaa1efda8e83e34e81713a74b3128a09051ee032b9"},
   {"path":"platform/services/quant-engine/declarations/claim-anomaly-1.0.0.json","sha256":"e9adf101ae62bca951e7de652c60778d665ee2a2b98f08bdad5bc1a3a6b6e003"},
   {"path":"platform/services/quant-engine/declarations/claim-anomaly-1.0.0-example.json","sha256":"14eb6a11b45d3ae82dd5bcd1719c3521e69c67fd0717a6355f07fb0ac7692f96"},
-  {"path":"platform/services/quant-engine/declarations/claim-anomaly-1.1.0-example.json","sha256":"75b77af7f881a1bd97f2a6fa4feed3106b38ebf447b8ebdbb45c158e5643d946"}
+  {"path":"platform/services/quant-engine/declarations/claim-anomaly-1.1.0-example.json","sha256":"75b77af7f881a1bd97f2a6fa4feed3106b38ebf447b8ebdbb45c158e5643d946"},
+  {"path":"platform/services/quant-engine/declarations/claim-image-eval-hash-robustness-1.0.0.json","sha256":"d3829bee3a99732cdf364485b2350a1ac912aec11a72797bef5b2fc3cc2b13d9"},
+  {"path":"platform/services/quant-engine/declarations/claim-image-eval-localisation-1.0.0.json","sha256":"035bb5f1692829438762a07994664a6e5fca26ddcc44e099ab2d21093825502e"},
+  {"path":"platform/services/quant-engine/declarations/claim-image-eval-hash-robustness-1.1.0.json","sha256":"d30e467e51ece84f110ca52f19ecc5aeba22dd459ab8cbf920f36af48cb15686"},
+  {"path":"platform/services/quant-engine/declarations/claim-image-eval-localisation-1.1.0.json","sha256":"9cdbeb9cd27e138e77fce7b7af863ae2895729c01ad5a7978ba3eed828779e35"},
+  {"path":"platform/services/quant-engine/declarations/claim-score-eval-1.0.0.json","sha256":"b0f23d238db4c4b553570939fa0b5efd1b6ceed27d523819a4b9779201dbf6e6"},
+  {"path":"platform/services/quant-engine/declarations/claim-score-eval-1.1.0.json","sha256":"efd51eb4ec2e1fdcd3c93aaa70abe3008f76f3232c59fd3ded4729932ac5d36d"}
  ]
 }

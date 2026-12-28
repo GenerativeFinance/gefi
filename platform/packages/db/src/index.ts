@@ -1,7 +1,9 @@
 export * from "./schema";
 export * from "./repository";
 export * from "./output-objects";
+export * from "./operator-report";
 export * from "./tenant-client";
+export { databaseBusy } from "./connection-limits";
 export * from "./migration-state";
 export { verifyAuditChains } from "./audit-chain";
 export * from "./personal-store";

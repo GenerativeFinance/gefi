@@ -213,7 +213,12 @@ describe.skipIf(!url)("scheduled institutional reports on PostgreSQL", () => {
     try {
       const asked = await Promise.all([sweep("sweep-2"), sweep("sweep-2", elsewhere), sweep("sweep-3", elsewhere)]);
       expect(asked.map(a => a.status)).toEqual([200, 200, 200]);
-      const issued = asked.map(a => outcome(a.body));
+      // A sweep that starts after the period was issued finds nothing due, like the retry below. Its list must then show that report.
+      const issued = asked.map(({ body }) => {
+        if (body.sweep.length) return outcome(body);
+        expect(period(body).state).toBe("issued");
+        return { outcome: "already_issued", reportId: period(body).reportId };
+      });
       expect(issued.filter(i => i.outcome === "issued").length).toBeGreaterThanOrEqual(1);
       expect(issued.every(i => i.outcome === "issued" || i.outcome === "already_issued")).toBe(true);
       expect(new Set(issued.map(i => i.reportId)).size).toBe(1);

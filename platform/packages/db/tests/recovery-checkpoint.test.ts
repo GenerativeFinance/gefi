@@ -21,6 +21,7 @@ import { appendAuditEvent, type ChainHead } from "../../audit-events/src/index.j
 import { verifyAuditChains } from "../src/audit-chain.js";
 import { systemIdentity } from "../src/migration-state.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
+import { applicationUrl, setUpApplicationRole } from "./application-role.js";
 
 const url = process.env.TEST_RECOVERY_CHECKPOINT_DATABASE_URL;
 const ORG = "15260000-0000-4000-8000-000000000001", USER = "15260000-0000-4000-8000-000000000011", VIEWER = "15260000-0000-4000-8000-000000000012";
@@ -65,7 +66,7 @@ describe.skipIf(!url)("restores from different moments against PostgreSQL", () =
     await jobsOn(repo).advance(scope, name, fence, "completed", `${name}-r`);
   }
   async function using<T>(target: string, work: (repo: Repository) => Promise<T>) {
-    const repo = postgresRepository(target);
+    const repo = postgresRepository(applicationUrl(target));
     try { return await work(repo); } finally { await repo.close(); }
   }
   /** The whole check again, with the real chain verifier. */
@@ -83,7 +84,7 @@ describe.skipIf(!url)("restores from different moments against PostgreSQL", () =
   async function restore(ledger: string, bucketOf: string, change: (bucket: Bucket) => void = () => undefined, checkpoint = moments.late!.checkpoint) {
     const label = `restored_${open.length}`;
     await copy(copyName(ledger), label);
-    const repo = postgresRepository(copyUrl(label)), bucket = new Map(moments[bucketOf]!.bucket);
+    const repo = postgresRepository(applicationUrl(copyUrl(label))), bucket = new Map(moments[bucketOf]!.bucket);
     open.push(repo);
     change(bucket);
     const report = await check(copyUrl(label), repo, bucket, checkpoint);
@@ -95,6 +96,7 @@ describe.skipIf(!url)("restores from different moments against PostgreSQL", () =
     admin = postgres(maintenance(), { max: 1, onnotice: () => undefined });
     const sql = postgres(url!, { max: 1, onnotice: () => undefined });
     await migrate(drizzle(sql), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
+    await setUpApplicationRole(sql);
     await sql`insert into organizations(id, name, slug) values (${ORG}, 'Restore', 'restore')`;
     await sql`insert into domain_projects(organization_id, id) values (${ORG}, 'restore')`;
     for (const [id, who, role, permissions] of [[USER, worker, "owner", ["jobs:write", "jobs:work", "jobs:recover", "runs:read", "runs:write"]], [VIEWER, viewer, "viewer", ["runs:read"]]] as const) {

@@ -14,6 +14,7 @@ import { createRunManifestRepository } from "../../../apps/api/src/run-manifests
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import { postgresOutputObjects } from "../src/output-objects.js";
 import { postgresRepository, type Repository } from "../src/repository.js";
+import { applicationUrl, setUpApplicationRole } from "./application-role.js";
 
 const url = process.env.TEST_OUTPUT_STORE_DATABASE_URL;
 const id = (n: number) => `15250000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -86,6 +87,7 @@ describe.skipIf(!url)("run output publication against PostgreSQL", () => {
     if (!new URL(url!).pathname.endsWith("_test")) throw new Error("dedicated *_test database required");
     sql = postgres(url!, { max: 2, onnotice: () => undefined });
     await migrate(drizzle(sql), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
+    await setUpApplicationRole(sql);
     await sql`insert into organizations(id, name, slug) values (${ORG}, 'Outputs', 'outputs'), (${OTHER}, 'Other', 'other')`;
     await sql`insert into domain_projects(organization_id, id) values (${ORG}, 'outputs'), (${OTHER}, 'outputs')`;
     for (const [n, who, role, permissions] of people) {
@@ -93,7 +95,7 @@ describe.skipIf(!url)("run output publication against PostgreSQL", () => {
       await sql`insert into memberships(organization_id, user_id, role) values (${who.organizationId}, ${id(n)}, ${role})`;
       await sql`insert into domain_project_grants(organization_id, project_id, user_id, permissions) values (${who.organizationId}, 'outputs', ${id(n)}, ${permissions as unknown as string[]})`;
     }
-    repo = postgresRepository(url!);
+    repo = postgresRepository(applicationUrl(url!));
     const engine = { id: "engine", mediaType: "application/json", bytes: 1, sha256: "e".repeat(64) };
     manifestId = (await runs().admit(await buildManifest({ schemaVersion: "gefi.domain.v1", scope, modelDefinitionId: "synthetic", modelVersionId: "v1",
       sourceRevision: "a".repeat(40), sourceDigest: "b".repeat(64), environmentDigest: "c".repeat(64), engine, datasets: [], transforms: [],
